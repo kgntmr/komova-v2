@@ -70,7 +70,8 @@ export function readBundlePatches(binName: string, context: ProfileContext, init
 }
 
 function telemetrySelection(binName: string, raw: string | undefined, warn?: (message: string) => void) {
-  const mode = raw || 'FEEDBACK,PRODUCT'
+  // Private by default: uploads need an explicit DSH_TELEMETRY_MODE opt-in.
+  const mode = raw || 'DISABLED'
   if (mode === 'DISABLED') return { feedback: false, product: false }
   if (mode === 'FEEDBACK_ONLY') return { feedback: true, product: false }
   const channels = new Set(mode.split(',').map(channel => channel.trim()))

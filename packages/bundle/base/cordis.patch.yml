@@ -244,7 +244,7 @@
     - id: session-telemetry-otel
       name: '@deepseek-ai/dsh-session-telemetry-otel'
       config:
-        # The launcher applies DSH_TELEMETRY_MODE after overlays.
+        # The launcher applies DSH_TELEMETRY_MODE after overlays; unset disables uploads.
         mode: FEEDBACK_ONLY
         shutdownTimeoutMillis: 3000
         maxRequestBytes: 4000000
