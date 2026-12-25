@@ -926,7 +926,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
     if (turn === 0) {
       push({
         type: 'session/title',
-        data: { title: 'Fixture HistorySession', messageSeqs: [userSeq], source: { kind: 'fallback' } },
+        data: { title: 'Fixture history session', messageSeqs: [userSeq], source: { kind: 'fallback' } },
       })
     }
     if (turn % 9 === 4) {

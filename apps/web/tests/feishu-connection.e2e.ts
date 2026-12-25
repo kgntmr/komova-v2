@@ -119,7 +119,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
     await section.getByRole('alert').waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('disconnected')
     expect(await section.getByRole('alert').innerText()).toContain('config-init · exit 5')
-    expect(await section.getByRole('alert').innerText()).toContain('已有Application')
+    expect(await section.getByRole('alert').innerText()).toContain('existing')
     expect(await section.innerText()).not.toContain('fixture-secret')
     expect(await section.innerText()).not.toContain('fixture-code')
     expect(await section.innerText()).not.toContain('/private/user')

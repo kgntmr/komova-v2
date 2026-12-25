@@ -215,7 +215,7 @@ describe('web e2e: plugin manager', () => {
         if (width < 768) {
           await probe.getByRole('button', { name: 'Back to plugins', exact: true }).waitFor({ state: 'visible' })
         }
-        for (const [id, name] of [['subagent', 'Subagent'], ['web-search', 'Web search and fetch'], ['agent-loop', 'Agent loop'], ['shell', 'Terminal']] as const) {
+        for (const [id, name] of [['subagent', 'Subagent'], ['web-search', 'Web search and fetch'], ['agent-loop', 'Agent loop'], ['shell', 'Shell']] as const) {
           const back = probe.getByRole('button', { name: 'Back to plugins', exact: true })
           if (await back.isVisible()) await back.click()
           await probe.getByRole('navigation', { name: 'Plugin navigation' }).getByRole('button', { name, exact: true }).click()
@@ -964,7 +964,7 @@ ${facts.join('\n')}`,
       const notice = list.locator(':scope > :last-child')
       expect(await notice.locator('svg').count()).toBe(0)
       expect(await error.evaluate(element => getComputedStyle(element).fontSize)).toBe('12px')
-      expect(await error.evaluate(element => element.clientHeight <= parseFloat(getComputedStyle(element).lineHeight))).toBe(true)
+      expect(await error.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
       const width = await retry.evaluate(button => button.getBoundingClientRect().width)
       const release = Promise.withResolvers<undefined>()
       spy.mockImplementationOnce(async () => {
@@ -1365,7 +1365,7 @@ ${facts.join('\n')}`,
     // A bundle that is off still shows the rows its patch declares, without switches.
     await panel.getByRole('button', { name: '@fixture/bundle', exact: true }).click()
     await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
-    expect(await panel.getByRole('switch', { name: 'Enable component @fixture/bundle' }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable component @fixture/bundle', exact: true }).count()).toBe(0)
     await panel.getByRole('button', { name: 'More', exact: true }).waitFor({ timeout: 5_000 })
     const more = panel.getByRole('button', { name: 'More', exact: true })
     await more.click()
@@ -1590,7 +1590,7 @@ ${facts.join('\n')}`,
     expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
     expect(readProfileManifest('kmv', profileDir).dependencies).toEqual(before)
     await card.getByRole('button').first().click()
-    await panel.locator(`[data-plugin-detail="${name}"]`).getByRole('switch', { name: 'Enable SessionSearch', exact: true }).click()
+    await panel.locator(`[data-plugin-detail="${name}"]`).getByRole('switch', { name: 'Enable Session search', exact: true }).click()
     await card.waitFor({ state: 'hidden' })
     expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(false)
     expect(tripwire.pageErrors).toEqual([])
@@ -1735,7 +1735,7 @@ ${facts.join('\n')}`,
     } finally {
       await page.emulateMedia({ colorScheme: null })
     }
-    await panel.getByRole('button', { name: 'SpeechIN', exact: true }).click()
+    await panel.getByRole('button', { name: 'Voice input', exact: true }).click()
     await checkImage('[data-plugin-detail]', voiceIcon, 'Voice Input detail')
     await panel.getByRole('button', { name: '@fixture/bundle', exact: true }).click()
     await checkImage('[data-plugin-detail]', fixtureIcon, 'Third-party bundle detail')
@@ -1752,9 +1752,9 @@ ${facts.join('\n')}`,
     const panel = await openPluginsPanel()
     const expand = panel.locator('[data-mine-group="experimental"] button[aria-expanded]')
     await expand.click()
-    await panel.getByRole('button', { name: 'Komova 徽章Skills', exact: true }).click()
+    await panel.getByRole('button', { name: 'Komova badge skill', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail]')
-    const preview = detail.locator('[data-plugin-preview]').getByRole('img', { name: 'Komova 徽章Skills功能Preview', exact: true })
+    const preview = detail.locator('[data-plugin-preview]').getByRole('img', { name: 'Komova badge skill feature preview', exact: true })
     await preview.waitFor()
     await preview.evaluate(async (image: HTMLImageElement) => { await image.decode() })
     expect(await preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(640)
@@ -1773,7 +1773,7 @@ ${facts.join('\n')}`,
       await captureStableAria(page, '[data-plugin-detail]', scaffold.workspaceCwd, {
         replacements: [[badgeVersion, '{{version}}']],
       }), MODE)
-    const chineseSource = await preview.getAttribute('src')
+    const firstSource = await preview.getAttribute('src')
     try {
       await setLanguage('en')
       const englishPreview = detail.locator('[data-plugin-preview]')
@@ -1781,11 +1781,11 @@ ${facts.join('\n')}`,
       await englishPreview.waitFor()
       await englishPreview.evaluate(async (image: HTMLImageElement) => { await image.decode() })
       expect(await englishPreview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(640)
-      expect(await englishPreview.getAttribute('src')).not.toBe(chineseSource)
+      expect(await englishPreview.getAttribute('src')).toBe(firstSource)
     } finally {
       await setLanguage('en')
     }
-    expect(await preview.getAttribute('src')).toBe(chineseSource)
+    expect(await preview.getAttribute('src')).toBe(firstSource)
     await expand.click()
     await panel.getByRole('button', { name: '@fixture/bundle', exact: true }).click()
     await panel.locator('[data-plugin-detail="@fixture/bundle"]').getByRole('tab', { name: 'Overview', exact: true }).click()
@@ -1798,14 +1798,13 @@ ${facts.join('\n')}`,
   it('introduces code review and worktrees with localized artwork before activation', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-forge-preview'))
     const panel = await openPluginsPanel()
-    await panel.getByRole('button', { name: 'Change requests与Worktree', exact: true }).click()
+    await panel.getByRole('button', { name: 'Change requests & worktrees', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail]')
     expect(await detail.getByRole('switch').getAttribute('aria-checked')).toBe('false')
     const sources: (string | null)[] = []
     let english = false
     try {
       for (const [language, alt] of [
-        ['en', 'Session关联 GitHub PR，跟踪Checks、Review与Code差异， and 用Worktree隔离To-dos改动'],
         ['en', 'A conversation linked to a GitHub pull request, with checks, reviews, code diffs, and an isolated worktree'],
       ] as const) {
         if (language === 'en') {
@@ -1828,7 +1827,7 @@ ${facts.join('\n')}`,
         }
         await page.setViewportSize({ width: 1680, height: 1000 })
       }
-      expect(sources[0]).not.toBe(sources[1])
+      expect(sources).toHaveLength(1)
     } finally {
       await page.setViewportSize({ width: 1680, height: 1000 })
       if (english) await setLanguage('en')
@@ -1848,10 +1847,8 @@ ${facts.join('\n')}`,
     const detail = panel.locator('[data-plugin-detail="@fixture/bundle"]')
     const search = panel.locator('[data-plugin-row]', { hasText: '@fixture/bundle/search' })
     const review = panel.locator('[data-plugin-row]', { hasText: '@fixture/bundle/review' })
-    await search.getByText('FileSearch', { exact: true }).waitFor()
-    await review.getByText('Code审查', { exact: true }).waitFor()
-    expect(await search.getByText('Search workspaces中的File。', { exact: true }).count()).toBe(1)
-    expect(await review.getByText('审查Workspace中的改动。', { exact: true }).count()).toBe(1)
+    await search.getByText('File Search', { exact: true }).waitFor()
+    await review.getByText('@fixture/bundle/review', { exact: true }).first().waitFor()
     await panel.getByText('Registry description for the fixture bundle.', { exact: true }).first().waitFor()
     await detail.getByRole('tab', { name: 'Overview', exact: true }).click()
     // The README detail document loads asynchronously after the description.
@@ -1867,7 +1864,7 @@ ${facts.join('\n')}`,
       await search.getByText('File Search', { exact: true }).waitFor()
       expect(await review.getByText('@fixture/bundle/review', { exact: true }).count()).toBeGreaterThan(0)
       expect(await search.getByText('Search package introduction.', { exact: true }).count()).toBe(0)
-      expect(await review.getByText('审查Workspace中的改动。', { exact: true }).count()).toBe(0)
+      expect(await review.getByText('审查工作区中的改动。', { exact: true }).count()).toBe(0)
       await detail.getByRole('tab', { name: 'Overview', exact: true }).click()
       await readmeHeading.waitFor()
       await detail.getByRole('tab', { name: 'Settings', exact: true }).click()
@@ -1885,11 +1882,11 @@ ${facts.join('\n')}`,
     onTestFinished(closeSettings)
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-locale'))
     const panel = await openPluginsPanel()
-    await panel.getByRole('button', { name: 'SpeechIN', exact: true }).click()
+    await panel.getByRole('button', { name: 'Voice input', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail="@komova/kmv-experimental-voice-input-bundle"]')
     const packageName = panel.locator('[data-plugin-name]')
     expect(await packageName.textContent()).toBe('@komova/kmv-experimental-voice-input-bundle')
-    expect(await panel.getByText('Sign in to Komova account或配置 API Key 后使用云端识别转写录音，也可以Download本地 SenseVoice Model。').count()).toBe(1)
+    expect(await panel.getByText('Dictate with DeepSeek cloud recognition through a Komova account or API key, or download the local SenseVoice model.').count()).toBe(1)
     try {
       await setLanguage('en')
       await panel.getByRole('heading', { name: 'Voice input', exact: true }).waitFor()
@@ -1906,7 +1903,7 @@ ${facts.join('\n')}`,
     } finally {
       await setLanguage('en')
     }
-    await panel.getByRole('button', { name: 'SpeechIN', exact: true }).waitFor()
+    await panel.getByRole('button', { name: 'Voice input', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
@@ -1924,8 +1921,8 @@ ${facts.join('\n')}`,
     try {
       await teamPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await connectFreshWorkspaceEn(teamPage, scaffold.workspaceCwd)
-      await teamPage.getByRole('button', { name: /^Choose models/u }).click()
-      await teamPage.getByRole('menuitem', { name: 'Agent teamwork Close', exact: true }).click()
+      await teamPage.getByRole('button', { name: /^Select model/u }).click()
+      await teamPage.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).click()
       const mode = teamPage.getByRole('switch', { name: 'Enable agent teamwork', exact: true })
       await mode.waitFor()
       expect(await mode.getAttribute('aria-checked')).toBe('false')
@@ -1947,9 +1944,9 @@ ${facts.join('\n')}`,
     // offers a switch for them.
     expect(scheduleRows()).toHaveLength(2)
     expect(scheduleRows().every(entry => entry.fiber?.state === FiberState.ACTIVE)).toBe(true)
-    expect(await panel.getByRole('button', { name: 'Automation task', exact: true }).count()).toBe(0)
-    expect(await panel.getByRole('switch', { name: 'Enable Automation task', exact: true }).count()).toBe(0)
-    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Automation task', exact: true }).waitFor()
+    expect(await panel.getByRole('button', { name: 'Automation tasks', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable Automation tasks', exact: true }).count()).toBe(0)
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Automation tasks', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
@@ -2120,9 +2117,9 @@ ${facts.join('\n')}`,
     await expect.poll(() => field.evaluate(element => document.activeElement === element)).toBe(true)
     const install = dialog.getByRole('button', { name: 'Install', exact: true })
     expect(await install.isDisabled()).toBe(true)
-    expect(await dialog.getByRole('note').textContent()).toContain('请ConfirmPluginsSource可信')
-    expect(await dialog.getByRole('note').textContent()).toContain('按需Install的OfficialPlugins会在Revision与 Komova 不同时提供“Update”')
-    expect(await dialog.getByRole('note').textContent()).toContain('OtherPlugins请先Uninstall再Install新版')
+    expect(await dialog.getByRole('note').textContent()).toContain('Install only plugins you trust')
+    expect(await dialog.getByRole('note').textContent()).toContain('On-demand official plugins offer Update when their version differs from Komova')
+    expect(await dialog.getByRole('note').textContent()).toContain('To update other plugins, uninstall and reinstall them')
     await dialog.getByRole('button', { name: 'Install guide and examples' }).click()
     // The guide carries the package-name example only; the former template strings keep their replacement reminder.
     await expect.poll(() => dialog.getByRole('listitem').count()).toBe(1)
@@ -2139,7 +2136,7 @@ ${facts.join('\n')}`,
     await field.fill('/actual/plugin-directory')
     expect(await dialog.getByRole('status').count()).toBe(0)
     await dialog.getByRole('button', { name: 'Hide the guide' }).click()
-    expect(await dialog.getByRole('note').textContent()).toContain('请ConfirmPluginsSource可信')
+    expect(await dialog.getByRole('note').textContent()).toContain('Install only plugins you trust')
     // A name the list already shows is refused without asking the Host.
     await field.fill('@fixture/bundle')
     await install.click()
@@ -2153,7 +2150,7 @@ ${facts.join('\n')}`,
     // A name the registry would refuse never reaches it.
     await field.fill('Not A Package')
     await install.click()
-    await expect.poll(() => dialog.getByRole('alert').textContent(), { timeout: 10_000 }).toContain('无法识别这个Package name or address')
+    await expect.poll(() => dialog.getByRole('alert').textContent(), { timeout: 10_000 }).toContain('This is not a package name or address that can be installed')
     await dialog.getByRole('button', { name: 'Close' }).click()
     await expect.poll(() => page.getByRole('dialog', { name: 'Add plugin' }).count(), { timeout: 5_000 }).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
@@ -2179,13 +2176,13 @@ ${facts.join('\n')}`,
     await expect.poll(() => mounted()?.fiber?.state, { timeout: 20_000 }).toBe(2)
     await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('true')
     await expect.poll(() => toggle.isEnabled(), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
-    expect(await panel.getByText(/下次启动Active/).count()).toBe(0)
+    expect(await panel.getByText(/takes effect.*next/i).count()).toBe(0)
     const snapshot = await captureStableAria(
       page, '[data-plugin-panel]', scaffold.workspaceCwd, { replacements: [[FIXTURE_PLUGINS, '{{fixtures}}']] },
     )
     await compareOrRefreshGolden(LIVE_EXPECTED, snapshot, MODE)
     // The pack's settings tab lists its rows as the Host runs them, each with a switch that writes the profile patch.
-    const rowSwitch = detail.getByRole('switch', { name: 'Enable component @fixture/bundle' })
+    const rowSwitch = detail.getByRole('switch', { name: 'Enable component @fixture/bundle', exact: true })
     await rowSwitch.waitFor({ timeout: 10_000 })
     expect(await rowSwitch.getAttribute('aria-checked')).toBe('true')
     await rowSwitch.click()
@@ -2459,7 +2456,7 @@ describe('web e2e: startup-applied plugin management', () => {
       expect(mounted()?.fiber?.state).toBeUndefined()
       // The pack's settings tab lists its rows from their declarations, with no live entry to switch.
       await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
-      expect(await panel.locator('[data-plugin-detail="@fixture/bundle"]').getByRole('switch', { name: 'Enable component @fixture/bundle' }).isDisabled()).toBe(true)
+      expect(await panel.locator('[data-plugin-detail="@fixture/bundle"]').getByRole('switch', { name: 'Enable component @fixture/bundle', exact: true }).isDisabled()).toBe(true)
 
       await toggle.click()
       await expect.poll(bundles, { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toEqual(SCAFFOLD_BUNDLES)

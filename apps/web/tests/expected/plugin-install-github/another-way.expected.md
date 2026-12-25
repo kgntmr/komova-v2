@@ -7,8 +7,8 @@
   - button "Registry Mainland China mirror"
   - list:
     - listitem:
-      - text: Enter the plugin's npm package name The plugin package name is the npm package name (like kmv-xxx or @author/plugin): the part after kmv plugin add or pnpm add in a community plugin's README install command. Example:
+      - text: "Enter the plugin's npm package name The plugin package name is the npm package name (like kmv-xxx or @author/plugin): the part after kmv plugin add or pnpm add in a community plugin's README install command. Example:"
       - code: kmv-plugin-desk-pet
-      - button "Use example kmv-plugin-desk-pet": Use example
-  - note: Install only plugins you trust: they run with your permissions and can damage Komova or leak your data. On-demand official plugins offer Update when their version differs from Komova. To update other plugins, uninstall and reinstall them.
+      - button "Use the example kmv-plugin-desk-pet": Use example
+  - note: "Install only plugins you trust: they run with your permissions and can damage Komova or leak your data. On-demand official plugins offer Update when their version differs from Komova. To update other plugins, uninstall and reinstall them."
   - button "Install" [disabled]

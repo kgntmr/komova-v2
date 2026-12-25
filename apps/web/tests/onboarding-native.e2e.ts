@@ -93,7 +93,7 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
       expect(await page.getByRole('dialog', { name: 'Get started', exact: true }).count()).toBe(0)
       await openSettings(page, 'en')
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
-      await settings.getByRole('button', { name: 'Model', exact: true }).click()
+      await settings.getByRole('button', { name: 'Models', exact: true }).click()
       await settings.getByLabel('API key', { exact: true }).waitFor()
       expect(await settings.getByRole('button', { name: 'Remote connection', exact: true }).count()).toBe(desktop ? 0 : 1)
       expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)

@@ -63,7 +63,7 @@ describe('web e2e: Tencent Docs plugin connection', () => {
     await section.getByRole('button', { name: 'Connect Tencent Docs', exact: true }).click()
     const authorization = await opened
     await expect.poll(async () => await authorization.locator('body').textContent(), { timeout: 20_000 })
-      .toContain('已收到授权。可以Close此页，回到 Komova InspectConnectResult。')
+      .toContain('Authorization received. You can close')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     await page.getByText('Tencent Docs connected', { exact: true }).waitFor({ timeout: 10_000 })
     expect(fixture.authorizations()).toBe(1)

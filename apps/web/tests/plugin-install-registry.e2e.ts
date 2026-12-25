@@ -129,7 +129,7 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       // On a short window the open details scroll past the card's bottom edge, while the action under them stays in view at full height.
       await page.setViewportSize({ width: 1440, height: 560 })
       const enable = dialog.getByRole('button', { name: 'Enable now', exact: true })
-      const logPath = dialog.getByText(/^完整日志：/)
+      const logPath = dialog.getByText(/^Full log: /)
       await expect.poll(async () => {
         const [card, action, log] = await Promise.all([dialog.boundingBox(), enable.boundingBox(), logPath.boundingBox()])
         const bottom = card === null ? 0 : card.y + card.height

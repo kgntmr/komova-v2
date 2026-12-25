@@ -287,7 +287,7 @@ it('preserves drafts through explicit Workspace draft navigation and treats empt
   await reopenWorkspaceDraft(page, second, secondId)
   await assertDraft(page, secondId, initial)
   await reopenWorkspaceDraft(page, first, firstId)
-  await initialize(page, '已有Draft不能被覆盖', second.id)
+  await initialize(page, '已有草稿不能被覆盖', second.id)
   await assertDraft(page, secondId, initial)
   expect(second.sessionIds).toEqual([secondId])
   await reopenWorkspaceDraft(page, first, firstId)
@@ -298,7 +298,7 @@ it('preserves drafts through explicit Workspace draft navigation and treats empt
   await reopenWorkspaceDraft(page, first, firstId)
   await initialize(page, '', second.id, false)
   await assertDraft(page, secondId, EMPTY)
-  const replacement = { text: '显式Substitutions 🧪', references: [] }
+  const replacement = { text: '显式替换 🧪', references: [] }
   await initialize(page, replacement.text, undefined, true)
   await assertDraft(page, secondId, replacement)
   expect(second.sessionIds).toEqual([secondId])
@@ -348,8 +348,8 @@ it('restores repeated file, folder and Session capsules across edits, Workspace 
   await expect.poll(() => second.sessionIds.length, SETTLE).toBe(1)
   const secondId = second.sessionIds[0]!
   await assertDraft(page, secondId, EMPTY)
-  const firstDraft = structuredDraft(secondId, 'Workspace甲')
-  const secondDraft = structuredDraft(firstId, 'Workspace乙')
+  const firstDraft = structuredDraft(secondId, '工作区甲')
+  const secondDraft = structuredDraft(firstId, '工作区乙')
   await restoreStoredDrafts(page, [
     { sessionId: firstId, draft: firstDraft },
     { sessionId: secondId, draft: secondDraft },
@@ -397,7 +397,7 @@ it('restores repeated file, folder and Session capsules across edits, Workspace 
         },
       ],
       "paragraphs": [
-        "Workspace乙 🧭 é 雪",
+        "工作区乙 🧭 é 雪",
         "notes 雪.md Directory/ Linked session 🧩 ",
         "notes 雪.md Directory/ Linked session 🧩 ",
         "普通文字 @"notes 雪.md"，末尾 🦉",
@@ -452,7 +452,7 @@ it('restores repeated file, folder and Session capsules across edits, Workspace 
 
 it('reads a legacy string from the existing conversation key and saves ordinary edits as a structured draft', async () => {
   const { scaffold, page, console, firstId } = await launchDraftFixture()
-  const legacy = '旧字符串Draft 🧭\n普通 @notes，不是胶囊'
+  const legacy = '旧字符串草稿 🧭\n普通 @notes，不是胶囊'
   await restoreStoredDrafts(page, [{ sessionId: firstId, draft: legacy }])
   await expect.poll(() => selectedSession(page), SETTLE).toBe(firstId)
   await composer(page).waitFor()
@@ -574,7 +574,7 @@ it('carries all reference capsules through the real Workspace picker and leaves 
     await mkdir(join(workspaceMainDirectory(scaffold, workspace), 'Directory'))
     await writeFile(join(workspaceMainDirectory(scaffold, workspace), FILE_NAME), FILE_BODY)
   }
-  const draft = structuredDraft(firstId, '切换Workspace携带')
+  const draft = structuredDraft(firstId, '切换工作区携带')
   await restoreStoredDrafts(page, [{ sessionId: firstId, draft }])
   await assertDraft(page, firstId, draft)
   await page.getByRole('button', { name: 'Choose workspace', exact: true }).click()
@@ -600,11 +600,11 @@ it('carries all reference capsules through the real Workspace picker and leaves 
 
 it('applies a parameter transition matrix to one reusable target without changing another Workspace draft', async () => {
   const { scaffold, page, console, first, firstId, second } = await launchDraftFixture()
-  const source = structuredDraft(firstId, '源Draft保持不变')
-  const structured = structuredDraft(firstId, 'Goal结构Draft')
+  const source = structuredDraft(firstId, '源草稿保持不变')
+  const structured = structuredDraft(firstId, '目标结构草稿')
   const restored = structuredDraft(firstId, 'GoalRestoreDraft')
-  const replacement = { text: 'GoalSubstitutions文字 🧭', references: [] }
-  const plain = { text: '已有Goal文字 🧭', references: [] }
+  const replacement = { text: '目标替换文字 🧭', references: [] }
+  const plain = { text: '已有目标文字 🧭', references: [] }
   const literalReferences = { text: structured.text, references: [] }
   await initialize(page, '', second.id, true)
   await expect.poll(() => second.sessionIds.length, SETTLE).toBe(1)
@@ -667,8 +667,8 @@ it.each(['older-first', 'newer-first'] as const)(
     const thirdPath = await mkdtemp(join(scaffold.workspaceCwd, 'draft-latest-'))
     const third = await scaffold.ctx.workspaceRegistry.create(thirdPath, 'Draft latest')
     await page.getByText(third.title, { exact: true }).first().waitFor()
-    const source = structuredDraft(firstId, '交错请求的源Draft')
-    const latest = { text: '只有最后Goal收到文字Draft 🧭', references: [] }
+    const source = structuredDraft(firstId, '交错请求的源草稿')
+    const latest = { text: '只有最后目标收到文字草稿 🧭', references: [] }
     await restoreStoredDrafts(page, [{ sessionId: firstId, draft: source }])
     await assertDraft(page, firstId, source)
 
@@ -711,7 +711,7 @@ it.each(['older-first', 'newer-first'] as const)(
       await page.evaluate(() => new Promise<undefined>(resolve => requestAnimationFrame(() => { resolve(undefined) })))
     }
 
-    await startSession(page, second.id, { prompt: '过期请求不得Write任何Draft', clearPreviousDraft: true })
+    await startSession(page, second.id, { prompt: '过期请求不得写入任何草稿', clearPreviousDraft: true })
     await expect.poll(() => older.response?.status, SETTLE).toBe(200)
     await expect.poll(() => second.sessionIds.length, SETTLE).toBe(1)
     const secondId = second.sessionIds[0]!

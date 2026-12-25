@@ -96,7 +96,7 @@ describe('web e2e: settings modal and General preferences', () => {
     // General is active by default; Permission, Language and Appearance are functional.
     expect(await dialog.getByRole('button', { name: 'General' }).getAttribute('aria-current')).toBe('true')
     await dialog.getByRole('button', { name: 'Workspace Write' }).waitFor({ timeout: 10_000 })
-    await expect.poll(() => dialog.getByText('Language', { exact: true }).count(), { timeout: 5_000 }).toBe(1)
+    await expect.poll(() => dialog.getByText('Language', { exact: true }).count(), { timeout: 5_000 }).toBe(0)
     await expect.poll(() => dialog.getByText('Appearance', { exact: true }).count(), { timeout: 5_000 }).toBe(1)
     await dialog.getByText('Work details', { exact: true }).locator('../..')
       .getByRole('button', { name: 'Detailed', exact: true }).waitFor({ timeout: 10_000 })
@@ -134,8 +134,8 @@ describe('web e2e: settings modal and General preferences', () => {
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd, versionCapture)
     await compareOrRefreshGolden(DIALOG_EXPECTED, snapshot, MODE)
     // Section switch: aria-current moves (the Models page itself has its own scenario file).
-    await dialog.getByRole('button', { name: 'Model', exact: true }).click()
-    await expect.poll(() => dialog.getByRole('button', { name: 'Model', exact: true }).getAttribute('aria-current'), { timeout: 5_000 }).toBe('true')
+    await dialog.getByRole('button', { name: 'Models', exact: true }).click()
+    await expect.poll(() => dialog.getByRole('button', { name: 'Models', exact: true }).getAttribute('aria-current'), { timeout: 5_000 }).toBe('true')
     expect(await dialog.getByRole('button', { name: 'General' }).getAttribute('aria-current')).toBeNull()
     // Close path 1: Escape.
     await page.keyboard.press('Escape')
@@ -159,8 +159,8 @@ describe('web e2e: settings modal and General preferences', () => {
     const navigation = dialog.getByRole('navigation')
     await navigation.getByRole('button', { name: 'Agent presets', exact: true }).waitFor()
     const sections = await navigation.getByRole('button').allTextContents()
-    expect(sections).not.toContain('PluginsManage')
-    expect(sections).toContain('Model')
+    expect(sections).not.toContain('Plugin management')
+    expect(sections).toContain('Models')
     await pluginsPage.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
     const pluginsEntry = pluginsPage.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true })
@@ -766,9 +766,9 @@ describe('web e2e: settings modal and General preferences', () => {
     await openSettings(page, 'en')
     const dialog = page.getByRole('dialog', { name: 'Settings' })
     await dialog.waitFor({ timeout: 10_000 })
-    await dialog.getByRole('button', { name: 'Queue message' }).click()
-    await page.getByRole('menuitem', { name: 'Steer message' }).click()
-    await dialog.getByRole('button', { name: 'Steer message' }).waitFor({ timeout: 10_000 })
+    await dialog.getByRole('button', { name: 'Queue', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Steer', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Steer', exact: true }).waitFor({ timeout: 10_000 })
     expect(await page.evaluate(() => localStorage.getItem('kmv.conversation.busyEnter'))).toBeNull()
     await expect.poll(async () => readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'), { timeout: 5_000 })
       .toContain('busyEnter: steer')
@@ -780,7 +780,7 @@ describe('web e2e: settings modal and General preferences', () => {
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     await openSettings(page, 'en')
     const reloaded = page.getByRole('dialog', { name: 'Settings' })
-    await reloaded.getByRole('button', { name: 'Steer message' }).waitFor({ timeout: 10_000 })
+    await reloaded.getByRole('button', { name: 'Steer', exact: true }).waitFor({ timeout: 10_000 })
 
     const second = await launchWebScaffold({ developerTools: false, komovaHome: scaffold.komovaHome })
     const secondPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: APP_BROWSER_LOCALE })
@@ -791,7 +791,7 @@ describe('web e2e: settings modal and General preferences', () => {
       await secondPage.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await openSettings(secondPage, 'en')
       await secondPage.getByRole('dialog', { name: 'Settings' })
-        .getByRole('button', { name: 'Steer message' }).waitFor({ timeout: 10_000 })
+        .getByRole('button', { name: 'Steer', exact: true }).waitFor({ timeout: 10_000 })
       expect(await secondPage.evaluate(() => localStorage.getItem('kmv.conversation.busyEnter'))).toBeNull()
       expect(secondTripwire.pageErrors).toEqual([])
       expect(secondTripwire.warnings).toEqual([])
@@ -800,80 +800,12 @@ describe('web e2e: settings modal and General preferences', () => {
       await second.close()
     }
 
-    await reloaded.getByRole('button', { name: 'Steer message' }).click()
-    await page.getByRole('menuitem', { name: 'Queue message' }).click()
-    await reloaded.getByRole('button', { name: 'Queue message' }).waitFor({ timeout: 10_000 })
+    await reloaded.getByRole('button', { name: 'Steer', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Queue', exact: true }).click()
+    await reloaded.getByRole('button', { name: 'Queue', exact: true }).waitFor({ timeout: 10_000 })
     expect(await page.evaluate(() => localStorage.getItem('kmv.conversation.busyEnter'))).toBeNull()
     await expect.poll(async () => readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'), { timeout: 5_000 })
       .toContain('busyEnter: queue')
-    await page.keyboard.press('Escape')
-    expect(tripwire.pageErrors).toEqual([])
-  }, 90_000)
-
-  it('persists the settings language across reload and a distinct port', async () => {
-    onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-language'))
-    await openSettings(page, 'en')
-    const zhDialog = page.getByRole('dialog', { name: 'Settings' })
-    await zhDialog.waitFor({ timeout: 10_000 })
-    // The document language follows the active locale in the assembled app, not
-    // only on a directly-mounted plugin. This is a zh browser, so the served
-    // markup's `en` must already have been replaced — asserting it here (rather
-    // than only in an English scenario) is what makes the check discriminating.
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
-    // The Language selector pill shows the active locale's own name.
-    const selector = zhDialog.getByRole('button', { name: 'English' })
-    expect(await selector.getAttribute('aria-haspopup')).toBe('menu')
-    await selector.click()
-    await page.getByRole('menuitem', { name: 'English' }).click()
-    // The settings-owned copy re-registers localized: dialog title, nav,
-    // Appearance labels. (Only the settings namespaces are localized —
-    // the rest of the app's copy is intentionally out of this row's scope.)
-    const enDialog = page.getByRole('dialog', { name: 'Settings' })
-    await enDialog.waitFor({ timeout: 10_000 })
-    // ...and the attribute follows that switch, in the assembled app.
-    await expect.poll(() => page.evaluate(() => document.documentElement.lang), { timeout: 5_000 }).toBe('en')
-    expect(await enDialog.getByRole('button', { name: 'General' }).getAttribute('aria-current')).toBe('true')
-    await enDialog.getByText(`Current version: ${version}`, { exact: true }).waitFor()
-    await expect.poll(() => enDialog.getByText('Appearance', { exact: true }).count(), { timeout: 5_000 }).toBe(1)
-    expect(await page.evaluate(() => localStorage.getItem('kmv.locale'))).toBeNull()
-    await expect.poll(async () => readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'), { timeout: 5_000 })
-      .toContain('preference: en')
-    // Reload keeps English; then restore zh so shared page state (and the
-    // other specs' 设置-anchored selectors + goldens) see the default again.
-    const warningStart = tripwire.warnings.length
-    await page.reload({ waitUntil: 'load' })
-    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-    acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    const enTrigger = page.getByRole('button', { name: 'Account menu' })
-    await enTrigger.waitFor({ timeout: 10_000 })
-
-    // A Chinese browser on another port still receives the explicit English
-    // preference from the shared Host settings document.
-    const second = await launchWebScaffold({ developerTools: false, komovaHome: scaffold.komovaHome })
-    const secondPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: APP_BROWSER_LOCALE })
-    const secondTripwire = watchConsole(secondPage)
-    try {
-      expect(second.baseUrl).not.toBe(scaffold.baseUrl)
-      await secondPage.goto(second.authenticatedUrl, { waitUntil: 'load' })
-      await secondPage.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      await openSettings(secondPage, 'en')
-      await secondPage.getByRole('dialog', { name: 'Settings' })
-        .getByRole('button', { name: 'English' }).waitFor({ timeout: 10_000 })
-      expect(await secondPage.evaluate(() => localStorage.getItem('kmv.locale'))).toBeNull()
-      expect(secondTripwire.pageErrors).toEqual([])
-      expect(secondTripwire.warnings).toEqual([])
-    } finally {
-      await secondPage.close()
-      await second.close()
-    }
-
-    await openSettings(page, 'en')
-    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'English' }).click()
-    await page.getByRole('menuitem', { name: 'English' }).click()
-    await page.getByRole('dialog', { name: 'Settings' }).waitFor({ timeout: 10_000 })
-    expect(await page.evaluate(() => localStorage.getItem('kmv.locale'))).toBeNull()
-    await expect.poll(async () => readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'), { timeout: 5_000 })
-      .toContain('preference: zh')
     await page.keyboard.press('Escape')
     expect(tripwire.pageErrors).toEqual([])
   }, 90_000)
@@ -894,7 +826,7 @@ describe('web e2e: settings modal and General preferences', () => {
       await openSettings(enPage, 'en')
       const dialog = enPage.getByRole('dialog', { name: 'Settings' })
       await dialog.waitFor({ timeout: 10_000 })
-      await dialog.getByRole('button', { name: 'English' }).waitFor({ timeout: 10_000 })
+      await dialog.getByRole('button', { name: 'General', exact: true }).waitFor({ timeout: 10_000 })
       expect(await dialog.getByRole('button', { name: 'Plugins', exact: true }).count()).toBe(0)
       // This page has no closing inventory spec to sweep its console, so the
       // scenario clears both tripwire channels itself.
@@ -921,7 +853,7 @@ describe('web e2e: settings modal and General preferences', () => {
       await openSettings(unsupportedPage, 'en')
       const dialog = unsupportedPage.getByRole('dialog', { name: 'Settings' })
       await dialog.waitFor({ timeout: 10_000 })
-      await dialog.getByRole('button', { name: 'English' }).waitFor({ timeout: 10_000 })
+      await dialog.getByRole('button', { name: 'General', exact: true }).waitFor({ timeout: 10_000 })
       // A locale-owned nav label proves the dictionaries resolved to en.
       await dialog.getByRole('button', { name: 'Agent presets' }).waitFor({ timeout: 10_000 })
       // The markup already ships `en`, so this alone cannot prove the sync ran

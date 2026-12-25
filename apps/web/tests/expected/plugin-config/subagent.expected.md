@@ -9,11 +9,11 @@
   - textbox "Maximum recursion depth":
     - /placeholder: ""
     - text: "2"
-  - text: Subagent and 行数量上限
-  - button "Subagent and 行数量上限Instructions"
+  - text: Subagent parallelism limit
+  - button "About the Subagent parallelism limit"
   - text: Overridden
   - button "Reset to default"
-  - textbox "Subagent and 行数量上限":
+  - textbox "Subagent parallelism limit":
     - /placeholder: ""
     - text: "12"
 - region "Model selection":

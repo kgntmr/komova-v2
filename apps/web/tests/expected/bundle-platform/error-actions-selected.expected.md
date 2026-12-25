@@ -1,6 +1,6 @@
 - heading "host-platform-only" [level=3]
-- text: v1.0.0 Inactive
-- status: This plugin does not support this operating system.，仅支持 freebsd
+- text: v1.0.0 Not running
+- status: This plugin does not support this operating system; it only supports freebsd.
 - status
 - switch "Enable host-platform-only" [checked]: Disable
 - button "Uninstall host-platform-only": Uninstall

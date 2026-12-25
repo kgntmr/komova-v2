@@ -5,5 +5,5 @@
     - /placeholder: for example kmv-plugin-desk-pet
   - button "Install guide and examples"
   - button "Registry Mainland China mirror"
-  - note: Install only plugins you trust: they run with your permissions and can damage Komova or leak your data. On-demand official plugins offer Update when their version differs from Komova. To update other plugins, uninstall and reinstall them.
+  - note: "Install only plugins you trust: they run with your permissions and can damage Komova or leak your data. On-demand official plugins offer Update when their version differs from Komova. To update other plugins, uninstall and reinstall them."
   - button "Install" [disabled]

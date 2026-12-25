@@ -1,10 +1,7 @@
 - region "Remote connection":
   - heading "Remote connection" [level=2]
   - status:
-    - paragraph: 当前地址无法用于跨设备Sign in。请用另一台设备能访问的地址重新启动Service。
-    - list:
-      - listitem: 两台设备在同一局域网时. You can 用局域网 IP。
-      - listitem: Passed VPN 或公网访问时. You can 用已开通访问的 VPN 地址或公网 IP。
+    - paragraph: This address cannot be used to sign in from another device; configure a reachable address, such as a LAN address or an already configured public or VPN address.
   - region "Access address":
     - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}
@@ -14,4 +11,4 @@
     - paragraph: HTTP sends login credentials without encryption. Use only on a trusted network.
   - region "Pairing requests":
     - heading "Pairing requests" [level=3]
-    - paragraph: 在另一台设备上Open此Application and Request to pair，核对两端Pairing code后再Approve
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.

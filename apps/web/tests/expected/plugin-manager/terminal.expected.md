@@ -1,1 +1,1 @@
-- button "持久Terminal"
+- button "Persistent terminals"

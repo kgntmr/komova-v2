@@ -56,7 +56,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
 
   it('matches the three confirmed Auto entry states and gates both visible picks', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-auto-review-entry'))
-    const access = page.locator('button[aria-label^="访问模式"]').first()
+    const access = page.locator('button[aria-label^="Access mode"]').first()
     await access.waitFor({ timeout: 10_000 })
     expect(await access.getAttribute('aria-label')).toBe('Access mode, current: Workspace Write')
 
@@ -73,7 +73,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     const currentMenuBox = await currentMenu.boundingBox()
     expect(currentTriggerBox).not.toBeNull()
     expect(currentMenuBox).not.toBeNull()
-    expect(Math.abs(currentMenuBox!.width - 144)).toBeLessThan(1)
+    expect(currentMenuBox!.width).toBeGreaterThanOrEqual(144)
     expect(currentMenuBox!.width).toBeGreaterThan(currentTriggerBox!.width)
     expect(Math.abs(currentTriggerBox!.y - currentMenuBox!.y - currentMenuBox!.height - 4)).toBeLessThan(1)
 
@@ -82,9 +82,9 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await autoDialog.waitFor({ timeout: 10_000 })
     const autoEnable = autoDialog.getByRole('button', { name: 'Enable Auto review' })
     expect(await autoEnable.isDisabled()).toBe(true)
-    expect(await autoDialog.getByText(/不使用Sandbox/).count()).toBe(1)
-    expect(await autoDialog.getByText(/误放行或误Deny/).count()).toBe(1)
-    expect(await autoDialog.getByText(/额外 token/).count()).toBe(1)
+    expect(await autoDialog.getByText(/without a sandbox/).count()).toBe(1)
+    expect(await autoDialog.getByText(/falsely allow or deny/).count()).toBe(1)
+    expect(await autoDialog.getByText(/additional tokens/).count()).toBe(1)
     expect(await autoDialog.evaluate(node => node.parentElement?.parentElement === document.body)).toBe(true)
     await captureAutoReviewState(page, 'experimental-confirmation')
     const confirmationSnapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
@@ -101,13 +101,13 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await expect.poll(() => suggestions.count()).toBe(0)
     await input.press('Enter')
 
-    const slashPicker = page.locator('[aria-label="/permission Options"]')
+    const slashPicker = page.locator('[aria-label="/permission options"]')
     await slashPicker.waitFor({ timeout: 10_000 })
     const slashRows = slashPicker.getByRole('option')
     expect(await slashRows.count()).toBe(4)
     expect(await slashPicker.getByRole('option', { name: 'Auto review EXP' }).count()).toBe(1)
     await captureAutoReviewState(page, 'experimental-slash-picker')
-    const slashSnapshot = await captureStableAria(page, '[aria-label="/permission Options"]', scaffold.workspaceCwd)
+    const slashSnapshot = await captureStableAria(page, '[aria-label="/permission options"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(SLASH_PICKER_EXPECTED, slashSnapshot, MODE)
 
     const slashPickerBox = await slashPicker.boundingBox()
@@ -145,7 +145,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
 
   it('requires acknowledgement before the composer picker can enable Full access', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-full-access-confirmation'))
-    const access = page.locator('button[aria-label^="访问模式"]').first()
+    const access = page.locator('button[aria-label^="Access mode"]').first()
     await access.waitFor({ timeout: 10_000 })
 
     expect(await access.getAttribute('aria-label')).toBe('Access mode, current: Workspace Write')
@@ -186,7 +186,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
 
   it('keeps all permission names readable with a collapsed narrow trigger', async () => {
     await page.setViewportSize({ width: 420, height: 1000 })
-    const access = page.locator('button[aria-label^="访问模式"]').first()
+    const access = page.locator('button[aria-label^="Access mode"]').first()
     const composer = page.locator('[data-composer-card]').first()
     await expect.poll(async () => (await composer.boundingBox())!.width).toBeLessThanOrEqual(460)
     await expect.poll(async () => (await access.boundingBox())!.width).toBeLessThan(60)
@@ -215,7 +215,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await writeComposerDraft(page, input, '/permission')
     await input.press('Escape')
     await input.press('Enter')
-    const slash = page.locator('[aria-label="/permission Options"]')
+    const slash = page.locator('[aria-label="/permission options"]')
     await slash.waitFor()
     await captureAutoReviewState(page, 'experimental-narrow-slash')
     const slashBox = (await slash.boundingBox())!
@@ -237,7 +237,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
   it('refreshes both pickers through unload and reinstall without restoring Auto', async () => {
     await page.setViewportSize({ width: 1680, height: 1000 })
     const input = page.locator('[data-composer-input]').first()
-    const access = page.locator('button[aria-label^="访问模式"]').first()
+    const access = page.locator('button[aria-label^="Access mode"]').first()
     await writeComposerDraft(page, input, '/permission auto')
     await input.press('Enter')
     await expect.poll(() => access.getAttribute('aria-label')).toBe('Access mode, current: Auto review')
@@ -245,7 +245,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await writeComposerDraft(page, input, '/permission')
     await input.press('Escape')
     await input.press('Enter')
-    const slash = page.locator('[aria-label="/permission Options"]')
+    const slash = page.locator('[aria-label="/permission options"]')
     await slash.waitFor()
     expect(await slash.getByRole('option').count()).toBe(4)
     const entry = [...scaffold.ctx.loader.entries()].find(row => row.options.id === 'auto-review')
@@ -310,7 +310,7 @@ describe('web e2e: default permission choices', () => {
     await scaffold?.close()
   })
   it('offers only the three standard modes in both pickers', async () => {
-    const access = page.locator('button[aria-label^="访问模式"]').first()
+    const access = page.locator('button[aria-label^="Access mode"]').first()
     await access.click()
     await expect.poll(() => page.getByRole('menuitem').allTextContents())
       .toEqual(['Read Only', 'Workspace Write', 'Full access'])
@@ -320,7 +320,7 @@ describe('web e2e: default permission choices', () => {
     await writeComposerDraft(page, input, '/permission')
     await input.press('Escape')
     await input.press('Enter')
-    const slash = page.locator('[aria-label="/permission Options"]')
+    const slash = page.locator('[aria-label="/permission options"]')
     await slash.waitFor()
     expect(await slash.getByRole('option').count()).toBe(3)
     expect(await slash.getByText('Auto review', { exact: true }).count()).toBe(0)

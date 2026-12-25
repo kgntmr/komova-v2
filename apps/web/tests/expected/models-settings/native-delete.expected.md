@@ -1,6 +1,6 @@
-- dialog "Delete minimax-cn？":
-  - heading "Delete minimax-cn？" [level=2]
+- dialog "Delete minimax-cn?":
+  - heading "Delete minimax-cn?" [level=2]
   - button "Close"
-  - paragraph: Delete minimax-cn 会Remove其配置；其使用的凭证（如有）由Other位置Manage，将会保留。
+  - paragraph: Deleting minimax-cn removes its configuration. Any credential it uses is managed elsewhere and will be kept.
   - button "Cancel"
   - button "Delete minimax-cn"

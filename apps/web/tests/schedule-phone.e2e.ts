@@ -25,9 +25,9 @@ interface ViewFacts {
 async function openTaskManager(page: Page, url: string): Promise<Locator> {
   await page.goto(url, { waitUntil: 'load' })
   await revealNavigationDrawer(page, 'en')
-  await page.getByRole('button', { name: 'Automation task', exact: true }).click()
+  await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
   const panel = page.getByTestId('task-manager-page')
-  await panel.getByRole('heading', { name: 'Automation task', exact: true }).waitFor({ timeout: 30_000 })
+  await panel.getByRole('heading', { name: 'Automation tasks', exact: true }).waitFor({ timeout: 30_000 })
   await page.evaluate(() => document.fonts.ready)
   return panel
 }
@@ -112,11 +112,11 @@ it('keeps the automation page on screen with its text fields at the touch step',
       })
       const detail = phonePanel.getByRole('complementary', { name: 'Task details', exact: true })
       await expectEditorAlignment(detail.getByRole('textbox', { name: 'Name', exact: true }))
-      await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Not saved的手机Draft')
+      await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('未保存的手机草稿')
       const task = (await scaffold.ctx.schedule.catalog()).find(item => item.title === PHONE_TASK_TITLE)
       if (task === undefined) throw new Error('phone task was not retained')
       await scaffold.ctx.schedule.edit({ id: task.id, action: 'update', expectedUpdatedAt: task.updatedAt ?? null,
-        patch: { prompt: 'Other窗口的LatestContent' } })
+        patch: { prompt: '其他窗口的最新内容' } })
       const recovery = detail.getByRole('button', { name: 'Review with my edits', exact: true })
       await recovery.waitFor()
       await recovery.scrollIntoViewIfNeeded()
@@ -139,8 +139,8 @@ it('keeps the automation page on screen with its text fields at the touch step',
       expect(recoveryBox!.x + recoveryBox!.width).toBeLessThanOrEqual(noticeBox!.x + noticeBox!.width)
       expect(await detail.getByRole('button', { name: 'Save changes', exact: true }).isDisabled()).toBe(true)
       await recovery.click()
-      expect(await detail.getByRole('textbox', { name: 'Name', exact: true }).inputValue()).toBe('Not saved的手机Draft')
-      expect(await detail.getByRole('textbox', { name: 'Content', exact: true }).inputValue()).toBe('Other窗口的LatestContent')
+      expect(await detail.getByRole('textbox', { name: 'Name', exact: true }).inputValue()).toBe('未保存的手机草稿')
+      expect(await detail.getByRole('textbox', { name: 'Instruction', exact: true }).inputValue()).toBe('其他窗口的最新内容')
       expect((await viewFacts(phonePage)).documentWidth).toBe(PHONE_PAGE_WIDTH)
       expect(await scaffold.ctx.schedule.view({ id: task.id })).toMatchObject({ title: PHONE_TASK_TITLE })
       await detail.getByRole('button', { name: 'Discard', exact: true }).click()
@@ -214,9 +214,9 @@ it.each([
     methods: 'Choose a creation method', manual: 'Create manually', title: 'Name', discard: 'Discard', cancel: 'Cancel',
     instruction: 'Instruction', create: 'Create',
     repeat: /^Repeat /, frequencies: ['Every month', 'Weekly', 'Once'] },
-  { locale: 'en', tasks: 'Automation task', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
+  { locale: 'en', tasks: 'Automation tasks', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
     methods: 'Choose a creation method', manual: 'Create manually', title: 'Name', discard: 'Discard', cancel: 'Cancel',
-    instruction: 'Content', create: 'Create',
+    instruction: 'Instruction', create: 'Create',
     repeat: /^Repeat /, frequencies: ['Every month', 'Weekly', 'Once'] },
 ] as const)('keeps both editor modes inside a narrow pane with the sidebar open ($locale)', async (copy) => {
   const scaffold = await launchWebScaffold()

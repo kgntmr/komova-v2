@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -18,8 +18,8 @@
       - text: sk-messa••••••••••ding
       - button "Replace API key"
       - button "Clear API key"
-      - region "Model":
-        - button "Model" [expanded]
+      - region "Models":
+        - button "Models" [expanded]
         - text: deepseek-flash DeepSeek-V4.1-Flash
         - button "Model options 1"
         - button "Delete model 1"
@@ -36,15 +36,15 @@
         - group "Retry policy":
           - text: Retry policy
           - combobox "Retry policy":
-            - option "Default（Transient errors）" [selected]
+            - option "Default (Transient errors)" [selected]
             - option "Transient errors"
             - option "All errors"
       - button "Cancel"
-      - button "Save"
+      - button "Apply"
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort": Default
+    - button "Default auxiliary model · Reasoning levels": Default

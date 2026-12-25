@@ -119,7 +119,7 @@ async function assertQrDetails(section: Locator): Promise<void> {
   expect(timerBox).not.toBeNull()
   expect(detailsBox).not.toBeNull()
   expect(bannerBox).not.toBeNull()
-  expect(await qr.getByText('扫码后直接Sign in', { exact: true }).count()).toBe(0)
+  expect(await qr.getByText('扫码后直接登录', { exact: true }).count()).toBe(0)
   expect(timerBox!.y).toBeGreaterThan(code!.y + code!.height)
   expect(Math.abs(timerBox!.x + timerBox!.width / 2 - code!.x - code!.width / 2)).toBeLessThanOrEqual(1)
   expect(await timer.locator('..').evaluate(element => getComputedStyle(element).marginBottom)).toBe('16px')
@@ -173,7 +173,7 @@ async function snapshot(page: Page, fixture: RemoteConnectionFixture, name: stri
   const aria = await captureStableAria(page, 'section[aria-label="Remote connection"]', fixture.root, {
     replacements: [[fixture.authenticatedUrl, '{{access-address}}?token={{login-token}}'], [fixture.url, '{{access-address}}']],
   })
-  await compareOrRefreshGolden(join(EXPECTED, `${name}.expected.md`), aria.replace(/\d+ 秒后过期/gu, 'Expires in {{seconds}}s'), MODE)
+  await compareOrRefreshGolden(join(EXPECTED, `${name}.expected.md`), aria.replace(/Expires in \d+s/gu, 'Expires in {{seconds}}s'), MODE)
 }
 
 async function snapshotDisabledAddress(page: Page, fixture: RemoteConnectionFixture): Promise<void> {
@@ -457,11 +457,8 @@ describe('web e2e: one-use QR browser login', () => {
   it.each([
     {
       name: 'unreachable', hostname: '127.0.0.1', options: {},
-      warning: '当前地址无法用于跨设备Sign in。请用另一台设备能访问的地址重新启动Service。',
-      steps: [
-        '两台设备在同一局域网时. You can 用局域网 IP。',
-        'Passed VPN 或公网访问时. You can 用已开通访问的 VPN 地址或公网 IP。',
-      ],
+      warning: 'This address cannot be used to sign in from another device; configure a reachable address, such as a LAN address or an already configured public or VPN address.',
+      steps: [],
     },
     {
       name: 'untrusted', hostname: 'untrusted-remote.test', options: { extraOverlayPath: UNTRUSTED_OVERLAY },
@@ -561,7 +558,7 @@ describe('web e2e: one-use QR browser login', () => {
           const failure = address.getByRole('alert')
           await failure.waitFor()
           expect(await failure.textContent()).toBe('Could not load remote connection settings. Try again.')
-          const retry = address.getByRole('button', { name: 'Retry', exact: true })
+          const retry = address.getByRole('button', { name: 'Try again', exact: true })
           expect(await retry.isEnabled()).toBe(true)
           expect((await retry.boundingBox())!.height).toBe(28)
           expect(await section.getByRole('region', { name: 'QR code login', exact: true }).count()).toBe(0)
@@ -606,8 +603,8 @@ describe('web e2e: one-use QR browser login', () => {
         await page.setViewportSize(viewport)
         await page.emulateMedia({ colorScheme })
         await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(colorScheme)
-        await dialog.getByRole('button', { name: 'Model', exact: true }).click()
-        const modelsHeading = dialog.getByRole('heading', { name: 'Model', level: 2, exact: true })
+        await dialog.getByRole('button', { name: 'Models', exact: true }).click()
+        const modelsHeading = dialog.getByRole('heading', { name: 'Models', level: 2, exact: true })
         await modelsHeading.locator('..').locator('..').locator(':scope > ul').waitFor({ state: 'attached' })
         const models = await headingTypography(modelsHeading, 4)
         expect(models.title).toMatchObject({ fontSize: '16px', lineHeight: '24px', fontWeight: '500' })
@@ -678,8 +675,8 @@ describe('web e2e: one-use QR browser login', () => {
       expect(await linkSection.getByRole('button').count()).toBe(1)
       expect(await linkSection.locator('code').textContent()).toBe(secure.url)
       expect(await section.getByRole('alert').count()).toBe(0)
-      expect(await section.getByRole('button', { name: 'Retry', exact: true }).count()).toBe(0)
-      expect(await section.getByText('无法获取Sign-in link，请Retry', { exact: true }).count()).toBe(0)
+      expect(await section.getByRole('button', { name: 'Try again', exact: true }).count()).toBe(0)
+      expect(await section.getByText('无法获取登录链接，请重试', { exact: true }).count()).toBe(0)
       await snapshot(page, secure, 'address-token-unavailable', secure.url)
       const readsBeforeCopy = reads
       await linkSection.getByRole('button', { name: 'Copy link', exact: true }).click()
@@ -1342,7 +1339,7 @@ describe('web e2e: one-use QR browser login', () => {
       await page.goto(scaffold.authenticatedUrl)
       await onboarding
       const section = await openRemoteSettings(page)
-      const extension = page.getByRole('region', { name: 'ConnectOptions', exact: true })
+      const extension = page.getByRole('region', { name: 'Remote connection options', exact: true })
       const additional = await scaffold.ctx.loader.create({ name: '@fixture/remote-connection-extension' })
       await extension.waitFor()
       const screenshots = process.env['KMV_REMOTE_CONNECTION_SCREENSHOTS']
@@ -1358,24 +1355,24 @@ describe('web e2e: one-use QR browser login', () => {
       const initialSvg = await svg.innerHTML()
       const nav = page.getByRole('dialog', { name: 'Settings', exact: true })
         .getByRole('button', { name: 'Remote connection', exact: true })
-      const custom = page.getByRole('region', { name: 'CustomRemote connection', exact: true })
+      const custom = page.getByRole('region', { name: 'Custom remote connection', exact: true })
       const linkCard = section.getByRole('region', { name: 'Access address', exact: true })
       await expect.poll(() => linkCard.locator('code').textContent()).toBe(scaffold.authenticatedUrl)
       expect(await nav.count()).toBe(1)
       expect(await svg.innerHTML()).toBe(initialSvg)
       expect(await section.getByRole('button', { name: 'Copy link', exact: true }).isEnabled()).toBe(true)
-      const details = extension.getByRole('checkbox', { name: '显示邀请Details', exact: true })
-      await extension.getByText('在此BrowserInspect当前邀请的Status和编号', { exact: true }).waitFor()
-      expect(await extension.getByRole('status', { name: '附加Options中的邀请编号' }).count()).toBe(0)
+      const details = extension.getByRole('checkbox', { name: 'Show invitation details', exact: true })
+      await extension.getByText('View the current invitation status and ID in this browser', { exact: true }).waitFor()
+      expect(await extension.getByRole('status', { name: 'Invitation ID in additional options' }).count()).toBe(0)
       await details.check()
-      expect(await extension.getByRole('status', { name: '附加Options中的邀请编号' }).textContent()).toBe(invitationId)
+      expect(await extension.getByRole('status', { name: 'Invitation ID in additional options' }).textContent()).toBe(invitationId)
       expect(await extension.locator('dl dt').count()).toBe(2)
       expect(await extension.locator('dl dd').count()).toBe(2)
       expect(await extension.locator('dl code').textContent()).toBe(invitationId)
       const refreshed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/remoteConnection/status')
-      await extension.getByRole('button', { name: 'RefreshConnectStatus', exact: true }).click()
+      await extension.getByRole('button', { name: 'Refresh connection status', exact: true }).click()
       expect((await refreshed).status()).toBe(200)
-      await extension.getByRole('status').filter({ hasText: '等待扫码' }).waitFor()
+      await extension.getByRole('status').filter({ hasText: 'Waiting for scan' }).waitFor()
       expect(await svg.innerHTML()).toBe(initialSvg)
       const loginUrl = await section.getByRole('region', { name: 'Access address', exact: true }).locator('code').textContent()
       expect(loginUrl).not.toBeNull()
@@ -1387,7 +1384,7 @@ describe('web e2e: one-use QR browser login', () => {
       const extendedAria = await captureStableAria(page, '[data-slot="settings.section"]', scaffold.workspaceCwd, {
         replacements: [[loginUrl!, '{{access-address}}?token={{login-token}}'], [invitationId, '{{invitation-id}}'], [lastLogin, '{{last-login}}']],
       })
-      await compareOrRefreshGolden(join(EXPECTED, 'extensions.expected.md'), extendedAria.replace(/\d+ 秒后过期/gu, 'Expires in {{seconds}}s'), MODE)
+      await compareOrRefreshGolden(join(EXPECTED, 'extensions.expected.md'), extendedAria.replace(/Expires in \d+s/gu, 'Expires in {{seconds}}s'), MODE)
       for (const viewport of [{ width: 1200, height: 1200 }, MOBILE]) {
         await page.setViewportSize(viewport)
         for (const colorScheme of ['light', 'dark'] as const) {
@@ -1446,17 +1443,17 @@ describe('web e2e: one-use QR browser login', () => {
       expect(await section.count()).toBe(0)
       expect(await page.getByRole('region', { name: 'Pairing requests', exact: true }).count()).toBe(0)
       expect(await details.isChecked()).toBe(true)
-      expect(await extension.getByRole('status', { name: '附加Options中的邀请编号' }).textContent()).toBe(invitationId)
-      expect(await custom.getByRole('status', { name: '邀请编号' }).textContent()).toBe(invitationId)
-      await custom.getByText('邀请Status: pending', { exact: true }).waitFor()
+      expect(await extension.getByRole('status', { name: 'Invitation ID in additional options' }).textContent()).toBe(invitationId)
+      expect(await custom.getByRole('status', { name: 'Invitation ID' }).textContent()).toBe(invitationId)
+      await custom.getByText('Invitation state: pending', { exact: true }).waitFor()
       await compareOrRefreshGolden(join(EXPECTED, 'replacement.expected.md'),
-        await captureStableAria(page, 'section[aria-label="CustomRemote connection"]', scaffold.workspaceCwd, {
+        await captureStableAria(page, 'section[aria-label="Custom remote connection"]', scaffold.workspaceCwd, {
           replacements: [[`${scaffold.baseUrl}/`, '{{access-address}}'], [invitationId, '{{invitation-id}}']],
         }), MODE)
 
       await custom.getByRole('button', { name: 'Reload', exact: true }).click()
-      await custom.getByText('邀请Status: pending', { exact: true }).waitFor()
-      expect(await custom.getByRole('status', { name: '邀请编号' }).textContent()).toBe(invitationId)
+      await custom.getByText('Invitation state: pending', { exact: true }).waitFor()
+      expect(await custom.getByRole('status', { name: 'Invitation ID' }).textContent()).toBe(invitationId)
       scaffold.ctx.loader.remove(replacement)
       await svg.waitFor()
       await section.getByRole('region', { name: 'Pairing requests', exact: true }).waitFor()
@@ -1473,18 +1470,18 @@ describe('web e2e: one-use QR browser login', () => {
 
       const nextReplacement = await scaffold.ctx.loader.create({ name: '@fixture/remote-connection' })
       await custom.waitFor()
-      await custom.getByRole('button', { name: 'Cancel邀请', exact: true }).click()
-      await custom.getByText('邀请Status: cancelled', { exact: true }).waitFor()
-      expect(await custom.getByRole('status', { name: '邀请编号' }).textContent()).toBe('')
+      await custom.getByRole('button', { name: 'Cancel invitation', exact: true }).click()
+      await custom.getByText('Invitation state: cancelled', { exact: true }).waitFor()
+      expect(await custom.getByRole('status', { name: 'Invitation ID' }).textContent()).toBe('')
       const recreated = page.waitForResponse(response => new URL(response.url()).pathname === '/api/remoteConnection/create')
-      await custom.getByRole('button', { name: 'Generation新邀请', exact: true }).click()
+      await custom.getByRole('button', { name: 'Create invitation', exact: true }).click()
       const response = await recreated
       expect(response.status()).toBe(200)
       const next = await response.json() as { result: { ok: boolean; value: { id: string } } }
       expect(next.result.ok).toBe(true)
       expect(next.result.value.id).not.toBe(invitationId)
-      await expect.poll(() => custom.getByRole('status', { name: '邀请编号' }).textContent()).toBe(next.result.value.id)
-      await custom.getByRole('button', { name: 'CloseSettings', exact: true }).click()
+      await expect.poll(() => custom.getByRole('status', { name: 'Invitation ID' }).textContent()).toBe(next.result.value.id)
+      await custom.getByRole('button', { name: 'Close settings', exact: true }).click()
       expect(await page.getByRole('dialog', { name: 'Settings', exact: true }).count()).toBe(0)
       scaffold.ctx.loader.remove(nextReplacement)
       expect(console.pageErrors).toEqual([])

@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list
   - tablist "How to add":
@@ -59,18 +59,18 @@
       - option "xiaomi-token-plan-sgp"
       - option "zai"
       - option "zai-coding-cn"
-    - region "Model":
-      - button "Model" [expanded]
+    - region "Models":
+      - button "Models" [expanded]
       - button "Fetch available models"
       - paragraph: Using every model in the built-in catalog. After you pick or add models, only the listed ones are offered.
       - button "Add model"
     - region "Advanced settings":
       - button "Advanced settings"
     - button "Cancel"
-    - button "Save"
+    - button "Apply"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort" [disabled]: Default
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

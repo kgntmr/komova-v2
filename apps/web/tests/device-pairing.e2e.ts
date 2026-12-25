@@ -442,7 +442,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
       fileURLToPath(new URL('./expected/device-pairing/coexistence.expected.md', import.meta.url)),
       (await captureStableAria(owner, 'section[aria-label="Remote connection"]', fixture.root, {
         replacements: [[fixture.authenticatedUrl, '{{access-address}}?token={{login-token}}'], [fixture.url, '{{access-address}}'], [code, '{{pairing-code}}']],
-      })).replace(/\d+ 秒后过期/gu, 'Expires in {{seconds}}s'), webSnapshotMode(),
+      })).replace(/Expires in \d+s/gu, 'Expires in {{seconds}}s'), webSnapshotMode(),
     )
 
     await approvals.getByRole('button', { name: 'Approve', exact: true }).click()

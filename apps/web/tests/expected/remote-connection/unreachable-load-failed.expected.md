@@ -2,10 +2,10 @@
   - heading "Remote connection" [level=2]
   - region "Access address":
     - heading "Access address" [level=3]
-    - alert: 无法加载远程Connection settings，请Retry
-    - button "Retry"
+    - alert: Could not load remote connection settings. Try again.
+    - button "Try again"
     - code: {{current-origin}}
     - button "Copy link" [disabled]
   - region "Pairing requests":
     - heading "Pairing requests" [level=3]
-    - paragraph: 在另一台设备上Open此Application and Request to pair，核对两端Pairing code后再Approve
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.

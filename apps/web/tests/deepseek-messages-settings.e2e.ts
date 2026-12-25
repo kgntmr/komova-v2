@@ -79,7 +79,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['deepseek-official', 'google', '
       await page.goto(scaffold.authenticatedUrl)
       await openSettings(page, 'en')
       const dialog = page.getByRole('dialog', { name: 'Settings' })
-      await dialog.getByRole('button', { name: 'Model', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Models', exact: true }).click()
       const edit = dialog.getByRole('button', { name: `Edit ${messages ? 'DeepSeek API (deepseek-official)' : provider}`, exact: true })
       await edit.click()
       // This row's card alone, found by the row's name because an open row has
@@ -101,7 +101,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['deepseek-official', 'google', '
       expect((await runtime.credentials.resolve(ref))?.source).toBe('file')
       await edit.click()
       await clear.click()
-      await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
       await expect.poll(() => key.count(), { timeout: 10_000 }).toBe(0)
       await generate()
       expect(calls).toHaveLength(2)
@@ -143,7 +143,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       await page.goto(scaffold.authenticatedUrl)
       await openSettings(page, 'en')
       const dialog = page.getByRole('dialog', { name: 'Settings' })
-      await dialog.getByRole('button', { name: 'Model', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Models', exact: true }).click()
       const edit = dialog.getByRole('button', { name: 'Edit anthropic', exact: true })
       await edit.click()
       // This row's card alone, found by the row's name because an open row has
@@ -155,7 +155,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       const clear = card.getByRole('button', { name: 'Clear API key', exact: true })
       const savedPreview = card.getByText(`fixture-prote${'•'.repeat(8)}-key`, { exact: true })
       // A click here lands outside the key field and on no control.
-      const elsewhere = dialog.getByRole('heading', { name: 'Model', exact: true })
+      const elsewhere = dialog.getByRole('heading', { name: 'Models', exact: true })
       await savedPreview.waitFor()
       expect(await key.count()).toBe(0)
       expect(await page.locator('body').innerHTML()).not.toContain('fixture-protected-old-key')
@@ -198,7 +198,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       await replace.click()
       expect(await key.inputValue()).toBe('fixture-new-key')
       expect(await key.getAttribute('type')).toBe('password')
-      await card.getByRole('button', { name: 'Save', exact: true }).click()
+      await card.getByRole('button', { name: 'Apply', exact: true }).click()
       // The editor closes before the save's reload lands, and an Edit press
       // while the settings snapshot is loading is dropped. The saved notice is
       // published by that reload's completion, so waiting for it also makes the
@@ -226,10 +226,10 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.getByRole('dialog', { name: 'Get started', exact: true }).getByRole('button', { name: 'Add API Key', exact: true }).click()
-      await page.getByRole('dialog', { name: 'Add an API key to get started' }).getByRole('button', { name: 'Set up later' }).click()
+      await page.getByRole('dialog', { name: 'Add an API key to get started' }).getByRole('button', { name: 'Configure later' }).click()
       await openSettings(page, 'en')
       const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
-      await dialog.getByRole('button', { name: 'Model', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Models', exact: true }).click()
       const setup = dialog.getByText('DeepSeek API', { exact: true }).locator('xpath=ancestor::li')
       await dialog.getByRole('button', { name: 'Add model provider' }).click()
       await dialog.getByRole('tab', { name: 'Custom model API' }).click()
@@ -291,7 +291,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     await onboarding.waitFor({ state: 'detached' })
     await openSettings(page, 'en')
     const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
-    await dialog.getByRole('button', { name: 'Model', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Models', exact: true }).click()
     await dialog.getByText('DeepSeek API', { exact: true }).waitFor()
     expect(await dialog.getByText('DeepSeek API', { exact: true }).count()).toBe(1)
     await dialog.getByText('DeepSeek API', { exact: true }).locator('xpath=ancestor::li').getByRole('button', { name: 'Edit' }).click()
@@ -311,7 +311,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     await messages.getByRole('button', { name: 'Model options 1', exact: true }).click()
     expect(await messages.getByLabel('Model ID 1').inputValue()).toBe('deepseek-flash')
     await messages.getByLabel('Display name 1', { exact: true }).fill('Messages Flash')
-    await messages.getByRole('button', { name: 'Save', exact: true }).click()
+    await messages.getByRole('button', { name: 'Apply', exact: true }).click()
     await dialog.getByText('Saved DeepSeek API (deepseek-official).', { exact: true }).waitFor()
 
     const settings = await readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
@@ -340,7 +340,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: DeepSeek Messages sett
     expect(await readFile(join(scaffold.komovaHome, '.credentials.yaml'), 'utf8')).toBe(credentials)
     await page.keyboard.press('Escape')
     await connectFreshWorkspaceEn(page, scaffold.workspaceCwd, 'messages-settings-e2e')
-    await page.getByRole('button', { name: /^Choose models/ }).click()
+    await page.getByRole('button', { name: /^Select model/ }).click()
     await page.getByRole('menuitem', { name: /Model/ }).click()
     await page.getByRole('menuitemradio', { name: 'Messages Flash', exact: true }).waitFor()
     await compareOrRefreshGolden(join(EXPECTED, 'picker.expected.md'),

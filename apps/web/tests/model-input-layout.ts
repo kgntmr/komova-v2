@@ -48,7 +48,7 @@ export async function assertModelInputLayout(page: Page, editor: Locator): Promi
       expect(Math.abs(id.y - name.y)).toBeLessThan(1)
       expect(name.x).toBeGreaterThanOrEqual(id.x + id.width)
     }
-    const overflowing = await editor.getByRole('region', { name: 'Model', exact: true }).evaluate((region) => {
+    const overflowing = await editor.getByRole('region', { name: 'Models', exact: true }).evaluate((region) => {
       const widths = []
       for (let element: Element | null = region; element !== null; element = element.parentElement) {
         if (element === region || /auto|scroll/.test(getComputedStyle(element).overflowY)) {

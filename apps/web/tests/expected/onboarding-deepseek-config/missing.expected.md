@@ -4,6 +4,6 @@
   - text: API key
   - button "Authentication details": "?"
   - textbox "API key":
-    - /placeholder: Enter API key
-  - button "Set up later"
-  - button "Save and Continue" [disabled]
+    - /placeholder: Enter your API key
+  - button "Configure later"
+  - button "Save and continue" [disabled]

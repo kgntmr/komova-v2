@@ -6,4 +6,4 @@
 - button "Tencent Meeting"
 - button "Notion"
 - button "Tencent Docs"
-- button "Expand其余 1 项"
+- button "Show 1 more"

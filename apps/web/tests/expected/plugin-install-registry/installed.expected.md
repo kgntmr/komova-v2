@@ -2,18 +2,18 @@
   - button "Close"
   - status: Installed
   - paragraph: mirrored-package
-  - paragraph: Revision 2.0.0
+  - paragraph: Version 2.0.0
   - button "Hide install details" [expanded]
-  - paragraph: Install位置：{{cwd}}/.kmv-home/profiles/scaffold
-  - paragraph: 第 1 次 · Mainland China mirror
+  - paragraph: Installs into {{cwd}}/.kmv-home/profiles/scaffold
+  - paragraph: Attempt 1 · Mainland China mirror
   - text: Failed $
-  - group "命令第 1 行": pnpm add mirrored-package --registry=https://registry.npmmirror.com/
-  - text: Exit code 1
+  - group "Command line 1": pnpm add mirrored-package --registry=https://registry.npmmirror.com/
+  - text: exit code 1
   - button "Copy"
   - text: "ERR_PNPM_META_FETCH_FAIL GET https://registry.npmmirror.com/mirrored-package: socket hang up"
-  - paragraph: 第 2 次 · Official npm registry
-  - text: Completed $ pnpm add mirrored-package
+  - paragraph: Attempt 2 · Official npm registry
+  - text: Done $ pnpm add mirrored-package
   - button "Copy"
   - text: Installed from the registry pnpm names
-  - paragraph: 完整日志：{{cwd}}/.kmv-home/profiles/scaffold/.plugin-manager/logs/operation-{{suffix}}/pnpm.log
+  - paragraph: "Full log: {{cwd}}/.kmv-home/profiles/scaffold/.plugin-manager/logs/operation-{{suffix}}/pnpm.log"
   - button "Enable now"

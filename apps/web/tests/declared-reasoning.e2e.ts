@@ -73,7 +73,7 @@ describe.skipIf(MODE === 'record').each([
 
   it('offers exactly the declared levels and records the picked one', async () => {
     onTestFailed(() => saveFailureShot(page, `web-e2e-declared-reasoning-${engine.name()}`))
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     await trigger.waitFor({ timeout: 15_000 })
     await trigger.click()
     await page.getByRole('menuitem', { name: /Effort/ }).click()
@@ -133,7 +133,7 @@ describe.skipIf(MODE === 'record').each([
 
   it('opens from the pointer with keyboard focus and closes from the trigger in every pane', async () => {
     onTestFailed(() => saveFailureShot(page, `web-e2e-model-trigger-${engine.name()}`))
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const menu = page.getByRole('menu')
     for (const pane of ['root', 'model', 'effort']) {
       await page.locator('[data-composer-input][contenteditable="true"]').focus()
@@ -165,7 +165,7 @@ describe.skipIf(MODE === 'record').each([
     }
     page.on('request', countSelection)
     onTestFinished(() => { page.off('request', countSelection) })
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const menu = page.getByRole('menu')
     await trigger.click()
     await page.getByRole('menuitem', { name: /^Model/ }).click()

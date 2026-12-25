@@ -2,7 +2,7 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
@@ -18,7 +18,7 @@
         - text: Work with code, files, and information. Suitable for most tasks, with search, editing, terminal commands, and other tools available as needed.
       - 'button "Mode details: Standard mode"': Mode details
       - 'button "How to use: Standard mode"': How to use
-      - 'button "Review settings: Standard mode"': Review settings
+      - 'button "View configuration: Standard mode"': View configuration
     - listitem:
       - 'button "Set as new task default: Chat mode"':
         - text: Chat mode Built-in
@@ -26,23 +26,23 @@
         - text: A simple web-style chat. It searches the web and reads links as needed, and does not read or change files or run commands.
       - 'button "Mode details: Chat mode"': Mode details
       - 'button "How to use: Chat mode"': How to use
-      - 'button "Review settings: Chat mode"': Review settings
+      - 'button "View configuration: Chat mode"': View configuration
     - listitem:
       - 'button "Set as new task default: PTC mode"':
         - text: PTC mode Built-in
         - code: ptc
-        - text: 包含Standard mode的所有能力，更适合批量CallsTOOL， and 对Result进行Filter、整理、去重、Statistics或汇总的To-dos。
+        - text: Includes all Standard mode capabilities. Better suited to tasks that call tools in batches and then filter, organize, deduplicate, count, or summarize the results.
       - 'button "Mode details: PTC mode"': Mode details
       - 'button "How to use: PTC mode"': How to use
-      - 'button "Review settings: PTC mode"': Review settings
+      - 'button "View configuration: PTC mode"': View configuration
     - listitem:
       - 'button "Set as new task default: Minimal mode"':
         - text: Minimal mode Built-in
         - code: minimal
-        - text: Agent 使用Terminal和ImageReadTOOL， and 支持ContextCompact，适合Tests和对比其基础表现。
+        - text: The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance.
       - 'button "Mode details: Minimal mode"': Mode details
       - 'button "How to use: Minimal mode"': How to use
-      - 'button "Review settings: Minimal mode"': Review settings
+      - 'button "View configuration: Minimal mode"': View configuration
     - listitem:
       - 'button "Set as new task default: Creator mode"':
         - text: Creator mode Built-in
@@ -50,6 +50,6 @@
         - text: Customize Komova through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode.
       - 'button "Mode details: Creator mode"': Mode details
       - 'button "How to use: Creator mode"': How to use
-      - 'button "Review settings: Creator mode"': Review settings
+      - 'button "View configuration: Creator mode"': View configuration
   - heading "Custom" [level=3]
   - button "Let the agent help me create a preset"

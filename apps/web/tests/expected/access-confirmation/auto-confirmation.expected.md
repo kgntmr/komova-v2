@@ -1,8 +1,8 @@
 - dialog "Enable Auto review (experimental)?":
   - heading "Enable Auto review (experimental)?" [level=2]
   - button "Close"
-  - paragraph: Auto review不使用Sandbox。每次原生Tool call和 PTC 内层Calls前，都会由与当前 agent 相同的Model进行审查；审查Deny的Calls由你Approve或Deny。此功能仍属Experimental. You can 能误放行或误Deny， and 会消耗额外 token。
-  - checkbox "我已了解这些风险， and 愿意Continue"
-  - text: 我已了解这些风险， and 愿意Continue
+  - paragraph: Auto review runs without a sandbox. Before every native tool call and PTC inner call, the same model as the current agent reviews whether to allow it; you approve or reject each call it denies. This feature is experimental, can falsely allow or deny actions, and uses additional tokens.
+  - checkbox "I understand these risks and want to continue"
+  - text: I understand these risks and want to continue
   - button "Cancel"
   - button "Enable Auto review" [disabled]

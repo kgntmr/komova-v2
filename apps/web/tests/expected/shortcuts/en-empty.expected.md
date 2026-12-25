@@ -8,4 +8,4 @@
   - status: No matching shortcuts
   - contentinfo:
     - button "Restore all defaults"
-    - text: 1 项Customized
+    - text: 1 customized

@@ -341,7 +341,7 @@ it.skipIf(MODE === 'record').each(['en-US', 'en'])('fills the spreadsheet pane w
         await arrow.click()
         await expect.poll(() => tabScroller.evaluate(node => node.scrollLeft)).toBeCloseTo(target, 0)
       }
-      const sheetName = direction === 'right' ? '填写Instructions' : '会议信息'
+      const sheetName = direction === 'right' ? '填写说明' : '会议信息'
       await excel.locator('.luckysheet-sheets-item-name').getByText(sheetName, { exact: true }).click()
       await expect.poll(() => activeSheet.innerText()).toBe(sheetName)
       await expectExcelLayout(excel)
@@ -727,8 +727,8 @@ else process.exit(1);
       writeFile(join(cwd, 'meeting.xlsx'), await meetingMinutesFixture()),
       writeFile(join(cwd, 'literal-html.xlsx'), await excelHtmlFixture()),
       writeFile(join(cwd, 'budget.xls'), xlsFixture()),
-      writeFile(join(cwd, 'table.csv'), '00123,"English,字段","=SUM(1,2)"\n2024-03-01,,TRUE'),
-      writeFile(join(cwd, 'table.tsv'), '00123\u0009"English\u0009字段"\u0009=SUM(1,2)\n2024-03-01\u0009\u0009TRUE'),
+      writeFile(join(cwd, 'table.csv'), '00123,"中文,字段","=SUM(1,2)"\n2024-03-01,,TRUE'),
+      writeFile(join(cwd, 'table.tsv'), '00123\t"中文\t字段"\t=SUM(1,2)\n2024-03-01\t\tTRUE'),
       ...['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].map(extension => writeFile(join(cwd, `unavailable.${extension}`), Buffer.from('PK\u0003\u0004OFFICE_BINARY_PREVIEW'))),
       writeFile(join(cwd, 'clip.mp4'), Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70])),
     ])
@@ -1447,7 +1447,7 @@ else process.exit(1);
     const formulaWarning = excel.locator('[data-excel-formula-warning]')
     await formulaWarning.hover()
     await page.getByText('This workbook contains formulas. Displayed results may be missing or inaccurate.', { exact: true }).waitFor()
-    await sheetTabs.getByText('Statistics看板', { exact: true }).click()
+    await sheetTabs.getByText('统计看板', { exact: true }).click()
     await expect.poll(() => excel.locator('.fortune-name-box').innerText()).toBe('A1')
     await successShot(page, 'excel-meeting')
     await openFile('budget.xls')
@@ -1516,7 +1516,7 @@ else process.exit(1);
       await viewer.click()
       await page.getByRole('menuitem', { name: 'Spreadsheet', exact: true }).click()
       await excel.getByText(extension.toUpperCase(), { exact: true }).waitFor()
-      await writeFile(join(cwd, `table.${extension}`), extension === 'csv' ? 'Updated 00999,' : 'Updated 00999\u0009')
+      await writeFile(join(cwd, `table.${extension}`), extension === 'csv' ? 'Updated 00999,' : 'Updated 00999\\t')
       await preview.locator('[data-textpreview-tool="reload"]').click()
       await expect.poll(() => excel.locator('.fortune-fx-input').innerText()).toBe('00999')
       await excel.locator('.fortune-sheet-overlay').click({ position: { x: 70, y: 30 } })
@@ -1887,7 +1887,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
         await expect.poll(() => preview.locator('[data-pdf-preview]').evaluate(node => getComputedStyle(node).backgroundColor))
           .toBe(colorScheme === 'dark' ? 'rgb(21, 21, 23)' : 'rgb(235, 238, 242)')
         await expectPdfPageSpacing(preview)
-        await copyPdfText(page, preview, 'English文档')
+        await copyPdfText(page, preview, '中文文档')
         await successShot(page, `office-background-${colorScheme}`)
       }
       await (await revealDocumentZoom(page, preview)).click()
@@ -1907,8 +1907,8 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
       expect(workerNames).toContain('kmv-pdf')
       expect(workerNames.some(name => /libreoffice|soffice/i.test(name))).toBe(false)
       await copyPdfText(page, preview, 'Office preview')
-      await copyPdfText(page, preview, 'English文档')
-      expect((await preview.locator('.textLayer').allTextContents()).join('')).toContain('English文档')
+      await copyPdfText(page, preview, '中文文档')
+      expect((await preview.locator('.textLayer').allTextContents()).join('')).toContain('中文文档')
       const zoomMenu = await revealDocumentZoom(page, preview)
       const initialWidth = (await canvas.boundingBox())!.width
       const intrinsicWidth = 12_240 * 96 / 1_440 // realOfficeBytes' page width in twips.
@@ -1931,7 +1931,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
       await expect.poll(async () => (await canvas.boundingBox())!.width / intrinsicWidth).toBeCloseTo(1.66, 1)
       await expectPdfResolution(preview)
       await zoomScrollport.evaluate((node) => { node.scrollTop = 0; node.scrollLeft = 0 })
-      await copyPdfText(page, preview, 'English文档')
+      await copyPdfText(page, preview, '中文文档')
       await successShot(page, 'office-zoom-redrawn')
       await zoomMenu.click()
       await page.getByRole('menuitem', { name: 'Fit width', exact: true }).click()
@@ -2020,13 +2020,13 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
       for (const extension of ['doc', 'ppt', 'pptx']) {
         await openPreviewFile(column, filesTab, preview, `chinese.${extension}`)
         await pdfCanvas(preview, 1).waitFor({ state: 'visible', timeout: 60_000 })
-        await expect.poll(async () => (await preview.locator('.textLayer').allTextContents()).join(''), { timeout: 30_000 }).toContain('English文档')
+        await expect.poll(async () => (await preview.locator('.textLayer').allTextContents()).join(''), { timeout: 30_000 }).toContain('中文文档')
         if (extension === 'pptx') await expectPdfPageSpacing(preview)
         const officeZoom = await revealDocumentZoom(page, preview)
         await officeZoom.click()
         await page.getByRole('menuitem', { name: '150%', exact: true }).click()
         await expectPdfResolution(preview)
-        if (extension === 'pptx') await copyPdfText(page, preview, 'English文档')
+        if (extension === 'pptx') await copyPdfText(page, preview, '中文文档')
         if (['doc', 'ppt'].includes(extension)) expect(await warning.count()).toBe(0)
         if (extension === 'pptx') {
           await preview.locator('[data-document-zoom-scrollport]').evaluate((node) => {

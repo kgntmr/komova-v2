@@ -124,8 +124,8 @@ it.each([
   {
     locale: 'en', file: 'en', plugins: 'Plugins', open: 'Developer tools', bundle: 'Developer tools',
     description: experimentalBundleDescription('inspector-profile', 'en'),
-    inspector: 'NodeJS inspector', inspectorDescription: '按 Ctrl/Cmd+Shift+. 在底部面板Open Chrome DevTools 进行开发调试',
-    session: 'Session log', sessionDescription: '在Session侧边栏EnableThis session的Raw log和Chat分组Data分析功能',
+    inspector: 'NodeJS inspector', inspectorDescription: 'Press Ctrl/Cmd+Shift+. to open Chrome DevTools in the bottom panel for development and debugging.',
+    session: 'Session log', sessionDescription: 'Enable analysis of the current session\'s raw data and grouped chat messages in the session sidebar.',
     openSidebar: 'Open right sidebar', sidebarDescription: 'Analyze raw logs and grouped chat messages for the current session in the sidebar.',
   },
   {

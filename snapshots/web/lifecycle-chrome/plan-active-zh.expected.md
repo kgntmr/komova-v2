@@ -1,28 +1,28 @@
-- button "新建会话"
-- button "收起侧边栏"
-- button "新建会话": 新会话
-- navigation "全局面板":
-  - button "插件"
-  - button "自动化任务"
-  - button "从侧边栏取消固定自动化任务"
-  - button "更多"
-- text: 工作区
-- button "搜索会话"
-- textbox "搜索会话名称"
-- button "视图选项"
-- button "添加工作区"
-- tree "会话":
+- button "New session"
+- button "Collapse sidebar"
+- button "New session": New Session
+- navigation "Global panels":
+  - button "Plugins"
+  - button "Automation tasks"
+  - button "Unpin Automation tasks from sidebar"
+  - button "More"
+- text: Workspaces
+- button "Search sessions"
+- textbox "Search session names"
+- button "View options"
+- button "Add workspace"
+- tree "Sessions":
   - treeitem "workspace" [expanded]
-  - treeitem "新会话" [selected]
-- button "账号菜单": 更多
+  - treeitem "New Session" [selected]
+- button "Account menu": More
 - banner:
-  - button "打开右侧边栏"
-- text: 今天想做点什么？ 预览版
-- button "选择工作区": workspace
-- button "标准模式"
-- textbox "描述你想要构建的内容, / 调用指令, @ 文件或对话"
-- button "添加文件或调用指令"
-- button "访问模式，当前：工作区内修改": 工作区内修改
-- button "计划模式已开启，按下关闭": 计划
-- button "选择模型，当前 DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "发送消息" [disabled]
+  - button "Open right sidebar"
+- text: What shall we work on today? Preview
+- button "Choose workspace": workspace
+- button "Standard mode"
+- textbox "Describe what you want to build, / commands, @ files or sessions"
+- button "Add files or run commands"
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Plan mode on, press to turn off": Plan
+- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Send message" [disabled]

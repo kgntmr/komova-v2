@@ -6,5 +6,5 @@
     - radio "Key details Focus on results, with only the most important steps and actions shown"
     - radio "Full details See the full process for easier debugging and troubleshooting" [checked]
   - button "Open app"
-  - button "Previous"
+  - button "Back"
   - button "Skip"

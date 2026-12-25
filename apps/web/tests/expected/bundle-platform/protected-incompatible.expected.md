@@ -3,6 +3,6 @@
 - group:
   - status: This plugin is incompatible with the current Komova version
   - text: Hide details
-  - paragraph: protected-manager-fixture@1.0.0 与 Komova {{runtime-version}} Incompatible（要求 engines.kmv >=999.0.0），Run它可能导致崩溃或Data丢失。
+  - paragraph: protected-manager-fixture@1.0.0 is incompatible with Komova {{runtime-version}} (requires engines.kmv >=999.0.0); running it may cause crashes or data loss.
 - status
 - switch "Enable protected-manager-fixture" [disabled]: Enable

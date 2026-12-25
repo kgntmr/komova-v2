@@ -1,6 +1,6 @@
 - textbox "Filter options":
   - /placeholder: Search…
-- listbox "/permission 匹配项":
+- listbox "/permission matches":
   - option "Read Only"
   - option "Workspace Write" [selected]
   - option "Full access"

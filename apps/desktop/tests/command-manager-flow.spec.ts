@@ -216,7 +216,7 @@ it.skipIf(process.platform === 'win32').each([
       buttons: managed ? [en.cliCommandClose, en.cliCommandRemove] : [en.cliCommandClose],
     })
     const detail = f.show.mock.calls[0]![0].detail
-    if (registrationError === 'EINVAL') expect(detail).toMatch(/启动入口被占用，请Checks .*desktop-kmv。/u)
+    if (registrationError === 'EINVAL') expect(detail).toMatch(/The launcher path is occupied\. Check .*desktop-kmv\./u)
     else expect(detail).toBe(en.cliCommandRestoreEntry)
     expect(await f.calls()).toEqual([{ operation: 'inspect' }])
   } finally {

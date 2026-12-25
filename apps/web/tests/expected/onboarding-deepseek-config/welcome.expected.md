@@ -1,5 +1,5 @@
 - dialog "Preview Notice":
   - heading "Preview Notice" [level=2]
-  - paragraph: Komova 目前的 0.2 Revision仍处于Preview阶段，还有许多地方需要持续改进和打磨，希望听取广大开发者和USER的FeedbackSuggested。Now，新的桌面端面向广泛USER，开发者相关的进阶功能可在配置中On使用。预计 Komova 的Product功能以及Plugins API 都会Continue快速迭代、持续演化， and 逐渐趋于稳定。
-  - paragraph: 我们期待与全球USER和开发者一起，在开源、可复用、可组合的基础设施之上，共同探索智能上限。欢迎大家用 Komova 将想法变成现实，与社区一起丰富Plugins生态。
+  - paragraph: Komova 0.2 is still in preview, and many areas need continued improvement and refinement. We welcome feedback and suggestions from all developers and users. The new desktop app now targets a broad range of users, while developer-related advanced features can be enabled in the settings. Komova’s product features and plugin APIs are expected to continue rapid iteration and evolution, and will gradually stabilize over time.
+  - paragraph: We look forward to exploring the limits of intelligence together with users and developers around the world, building on open-source, reusable, and composable infrastructure. We welcome everyone to bring their ideas to life with Komova and participate in the community to enrich the plugin ecosystem.
   - button "Continue"

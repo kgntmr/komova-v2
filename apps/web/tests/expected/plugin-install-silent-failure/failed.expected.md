@@ -4,11 +4,11 @@
   - alert: The plugin could not be installed
   - paragraph: The install command failed; the details say why
   - paragraph: silent-package
-  - paragraph: Revision 1.0.0
+  - paragraph: Version 1.0.0
   - button "Hide install details" [expanded]
   - button "Retry"
-  - paragraph: Install位置：{{cwd}}/.kmv-home/profiles/scaffold
-  - text: Failed $ pnpm add silent-package Exit code 1
+  - paragraph: Installs into {{cwd}}/.kmv-home/profiles/scaffold
+  - text: Failed $ pnpm add silent-package exit code 1
   - button "Copy"
-  - text: "Command failed with exit code 1: {{node}} add silent-package"
-  - paragraph: 完整日志：{{cwd}}/.kmv-home/profiles/scaffold/.plugin-manager/logs/operation-{{suffix}}/pnpm.log
+  - text: "Command failed with exit code 1: \"C:\\Program Files\\nodejs\\node.exe\" add silent-package"
+  - paragraph: "Full log: {{cwd}}/.kmv-home/profiles/scaffold/.plugin-manager/logs/operation-{{suffix}}/pnpm.log"

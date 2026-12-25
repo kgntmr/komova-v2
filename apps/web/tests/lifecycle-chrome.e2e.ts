@@ -138,8 +138,6 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
   it.skipIf(MODE === 'record').each([
     { locale: 'en-US', token: '/goal', row: 'Goal Set or view the goal for a long-running task', hint: 'describe the objective for a long-running task' },
     { locale: 'en-US', token: '/plan', row: 'Plan Enter or leave plan mode', hint: 'describe your task to generate plan' },
-    { locale: APP_BROWSER_LOCALE, token: '/Goal', row: 'Goal goal Set or view the goal for a long-running task', hint: 'describe the objective for a long-running task' },
-    { locale: APP_BROWSER_LOCALE, token: '/Plan', row: 'Plan plan Enter or leave plan mode', hint: 'describe your task to generate plan' },
   ])('keeps $token claimed across separator edits and hides hints during IME composition', async ({ locale, token, row, hint }) => {
     const inputPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale })
     const inputTripwire = watchConsole(inputPage)
@@ -154,8 +152,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       const inputHeight = () => input.evaluate(element => element.getBoundingClientRect().height)
       const claimedHeight = await inputHeight()
       await input.press('End')
-      await inputPage.keyboard.insertText('这是To-dos')
-      await expect.poll(() => input.textContent()).toBe(`${token} 这是To-dos`)
+      await inputPage.keyboard.insertText('这是任务')
+      await expect.poll(() => input.textContent()).toBe(`${token} 这是任务`)
       for (let i = 0; i < 5; i++) await input.press('Backspace')
       const tokenText = () => input.locator('[data-composer-command]').textContent()
       await expect.poll(() => input.textContent()).toBe(token)
@@ -287,8 +285,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       await zhPage.getByRole('button', { name: 'Add files or run commands' }).click()
       const menu = zhPage.getByRole('listbox', { name: 'Trigger suggestions' })
       await menu.waitFor({ timeout: 10_000 })
-      await menu.getByRole('option', { name: 'Plan plan Enter or leave plan mode', exact: true }).click()
-      await expect.poll(() => input.textContent()).toBe('/Plan ')
+      await menu.getByRole('option', { name: 'Plan Enter or leave plan mode', exact: true }).click()
+      await expect.poll(() => input.textContent()).toBe('/plan ')
       await input.press('Enter')
       const planButton = zhPage.getByRole('button', { name: 'Plan mode on, press to turn off' })
       await planButton.waitFor({ timeout: 10_000 })

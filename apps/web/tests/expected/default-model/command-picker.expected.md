@@ -1,6 +1,6 @@
 - textbox "Filter options":
   - /placeholder: Search models…
-- listbox "/model 匹配项":
+- listbox "/model matches":
   - group "DeepSeek":
     - text: DeepSeek
     - option "DeepSeek-V4-Flash"

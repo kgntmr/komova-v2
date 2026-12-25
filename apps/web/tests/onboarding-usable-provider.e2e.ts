@@ -49,7 +49,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     await signIn.getByRole('button', { name: 'Add API Key', exact: true }).click()
     const credentialStep = page.getByRole('dialog', { name: CREDENTIAL_STEP })
     await credentialStep.waitFor({ timeout: 15_000 })
-    await credentialStep.getByRole('button', { name: 'Set up later' }).click()
+    await credentialStep.getByRole('button', { name: 'Configure later' }).click()
     await credentialStep.waitFor({ state: 'detached', timeout: 15_000 })
 
     await openSettings(page, 'en')
@@ -57,7 +57,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     await settings.waitFor({ timeout: 10_000 })
     // Dismissing the onboarding step leaves Settings closed, so enter the
     // Models section explicitly before exercising its normal cards.
-    await settings.getByRole('button', { name: 'Model', exact: true }).click()
+    await settings.getByRole('button', { name: 'Models', exact: true }).click()
     const setupKey = settings.getByRole('textbox', { name: 'API key', exact: true })
     await setupKey.waitFor({ timeout: 10_000 })
 
@@ -92,7 +92,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     onTestFailed(() => saveFailureShot(page, 'web-e2e-onboarding-other-provider'))
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByRole('textbox', { name: 'API key', exact: true }).fill('sk-e2e-minimax')
-    await settings.getByRole('button', { name: 'Save', exact: true }).click()
+    await settings.getByRole('button', { name: 'Apply', exact: true }).click()
     await settings.getByText('Saved minimax-cn.', { exact: true }).waitFor({ timeout: 15_000 })
 
     // Only minimax-cn is reachable; DeepSeek still holds no credential.
@@ -118,7 +118,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     // setup card over a user who already has somewhere to send a request.
     await openSettings(page, 'en')
     await settings.waitFor({ timeout: 10_000 })
-    await settings.getByRole('button', { name: 'Model', exact: true }).click()
+    await settings.getByRole('button', { name: 'Models', exact: true }).click()
     await settings.getByRole('button', { name: 'Edit DeepSeek API (deepseek-official)' }).waitFor({ timeout: 10_000 })
     expect(await settings.getByRole('textbox', { name: 'API key', exact: true }).count()).toBe(0)
 

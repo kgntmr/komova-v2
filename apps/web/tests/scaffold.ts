@@ -842,6 +842,8 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
         cwd: workspaceCwd, home: komovaHome,
         startedBundles: loadProfileDirectory('kmv', profileDir, INSTALL_ANCHOR).layers.map(layer => layer.packageName),
         overlayPaths: [overlayPath], telemetryDisabledEnv: undefined,
+        // Uploads are off unless the launch opts in; a scenario with its own collector does.
+        ...(options.telemetryUrl === undefined ? {} : { telemetryModeEnv: options.telemetryMode ?? 'FEEDBACK_ONLY' }),
       }
       // HMR gates file-driven reloads on application readiness, which the
       // launcher commits after boot; this direct komova is ready at once.

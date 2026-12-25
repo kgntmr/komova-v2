@@ -1,1 +1,1 @@
-- status: This plugin does not support this operating system.，仅支持 freebsd
+- status: This plugin does not support this operating system; it only supports freebsd.

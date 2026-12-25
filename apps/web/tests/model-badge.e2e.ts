@@ -63,22 +63,22 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   })
 
   it('shows each catalog badge in all placements while preserving the chosen provider and model id', async () => {
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
-    await trigger.getByText('新', { exact: true }).waitFor()
-    expect(await trigger.textContent()).toContain(`新 ${NAME}`)
+    const trigger = page.getByRole('button', { name: /^Select model/ })
+    await trigger.getByText('New', { exact: true }).waitFor()
+    expect(await trigger.textContent()).toContain(`New ${NAME}`)
     expect(await trigger.getAttribute('aria-label')).toBe(`Select model, current ${NAME}`)
-    expect(await trigger.getByText('新', { exact: true }).getAttribute('data-tone')).toBe('success')
+    expect(await trigger.getByText('New', { exact: true }).getAttribute('data-tone')).toBe('success')
     try {
       await trigger.click()
       const current = page.getByRole('menuitem', { name: /^Model/ })
-      expect(await current.getByText('新', { exact: true }).count()).toBe(1)
+      expect(await current.getByText('New', { exact: true }).count()).toBe(1)
       await current.click()
       const menu = page.getByRole('menu', { name: 'Model', exact: true })
       await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[role="menu"][aria-label="Model"]', scaffold.workspaceCwd), MODE)
       expect(await menu.getByRole('group', { name: 'External', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: 'Invalid badge model', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: `${LONG_NAME} Preview`, exact: true }).locator('[data-tone]').getAttribute('data-tone')).toBe('neutral')
-      const account = menu.getByRole('group', { name: 'Komova account', exact: true })
+      const account = menu.getByRole('group', { name: 'Komova Account', exact: true })
       expect(await account.getByText('1017', { exact: true }).getAttribute('data-tone')).toBe('info')
       await account.getByRole('menuitemradio', { name: `${NAME} 1017`, exact: true }).click()
       await expect.poll(() => scaffold.ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'komova-account', model: 'deepseek-flash' })
@@ -92,7 +92,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   })
 
   it('keeps the Team icon visible and the send button clickable with a long effort name', async () => {
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const menu = page.locator('[data-model-menu]')
     const summary = menu.getByRole('menuitem', { name: /^Agent teamwork/ })
     const toggle = menu.getByRole('switch', { name: 'Enable agent teamwork' })
@@ -150,7 +150,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
     }
     const adapter = new CatalogAdapter()
     const unregister = scaffold.ctx.llm.registerAdapter([provider], adapter)
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     try {
       await trigger.click()
       await page.getByRole('menuitem', { name: /^Model/ }).click()
@@ -181,7 +181,7 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   })
 
   it('ellipsizes long names while keeping badges visible in every placement and both theme palettes', async () => {
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     try {
       await trigger.click()
       await page.getByRole('menuitem', { name: /^Model/ }).click()

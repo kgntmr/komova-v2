@@ -53,7 +53,7 @@ const PROSE = 'Markdown tables exercise the wide-table layout rules.'
 const SENTENCE = 'This cell carries one full sentence so the unwrapped table is far wider than the message column.'
 /** Unbroken path-like token (no scheme, so GFM does not autolink it and no anchor joins the tab order). */
 const LONG_TOKEN = 'workspace/komova/packages/client/ui-primitives/src/client/markdown/render.tsx/'.repeat(3)
-const CJK_SENTENCE = '这个单元格包含一段较长的EnglishInstructions，用来验证长Content在窄列宽下按最小可读宽度New line而不是把列Compact到无法阅读。'
+const CJK_SENTENCE = '这个单元格包含一段较长的中文说明，用来验证长内容在窄列宽下按最小可读宽度换行而不是把列压缩到无法阅读。'
 
 /** The assistant markdown includes fitting and overflowing wide tables. */
 function tablesMarkdown(): string {

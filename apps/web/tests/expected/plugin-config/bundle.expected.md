@@ -1,20 +1,20 @@
 - heading "@fixture/live-client" [level=3]
-- text: v0.0.1 夹具Labels
+- text: v0.0.1 Fixture badge
 - status
 - switch "Enable @fixture/live-client" [checked]: Disable
 - button "More"
-- button "夹具操作"
+- button "Fixture action"
 - tablist "@fixture/live-client":
   - tab "Settings" [selected]
 - tabpanel "Settings":
   - heading "Components" [level=4]
-  - text: 共 1 个
+  - text: 1 total
   - list:
     - listitem:
-      - button "配置 @fixture/live-client": "@fixture/live-client"
+      - button "Configure @fixture/live-client": "@fixture/live-client"
       - code: fixture-live-client
       - text: Running
-      - switch "Enable组件 @fixture/live-client" [checked]
+      - switch "Enable component @fixture/live-client" [checked]
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version
@@ -25,6 +25,6 @@
   - term: Package name
   - definition:
     - code: "@fixture/live-client"
-- region "夹具区块":
-  - heading "夹具区块" [level=4]
-  - paragraph: 来自夹具的区块Content
+- region "Fixture section":
+  - heading "Fixture section" [level=4]
+  - paragraph: Section content from the fixture

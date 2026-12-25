@@ -99,7 +99,7 @@ describe('web e2e: plugin configuration pages', () => {
     expect(await basic.locator('[data-plugin-item]').count()).toBe(cuaSupported ? 5 : 4)
     expect(await basic.locator('[data-plugin-item]').evaluateAll(rows => rows.map(row => row.getAttribute('data-plugin-item'))))
       .toEqual(['subagent', 'web-search', 'agent-loop', 'shell', ...cuaSupported ? ['ui-cua'] : []])
-    for (const title of ['Subagent', 'Web search and fetch', 'Agent loop', 'Terminal']) {
+    for (const title of ['Subagent', 'Web search and fetch', 'Agent loop', 'Shell']) {
       expect(await basic.getByRole('button', { name: title, exact: true }).count()).toBe(1)
     }
     expect(await panel.getByLabel('Command timeout (ms)').count()).toBe(0)
@@ -108,12 +108,12 @@ describe('web e2e: plugin configuration pages', () => {
     const expand = extensions.locator('button[aria-expanded]')
     expect(await extensions.getByRole('heading', { name: 'Experimental', exact: true }).count()).toBe(1)
     expect(await expand.getAttribute('aria-expanded')).toBe('false')
-    expect(await expand.textContent()).toMatch(/^Expand其余 \d+ 项$/)
+    expect(await expand.textContent()).toMatch(/^Show \d+ more$/)
     expect(await extensions.locator('[data-plugin-package]').first().isVisible()).toBe(true)
     await expand.focus()
     await page.keyboard.press('Enter')
     expect(await expand.getAttribute('aria-expanded')).toBe('true')
-    expect(await expand.textContent()).toBe('Collapse')
+    expect(await expand.textContent()).toBe('Show less')
     // The expanded experimental group omits desktop-only bundles in Web and shipped bundles whose own rows do not run
     // (the rule is `listedInPlugins` in kmv-plugin-manager), while keeping installed and built-in groups visible.
     const bundles = await scaffold.ctx.pluginManager.listBundles()
@@ -182,7 +182,7 @@ describe('web e2e: plugin configuration pages', () => {
       'Follows the conversation\'s model: DeepSeek models use DeepSeek server-side search, which has no per-search charge; other models use DeepSeek Search API.', { exact: true },
     ).count()).toBe(1)
     expect(await searchSection.getByRole('link', { name: 'Search & Fetch guide', exact: true }).getAttribute('href'))
-      .toBe('https://api-docs.deepseek.com/zh-cn/guides/search')
+      .toBe('https://api-docs.deepseek.com/guides/search')
     expect(await searchSection.getByRole('textbox').count()).toBe(0)
     expect(await save.isDisabled()).toBe(true)
 
@@ -193,9 +193,9 @@ describe('web e2e: plugin configuration pages', () => {
     await expect.poll(settingsDocument).toContain('searchProvider: deepseek-search-api')
     expect(await panel.getByRole('button', { name: 'Web search provider DeepSeek Search API', exact: true }).count()).toBe(1)
     expect(await panel.getByRole('link', { name: 'Search & Fetch guide', exact: true }).getAttribute('href'))
-      .toBe('https://api-docs.deepseek.com/zh-cn/guides/search')
+      .toBe('https://api-docs.deepseek.com/guides/search')
     // Each section shows the description its selected provider registered with the Host, in the active language.
-    expect(await searchSection.getByText('会产生费用，由「Billing」选定的Account或 API Key 支付。', { exact: true }).count()).toBe(1)
+    expect(await searchSection.getByText('Incurs charges, paid by the account or API key chosen under Billing.', { exact: true }).count()).toBe(1)
     expect(await fetchSection.getByText('Free, and can reach intranet and local addresses. Does not support pages that need JavaScript or sign-in, or PDFs.', { exact: true }).count()).toBe(1)
     // The Fetch API suggestion is text, not an action.
     expect(await fetchSection.getByRole('button').count()).toBe(1)
@@ -214,11 +214,11 @@ describe('web e2e: plugin configuration pages', () => {
 
     // The Fetch API shows only its billing menu, and the page saves the billing with the selection.
     await choose(fetchMenu, 'DeepSeek Fetch API')
-    expect(await fetchSection.getByText('无法访问内网和This machine。会产生费用，由「Billing」选定的Account或 API Key 支付。', { exact: true }).count()).toBe(1)
+    expect(await fetchSection.getByText('Can\'t reach intranet or local addresses. Incurs charges, paid by the account or API key chosen under Billing.', { exact: true }).count()).toBe(1)
     expect(await fetchSection.getByRole('textbox').count()).toBe(0)
     expect(await fetchSection.getByRole('button').count()).toBe(2)
     const fetchBilling = panel.locator('#plugin-config-web-fetch-billing')
-    await choose(fetchBilling, 'DeepSeek API Key')
+    await choose(fetchBilling, 'DeepSeek API key')
     await fetchSection.getByText('Uses the API key from the Models page; set one first.', { exact: true }).waitFor()
     await save.click()
     await expect.poll(() => save.isDisabled()).toBe(true)
@@ -348,7 +348,7 @@ describe('web e2e: plugin configuration pages', () => {
     await panel.getByRole('button', { name: 'About the Subagent parallelism limit', exact: true }).click()
     const capacityRules = panel.getByRole('region', { name: 'About the Subagent parallelism limit', exact: true })
     expect(await capacityRules.getByText('Total live Subagents under the same main Agent, across all recursion levels. The main Agent is excluded. New start requests are rejected when the limit is reached.', { exact: true }).count()).toBe(1)
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     await openPage(panel, 'Subagent')
     expect(await depth.inputValue()).toBe('1')
   })
@@ -396,7 +396,7 @@ describe('web e2e: plugin configuration pages', () => {
   it('stages an edit and writes it only when saved', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-config-write'))
     const panel = await openPlugins()
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     const entry = [...scaffold.ctx.loader.entries()].find(row => row.options.id === 'bash-sandbox')!
     const fiber = entry.fiber
 
@@ -430,13 +430,13 @@ describe('web e2e: plugin configuration pages', () => {
   it('drops a staged edit when the page is left, without touching the document', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-config-leave'))
     const panel = await openPlugins()
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     const timeout = panel.getByLabel('Command timeout (ms)')
     await timeout.waitFor({ timeout: 10_000 })
 
     await timeout.fill('7000')
     await openPage(panel, 'Subagent')
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
 
     await expect.poll(() => panel.getByLabel('Command timeout (ms)').inputValue(), { timeout: 5_000 }).toBe('12000')
     expect(await settingsDocument()).toContain('timeoutMs: 12000')
@@ -446,7 +446,7 @@ describe('web e2e: plugin configuration pages', () => {
   it('refuses to save a draft that is not a number', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-config-invalid'))
     const panel = await openPlugins()
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     const timeout = panel.getByLabel('Command timeout (ms)')
     await timeout.waitFor({ timeout: 10_000 })
 
@@ -462,7 +462,7 @@ describe('web e2e: plugin configuration pages', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-config-reset'))
     const panel = await openPlugins()
     await openPage(panel, 'Subagent')
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     const timeout = panel.getByLabel('Command timeout (ms)')
     await timeout.waitFor({ timeout: 10_000 })
     expect(await timeout.inputValue()).toBe('12000')
@@ -510,9 +510,9 @@ describe('web e2e: plugin configuration pages', () => {
     // can land after the browser half mounted; the golden holds the settled page.
     await row.getByText('Running', { exact: true }).waitFor({ timeout: 10_000 })
     await expect.poll(() => toggle.isEnabled(), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
-    expect(await bundlePage.getByRole('button', { name: '夹具操作' }).count()).toBe(1)
-    expect(await bundlePage.locator('[data-live-badge="bundle"]').textContent()).toBe('夹具Labels')
-    expect(await bundlePage.getByRole('region', { name: '夹具区块' }).getByText('来自夹具的区块Content').count()).toBe(1)
+    expect(await bundlePage.getByRole('button', { name: 'Fixture action' }).count()).toBe(1)
+    expect(await bundlePage.locator('[data-live-badge="bundle"]').textContent()).toBe('Fixture badge')
+    expect(await bundlePage.getByRole('region', { name: 'Fixture section' }).getByText('Section content from the fixture').count()).toBe(1)
     const bundleSnapshot = await captureStableAria(page, '[data-plugin-detail="@fixture/live-client"]', scaffold.workspaceCwd, {
       replacements: [[FIXTURE_PLUGINS, '{{fixtures}}']],
     })
@@ -522,13 +522,13 @@ describe('web e2e: plugin configuration pages', () => {
     const rowPage = panel.locator('[data-plugin-row-detail="@fixture/live-client#fixture-live-client"]')
     await rowPage.waitFor({ timeout: 10_000 })
     expect(await rowPage.getByRole('heading', { level: 3 }).textContent()).toBe('@fixture/live-client')
-    expect(await rowPage.getByText('示例配置项', { exact: true }).count()).toBe(1)
+    expect(await rowPage.getByText('An example setting', { exact: true }).count()).toBe(1)
     // The same entries render for the row's page, told it is about the row.
     expect(await rowPage.locator('[data-live-action="row"]').count()).toBe(1)
     expect(await rowPage.locator('[data-live-badge="row"]').count()).toBe(1)
     expect(await rowPage.locator('[data-live-section="row"]').count()).toBe(1)
-    const form = rowPage.getByRole('form', { name: 'ActivityPlugins配置' })
-    await form.getByLabel('问候语').fill('你好')
+    const form = rowPage.getByRole('form', { name: 'Live plugin configuration' })
+    await form.getByLabel('Greeting').fill('你好')
     await form.getByRole('button', { name: 'Save' }).click()
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.liveSaves), { timeout: 5_000 }).toBe('1')
 
@@ -538,7 +538,7 @@ describe('web e2e: plugin configuration pages', () => {
     await bundlePage.waitFor({ timeout: 10_000 })
 
     // An official plugin's page is another subject; the fixture's entries render nothing for it.
-    await openPage(panel, 'Terminal')
+    await openPage(panel, 'Shell')
     const itemPage = panel.locator('[data-plugin-item-detail]')
     expect(await itemPage.locator('[data-live-action], [data-live-badge], [data-live-section]').count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])

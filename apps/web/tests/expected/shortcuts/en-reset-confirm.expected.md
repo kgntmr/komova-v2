@@ -3,4 +3,4 @@
   - button "Close confirmation"
   - paragraph: Restore the default shortcuts for this platform. All modified or removed shortcuts will be restored. Other platforms are unaffected.
   - button "Cancel"
-  - button "Reset to default"
+  - button "Restore default"

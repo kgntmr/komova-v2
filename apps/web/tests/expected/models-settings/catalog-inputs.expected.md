@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -21,12 +21,12 @@
       - text: API key
       - button "Authentication details": "?"
       - textbox "API key":
-        - /placeholder: 留空使用EnvironmentAuthentication（OPENAI_API_KEY）
-      - paragraph: Env var detected.（OPENAI_API_KEY）
-      - region "Model":
-        - button "Model" [expanded]
+        - /placeholder: Leave blank to use env as auth (OPENAI_API_KEY)
+      - paragraph: Env var detected. (OPENAI_API_KEY)
+      - region "Models":
+        - button "Models" [expanded]
         - text: Customized
-        - button "Reset to default"
+        - button "Restore defaults"
         - button "Fetch available models"
         - textbox "Model ID 1":
           - /placeholder: Model ID
@@ -50,15 +50,15 @@
           - text: Text
           - checkbox "Image" [checked]
           - text: Image
-        - group "Effort 1":
-          - text: Effort
+        - group "Reasoning levels 1":
+          - text: Reasoning levels
           - button "About reasoning levels": "?"
-          - switch "Effort 1"
+          - switch "Reasoning levels 1"
         - button "Add model"
       - region "Advanced settings":
         - button "Advanced settings"
       - button "Cancel"
-      - button "Save"
+      - button "Apply"
     - listitem:
       - text: Acme 网关 Custom
       - button "Edit Acme 网关 (acme-gateway)": Edit
@@ -69,4 +69,4 @@
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort" [disabled]: Default
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

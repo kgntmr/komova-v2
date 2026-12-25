@@ -26,7 +26,7 @@ package / plain Enter: inspect=1, install=1
   - alert: The plugin could not be installed
   - paragraph: "IME fixture: no package was installed"
   - paragraph: ime-confirm-package
-  - paragraph: Revision 1.0.0
+  - paragraph: Version 1.0.0
   - button "Show install details"
   - button "Retry"
 custom registry / isComposing=true: inspect=0, install=0; editable; value retained
@@ -56,7 +56,7 @@ custom registry / plain Enter: inspect=1, install=1
   - alert: The plugin could not be installed
   - paragraph: "IME fixture: no package was installed"
   - paragraph: ime-confirm-registry
-  - paragraph: Revision 1.0.0
+  - paragraph: Version 1.0.0
   - button "Show install details"
   - button "Retry"
 Profile manifest unchanged; controlled Host result performed no package installation.

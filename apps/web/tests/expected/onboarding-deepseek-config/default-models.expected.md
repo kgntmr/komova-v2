@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -18,8 +18,8 @@
       - text: kmv_onboa•••••••••••••••••••••••••••••••test
       - button "Replace API key"
       - button "Clear API key"
-      - region "Model":
-        - button "Model" [expanded]
+      - region "Models":
+        - button "Models" [expanded]
         - textbox "Model ID 1":
           - /placeholder: Model ID
           - text: deepseek-flash
@@ -48,11 +48,11 @@
       - region "Advanced settings":
         - button "Advanced settings"
       - button "Cancel"
-      - button "Save"
+      - button "Apply"
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort": Default
+    - button "Default auxiliary model · Reasoning levels": Default

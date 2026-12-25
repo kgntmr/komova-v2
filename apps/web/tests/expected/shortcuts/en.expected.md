@@ -7,56 +7,56 @@
   - region "Application":
     - list:
       - listitem:
-        - button "修改Open keyboard shortcutsKeyboard shortcuts"
+        - button "Edit shortcut for Open keyboard shortcuts"
         - text: Open keyboard shortcuts ⌘ /
       - listitem:
-        - button "修改New SessionKeyboard shortcuts"
+        - button "Edit shortcut for New Session"
         - text: New Session ⌥ ⌘ N
       - listitem:
-        - button "修改Toggle left sidebarKeyboard shortcuts"
+        - button "Edit shortcut for Toggle left sidebar"
         - text: Toggle left sidebar ⌥ ⌘ B
       - listitem:
-        - button "修改Search sessionsKeyboard shortcuts"
+        - button "Edit shortcut for Search sessions"
         - text: Search sessions ⌥ ⌘ K
       - listitem:
-        - button "修改Add workspaceKeyboard shortcuts"
+        - button "Edit shortcut for Add workspace"
         - text: Add workspace ⌥ ⌘ O
       - listitem:
-        - button "修改Rename sessionKeyboard shortcuts"
+        - button "Edit shortcut for Rename session"
         - text: Rename session ⌥ ⌘ G
       - listitem:
-        - button "修改Fork sessionKeyboard shortcuts"
+        - button "Edit shortcut for Fork session"
         - text: Fork session ⇧ ⌘ F
       - listitem:
-        - button "修改Archive sessionKeyboard shortcuts"
+        - button "Edit shortcut for Archive session"
         - text: Archive session ⌥ ⌘ A
       - listitem:
-        - button "修改Open settingsKeyboard shortcuts"
+        - button "Edit shortcut for Open settings"
         - text: Open settings ⌥ ⌘ ,
       - listitem:
-        - button "修改Toggle right sidebarKeyboard shortcuts"
+        - button "Edit shortcut for Toggle right sidebar"
         - text: Toggle right sidebar ⇧ ⌘ B
       - listitem:
-        - button "修改Workspace filesKeyboard shortcuts"
+        - button "Edit shortcut for Workspace files"
         - text: Workspace files ⌥ ⌘ P
       - listitem:
-        - button "修改New terminalKeyboard shortcuts"
+        - button "Edit shortcut for New terminal"
         - text: "New terminal ⌃ `"
       - listitem:
-        - button "修改SplitKeyboard shortcuts"
+        - button "Edit shortcut for Split"
         - text: Split ⌘ \
       - listitem:
-        - button "修改Toggle panel fullscreenKeyboard shortcuts"
+        - button "Edit shortcut for Toggle panel fullscreen"
         - text: Toggle panel fullscreen ⌥ ⌘ Enter
       - listitem:
-        - button "修改Refresh current pageKeyboard shortcuts"
+        - button "Edit shortcut for Refresh current page"
         - text: Refresh current page No shortcut
       - listitem:
-        - button "修改Close current page or windowKeyboard shortcuts"
+        - button "Edit shortcut for Close current page or window"
         - text: Close current page or window ⌥ ⌘ W
       - listitem: Find in file ⌘ F
       - listitem:
-        - button "修改Toggle read/unreadKeyboard shortcuts"
+        - button "Edit shortcut for Toggle read/unread"
         - text: Toggle read/unread ⇧ ⌘ U
   - region "Message input":
     - heading "Message input" [level=3]
@@ -77,6 +77,6 @@
     - heading "Approval area" [level=3]
     - list:
       - listitem: Allow Enter
-      - listitem: Deny Esc
+      - listitem: Reject Esc
   - contentinfo:
     - button "Restore all defaults" [disabled]

@@ -144,9 +144,9 @@ async function markdownImageFixture(remoteUrl: string, outsidePath: string): Pro
           '',
           '[View comparison](./valid.png)',
           '',
-          '![Space path]({{cwd}}/test workspace/Tests图.png)',
+          '![Space path]({{cwd}}/test workspace/测试图.png)',
           '',
-          '![Encoded path]({{cwd}}/test%20workspace/Tests图.png)',
+          '![Encoded path]({{cwd}}/test%20workspace/测试图.png)',
           '',
           '![Encoded filename]({{cwd}}/test%20workspace/Tests%23100%25.png)',
           '',
@@ -230,7 +230,7 @@ describe('web e2e: Markdown image rendering', () => {
     await writeFile(join(scaffold.workspaceCwd, 'valid.png'), PNG)
     await writeFile(join(scaffold.workspaceCwd, 'local-image.png'), PNG)
     await mkdir(join(scaffold.workspaceCwd, 'test workspace'))
-    await writeFile(join(scaffold.workspaceCwd, 'test workspace/Tests图.png'), PNG)
+    await writeFile(join(scaffold.workspaceCwd, 'test workspace/测试图.png'), PNG)
     await writeFile(join(scaffold.workspaceCwd, 'test workspace/Tests#100%.png'), PNG)
     await writeFile(join(scaffold.workspaceCwd, 'corrupt.png'), 'invalid image')
     await writeFile(join(scaffold.workspaceCwd, 'page.png'), grayPng(640, 120))
@@ -407,7 +407,7 @@ describe('web e2e: Markdown image rendering', () => {
     expect(mediaResponses).toEqual(new Map([
       [join(scaffold.workspaceCwd, 'valid.png'), 200],
       [join(scaffold.workspaceCwd, 'local-image.png'), 200],
-      [join(scaffold.workspaceCwd, 'test workspace/Tests图.png'), 200],
+      [join(scaffold.workspaceCwd, 'test workspace/测试图.png'), 200],
       [join(scaffold.workspaceCwd, 'test workspace/Tests#100%.png'), 200],
       [join(scaffold.workspaceCwd, 'oversized.png'), 413],
       [join(scaffold.persistenceRoot, 'outside.png'), 200],

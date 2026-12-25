@@ -1,3 +1,3 @@
 - button "Think" [expanded]
 - button "View original"
-- paragraph: USER要求只Reply一个词，我会照做。
+- paragraph: 用户要求只回复一个词，我会照做。

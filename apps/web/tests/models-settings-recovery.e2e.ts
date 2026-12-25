@@ -40,7 +40,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await openSettings(page, 'en')
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    await dialog.getByRole('button', { name: 'Model', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Models', exact: true }).click()
     await dialog.getByText(FAILURE, { exact: true }).waitFor()
   }, 120_000)
 
@@ -66,7 +66,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     // Each stored failure is followed by the guide page written in the interface language.
     const guides = dialog.getByRole('link', { name: 'Model configuration guide', exact: true })
     expect(await guides.count()).toBe(2)
-    expect(await guides.first().getAttribute('href')).toBe('https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.zh.md')
+    expect(await guides.first().getAttribute('href')).toBe('https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md')
     expect(await dialog.getByRole('button', { name: 'Add model provider', exact: true }).isEnabled()).toBe(true)
     await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
 
@@ -75,7 +75,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     // third-party mode with the custom-API segment enabled.
     expect(await dialog.getByRole('tab', { name: 'Custom model API' }).isEnabled()).toBe(true)
     await dialog.getByLabel('Provider', { exact: true }).selectOption('minimax-cn')
-    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
     await dialog.getByText('Saved minimax-cn.', { exact: true }).waitFor()
     expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toContain('minimax-cn: {}')
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(1)
@@ -87,11 +87,11 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     await dialog.getByRole('button', { name: 'Advanced settings', exact: true }).click()
     await dialog.getByLabel('Base URL', { exact: true }).fill('https://gateway.example/v1')
     const before = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
-    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
     await expect.poll(() => dialog.getByText(FAILURE, { exact: true }).count()).toBe(2)
     expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toBe(before)
     await dialog.getByRole('button', { name: 'Delete model 1', exact: true }).click()
-    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
     await dialog.getByText('Saved openrouter.', { exact: true }).waitFor()
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(0)
     const repaired = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')

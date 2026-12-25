@@ -2,7 +2,7 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
@@ -10,8 +10,6 @@
   - heading "General" [level=2]
   - region "Preferences":
     - heading "Preferences" [level=3]
-    - text: Language
-    - button "English"
     - text: Appearance
     - button "Light"
     - button "Dark"
@@ -38,7 +36,7 @@
   - region "Interaction and shortcuts":
     - heading "Interaction and shortcuts" [level=3]
     - text: Send behavior while busy What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior
-    - button "Queue message"
+    - button "Queue"
     - text: Keyboard shortcuts
     - paragraph: View and edit available shortcuts and input actions
     - button "Edit shortcuts"
@@ -50,4 +48,4 @@
     - button "Import"
   - region "Version and updates":
     - heading "Version and updates" [level=3]
-    - text: Current version：{{version}}
+    - text: "Current version: {{version}}"

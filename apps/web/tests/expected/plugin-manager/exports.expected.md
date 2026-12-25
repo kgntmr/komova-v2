@@ -9,22 +9,21 @@
   - tab "Overview"
 - tabpanel "Settings":
   - heading "Components" [level=4]
-  - text: 共 3 个
+  - text: 3 total
   - list:
     - listitem:
       - text: "@fixture/bundle Registry description for the fixture bundle."
       - code: fixture-row
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: FileSearch Search workspaces中的File。
+      - text: File Search
       - code: fixture-search
       - code: "@fixture/bundle/search"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: Code审查 审查Workspace中的改动。
+      - text: "@fixture/bundle/review"
       - code: fixture-review
-      - code: "@fixture/bundle/review"
-      - text: Closed
+      - text: "Off"
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version

@@ -11,6 +11,6 @@
   - heading "Disable agent teamwork?" [level=2]
   - button "Close"
   - paragraph: Disabling agent teamwork during a conversation stops the use of shared task tools and team coordination instructions.
-  - paragraph: Close后可能影响缓存复用、增加后续 token Usage与开销， and 影响当前To-dos的协作效果。
+  - paragraph: Disabling it may affect cache reuse, increase subsequent token usage and costs, and affect collaboration on the current task.
   - button "Cancel"
   - button "Disable"

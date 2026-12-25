@@ -98,7 +98,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   await protectedNotice.locator('summary').click()
   const diagnostic = await protectedNotice.locator('p').textContent()
   expect(diagnostic).toContain('engines.kmv >=999.0.0')
-  expect(diagnostic).not.toContain('请Uninstall')
+  expect(diagnostic).not.toContain('请卸载')
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/bundle-platform/protected-incompatible.expected.md', import.meta.url)),
     await captureStableAria(page, `[data-plugin-detail="${protectedName}"] [data-has-preview]`, scaffold.workspaceCwd, {
       replacements: [[getKmvRuntimeVersion(), '{{runtime-version}}']],

@@ -160,7 +160,7 @@ describe.skipIf(MODE === 'record')('web e2e: default Workspace', () => {
       try {
         await page.goto(scaffold.authenticatedUrl)
         const input = page.locator('[data-composer-input][contenteditable="true"]').first()
-        const notice = page.getByRole('alert').filter({ hasText: '无法CreateDefault workspace' })
+        const notice = page.getByRole('alert').filter({ hasText: 'Unable to create default workspace' })
         await notice.waitFor()
         expect(scaffold.ctx.workspaceRegistry.list()).toEqual([])
         expect(scaffold.ctx.sessions.list()).toEqual([])

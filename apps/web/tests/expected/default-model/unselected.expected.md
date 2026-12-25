@@ -1,5 +1,5 @@
 - textbox "Describe what you want to build, / commands, @ files or sessions"
 - button "Add files or run commands"
-- button "访问模式，当前：Workspace Write": Workspace Write
+- 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model · Team": Select model
 - button "Send message" [disabled]

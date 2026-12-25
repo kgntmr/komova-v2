@@ -38,7 +38,7 @@ const RECEIPT_LOCALES = [
   },
   {
     language: 'Chinese', code: 'en', browserLocale: 'en', connect: connectFreshWorkspaceEn,
-    modelButton: /^Choose models/u, toggle: 'Enable agent teamwork', title: 'Agent teamwork',
+    modelButton: /^Select model/u, toggle: 'Enable agent teamwork', title: 'Agent teamwork',
     enabled: 'Enabled', disabled: 'Disabled',
     suggestions: 'Trigger suggestions', commandLabel: 'Agent teamwork',
     failure: 'Failed: Use /team on or /team off.',
@@ -95,8 +95,8 @@ async function settleDockProbe(page: Page): Promise<void> {
   }))
 }
 
-async function openTeamSettings(page: Page, chinese = false): Promise<void> {
-  const trigger = page.getByRole('button', { name: chinese ? /^Choose models/u : /^Select model/u })
+async function openTeamSettings(page: Page): Promise<void> {
+  const trigger = page.getByRole('button', { name: /^Select model/u })
   await trigger.click()
   await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true')
   await page.getByRole('menuitem', { name: /^Agent teamwork /u }).click()
@@ -948,7 +948,7 @@ it.each(RECEIPT_LOCALES)('toggles teamwork in $language without command records 
       await expect.poll(captureLayout).toEqual(recordedLayout)
     }
     for (const enabled of [true, false]) {
-      await openTeamSettings(page, locale.code === 'en')
+      await openTeamSettings(page)
       const toggle = page.getByRole('switch', { name: locale.toggle, exact: true })
       await toggle.click()
       await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
@@ -1031,7 +1031,7 @@ it('shows the Chinese Shared tasks section without subagents', async () => {
     const agent = scaffold.ctx.agents.list()[0]!
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     await scaffold.ctx.agentTeams.createTask(agent, {
-      subject: '准备协作', description: '先准备Shared tasks，再Create subagent。',
+      subject: '准备协作', description: '先准备共享任务，再创建子智能体。',
     })
     const section = await showSharedTasksSection(page)
     await section.getByText('准备协作', { exact: true }).waitFor()
@@ -1054,9 +1054,9 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
     await connectFreshWorkspaceEn(page, scaffold.workspaceCwd)
     const agent = scaffold.ctx.agents.list()[0]
     if (agent === undefined) throw new Error('Chinese Team fixture has no Agent')
-    const trigger = page.getByRole('button', { name: /^Choose models/u })
+    const trigger = page.getByRole('button', { name: /^Select model/u })
     await trigger.click()
-    await page.getByRole('menuitem', { name: 'Agent teamwork Close', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).waitFor()
     await closeModelMenu(page)
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     const selection = agent.model.current()

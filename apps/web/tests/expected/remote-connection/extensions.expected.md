@@ -1,24 +1,6 @@
-Chrome Online This device
-      - term: Last sign-in
-      - definition:
-        - time: {{last-login}}
-- region "ConnectOptions":
-  - heading "ConnectOptions" [level=3]
-  - button "RefreshConnectStatus"
-  - checkbox "显示邀请Details" [checked]
-  - text: 显示邀请Details
-  - paragraph: 在此BrowserInspect当前邀请的Status和编号
-  - term: 邀请Status
-  - definition:
-    - status: and more待扫码
-  - term: 邀请编号
-  - definition:
-    - code:
-      - status "附加Options中的邀请编号": {{invitation-id}}
- on Chrome":
-      - text: Windows on - region "Remote connection":
+- region "Remote connection":
   - heading "Remote connection" [level=2]
-  - paragraph: Passed以下方式，在Other设备上Sign in and 使用 Komova。
+  - paragraph: Use the methods below to sign in to Komova on another device.
   - region "Access address":
     - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}
@@ -29,15 +11,32 @@ Chrome Online This device
     - button "Cancel"
     - img "One-time login QR code"
     - paragraph:
-      - timer: {{seconds}} 秒后过期
+      - timer: Expires in {{duration}}
     - paragraph: Keep this code private
     - paragraph: Anyone with this code can sign in until it is used or expires. Keep it private.
     - paragraph: HTTP sends login credentials without encryption. Use only on a trusted network.
   - region "Pairing requests":
     - heading "Pairing requests" [level=3]
-    - paragraph: 在另一台设备上Open此Application and Request to pair，核对两端Pairing code后再Approve
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.
 - region "Device management":
   - heading "Device management" [level=3]
   - paragraph: Known current device first, then by most recent sign-in. Devices with no recorded sign-in appear last.
   - list "Devices":
-    - listitem "Windows
+    - listitem "Chrome on Windows":
+      - text: Chrome on Windows Online This device
+      - term: Last sign-in
+      - definition:
+        - time: {{last-login}}
+- region "Remote connection options":
+  - heading "Remote connection options" [level=3]
+  - button "Refresh connection status"
+  - checkbox "Show invitation details" [checked]
+  - text: Show invitation details
+  - paragraph: View the current invitation status and ID in this browser
+  - term: Invitation state
+  - definition:
+    - status: Waiting for scan
+  - term: Invitation ID
+  - definition:
+    - code:
+      - status "Invitation ID in additional options": {{invitation-id}}

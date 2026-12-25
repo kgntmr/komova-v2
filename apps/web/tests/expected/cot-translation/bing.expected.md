@@ -1,3 +1,3 @@
 - button "Think" [expanded]
 - button "View original"
-- paragraph: USER要求我Reply一个单词。
+- paragraph: 用户要求我回复一个单词。

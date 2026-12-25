@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -20,11 +20,11 @@
       - button "Delete Acme 网关 (acme-gateway)": Delete
       - text: API key
       - textbox "API key":
-        - /placeholder: Enter API key
-      - region "Model":
-        - button "Model" [expanded]
+        - /placeholder: Enter your API key
+      - region "Models":
+        - button "Models" [expanded]
         - text: Customized
-        - button "Reset to default"
+        - button "Restore defaults"
         - button "Fetch available models"
         - textbox "Model ID 1":
           - /placeholder: Model ID
@@ -45,10 +45,10 @@
           - text: Text
           - checkbox "Image" [checked] [disabled]
           - text: Image
-        - group "Effort 1":
-          - text: Effort
+        - group "Reasoning levels 1":
+          - text: Reasoning levels
           - button "About reasoning levels": "?"
-          - switch "Effort 1" [checked]
+          - switch "Reasoning levels 1" [checked]
           - combobox "Level 1":
             - option "minimal"
             - option "low" [selected]
@@ -84,11 +84,11 @@
       - region "Advanced settings":
         - button "Advanced settings"
       - button "Cancel"
-      - button "Save"
+      - button "Apply"
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort" [disabled]: Default
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

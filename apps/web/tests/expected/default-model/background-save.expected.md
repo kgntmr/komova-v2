@@ -1,5 +1,5 @@
 - textbox "Describe what you want to build, / commands, @ files or sessions"
 - button "Add files or run commands"
-- button "访问模式，当前：Workspace Write": Workspace Write
-- button "Choose models，当前 Acme Large": Acme Large
+- 'button "Access mode, current: Workspace Write"': Workspace Write
+- button "Select model, current Acme Large": Acme Large
 - button "Send message" [disabled]

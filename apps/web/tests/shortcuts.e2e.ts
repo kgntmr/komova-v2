@@ -105,7 +105,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await dialog.getByRole('button', { disabled: false }).last().evaluate(element => element === document.activeElement)).toBe(true)
       expect(await dialog.getByRole('button', { disabled: false }).last().evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none')
       await badge.click()
-      await boundRow.getByRole('button', { name: locale === 'en' ? 'Reset to default' : 'Restore default', exact: true }).click()
+      await boundRow.getByRole('button', { name: 'Restore default', exact: true }).click()
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
       await dialog.getByRole('heading', { name: title, exact: true }).hover()
       expect(await boundActionsOpacity()).toBe('0')
@@ -187,7 +187,7 @@ describe('web e2e: shortcut reference', () => {
         if (query === 'abc') await compareOrRefreshGolden(join(expected, `${locale}-empty.expected.md`),
           await captureStableAria(page, '[data-shortcut-modal="shortcuts"]', scaffold.workspaceCwd), mode)
       }
-      for (const query of [locale === 'en' ? '左侧栏' : 'toggle left', 'tgllft', 'toggle left sidebar']) {
+      for (const query of ['toggle left', 'tgllft', 'toggle left sidebar']) {
         await page.getByRole('searchbox').fill(query)
         expect(await dialog.getByRole('listitem').count()).toBe(1)
         expect(await dialog.getByRole('listitem').textContent()).toContain('Toggle left sidebar')
@@ -241,7 +241,7 @@ describe('web e2e: shortcut reference', () => {
       await page.setViewportSize({ width: 1440, height: 1000 })
       await openSettings(page, 'en')
       const viewButton = page.getByRole('button', { name: view, exact: true })
-      const viewHint = `${locale === 'en-CN' ? '全局唤起查看' : 'Open from anywhere'} ${key === 'Meta' ? '⌘ /' : 'Ctrl + /'}`
+      const viewHint = `${locale === 'zh-CN' ? '全局唤起查看' : 'Open from anywhere'} ${key === 'Meta' ? '⌘ /' : 'Ctrl + /'}`
       await viewButton.hover()
       expect(await page.getByRole('tooltip').getAttribute('aria-label')).toBe(viewHint)
       await viewButton.click()
@@ -259,7 +259,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await viewButton.getAttribute('aria-keyshortcuts')).toBeNull()
       await viewButton.click()
       await badge.click()
-      await boundRow.getByRole('button', { name: locale === 'en' ? 'Reset to default' : 'Restore default', exact: true }).click()
+      await boundRow.getByRole('button', { name: 'Restore default', exact: true }).click()
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
@@ -281,7 +281,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await resetAll.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none')
       expect(await dialog.locator('footer').textContent()).toContain('1 customized')
       await resetAll.click()
-      await confirm.getByRole('button', { name: locale === 'en' ? 'Reset to default' : 'Restore default', exact: true }).click()
+      await confirm.getByRole('button', { name: 'Restore default', exact: true }).click()
       await confirm.waitFor({ state: 'hidden' })
       expect(await resetAll.isDisabled()).toBe(true)
       expect(await dialog.locator('footer').textContent()).toBe('Restore all defaults')
@@ -305,7 +305,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await trigger.evaluate(element => element === document.activeElement)).toBe(true)
       await page.keyboard.press(referenceKey)
       await dialog.getByRole('button', { name: `Edit shortcut for ${settingsCommand}`, exact: true }).click()
-      await dialog.getByRole('button', { name: locale === 'en' ? 'Reset to default' : 'Restore default', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Restore default', exact: true }).click()
       await dialog.getByRole('group').waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')
       await trigger.click()

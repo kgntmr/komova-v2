@@ -14,16 +14,16 @@
 - heading "CJK strong emphasis" [level=2]
 - paragraph:
   - strong: 注意：
-  - text: Content
+  - text: 内容
 - paragraph:
   - strong: "Notice:"
-  - text: Content
+  - text: 内容
 - paragraph:
   - strong: 事件中间件（waterfall）
-  - text: Implementation
+  - text: 实现
 - paragraph:
   - strong: 事件中间件(waterfall)
-  - text: Implementation
+  - text: 实现
 - paragraph:
   - strong: 句号。
   - text: 后续
@@ -32,10 +32,10 @@
   - text: 后续
 - paragraph:
   - strong: 提醒！
-  - text: Continue
+  - text: 继续
 - paragraph:
   - strong: Warning!
-  - text: Continue
+  - text: 继续
 - paragraph: CJK_STRONG_DONE
 - button "Copy"
 - button "Good response"

@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -17,7 +17,7 @@
       - alert: "llm-pi-ai: provider \"openrouter\" cannot serve model \"111\"; the installed catalog does not list it, and this provider's models use more than one API protocol, so its protocol cannot be inferred; add the model through a custom model API instead"
       - paragraph:
         - link "Model configuration guide":
-          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.zh.md
+          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
     - listitem:
       - text: zai
       - button "Edit zai": Edit
@@ -29,11 +29,11 @@
       - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
       - paragraph:
         - link "Model configuration guide":
-          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.zh.md
+          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort" [disabled]: Default
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

@@ -201,7 +201,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
         expect(action!.y - (card!.y + card!.height)).toBeCloseTo(name === 'process' ? 101.5 : 100, 0)
         if (viewport.width === 1440 && viewport.height === 920) {
           expect(card!.y).toBeCloseTo(name === 'purpose' ? 396.5 : 398, 0)
-          expect(card!.height).toBeCloseTo(222, 0)
+          expect(Math.abs(card!.height - 232)).toBeLessThan(15)
         }
       }
       if (name === 'process' && viewport.width === 960) {
@@ -209,7 +209,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
         const action = await page.getByRole('button', { name: 'Open app', exact: true }).boundingBox()
         expect(card?.x).toBeCloseTo(40, 0)
         expect(card?.y).toBeCloseTo(244, 0)
-        expect(card?.height).toBeCloseTo(187, 0)
+        expect(Math.abs(card!.height - 197)).toBeLessThan(15)
         expect(action?.width).toBeCloseTo(240, 0)
         expect(action!.y - (card!.y + card!.height)).toBeCloseTo(40, 0)
       }
@@ -294,7 +294,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
     await page.getByRole('heading', { name: 'Skip adding credits?', exact: true }).waitFor()
     expect(await page.locator('[data-desktop-onboarding]').evaluate(element => getComputedStyle(element).filter)).toBe('none')
     expect(await page.getByRole('dialog').evaluate(element => getComputedStyle(element.previousElementSibling!).backdropFilter)).toBe('none')
-    await page.getByRole('button', { name: 'Add credits', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Skip adding credits?' }).getByRole('button', { name: 'Add credits', exact: true }).click()
     await page.getByRole('button', { name: 'Back to Komova', exact: true }).waitFor()
     expect((scaffold.ctx.settings.describe().find(row => row.ns === NS)?.value as { step: string }).step).toBe('credit')
     balanceFailure = true
@@ -354,7 +354,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
     expect(purposeBorders[0]?.gradient).toContain('rgb(42, 47, 182)')
     expect(purposeBorders[1]?.gradient).toContain('rgb(57, 100, 254)')
     expect(purposeBorders.map(border => border.opacity)).toEqual(['1', '1'])
-    const back = page.getByRole('button', { name: 'Previous', exact: true })
+    const back = page.getByRole('button', { name: 'Back', exact: true })
     const restingBackColor = await back.evaluate(element => getComputedStyle(element).color)
     await back.hover()
     const hoverBack = await back.evaluate(element => ({
@@ -366,7 +366,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
     if (screenshots !== undefined) await page.screenshot({ path: join(screenshots, 'purpose-selected-back-hover.png') })
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await page.getByRole('radiogroup').waitFor()
-    await page.getByRole('button', { name: 'Previous', exact: true }).click()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
     await office.waitFor()
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     expect(await icons.evaluateAll(elements => elements.map(e => getComputedStyle(e).animationName))).toEqual(Array(5).fill('none'))

@@ -1,10 +1,10 @@
-- heading "Think过程机器翻译" [level=3]
+- heading "Machine translation of reasoning" [level=3]
 - text: v{{version}} Experimental
-- paragraph: AgentOutput时，把Expand的“Think”行翻译成你选择的Language，Click“View original”可切换回原文。
+- paragraph: Translates expanded Think rows into your chosen language as the agent writes them, and View original switches back.
 - status
-- switch "Enable Think过程机器翻译" [checked]: Disable
-- img "Expand的Think行从英文翻译成English， and 显示“View original”按钮"
-- tablist "Think过程机器翻译":
+- switch "Enable Machine translation of reasoning" [checked]: Disable
+- img "An expanded Think row translated from Chinese into English, with a View original button"
+- tablist "Machine translation of reasoning":
   - tab "Settings" [selected]
 - tabpanel "Settings":
   - paragraph: Expanded reasoning is sent to the selected service. It may contain private code or conversation details.
@@ -14,40 +14,40 @@
     - option "Bing" [selected]
     - option "Google"
     - option "Selected model"
-  - paragraph: 将Translation service设为“Selected model” and Save后，翻译ModelSettings才会Active
+  - paragraph: Translation model settings apply only after you choose “Selected model” as the translation service and save.
   - text: Target language
   - textbox "Target language":
     - /placeholder: ""
     - text: auto
   - paragraph: auto follows the UI language; language codes such as zh, en, and ja also work.
   - button "Save" [disabled]
-  - region "Model":
-    - heading "Model" [level=3]
+  - region "Models":
+    - heading "Models" [level=3]
     - paragraph: Set the auxiliary model in Settings → Models. The primary model follows your current conversation. Its preview shows the default model’s levels. Choosing an unsupported level stops the task.
-    - text: 翻译
-    - button "翻译": Use auxiliary model
-    - button "翻译 · Effort" [disabled]: Default
+    - text: Translation
+    - button "Translation": Use auxiliary model
+    - button "Translation · Reasoning levels" [disabled]: Default
   - heading "Components" [level=4]
-  - text: 共 2 个
+  - text: 2 total
   - list:
     - listitem:
-      - text: Translation service 提供机器翻译， and 复用Session中Saved的翻译Result。
+      - text: Translation service Translate text and reuse translations saved in the session.
       - code: translator
       - code: "@komova/kmv-experimental-translator"
       - text: Running
-      - switch "Enable组件 Translation service" [checked]
+      - switch "Enable component Translation service" [checked]
     - listitem:
-      - text: Think过程机器翻译 将Expand的ThinkContent机器翻译为OtherLanguage。
+      - text: Machine translation of reasoning Display expanded reasoning in another language using machine translation.
       - code: cot-translation
       - code: "@komova/kmv-experimental-client-ui-cot-translation"
       - text: Running
-      - switch "Enable组件 Think过程机器翻译" [checked]
+      - switch "Enable component Machine translation of reasoning" [checked]
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version
   - definition: {{version}}
   - term: Code source
-  - definition: Built-in
+  - definition: Built in
   - term: Package name
   - definition:
     - code: "@komova/kmv-experimental-cot-translation-bundle"

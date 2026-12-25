@@ -171,7 +171,7 @@ it('lists the servers of each tool\'s file by name, one tool at a time, imports 
   ])
   expect(await patch()).not.toContain('fixture-token')
 
-  const expand = connectors.getByRole('button', { name: /^Expand其余/ })
+  const expand = connectors.getByRole('button', { name: /^Show \d+ more/ })
   if (await expand.count() > 0) await expand.click()
   for (const [name, url] of [
     ['docs', docs.url],

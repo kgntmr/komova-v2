@@ -106,7 +106,7 @@
             {
               "id": "deepseek-v4-pro",
               "name": "DeepSeek-V4-Pro",
-              "description": "复杂To-dos",
+              "description": "复杂任务",
               "reasoning": {
                 "efforts": [
                   {
@@ -189,11 +189,11 @@
     "value": [
       {
         "name": "compact",
-        "description": "fixture：CompactThis sessionContext"
+        "description": "fixture：压缩当前会话上下文"
       },
       {
         "name": "echo",
-        "description": "fixture：回显Payload",
+        "description": "fixture：回显参数",
         "input": {
           "hint": "text to echo"
         }
@@ -297,14 +297,14 @@
               "lastUsed": null,
               "next": null
             },
-            "title": "Fixture HistorySession",
+            "title": "Fixture history session",
             "todos": [
               {
                 "content": "梳理需求",
                 "status": "completed"
               },
               {
-                "content": "Implementation fixture 样本",
+                "content": "实现 fixture 样本",
                 "status": "in_progress"
               },
               {
@@ -312,7 +312,7 @@
                 "status": "in_progress"
               },
               {
-                "content": "Browser验收",
+                "content": "浏览器验收",
                 "status": "pending"
               }
             ],
@@ -524,7 +524,7 @@
       "agentId": "fx-alpha",
       "request": {
         "toolName": "dangerous_tool",
-        "reason": "fixture 常驻Approval（可答：Approve/Deny后消失）"
+        "reason": "fixture 常驻审批（可答：批准/拒绝后消失）"
       }
     },
     {
@@ -537,7 +537,7 @@
           {
             "id": "komova-profile",
             "header": "偏好",
-            "question": "你Now更想招哪类 Agent/Komova 候选人？",
+            "question": "你现在更想招哪类 Agent/Komova 候选人？",
             "options": [
               {
                 "label": "工程落地型 (Recommended)",
@@ -549,40 +549,40 @@
               },
               {
                 "label": "均衡型",
-                "description": "同时要求工程能力和 Agent 认知，但可能Filter门槛更高。"
+                "description": "同时要求工程能力和 Agent 认知，但可能筛选门槛更高。"
               }
             ]
           },
           {
             "id": "work-mode",
             "header": "方式",
-            "question": "What would you like候选人优先展示哪种工作方式？",
+            "question": "你希望候选人优先展示哪种工作方式？",
             "options": [
               {
                 "label": "先做小型原型 (Recommended)",
-                "description": "用可RunResult尽快验证关键假设。"
+                "description": "用可运行结果尽快验证关键假设。"
               },
               {
                 "label": "先写完整设计",
-                "description": "先收敛边界、协议和风险，再StartImplementation。"
+                "description": "先收敛边界、协议和风险，再开始实现。"
               }
             ]
           },
           {
             "id": "signals",
-            "header": "Signal",
-            "question": "哪些面试Signal最重要？",
-            "detail": "按当前招聘Goal选择；Skip则视为不设偏好。",
+            "header": "信号",
+            "question": "哪些面试信号最重要？",
+            "detail": "按当前招聘目标选择；跳过则视为不设偏好。",
             "multiSelect": true,
             "options": [
               {
-                "label": "SYSTEM设计"
+                "label": "系统设计"
               },
               {
-                "label": "Code质量"
+                "label": "代码质量"
               },
               {
-                "label": "Agent Product判断"
+                "label": "Agent 产品判断"
               }
             ]
           }
@@ -623,7 +623,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 51：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 51：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -661,7 +661,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Answer 51：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 51：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -695,7 +695,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "Answer 51：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 51：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -774,7 +774,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 52：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 52：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -812,11 +812,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "Think过程 52：这是一段可Hide的 reasoning Content。"
+                  "text": "思考过程 52：这是一段可折叠的 reasoning 内容。"
                 },
                 {
                   "type": "text",
-                  "text": "Answer 52：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 52：这是 fixture 生成的历史回复正文。"
                 },
                 {
                   "type": "tool-call",
@@ -856,7 +856,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "Think过程 52：这是一段可Hide的 reasoning Content。"
+                    "text": "思考过程 52：这是一段可折叠的 reasoning 内容。"
                   }
                 }
               },
@@ -877,7 +877,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "Answer 52：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 52：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1014,7 +1014,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "TOOLResult已消化（turn 52）。"
+                  "text": "工具结果已消化（turn 52）。"
                 }
               ],
               "source": {
@@ -1048,7 +1048,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "TOOLResult已消化（turn 52）。"
+                    "text": "工具结果已消化（turn 52）。"
                   }
                 }
               },
@@ -1127,7 +1127,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 53：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 53：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -1165,7 +1165,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Answer 53：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 53：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -1199,7 +1199,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "Answer 53：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 53：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1278,7 +1278,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 54：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 54：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -1316,7 +1316,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Answer 54：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 54：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -1350,7 +1350,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "Answer 54：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 54：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1429,7 +1429,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 55：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 55：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -1467,11 +1467,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "Think过程 55：这是一段可Hide的 reasoning Content。"
+                  "text": "思考过程 55：这是一段可折叠的 reasoning 内容。"
                 },
                 {
                   "type": "text",
-                  "text": "Answer 55：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 55：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -1505,7 +1505,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "Think过程 55：这是一段可Hide的 reasoning Content。"
+                    "text": "思考过程 55：这是一段可折叠的 reasoning 内容。"
                   }
                 }
               },
@@ -1526,7 +1526,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "Answer 55：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 55：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1605,7 +1605,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 56：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 56：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -1643,7 +1643,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Answer 56：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 56：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -1677,7 +1677,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "Answer 56：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 56：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1756,7 +1756,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 57：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 57：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -1794,7 +1794,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Answer 57：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 57：这是 fixture 生成的历史回复正文。"
                 },
                 {
                   "type": "tool-call",
@@ -1834,7 +1834,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "Answer 57：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 57：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -1971,7 +1971,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "TOOLResult已消化（turn 57）。"
+                  "text": "工具结果已消化（turn 57）。"
                 }
               ],
               "source": {
@@ -2005,7 +2005,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "TOOLResult已消化（turn 57）。"
+                    "text": "工具结果已消化（turn 57）。"
                   }
                 }
               },
@@ -2084,7 +2084,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 58：fixture HistoryMessage，用于翻页与渲染验收。"
+                "text": "问题 58：fixture 历史消息，用于翻页与渲染验收。"
               }
             ],
             "source": {
@@ -2106,7 +2106,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "[fixture] Context injection（turn 58）"
+                "text": "[fixture] 上下文注入（turn 58）"
               }
             ],
             "source": {
@@ -2145,11 +2145,11 @@
               "content": [
                 {
                   "type": "reasoning",
-                  "text": "Think过程 58：这是一段可Hide的 reasoning Content。"
+                  "text": "思考过程 58：这是一段可折叠的 reasoning 内容。"
                 },
                 {
                   "type": "text",
-                  "text": "Answer 58：这是 fixture Generation的HistoryReply正文。"
+                  "text": "回答 58：这是 fixture 生成的历史回复正文。"
                 }
               ],
               "source": {
@@ -2183,7 +2183,7 @@
                   "index": 0,
                   "block": {
                     "type": "reasoning",
-                    "text": "Think过程 58：这是一段可Hide的 reasoning Content。"
+                    "text": "思考过程 58：这是一段可折叠的 reasoning 内容。"
                   }
                 }
               },
@@ -2204,7 +2204,7 @@
                   "index": 1,
                   "block": {
                     "type": "text",
-                    "text": "Answer 58：这是 fixture Generation的HistoryReply正文。"
+                    "text": "回答 58：这是 fixture 生成的历史回复正文。"
                   }
                 }
               },
@@ -2283,7 +2283,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "USER字面量：# 不渲染 `code` [link](https://example.com)"
+                "text": "用户字面量：# 不渲染 `code` [link](https://example.com)"
               }
             ],
             "source": {
@@ -2474,7 +2474,7 @@
                   "type": "tool-call",
                   "id": "fx-call-60",
                   "name": "bash",
-                  "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture\"}"
+                  "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
                 }
               ],
               "source": {
@@ -2510,7 +2510,7 @@
                     "type": "tool-call",
                     "id": "fx-call-60",
                     "name": "bash",
-                    "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture\"}"
+                    "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
                   }
                 }
               },
@@ -2552,7 +2552,7 @@
             "step": 0,
             "callId": "fx-call-60",
             "name": "bash",
-            "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture\"}"
+            "arguments": "{\"command\":\"ls -la\\necho done\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture\"}"
           }
         }
       },
@@ -2984,7 +2984,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已Edit"
+                  "text": "已编辑"
                 }
               ],
               "isError": false
@@ -3192,7 +3192,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已Write"
+                  "text": "已写入"
                 }
               ],
               "isError": false
@@ -3400,7 +3400,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "已Edit"
+                  "text": "已编辑"
                 }
               ],
               "isError": false
@@ -3834,7 +3834,7 @@
                   "type": "tool-call",
                   "id": "fx-call-66",
                   "name": "bash",
-                  "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+                  "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
                 }
               ],
               "source": {
@@ -3870,7 +3870,7 @@
                     "type": "tool-call",
                     "id": "fx-call-66",
                     "name": "bash",
-                    "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+                    "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
                   }
                 }
               },
@@ -3912,7 +3912,7 @@
             "step": 0,
             "callId": "fx-call-66",
             "name": "bash",
-            "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture Terminal样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
+            "arguments": "{\"command\":\"pnpm run check\",\"description\":\"fixture 终端样本\",\"workdir\":\"/tmp/fixture/deep/nested\"}"
           }
         }
       },
@@ -5136,7 +5136,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "问题 72：请完整列出All一百条条目。"
+                "text": "问题 72：请完整列出全部一百条条目。"
               }
             ],
             "source": {
@@ -5298,7 +5298,7 @@
               },
               {
                 "type": "text",
-                "text": "HistoryUSERImage"
+                "text": "历史用户图片"
               }
             ],
             "source": {
@@ -5336,7 +5336,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "结构化ModelImage："
+                  "text": "结构化模型图片："
                 },
                 {
                   "type": "image",
@@ -5381,7 +5381,7 @@
                   "index": 0,
                   "block": {
                     "type": "text",
-                    "text": "结构化ModelImage："
+                    "text": "结构化模型图片："
                   }
                 }
               },
@@ -5528,7 +5528,7 @@
                   "type": "tool-call",
                   "id": "fx-call-74",
                   "name": "todo_write",
-                  "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"Implementation fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"Browser验收\",\"status\":\"pending\"}]}"
+                  "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
                 }
               ],
               "source": {
@@ -5564,7 +5564,7 @@
                     "type": "tool-call",
                     "id": "fx-call-74",
                     "name": "todo_write",
-                    "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"Implementation fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"Browser验收\",\"status\":\"pending\"}]}"
+                    "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
                   }
                 }
               },
@@ -5606,7 +5606,7 @@
             "step": 0,
             "callId": "fx-call-74",
             "name": "todo_write",
-            "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"Implementation fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"Browser验收\",\"status\":\"pending\"}]}"
+            "arguments": "{\"todos\":[{\"content\":\"梳理需求\",\"status\":\"completed\"},{\"content\":\"实现 fixture 样本\",\"status\":\"in_progress\"},{\"content\":\"跑后台构建\",\"status\":\"in_progress\"},{\"content\":\"浏览器验收\",\"status\":\"pending\"}]}"
           }
         }
       },
@@ -5622,7 +5622,7 @@
                 "status": "completed"
               },
               {
-                "content": "Implementation fixture 样本",
+                "content": "实现 fixture 样本",
                 "status": "in_progress"
               },
               {
@@ -5630,7 +5630,7 @@
                 "status": "in_progress"
               },
               {
-                "content": "Browser验收",
+                "content": "浏览器验收",
                 "status": "pending"
               }
             ]
@@ -5702,14 +5702,14 @@
           "lastUsed": null,
           "next": null
         },
-        "title": "Fixture HistorySession",
+        "title": "Fixture history session",
         "todos": [
           {
             "content": "梳理需求",
             "status": "completed"
           },
           {
-            "content": "Implementation fixture 样本",
+            "content": "实现 fixture 样本",
             "status": "in_progress"
           },
           {
@@ -5717,7 +5717,7 @@
             "status": "in_progress"
           },
           {
-            "content": "Browser验收",
+            "content": "浏览器验收",
             "status": "pending"
           }
         ],

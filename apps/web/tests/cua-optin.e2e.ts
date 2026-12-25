@@ -92,13 +92,13 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(await setup.getByText('Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.', { exact: true }).count()).toBe(1)
     await compareOrRefreshGolden(fileURLToPath(new URL('./expected/cua-permissions/setup.expected.md', import.meta.url)),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
-    expect(await setup.getByRole('group', { name: 'New SessionDefault模式', exact: true }).count()).toBe(0)
+    expect(await setup.getByRole('group', { name: '新会话默认模式', exact: true }).count()).toBe(0)
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)
     expect(profileManifest()).toEqual(initialManifest)
     const hero = itemDetail.locator(':scope > div').first()
     expect(await hero.getByText('Experimental', { exact: true }).count()).toBe(0)
-    expect(await hero.textContent()).not.toContain('将 PTC mode改为可持久化')
-    expect(await hero.textContent()).not.toContain('请切换到 PTC mode')
+    expect(await hero.textContent()).not.toContain('将 PTC 模式改为可持久化')
+    expect(await hero.textContent()).not.toContain('请切换到 PTC 模式')
     expect(await hero.textContent()).toContain('Allow the agent to directly control applications on your computer.')
     expect(await hero.textContent()).not.toContain('helper')
     expect(await hero.textContent()).not.toContain('Swift')
@@ -164,14 +164,14 @@ it.skipIf(process.platform !== 'darwin').each([
     })
     expect(corners.radius).toBe(corners.expected)
     const guidance = plugins.locator('[data-cua-guidance]')
-    await guidance.getByText(/请确保GoalApplicationAllowAutomatic化操作， and 注意操作风险/).waitFor()
+    await guidance.getByText(/Make sure the app allows automation, and use caution/).waitFor()
     expect(await guidance.textContent()).not.toContain('helperPath')
     expect(await detail.textContent()).not.toContain('PTC')
     toggle = detailToggle
     expect(await toggle.textContent()).toContain('Disable')
     const panel = page.locator('[data-cua-settings]')
     await expect.poll(() => panel.getAttribute('aria-busy')).toBe('false')
-    for (const title of ['New SessionDefault模式', 'PTC 执行方式']) {
+    for (const title of ['新会话默认模式', 'PTC 执行方式']) {
       expect(await panel.getByText(title, { exact: true }).count()).toBe(0)
     }
     if (!codingTools) {

@@ -1,61 +1,61 @@
-- heading "Change requests与Worktree" [level=3]
+- heading "Change requests & worktrees" [level=3]
 - text: v{{version}} Experimental
-- paragraph: 在Session侧栏集中跟踪关联的CodeChange requests，支持 GitHub PR 以及 GitLab MR：InspectChecksStatus、Review意见与Code差异， and 把修改Suggested交给AgentContinue处理。也可Inspect本地改动，用独立Worktree隔离To-dos。GitHub 功能需要This machineInstall gh  and Sign in。GitLab 合 and 请求需要This machineInstall glab  and Sign in。
+- paragraph: "Keep linked change requests beside your conversation, both GitHub pull requests and GitLab merge requests: follow checks and reviews, inspect diffs, and send feedback to the agent. Review local changes and use a separate worktree to isolate each task. GitHub features require the gh CLI installed and signed in on the host. GitLab merge requests require the glab CLI signed in on the host."
 - status
-- switch "Enable Change requests与Worktree": Enable
-- img "Session关联 GitHub PR，跟踪Checks、Review与Code差异，并用Worktree隔离To-dos改动"
-- tablist "Change requests与Worktree":
+- switch "Enable Change requests & worktrees": Enable
+- img "A conversation linked to a GitHub pull request, with checks, reviews, code diffs, and an isolated worktree"
+- tablist "Change requests & worktrees":
   - tab "Settings" [selected]
 - tabpanel "Settings":
   - heading "Components" [level=4]
-  - text: 共 8 个
+  - text: 8 total
   - list:
     - listitem:
-      - text: WorktreeService Create命名的 Git Worktree，并切换This session的Working directory。
+      - text: Worktree service Create named Git worktrees and change the current session's working directory.
       - code: worktree
       - code: "@komova/kmv-experimental-worktree"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: Git Worktree 要求在新Branch上工作时，Agent会Create单独的 Git Worktree并在其中Continue，你当前的Worktree保持原样。
+      - text: Git worktrees Ask for work on a new branch, and the agent creates a separate Git worktree and continues there, leaving your current checkout as it is.
       - code: tool-worktree
       - code: "@komova/kmv-experimental-tool-worktree"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: WorktreeOptions 让New Session可以在 Git Worktree中Start，在Chat中显示Worktree的Create与Restore，并提供WorktreeSettings。
+      - text: Worktree option Lets a new Session start in a Git worktree, shows the worktree's creation and restoration in the conversation, and adds the worktree settings.
       - code: worktree-ui
       - code: "@komova/kmv-client-ui-worktree"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: Change requests Passed一个与Provider无关的ServiceregCode托管Provider，并轮询Change requestsStatus。
+      - text: Change requests Register code host providers and poll change request status through one provider-neutral service.
       - code: forge
       - code: "@komova/kmv-experimental-forge"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: GitHub Change requests Passed宿主上的 GitHub CLI 为 forge RegistryRead GitHub Change requests。
+      - text: GitHub change requests Read GitHub change requests for the forge registry through the GitHub CLI on the host.
       - code: forge-github
       - code: "@komova/kmv-experimental-forge-github"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: GitLab Change requests Passed宿主上的 GitLab CLI 为 forge Registry读写 GitLab Merge请求。
+      - text: GitLab change requests Read and write GitLab merge requests for the forge registry through the GitLab CLI on the host.
       - code: forge-gitlab
       - code: "@komova/kmv-forge-gitlab"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: SessionChange requests 把Change requests绑定到Create、推送或跟踪它们的Session，并监听其Status。
+      - text: Session change requests Bind change requests to the Session that created, pushed, or tracked them, and watch their status.
       - code: forge-session
       - code: "@komova/kmv-experimental-forge-session"
-      - text: Closed
+      - text: "Off"
     - listitem:
-      - text: Change requests面板 在Session panel中显示Session的Change requests。
+      - text: Change request panel Shows a Session's change requests in the Session panel.
       - code: forge-panel
       - code: "@komova/kmv-experimental-client-ui-forge"
-      - text: Closed
+      - text: "Off"
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version
   - definition: {{version}}
   - term: Code source
-  - definition: Built-in
+  - definition: Built in
   - term: Package name
   - definition:
     - code: "@komova/kmv-experimental-forge-bundle"

@@ -473,7 +473,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     // The host cannot be opened, so its connection dialog says why instead of its folders.
     const failed = chinesePage.getByRole('dialog', { name: `Couldn’t connect to ${SSH_EXEC_HOST}`, exact: true })
     const notice = failed.getByRole('alert')
-    await notice.getByText(/Not found Node\.js/u).waitFor({ timeout: 15_000 })
+    await notice.getByText(/Node\.js was not found/u).waitFor({ timeout: 15_000 })
     await compareOrRefreshGolden(FAILURE_EXPECTED, await notice.ariaSnapshot(), webSnapshotMode())
     // The failure replaces the stage and its bar; the diagnostic log stays, in the shared code card.
     expect(await failed.getByRole('progressbar').count()).toBe(0)

@@ -3,22 +3,22 @@
 - region "Web search provider":
   - heading "Web search provider" [level=4]
   - button "Web search provider DeepSeek Search API": DeepSeek Search API
-  - paragraph: 会产生费用，由「Billing」选定的Account或 API Key 支付。
+  - paragraph: Incurs charges, paid by the account or API key chosen under Billing.
   - paragraph:
     - link "Search & Fetch guide":
-      - /url: https://api-docs.deepseek.com/zh-cn/guides/search
+      - /url: https://api-docs.deepseek.com/guides/search
   - text: Results per search
   - textbox "Results per search":
     - /placeholder: ""
     - text: "10"
-  - paragraph: Results returned per search: 1 to 50, default 10.
+  - paragraph: "Results returned per search: 1 to 50, default 10."
   - text: Billing
   - button "Billing Automatic": Automatic
   - paragraph: Follows the conversation's Komova account or API key; with other models, uses the API key first, then the signed-in account.
 - region "Web fetch provider":
   - heading "Web fetch provider" [level=4]
   - button "Web fetch provider DeepSeek Fetch API": DeepSeek Fetch API
-  - paragraph: 无法访问内网和This machine。会产生费用，由「Billing」选定的Account或 API Key 支付。
+  - paragraph: Can't reach intranet or local addresses. Incurs charges, paid by the account or API key chosen under Billing.
   - text: Billing
   - button "Billing Automatic": Automatic
   - paragraph: Follows the conversation's Komova account or API key; with other models, uses the API key first, then the signed-in account.

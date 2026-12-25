@@ -10,9 +10,9 @@
       - button "Continue"
     - region "Pair this device":
       - heading "Pair this device" [level=2]
-      - paragraph: 申请后，在另一台Signed in设备的“Settings → Remote connection”核对Pairing code and Approve，此设备将AutomaticSign in。
+      - paragraph: After requesting, open Settings → Remote connection on another signed-in device. Match the pairing code and approve to sign in here automatically.
       - code: {{pairing-code}}
       - button "Request again"
       - button "Cancel request"
       - status: Waiting for approval…
-      - timer: Remaining：{{remaining}}
+      - timer: Expires in {{remaining}}

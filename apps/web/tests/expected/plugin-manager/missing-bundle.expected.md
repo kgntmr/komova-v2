@@ -1,9 +1,9 @@
 - heading "@fixture/missing-bundle" [level=3]
-- text: Inactive Not installed
+- text: Not running Not installed
 - group:
   - status: Could not read or parse this plugin
   - text: View details
-- button "Install @fixture/missing-bundle" [disabled]: Install plugin
+- button "Install @fixture/missing-bundle" [disabled]: Install
 - status
 - switch "Enable @fixture/missing-bundle" [checked]: Disable
 - button "More"

@@ -1,1 +1,0 @@
-- alert: 已被「Open keyboard shortcuts」占用

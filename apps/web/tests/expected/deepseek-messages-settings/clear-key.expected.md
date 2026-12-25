@@ -2,12 +2,12 @@
   - text: Settings
   - navigation:
     - button "General"
-    - button "Model"
+    - button "Models"
     - button "Agent presets"
     - button "Remote connection"
   - button "Open configuration file"
   - button "Close"
-  - heading "Model" [level=2]
+  - heading "Models" [level=2]
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
@@ -16,11 +16,11 @@
       - text: API key
       - button "Authentication details": "?"
       - textbox "API key":
-        - /placeholder: 留空使用EnvironmentAuthentication（DEEPSEEK_API_KEY）
-      - region "Model":
-        - button "Model" [expanded]
+        - /placeholder: Leave blank to use env as auth (DEEPSEEK_API_KEY)
+      - region "Models":
+        - button "Models" [expanded]
         - text: Customized
-        - button "Reset to default"
+        - button "Restore defaults"
         - text: clear-model
         - button "Model options 1"
         - button "Delete model 1"
@@ -28,11 +28,11 @@
       - region "Advanced settings":
         - button "Advanced settings"
       - button "Cancel"
-      - button "Save"
+      - button "Apply"
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
     - text: Default auxiliary model
     - button "Default auxiliary model": Automatic
-    - button "Default auxiliary model · Effort" [disabled]: Default
+    - button "Default auxiliary model · Reasoning levels" [disabled]: Default

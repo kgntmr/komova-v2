@@ -1,26 +1,26 @@
-- heading "Komova 徽章Skills" [level=3]
+- heading "Komova badge skill" [level=3]
 - text: v{{version}} Experimental
-- paragraph: 让 Agent 为文档、PR and more产出Add「powered by Komova」徽章。
+- paragraph: Let agents add a “powered by Komova” badge to documents, pull requests, and other outputs.
 - status
-- switch "Enable Komova 徽章Skills": Enable
-- img "Komova 徽章Skills功能Preview"
-- tablist "Komova 徽章Skills":
+- switch "Enable Komova badge skill": Enable
+- img "Komova badge skill feature preview"
+- tablist "Komova badge skill":
   - tab "Settings" [selected]
 - tabpanel "Settings":
   - heading "Components" [level=4]
-  - text: 共 1 个
+  - text: 1 total
   - list:
     - listitem:
-      - text: Komova 提供Official powered-by-KMV 徽章Skills。
+      - text: Komova Provide the official powered-by-KMV badge skill.
       - code: skill-badge
       - code: "@komova/kmv-skill-badge"
-      - text: Closed
+      - text: "Off"
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version
   - definition: {{version}}
   - term: Code source
-  - definition: Built-in
+  - definition: Built in
   - term: Package name
   - definition:
     - code: "@komova/kmv-experimental-badge-skill-bundle"

@@ -1,1 +1,1 @@
-- text: ActivityPluginsEnabled
+- text: Live plugin enabled

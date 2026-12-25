@@ -12,16 +12,16 @@
   - button "Subagent"
   - button "Web search and fetch"
   - button "Agent loop"
-  - button "Terminal"
+  - button "Shell"
   - button "Computer use"
   - heading "Experimental" [level=2]
-  - button "SpeechIN"
-  - button "SpeechRead aloud"
-  - button "CustomPlugin index"
-  - button "Automatic授权审查"
-  - button "Change requests与Worktree"
+  - button "Voice input"
+  - button "Read aloud"
+  - button "Custom plugin indexes"
+  - button "Auto authorization review"
+  - button "Change requests & worktrees"
   - button "Connectors"
-  - button "Expand其余 9 项"
+  - button "Show 9 more"
 - separator "Resize plugin sidebar"
 - heading "Manage and configure your plugins" [level=2]
 - paragraph: Configure official plugins; install and manage other plugins here.

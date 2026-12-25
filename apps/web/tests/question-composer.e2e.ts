@@ -649,13 +649,13 @@ describe('web e2e: resident question composer round trip', () => {
       signal: controller.signal,
       questions: [{
         id: 'reasoning',
-        header: 'ConfirmThink等级',
-        question: '选择 HF provider 的Think等级？',
+        header: '确认思考等级',
+        question: '选择 HF provider 的思考等级？',
         options: [
-          { label: '高（high）', description: '倾向更充分的Reasoning，通常更慢、消耗More token，需Model支持。' },
-          { label: '中（medium）', description: '平衡Reasoning深度与速度；需Model支持。' },
-          { label: '低（low）', description: '优先速度与较低 token 消耗；需Model支持。' },
-          { label: '先Inspect当前配置', description: '先Confirm HF provider 的Model及其支持的ThinkPayload，再决定。' },
+          { label: '高（high）', description: '倾向更充分的推理，通常更慢、消耗更多 token，需模型支持。' },
+          { label: '中（medium）', description: '平衡推理深度与速度；需模型支持。' },
+          { label: '低（low）', description: '优先速度与较低 token 消耗；需模型支持。' },
+          { label: '先查看当前配置', description: '先确认 HF provider 的模型及其支持的思考参数，再决定。' },
         ],
       }],
     })
@@ -665,7 +665,7 @@ describe('web e2e: resident question composer round trip', () => {
     let completed = false
     try {
       await page.setViewportSize({ width: 1328, height: 720 })
-      await composer.getByRole('heading', { name: '选择 HF provider 的Think等级？' }).waitFor()
+      await composer.getByRole('heading', { name: '选择 HF provider 的思考等级？' }).waitFor()
       expect(await composer.getByRole('heading').evaluate(readCopy))
         .toEqual({ lines: 1, clipped: false, overflows: false, toggle: undefined })
       expect(await composer.getByRole('button', { name: 'Expand', exact: true }).count()).toBe(0)

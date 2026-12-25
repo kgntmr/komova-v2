@@ -1,8 +1,8 @@
 Usage: kmv [--profile] <name> [options] [app-args...]
        kmv plugin --profile <name> <pnpm-args...>
 
-kmv: boot a Komova profile — an ordered stack of plugin-bundle patch
-layers under your own overrides.
+kmv: boot a Komova profile — an ordered stack of plugin-bundle patch layers
+under your own overrides.
 
 Arguments:
   args                           arguments for the booted profile's app (see:

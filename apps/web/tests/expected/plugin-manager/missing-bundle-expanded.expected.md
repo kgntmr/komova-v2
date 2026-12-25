@@ -1,10 +1,10 @@
 - heading "@fixture/missing-bundle" [level=3]
-- text: Inactive Not installed
+- text: Not running Not installed
 - group:
   - status: Could not read or parse this plugin
   - text: Hide details
   - paragraph: "kmv: cannot resolve profile bundle \"@fixture/missing-bundle\" from the kmv installation or {{home}}/profiles/scaffold; run 'kmv plugin --profile scaffold install' if its dependency is not installed"
-- button "Install @fixture/missing-bundle" [disabled]: Install plugin
+- button "Install @fixture/missing-bundle" [disabled]: Install
 - status
 - switch "Enable @fixture/missing-bundle" [checked]: Disable
 - button "More"

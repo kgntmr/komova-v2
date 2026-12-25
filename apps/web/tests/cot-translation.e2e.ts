@@ -24,8 +24,8 @@ const FIXTURE = fileURLToPath(new URL('../../../snapshots/web/lifecycle-chrome/s
 const EXPECTED = fileURLToPath(new URL('./expected/cot-translation', import.meta.url))
 const MODE = webSnapshotMode()
 const ORIGINAL = 'The user wants me to reply with a single word. Let me comply.'
-const GOOGLE_TRANSLATION = 'USER让我只Reply一个词。我会照做。'
-const BING_TRANSLATION = 'USER要求我Reply一个单词。'
+const GOOGLE_TRANSLATION = '用户让我只回复一个词。我会照做。'
+const BING_TRANSLATION = '用户要求我回复一个单词。'
 const JAPANESE_TRANSLATION = 'ユーザーは単語一つでの返答を求めています。'
 const GERMAN_TRANSLATION = 'Der Nutzer möchte eine Antwort mit einem einzigen Wort.'
 
@@ -219,13 +219,13 @@ it.skipIf(MODE === 'record')('persists Bing reasoning translation across reopen 
     await captureStableAria(settings, '[data-plugin-detail]', scaffold.workspaceCwd, {
       replacements: [[BUNDLE, '{{bundle}}'], [bundleVersion, '{{version}}']],
     }), MODE)
-  await panel.locator('[data-plugin-preview]').getByRole('img', { name: 'Expand的Think行从英文翻译成English， and 显示“View original”按钮', exact: true }).waitFor()
+  await panel.locator('[data-plugin-preview]').getByRole('img', { name: 'An expanded Think row translated from Chinese into English, with a View original button', exact: true }).waitFor()
   expect(calls).toEqual([])
   await reasoning.locator('[data-disclosure-row]').first().click()
   const body = reasoning.locator('[data-cot-translation="true"]')
   await body.getByText(BING_TRANSLATION, { exact: true }).waitFor()
   await expect.poll(() => body.getAttribute('data-translation-state')).toBe('ready')
-  expect(calls).toEqual([{ provider: 'bing', text: ORIGINAL, target: 'zh-Hans', hasAuthorization: false, hasCookie: false }])
+  expect(calls).toEqual([{ provider: 'bing', text: ORIGINAL, target: 'en', hasAuthorization: false, hasCookie: false }])
   await compareOrRefreshGolden(join(EXPECTED, 'bing.expected.md'),
     await captureStableAria(page, '[data-variant="think"]', scaffold.workspaceCwd), MODE)
   const markdown = body.locator('[data-markdown-variant="compact"]')

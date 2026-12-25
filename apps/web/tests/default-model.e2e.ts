@@ -94,7 +94,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
   })
 
   it('exposes inline model labels with exact routes throughout the composer picker', async () => {
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const label = '[data-provider-id][data-model-id]'
     const readLabels = (surface: Locator) => surface.locator(label).evaluateAll(nodes => nodes.map(node => ({
       provider: node.getAttribute('data-provider-id'), model: node.getAttribute('data-model-id'),
@@ -125,7 +125,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
 
   it.each(['root', 'model'])('reanchors the %s menu when a label grows and shrinks without a window resize', async (pane) => {
     const viewport = page.viewportSize()!
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     try {
       await page.setViewportSize({ width: 390, height: 844 })
       await trigger.click()
@@ -171,7 +171,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     const search = page.getByRole('textbox', { name: 'Filter options', exact: true })
     await search.waitFor()
     try {
-      const popupBounds = await page.locator('[aria-label="/model Options"]').boundingBox()
+      const popupBounds = await page.locator('[aria-label="/model options"]').boundingBox()
       expect(popupBounds).not.toBeNull()
       expect(commandMenuBounds).not.toBeNull()
       expect(popupBounds!.width).toBeCloseTo(commandMenuBounds!.width)
@@ -181,7 +181,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.getByRole('option', { name: 'Acme Large', exact: true }).hover()
       await compareOrRefreshGolden(
         fileURLToPath(new URL('./expected/default-model/command-picker.expected.md', import.meta.url)),
-        await captureStableAria(page, '[aria-label="/model Options"]', scaffold.workspaceCwd),
+        await captureStableAria(page, '[aria-label="/model options"]', scaffold.workspaceCwd),
         webSnapshotMode(),
       )
       await search.fill('no-model-matches')
@@ -260,7 +260,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       const consoleWatch = watchConsole(devicePage)
       await devicePage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await devicePage.getByRole('textbox', { name: 'Choose workspace' }).click()
-      const trigger = devicePage.getByRole('button', { name: /^Choose models/ })
+      const trigger = devicePage.getByRole('button', { name: /^Select model/ })
       const observations: string[] = []
       const observeFocus = async (action: string): Promise<void> => {
         const focused = await devicePage.evaluate(() => {
@@ -326,7 +326,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       return stuck
     }
     try {
-      await page.getByRole('button', { name: /^Choose models/ }).click()
+      await page.getByRole('button', { name: /^Select model/ }).click()
       await page.getByRole('menuitem', { name: /^Model/ }).click()
       const menu = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
       const menuSearch = page.getByRole('searchbox', { name: 'Search models…' })
@@ -338,7 +338,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
       await page.getByRole('option', { name: /^Model/ }).click()
-      const popup = page.locator('[aria-label="/model Options"]')
+      const popup = page.locator('[aria-label="/model options"]')
       await popup.getByRole('option').first().waitFor()
       expect(await readGroups(popup, 'option')).toEqual(order)
       expect(await checkSticky(popup, popup.getByRole('listbox'))).toEqual(sticky)
@@ -354,7 +354,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
   })
 
   it('hides search only in the button menu when four models remain', async () => {
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const search = page.getByRole('searchbox', { name: 'Search models…' })
     const setModels = (expanded: boolean) => scaffold.ctx.settings.update('llm-pi-ai', {
       providers: { [ROUTE]: {
@@ -407,7 +407,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       theme: document.body.getAttribute('data-ds-dark-theme'),
     }))
     const surface = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     const search = page.getByRole('searchbox', { name: 'Search models…' })
     try {
       await page.setViewportSize({ width: 1680, height: 220 })
@@ -486,7 +486,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       reason: 'initial',
     })
 
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     await trigger.waitFor({ timeout: 15_000 })
     expect(await trigger.evaluate(element => getComputedStyle(element).fontWeight)).toBe('400')
     await trigger.click()
@@ -646,12 +646,12 @@ describe('web e2e: the composer model switch is the default for later sessions',
     onTestFailed(() => saveFailureShot(page, 'web-e2e-default-model-blocked'))
     const box = page.locator('[data-composer-input]').first()
     await expect.poll(async () => box.isEnabled(), { timeout: 10_000 }).toBe(true)
-    const trigger = page.getByRole('button', { name: /^Choose models/ })
+    const trigger = page.getByRole('button', { name: /^Select model/ })
     // Enable teamwork so the fallback also proves that Team survives the missing selection.
     await trigger.click()
     await page.getByRole('menuitem', { name: /^Agent teamwork / }).click()
     await page.getByRole('switch', { name: 'Enable agent teamwork' }).click()
-    await expect.poll(() => trigger.getAttribute('aria-label')).toMatch(/^Choose models，当前 .+ · Team$/u)
+    await expect.poll(() => trigger.getAttribute('aria-label')).toMatch(/^Select model, current .+ · Team$/u)
     const selectedWithTeam = await trigger.getAttribute('aria-label')
     await trigger.click()
     await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('false')
