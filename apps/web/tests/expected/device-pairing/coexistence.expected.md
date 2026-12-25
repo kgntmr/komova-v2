@@ -1,6 +1,6 @@
 - region "Remote connection":
   - heading "Remote connection" [level=2]
-  - paragraph: Passed以下方式，在Other设备上Sign in and 使用 Komova。
+  - paragraph: Use the methods below to sign in to Komova on another device.
   - region "Access address":
     - heading "Access address" [level=3]
     - code: {{access-address}}?token={{login-token}}
@@ -11,13 +11,13 @@
     - button "Cancel"
     - img "One-time login QR code"
     - paragraph:
-      - timer: {{seconds}} 秒后过期
+      - timer: Expires in {{duration}}
     - paragraph: Keep this code private
     - paragraph: Anyone with this code can sign in until it is used or expires. Keep it private.
     - paragraph: HTTP sends login credentials without encryption. Use only on a trusted network.
   - region "Pairing requests":
     - heading "Pairing requests" [level=3]
-    - paragraph: 在另一台设备上Open此Application and Request to pair，核对两端Pairing code后再Approve
+    - paragraph: Open this app on the other device and request pairing. Compare the codes before approving.
     - note:
       - paragraph: Approval gives that browser full access to this app, including approving other devices.
     - text: Pairing code

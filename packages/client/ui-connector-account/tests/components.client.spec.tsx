@@ -87,12 +87,12 @@ it('disables the buttons while a call is pending or the Host stream is down', as
 it('asks before a button that changes the account outside Komova and starts it only after the user accepts', async () => {
   const props = sectionOf({
     phase: 'connected', status: 'Connected', notes: [],
-    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: 'Quit演示？', body: 'Terminal也会Quit。', label: 'ConfirmQuit' } }],
+    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: 'ConfirmQuit' } }],
   })
   render(<ConnectorAccountSectionEntry {...props} />)
   fireEvent.click(button('Sign out'))
-  expect(screen.getByRole('dialog', { name: 'Quit演示？' })).toBeTruthy()
-  expect(screen.getByText('Terminal也会Quit。')).toBeTruthy()
+  expect(screen.getByRole('dialog', { name: '退出演示？' })).toBeTruthy()
+  expect(screen.getByText('终端也会退出。')).toBeTruthy()
   fireEvent.click(button(en['action.cancel']))
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(button('Sign out'))
@@ -104,7 +104,7 @@ it('asks before a button that changes the account outside Komova and starts it o
 it('disables an open confirmation and the activation prompt\'s Connect while the Host stream is down', () => {
   const display: ConnectorAccountDisplay = {
     phase: 'connected', status: 'Connected', notes: [],
-    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: 'Quit演示？', body: 'Terminal也会Quit。', label: 'ConfirmQuit' } }],
+    buttons: [{ label: 'Sign out', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: 'ConfirmQuit' } }],
   }
   const { rerender } = render(<ConnectorAccountSectionEntry {...sectionOf(display)} />)
   fireEvent.click(button('Sign out'))
@@ -147,12 +147,12 @@ it('cancels the operation in progress and opens its authorization page again on 
   const windowOpen = vi.spyOn(window, 'open').mockReturnValue(null)
   onTestFinished(() => { windowOpen.mockRestore() })
   const display: ConnectorAccountDisplay = {
-    phase: 'connecting', status: '等待Browser', notes: [],
-    buttons: [{ label: 'Open授权页', command: { kind: 'open' } }, { label: 'Cancel', command: { kind: 'cancel' }, variant: 'ghost' }],
+    phase: 'connecting', status: '等待浏览器', notes: [],
+    buttons: [{ label: '打开授权页', command: { kind: 'open' } }, { label: 'Cancel', command: { kind: 'cancel' }, variant: 'ghost' }],
   }
   const props = face({}, [entry(display, { operation: { id: OP, authorizationUrl: 'https://example.com/a' } })])
   render(<ConnectorAccountSectionEntry {...props} />)
-  fireEvent.click(button('Open授权页'))
+  fireEvent.click(button('打开授权页'))
   expect(windowOpen).toHaveBeenCalledWith('https://example.com/a', '_blank', 'noopener,noreferrer')
   await click('Cancel')
   expect(props.cancel).toHaveBeenCalledWith(KEY, OP)

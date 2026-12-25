@@ -43,7 +43,7 @@ async function connectorCard(listed: BundleInfo[] = []) {
     if (names === undefined) return listed
     return listed.filter(item => names.includes(item.name))
   })
-  f.propose(undefined, { title: 'Feishu', brief: 'Read你Share的Feishu文档。', details: { name: FEISHU } })
+  f.propose(undefined, { title: 'Feishu', brief: '读取你分享的飞书文档。', details: { name: FEISHU } })
   const act = (verb: string, payload?: ActionCardFields) => f.ctx.actionCards.act(f.agent, cardId, verb, payload)
   return { ...f, act }
 }
@@ -261,7 +261,7 @@ describe('official connector cards', () => {
       decision: { cardId: second, action: ACTION, phase: 'already-enabled' } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, error: { code: 'incompatible-version' } }])
     f.agent.session.append('turn/start', { turn: 3 })
-    const broken = f.propose('card-connector-3', { title: 'Feishu', brief: 'ReadFeishu日程。', details: { name: FEISHU } })
+    const broken = f.propose('card-connector-3', { title: 'Feishu', brief: '读取飞书日程。', details: { name: FEISHU } })
     expect(await f.ctx.actionCards.act(f.agent, broken, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.manager.setBundleEnabled).toHaveBeenCalledOnce()
     expect(f.manager.installBundle).not.toHaveBeenCalled()

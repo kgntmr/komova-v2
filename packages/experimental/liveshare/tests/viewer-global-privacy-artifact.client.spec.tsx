@@ -193,7 +193,7 @@ describe('Assembled viewer page global configuration privacy', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.style.colorScheme).toMatch(/^(light|dark)$/u)
     expect(document.body.style.getPropertyValue('--kmv-content-font-size')).toBe('14px')
-    expect(document.body.textContent).toContain('问题 51：fixture HistoryMessage')
+    expect(document.body.textContent).toContain('问题 51：fixture 历史消息')
     expect(document.querySelector('pre.shiki code')).not.toBeNull()
     const delivered = document.querySelector<HTMLElement>('[data-presented-files-row]')
     if (delivered === null) throw new Error('assembled viewer page delivered-file card is missing')

@@ -560,7 +560,7 @@ describe('paging', () => {
     mock.stream(FOLLOW, followScript(history([
       ev.compactSummary(SessionSeq(80), '窗外范围的摘要', SessionSeq(3), SessionSeq(40)),
       ev.compactCheckpoint(SessionSeq(81), SessionSeq(80), SessionSeq(3), SessionSeq(40)),
-      ev.user(SessionSeq(82), 'Compact后的新问题'),
+      ev.user(SessionSeq(82), '压缩后的新问题'),
     ], true)))
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     try {
@@ -845,7 +845,7 @@ describe('prompt and cancel errors', () => {
     const session = await sessionBench(mock, start, SID, { address: CHILD })
     await session.open()
     const prompted = await session.prompt([{ type: 'text', text: 'Continue' }], 'queue')
-    const steered = await session.prompt([{ type: 'text', text: 'Now处理' }], 'steer')
+    const steered = await session.prompt([{ type: 'text', text: '现在处理' }], 'steer')
     const cancelled = await session.cancel()
 
     expect(prompted).toEqual({ ok: true, value: { accepted: true } })
@@ -868,7 +868,7 @@ describe('prompt and cancel errors', () => {
         requestId: expect.any(String) as unknown as string,
         childSessionId: SID,
         delivery: 'steer',
-        content: [{ type: 'text', text: 'Now处理' }],
+        content: [{ type: 'text', text: '现在处理' }],
         clientTimeZone: TIME_ZONE,
       },
     ])
@@ -1048,7 +1048,7 @@ describe('prompt and cancel errors', () => {
     const session = await sessionBench(mock, start, SID)
     session.handleBlank(true)
     mock.remote.session.prompt.mockResolvedValue(err(new RemoteError('session/agent-busy', 'busy', { reason: 'x' })))
-    const result = await session.prompt([{ type: 'text', text: 'Failed的' }], 'queue')
+    const result = await session.prompt([{ type: 'text', text: '失败的' }], 'queue')
     expect(result.ok).toBe(false)
     expect(session.getSnapshot().promptError).toMatchObject({ op: 'send', error: { code: 'session/agent-busy' } })
     expect(session.getSnapshot()).toMatchObject({

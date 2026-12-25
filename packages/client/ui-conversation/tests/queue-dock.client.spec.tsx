@@ -507,7 +507,7 @@ describe('QueueDock', () => {
 
   it('renders active actions and disables editing for mixed-content rows', () => {
     const snap = snapshotWith([
-      row('i-1', '第一条Queued'),
+      row('i-1', '第一条排队消息'),
       row('i-2', null, 'image [image]'),
     ])
     const source = liveSession(snap)
@@ -516,7 +516,7 @@ describe('QueueDock', () => {
     )
     fireEvent.click(getByRole('button', { name: '2 queued messages' }))
     expect([...container.querySelectorAll('li')].map(item => item.textContent))
-      .toEqual(['第一条Queued', 'image'])
+      .toEqual(['第一条排队消息', 'image'])
     expect(container.querySelectorAll('button')).toHaveLength(7)
     expect(container.querySelectorAll('[aria-label="Edit queued message"]')).toHaveLength(2)
     expect(container.querySelectorAll('[aria-label="Remove queued message"]')).toHaveLength(2)
@@ -529,7 +529,7 @@ describe('QueueDock', () => {
 
   it('renders queued image thumbnails from durable references beside the text preview', async () => {
     const loadImage = vi.fn(() => Promise.resolve('blob:thumb-1'))
-    const snap = snapshotWith([imageRow('i-img', 'att-9', '带图Message')])
+    const snap = snapshotWith([imageRow('i-img', 'att-9', '带图消息')])
     const source = liveSession(snap)
     const { container } = render(
       <QueueDock {...kitFor(snap, { loadImage })} useSession={source.useSession} useProjection={source.useProjection} />,
@@ -540,7 +540,7 @@ describe('QueueDock', () => {
     })
     expect(loadImage).toHaveBeenCalledWith(expect.objectContaining({ attachmentId: 'att-9' }))
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('Queued message image')
-    expect(container.querySelector('li')?.textContent).toBe('带图Message')
+    expect(container.querySelector('li')?.textContent).toBe('带图消息')
   })
 
   it('renders durable files and images in their original queue order', async () => {
@@ -656,7 +656,7 @@ describe('QueueDock', () => {
     const editor = getByLabelText('Edit queued message')
     fireEvent.change(editor, { target: { value: '   ' } })
     expect(getByLabelText('Save queued message')).toHaveProperty('disabled', true)
-    fireEvent.change(editor, { target: { value: 'IN中' } })
+    fireEvent.change(editor, { target: { value: '输入中' } })
     fireEvent.keyDown(editor, { key: 'Enter', isComposing: true })
     expect(updateQueue).not.toHaveBeenCalled()
     expect(getByLabelText('Edit queued message')).toBeTruthy()

@@ -269,7 +269,7 @@ describe('Remote connection section', () => {
 
   it.each([
     ['en', 'Expires in 0s', 'Scan to sign in directly.'],
-    ['en', 'Expires in 0s', '扫码后直接Sign in'],
+    ['en', 'Expires in 0s', '扫码后直接登录'],
   ] as const)('shows the localized countdown without a separate scan instruction in %s', (language, countdown, scanInstruction) => {
     const copy = en
     panel({ phase: 'pending', ticket, remainingSeconds: 0 }, language)

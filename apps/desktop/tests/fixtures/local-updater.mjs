@@ -288,7 +288,7 @@ async function main() {
             throw error
           }
         }
-        await until('document.getElementById(\'title\')?.textContent === \'需要Update\'')
+        await until('document.getElementById('title')?.textContent === '需要更新'')
         assert.equal(await contents.executeJavaScript("document.querySelector('#title b') === null"), true)
         if (process.platform === 'win32') {
           assert.equal(window, parent)

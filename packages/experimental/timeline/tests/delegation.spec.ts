@@ -83,7 +83,7 @@ describe('manager-owned delegated planning', () => {
         const guidance = prompt.sections.find(section => section.name === 'timeline:planning')?.text
         expect(guidance).toContain('The manager owns the shared Timeline tree')
         expect(guidance).not.toContain('timeline_pull')
-        expect(guidance).not.toContain('简体English')
+        expect(guidance).not.toContain('简体中文')
         expect(guidance).not.toContain('task-tree content only')
         const context = prompt.contexts.find(context => context.name === 'timeline:state')?.text
         expect(context).toContain(firstTree)

@@ -10,5 +10,5 @@
   - paragraph: Installs into {{cwd}}/.kmv-home/profiles/scaffold
   - text: Failed $ pnpm add silent-package exit code 1
   - button "Copy"
-  - text: "Command failed with exit code 1: \"C:\\Program Files\\nodejs\\node.exe\" add silent-package"
+  - text: "Command failed with exit code 1: {{node}} add silent-package"
   - paragraph: "Full log: {{cwd}}/.kmv-home/profiles/scaffold/.plugin-manager/logs/operation-{{suffix}}/pnpm.log"

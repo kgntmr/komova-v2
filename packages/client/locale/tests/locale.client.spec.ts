@@ -95,9 +95,9 @@ describe('LocaleRuntime', () => {
 
   it('interpolates {name} params and leaves unknown placeholders intact', () => {
     const { svc } = make()
-    svc.register('ns', 'ja', { greet: 'こんにちは、{name}！{n}回目', partial: '{known} と {unknown}' })
+    svc.register('ns', 'ja', { greet: '你好，{name}！第 {n} 次', partial: '{known} と {unknown}' })
     const t = svc.bind('ns')
-    expect(t('greet', { name: '世界', n: 2 })).toBe('こんにちは、世界！2回目')
+    expect(t('greet', { name: '世界', n: 2 })).toBe('你好，世界！第 2 次')
     expect(t('partial', { known: 'A' })).toBe('A と {unknown}')
   })
 

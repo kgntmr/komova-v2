@@ -87,7 +87,7 @@ async function previewFacts(page: Page, name: string) {
 }
 
 describe('web e2e: official feature previews', () => {
-  it('checks every bilingual asset and explicitly separates bundles with no Plugin Manager page', async () => {
+  it('checks every asset and explicitly separates bundles with no Plugin Manager page', async () => {
     expect(packages.length).toBeGreaterThan(0)
     expect(new Set(packages.map(pkg => pkg.name)).size).toBe(packages.length)
     expect(excludedPackages.map(pkg => pkg.name)).toEqual(['@komova/kmv-experimental-tool-worktree'])
@@ -95,7 +95,7 @@ describe('web e2e: official feature previews', () => {
     try {
       const parser = new xml.window.DOMParser()
       for (const pkg of packages) {
-        for (const suffix of ['', '.zh']) {
+        for (const suffix of ['']) {
           const path = `${pkg.path.slice(0, -4)}${suffix}.svg`
           const document = parser.parseFromString(readFileSync(join(REPO_ROOT, path), 'utf8'), 'image/svg+xml')
           expect(document.querySelector('parsererror'), path).toBeNull()
@@ -114,10 +114,10 @@ describe('web e2e: official feature previews', () => {
     await compareOrRefreshGolden(expectedPath, [
       '# Official feature preview coverage',
       '',
-      'UI: English and Chinese; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.',
+      'UI: English; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.',
       '',
       ...visiblePackages.map(pkg => `- Hero frame: ${pkg.name} (${pkg.path})`),
-      ...excludedPackages.map(pkg => `- Static asset only: ${pkg.name} (${pkg.path}); HIDDEN_BUNDLES has no Plugin Manager page. Both language assets are checked; page rendering is outside this scope.`),
+      ...excludedPackages.map(pkg => `- Static asset only: ${pkg.name} (${pkg.path}); HIDDEN_BUNDLES has no Plugin Manager page. The asset is checked; page rendering is outside this scope.`),
     ].join('\n'), webSnapshotMode())
   })
 
@@ -215,7 +215,7 @@ describe('web e2e: official feature previews', () => {
         }
         const browser = await chromium.launch()
         try {
-          const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: locale === 'en' ? 'en-US' : 'en' })
+          const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' })
           try {
             const page = await context.newPage()
             const consoleWatch = watchConsole(page)
@@ -239,7 +239,7 @@ describe('web e2e: official feature previews', () => {
                   const facts = await previewFacts(page, pkg.name)
                   const scope = `${pkg.name} ${locale} ${theme} ${width}px`
                   expect(facts.natural, scope).toEqual([640, 360])
-                  expect(facts.sourceFile, scope).toBe(locale === 'en' ? 'preview.zh.svg' : 'preview.svg')
+                  expect(facts.sourceFile, scope).toBe('preview.svg')
                   expect(facts.objectFit, scope).toBe('contain')
                   expect(facts.aspectRatio, scope).toBe('16 / 9')
                   expect(facts.frameRatio, scope).toBeCloseTo(16 / 9, 2)

@@ -201,7 +201,7 @@ const retry = (seq: number): ModelRetryNode => ({
   retryState: 'scheduled',
   provider: 'mock', mode: 'normal', policyKey: 'mock-normal',
   retry: 1, maxRetries: 2, delayMs: 450,
-  failure: { code: 'TRANSPORT', message: 'Connect被重置' },
+  failure: { code: 'TRANSPORT', message: '连接被重置' },
 })
 const turnError = (seq: number, code?: string): TurnErrorNode => ({
   kind: 'turn-error', seq, time: seq * 1_000, turn: 1, step: 0,

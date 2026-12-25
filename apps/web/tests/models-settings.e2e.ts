@@ -409,7 +409,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     await dialog.getByText('Acme 网关', { exact: true }).first().waitFor({ timeout: 10_000 })
     // The status line names the route as the refreshed directory reports it;
     // the target captured when the card opened still carries the old name.
-    await dialog.getByText('Saved Acme 网关 (acme-gateway).', { exact: true }).waitFor({ timeout: 10_000 })
+    await dialog.getByText('已保存 Acme 网关 (acme-gateway)。', { exact: true }).waitFor({ timeout: 10_000 })
     const document = await readFile(join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(document).toContain('api: anthropic-messages')
     expect(document).toContain('displayName: Acme 网关')
@@ -425,7 +425,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
   it('saves image-only input and reopens the same selection', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-models-input-types'))
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    await dialog.getByRole('button', { name: 'Edit Acme 网关 (acme-gateway)' }).click()
+    await dialog.getByRole('button', { name: '编辑 Acme 网关 (acme-gateway)' }).click()
     await dialog.getByRole('button', { name: 'Model options 1' }).click()
     expect(await dialog.getByRole('group', { name: 'Input types 1' }).getByRole('checkbox', { name: 'Image' }).isChecked()).toBe(false)
     const inputs = dialog.getByRole('group', { name: 'Input types 1' })
@@ -479,8 +479,8 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       for (const read of obsolete) read.release()
       await Promise.all(oldResponses.map(async (response) => { await (await response).finished() }))
       await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })))
-      const saved = dialog.getByText('Saved Acme 网关 (acme-gateway).', { exact: true })
-      const edit = dialog.getByRole('button', { name: 'Edit Acme 网关 (acme-gateway)' })
+      const saved = dialog.getByText('已保存 Acme 网关 (acme-gateway)。', { exact: true })
+      const edit = dialog.getByRole('button', { name: '编辑 Acme 网关 (acme-gateway)' })
       expect(await saved.count()).toBe(0)
       expect(await edit.isDisabled()).toBe(true)
       await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'refreshing.expected.md'),
@@ -603,7 +603,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
   it('saves model drag order, discards canceled moves, and preserves the other provider', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-models-order'))
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    const edit = dialog.getByRole('button', { name: 'Edit Acme 网关 (acme-gateway)' })
+    const edit = dialog.getByRole('button', { name: '编辑 Acme 网关 (acme-gateway)' })
     const settings = () => scaffold.ctx.settings.describe({ redactSecrets: true }).find(row => row.ns === 'llm-pi-ai')?.value
     const rows = dialog.locator('[data-row-key]')
     // A folded row shows its model ID, then its display name when it has one.
@@ -615,7 +615,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       await dialog.getByLabel(`Display name ${String(position)}`, { exact: true }).fill(id)
     }
     await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
-    await dialog.getByText('Saved Acme 网关 (acme-gateway).', { exact: true }).waitFor()
+    await dialog.getByText('已保存 Acme 网关 (acme-gateway)。', { exact: true }).waitFor()
     const before = structuredClone(settings())
     const path = join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml')
     const document = await readFile(path, 'utf8')
@@ -655,7 +655,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       if (!save) expect(settings()).toEqual(before)
     }
 
-    await dialog.getByText('Saved Acme 网关 (acme-gateway).', { exact: true }).waitFor()
+    await dialog.getByText('已保存 Acme 网关 (acme-gateway)。', { exact: true }).waitFor()
     expect(settings()).toMatchObject({ providers: {
       'acme-gateway': { models: [
         { id: 'order-second', name: 'order-second' },

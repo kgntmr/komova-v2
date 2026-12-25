@@ -1833,7 +1833,7 @@ describe('WorkspaceBrowser', () => {
       expect(screen.getByText('Needle title')).toBeTruthy()
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
       expect(screen.getByText('Needle title')).toBeTruthy()
-      expect(screen.queryByText('ContentSearch暂Unavailable，仅Display name匹配。')).toBeNull()
+      expect(screen.queryByText('内容搜索暂不可用，仅显示名称匹配。')).toBeNull()
       expect(screen.queryByText('No matching sessions')).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -1907,7 +1907,7 @@ describe('WorkspaceBrowser', () => {
         rejectFirst(new Error('stale failure'))
         await Promise.resolve()
       })
-      expect(screen.queryByText('ContentSearch暂Unavailable，仅Display name匹配。')).toBeNull()
+      expect(screen.queryByText('内容搜索暂不可用，仅显示名称匹配。')).toBeNull()
     } finally {
       vi.useRealTimers()
     }

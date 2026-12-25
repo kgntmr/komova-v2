@@ -123,7 +123,7 @@ describe('Assembled liveshare viewer page', () => {
     // composer offers neither Stop nor Send.
     expect(screen.queryByRole('button', { name: 'Stop generating' })).toBeNull()
     expect(screen.queryByRole('button', { name: /发送|Send/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Attachments|Attach|上传|Upload/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /附件|Attach|上传|Upload/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Rename|Rename|Archive|Archive|Delete|Delete|Fork/ })).toBeNull()
     // The model this Session runs on is stated where a Komova user looks for it, and it is a label: the
     // reader cannot change the owner's model, but nothing here hides which one the owner chose.
@@ -139,7 +139,7 @@ describe('Assembled liveshare viewer page', () => {
     expect(screen.queryByRole('button', { name: 'Branch into a new conversation' })).toBeNull()
     // The assembled conversation renders the fixture history through the real presentation plugins:
     // a user turn, an assistant turn whose Markdown became a highlighted code block, and a tool card.
-    expect(document.body.textContent).toContain('问题 51：fixture HistoryMessage')
+    expect(document.body.textContent).toContain('问题 51：fixture 历史消息')
     expect(document.body.textContent).toContain('Tool call')
     const codeBlock = document.querySelector('pre.shiki')
     expect(codeBlock).not.toBeNull()

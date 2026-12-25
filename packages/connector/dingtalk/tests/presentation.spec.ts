@@ -39,7 +39,7 @@ afterAll(() => closeHost(host))
 const presentAccount = (view: DingtalkState): ConnectorAccountDisplay => page.present(view)
 
 const SIGNED_OUT: DingtalkState = { account: { state: 'signed-out' } }
-const CONNECTED: DingtalkState = { account: { state: 'connected', userName: 'TestsUSER', corpName: 'Tests组织' } }
+const CONNECTED: DingtalkState = { account: { state: 'connected', userName: 'TestsUSER', corpName: '测试组织' } }
 
 it('shows the dws download with its cancel, then offers the next step while signing in', () => {
   let shown = presentAccount({ account: { state: 'unchecked' }, operation: { id: OP, kind: 'check', phase: 'downloading', cancellable: true } })
@@ -68,7 +68,7 @@ it('shows the dws download with its cancel, then offers the next step while sign
 })
 
 it.each<[string, DingtalkState['account'], string]>([
-  ['the user and organization', CONNECTED.account, en['detail.connectedIn'].replace('{name}', 'TestsUSER').replace('{org}', 'Tests组织')],
+  ['the user and organization', CONNECTED.account, en['detail.connectedIn'].replace('{name}', 'TestsUSER').replace('{org}', '测试组织')],
   ['the user', { state: 'connected', userName: 'TestsUSER' }, en['detail.connectedAs'].replace('{name}', 'TestsUSER')],
   ['no name', { state: 'connected' }, en['detail.connected']],
 ])('names %s that dws reports', (_name, account, detail) => {

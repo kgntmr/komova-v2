@@ -1,8 +1,8 @@
 - dialog "Submit review":
   - heading "Submit review" [level=2]
   - button "Close"
-  - text: PendingComment（1）
-  - textbox "Review summary…": 需要补充边界Checks
+  - text: Pending comments (1)
+  - textbox "Review summary…": 需要补充边界检查
   - status: Enter a review summary to request changes.
   - radio "Comment"
   - text: Comment

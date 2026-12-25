@@ -154,7 +154,7 @@ describe('all-messages LLM title provider', () => {
 
     const userSession = await createLiveSession(ctx, { id: brandString<SessionId>('all-source-user') })
     const userMessage = appendHumanPrompt(userSession, '阳台种番茄和罗勒')
-    ctx.sessionTitle.rename(userSession, 'USER标题')
+    ctx.sessionTitle.rename(userSession, '用户标题')
     await ctx.sessionTitle.refresh(userSession)
     const userOptions = adapter.requests.at(-1)!
     expect(textOf(userOptions)).toBe(initialInput([{ seq: userMessage.seq, text: '阳台种番茄和罗勒' }]))
@@ -170,13 +170,13 @@ describe('all-messages LLM title provider', () => {
     const foreignSession = await createLiveSession(ctx, { id: brandString<SessionId>('all-source-foreign') })
     const foreignMessage = appendHumanPrompt(foreignSession, '阳台种番茄和罗勒')
     foreignSession.append('session/title', {
-      title: '前一个Provider标题',
+      title: '前一个提供方标题',
       messageSeqs: [foreignMessage.seq],
       source: { kind: 'provider', provider: brandString<SessionTitleProviderId>('previous-provider') },
     })
     await ctx.sessionTitle.refresh(foreignSession)
     const foreignOptions = adapter.requests.at(-1)!
-    expect(textOf(foreignOptions)).toBe(revisionInput('前一个Provider标题', [
+    expect(textOf(foreignOptions)).toBe(revisionInput('前一个提供方标题', [
       { seq: foreignMessage.seq, text: '阳台种番茄和罗勒' },
     ]))
     expect(foreignOptions.system).toBe(SYSTEM_WITH_TITLE)
@@ -338,7 +338,7 @@ describe('all-messages LLM title provider', () => {
       { type: 'finish', reason: { kind: 'stop' } },
     ])
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('all-stability') })
-    const first = appendHumanPrompt(session, '我想在阳台种番茄和罗勒，请给入门Suggested。')
+    const first = appendHumanPrompt(session, '我想在阳台种番茄和罗勒，请给入门建议。')
     await ctx.sessionTitle.refresh(session)
     expect(ctx.sessionTitle.get(session)?.title).toBe('阳台种番茄与罗勒')
 

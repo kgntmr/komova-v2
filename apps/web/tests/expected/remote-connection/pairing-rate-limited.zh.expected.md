@@ -1,6 +1,0 @@
-- region "Pair this device":
-  - heading "Pair this device" [level=2]
-  - paragraph: 申请后，在另一台Signed in设备的“Settings → Remote connection”核对Pairing code and Approve，此设备将AutomaticSign in。
-  - button "Requesting approval…" [disabled]
-  - button "Cancel request"
-  - status: Too many requests. Retrying shortly…

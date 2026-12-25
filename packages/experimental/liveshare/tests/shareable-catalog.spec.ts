@@ -176,12 +176,12 @@ describe('shareableViewerCatalog', () => {
     }
     const groups = shareableViewerCatalog(local, () => ({ bundle: '@fixture/bundle' }), () => ({
       package: '@fixture/bundle',
-      titles: { zh: 'Change requests与Worktree' },
+      titles: { zh: '变更请求与工作树' },
     }))
     expect(groups).toEqual([{
       plugin: '@fixture/bundle',
       package: '@fixture/bundle',
-      titles: { zh: 'Change requests与Worktree' },
+      titles: { zh: '变更请求与工作树' },
       endpoints: ['forgePanel/follow', 'worktree/create'],
     }])
   })

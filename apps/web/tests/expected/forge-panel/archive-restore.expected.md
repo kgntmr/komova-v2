@@ -1,5 +1,5 @@
 - region "The worktree is unavailable":
   - text: The worktree is unavailable kmv-{{worktree}}
-  - paragraph: 可以在原位置RestoreBranch kmv-{{worktree}} 的Worktree。Delete前Uncommitted的修改无法Restore
+  - paragraph: The worktree of branch kmv-{{worktree}} can be restored at its original location. Uncommitted changes from before the removal cannot be recovered
   - button "Restore worktree"
   - button "Continue in the project"

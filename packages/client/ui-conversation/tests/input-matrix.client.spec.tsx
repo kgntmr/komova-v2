@@ -160,12 +160,12 @@ describe('matrix row: plain', () => {
 
   it('enter falls to the default sink; no claim on the currency; the draft clears once accepted', async () => {
     const { textarea, shell, sink } = bench()
-    act(() => { shell.setDraft('普通Message') })
+    act(() => { shell.setDraft('普通消息') })
     expect(shell.snapshot.claim).toBeUndefined()
     fireEvent.keyDown(textarea, { key: 'Enter' })
-    expect(sink).toHaveBeenCalledWith('普通Message', [], 'queue', expect.any(AbortSignal), expect.any(Function))
+    expect(sink).toHaveBeenCalledWith('普通消息', [], 'queue', expect.any(AbortSignal), expect.any(Function))
     // The composer holds the message, read-only, until the Host accepts it.
-    expect(shell.snapshot).toMatchObject({ phase: 'sending', draft: '普通Message' })
+    expect(shell.snapshot).toMatchObject({ phase: 'sending', draft: '普通消息' })
     await vi.waitFor(() => { expect(shell.snapshot.phase).toBe('plain') })
     expect(shell.snapshot.draft).toBe('')
     expect(shell.snapshot.claim).toBeUndefined()
@@ -185,8 +185,8 @@ describe('matrix row: claimed', () => {
     expect(textarea.style.getPropertyValue('--kmv-composer-hint')).toBe(JSON.stringify('describe the objective for a long-running task'))
     expect(textarea.getAttribute('contenteditable')).toBe('true')
     // Free editing after the chip: hint drops, claim holds.
-    typeAtCaret('发布Revision')
-    expect(shell.snapshot.draft).toBe('/goal 发布Revision')
+    typeAtCaret('发布版本')
+    expect(shell.snapshot.draft).toBe('/goal 发布版本')
     expect(shell.snapshot.phase).toBe('claimed')
     expect(textarea.style.getPropertyValue('--kmv-composer-hint')).toBe('')
   })
@@ -349,11 +349,11 @@ describe('matrix row: submitting', () => {
     second.claim()
     fireEvent.keyDown(second.textarea, { key: 'Enter' })
     await vi.waitFor(() => { expect(submit2).toHaveBeenCalled() })
-    act(() => { second.shell.setDraft('USER飞行中打的新稿') })
-    act(() => { rejectSubmit(new Error('晚到Failed')) })
+    act(() => { second.shell.setDraft('用户飞行中打的新稿') })
+    act(() => { rejectSubmit(new Error('晚到失败')) })
     await vi.waitFor(() => { expect(second.shell.snapshot.phase).toBe('plain') })
-    expect(second.shell.snapshot.draft).toBe('USER飞行中打的新稿')
-    expect(second.view.getByText('晚到Failed')).toBeTruthy()
+    expect(second.shell.snapshot.draft).toBe('用户飞行中打的新稿')
+    expect(second.view.getByText('晚到失败')).toBeTruthy()
   })
 })
 

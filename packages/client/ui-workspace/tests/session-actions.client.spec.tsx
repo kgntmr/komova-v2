@@ -610,7 +610,7 @@ describe('RowActionToast', () => {
     notify({ kind, sessionId: sid('one'), message: 'Archived; the worktree will be cleaned up', tone: 'success' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(screen.getByRole('alert').textContent).toContain('Archived; the worktree will be cleaned up')
-    notify({ kind, sessionId: sid('one'), message: 'Archived，Worktree清理Failed', tone: 'warning' })
+    notify({ kind, sessionId: sid('one'), message: '已归档，工作树清理失败', tone: 'warning' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))

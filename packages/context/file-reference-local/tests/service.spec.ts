@@ -394,7 +394,7 @@ describe('LocalFileReferenceService on an execution host', () => {
       const { agent } = await stubAgent(ctx)
       const remote = await checkout('remote')
       // Names of three-byte characters, so a bound counted in characters would overflow the message.
-      const names = Array.from({ length: 300 }, (_, index) => `File引用候选-${String(index).padStart(4, '0')}.md`)
+      const names = Array.from({ length: 300 }, (_, index) => `文件引用候选-${String(index).padStart(4, '0')}.md`)
       await mkdir(join(remote, 'many'))
       await Promise.all(names.map(name => writeFile(join(remote, 'many', name), '')))
       await ctx.plugin(LocalFileReferenceService, { maxResults: 1000 })
@@ -405,7 +405,7 @@ describe('LocalFileReferenceService on an execution host', () => {
       expect(listed.length).toBeGreaterThan(0)
       expect(listed.length).toBeLessThan(names.length)
       expect(listed).toEqual(names.slice(0, listed.length).map(name => ({ path: `many/${name}`, kind: 'file' })))
-      const indexed = await list('File引用候选')
+      const indexed = await list('文件引用候选')
       expect(indexed.length).toBeGreaterThan(0)
       expect(indexed.length).toBeLessThan(names.length)
     } finally {

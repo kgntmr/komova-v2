@@ -78,7 +78,7 @@ const steeringData: SteeringMessageNode = {
 
 describe('official user renderer origin seat', () => {
   it('renders the source chain above the bubble and passes the durable source', () => {
-    const renderSlotChain = vi.fn(() => <span data-test-origin="">来自SessionShare</span>)
+    const renderSlotChain = vi.fn(() => <span data-test-origin="">来自会话分享</span>)
     const view = render(<UserMessageNodeView {...viewProps(userData)} {...userSlots} renderSlotChain={renderSlotChain} />)
     const row = view.container.firstElementChild as HTMLElement
     const origin = row.querySelector('[data-test-origin]')
@@ -96,7 +96,7 @@ describe('official user renderer origin seat', () => {
   it('preserves the bubble, text and actions across empty and occupied chain output', () => {
     const props = viewProps(userData)
     const absent = vi.fn(() => null)
-    const occupied = vi.fn(() => <span data-test-origin="">来自SessionShare</span>)
+    const occupied = vi.fn(() => <span data-test-origin="">来自会话分享</span>)
     const empty = vi.fn(() => null)
     const view = render(<UserMessageNodeView {...props} {...userSlots} renderSlotChain={absent} />)
     const row = view.container.firstElementChild

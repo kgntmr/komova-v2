@@ -1,16 +1,16 @@
 - region "R2":
-  - text: R2 · 在 aaaaaaa 上 lin 2 h 前
-  - button "lin 的Comment操作"
+  - text: R2 · on aaaaaaa lin 2 h ago
+  - button "Actions for the comment by lin"
   - paragraph:
     - text: Why
     - strong: two
     - text: "?"
-  - text: octo 2 h 前 Author
+  - text: octo 2 h ago Author
   - paragraph: It reads better.
   - textbox "Reply…": 已改为字符串
   - button "Cancel"
   - button "Reply"
   - button "Reply options"
   - button "Add to input"
-  - button "在 GitHub 中Inspect"
+  - button "View on GitHub"
   - button "Resolve thread"

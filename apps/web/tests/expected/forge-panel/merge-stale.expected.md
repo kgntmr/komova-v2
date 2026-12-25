@@ -1,7 +1,7 @@
 - menu:
-  - text: "将 #9 合 and 到 main"
-  - menuitem "Compact合 and  Combine every commit into one"
-  - menuitem "Create合 and Submit 保留All commits， and Added一个MergeSubmit"
-  - menuitem "Rebase and merge 把Submit逐个变基到 main"
+  - text: "Merge #9 into main"
+  - menuitem "Squash and merge Combine every commit into one"
+  - menuitem "Create a merge commit Keep every commit and add a merge commit"
+  - menuitem "Rebase and merge Replay each commit onto main"
   - separator
   - menuitem "New commits arrived. Review them before reopening the merge menu." [disabled]

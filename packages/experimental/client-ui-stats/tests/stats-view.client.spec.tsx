@@ -1045,7 +1045,7 @@ describe('turn rows', () => {
   it('names the sending agent on team-message triggers', () => {
     mount({
       turns: [turn({
-        prompt: 'Team message from hfai-deploy: P1 已 rebase Done',
+        prompt: 'Team message from hfai-deploy: P1 已 rebase 完成',
         promptSource: 'team-message',
         promptSender: 'hfai-deploy',
       })],
@@ -1053,9 +1053,9 @@ describe('turn rows', () => {
     })
     const cell = cellsOf(rowWithPrefix(say('turn.label', { turn: 1 })))[1] as HTMLTableCellElement
     expect(cell.textContent).toContain(`${say('trigger.team-message')} · hfai-deploy`)
-    expect(cell.textContent).toContain('P1 已 rebase Done')
+    expect(cell.textContent).toContain('P1 已 rebase 完成')
     expect(cell.textContent).not.toContain('Team message from')
-    expect(cell.getAttribute('title')).toBe('Team message from hfai-deploy: P1 已 rebase Done')
+    expect(cell.getAttribute('title')).toBe('Team message from hfai-deploy: P1 已 rebase 完成')
   })
 
   it('shows the frame label and body without opaque session ids', () => {
@@ -1063,7 +1063,7 @@ describe('turn rows', () => {
       turns: [
         turn({
           turn: 1,
-          prompt: 'Agent 52224ac7-b02b-4d25-8c6e-123456789abc sent a message: 请Checks构建',
+          prompt: 'Agent 52224ac7-b02b-4d25-8c6e-123456789abc sent a message: 请检查构建',
           promptSource: 'agent-message',
         }),
         turn({
@@ -1078,7 +1078,7 @@ describe('turn rows', () => {
     const first = cellsOf(rowWithPrefix(say('turn.label', { turn: 1 })))[1] as HTMLTableCellElement
     expect(first.textContent).toContain(say('trigger.agent-message'))
     expect(first.textContent).not.toContain('52224ac7')
-    expect(first.textContent).toContain('请Checks构建')
+    expect(first.textContent).toContain('请检查构建')
     const second = cellsOf(rowWithPrefix(say('turn.label', { turn: 2 })))[1] as HTMLTableCellElement
     expect(second.textContent).toContain(say('trigger.subagent-settled'))
     expect(second.textContent).not.toContain('10a0dbaa')
@@ -1655,7 +1655,7 @@ describe('step rows', () => {
     const fourth = cellsOf(stepRow(4))
     expect(fourth[3]?.textContent).toBe(formatTokensShort(1_500))
     expect(fourth[3]?.getAttribute('title')).toBeNull()
-    expect(timeTitle(stepRow(4))).not.toContain('距Previous')
+    expect(timeTitle(stepRow(4))).not.toContain('距上一步')
 
     const fifth = cellsOf(stepRow(5))
     expect(fifth[3]?.textContent).toBe(formatTokensShort(900))

@@ -357,7 +357,7 @@ describe('Mine name search', () => {
     label: 'Installed',
     entries: [
       { id: 'qq', label: 'QQ Bots', packageName: '@tencent-connect/kmv-qqbot', enabled: false },
-      { id: 'board', label: 'Session看板', packageName: 'kmv-session-board', enabled: true },
+      { id: 'board', label: '会话看板', packageName: 'kmv-session-board', enabled: true },
     ],
   }, {
     id: 'builtin',
@@ -372,7 +372,7 @@ describe('Mine name search', () => {
     render(<MyPluginsWorkspace groups={namedGroups} selected="board" onSelect={onSelect} t={t} compact={false} hidden={false} loading={false} />)
     enter('qq')
     expect(screen.getByRole('button', { name: 'QQ Bots' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Session看板' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '会话看板' })).toBeNull()
     enter(' @TENCENT-CONNECT/KMV-QQBOT ')
     expect(screen.getByRole('button', { name: 'QQ Bots' })).toBeTruthy()
     enter('qq Bots')
@@ -386,7 +386,7 @@ describe('Mine name search', () => {
     expect(screen.getByRole('button', { name: 'Subagent' })).toBeTruthy()
     expect(document.querySelector('[data-plugin-item="subagent"]')).not.toBeNull()
     enter('')
-    expect(screen.getByRole('button', { name: 'Session看板' }).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('button', { name: '会话看板' }).getAttribute('aria-current')).toBe('page')
     expect(onSelect).not.toHaveBeenCalled()
   })
 
@@ -417,7 +417,7 @@ describe('Mine name search', () => {
     fireEvent.click(clear)
     expect((field as HTMLInputElement).value).toBe('')
     expect(document.activeElement).toBe(field)
-    expect(screen.getByRole('button', { name: 'Session看板' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '会话看板' })).toBeTruthy()
     enter('qq')
     fireEvent.keyDown(field, { key: 'a' })
     expect((field as HTMLInputElement).value).toBe('qq')

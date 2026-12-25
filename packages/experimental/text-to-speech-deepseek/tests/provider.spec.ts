@@ -99,14 +99,14 @@ it('sends the text and the named voice to /v1/tools/tts with the account sign-in
     name: 'DeepSeek', location: 'cloud', audio: { encoding: 'pcm-s16le', sampleRate: 24_000 }, maxCharacters: 5000,
     voices: ['stella', 'tide'], voice: 'stella',
   })
-  expect(await spoken('Read aloud这一段', undefined, 'tide')).toEqual(pcm(1, 2, 3, 4))
+  expect(await spoken('朗读这一段', undefined, 'tide')).toEqual(pcm(1, 2, 3, 4))
   const [sent] = requests
   expect(sent!.path).toBe('/v1/tools/tts')
   expect(sent!.headers).toMatchObject({
     'x-dsh-auth-token': 'account-token', 'x-client-platform': 'web', 'x-client-version': '1.2.3',
   })
   expect(sent!.headers.authorization).toBeUndefined()
-  expect(sent!.body).toEqual({ text: 'Read aloud这一段', voice_id: 'tide', format: 'pcm', filter_markdown: false })
+  expect(sent!.body).toEqual({ text: '朗读这一段', voice_id: 'tide', format: 'pcm', filter_markdown: false })
 })
 
 it('falls back to the API key without a signed-in account and speaks in its first voice when none is saved', async () => {

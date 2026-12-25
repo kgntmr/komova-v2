@@ -1,11 +1,11 @@
 - listitem:
-  - button "Change requestsStatus：Action required Add the pull request panel":
-    - img "Change requestsStatus：Action required"
+  - 'button "Change request state: Needs attention Add the pull request panel"':
+    - 'img "Change request state: Needs attention"'
     - text: Add the pull request panel
   - text: "#7"
-  - button "#7 的操作"
+  - 'button "Actions for #7"'
   - 'button "Collapse #7" [expanded]'
-  - button "Checks 已加载 1 项Checks，仍有More"
+  - button "Checks 1 checks loaded; more available"
   - button "Review Review required"
-  - text: 合 and  No conflicts
-  - 'button "Inspect #7 的Changes：Added 128 行，Delete 14 行"': Changes +128 −14 1 条未Resolve thread
+  - text: Merge No conflicts
+  - 'button "View the changes of #7: 128 lines added, 14 lines deleted"': Changes +128 −14 1 unresolved threads

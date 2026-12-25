@@ -21,7 +21,7 @@ afterEach(cleanup)
 const LIST: TodoItem[] = [
   { content: '搭骨架', status: 'completed' },
   { content: '写组件', status: 'in_progress' },
-  { content: '补Tests', status: 'pending' },
+  { content: '补测试', status: 'pending' },
 ]
 
 /** A parallel plan: three tasks running at once (concurrent subagents). */
@@ -30,7 +30,7 @@ const PARALLEL: TodoItem[] = [
   { content: '写组件', status: 'in_progress' },
   { content: '跑后台构建', status: 'in_progress' },
   { content: '读源码', status: 'in_progress' },
-  { content: '补Tests', status: 'pending' },
+  { content: '补测试', status: 'pending' },
 ]
 
 describe('TodoPanel', () => {
@@ -51,7 +51,7 @@ describe('TodoPanel', () => {
   it('omits the completed segment while nothing is done yet', () => {
     render(<TodoPanel todos={[
       { content: '写组件', status: 'in_progress' },
-      { content: '补Tests', status: 'pending' },
+      { content: '补测试', status: 'pending' },
     ]} t={t} />)
     expect(screen.getByText('1 in progress · 1 pending')).toBeTruthy()
     expect(screen.queryByText(/Completed/)).toBeNull()

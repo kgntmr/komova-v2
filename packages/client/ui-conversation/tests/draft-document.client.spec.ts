@@ -137,7 +137,7 @@ function expectInitializationBlocked(shell: SessionInputShell): void {
 }
 
 describe('draft document values', () => {
-  it.each(['', 'plain text', 'first\nsecond\n', '\n\n', '🙂 English é\n第二行'])('round-trips plain text %j', (text) => {
+  it.each(['', 'plain text', 'first\nsecond\n', '\n\n', '🙂 中文 e\u0301\n第二行'])('round-trips plain text %j', (text) => {
     const expected = { text, references: [] }
     expect(resolveDraftInput(text)).toEqual(expected)
     expect(parseStoredDraft(text)).toEqual(expected)

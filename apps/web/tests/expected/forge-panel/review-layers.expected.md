@@ -1,40 +1,40 @@
-- img "Change requestsStatus：Action required"
+- 'img "Change request state: Needs attention"'
 - text: "Add the pull request panel #7"
 - button "Status"
-- button "Inspect的Submit：All commits": All commits
+- 'button "Commits shown: All commits"': All commits
 - button "Submit review"
-- button "在 GitHub 中Open"
+- button "Open on GitHub"
 - radiogroup "Review layer":
   - radio "All 3" [checked]
   - radio "Interface 1"
   - radio "Implementation 2"
   - radio "Tests" [disabled]
-- button "All 3 个File"
+- button "All 3 files"
 - switch "Hide test files" [checked]
-- progressbar "Viewed files": Viewed 2 / 3
+- progressbar "Viewed files": 2 / 3 viewed
 - text: +5 −2
 - button "Refresh changes"
 - button "Collapse all files"
-- button "Split view" [pressed]
+- button "Side by side" [pressed]
 - button "Wrap lines" [pressed]
 - button "Move file tree to the right" [expanded]
-- region "All 3 个File":
+- region "All 3 files":
   - button "Expand panel.md"
   - text: docs/panel.md New file +2 −0
-  - checkbox "将 panel.md 标记为Viewed" [checked]
-  - button "panel.md 的More actions"
+  - checkbox "Mark panel.md as viewed" [checked]
+  - button "More actions for panel.md"
   - button "Expand panel.ts"
   - text: src/panel.ts +2 −2
-  - checkbox "将 panel.ts 标记为Viewed" [checked]
-  - button "panel.ts 的More actions"
+  - checkbox "Mark panel.ts as viewed" [checked]
+  - button "More actions for panel.ts"
   - button "Collapse package.json" [expanded]
   - text: package.json New file +1 −0
-  - checkbox "将 package.json 标记为Viewed"
-  - button "package.json 的More actions"
-  - button "选择第 R1 行": "1"
+  - checkbox "Mark package.json as viewed"
+  - button "More actions for package.json"
+  - button "Select line R1": "1"
   - text: "+ { \"name\": \"demo\" }"
 - separator "Resize file tree"
-- navigation "All 3 个File":
+- navigation "All 3 files":
   - textbox "Filter files…"
   - button "docs" [expanded]
   - button "docs/panel.md": panel.md +2 −0

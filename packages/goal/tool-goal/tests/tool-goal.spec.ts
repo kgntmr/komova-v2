@@ -374,7 +374,7 @@ describe('goal tool registration and presentation', () => {
 describe('goal tool execution authority', () => {
   it('lets a root model infer create intent from its accepted human turn', async () => {
     const { ctx, root } = await komova()
-    openTurn(root, { kind: 'user' }, '请持续工作直到这个功能Done')
+    openTurn(root, { kind: 'user' }, '请持续工作直到这个功能完成')
     const result = await execute(ctx, 'create_goal', {
       objective: 'Finish the feature', max_goal_rounds: 9,
     }, root.agent)
@@ -450,7 +450,7 @@ describe('goal tool execution authority', () => {
     await registerTestAgent(ctx, fork.agent)
     expect(ctx.goals.get(fork.agent)).toMatchObject({ id: created.id, activation: 'disarmed' })
 
-    openTurn(fork, { kind: 'user' }, 'Continue这个Goal')
+    openTurn(fork, { kind: 'user' }, '继续这个目标')
     const resumed = await execute(ctx, 'update_goal', {
       goal_id: created.id, revision: created.revision, action: 'resume',
     }, fork.agent)

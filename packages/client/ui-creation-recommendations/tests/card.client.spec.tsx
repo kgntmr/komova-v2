@@ -49,10 +49,10 @@ it('requires a written location, preserves its draft, and passes only the chosen
   fireEvent.click(screen.getByRole('menuitem', { name: /Write your own/ }))
   const input = screen.getByRole('textbox', { name: en.customLabel })
   expect(screen.getByRole('button', { name: 'Create' }).hasAttribute('disabled')).toBe(true)
-  fireEvent.change(input, { target: { value: '  左侧入口OpenFullscreen日历  ' } })
+  fireEvent.change(input, { target: { value: '  左侧入口打开全屏日历  ' } })
   expect(value.act).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Create' }))
-  await waitFor(() => { expect(value.act).toHaveBeenCalledWith('create', { slot: 'sidebar-right', customLocation: '左侧入口OpenFullscreen日历' }) })
+  await waitFor(() => { expect(value.act).toHaveBeenCalledWith('create', { slot: 'sidebar-right', customLocation: '左侧入口打开全屏日历' }) })
   rerender(<PageCardBody {...value} />)
   fireEvent.click(screen.getByRole('button', { name: 'Add to: Write your own' }))
   fireEvent.click(screen.getByRole('menuitem', { name: /Global page/ }))
@@ -61,7 +61,7 @@ it('requires a written location, preserves its draft, and passes only the chosen
   await waitFor(() => { expect(value.act).toHaveBeenLastCalledWith('create', { slot: 'sidebar-left' }) })
   fireEvent.click(screen.getByRole('button', { name: 'Add to: Global page' }))
   fireEvent.click(screen.getByRole('menuitem', { name: /Write your own/ }))
-  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('  左侧入口OpenFullscreen日历  ')
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('  左侧入口打开全屏日历  ')
 })
 
 it('shows the recorded placement once settled, not the location picked before the decision', () => {
@@ -245,7 +245,7 @@ it('keeps uncertain actions recoverable on refusal and connection loss', async (
 it('shows supplied initial content as folded data below the plan and omits it otherwise', () => {
   const view = render(<PageCardBody {...props()} />)
   expect(screen.queryByText('Starts with')).toBeNull()
-  const items = '1. 导出成功\n2. 断网Warnings清楚'
+  const items = '1. 导出成功\n2. 断网提示清楚'
   view.rerender(<PageCardBody {...props(undefined, { slot: 'sidebar-right', initialContent: items })} />)
   expect(screen.getByText('Starts with')).toBeTruthy()
   expect(screen.getByText(/导出成功/).textContent).toBe(items)

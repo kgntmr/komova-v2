@@ -614,7 +614,7 @@ const MARKDOWN_FIXTURE = [
   '```',
 ].join('\n')
 
-const USER_MARKDOWN_LITERAL = 'User字面量：# 不渲染 `code` [link](https://example.com)'
+const USER_MARKDOWN_LITERAL = '用户字面量：# 不渲染 `code` [link](https://example.com)'
 
 /**
  * SGR wrapper for the terminal output sample below: authoring the escapes as
@@ -814,7 +814,7 @@ function fixtureModelGroups(): ModelProviderGroup[] {
         {
           id: 'deepseek-v4-pro',
           name: 'DeepSeek-V4-Pro',
-          description: '复杂To-dos',
+          description: '复杂任务',
           reasoning: DEEPSEEK_REASONING,
         },
       ],
@@ -872,7 +872,7 @@ function fixtureSettledStream(
 }
 
 /** Rendered system prompt of the fx-alpha history: surface node 0. */
-const FIXTURE_SYSTEM_PROMPT = '你是 Komova 的 fixture Assistant。用Compact的EnglishAnswer， and 在需要时CallsTool。'
+const FIXTURE_SYSTEM_PROMPT = '你是 Komova 的 fixture 助手。用简洁的中文回答，并在需要时调用工具。'
 
 /** fx-alpha history script: 75 turns (~150+ messages -> 4 pages at PAGE_MESSAGES=50),
  *  mixing reasoning blocks / tool call+result / context. */
@@ -921,7 +921,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
     }
     const userSeq = push({
       type: 'user/message', surfaceOp: 'append',
-      data: userMessage(text(turn === 59 ? USER_MARKDOWN_LITERAL : `问题 ${turn}：fixture HistoryMessage，用于翻页与渲染验收。`)),
+      data: userMessage(text(turn === 59 ? USER_MARKDOWN_LITERAL : `问题 ${turn}：fixture 历史消息，用于翻页与渲染验收。`)),
     })
     if (turn === 0) {
       push({
@@ -936,8 +936,8 @@ function buildAlphaLog(presented = false): SessionEvent[] {
     const withTool = turn % 5 === 2
     const withReasoning = turn % 3 === 1
     const blocks: ContentBlock[] = []
-    if (withReasoning) blocks.push({ type: 'reasoning', text: `Think过程 ${turn}：这是一段可Hide的 reasoning Content。` })
-    blocks.push({ type: 'text', text: turn === 59 ? MARKDOWN_FIXTURE : `Answer ${turn}：这是 fixture Generation的HistoryReply正文。` })
+    if (withReasoning) blocks.push({ type: 'reasoning', text: `思考过程 ${turn}：这是一段可折叠的 reasoning 内容。` })
+    blocks.push({ type: 'text', text: turn === 59 ? MARKDOWN_FIXTURE : `回答 ${turn}：这是 fixture 生成的历史回复正文。` })
     if (withTool) {
       const callId = brandString<ToolCallId>(`fx-call-${turn}`)
       blocks.push({ type: 'tool-call', id: callId, name: 'echo', arguments: `{"text":"turn ${turn}"}` })
@@ -946,7 +946,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
       push({ type: 'tool/result', surfaceOp: 'append', data: { turn, step: 0, message: toolResultMessage(callId, text(`ECHO: TURN ${turn}`), turn % 25 === 12) } })
       push({ type: 'step/end', data: { turn, step: 0 } })
       push({ type: 'step/start', data: { turn, step: 1 } })
-      push({ type: 'assistant/message', surfaceOp: 'append', data: { turn, step: 1, message: assistantMessage(text(`ToolResult已消化（turn ${turn}）。`)) } })
+      push({ type: 'assistant/message', surfaceOp: 'append', data: { turn, step: 1, message: assistantMessage(text(`工具结果已消化（turn ${turn}）。`)) } })
       push({ type: 'step/end', data: { turn, step: 1 } })
     } else {
       push({ type: 'assistant/message', surfaceOp: 'append', data: { turn, step: 0, message: assistantMessage(blocks) } })
@@ -991,7 +991,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
   toolTurn(
     60,
     'bash',
-    '{"command":"ls -la\\necho done","description":"fixture Terminal样本","workdir":"/tmp/fixture"}',
+    '{"command":"ls -la\\necho done","description":"fixture 终端样本","workdir":"/tmp/fixture"}',
     'total 2\ndrwxr-xr-x fixture\n-rw-r--r-- demo.txt',
   )
   toolTurn(
@@ -1005,14 +1005,14 @@ function buildAlphaLog(presented = false): SessionEvent[] {
     62,
     'edit',
     '{"file_path":"notes/demo.txt","old_string":"hello","new_string":"hello fixture"}',
-    '已Edit',
+    '已编辑',
     { diffs: [{ path: 'notes/demo.txt', oldText: 'hello', newText: 'hello fixture' }] },
   )
   toolTurn(
     63,
     'write',
     '{"file_path":"notes/new-demo.txt","content":"hello fixture\\n"}',
-    '已Write',
+    '已写入',
     { diffs: [{ path: 'notes/new-demo.txt', oldText: null, newText: 'hello fixture\n' }] },
   )
   // Turn 64: a multi-hunk edit — two scattered replacements in one file. Named
@@ -1025,7 +1025,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
     64,
     'edit',
     '{"file_path":"src/config.ts","old_string":"const timeout = 30","new_string":"const timeout = 60"}',
-    '已Edit',
+    '已编辑',
     {
       diffs: [
         { path: 'src/config.ts', oldText: 'const timeout = 30', newText: 'const timeout = 60' },
@@ -1082,9 +1082,9 @@ function buildAlphaLog(presented = false): SessionEvent[] {
   // must render a parallel plan rather than the first active item alone.
   const fixtureTodos: TodoItem[] = [
     { content: '梳理需求', status: 'completed' },
-    { content: 'Implementation fixture 样本', status: 'in_progress' },
+    { content: '实现 fixture 样本', status: 'in_progress' },
     { content: '跑后台构建', status: 'in_progress' },
-    { content: 'Browser验收', status: 'pending' },
+    { content: '浏览器验收', status: 'pending' },
   ]
   // Turn 66: the terminal sample turn 60's two clean prompt rows cannot cover —
   // ANSI SGR coloring, output past the terminal card's height cap, a nested cwd
@@ -1098,7 +1098,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
   toolTurn(
     66,
     'bash',
-    '{"command":"pnpm run check","description":"fixture Terminal样本","workdir":"/tmp/fixture/deep/nested"}',
+    '{"command":"pnpm run check","description":"fixture 终端样本","workdir":"/tmp/fixture/deep/nested"}',
     `${TERMINAL_OUTPUT_FIXTURE}\n[exit code: 1]`,
   )
 
@@ -1179,7 +1179,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
   // instead of ending silently. Ordered before the todo turn for the same
   // standing-plan reason the bash turn is.
   push({ type: 'turn/start', data: { turn: 72 } })
-  push({ type: 'user/message', surfaceOp: 'append', data: userMessage(text('问题 72：请完整列出All一百条条目。')) })
+  push({ type: 'user/message', surfaceOp: 'append', data: userMessage(text('问题 72：请完整列出全部一百条条目。')) })
   push({ type: 'step/start', data: { turn: 72, step: 0 } })
   push({
     type: 'assistant/message',
@@ -1205,7 +1205,7 @@ function buildAlphaLog(presented = false): SessionEvent[] {
       turn: 73,
       step: 0,
       message: assistantMessage(
-        [...text('结构化ModelImage：'), { type: 'image', attachment: FIXTURE_IMAGE_REF }],
+        [...text('结构化模型图片：'), { type: 'image', attachment: FIXTURE_IMAGE_REF }],
         'fx-vision',
       ),
     },
@@ -2253,32 +2253,32 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
     {
       id: 'komova-profile',
       header: '偏好',
-      question: '你Now更想招哪类 Agent/Komova 候选人？',
+      question: '你现在更想招哪类 Agent/Komova 候选人？',
       options: [
         { label: '工程落地型 (Recommended)', description: '更看重能直接做 runtime、tool executor、sandbox、trace 和线上问题排查。' },
         { label: '研究潜力型', description: '更看重 Agent 理解、训练评测思路和长期成长空间。' },
-        { label: '均衡型', description: '同时要求工程能力和 Agent 认知，但可能Filter门槛更高。' },
+        { label: '均衡型', description: '同时要求工程能力和 Agent 认知，但可能筛选门槛更高。' },
       ],
     },
     {
       id: 'work-mode',
       header: '方式',
-      question: 'What would you like候选人优先展示哪种工作方式？',
+      question: '你希望候选人优先展示哪种工作方式？',
       options: [
-        { label: '先做小型原型 (Recommended)', description: '用可RunResult尽快验证关键假设。' },
-        { label: '先写完整设计', description: '先收敛边界、协议和风险，再StartImplementation。' },
+        { label: '先做小型原型 (Recommended)', description: '用可运行结果尽快验证关键假设。' },
+        { label: '先写完整设计', description: '先收敛边界、协议和风险，再开始实现。' },
       ],
     },
     {
       id: 'signals',
       header: 'Signal',
-      question: '哪些面试Signal最重要？',
-      detail: '按当前招聘Goal选择；Skip则视为不设偏好。',
+      question: '哪些面试信号最重要？',
+      detail: '按当前招聘目标选择；跳过则视为不设偏好。',
       multiSelect: true,
       options: [
-        { label: 'SYSTEM设计' },
-        { label: 'Code质量' },
-        { label: 'Agent Product判断' },
+        { label: '系统设计' },
+        { label: '代码质量' },
+        { label: 'Agent 产品判断' },
       ],
     },
   ]
@@ -2533,7 +2533,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
         ok: true,
         value: [
           { name: 'compact', description: 'fixture：CompactThis sessionContext' },
-          { name: 'echo', description: 'fixture：回显Payload', input: { hint: 'text to echo' } },
+          { name: 'echo', description: 'fixture：回显参数', input: { hint: 'text to echo' } },
           { definitionId: brandString<CommandDefinitionId>('@komova/kmv-command-goal'), name: 'goal', description: 'Set or view the goal for a long-running task', input: { hint: '<objective>', attachments: true } },
           { definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'), name: 'permission', description: 'Switch the permission preset (sandbox mode + approval policy)', input: { hint: '<preset>' } },
           { definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), name: 'plan', description: 'Enter or leave plan mode', input: { hint: '[off|message]', attachments: true } },
@@ -2616,7 +2616,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       }
       const running = summaryOf(id)?.running === true
       const outcomes: Record<string, string> = {
-        compact: 'fixture：COMPACTED（假动作）',
+        compact: 'fixture：已压缩（假动作）',
         echo: args.trim(),
         plan: args.trim() === 'off'
           ? (running ? 'Leaving plan mode (applies from the next step).' : 'Plan mode off.')
@@ -3063,11 +3063,11 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       retryScenarios.set(sessionId, { turn, stepStarted: true })
       setRunning(sessionId, true)
       append(sessionId, { type: 'turn/start', data: { turn } })
-      append(sessionId, { type: 'user/message', surfaceOp: 'append', data: userMessage(text('请Retry这个请求')) })
+      append(sessionId, { type: 'user/message', surfaceOp: 'append', data: userMessage(text('请重试这个请求')) })
       append(sessionId, { type: 'step/start', data: { turn, step: 1 } })
       beginAssistant(sessionId, turn, 1)
       pushAssistant(sessionId, { type: 'block-start', index: 0, blockType: 'text' })
-      pushAssistant(sessionId, { type: 'text-delta', index: 0, text: '应撤回的半截Reply' })
+      pushAssistant(sessionId, { type: 'text-delta', index: 0, text: '应撤回的半截回复' })
     },
     /** Record one retry decision; the next attempt remains in the same step. */
     scheduleModelRetry(id: string, retry = 1, delayMs = 450): void {
@@ -3077,10 +3077,10 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       if (!scenario.stepStarted) {
         beginAssistant(sessionId, scenario.turn, 1)
         pushAssistant(sessionId, { type: 'block-start', index: 0, blockType: 'text' })
-        pushAssistant(sessionId, { type: 'text-delta', index: 0, text: `第 ${String(retry)} 次应撤回的Reply` })
+        pushAssistant(sessionId, { type: 'text-delta', index: 0, text: `第 ${String(retry)} 次应撤回的回复` })
         scenario.stepStarted = true
       }
-      const failure = { code: 'TRANSPORT', message: 'Connect被重置' }
+      const failure = { code: 'TRANSPORT', message: '连接被重置' }
       pushAssistant(sessionId, { type: 'finish', reason: { kind: 'error', failure } })
       const attempt = activeAttempts.get(sessionId) as FixtureAttemptState
       const attemptEvent = append(sessionId, {
@@ -3103,7 +3103,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       const sessionId = sid(id)
       const scenario = retryScenarios.get(sessionId)
       if (scenario === undefined) throw new Error(`fixture: no model retry scenario for ${id}`)
-      const failure = { code: 'TRANSPORT', message: 'Connect被重置' }
+      const failure = { code: 'TRANSPORT', message: '连接被重置' }
       const active = activeAttempts.get(sessionId)
       if (active !== undefined) {
         pushAssistant(sessionId, { type: 'finish', reason: { kind: 'error', failure } })
@@ -3133,7 +3133,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       const scenario = retryScenarios.get(sessionId)
       if (scenario === undefined) throw new Error(`fixture: no model retry scenario for ${id}`)
       retryScenarios.delete(sessionId)
-      const completed = 'Retry后的完整Reply'
+      const completed = '重试后的完整回复'
       beginAssistant(sessionId, scenario.turn, 1)
       pushAssistant(sessionId, { type: 'block-start', index: 0, blockType: 'text' })
       pushAssistant(sessionId, { type: 'text-delta', index: 0, text: completed })
@@ -3572,10 +3572,10 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
           : userText === 'report model'
             ? (() => {
               const selection = modelSelections.get(id)
-              return `当前Model：${selection?.provider ?? 'unknown'}/${selection?.model ?? 'unknown'}`
+              return `当前模型：${selection?.provider ?? 'unknown'}/${selection?.model ?? 'unknown'}`
                   + (selection?.reasoningEffort === undefined ? '' : ` · Effort：${selection.reasoningEffort}`)
             })()
-            : `回声：${userText}。这是 fixture 的流式Reply，用于验证打字机增长与定稿切换。`,
+            : `回声：${userText}。这是 fixture 的流式回复，用于验证打字机增长与定稿切换。`,
       )
       return sessionOk({ accepted: true as const })
     },
@@ -3660,7 +3660,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
     agentId: sid('fx-alpha'),
     request: {
       toolName: 'dangerous_tool',
-      reason: 'fixture 常驻Approval（可答：Approve/Deny后消失）',
+      reason: 'fixture 常驻审批（可答：批准/拒绝后消失）',
     },
   })
 
@@ -4094,8 +4094,8 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
           if (missing !== undefined) return missing
           return sessionOk({
             skills: [
-              { name: 'fixture-demo', description: 'fixture Skills样本', whenToUse: '仅供 UI Directory渲染验收', modelInvocable: true },
-              { name: 'fixture-user-only', description: 'fixture user-onlySkills样本', modelInvocable: false },
+              { name: 'fixture-demo', description: 'fixture 技能样本', whenToUse: '仅供 UI 目录渲染验收', modelInvocable: true },
+              { name: 'fixture-user-only', description: 'fixture 仅用户技能样本', modelInvocable: false },
             ],
           })
         }

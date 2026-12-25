@@ -1083,7 +1083,7 @@ it.skipIf(MODE === 'record')('shows the activity of a pull request on the Code r
 
   // Commits fold into one line; the review request, the approval, and the comment follow in the code host's order.
   const lines = async (): Promise<string[]> => await activity.locator('[data-forge-review-line]')
-    .evaluateAll(rows => rows.map(row => (row.textContent ?? '').replace(/\d+ ?(d|mo|y|min|h)( ago)?.*$/, '')))
+    .evaluateAll(rows => rows.map(row => (row.textContent ?? '').replace(/^(Commits: 2)?(.*?)\d+ ?(d|mo|y|min|h)( ago)?.*$/, '$1$2')))
   await expect.poll(lines).toEqual(['Commits: 2', 'octo requested a review from mona', 'mona approved these changes'])
   const comments = activity.locator('[data-forge-review-comment]')
   await expect.poll(async () => await comments.count()).toBe(1)
@@ -1684,12 +1684,12 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
 
   // The Session row marks only its change request's state; its hover card names the worktree and the change request.
   const row = page.locator(`[data-row-key="session:${sessionId}"]`)
-  await row.getByRole('img', { name: 'Change request state: Action required · Checks failed', exact: true }).waitFor({ timeout: 20_000 })
+  await row.getByRole('img', { name: 'Change request state: Needs attention · Checks failed', exact: true }).waitFor({ timeout: 20_000 })
   // A fresh page cannot retain the previous browser source's status values.
   await page.goto('about:blank')
   await expect.poll(() => scaffold.ctx.storageDomain.get('forge_panel_change_requests')).toBeUndefined()
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await row.getByRole('img', { name: 'Change request state: Action required · Checks failed', exact: true }).waitFor({ timeout: 20_000 })
+  await row.getByRole('img', { name: 'Change request state: Needs attention · Checks failed', exact: true }).waitFor({ timeout: 20_000 })
   await row.hover()
   const rowHover = page.locator('[data-forge-session-hover]')
   await rowHover.getByText('#7 Add the pull request panel', { exact: true }).waitFor({ timeout: 20_000 })
@@ -1706,7 +1706,7 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
   await rowHover.waitFor({ state: 'detached' })
   // The card showed the worktree lines, so the list holds the worktree summary while the row carries no mark for it.
   expect(await row.getByRole('img').evaluateAll(marks => marks.map(mark => mark.getAttribute('aria-label'))))
-    .toEqual(['Change request state: Action required · Checks failed'])
+    .toEqual(['Change request state: Needs attention · Checks failed'])
   // The Host's sign-in probe has answered once the panel state names a readiness, so a later probe would come from showing the panel.
   for await (const state of scaffold.ctx.forgePanel.follow(session, AbortSignal.timeout(20_000))) if (state.readiness !== null) break
   const probes = (await readFile(join(root, 'calls.jsonl'), 'utf8')).split('\n').filter(line => line.startsWith('["auth"')).length
@@ -2310,7 +2310,7 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   const position = await scrollport.evaluate(element => element.scrollTop)
   expect(position).toBeGreaterThan(0)
   const originalFile = await panelFile.elementHandle()
-  await page.getByRole('button', { name: /^(?:New session|新.*Session)$/ }).last().click()
+  await page.getByRole('button', { name: /^(?:New session|新.*会话)$/ }).last().click()
   await expect.poll(() => view.isVisible()).toBe(false)
   await page.locator(`[data-row-key="session:${sessionId}"]`).click()
   await panelFile.getByText('export const n6 = 6', { exact: true }).first().waitFor({ timeout: 20_000 })
@@ -3768,7 +3768,7 @@ it.skipIf(MODE === 'record')('summarizes checks, reviewers, and the merge state 
 
   // The linked issues take one row, each a link named by its number with its title in the name.
   const issues = card.locator('[data-forge-closing-issues]')
-  expect(await issues.textContent()).toBe('Linked issues #6、octo/tracker#12')
+  expect(await issues.textContent()).toBe('Linked issues #6, octo/tracker#12')
   await issues.getByRole('link', { name: 'Open issue #6: Show review progress in the panel', exact: true }).waitFor()
   await issues.getByRole('link', { name: 'Open issue octo/tracker#12: Rerun failed checks from Komova', exact: true }).waitFor()
 
@@ -3864,7 +3864,7 @@ it.skipIf(MODE === 'record')('keeps the changes toolbar and header on one line, 
   await page.keyboard.press('Escape')
   await more.click()
   const menu = page.getByRole('menu')
-  expect(await menu.getByRole('menuitem').allTextContents()).toEqual(['Collapse all files', 'Split view', 'Wrap lines', 'Hide test files'])
+  expect(await menu.getByRole('menuitem').allTextContents()).toEqual(['Collapse all files', 'Side by side', 'Wrap lines', 'Hide test files'])
   const code = view.locator('[data-forge-diff-file="README.md"] [data-review]')
   expect(await code.getAttribute('data-split')).toBe('')
   await menu.getByRole('menuitem', { name: 'Side by side', exact: true }).click()

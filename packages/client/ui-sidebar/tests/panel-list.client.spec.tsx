@@ -62,7 +62,7 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
       ctx.effect(() => locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' }), 'panel test: Japanese')
       ctx.effect(() => locale.register('common', { en: commonEn, ja: commonJa }), 'panel test: common locale')
       ctx.effect(() => locale.register('sidebar-panel-test', {
-        en: { alpha: 'Alpha panel' }, ja: { alpha: 'パネル甲' },
+        en: { alpha: 'Alpha panel' }, ja: { alpha: '甲面板' },
       }), 'panel test: panel locale')
       ctx.slots.installLocale(locale)
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'conversation' }, () => (
@@ -273,7 +273,7 @@ describe('sidebar global panels', () => {
     const entries = runtime.slots.entries('sidebar.panellist')
     act(() => { locale.setLocale('ja') })
     await waitFor(() => {
-      expect(within(navigation).getByRole('button', { name: 'パネル甲' }).textContent).toBe('パネル甲')
+      expect(within(navigation).getByRole('button', { name: '甲面板' }).textContent).toBe('甲面板')
     })
     expect(within(navigation).getByRole('button', { name: 'Beta panel' }).textContent).toBe('Beta panel')
     expect(runtime.slots.entries('sidebar.panellist')).toBe(entries)
@@ -328,7 +328,7 @@ describe('sidebar global panels', () => {
     act(() => { locale.setLocale('ja') })
     expect(view.queryByRole('navigation')).toBeNull()
     await runtime.mount({ inject: [...inject], apply })
-    const restored = await view.findByRole('button', { name: 'パネル甲' })
+    const restored = await view.findByRole('button', { name: '甲面板' })
     expect(restored.getAttribute('aria-current')).toBe('page')
     const icon = within(restored).getByTestId(`${ALPHA}-icon`)
     expect(icon.getAttribute('data-active')).toBe('true')

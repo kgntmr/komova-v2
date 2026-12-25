@@ -71,7 +71,7 @@ async function expectEllipsisStyle(labels: Locator): Promise<void> {
 
 describe.each([
   { locale: 'en-US', tasks: 'Automation tasks', time: 'Time', second: 'Second', zone: 'Time zone', repeat: 'Repeat' },
-  { locale: 'en', tasks: 'Automation task', time: 'Time', second: 's', zone: 'Time zone', repeat: 'Repeat' },
+  { locale: 'en', tasks: 'Automation tasks', time: 'Time', second: 'Second', zone: 'Time zone', repeat: 'Repeat' },
 ])('automation pickers ($locale)', (copy) => {
   it('keeps the repeat menu inside the short layout viewport before and after zoom', async () => {
     const context = await browser.newContext({

@@ -1,3 +1,3 @@
-- button "Local changes · 1 个File，Added 1 行，Delete 0 行": Local changes · 1 个File
+- button "Local changes · 1 files, 1 lines added, 0 lines deleted": Local changes · 1 files
 - text: +1 −0
 - button "Local changes actions"

@@ -48,7 +48,7 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-menu.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), webSnapshotMode())
   await page.getByRole('menuitem', { name: 'Add MCP server', exact: true }).click()
-  const adding = page.getByRole('dialog', { name: 'Add MCP server', exact: true })
+  const adding = page.getByRole('dialog', { name: 'Add an MCP server', exact: true })
   await adding.waitFor()
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-dialog.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())

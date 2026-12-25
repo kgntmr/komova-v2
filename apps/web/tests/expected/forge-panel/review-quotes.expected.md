@@ -1,6 +1,6 @@
 - textbox "Message or run a task, / commands, @ files or sessions":
   - paragraph:
     - button "Remove quote"
-    - text: src/extra.ts R1 请Checks这项修改
+    - text: src/extra.ts R1 请检查这项修改
     - button "Remove quote"
-    - text: src/app.ts R1 请解释这行Code
+    - text: src/app.ts R1 请解释这行代码

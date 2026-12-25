@@ -20,37 +20,37 @@ export async function runInteractiveUpdates({ mainWindow, server, fixture, check
   fixture.updater.quitAndInstall = (...args) => {
     fixture.installations.push(args)
     void dialog.showMessageBox(panel, { type: 'info', title: '本地验收结束',
-      message: 'CompletedDownload、校验、InstallConfirm和To-dos收尾。',
-      detail: 'Install器Calls已拦截，Not installed或Restart到Update。Confirm后Quit本轮演练；重新BashReady下一轮。',
+      message: '已完成下载、校验、安装确认和任务收尾。',
+      detail: '安装器调用已拦截，未安装或重启到新版本。确认后退出本轮演练；重新运行命令可开始下一轮。',
       buttons: ['结束演练'] }).then(finish).catch(finish)
   }
   const action = (label, operation) => ({ label, click: () => {
     if (closing) return
     void Promise.resolve().then(operation).catch(error => {
       console.error(error)
-      if (!panel.isDestroyed()) dialog.showErrorBox('本地验收操作Failed', String(error))
+      if (!panel.isDestroyed()) dialog.showErrorBox('本地验收操作失败', String(error))
     })
   } })
   const select = mode => server.select(mode, '0.1.6-nightly.1')
   select('hold-download')
   const check = () => checkMenu.click()
   panel.setMenu(Menu.buildFromTemplate([
-    { label: 'Update场景', submenu: [
-      action('普通Update（ClickDownload后保持Progress）', () => { server.policy('clear'); select('hold-download'); check() }),
-      action('强制Update（ClickDownload后保持Progress）', () => { server.policy('force'); select('hold-download'); check() }),
-      action('放行当前Download → 校验与InstallConfirm', () => server.release()),
+    { label: '更新场景', submenu: [
+      action('普通更新（点击下载后保持进度）', () => { server.policy('clear'); select('hold-download'); check() }),
+      action('强制更新（点击下载后保持进度）', () => { server.policy('force'); select('hold-download'); check() }),
+      action('放行当前下载 → 校验与安装确认', () => server.release()),
       { type: 'separator' },
-      action('下一次Download：校验Failed', () => select('corrupt')),
-      action('下一次Download：404 Failed', () => select('download-404')),
-      action('下一次Download：Restore正常', () => select('healthy')),
+      action('下一次下载：校验失败', () => select('corrupt')),
+      action('下一次下载：404 失败', () => select('download-404')),
+      action('下一次下载：恢复正常', () => select('healthy')),
       action('Checks failed', () => { select('feed-404'); check() }),
-      action('没有可用Update（未Download前使用）', () => { server.select('healthy', '0.1.5-rc.1'); check() }),
+      action('没有可用更新（未下载前使用）', () => { server.select('healthy', '0.1.5-rc.1'); check() }),
       action('解除强更阻塞', () => { server.policy('clear'); check() }),
     ] },
     { label: 'Task status', submenu: [
-      action('Add排队To-dos', () => control('queue')),
-      action('Cleared排队To-dos', () => control('clear')),
-      action('模拟To-dosStopFailed（本轮有效）', () => control('hold-shutdown')),
+      action('添加排队任务', () => control('queue')),
+      action('清空排队任务', () => control('clear')),
+      action('模拟任务停止失败（本轮有效）', () => control('hold-shutdown')),
     ] },
     { label: '窗口', submenu: [
       action('BackApplication', () => { mainWindow.restore(); mainWindow.show(); mainWindow.focus() }),

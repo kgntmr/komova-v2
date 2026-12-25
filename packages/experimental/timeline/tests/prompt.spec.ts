@@ -15,7 +15,7 @@ describe('compact plain-language report output', () => {
       ).progress,
     ).toHaveLength(2)
     expect(
-      parseSummary(response(['切换Plan后，所选Task仍会保留。', 'NextChecks旧Plan能否正常Open。']), 'en')
+      parseSummary(response(['切换计划后，所选任务仍会保留。', '下一步检查旧计划能否正常打开。']), 'en')
         .uncertainties,
     ).toEqual([])
   })
@@ -61,7 +61,7 @@ describe('compact plain-language report output', () => {
     expect(parseSummary(response(['一'.repeat(51)]), 'en').progress).toHaveLength(1)
     expect(parseSummary(response(['x'.repeat(101)]), 'en').progress).toHaveLength(1)
     expect(parseSummary(response(['The guide is ready. Check it now.']), 'en').progress).toHaveLength(1)
-    expect(parseSummary(response(['指南Done.请Open。']), 'en').progress).toHaveLength(1)
+    expect(parseSummary(response(['指南已完成。请查看。']), 'en').progress).toHaveLength(1)
   })
   it('keeps a short preview and accepts supporting evidence, limits and a decided next step', () => {
     const progress = [

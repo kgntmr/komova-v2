@@ -184,7 +184,7 @@ describe('DiffBlock height cap', () => {
   it('shows no expand control at or under the cap', () => {
     const diffs: DiffHunk[] = [{ path: 'a.ts', oldText: null, newText: added(4) }]
     render(<DiffBlock diffs={diffs} maxLines={16} />)
-    expect(screen.queryByRole('button', { name: /Expand其余|Collapse diff/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /展开其余|收起差异/ })).toBeNull()
   })
 })
 

@@ -301,7 +301,7 @@ describe('Liveshare dialog product acceptance', () => {
     let settled = false
     const { fetcher, browserWindow, tick } = await showLoginDialog(
       { state: 'verified', relay: RELAY, displayName: '许翰翔' },
-      { status: () => settled ? settledAs('新Account')() : Response.json({ status: 'pending' }) },
+      { status: () => settled ? settledAs('新账号')() : Response.json({ status: 'pending' }) },
     )
     // A verified owner keeps the credential in force and is not signed in again behind their back.
     expect(await screen.findByText('许翰翔')).toBeDefined()
@@ -316,7 +316,7 @@ describe('Liveshare dialog product acceptance', () => {
 
     settled = true
     await tick()
-    expect(await screen.findByText('新Account')).toBeDefined()
+    expect(await screen.findByText('新账号')).toBeDefined()
     expect(screen.queryByRole('textbox', { name: 'Sign-in link' })).toBeNull()
   })
 
@@ -346,7 +346,7 @@ describe('Liveshare dialog product acceptance', () => {
     await act(async () => {
       render(<LiveshareShareDialog
         sessionId={'session' as SessionId}
-        sessionTitle="验收Session"
+        sessionTitle="验收会话"
         defaultRelay={RELAY}
         shares={host.shares}
         onClose={() => {}}

@@ -5,4 +5,4 @@
   - menuitem "topic"
   - menuitem "main"
   - menuitem "release"
-- text: 与 HEAD 和所选Branch的合 and 基准比较，包含Uncommitted的修改
+- text: Compared with the merge base of HEAD and the selected branch, including uncommitted changes

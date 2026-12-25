@@ -20,7 +20,7 @@ describe('preset display copy', () => {
   })
 
   it('keeps declared metadata untranslated for named and unknown presets', () => {
-    const fileCopy = { name: 'My pluginsStandard', description: 'Team自己的 preset。' }
+    const fileCopy = { name: 'My pluginsStandard', description: '团队自己的 preset。' }
 
     expect(presetDisplayText({ id: 'standard', ...fileCopy }, translate(en)))
       .toEqual(fileCopy)

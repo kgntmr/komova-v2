@@ -96,7 +96,7 @@ describe('native path opener', () => {
     ['C:\\work\\key=value.txt', 'file:///C:/work/key%3Dvalue.txt'],
     ['C:\\my files\\Reports,#%.txt', 'file:///C:/my%20files/Reports%2C%23%25.txt'],
     ['C:\\Directory\\a,b=c.txt', 'file:///C:/Directory/a%2Cb%3Dc.txt'],
-    ['C:\\工作\\Reports 2026.txt', 'file:///C:/工作/Reports%202026.txt'],
+    ['C:\\工作\\报告 2026.txt', 'file:///C:/工作/报告%202026.txt'],
     ['\\\\server\\share\\a,b.txt', 'file://server/share/a%2Cb.txt'],
     // Node resolves the path before encoding it, so a verbatim prefix is not
     // part of the target: `\\?\` and `\\?\UNC\` arrive as the ordinary drive or

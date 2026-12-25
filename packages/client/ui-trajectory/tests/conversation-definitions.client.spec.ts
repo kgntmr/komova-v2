@@ -255,7 +255,7 @@ describe('Trajectory conversation Definitions', () => {
     (phase) => {
       const steer = {
         id: 'retained-steer', role: 'user',
-        content: [{ type: 'text', text: '你可以直接Updatemaster' }],
+        content: [{ type: 'text', text: '你可以直接更新master' }],
         source: { kind: 'user' },
       }
       const followup = {
@@ -308,7 +308,7 @@ describe('Trajectory conversation Definitions', () => {
         const turns = deriveTrajectoryLayout({ ...current, nodes: current.eventNodes }, t)
         expect(turns.find(turn => turn.turn === 2)?.groups.flatMap(group =>
           group.cells.map(cell => cell.requestOnly ? '[request]' : cell.previewMarkdown).filter(Boolean))).toEqual([
-          '你可以直接Updatemaster',
+          '你可以直接更新master',
           '的worktree，不用绕弯子拉snapshot',
           'Current workspace context.',
           phase === 'waiting' ? '[request]' : 'Both inputs received.',

@@ -904,9 +904,9 @@ describe('SessionPanel', () => {
     const sections: readonly SessionPanelSection[] = [
       { id: 'environment', label: 'Environment', kind: 'slot' },
       { id: 'empty-act', label: '空活动', kind: 'activity' },
-      { id: 'absent-act', label: '未Reports', kind: 'activity' },
+      { id: 'absent-act', label: '未报告', kind: 'activity' },
       { id: 'jobs', label: 'Background jobs', kind: 'activity' },
-      { id: 'team', label: '协作Team', kind: 'activity' },
+      { id: 'team', label: '协作团队', kind: 'activity' },
     ]
     const items = new Map<string, readonly SessionPanelActivityItem[]>([
       ['empty-act', []],

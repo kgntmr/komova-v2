@@ -48,8 +48,8 @@ beforeEach(() => {
 })
 const TODOS: TodoItem[] = [
   { content: '梳理需求', status: 'completed' },
-  { content: 'Implementation fixture 样本', status: 'in_progress' },
-  { content: 'Browser验收', status: 'pending' },
+  { content: '实现 fixture 样本', status: 'in_progress' },
+  { content: '浏览器验收', status: 'pending' },
 ]
 
 const todoResult = (seq: number): ToolResultNode => ({

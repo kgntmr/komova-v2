@@ -1,7 +1,7 @@
 - dialog "Submit review":
   - heading "Submit review" [level=2]
   - button "Close"
-  - text: PendingComment（1）
+  - text: Pending comments (1)
   - textbox "Review summary…"
   - status: Enter a review summary to request changes.
   - radio "Comment"

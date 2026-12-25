@@ -873,7 +873,7 @@ describe('workspace browser rows', () => {
       render(<SessionNodeItem node={node} currentId={node.id} now={0} onOpen={vi.fn()} renderSlot={renderSlot} t={t} />)
       // The placeholder has no content yet: no row verbs (neither list is
       // asked for anything), no "now" stamp.
-      expect(screen.queryByRole('button', { name: /Sessions.*的操作/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /会话.*的操作/ })).toBeNull()
       expect(rendered).not.toHaveBeenCalled()
       expect(screen.queryByText('now')).toBeNull()
       // The hover card keeps title + status but drops the timestamp line.

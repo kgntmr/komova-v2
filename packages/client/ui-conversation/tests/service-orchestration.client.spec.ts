@@ -830,11 +830,11 @@ describe('sendSession submission echo', () => {
         mode: 'steer',
         text: '立即纠偏',
       }))
-      await expect(b.root.sendSession(session, 'Later处理', [], 'queue'))
+      await expect(b.root.sendSession(session, '稍后处理', [], 'queue'))
         .resolves.toEqual({ kind: 'success' })
       expect(b.beginSubmission).toHaveBeenLastCalledWith(expect.objectContaining({
         mode: 'queue',
-        text: 'Later处理',
+        text: '稍后处理',
       }))
     } finally {
       b.restore()
@@ -952,10 +952,10 @@ describe('sendSession submission echo', () => {
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
     try {
       const session = b.runtime.sessions.binding('s1')!.session
-      const sending = b.root.sendSession(session, '后台Labels', [], 'queue')
+      const sending = b.root.sendSession(session, '后台标签', [], 'queue')
       expect(b.prompt).not.toHaveBeenCalled()
       await expect(sending).resolves.toEqual({ kind: 'success' })
-      expect(b.prompt).toHaveBeenCalledWith([{ type: 'text', text: '后台Labels' }], 'queue', undefined, 'req-echo')
+      expect(b.prompt).toHaveBeenCalledWith([{ type: 'text', text: '后台标签' }], 'queue', undefined, 'req-echo')
     } finally {
       vi.unstubAllGlobals()
       b.restore()

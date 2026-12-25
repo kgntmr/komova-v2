@@ -1,7 +1,0 @@
-{
-  "message": "Update 0.1.7-alpha.2 已准备Ready",
-  "detail": "The app will close during the update and reopen automatically when it is complete.\n\nUpdate可能需要一些Time，请耐心等待，期间请勿RepeatLaunch app。",
-  "buttons": [
-    "Install and Restart"
-  ]
-}
