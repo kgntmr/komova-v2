@@ -23,7 +23,8 @@ const ready: RemoteConnectionState = {
 }
 const ticket = { id: 'code-a' as RemoteLoginId, url: 'https://host.example/app/?login=qr#token=private', lifetimeMs: 120_000 }
 
-function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false) {
+function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' = 'en', linkOverrides: Partial<LoginLinkState> = {}, pairingAvailable = false,
+  copy?: RemoteConnectionSectionProps['t']) {
   const state = createSnapshotStore({ ...ready, ...overrides })
   const linkState = createSnapshotStore<LoginLinkState>({ pageOrigin, url: 'https://host.example/app/?token=private-login-token', phase: 'ready', copied: false, notice: null, sequence: 0, ...linkOverrides })
   const actions = { create: vi.fn(), cancel: vi.fn(), reload: vi.fn(), copyLink: vi.fn(), reloadLink: vi.fn(), dismissCopyNotice: vi.fn() }
@@ -32,7 +33,7 @@ function panel(overrides: Partial<RemoteConnectionState> = {}, language: 'en' = 
   const locale = new LocaleRuntime(ctx)
   locale.register('remoteConnection', { en })
   locale.setLocale(language)
-  const t = locale.bind('remoteConnection')
+  const t = copy ?? locale.bind('remoteConnection')
   const approval = new PairingApproval({ decidePairing: vi.fn() }, async () => {})
   if (pairingAvailable) approval.activate()
   onTestFinished(() => { approval.dispose() })
@@ -57,6 +58,16 @@ describe('Remote connection section', () => {
     const { useResource } = panel(state, 'en', {}, true)
     expect(screen.getByRole('region', { name: 'Pairing requests' })).toBeTruthy()
     expect(useResource).toHaveBeenCalledExactlyOnceWith('kmv-resource://device-pairing/requests?retry=0')
+  })
+
+  it('numbers the extra lines a language pack adds to the address guidance', () => {
+    const ctx = new Context()
+    onTestFinished(() => ctx.fiber.dispose())
+    const locale = new LocaleRuntime(ctx)
+    locale.register('remoteConnection', { en: { ...en, 'untrusted-host': 'Allow this address.\nOpen settings\nAdd the host' } })
+    panel({ deployment: { ...ready.deployment!, availability: 'untrusted-host', loginUrlAllowed: false } }, 'en', {}, false, locale.bind('remoteConnection'))
+    expect(screen.getByText('Allow this address.')).toBeTruthy()
+    expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['Open settings', 'Add the host'])
   })
 
   it.each(['en'] as const)('introduces the access address before QR login and pairing approvals in %s', (language) => {
