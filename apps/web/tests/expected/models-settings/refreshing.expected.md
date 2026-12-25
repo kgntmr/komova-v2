@@ -19,7 +19,7 @@
       - img "API key configured"
       - button "Edit minimax-cn" [disabled]: Edit
       - button "Delete minimax-cn" [disabled]: Delete
-  - button "Add model provider" [disabled]
+  - button "Add AI provider" [disabled]
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.
