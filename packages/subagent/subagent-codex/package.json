@@ -52,7 +52,7 @@
     "@komova/kmv-brand": "workspace:*",
     "@komova/kmv-sdk-protocol": "workspace:*",
     "@komova/schemastery": "workspace:~",
-    "@openai/codex": "0.153.4",
+    "@openai/codex": "0.172.0",
     "@komova/kmv-tool-subagent": "workspace:*"
   },
   "devDependencies": {
