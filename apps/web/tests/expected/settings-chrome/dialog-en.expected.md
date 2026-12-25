@@ -21,15 +21,15 @@
     - button "More font settings"
   - region "Chat experience":
     - heading "Chat experience" [level=3]
-    - text: Default session permission Choose the default permission mode for new sessions
+    - text: Default conversation permission Choose the default permission mode for new conversations
     - button "Workspace Write"
-    - text: Work details Choose how much detail to show for tool calls
+    - text: Work details Choose how much detail to show for tool activity
     - button "Detailed"
     - text: When to Collapse Work Details Choose when to automatically collapse work details
     - button "On completion"
     - text: Replies After Collapse Choose which assistant replies stay visible when work details collapse
     - button "All replies"
-    - text: Show coding view Shows trajectory, code diffs, and all Agent presets
+    - text: Show coding view Shows activity, code diffs, and all agent presets
     - switch "Show coding view"
     - text: Performance & usage Choose how much performance and usage information to show
     - button "Detailed"
@@ -42,8 +42,8 @@
     - button "Edit shortcuts"
   - region "Data management":
     - heading "Data management" [level=3]
-    - text: Upload session log when using the official model API Help improve DeepSeek models and products.
-    - switch "Upload session log when using the official model API"
+    - text: Upload conversation log when using the official model API Help improve DeepSeek models and products.
+    - switch "Upload conversation log when using the official model API"
     - text: Import DeepSeek chats Import your chats from a ZIP export of the DeepSeek website, and continue them in Komova.
     - button "Import"
   - region "Version and updates":

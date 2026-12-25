@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Use the ask_user_question tool to
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Use the ask_user_question tool to
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - navigation "Turn navigation":
   - button "Jump to turn 1"
@@ -33,7 +33,7 @@
 - region "Which color do you prefer?":
   - text: Pick one Answered
   - button "Collapse the question card" [expanded]
-  - button "Close the panel — reopen it from the tool call"
+  - button "Close the panel — reopen it from the tool activity"
   - heading "Which color do you prefer?" [level=2]
   - group:
     - checkbox "Blue" [disabled]: Blue A cool recessive hue that reads as calm and trustworthy in long reading sessions and dense dashboards.
