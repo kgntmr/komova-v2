@@ -22,8 +22,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); restoreGeometry(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 /** Translate as the locale plugin does: dictionary copy with `{name}` parameters filled in. */
-function translate(dictionary: typeof en): CodeViewerProps['t'] {
-  return (key, params) => dictionary[key as keyof typeof en].replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
+function translate(dictionary: Record<string, string>): CodeViewerProps['t'] {
+  return (key, params) => dictionary[key]!.replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
 }
 
 const withoutKeyboard: Pick<CodeViewerProps, 'registerEditor' | 'useFindShortcut' | 'useColorScheme'> = {
@@ -168,7 +168,7 @@ describe('CodeViewer', () => {
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
     // A language pack's copy, recognizable by its brackets.
-    const pack = Object.fromEntries(Object.entries(en).map(([key, text]) => [key, `[${text}]`])) as unknown as typeof en
+    const pack = Object.fromEntries(Object.entries(en).map(([key, text]) => [key, `[${text}]`]))
     view.rerender(<CodeViewer {...initial} t={translate(pack)} />)
     expect(document.activeElement).toBe(externalTrigger)
     expect(view.getByRole('textbox', { name: '[Find]' }).getAttribute('placeholder')).toBe('[Find]')
