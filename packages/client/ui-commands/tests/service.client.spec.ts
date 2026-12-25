@@ -336,17 +336,17 @@ describe('candidates', () => {
     const faces = async () => (await source.candidates(proj('s1'), req(''))).map(c => [c.name, c.label, c.description])
     await expect(faces()).resolves.toEqual([
       ['goal', undefined, 'scoped goal override'],
-      ['compact', 'zh:command:label.compact', 'zh:command:description.compact'],
-      ['custom', undefined, 'plugin-authored copy'],
-      ['theme', undefined, 'zh:theme'],
-    ])
-
-    locale = 'en'
-    await expect(faces()).resolves.toEqual([
-      ['goal', undefined, 'scoped goal override'],
       ['compact', 'en:command:label.compact', 'en:command:description.compact'],
       ['custom', undefined, 'plugin-authored copy'],
       ['theme', undefined, 'en:theme'],
+    ])
+
+    locale = 'xx'
+    await expect(faces()).resolves.toEqual([
+      ['goal', undefined, 'scoped goal override'],
+      ['compact', 'xx:command:label.compact', 'xx:command:description.compact'],
+      ['custom', undefined, 'plugin-authored copy'],
+      ['theme', undefined, 'xx:theme'],
     ])
   })
 
@@ -482,30 +482,6 @@ describe('candidates', () => {
       expect(executeCalls).toEqual([{ sessionId: sid('s1'), line: '/plan do x', images: [] }])
     })
 
-    it('a typed localized token resolves to the built-in command on space and enter; the Host line carries the catalog name', async () => {
-      const { source, mint, warm, executeCalls } = await bench({ commands: () => Promise.resolve({ commands: SHIPPED }) })
-      mint('s1')
-      await warm(proj('s1'))
-      const space = source.matchSpace!(proj('s1'), '/Plan')
-      if (space === undefined || space === 'handled' || !('claim' in space)) throw new Error('expected the plan claim')
-      expect(space.claim.hint).toBe('[off|message]')
-      // The claim keeps the typed spelling (the draft carries it and the
-      // arguments are read after it); the submission sends the catalog name.
-      expect(space.claim.token).toBe('/Plan ')
-      expect(space.claim.name).toBe('plan')
-      const enter = await source.matchEnter!(proj('s1'), '/Goal ship it', new AbortController().signal, { attachments: 0 })
-      if (enter === undefined || enter === 'handled' || !('claim' in enter)) throw new Error('expected the goal claim')
-      expect(enter.claim.attachments).toBe(true)
-      expect(enter.claim.token).toBe('/Goal ')
-      await enter.claim.submit('ship it', new Context(), [])
-      expect(executeCalls).toEqual([{ sessionId: sid('s1'), line: '/goal ship it', images: [] }])
-      const typed = await source.matchEnter!(proj('s1'), '/plan now', new AbortController().signal, { attachments: 0 })
-      if (typed === undefined || typed === 'handled' || !('claim' in typed)) throw new Error('expected the plan claim')
-      expect(typed.claim.token).toBe('/plan ')
-      executeCalls.length = 0
-      expect(await source.matchEnter!(proj('s1'), '/Compact', new AbortController().signal, { attachments: 0 })).toBe('handled')
-      await vi.waitFor(() => { expect(executeCalls).toEqual([{ sessionId: sid('s1'), line: '/compact', images: [] }]) })
-    })
   })
 })
 

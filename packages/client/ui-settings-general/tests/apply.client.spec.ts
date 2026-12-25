@@ -188,12 +188,12 @@ describe('ui-settings-general apply', () => {
     expect(track).toHaveBeenLastCalledWith('code_work_view_toggle', { is_enabled: false }, 300)
   })
 
-  it('registers all eight settings dictionaries and frees the seats when its row unloads', async ({ mock, start }) => {
+  it('registers the settings dictionary and frees the seat when its row unloads', async ({ mock, start }) => {
     const { c, settings } = await client(mock, start)
     const english = localeView('en', 1)
     settings.mutate.mockResolvedValueOnce(ok(english))
     const t = c.ctx.locale.bind(NS)
-    for (const locale of ['en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const) {
+    for (const locale of ['en'] as const) {
       expect(() => { c.ctx.locale.register(NS, locale, {}) }).toThrow(`already has locale "${locale}"`)
     }
     expect(t('title')).toBe('Settings')
@@ -213,7 +213,7 @@ describe('ui-settings-general apply', () => {
     await c.unload(SELF)
     await c.flush()
     // The (ns, locale) seats are free again — the dictionary disposer ran.
-    for (const locale of ['en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const) {
+    for (const locale of ['en'] as const) {
       expect(() => { c.ctx.locale.register(NS, locale, {})() }).not.toThrow()
     }
   })

@@ -20,12 +20,10 @@ function mount(text: string, streaming = false) {
 
 it('loads Desktop inline and hover previews through the file route after streaming settles', () => {
   vi.useFakeTimers()
-  const path = '/work/Tests Image#100%.png'
+  const path = '/work/测试 图片#100%.png'
   const src = fileMediaUrl('kmv-app://app/', path)!
   const images = { fileDrag, resolve: (value: string) => fileMediaUrl('kmv-app://app/', value), labels }
-  const text = `![image](<${encodeURI(path).replace('#', '%23')}>)
-
-[OpenImage](<${encodeURI(path).replace('#', '%23')}>)`
+  const text = `![图片](<${encodeURI(path).replace('#', '%23')}>)\n\n[打开图片](<${encodeURI(path).replace('#', '%23')}>)`
   const openFile = vi.fn()
   const content = (streaming: boolean) => <MarkdownDelegateProvider fileImages={images} openFile={openFile}>
     <MarkdownText text={text} streaming={streaming} />
@@ -35,14 +33,14 @@ it('loads Desktop inline and hover previews through the file route after streami
   view.rerender(content(false))
   const inline = screen.getByRole('img').getAttribute('src')
   expect(inline?.replace(/&load=\d+$/u, '')).toBe(src)
-  const trigger = screen.getByRole('button', { name: 'View full image: Image' })
+  const trigger = screen.getByRole('button', { name: 'View full image: 图片' })
   trigger.focus()
   fireEvent.click(trigger)
   expect(screen.getByRole('dialog').querySelector('img')?.getAttribute('src')).toBe(inline)
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(document.activeElement).toBe(trigger)
-  const link = screen.getByRole('button', { name: 'OpenImage' })
+  const link = screen.getByRole('button', { name: '打开图片' })
   fireEvent.pointerEnter(link.parentElement!)
   act(() => { vi.advanceTimersByTime(500) })
   expect(screen.getByAltText(path).getAttribute('src')?.replace(/&load=\d+$/u, '')).toBe(src)
@@ -69,7 +67,7 @@ it('opens inline images in the shared lightbox, restores focus, and never opens 
 
 it.each([
   ['assets/my%20photo.png', 'my photo.png'],
-  ['assets/%E5%9B%BE%E7%89%87.png', 'Image.png'],
+  ['assets/%E5%9B%BE%E7%89%87.png', '图片.png'],
   ['C:%5Cassets%5Cmy%20photo.png', 'my photo.png'],
 ])('prepares the decoded basename for %s', async (destination, name) => {
   fileDrag.prepare.mockClear()
@@ -127,8 +125,8 @@ it('keeps image-only links as one activation target', () => {
 })
 
 it.each([parseGfm, parseGfmWithMath])('recovers standalone bare-space paths without promoting code or escaped syntax', (parse) => {
-  const source = '![图](/work/test workspace/TestsFile/图.png)'
-  expect(parse(source).children[0]).toMatchObject({ children: [{ type: 'image', url: '/work/test workspace/TestsFile/图.png' }] })
+  const source = '![图](/work/test workspace/测试文件/图.png)'
+  expect(parse(source).children[0]).toMatchObject({ children: [{ type: 'image', url: '/work/test workspace/测试文件/图.png' }] })
   for (const example of ['`' + source + '`', '```md\n' + source + '\n```', '\\' + source, 'Example: ' + source,
     '![图](https://example.com/test image.png)', '![图](/work/test (image).png)']) {
     expect(JSON.stringify(parse(example))).not.toContain('"type":"image"')

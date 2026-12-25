@@ -262,17 +262,18 @@ it('caches clean section snapshots and shares one subscription across multiple d
   off1()
   off2()
 
-  // Locale changes while unsubscribed must not be masked by a stale cached snapshot on remount.
-  const titleSpy = vi.fn((key: string) => `${locale.getSnapshot().active}:${key}`)
+  // Copy changes while unsubscribed must not be masked by a stale cached snapshot on remount.
+  let copy = 'one'
+  const titleSpy = vi.fn((key: string) => `${copy}:${key}`)
   const localized = createConnectorsSectionSource(ctx, titleSpy, controller)
   const offLocale = localized.observable.subscribe(() => {})
-  expect(localized.observable.getSnapshot().label).toBe('en:title')
+  expect(localized.observable.getSnapshot().label).toBe('one:title')
   offLocale()
-  locale.setLocale('en')
-  expect(localized.observable.getSnapshot().label).toBe('zh:title')
-  locale.setLocale('en')
+  copy = 'two'
+  expect(localized.observable.getSnapshot().label).toBe('two:title')
+  copy = 'one'
   const offLocale2 = localized.observable.subscribe(() => {})
-  expect(localized.observable.getSnapshot().label).toBe('en:title')
+  expect(localized.observable.getSnapshot().label).toBe('one:title')
   offLocale2()
   controller.dispose()
 })

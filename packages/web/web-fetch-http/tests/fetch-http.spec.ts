@@ -239,7 +239,7 @@ describe('HttpFetchProvider charset recovery', () => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk' })
       res.end(Buffer.from([0xD6, 0xD0, 0xCE, 0xC4]))
     }
-    expect((await provider().fetch({ url: base })).body.content).toBe('English')
+    expect((await provider().fetch({ url: base })).body.content).toBe('中文')
   })
 
   it('keeps replacement decoding for a single declared charset', async () => {
@@ -251,16 +251,16 @@ describe('HttpFetchProvider charset recovery', () => {
   })
 
   it.each([
-    ['English', 5, true],
-    ['English', 3, true],
-    ['Medium', 3, false],
+    ['中文', 5, true],
+    ['中文', 3, true],
+    ['中', 3, false],
   ] as const)('returns complete UTF-8 characters for %j with byte cap %i (truncated: %s)', async (body, maxResponseBytes, truncated) => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk,utf-8' })
       res.end(body)
     }
     const result = await provider({ maxResponseBytes }).fetch({ url: base })
-    expect(result.body.content).toBe('Medium')
+    expect(result.body.content).toBe('中')
     expect(result.truncated).toBe(truncated)
   })
 

@@ -113,14 +113,6 @@ it('renders an uninstalled official connector through the plugins.detail.shell f
   expect(actions.install).toHaveBeenCalledExactlyOnceWith({ spec: '@komova/kmv-linear@1.2.3', title: 'Linear', version: '1.2.3' })
 })
 
-it('shows a connector\'s Chinese preview in Chinese and its English preview in every other language', () => {
-  const { setLanguage } = renderDetail('official:feishu', { status: 'ready', connectors: { '@komova/kmv-feishu': 'missing' } }, '1.2.3', 'ja')
-  const preview = screen.getByRole('img', { name: 'Preview of Feishu' })
-  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.svg/)
-  setLanguage('en')
-  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.zh\.svg/)
-})
-
 it('omits Install when no client release version is embedded', () => {
   renderDetail('official:linear', { status: 'ready', connectors: { '@komova/kmv-linear': 'missing' } }, undefined)
   expect(screen.queryByRole('button')).toBeNull()

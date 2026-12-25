@@ -314,7 +314,7 @@ describe('QuestionComposer', () => {
     expect(scrollRegion).toBeTruthy()
     expect(scrollRegion?.contains(screen.getByRole('heading', { name: '选择候选人Type' }))).toBe(true)
     expect(scrollRegion?.contains(screen.getByRole('radio', { name: /工程落地型/ }))).toBe(true)
-    expect(scrollRegion?.contains(screen.getByText('Next question').closest('button'))).toBe(false)
+    expect(scrollRegion?.contains(screen.getByText('Next').closest('button'))).toBe(false)
     fireEvent.click(screen.getByRole('radio', { name: /工程落地型/ }))
 
     expect(screen.getByText('2 / 3')).toBeTruthy()
@@ -467,7 +467,7 @@ describe('QuestionComposer', () => {
     render(<QuestionComposer matched={carrier} {...kit} />)
 
     expect(screen.getByRole('radio', { name: /工程落地型/ }).getAttribute('aria-checked')).toBe('true')
-    expect((screen.getByText('Next question').closest('button') as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByText('Next').closest('button') as HTMLButtonElement).disabled).toBe(false)
     fireEvent.click(screen.getByRole('radio', { name: '研究潜力型' }))
     expect(screen.getByText('2 / 3')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
@@ -973,7 +973,7 @@ describe('timed card', () => {
       const { carrier, request } = timedCard(Date.now() + 1_500)
       const rejection = expect(request.result).rejects.toMatchObject({ name: 'UserQuestionError', code: 'ASK_TIMED_OUT' })
       render(<QuestionComposer matched={carrier} {...kit} />)
-      expect(screen.getByText(/秒后Continue工作/)).toBeTruthy()
+      expect(screen.getByText(/Continuing in \d+s/)).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Take time' })).toBeTruthy()
       await act(async () => { await vi.advanceTimersByTimeAsync(2_100) })
 
@@ -982,7 +982,7 @@ describe('timed card', () => {
         state: 'open', waitState: 'counting', countdown: undefined,
         channel: 'none', closed: false,
       })
-      expect(screen.queryByText(/秒后Continue工作/)).toBeNull()
+      expect(screen.queryByText(/Continuing in \d+s/)).toBeNull()
       expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submit' }).disabled).toBe(true)
 
       const answer = vi.fn(async () => true)
@@ -1011,7 +1011,7 @@ describe('timed card', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Take time' }))
 
-      expect(screen.queryByText(/秒后Continue工作/)).toBeNull()
+      expect(screen.queryByText(/Continuing in \d+s/)).toBeNull()
       expect(screen.queryByRole('button', { name: 'Take time' })).toBeNull()
       await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
       expect(settled).toBe(false)
@@ -1095,7 +1095,7 @@ describe('timed card', () => {
     render(<QuestionComposer matched={carrier} {...kit} />)
 
     expect(screen.getByText('Work continued — you can still answer')).toBeTruthy()
-    expect(screen.queryByText(/秒后Continue工作/)).toBeNull()
+    expect(screen.queryByText(/Continuing in \d+s/)).toBeNull()
     // The close button names the reopen path, not a dismissal of the question.
     expect(screen.queryByLabelText('Dismiss all questions')).toBeNull()
     fireEvent.click(screen.getByLabelText('Close the panel — reopen it from the tool call'))

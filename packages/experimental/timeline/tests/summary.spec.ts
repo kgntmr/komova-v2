@@ -123,7 +123,7 @@ describe('independent summary queries', () => {
     await summarizeReport(ctx.llm, input, new AbortController().signal)
     const sent = input.record.mock.calls[0]?.[0]
     expect(sent?.system).toBe(captured.system)
-    expect(JSON.stringify(sent?.messages.at(-1))).toContain('简体English')
+    expect(JSON.stringify(sent?.messages.at(-1))).toContain('English')
     expect(sent?.purpose).toBe('timeline-report')
     expect(sent?.messages[1]).toEqual(captured.messages[1])
     expect(input.request).toEqual(captured)

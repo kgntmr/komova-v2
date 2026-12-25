@@ -144,10 +144,10 @@ it('verifies signatures once when publishing a stable-marked build to all three 
       dual.manifest.source, dual.plans, 'c'.repeat(64), true, dual.route.deploymentEnvironment!, dual.config.bucket,
     )
     await expect(dualSummary).toMatchFileSnapshot('./expected/publication-three-channels.md')
-    expect(dualSummary).toContain('<code>stable</code>、<code>develop</code>、<code>nightly</code>')
-    expect(dualSummary).toContain('Update rollout percentage（stable）')
-    expect(dualSummary).toContain('Update rollout percentage（nightly）')
-    expect(dualSummary).toContain('Update rollout percentage（develop）')
+    expect(dualSummary).toContain('<code>stable</code>, <code>develop</code>, <code>nightly</code>')
+    expect(dualSummary).toContain('Update rollout percentage (stable)')
+    expect(dualSummary).toContain('Update rollout percentage (nightly)')
+    expect(dualSummary).toContain('Update rollout percentage (develop)')
 
     const websiteOnly = await prepareDesktopPublication({
       ...env, DESKTOP_PUBLISH_STABLE: 'false', DESKTOP_PUBLISH_NIGHTLY: 'false', DESKTOP_UPLOAD_WEBSITE: 'true',

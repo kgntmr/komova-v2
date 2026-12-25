@@ -43,7 +43,7 @@ describe('TodoPanel', () => {
     render(<TodoPanel todos={LIST} t={t} />)
     expect(screen.getByTestId('todo-panel')).toBeTruthy()
     expect(screen.getByText('To-dos')).toBeTruthy()
-    expect(screen.getByText('1 Completed · 1 In progress · 1 pending')).toBeTruthy()
+    expect(screen.getByText('1 completed · 1 in progress · 1 pending')).toBeTruthy()
     expect(screen.getByRole('button', { expanded: false })).toBeTruthy()
     expect(screen.queryByRole('list')).toBeNull()
   })
@@ -53,7 +53,7 @@ describe('TodoPanel', () => {
       { content: '写组件', status: 'in_progress' },
       { content: '补Tests', status: 'pending' },
     ]} t={t} />)
-    expect(screen.getByText('1 In progress · 1 pending')).toBeTruthy()
+    expect(screen.getByText('1 in progress · 1 pending')).toBeTruthy()
     expect(screen.queryByText(/Completed/)).toBeNull()
   })
 
@@ -77,7 +77,7 @@ describe('TodoPanel', () => {
     fireEvent.click(header)
     expect(screen.queryByRole('list')).toBeNull()
     // Collapsed header is title + progress only (no in-progress content hint).
-    expect(screen.getByText('1 Completed · 1 In progress · 1 pending')).toBeTruthy()
+    expect(screen.getByText('1 completed · 1 in progress · 1 pending')).toBeTruthy()
     expect(screen.queryByText('写组件')).toBeNull()
     fireEvent.click(screen.getByRole('button', { expanded: false }))
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
@@ -92,7 +92,7 @@ describe('TodoPanel', () => {
     expect(statuses.filter(s => s === 'in_progress')).toHaveLength(3)
     expect(screen.getByText('跑后台构建')).toBeTruthy()
     expect(screen.getByText('读源码')).toBeTruthy()
-    expect(screen.getByText('1 Completed · 3 In progress · 1 pending')).toBeTruthy()
+    expect(screen.getByText('1 completed · 3 in progress · 1 pending')).toBeTruthy()
   })
 
   it('an all-completed list collapses the summary to the done count alone', () => {
@@ -118,7 +118,7 @@ describe('TodoDock', () => {
     // Capability absent (no baseline/frame yet) renders nothing.
     expect(screen.queryByTestId('todo-panel')).toBeNull()
     act(() => { store.set({ value: LIST }) })
-    expect(screen.getByText('1 Completed · 1 In progress · 1 pending')).toBeTruthy()
+    expect(screen.getByText('1 completed · 1 in progress · 1 pending')).toBeTruthy()
     // The pre-first-write whole value (null) retires the strip (the panel owns no data).
     act(() => { store.set({ value: null }) })
     expect(screen.queryByTestId('todo-panel')).toBeNull()

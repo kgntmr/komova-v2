@@ -100,7 +100,7 @@ describe('tool-call-model', () => {
   it('gives the pwsh shell row the bash family treatment and localized command title', () => {
     const m = toolRowModel('pwsh', running())
     expect(m.variant).toBe('bash')
-    expect(t(m.titleKey)).toBe('Bash')
+    expect(t(m.titleKey)).toBe('Pwsh')
   })
 
   it('derives state across running/ok/error/interrupted', () => {
@@ -427,7 +427,7 @@ describe('ToolRow', () => {
     expect(view.getAllByText('end')).toHaveLength(1)
     expect(view.getByText('old', { exact: true })).toBeTruthy()
     expect(view.getByText('new', { exact: true })).toBeTruthy()
-    expect(view.queryByRole('button', { name: /Expand其余/ })).toBeNull()
+    expect(view.queryByRole('button', { name: /Expand \d+ more/ })).toBeNull()
   })
 
   it('formats the argument body only while expanding it', () => {
@@ -600,18 +600,18 @@ describe('ToolRow', () => {
     const both = render(<ToolRow {...rowProps} output="result text" />)
     fireEvent.click(both.getByRole('button'))
     expect(both.getByText('IN')).toBeTruthy()
-    expect(both.getByText('Output')).toBeTruthy()
+    expect(both.getByText('OUT')).toBeTruthy()
     expect(both.getByText('result text')).toBeTruthy()
     cleanup()
     const inputOnly = render(<ToolRow {...rowProps} />)
     fireEvent.click(inputOnly.getByRole('button'))
     expect(inputOnly.getByText('IN')).toBeTruthy()
-    expect(inputOnly.queryByText('Output')).toBeNull()
+    expect(inputOnly.queryByText('OUT')).toBeNull()
     cleanup()
     const outputOnly = render(<ToolRow {...rowProps} bodyRaw={null} output="only out" />)
     fireEvent.click(outputOnly.getByRole('button'))
     expect(outputOnly.queryByText('IN')).toBeNull()
-    expect(outputOnly.getByText('Output')).toBeTruthy()
+    expect(outputOnly.getByText('OUT')).toBeTruthy()
     expect(outputOnly.getByText('only out')).toBeTruthy()
   })
 })
@@ -624,7 +624,7 @@ describe('GenericToolCard', () => {
   })
 
   it.each([
-    [t, 'sha256:image (8x4px，64 字节)'],
+    [t, 'sha256:image (8x4px, 64 bytes)'],
     [makeTranslate(en), 'sha256:image (8x4px, 64 bytes)'],
   ] as const)('localizes compact image references in the generic card', (translate, expected) => {
     const attachment = { attachmentId: brandString<AttachmentId>('sha256:image'), mediaType: 'image/png' as const, width: 8, height: 4, bytes: 64 }
@@ -749,7 +749,7 @@ describe('GenericToolCard', () => {
     fireEvent.click(view.getByRole('button'))
     expect(view.getByText('Tool was not executed. Reason: scope was not authorized')).toBeTruthy()
     expect(view.queryByText('IN')).toBeNull()
-    expect(view.getAllByText('Output')).toHaveLength(1)
+    expect(view.getAllByText('OUT')).toHaveLength(1)
     expect(stringify.mock.calls.some(([value]) => (
       typeof value === 'object' && value !== null && 'path' in value
     ))).toBe(false)

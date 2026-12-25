@@ -871,9 +871,9 @@ describe('Chat node rendering', () => {
     expect(formatRunDuration(0, t)).toBe('0s')
     expect(formatRunDuration(-500, t)).toBe('0s')
     expect(formatRunDuration(15_999, t)).toBe('15s')
-    expect(formatRunDuration(125_000, t)).toBe('2m5s')
+    expect(formatRunDuration(125_000, t)).toBe('2m 5s')
     // The hour rolls at exactly 3600s, never at 60 displayed minutes.
-    expect(formatRunDuration(3_599_999, t)).toBe('59m59s')
+    expect(formatRunDuration(3_599_999, t)).toBe('59m 59s')
     expect(formatRunDuration(3_600_000, t)).toBe('1h 0m 0s')
     expect(formatRunDuration(3_903_000, t)).toBe('1h 5m 3s')
     expect(formatRunDuration(7_261_000, t)).toBe('2h 1m 1s')
@@ -1376,10 +1376,10 @@ describe('ChatView', () => {
   it.each([
     { counts: [], title: 'Analyzing the request' },
     { counts: [{ kind: 'context', count: 2 }], title: 'Analyzing the request' },
-    { counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 1 }], title: 'Read files and SearchCode, thinking about the next step' },
+    { counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 1 }], title: 'Read files and searched code, thinking about the next step' },
     {
       counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 2 }, { kind: 'write', count: 1 }, { kind: 'commands', count: 1 }],
-      title: 'Read files，Searched code，Wrote files, etc., thinking about the next step',
+      title: 'Read files, searched code, wrote files, etc., thinking about the next step',
     },
   ] as const)('titles a running group without a live tool from its completed work: $title', ({ counts, title }) => {
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'inside')] })
@@ -1604,8 +1604,8 @@ describe('ChatView', () => {
       { turn: 3, seq: 8, prompt: 'third prompt', response: 'third response' },
     ])
     const view = render(<h.ChatView {...h.props} />)
-    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
-    view.getByRole('button', { name: '加载 and Jump to turn 2' })
+    const first = await view.findByRole('button', { name: 'Load and jump to turn 1' })
+    view.getByRole('button', { name: 'Load and jump to turn 2' })
     const third = view.getByRole('button', { name: 'Jump to turn 3' })
     expect(third.getAttribute('aria-current')).toBe('true')
     fireEvent.focus(first)
@@ -1674,7 +1674,7 @@ describe('ChatView', () => {
     // Pinned to the tail on open: the back-to-bottom control is absent.
     expect(view.queryByRole('button', { name: 'Back to bottom' })).toBeNull()
 
-    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
+    const first = await view.findByRole('button', { name: 'Load and jump to turn 1' })
     fireEvent.click(first)
     // The click itself leaves the tail...
     expect(view.getByRole('button', { name: 'Back to bottom' })).toBeTruthy()
@@ -1707,7 +1707,7 @@ describe('ChatView', () => {
       { turn: 3, seq: 8, prompt: 'third prompt', response: '' },
     ])
     const view = render(<h.ChatView {...h.props} />)
-    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
+    const first = await view.findByRole('button', { name: 'Load and jump to turn 1' })
     fireEvent.click(first)
     // The session-side guard refuses the busy-pager jump instantly, yet the
     // mark stays busy instead of degrading to the nearest loaded turn.
@@ -1748,7 +1748,7 @@ describe('ChatView', () => {
     fireEvent.scroll(scroller)
     expect(scroller.className).toContain('fadeTop')
     expect(scroller.className).toContain('fadeBottom')
-    fireEvent.pointerMove(within(nav).getByRole('button', { name: '加载 and Jump to turn 25' }))
+    fireEvent.pointerMove(within(nav).getByRole('button', { name: 'Load and jump to turn 25' }))
     expect(view.getByRole('tooltip').textContent).toContain('p25')
   })
 
@@ -1773,7 +1773,7 @@ describe('ChatView', () => {
       return { top: 0, bottom: 300 } as DOMRect
     })
 
-    fireEvent.click(await view.findByRole('button', { name: '加载 and Jump to turn 1' }))
+    fireEvent.click(await view.findByRole('button', { name: 'Load and jump to turn 1' }))
     expect(h.loadThrough).toHaveBeenCalledWith(0)
 
     // The paged window commits: turn 1's rows and rail item enter the snapshot.
@@ -2200,7 +2200,7 @@ describe('ChatView', () => {
     expect(writeText).toHaveBeenCalledWith('interrupt now')
     expect(within(pendingBubble as HTMLElement).queryByRole('button', { name: 'Branch into a new conversation' })).toBeNull()
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working for \d+s ···$/)
     // The status stays on the running Turn's tail; the steering waiting for the next Step follows it.
     expect(view.getByRole('status').compareDocumentPosition(view.getByText('interrupt now'))
       & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
@@ -2759,14 +2759,14 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const disclosure = view.container.querySelector('[data-retry-row]') as HTMLElement
     expect(disclosure.dataset.active).toBe('true')
-    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request（1/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request (1/2) · 1s')
 
     act(() => {
       h.setChat({ nodes: [user(1, 'try'), nextRetry] })
     })
     expect(within(disclosure).getAllByRole('status')).toHaveLength(1)
     expect(view.container.querySelector('[data-retry-row]')).toBe(disclosure)
-    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request（2/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request (2/2) · 1s')
 
     act(() => {
       h.setChat({
@@ -2780,7 +2780,7 @@ describe('ChatView', () => {
       h.setSession({ running: false })
     })
     expect(disclosure.dataset.active).toBeUndefined()
-    expect(within(disclosure).getByRole('status').textContent).toBe('Retried model request（2/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retried model request (2/2) · 1s')
 
     act(() => {
       h.setChat({ nodes: [user(1, 'try'), { ...retry(6), retryState: 'cancelled' }] })
@@ -2788,7 +2788,7 @@ describe('ChatView', () => {
     })
     const cancelledDisclosure = view.container.querySelector('[data-retry-row]') as HTMLElement
     expect(cancelledDisclosure.dataset.active).toBeUndefined()
-    expect(within(cancelledDisclosure).getByRole('status').textContent).toContain('RetryCancelled')
+    expect(within(cancelledDisclosure).getByRole('status').textContent).toContain('Model request retry cancelled')
   })
 
   it('renders every terminal failure inline with neutral quota copy and no transient notice', () => {
@@ -3047,7 +3047,7 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     expect(renderedFlowKinds(view.container)).toEqual(['user', 'turn-process', 'context'])
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working for \d+s ···$/)
     expect(view.container.querySelector('[data-chat-flow-kind="system-prompt"]')).toBeNull()
 
     act(() => {
@@ -3194,7 +3194,7 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working for \d+s ···$/)
     const processRow = view.getByText('inspect').closest('[data-chat-flow-kind="assistant-step"]') as HTMLElement
     expect(processRow.getAttribute('hidden')).toBeNull()
 
@@ -3895,11 +3895,11 @@ describe('ChatView', () => {
     expect(view.queryByRole('button', { name: 'Load earlier' })).toBeNull()
     const rail = within(await view.findByRole('navigation', { name: 'Turn navigation' }))
     rail.getByRole('button', { name: 'Jump to turn 3' })
-    expect(rail.queryByRole('button', { name: '加载 and Jump to turn 1' })).toBeNull()
+    expect(rail.queryByRole('button', { name: 'Load and jump to turn 1' })).toBeNull()
 
     act(() => { h.setInheritedHistoryFolded(false) })
     view.getByRole('button', { name: 'Load earlier' })
-    await waitFor(() => { rail.getByRole('button', { name: '加载 and Jump to turn 1' }) })
+    await waitFor(() => { rail.getByRole('button', { name: 'Load and jump to turn 1' }) })
     expect(h.loadOlder).not.toHaveBeenCalled()
   })
 
@@ -4094,7 +4094,7 @@ describe('ChatView', () => {
     expect(h.toolOwners[0]?.block).toMatchObject({ callId: 'r1', argsRaw: '{"command":"cmd-r1"}' })
     expect(view.getByRole('status').textContent).toBe('Working')
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working for \d+s ···$/)
   }))
 
   it('keeps the Tool renderer mounted when a running call settles into log order', () => {
@@ -4154,7 +4154,7 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const status = view.getByRole('status')
     const content = runningContent(view.container)!
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     expect(turnProcessControl(view.container)).toBeNull()
     expect(status.textContent).toBe('Working')
     expect(status.getAttribute('aria-live')).toBe('polite')
@@ -4169,10 +4169,10 @@ describe('ChatView', () => {
         role: 'user', source: { kind: 'user' },
       }] } })
     })
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     const beforeTick = content.textContent
     act(() => { vi.advanceTimersByTime(2_000) })
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     expect(content.textContent).not.toBe(beforeTick)
     expect(view.getByRole('status')).toBe(status)
     expect(status.textContent).toBe('Working')
@@ -4181,10 +4181,10 @@ describe('ChatView', () => {
       h.setChat({ nodes: [trigger, { ...steering(2, 'also', 1), time: 128_000 }] })
     })
     expect(runningContent(view.container)).toBe(content)
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     expect(view.getByText('also').closest('[data-pending-steering]')).toBeNull()
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     expect(status.textContent).toBe('Working')
     view.unmount()
     expect(vi.getTimerCount()).toBe(0)
@@ -4217,12 +4217,12 @@ describe('ChatView', () => {
     )
     const view = render(<h.ChatView {...h.props} />)
     const content = runningContent(view.container)!
-    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+m \d+s ···$/)
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(content.textContent).toMatch(/^Working，用时 \d+h \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+h \d+m \d+s ···$/)
     const hourlyText = content.textContent
     act(() => { vi.advanceTimersByTime(303_000) })
-    expect(content.textContent).toMatch(/^Working，用时 \d+h \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working for \d+h \d+m \d+s ···$/)
     expect(content.textContent).not.toBe(hourlyText)
     expect(view.getByRole('status').textContent).toBe('Working')
     view.unmount()
@@ -4981,7 +4981,7 @@ describe('ChatView', () => {
       openError: { code: 'gateway/internal', message: 'boom' } as never,
     })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getByText(/HistoryFailed to load：boom/)).toBeTruthy()
+    expect(view.getByText(/Failed to load history: boom/)).toBeTruthy()
     const loading = makeKomova({}, { openState: 'loading' })
     const lv = render(<loading.ChatView {...loading.props} />)
     expect(lv.getByText('Loading history…')).toBeTruthy()
@@ -5111,7 +5111,7 @@ describe('ChatView', () => {
     expect(status?.lastElementChild?.textContent).toBe('Working')
     const icon = status?.querySelector('svg')?.parentElement
     expect(icon?.getAttribute('aria-hidden')).toBe('true')
-    expect(icon?.firstElementChild?.tagName).toBe('SPAN')
+    expect(icon?.firstElementChild?.tagName).toBe('svg')
     expect(icon?.querySelectorAll('path')).toHaveLength(1)
     expect(icon?.getAttribute('style')).toBeNull()
     expect(status?.querySelector('animate')).toBeNull()

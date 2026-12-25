@@ -213,8 +213,8 @@ it('withdraws a recognizer with its Cordis scope and separates identical keys fr
 })
 
 it('preserves the public ID of an existing browser profile and rejects invalid keys', () => {
-  expect(browserProfileId('f97ff18e-3076-4629-8768-7972bf420123')).toBe('53a9955f-6589-8fcc-ad09-52beb86f4c40')
-  expect(browserProfileId('53a9955f-6589-8fcc-ad09-52beb86f4c40')).toBeUndefined()
+  expect(browserProfileId('f97ff18e-3076-4629-8768-7972bf420123')).toBe('8de5f4a6-aa4a-8307-b4aa-8f7d88f7f76d')
+  expect(browserProfileId('8de5f4a6-aa4a-8307-b4aa-8f7d88f7f76d')).toBeUndefined()
 })
 
 it('accepts recognition only for bound logins with a nonempty source and key', async () => {

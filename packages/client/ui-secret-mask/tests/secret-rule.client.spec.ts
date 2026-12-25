@@ -54,7 +54,7 @@ describe('secretRule recognition', () => {
   })
 
   it.each([
-    ['ordinary prose', '把密码改一下，token Usage也看看，password=hunter2'],
+    ['ordinary prose', '把密码改一下，token 用量也看看，password=hunter2'],
     ['a hyphenated identifier without digits', 'sk-button-primary-large-rounded'],
     ['a key prefix that is too short', 'sk-12345'],
     ['a key prefix inside a longer word', join('task', '-', hex(32))],
@@ -211,7 +211,7 @@ describe('secretRule scheduling', () => {
     const evaluate = setup([{ ...rule, match }])
     const first = join('gh', 'p_', mixed(36))
     const second = join('sk', '-', hex(32))
-    const text = `${first} and ${second}`
+    const text = `${first} 和 ${second}`
     const before = evaluate({ text, facts: {} })
     expect(before.filter(isSecret).map(node => text.slice(node.start, node.end))).toEqual([first, second])
     expect(before.map(node => [node.start, node.end])).toEqual([

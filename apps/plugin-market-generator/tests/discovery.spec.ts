@@ -157,7 +157,7 @@ describe('PackageFiles', () => {
 
 describe('readDisplayMetadata', () => {
   it.each([
-    { keywords: ['search', '', ' search ', 'search', 'Search'] },
+    { keywords: ['search', '', ' search ', 'search', '搜索'] },
     { keywords: [] },
   ])('preserves manifest keywords $keywords', async ({ keywords }) => {
     const result = await readDisplay(tree({}), { name: 'kmv-a', keywords })
@@ -233,7 +233,7 @@ describe('readDisplayMetadata', () => {
       'locale/readme.md': 'not a locale',
     })
     const { display, warnings } = await readDisplay(files, { name: 'kmv-a', description: 'Does A', author: { name: 'Jane', email: 'j@example.com' } })
-    expect(display).toEqual({ title: { en: 'Alpha', fr: 'Alpha (fr)' }, description: { en: 'Does A' }, author: 'Jane' })
+    expect(display).toEqual({ title: { en: 'Alpha', fr: 'Alpha (fr)', zh: '甲' }, description: { en: 'Does A', zh: '做甲' }, author: 'Jane' })
     expect(warnings).toEqual([
       'locale file locale/Bad_Name.json ignored: its name is not a language id',
       expect.stringMatching(/^locale file locale\/de\.json ignored: SyntaxError/u) as string,
@@ -249,7 +249,7 @@ describe('readDisplayMetadata', () => {
       .toEqual({ title: 'kmv-a', author: 'Jane' })
     expect((await readDisplay(tree({ 'locale/en.json': JSON.stringify({ meta: { description: 'English only' } }) }), { name: 'kmv-a', author: { url: 'x' } })).display)
       .toEqual({ title: 'kmv-a', description: 'English only' })
-    expect((await readDisplay(tree({ 'locale/en.json': '{}', 'locale/zh.json': JSON.stringify({ meta: { description: '只有English' } }) }), { name: 'kmv-a' })).display)
+    expect((await readDisplay(tree({ 'locale/en.json': '{}', 'locale/zh.json': JSON.stringify({ meta: { description: '只有中文' } }) }), { name: 'kmv-a' })).display)
       .toEqual({ title: 'kmv-a' })
   })
 
@@ -267,11 +267,11 @@ describe('readDisplayMetadata', () => {
       name: 'kmv-a',
       exports: { './locale/fr.json': './other/fr.json', './locale/*': './dist/locale/*', './icon': { types: './icon.d.ts', default: './art/icon.svg' } },
     })
-    expect(display).toEqual({ title: { en: 'Alpha' }, icon: 'data:image/svg+xml;base64,PHN2Zy8+' })
+    expect(display).toEqual({ title: { en: 'Alpha', zh: '甲' }, icon: 'data:image/svg+xml;base64,PHN2Zy8+' })
     expect(warnings).toEqual(['locale file dist/locale/fr.json ignored: ./locale/fr.json does not resolve into dist/locale'])
     expect((await readDisplay(files, { name: 'kmv-a', exports: { '.': './index.js' } })).display).toEqual({ title: 'kmv-a' })
     const flat = tree({ 'en.json': JSON.stringify({ meta: { title: 'Alpha' } }), 'zh.json': JSON.stringify({ meta: { title: '甲' } }), 'package.json': '{}' })
-    expect((await readDisplay(flat, { exports: { './locale/*': './*' } })).display).toEqual({ title: { en: 'Alpha' } })
+    expect((await readDisplay(flat, { exports: { './locale/*': './*' } })).display).toEqual({ title: { en: 'Alpha', zh: '甲' } })
     expect((await readDisplay(flat, {})).display).toEqual({})
     expect((await readDisplay(files, { name: 'kmv-a', exports: { './locale/en.json': './../outside.json' } })).display).toEqual({ title: 'kmv-a' })
   })

@@ -77,6 +77,8 @@ const ASSET_FIXTURES = [
 const NOUN = 'home|host|process|processes|page|checkout|server|services?|packages?|plugins?|session|events?|listeners?|log|logs|repository|repo|source|tree|environment|version|release|API|UI|SDK|CLI|app|client|runtime|side|state|directory|folder|account|identity|own|daemon|binary|installation|build|tools?|page\'s|process\'s|host\'s|home\'s'
 const HARNESS = [
   { from: /X-DeepSeek-Harness-Managed/g, to: 'X-Komova-Managed' },
+  // the Python SDK also has DeepSeekHarnessConfig, which becomes KomovaConfig
+  { from: /\bHarnessConfig\b/g, to: 'KomovaClientConfig', only: [/^python\//, /^packages\/bundle\/sdk-preset\//] },
   { from: /harness-dev-context/g, to: 'dev-context' },
   { from: /\b([Tt])est[ -]harness/g, to: '$1est rig' },
   { from: /\b([Aa])gent harness(es)?\b/g, to: (_, a, many) => `${a}gent app${many ? 's' : ''}` },
@@ -97,6 +99,7 @@ export default {
     /^BRAND_GUIDELINES/, // DeepSeek's own trademark terms: renaming them would make them untrue
     /^\.agents\/notes\/archived\//, // sealed history of the original project; its verifier rejects any edit
     /^scripts\/rebrand\//,
+    /^scripts\/verify-public-repository-links\.(spec\.)?ts$/, // searches for the original project's retired address
   ],
   binary: [/\.(png|jpe?g|webp|gif|ico|icns|woff2?|ttf|otf|pdf|zip|gz|tgz|wasm|node|docx|xlsx|pptx|mp3|wav|mp4|webm)$/i],
   protect: [
@@ -108,6 +111,8 @@ export default {
     /\barchived\/[a-z-]+\/\d{4}-[\w.-]+/g, // file names inside that archive
     // npm packages and model ids published by DeepSeek
     /@deepseek-ai\/libreoffice-kit[\w-]*/g,
+    // the same packages with the scope and the name written apart
+    /@deepseek-ai(?=[\\/'"`, ().glob]{1,12}libreoffice-kit)/g,
     /deepseek-ai\/DeepSeek-[\w.-]+/g,
     /github\.com\/deepseek-ai\/dsh-libreoffice-kit/g,
     // numbered discussions of the original project

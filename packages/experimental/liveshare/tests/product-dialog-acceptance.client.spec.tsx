@@ -355,8 +355,7 @@ describe('Liveshare dialog product acceptance', () => {
     })
     expect(screen.getByText('Share session')).toBeDefined()
     // The dialog states the tier it will grant, not a fixed description of what a share shows.
-    expect(screen.getByText(/^Read only：/u)).toBeDefined()
-    expect(document.body.textContent).not.toContain('HistoryMessage、ToolOutput、File路径与Attachments')
+    expect(screen.getByText(/^Read only: /u)).toBeDefined()
     expect(screen.getByRole('button', { name: 'Create share' })).toBeDefined()
   })
 

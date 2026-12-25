@@ -1,5 +1,5 @@
 from .api import Komova, KomovaConfig, RunResult, Session
-from .client import KomovaClient, KomovaConfig, UserQuestionHandler
+from .client import KomovaClient, KomovaClientConfig, UserQuestionHandler
 from .errors import SdkProtocolError
 from .models import (
     ApprovalRequestParams, ApprovalRequestResult, IncomingRequest, InitializeResponse,
@@ -13,7 +13,7 @@ __all__ = [
     "RunResult",
     "ResumeSessionOptions",
     "KomovaClient",
-    "KomovaConfig",
+    "KomovaClientConfig",
     "UserQuestionHandler",
     "UserQuestionRequest",
     "UserQuestionAnswer",

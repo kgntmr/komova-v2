@@ -30,7 +30,7 @@ function bundle(name: string, fields: Partial<BundleInfo>): BundleInfo {
 }
 
 function index(plugins: unknown[] = []): unknown {
-  return { format: 1, title: { en: 'Market' }, description: 'Bundles', plugins }
+  return { format: 1, title: { en: 'Market', zh: '市场' }, description: 'Bundles', plugins }
 }
 
 function release(version: string, fields: Record<string, unknown> = {}): Record<string, unknown> {
@@ -229,7 +229,7 @@ it('reads an index with installation status, compatibility, and install argument
   })
   const listing = await read(market, URL_A)
   expect(fetch).toHaveBeenCalledWith(URL_A, expect.objectContaining({ redirect: 'error' }))
-  expect(listing).toMatchObject({ url: URL_A, title: { en: 'Market' }, description: 'Bundles', metadata: { categories: {}, labels: {}, sortKeys: {} } })
+  expect(listing).toMatchObject({ url: URL_A, title: { en: 'Market', zh: '市场' }, description: 'Bundles', metadata: { categories: {}, labels: {}, sortKeys: {} } })
   const by = Object.fromEntries(listing.entries.map(item => [item.name, item]))
   expect(by.absent).toMatchObject({
     icon: 'https://market.example/a.svg', author: 'Jane', defaultVersion: '1.0.0', installation: { status: 'not-installed' },
@@ -246,7 +246,7 @@ it('reads an index with installation status, compatibility, and install argument
   expect(by.incompatible?.installation).toEqual({ status: 'update-available', installedVersion: '0.9.0' })
   expect(by.incompatible?.versions[0]?.compatibility).toEqual({ compatible: false, runtimeVersion: runtime, requirements: { 'engines.kmv': '0.0.1' }, exempted: false })
   expect(by.exempted?.versions[0]).toMatchObject({ install: { spec: 'exempted@1.0.0', registry: 'https://r.example/' }, compatibility: { compatible: false, exempted: true } })
-  expect(market.listIndexes()).toEqual([{ url: URL_A, title: { en: 'Market' }, description: 'Bundles' }])
+  expect(market.listIndexes()).toEqual([{ url: URL_A, title: { en: 'Market', zh: '市场' }, description: 'Bundles' }])
 })
 
 it('defaults to the highest compatible stable version, or the highest compatible prerelease without a stable one', async () => {
@@ -488,8 +488,8 @@ const SEARCHABLE = {
   format: 1,
   title: 'Market',
   metadata: {
-    categories: { work: { title: { en: 'Productivity' } }, fun: { title: 'Games' } },
-    labels: { official: { title: { en: 'Official' } }, ui: { title: 'UI' } },
+    categories: { work: { title: { en: 'Productivity', zh: '效率' } }, fun: { title: 'Games' } },
+    labels: { official: { title: { en: 'Official', zh: '官方' } }, ui: { title: 'UI' } },
     sortKeys: { downloads: { title: 'Downloads', order: 'desc' } },
   },
   plugins: [
@@ -498,7 +498,7 @@ const SEARCHABLE = {
       metadata: { category: 'fun', labels: ['ui'], sortKeys: { downloads: 10 } },
     }, [release('1.0.0', { publishTimestamp: 30 })]),
     entry('kmv-auto-review', {
-      title: { en: 'Automatic review' },
+      title: { en: 'Automatic review', zh: '自动代码审查' },
       metadata: { category: 'work', labels: ['official', 'ui'], keywords: ['lint'], sortKeys: { downloads: 50 } },
     }, [release('2.0.0', { publishTimestamp: 10 }), release('1.0.0', { publishTimestamp: 40 })]),
     entry('kmv-notes', { description: 'Keep a review checklist', metadata: { category: 'work', labels: ['official'] } }, [release('1.0.0', { publishTimestamp: 20 })]),
@@ -530,7 +530,7 @@ it.each([
   ['a word prefix', 'auto', ['kmv-auto-review']],
   ['words that must all match, across fields', 'forecast kim', ['kmv-weather']],
   ['a keyword', 'lint', ['kmv-auto-review']],
-  ['Chinese title text', 'Code审查', ['kmv-auto-review']],
+  ['Chinese title text', '代码审查', ['kmv-auto-review']],
   ['one CJK character', '审', ['kmv-auto-review']],
   ['the last CJK character of a run', '查', ['kmv-auto-review']],
   ['Japanese description text', '天気', ['kmv-weather']],
@@ -627,9 +627,9 @@ it('keeps index order among equal sort-key values and among plugins without one'
 })
 
 it.each([
-  ['CJK text after Latin text', 'Preview', ['p-md']],
+  ['CJK text after Latin text', '预览', ['p-md']],
   ['Latin text between CJK text', 'markdown', ['p-md']],
-  ['CJK text after a Latin word', 'Plugins', ['p-vue']],
+  ['CJK text after a Latin word', '插件', ['p-vue']],
   ['katakana with the prolonged sound mark', 'ヒー', ['p-coffee']],
   ['a later katakana word', 'サーバー', ['p-coffee']],
   ['the iteration mark', '々木', ['p-sasaki']],
@@ -645,8 +645,8 @@ it.each([
     format: 1,
     title: 'Scripts',
     plugins: [
-      entry('p-md', { description: '支持MarkdownPreview' }),
-      entry('p-vue', { title: 'VuePlugins' }),
+      entry('p-md', { description: '支持Markdown预览' }),
+      entry('p-vue', { title: 'Vue插件' }),
       entry('p-coffee', { title: 'コーヒーサーバー' }),
       entry('p-sasaki', { author: '佐々木' }),
       entry('p-full', { title: 'ＡＢＣ Tools', metadata: { keywords: ['internationalization'] } }),

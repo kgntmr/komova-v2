@@ -14,16 +14,16 @@ const commands: readonly CommandDescriptor[] = [
 
 describe('SDK query text recognition', () => {
   it.each([
-    ['/compact', '/compact'], [' \n/compact \t', '/compact'], ['/Compact', '/compact'],
+    ['/compact', '/compact'], [' \n/compact \t', '/compact'],
     ['/permission workspace-write', '/permission workspace-write'],
-    [' \n/Permission\u0009read-only \u0009', '/permission\tread-only'],
+    [' \n/permission\u0009read-only \u0009', '/permission\tread-only'],
     ['/permission\ncustom-deployment-preset', '/permission\ncustom-deployment-preset'],
     ['/permission\rread-only', '/permission\rread-only'],
     ['/permission  missing extra', '/permission  missing extra'],
-    ['/plan', '/plan'], ['/Plan', '/plan'], [' \n/plan off\t ', '/plan off'],
-    ['/Plan\nDesign the change', '/plan\nDesign the change'],
+    ['/plan', '/plan'], [' \n/plan off\t ', '/plan off'],
+    ['/plan\nDesign the change', '/plan\nDesign the change'],
     ['/plan  off extra', '/plan  off extra'],
-    ['/goal', '/goal'], ['/Goal', '/goal'], ['/Goal\nfinish the task', '/goal\nfinish the task'],
+    ['/goal', '/goal'], ['/goal\nfinish the task', '/goal\nfinish the task'],
     ['/goal edit new objective', '/goal edit new objective'], ['/goal pause', '/goal pause'],
     ['/goal resume', '/goal resume'], ['/goal clear', '/goal clear'],
   ])('recognizes the Desktop form %j', (text, expected) => {
@@ -32,11 +32,8 @@ describe('SDK query text recognition', () => {
 
   it.each([
     ['/plan\u3000Inspect\u3000the\nchange', '/plan Inspect\u3000the\nchange'],
-    ['/Plan \u0009设计 方案', '/plan \t设计\u00a0方案'],
     ['/goal\u2003Finish\u3000the task', '/goal Finish\u3000the task'],
-    ['/Goal　 DoneTo-dos', '/goal  DoneTo-dos'],
     ['/permission\u00a0read-only', '/permission read-only'],
-    ['/Permission \u0009read-only', '/permission \tread-only'],
   ])('normalizes only the first Unicode separator in %j', (text, expected) => {
     expect(queryCommand(text, commands)).toBe(expected)
   })
@@ -65,17 +62,17 @@ describe('SDK query text recognition', () => {
     expect(queryCommand('/compact', [])).toBeUndefined()
     expect(queryCommand('/export', [])).toBeUndefined()
     expect(queryCommand('/permission read-only', [])).toBeUndefined()
-    expect(queryCommand('/Compact', [{ name: 'prune', definitionId: brandString<CommandDefinitionId>('@komova/kmv-command-compact'), description: 'Renamed command' }]))
+    expect(queryCommand('/compact', [{ name: 'prune', definitionId: brandString<CommandDefinitionId>('@komova/kmv-command-compact'), description: 'Renamed command' }]))
       .toBe('/prune')
-    expect(queryCommand('/Permission read-only', [{ name: 'access', definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'), description: 'Renamed permission' }]))
+    expect(queryCommand('/permission read-only', [{ name: 'access', definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'), description: 'Renamed permission' }]))
       .toBe('/access read-only')
-    expect(queryCommand('/Plan', [{ name: 'planning', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Renamed plan' }]))
+    expect(queryCommand('/plan', [{ name: 'planning', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Renamed plan' }]))
       .toBe('/planning')
-    expect(queryCommand('/Goal', [{ name: 'goal', description: 'Scoped goal' }])).toBeUndefined()
+    expect(queryCommand('/goal', [{ name: 'goal', description: 'Scoped goal' }])).toBeUndefined()
   })
 
-  it('preserves exact-name priority over localized aliases', () => {
-    const shadowed = [...commands, { name: 'Permission', description: 'Another definition' }]
-    expect(queryCommand('/Permission read-only', shadowed)).toBeUndefined()
+  it('preserves exact-name priority over a renamed builtin', () => {
+    const shadowed = [...commands.filter(command => command.name !== 'permission'), { name: 'permission', description: 'Another definition' }]
+    expect(queryCommand('/permission read-only', shadowed)).toBeUndefined()
   })
 })

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from komova import ApprovalRequestParams, KomovaClient, KomovaConfig
+from komova import ApprovalRequestParams, KomovaClient, KomovaClientConfig
 
 
 class EmptyResponse(BaseModel):
@@ -32,7 +32,7 @@ def test_python_approval_controls_runtime_operation(tmp_path: Path, outcome: str
     # when a regression prevents the expected request from arriving.
     with ThreadPoolExecutor(max_workers=1) as worker:
         with KomovaClient(
-            KomovaConfig(cwd=str(repo), request_timeout_seconds=20, shutdown_timeout_seconds=20,
+            KomovaClientConfig(cwd=str(repo), request_timeout_seconds=20, shutdown_timeout_seconds=20,
                           env={"KMV_HOME": str(tmp_path / "home"), "KMV_PERMISSION_MODE": "workspace-write",
                                "KMV_TELEMETRY_DISABLED": "1", "DEEPSEEK_API_KEY": "keyless-no-model-call"}),
             _launch_args=(node, str(binary), "--profile", "sdk", "--patch", str(patch)),

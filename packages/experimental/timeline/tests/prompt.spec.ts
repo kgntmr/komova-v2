@@ -23,13 +23,13 @@ describe('compact plain-language report output', () => {
     expect(() => parseSummary(response(['Ready.', 'x'.repeat(321)]), 'en')).toThrow()
     expect(() => parseSummary(response(['Changed `activeTreeId`.']), 'en')).toThrow()
     expect(() => parseSummary(response(['The guide is ready.\nCheck it now.']), 'en')).toThrow()
-    expect(() => parseSummary(response(['Mon'.repeat(161)]), 'en')).toThrow()
+    expect(() => parseSummary(response(['一'.repeat(321)]), 'en')).toThrow()
     expect(() => parseSummary(response(['One.', 'Two.', 'Three.', 'Four.', 'Five.']), 'en')).toThrow()
     expect(() => parseSummary(response(['x'.repeat(321)]), 'en')).toThrow()
   })
   it('selects the limit of each line by its script when no language is required', () => {
-    expect(parseSummary(response(['Mon'.repeat(160)]), undefined).progress).toHaveLength(1)
-    expect(() => parseSummary(response(['Mon'.repeat(161)]), undefined)).toThrow(
+    expect(parseSummary(response(['一'.repeat(160)]), undefined).progress).toHaveLength(1)
+    expect(() => parseSummary(response(['一'.repeat(161)]), undefined)).toThrow(
       'Use at most 160 characters for Chinese or Japanese',
     )
     expect(() => parseSummary(response(['あ'.repeat(161)]), undefined)).toThrow()
@@ -58,7 +58,7 @@ describe('compact plain-language report output', () => {
     ]
     expect(progress[1]?.split(' ').length).toBeGreaterThan(20)
     expect(parseSummary(response(progress), 'en').progress).toEqual(progress)
-    expect(parseSummary(response(['Mon'.repeat(51)]), 'en').progress).toHaveLength(1)
+    expect(parseSummary(response(['一'.repeat(51)]), 'en').progress).toHaveLength(1)
     expect(parseSummary(response(['x'.repeat(101)]), 'en').progress).toHaveLength(1)
     expect(parseSummary(response(['The guide is ready. Check it now.']), 'en').progress).toHaveLength(1)
     expect(parseSummary(response(['指南Done.请Open。']), 'en').progress).toHaveLength(1)

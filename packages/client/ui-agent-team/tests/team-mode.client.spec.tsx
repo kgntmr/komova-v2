@@ -33,7 +33,7 @@ it.each(Object.entries({ en }).flatMap(([locale, dictionary]) =>
   render(<TeamModeToggle {...input} t={makeTranslate(dictionary)} />)
   const summary = screen.getByRole('menuitem', { name: new RegExp(dictionary['command.title']) })
   expect(summary.textContent).toBe(dictionary['command.title'] + dictionary[enabled ? 'mode.on' : 'mode.off'])
-  if (locale === 'en') expect(summary.textContent).toBe(`Agent teamwork${enabled ? '开启' : '关闭'}`)
+  if (locale === 'en') expect(summary.textContent).toBe(`Agent teamwork${enabled ? 'On' : 'Off'}`)
   expect(summary.getAttribute('data-model-menu-pane')).toBe('agent-team')
   expect(screen.queryByRole('switch')).toBeNull()
   expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull()

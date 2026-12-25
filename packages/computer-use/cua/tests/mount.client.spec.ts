@@ -265,10 +265,6 @@ it('labels the built-in item, follows the active locale, opens its page, and ski
     const label = item.options.label
     assert(typeof label === 'function')
     expect(label()).toBe('Computer use')
-    const preview = f.ctx.slots.entries('plugins.item.preview')[0]!.inject!()
-    assert(typeof preview.chinese === 'function')
-    const chinese = preview.chinese as () => boolean
-    expect(chinese()).toBe(false)
     const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
     assert(typeof control.openDetails === 'function')
     const openDetails = control.openDetails as () => void

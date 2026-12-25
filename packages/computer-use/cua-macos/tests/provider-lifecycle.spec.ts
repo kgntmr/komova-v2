@@ -1612,9 +1612,9 @@ it('routes permission actions through the macOS provider with the Client languag
   await f.ctx.cuaAccess.requestPermission('accessibility', 'en')
   expect(native.request).toHaveBeenLastCalledWith('requestPermission', {
     permission: 'accessibility', pollIntervalMs: 1000,
-    instruction: '将 {application} 拖入SYSTEMSettings中的列表以AllowAccessibility', backLabel: 'Back', finderLabel: 'Show in Finder',
-    unavailableMessage: '找不到此Application。请重新Enable“Computer use”Plugins后Retry',
-    settingsMessage: '请手动Open System Settings > 隐私与安全性 > Accessibility',
+    instruction: 'Drag {application} to the list in System Settings to allow Accessibility', backLabel: 'Back', finderLabel: 'Show in Finder',
+    unavailableMessage: 'Application unavailable. Enable Computer Use again and retry.',
+    settingsMessage: 'Open System Settings > Privacy & Security > Accessibility manually.',
   }, expect.any(AbortSignal))
   native.request.mockResolvedValueOnce({ opened: true })
   await f.ctx.cuaAccess.openSettings('screenRecording', 'en')

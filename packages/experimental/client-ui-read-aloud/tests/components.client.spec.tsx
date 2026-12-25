@@ -138,7 +138,7 @@ it('states the billing and the supported languages and links the speech synthesi
   expect(screen.getByText(en['settings.languages'])).toBeTruthy()
   const link = screen.getByRole('link', { name: 'Speech synthesis guide' })
   expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
-    .toEqual(['https://api-docs.deepseek.com/zh-cn/guides/tts', '_blank', 'noopener noreferrer'])
+    .toEqual(['https://api-docs.deepseek.com/guides/tts', '_blank', 'noopener noreferrer'])
   expect(screen.queryByRole('status')).toBeNull()
 })
 
@@ -190,7 +190,7 @@ it('auditions the saved voice with the three states of the control and stops whe
   const button = screen.getByRole('button', { name: 'Listen' })
   expect(button.dataset['readAloud']).toBe('idle')
   fireEvent.click(button)
-  expect(b.toggleSample).toHaveBeenCalledExactlyOnceWith({ voice: 'stella', language: 'zh', sampleRate: 24_000 })
+  expect(b.toggleSample).toHaveBeenCalledExactlyOnceWith({ voice: 'stella', language: 'en', sampleRate: 24_000 })
   b.read({ ...IDLE, sample: { voice: 'stella', phase: 'loading' } })
   expect([button.getAttribute('aria-label'), button.dataset['readAloud'], button.querySelectorAll('i').length]).toEqual(['Stop', 'loading', 4])
   b.read({ ...IDLE, sample: { voice: 'stella', phase: 'playing' } })

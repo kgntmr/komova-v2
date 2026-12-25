@@ -693,8 +693,6 @@ describe('code.viewer factory and keyboard forwarding', () => {
       { code: 'ArrowDown', modifiers: ['shift'] }, { code: 'Enter', modifiers: [] }, { code: 'Escape', modifiers: [] }] as const) {
       expect(shortcuts.describeBinding(binding).conflicts, binding.code).toEqual([])
     }
-    await act(async () => { h.locale.setLocale('zh') })
-    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('Find in file')
     const observer = h.observer()
     const content = h.editor(0).contentDOM
     await h.feature.dispose()

@@ -88,17 +88,11 @@ describe('ContextMeter', () => {
     }
   })
 
-  it('lets each locale own the headline word order around the reading', () => {
+  it('reads the headline as one sentence', () => {
     const values = {
       contextPressure: { pressureTokens: 32_000, contextWindow: 128_000 },
       contextBreakdown: BREAKDOWN,
     }
-    const zhView = meter(values)
-    fireEvent.click(zhView.getByRole('button', { name: '25% of context used' }))
-    // The reading follows the label in Chinese and leads it in English; both
-    // headers read as one sentence rather than a concatenated fragment.
-    expect(zhView.queryByRole('dialog')!.textContent)
-      .toMatch(/^of context used25%/)
     const enView = meter(values, tEn)
     fireEvent.click(enView.getByRole('button', { name: '25% of context used' }))
     expect(enView.queryByRole('dialog', { name: 'of context used' })!.textContent)

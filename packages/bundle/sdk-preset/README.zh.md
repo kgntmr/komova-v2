@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-直接启动该 profile，或在 SDK 客户端中选择它：Python `KomovaConfig` 写 `profile="sdk-preset"`，TypeScript 客户端选项写 `profile: 'sdk-preset'`。传输、模型选择、凭据、权限模式和 Session 存储都沿用 [SDK 应用](../sdk-app/README.zh.md)。
+直接启动该 profile，或在 SDK 客户端中选择它：Python `KomovaClientConfig` 写 `profile="sdk-preset"`，TypeScript 客户端选项写 `profile: 'sdk-preset'`。传输、模型选择、凭据、权限模式和 Session 存储都沿用 [SDK 应用](../sdk-app/README.zh.md)。
 
 ```sh
 export KMV_HOME=/absolute/path/to/example-kmv-home

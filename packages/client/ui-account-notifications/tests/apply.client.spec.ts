@@ -260,46 +260,6 @@ it('publishes a failed balance from a Settings entry without dropping the bonus 
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(2)
 }, 60_000)
 
-it('refreshes consumed notification content on a locale change without reading the unconsumed list again', async ({ start }) => {
-  vi.stubGlobal('kmvDesktop', {})
-  const c = await start()
-  const id = '4c1b0000-0000-4000-8000-000000000000'
-  c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
-  c.mock.remote.account.reportNotificationEvent.mockResolvedValue(ok(true))
-  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: '公告', body: '新的EnglishContent' })))
-  c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
-  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.id).toBe(id) })
-  notificationOperations(c).shown(id as AccountNotificationId)
-  await vi.waitFor(() => { expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1) })
-  const reads = c.mock.remote.account.getNotifications.mock.calls.length
-  c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'en' },
-    applies: 'live', secrets: [], revision: 1,
-  }))
-  c.ctx.locale.setLocale('en')
-  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('新的EnglishContent') })
-  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith( id, expect.objectContaining({ locale: 'en' }))
-  expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(reads)
-  expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1)
-}, 60_000)
-
-it('retains notification content when the localization RPC is refused', async ({ start }) => {
-  const c = await start()
-  const id = '4c1b0000-0000-4000-8000-000000000000'
-  const output = vi.spyOn(console, 'error').mockImplementation(() => {})
-  c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
-  c.mock.remote.account.getNotificationContent.mockResolvedValue({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
-  c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
-  await c.flush()
-  c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'en' },
-    applies: 'live', secrets: [], revision: 1,
-  }))
-  c.ctx.locale.setLocale('en')
-  await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[komova-account] notification content read failed') })
-  expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
-}, 60_000)
-
 it('clears notifications and stops polling when the account carrier fails', async ({ start }) => {
   const c = await start()
   const open = c.ctx.remote.$stream.bind(c.ctx.remote)

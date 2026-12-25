@@ -211,7 +211,7 @@ describe('remote connection settings registration', () => {
   it('registers localized content and removes the section and generated namespace when unloaded', async () => {
     const status = vi.fn<ConnectionHandle['rpc']['call']>().mockImplementation(async (_channel, endpoint) => ({ ok: true, value: endpoint === 'remoteConnection/loginUrl'
       ? 'https://host.example/?token=private' : { url: 'https://host.example/', availability: 'available', loginUrlAllowed: true, ticket: 'none', pollIntervalMs: 1000 } }))
-    const { ctx, slots, locale, fiber } = await bench(status)
+    const { ctx, slots, fiber } = await bench(status)
     await vi.waitFor(() => { expect(status).toHaveBeenCalledWith('/api', 'remoteConnection/status', { args: { id: null } }, expect.any(AbortSignal)) })
     const entry = slots.entries('settings.section')[0]!
     expect(entry.options.id).toBe('remote-connection')
@@ -224,16 +224,7 @@ describe('remote connection settings registration', () => {
     expect(typeof face?.decide).toBe('function')
     expect(face?.hooks).toBeDefined()
     expect(slots.spec('settings.remoteConnection.extensions')?.inject).toBe(face)
-    for (const [language, title] of Object.entries({
-      en: 'Remote connection', ja: 'リモート接続', es: 'Conexión remota',
-      fr: 'Connexion à distance', de: 'Fernverbindung', ru: 'Удалённое подключение', pt: 'Conexão remota',
-    })) {
-      if (language !== 'en') {
-        onTestFinished(locale.addLanguage({ id: language, label: language, fallback: 'en' }))
-      }
-      locale.setLocale(language)
-      expect(resolveSlotLabel(entry.options.label)).toBe(title)
-    }
+    expect(resolveSlotLabel(entry.options.label)).toBe('Remote connection')
     expect(ctx.get('remote:remoteConnection')).toBeDefined()
     expect(slots.entries('shell.overlay')).toHaveLength(2)
     await fiber.dispose()

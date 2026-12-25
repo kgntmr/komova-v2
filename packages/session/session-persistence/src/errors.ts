@@ -132,6 +132,6 @@ export class SessionFormatUnsupportedError extends Error {
  */
 export function sessionFormatVersionRefusal(id: string, version: number): string {
   return version > SESSION_FORMAT_VERSION
-    ? `session "${id}" uses log format v${version}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer komova — upgrade Komova to open it`
+    ? `session "${id}" uses log format v${version}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer version of Komova — upgrade Komova to open it`
     : `session "${id}" uses log format v${version}, older than the supported v${SESSION_FORMAT_VERSION}, and this build ships no upgrade path for it`
 }

@@ -1,27 +1,27 @@
 
 ## Confirm before publishing
 
-核对以下信息后，Click **Review deployments**，选择 <code>desktop-test</code>  and Click **Approve and deploy**；信息有误请Click **Reject**。
+Check the details below, then select **Review deployments**, choose <code>desktop-test</code> and select **Approve and deploy**. If anything is wrong, select **Reject**.
 
 | Item | Release |
 | --- | --- |
-| 发布Environment | <code>test</code> |
-| Revision号 | <code>1.0.0</code> |
-| 包内渠道标记 | <code>nightly</code> |
-| 发布Goal渠道 | <code>nightly</code> |
+| Environment | <code>test</code> |
+| Version | <code>1.0.0</code> |
+| Channel in the package | <code>nightly</code> |
+| Release channels | <code>nightly</code> |
 | Update rollout percentage | everyone (not set) |
 | Platform | <code>win-x64</code> |
 | Test release ID | <code>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><br>Random prefix of the test download path, so the address is hard to guess. Use the same value when testing consecutive updates. |
 | Download address preview | <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bin/win-x64/komova-1.0.0-win-x64.exe">https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bin/win-x64/komova-1.0.0-win-x64.exe</a><br>Address after publishing. It may not work before approval. |
 | Update YAML | <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/feeds/win-x64/nightly.yml">https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/feeds/win-x64/nightly.yml</a><br>This release updates the file. Before approval it may be missing or still name the old version. |
-| 打包Source | <a href="https&#58;//github.com/owner/repo/actions/runs/10/attempts/2">Inspect打包Run #10 · 第 2 次尝试</a><br>Source: <code>master @ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</code><br>Packaging machine: <code>fixture-runner</code> |
+| Packaging source | <a href="https&#58;//github.com/owner/repo/actions/runs/10/attempts/2">Packaging run #10 · attempt 2</a><br>Source: <code>master @ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</code><br>Packaging machine: <code>fixture-runner</code> |
 | Signing and notarization | EXE signature verified |
 
 ### After approval
 
 1. Check the build and the release target again; stop if they differ from the approved summary.
-2. 逐个所选渠道独立加锁，上传缺少的File and SkipContent一致的已有File；DiscoverContent冲突则Stop。
-3. Update上述Update YAML， and 按单渠道Save独立发布记录。
+2. Lock each selected channel, upload missing files and skip identical ones; stop on a content conflict.
+3. Update the YAML above and save one release record per channel.
 
 **This release changes only test, not production.**
 
@@ -34,13 +34,13 @@ The release ID comes from the original packaging manifest. Packaging uses the fo
 
 Approval digest SHA-256: <code>cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc</code>
 
-共 3 个File；大小及 SHA-256 对应实际上传字节，包括Update后的 YAML Content。
+3 files. Sizes and SHA-256 describe the uploaded bytes, including the updated YAML.
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
 | <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bin/win-x64/komova-1.0.0-win-x64.exe">komova-1.0.0-win-x64.exe</a> | 23 bytes | <code>7039e7b3e00d39fbfb2948ba31b6216ac9ffff01b4117a1cec08025255d9ad10</code> |
 | <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bin/win-x64/komova-1.0.0-win-x64.exe.blockmap">komova-1.0.0-win-x64.exe.blockmap</a> | 16 bytes | <code>4fd6c7d73e713d7f54f173dfc845d046d267f9e62c80a92670b0696131bfb74a</code> |
-| <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/feeds/win-x64/nightly.yml">nightly.yml</a> | 272 bytes | <code>faccf50f8398d6781568114dda9a678751e4c01044dd9424d00237c69e58cb59</code> |
+| <a href="https&#58;//example.com/kmv-desk/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/feeds/win-x64/nightly.yml">nightly.yml</a> | 262 bytes | <code>f1b81c028e2ca2233e869fb3fc68ca652ea131a3da5d8f1e5ccaf592eb6868d4</code> |
 
 </details>
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from komova import Komova, KomovaClient, KomovaConfig, Notification, RunResult, SdkProtocolError
+from komova import Komova, KomovaClient, KomovaClientConfig, Notification, RunResult, SdkProtocolError
 from komova.errors import JsonRpcError
 
 
@@ -870,7 +870,7 @@ time.sleep(60)
     )
 
     with KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             profile="web",
             initialize_timeout_seconds=0.1,
         ),
@@ -909,7 +909,7 @@ for line in sys.stdin:
     )
 
     client = KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             shutdown_timeout_seconds=0.1,
         ),
         _launch_args=(sys.executable, str(script)),
@@ -950,7 +950,7 @@ Path(os.environ["QUIESCED_MARKER"]).write_text("quiesced")
     )
 
     client = KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             env={"QUIESCED_MARKER": str(marker)},
             shutdown_timeout_seconds=1,
         ),
@@ -1009,22 +1009,22 @@ def test_public_signatures_omit_unsupported_wire_parameters() -> None:
     assert "reasoning_effort" in KomovaConfig.__dataclass_fields__
     assert "max_tokens" in inspect.signature(KomovaClient.initialize).parameters
     assert "reasoning_effort" in inspect.signature(KomovaClient.initialize).parameters
-    assert "client_name" not in KomovaConfig.__dataclass_fields__
-    assert "client_version" not in KomovaConfig.__dataclass_fields__
+    assert "client_name" not in KomovaClientConfig.__dataclass_fields__
+    assert "client_version" not in KomovaClientConfig.__dataclass_fields__
     assert {"kmv_bin", "profile", "patches", "kmv_home"} <= set(
         KomovaConfig.__dataclass_fields__
     )
     assert {"kmv_bin", "profile", "patches", "kmv_home"} <= set(
-        KomovaConfig.__dataclass_fields__
+        KomovaClientConfig.__dataclass_fields__
     )
     assert "initialize_timeout_seconds" in KomovaConfig.__dataclass_fields__
-    assert "initialize_timeout_seconds" in KomovaConfig.__dataclass_fields__
+    assert "initialize_timeout_seconds" in KomovaClientConfig.__dataclass_fields__
     assert KomovaConfig().initialize_timeout_seconds == 30.0
-    assert KomovaConfig().initialize_timeout_seconds == 30.0
+    assert KomovaClientConfig().initialize_timeout_seconds == 30.0
     for removed in ("cordis", "session_root", "runtime_bin", "bridge_bin", "launch_args_override"):
         assert removed not in KomovaConfig.__dataclass_fields__
-        assert removed not in KomovaConfig.__dataclass_fields__
-    assert "_launch_args" not in KomovaConfig.__dataclass_fields__
+        assert removed not in KomovaClientConfig.__dataclass_fields__
+    assert "_launch_args" not in KomovaClientConfig.__dataclass_fields__
     assert "session_root" not in RunResult.__dataclass_fields__
 
 
@@ -1067,7 +1067,7 @@ sys.exit(42)
     )
 
     with KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             request_timeout_seconds=2,
         ),
         _launch_args=(sys.executable, str(script)),
@@ -1100,7 +1100,7 @@ with open(os.environ["SEEN"], "w") as seen:
     )
 
     with KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             env={"SEEN": str(output)},
         ),
         _launch_args=(sys.executable, str(script)),
@@ -1171,7 +1171,7 @@ def test_client_default_launch_uses_bundled_kmv_sdk_profile_and_explicit_home(
     monkeypatch.setenv("KMV_HOME", str(tmp_path / "ambient-home"))
     monkeypatch.delenv("KMV_CORDIS_CONFIG", raising=False)
 
-    with KomovaClient(KomovaConfig(
+    with KomovaClient(KomovaClientConfig(
         profile="sdk",
         patches=("sdk.patch.yml",),
         kmv_home=str(home),
@@ -1195,7 +1195,7 @@ def test_client_accepts_explicit_environment_kmv_home(
     _install_fake_bundled_kmv(tmp_path, monkeypatch)
 
     with KomovaClient(
-        KomovaConfig(profile="custom", env={"ENV_DUMP": str(env_dump), "KMV_HOME": str(home)})
+        KomovaClientConfig(profile="custom", env={"ENV_DUMP": str(env_dump), "KMV_HOME": str(home)})
     ) as client:
         client.initialize(provider="deepseek-official", cwd="/workspace", model="deepseek-v4-pro")
 
@@ -1213,7 +1213,7 @@ def test_client_rejects_an_implicit_default_kmv_home(
     monkeypatch.delenv("KMV_HOME", raising=False)
 
     with pytest.raises(ValueError, match="explicit kmv_home or non-empty KMV_HOME"):
-        KomovaClient(KomovaConfig(env={})).start()
+        KomovaClient(KomovaClientConfig(env={})).start()
 
 
 def test_client_reports_missing_bundled_runtime_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1221,7 +1221,7 @@ def test_client_reports_missing_bundled_runtime_dependency(monkeypatch: pytest.M
     monkeypatch.setattr(sys, "path", [])
 
     with pytest.raises(FileNotFoundError, match="Install komova-runtime-bin"):
-        KomovaClient(KomovaConfig(kmv_home="/explicit/home")).start()
+        KomovaClient(KomovaClientConfig(kmv_home="/explicit/home")).start()
 
 
 def test_runtime_stderr_lines_reach_the_runtime_logger(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
@@ -1237,7 +1237,7 @@ sys.exit(1)
     )
 
     with caplog.at_level(logging.INFO, logger="komova.runtime"):
-        with KomovaClient(KomovaConfig(request_timeout_seconds=2), _launch_args=(sys.executable, str(script))) as client:
+        with KomovaClient(KomovaClientConfig(request_timeout_seconds=2), _launch_args=(sys.executable, str(script))) as client:
             pid = client._proc.pid
             with pytest.raises(Exception, match="fatal load failure"):
                 client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")

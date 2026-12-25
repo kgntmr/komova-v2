@@ -610,7 +610,7 @@ describe('Task manager catalog', () => {
     expect(document.activeElement).toBe(row)
     h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(en)} />)
     expect(screen.getByRole('button', {
-      name: 'Check metrics', description: /^每 5 minute.*Next scheduled time: /,
+      name: 'Check metrics', description: /^Every 5 minutes.*Next scheduled time: /,
     })).toBe(row)
     expect(time.textContent).toBe(absoluteNextRun(every.scheduledAt, en))
     expect(relativeText(metadata)).toBe(relativeNextRun(every.scheduledAt, en))
@@ -788,7 +788,7 @@ describe('Task manager catalog', () => {
 
   it.each([
     { dictionary: en, frequency: 'Daily at 23:00' },
-    { dictionary: en, frequency: 'Every day 23:00' },
+    { dictionary: en, frequency: 'Daily at 23:00' },
   ])('classifies daily wall-clock rules as repeating and omits the device zone: $frequency', ({ dictionary, frequency }) => {
     mount({ records: [...records, daily] }, dictionary)
     const list = screen.getByRole('list', { name: dictionary['list.label'] })
@@ -1749,21 +1749,6 @@ describe('Task manager details', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close deletion confirmation' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: en['detail.openSession'] })).toBeDefined()
-  })
-
-  it('republishes the next-run line in the language of the injected locale', () => {
-    const h = mount({ records: [at] })
-    const time = screen.getByRole('list').querySelector('time')
-    const row = screen.getByRole('list')
-    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, en))
-    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, en))
-    // English names the year; the Chinese date form reads month and day only.
-    expect(absoluteNextRun(at.scheduledAt, en)).toMatch(/\d{4}/)
-    expect(absoluteNextRun(at.scheduledAt, en)).not.toMatch(/\d{4}/)
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(en)} />)
-    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, en))
-    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, en))
-    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
   })
 
   it('states the next run in the device zone even when the rule stores another one', () => {

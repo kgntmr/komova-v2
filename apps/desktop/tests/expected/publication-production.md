@@ -1,26 +1,26 @@
 
 ## Confirm before publishing
 
-核对以下信息后，Click **Review deployments**，选择 <code>desktop-production</code>  and Click **Approve and deploy**；信息有误请Click **Reject**。
+Check the details below, then select **Review deployments**, choose <code>desktop-production</code> and select **Approve and deploy**. If anything is wrong, select **Reject**.
 
 | Item | Release |
 | --- | --- |
-| 发布Environment | <code>production</code> |
-| Revision号 | <code>1.0.0</code> |
-| 包内渠道标记 | <code>stable</code> |
-| 发布Goal渠道 | <code>stable</code> |
+| Environment | <code>production</code> |
+| Version | <code>1.0.0</code> |
+| Channel in the package | <code>stable</code> |
+| Release channels | <code>stable</code> |
 | Update rollout percentage | everyone (not set) |
 | Platform | <code>win-x64</code> |
 | Download address preview | <a href="https&#58;//download.example.com/kmv-desk/bin/win-x64/stable/komova-1.0.0-win-x64.exe">https&#58;//download.example.com/kmv-desk/bin/win-x64/stable/komova-1.0.0-win-x64.exe</a><br>Address after publishing. It may not work before approval. |
 | Update YAML | <a href="https&#58;//download.example.com/kmv-desk/feeds/win-x64/stable.yml">https&#58;//download.example.com/kmv-desk/feeds/win-x64/stable.yml</a><br>This release updates the file. Before approval it may be missing or still name the old version. |
-| 打包Source | <a href="https&#58;//github.com/owner/repo/actions/runs/20/attempts/3">Inspect打包Run #20 · 第 3 次尝试</a><br>Source: <code>kmv-v1.0.0 @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><br>Packaging machine: <code>windows-publisher</code> |
+| Packaging source | <a href="https&#58;//github.com/owner/repo/actions/runs/20/attempts/3">Packaging run #20 · attempt 3</a><br>Source: <code>kmv-v1.0.0 @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><br>Packaging machine: <code>windows-publisher</code> |
 | Signing and notarization | EXE signature verified |
 
 ### After approval
 
 1. Check the build and the release target again; stop if they differ from the approved summary.
-2. 逐个所选渠道独立加锁，上传缺少的File and SkipContent一致的已有File；DiscoverContent冲突则Stop。
-3. Update上述Update YAML， and 按单渠道Save独立发布记录。
+2. Lock each selected channel, upload missing files and skip identical ones; stop on a content conflict.
+3. Update the YAML above and save one release record per channel.
 
 <details>
 <summary>Technical details and file list</summary>
@@ -29,7 +29,7 @@ COS bucket: <code>production-1234567890</code>
 
 Approval digest SHA-256: <code>cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc</code>
 
-共 2 个File；大小及 SHA-256 对应实际上传字节，包括Update后的 YAML Content。
+2 files. Sizes and SHA-256 describe the uploaded bytes, including the updated YAML.
 
 | File | Size | SHA-256 |
 | --- | --- | --- |

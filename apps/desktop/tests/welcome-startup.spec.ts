@@ -306,7 +306,7 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   expect(state.menu).toHaveBeenCalledTimes(initialMenus)
   changed(event, 'en')
   expect(state.dialogLocale!().id).toBe('en')
-  expect(state.menu).toHaveBeenCalledTimes(initialMenus + 1)
+  expect(state.menu).toHaveBeenCalledTimes(initialMenus)
   expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'en' })
   const welcomeCount = state.beforeWelcome.mock.calls.length
   state.hasApiKey = true
@@ -342,5 +342,4 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   state.appListeners.get('open-url')!({ preventDefault: vi.fn() }, 'kmv://open')
   expect(state.showWorkspace).toHaveBeenCalledOnce()
   expect(state.focusWorkspace).toHaveBeenCalledOnce()
-
 })

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Literal
 
-from .client import KomovaClient, KomovaConfig, UserQuestionHandler
+from .client import KomovaClient, KomovaClientConfig, UserQuestionHandler
 from .errors import SdkProtocolError
 from .models import CommandExecution, JsonObject, Notification, ResumeSessionOptions
 
@@ -127,7 +127,7 @@ class Komova:
             env["DEEPSEEK_API_KEY"] = self.config.api_key
 
         self._client = KomovaClient(
-            KomovaConfig(
+            KomovaClientConfig(
                 kmv_bin=self.config.kmv_bin,
                 profile=self.config.profile,
                 patches=self.config.patches,

@@ -654,7 +654,7 @@ describe('Conversation inject API', () => {
     editor.update(() => {
       const text = $getRoot().getAllTextNodes()[0]
       if (text === undefined || !$isTextNode(text)) throw new Error('expected text selection')
-      text.select(0, 2)
+      text.select(0, 4)
     }, { discrete: true })
     const off = registerComposerKeymap(editor, {
       arbitrate: () => 'pass', space: () => false, dismissPopup: () => {}, recallHistory: () => false,

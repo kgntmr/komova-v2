@@ -39,7 +39,7 @@ describe('fixed report limits', () => {
       }
       value = { preference: 'en' }
       const prompt = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
-      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('简体English')
+      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('English')
       await integrated.dispose()
       standalone.disabled = false
       await expect(f.ctx.plugin(Timeline, {})).rejects.toThrow('Disable the standalone Timeline')

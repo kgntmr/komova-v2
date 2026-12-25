@@ -80,11 +80,11 @@ describe('plugin locale display metadata', () => {
 
   it('reads direct fields, retains per-field translations, and ignores other locale content', () => {
     dictionary('en', { meta: { title: 'Team', description: 'Work together', ignored: false }, other: { nested: [1] } })
-    dictionary('en', { meta: { title: 'Team' } })
+    dictionary('zh', { meta: { title: '团队' } })
     dictionary('pt-BR', { meta: { description: 'Trabalhar juntos' } })
     file(join(dir, 'locale', 'ignored.txt'), 'not JSON')
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'Team' },
+      title: { en: 'Team', zh: '团队' },
       description: { en: 'Work together', 'pt-br': 'Trabalhar juntos' },
     })
   })
@@ -99,9 +99,9 @@ describe('plugin locale display metadata', () => {
   it('accepts description-only metadata and supplies the module name when a translated title has no English value', () => {
     dictionary('en', { meta: { description: 'About it' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({ description: { en: 'About it' } })
-    dictionary('en', { meta: { title: '标题' } })
+    dictionary('zh', { meta: { title: '标题' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'localized' }, description: { en: 'About it' },
+      title: { en: 'localized', zh: '标题' }, description: { en: 'About it' },
     })
   })
 
@@ -125,25 +125,25 @@ describe('plugin locale display metadata', () => {
   it('falls back per field without replacing available locale translations', () => {
     manifest({ './locale/*.json': './locale/*.json', './package.json': './package.json' }, { description: 'Package introduction' })
     dictionary('en', { meta: { title: 'English title' } })
-    dictionary('en', { meta: { description: 'English介绍' } })
+    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'English title' }, description: { en: 'Package introduction' },
+      title: { en: 'English title' }, description: { en: 'Package introduction', zh: '中文介绍' },
     })
     dictionary('en', { meta: { description: 'English introduction' } })
-    dictionary('en', { meta: { title: 'English标题' } })
+    dictionary('zh', { meta: { title: '中文标题' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'localized' }, description: { en: 'English introduction' },
+      title: { en: 'localized', zh: '中文标题' }, description: { en: 'English introduction' },
     })
     dictionary('en', {})
-    dictionary('en', {})
+    dictionary('zh', {})
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: 'localized', description: 'Package introduction' })
   })
 
   it('retains non-English descriptions with an empty final English fallback', () => {
     dictionary('en', { meta: { title: 'Plugin' } })
-    dictionary('en', { meta: { description: 'English介绍' } })
+    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'Plugin' }, description: { en: '' },
+      title: { en: 'Plugin' }, description: { en: '', zh: '中文介绍' },
     })
   })
 
@@ -389,9 +389,9 @@ describe('plugin locale display metadata', () => {
     file(join(dir, 'lib', 'review.js'), 'throw new Error("must not execute review")\n')
     dictionary('en', { meta: { title: 'Whole package' } })
     dictionary('en', { meta: { title: 'Search' } }, join(dir, 'resources', 'search'))
-    dictionary('en', { meta: { title: 'Search' } }, join(dir, 'resources', 'search'))
+    dictionary('zh', { meta: { title: '搜索' } }, join(dir, 'resources', 'search'))
     dictionary('en', { meta: { title: 'Review' } }, join(dir, 'resources', 'review'))
-    expect(readPluginMeta('localized/search', parentURL)).toEqual({ title: { en: 'Search' } })
+    expect(readPluginMeta('localized/search', parentURL)).toEqual({ title: { en: 'Search', zh: '搜索' } })
     expect(readPluginMeta('localized/review', parentURL)).toEqual({ title: { en: 'Review' } })
     expect(readPluginMeta('localized/private', parentURL)).toBeUndefined()
   })
@@ -418,15 +418,15 @@ describe('plugin locale display metadata', () => {
   it('does not read unexported language files directly from the resolved English directory', () => {
     manifest({ './locale/en.json': './locale/en.json' })
     dictionary('en', { meta: { title: 'English' } })
-    dictionary('en', { meta: { title: 'English' } })
+    dictionary('zh', { meta: { title: '中文' } })
     expect(readPluginMeta('localized', parentURL)?.error).toContain('./locale/zh.json')
   })
 
   it('reports language resources mapped outside their English directory', () => {
     manifest({ './locale/*.json': './locale/*.json', './locale/zh.json': './separate/zh.json' })
     dictionary('en', { meta: { title: 'English' } })
-    dictionary('en', { meta: { title: 'Local Chinese' } })
-    dictionary('en', { meta: { title: 'Mapped Chinese' } }, join(dir, 'separate'))
+    dictionary('zh', { meta: { title: 'Local Chinese' } })
+    dictionary('zh', { meta: { title: 'Mapped Chinese' } }, join(dir, 'separate'))
     expect(readPluginMeta('localized', parentURL)?.error).toContain('must share the English locale directory')
   })
 

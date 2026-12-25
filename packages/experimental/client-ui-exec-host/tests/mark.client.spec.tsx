@@ -108,7 +108,7 @@ it('states the host once in the control\'s name, whole, whatever the row leaves 
   expect(screen.getByRole('button', { name: 'Runs on Build machine Choose workspace' })).toBeTruthy()
   cleanup()
   renderMark(ON_BUILD, { dictionary: en })
-  expect(screen.getByRole('button', { name: '在 Build machine 上Run Choose workspace' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Runs on Build machine Choose workspace' })).toBeTruthy()
 })
 
 it('is content of the control\'s one button: nothing in it takes focus or a click of its own', () => {

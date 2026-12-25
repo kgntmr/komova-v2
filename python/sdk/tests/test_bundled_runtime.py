@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from komova import Komova, KomovaClient, KomovaConfig
+from komova import Komova, KomovaClient, KomovaClientConfig
 from komova.errors import JsonRpcError, TransportClosedError
 from komova_runtime import RUNTIME_MODE_ENV_VAR, resolve_bundled_launch_args
 
@@ -29,7 +29,7 @@ def _select_mode(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
 def _client(tmp_path: Path, mode: str, monkeypatch: pytest.MonkeyPatch, *patches: Path) -> KomovaClient:
     _select_mode(mode, monkeypatch)
     return KomovaClient(
-        KomovaConfig(
+        KomovaClientConfig(
             kmv_home=str(tmp_path / "home"),
             patches=tuple(str(patch) for patch in patches),
             cwd=str(tmp_path),

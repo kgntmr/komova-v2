@@ -553,12 +553,12 @@ describe('workspace browser rows', () => {
       render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
       expect(row.querySelector('[data-state="ongoing"]')).not.toBeNull()
-      expect(screen.getByText('2 subagent running')).toBeTruthy()
+      expect(screen.getByText('2 subagents running')).toBeTruthy()
       expect(screen.queryByText('Running')).toBeNull()
 
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
-      expect(screen.getAllByText('2 subagent running')).toHaveLength(2)
+      expect(screen.getAllByText('2 subagents running')).toHaveLength(2)
     } finally {
       vi.useRealTimers()
     }
@@ -729,7 +729,7 @@ describe('workspace browser rows', () => {
       // Card body: full title + cwd + absolute creation time.
       expect(screen.getAllByText('Project')).toHaveLength(2)
       expect(screen.getByText('/projects/project')).toBeTruthy()
-      expect(screen.getByText(/^Create于 \d+年\d+月\d+日 /)).toBeTruthy()
+      expect(screen.getByText(/^Created \d+-\d+-\d+ /)).toBeTruthy()
       await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy: /projects/project' })) })
       expect(writeText).toHaveBeenCalledWith('/projects/project')
       expect(screen.getByRole('status').textContent).toBe('Copied')
@@ -760,7 +760,7 @@ describe('workspace browser rows', () => {
         fireEvent.keyDown(document, { key: 'Tab' })
         fireEvent.focus(create)
       }
-      expect(screen.getByRole('tooltip').textContent).toBe('New Session')
+      expect(screen.getByRole('tooltip').textContent).toBe('New session')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       if (trigger === 'hover') fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -785,7 +785,7 @@ describe('workspace browser rows', () => {
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       fireEvent.pointerEnter(create)
       act(() => { vi.advanceTimersByTime(1000) })
-      expect(screen.getByRole('tooltip').textContent).toBe('New Session')
+      expect(screen.getByRole('tooltip').textContent).toBe('New session')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -829,7 +829,7 @@ describe('workspace browser rows', () => {
       fireEvent.pointerEnter(screen.getByRole('treeitem').parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
       expect(screen.getAllByText('Project')).toHaveLength(2)
-      expect(screen.getByText(/^Create于 \d+年\d+月\d+日 /)).toBeTruthy()
+      expect(screen.getByText(/^Created \d+-\d+-\d+ /)).toBeTruthy()
       expect(screen.queryByRole('button', { name: /^Copy:/ })).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -1068,7 +1068,7 @@ describe('workspace browser rows', () => {
       act(() => { vi.advanceTimersByTime(800) })
       // Card body: full title + relative time + running status.
       expect(screen.getAllByText('Hovered')).toHaveLength(2)
-      expect(screen.getByText('1m ago')).toBeTruthy()
+      expect(screen.getByText('1min ago')).toBeTruthy()
       expect(screen.getAllByText('Running')).toHaveLength(2)
       fireEvent.pointerLeave(wrapper)
       // Menu open (disabled=true) suppresses the card for the same hover.
@@ -1078,7 +1078,7 @@ describe('workspace browser rows', () => {
         useContextMenu={useContextMenu} useContextMenuOpener={select => select(opener)} />)
       fireEvent.pointerEnter(wrapper)
       act(() => { vi.advanceTimersByTime(1000) })
-      expect(screen.queryByText('1m ago')).toBeNull()
+      expect(screen.queryByText('1min ago')).toBeNull()
     } finally {
       vi.useRealTimers()
     }
@@ -1086,7 +1086,7 @@ describe('workspace browser rows', () => {
 
   it.each([
     ['approval', 'Waiting for approval', 'Approval'],
-    ['plan-review', 'Plan awaiting review', 'Plan awaiting review'],
+    ['plan-review', 'Plan awaiting review', 'Plan review'],
     ['question', 'Waiting for answer', 'Answer'],
   ] as const)('shows %s as warning and replaces the row time', (pendingInteraction, label, compactLabel) => {
     vi.useFakeTimers()

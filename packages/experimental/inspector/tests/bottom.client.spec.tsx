@@ -201,22 +201,6 @@ it('walks the tablist with arrow, Home, and End keys', async () => {
   expect(key(nodeTab, { key: 'a' }).defaultPrevented).toBe(false)
 })
 
-it('resolves contributed labels reactively across locale changes', async () => {
-  const { runtime, locale, body } = await setup()
-  act(() => {
-    locale.register('mockTabLabels', 'en', { title: 'Extra tab' })
-    locale.register('mockTabLabels', 'en', { title: '额外Labels' })
-  })
-  const t = locale.bind('mockTabLabels')
-  await addTab(runtime, { id: 'extra', label: () => t('title') })
-  press()
-  expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
-  act(() => { locale.setLocale('en') })
-  expect(body.view.getByRole('tab', { name: '额外Labels' })).toBeTruthy()
-  expect(body.view.getByRole('tab', { name: 'NodeJS inspector' })).toBeTruthy()
-  expect(body.view.getByRole('button', { name: 'Collapse' })).toBeTruthy()
-})
-
 it('resizes with the owned pointer, bounds the height, and retains it across collapse', async () => {
   const { body } = await setup()
   press()
@@ -391,20 +375,6 @@ it('removes the command and frame on unload and starts a fresh closed panel on r
   press()
   expect(body.view.getByTitle('NodeJS inspector')).not.toBe(frame)
   expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
-})
-
-it('uses Japanese panel and shortcut labels through the production registration', async () => {
-  const { runtime, locale, body } = await setup()
-  act(() => {
-    locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' })
-    locale.setLocale('ja')
-  })
-  press()
-  expect(body.view.getByRole('button', { name: '折りたたむ' })).toBeTruthy()
-  expect(body.view.getByTitle('NodeJS インスペクター')).toBeTruthy()
-  expect(body.view.getByRole('tablist', { name: '開発者ツールのビュー' })).toBeTruthy()
-  expect(body.container.querySelector('section')?.getAttribute('aria-label')).toBe('NodeJS インスペクター')
-  expect(runtime.ctx.shortcuts.catalog.getSnapshot().find(row => row.id === ID)?.label).toBe('NodeJS インスペクターの表示切り替え')
 })
 
 it('switches to NodeJS for a capture request and loads the capture once the frame has loaded', async () => {

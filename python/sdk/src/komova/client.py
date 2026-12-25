@@ -26,7 +26,7 @@ UserQuestionHandler: TypeAlias = Callable[[UserQuestionRequest, threading.Event]
 
 
 @dataclass(slots=True)
-class KomovaConfig:
+class KomovaClientConfig:
     """Configuration for launching the local Komova SDK runtime."""
 
     kmv_bin: str | None = None
@@ -47,11 +47,11 @@ class KomovaClient:
 
     def __init__(
         self,
-        config: KomovaConfig | None = None,
+        config: KomovaClientConfig | None = None,
         *,
         _launch_args: tuple[str, ...] | None = None,
     ) -> None:
-        self.config = config or KomovaConfig()
+        self.config = config or KomovaClientConfig()
         self._launch_args = _launch_args
         self._proc: subprocess.Popen[str] | None = None
         self._lock = threading.Lock()
@@ -622,11 +622,11 @@ class KomovaClient:
 
         if self.config.kmv_home is not None:
             if not self.config.kmv_home.strip():
-                raise ValueError("KomovaConfig requires a non-empty kmv_home")
+                raise ValueError("KomovaClientConfig requires a non-empty kmv_home")
             env["KMV_HOME"] = str(Path(self.config.kmv_home).expanduser().resolve())
         elif not env.get("KMV_HOME", "").strip():
             raise ValueError(
-                "KomovaConfig requires an explicit kmv_home or non-empty KMV_HOME; "
+                "KomovaClientConfig requires an explicit kmv_home or non-empty KMV_HOME; "
                 "the Python SDK never uses ~/.kmv implicitly"
             )
 

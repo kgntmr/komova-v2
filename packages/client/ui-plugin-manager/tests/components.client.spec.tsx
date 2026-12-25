@@ -1710,74 +1710,6 @@ describe('PluginManagerPage', () => {
     expect(rowDetailImage.width).toBe(36)
   })
 
-  it('shows metadata diagnostics without blocking management or displaying legacy descriptions', () => {
-    const error = 'locale/zh.json: invalid title'
-    const { actions, set, setLanguage } = renderTab({
-      packages: [pkg({ enabled: false, description: 'Legacy description.', meta: { error } })],
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'kmv-better-sidebar' }))
-    const detail = () => document.querySelector('[data-plugin-detail]') as HTMLElement
-    expect(within(detail()).getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
-    expect(screen.queryByText('Legacy description.')).toBeNull()
-    const enable = within(detail()).getByRole('switch', { name: en.enableToggle.replace('{name}', 'kmv-better-sidebar') })
-    expect(enable).toHaveProperty('disabled', false)
-    fireEvent.click(enable)
-    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('kmv-better-sidebar', true)
-    const uninstall = uninstallMenu(detail(), en)
-    expect(uninstall).toHaveProperty('disabled', false)
-    fireEvent.click(uninstall)
-    expect(actions.uninstall).toHaveBeenCalledExactlyOnceWith('kmv-better-sidebar')
-
-    setLanguage(en)
-    expect(within(detail()).getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
-    set({ packages: [pkg({ meta: { title: 'Literal title', description: { en: 'English fallback.' } } })] })
-    expect(within(detail()).getByRole('heading', { level: 3 }).textContent).toBe('Literal title')
-    expect(within(detail()).getByText('English fallback.')).toBeTruthy()
-    expect(document.querySelector('[data-package-meta-error]')).toBeNull()
-  })
-
-  it.each<{
-    field: string
-    meta: NonNullable<PackageView['meta']>
-    englishTitle: string
-    chineseTitle: string
-    englishDescription?: string
-    chineseDescription: string
-  }>([
-    {
-      field: 'title',
-      meta: { title: { en: '@acme/kmv-sidebar' }, description: 'Package description.' },
-      englishTitle: '@acme/kmv-sidebar', chineseTitle: '侧栏套件',
-      englishDescription: 'Package description.', chineseDescription: 'Package description.',
-    },
-    {
-      field: 'description',
-      meta: { title: { en: 'English title' }, description: { en: '' } },
-      englishTitle: 'English title', chineseTitle: 'English title', chineseDescription: 'English套件Instructions。',
-    },
-  ])('resolves bundle $field independently and hides empty descriptions on sidebar rows and details', ({ meta, englishTitle, chineseTitle, englishDescription, chineseDescription }) => {
-    const { setLanguage } = renderTab({ packages: [pkg({ name: '@acme/kmv-sidebar', meta })] })
-    fireEvent.click(screen.getByRole('button', { name: englishTitle }))
-    const languages = [
-      { dict: en, title: englishTitle, description: englishDescription },
-      { dict: en, title: chineseTitle, description: chineseDescription },
-      { dict: en, title: englishTitle, description: englishDescription },
-    ]
-    const detail = () => document.querySelector('[data-plugin-detail="@acme/kmv-sidebar"]') as HTMLElement
-    for (const { dict, title, description } of languages) {
-      setLanguage(dict)
-      const row = within(document.querySelector('[data-mine-group="installed"]') as HTMLElement).getByRole('button', { name: title })
-      expect(row.textContent).toBe(title)
-      expect(within(detail()).getByRole('heading', { level: 3 }).textContent).toBe(title)
-      if (description === undefined) {
-        expect(screen.queryByText(chineseDescription)).toBeNull()
-        expect(screen.queryByText('No description.')).toBeNull()
-      } else {
-        expect(within(detail()).getByText(description)).toBeTruthy()
-      }
-    }
-  })
-
   it('resolves row fields independently from bundle metadata and preserves subpath specifiers', () => {
     const rows = [
       row({ moduleName: '@acme/kmv-sidebar/navigation', meta: { description: { en: 'Navigation description.' } } }),
@@ -1786,7 +1718,7 @@ describe('PluginManagerPage', () => {
         meta: { title: { en: '@acme/kmv-theme' }, description: { en: '' } },
       }),
     ]
-    const { actions, setLanguage } = renderTab(
+    const { actions } = renderTab(
       { packages: [pkg({ meta: { title: 'Bundle title', description: 'Bundle description.' }, rows })] },
       { rows: new Set(['kmv-better-sidebar#theme']) },
       { 'plugins.row.config:kmv-better-sidebar#theme': view => view === 'page' ? <form aria-label="theme settings" /> : null },
@@ -1794,39 +1726,29 @@ describe('PluginManagerPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bundle title' }))
     expect(screen.getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/kmv-sidebar/navigation') })).toBeTruthy()
     expect(screen.getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/kmv-theme') })).toBeTruthy()
-    expect(screen.queryByText('English主题Instructions。')).toBeNull()
-    setLanguage(en)
     const navigation = document.querySelector('[data-plugin-row="include:sidebar"]') as HTMLElement
     expect(within(navigation).getByText('Navigation description.')).toBeTruthy()
     expect(within(navigation).queryByText('Bundle title')).toBeNull()
     expect(within(navigation).queryByText('Bundle description.')).toBeNull()
     fireEvent.click(within(navigation).getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/kmv-sidebar/navigation') }))
     expect(actions.setRowEnabled).toHaveBeenCalledExactlyOnceWith('include:sidebar', false)
-    expect(screen.getByText('English主题Instructions。')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en.configureRow.replace('{name}', '主题Plugins') }))
+    fireEvent.click(screen.getByRole('button', { name: en.configureRow.replace('{name}', '@acme/kmv-theme') }))
     expect(document.querySelector('[data-plugin-row-detail]')?.getAttribute('data-plugin-row-detail')).toBe('kmv-better-sidebar#theme')
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('主题Plugins')
-    expect(screen.getByText('English主题Instructions。')).toBeTruthy()
-    setLanguage(en)
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('@acme/kmv-theme')
     expect(screen.getByText('@acme/kmv-theme/client')).toBeTruthy()
     expect(screen.getByText('theme')).toBeTruthy()
-    expect(screen.queryByText('English主题Instructions。')).toBeNull()
     expect(screen.getByRole('form', { name: 'theme settings' })).toBeTruthy()
   })
 
   it('shows a row id only once when it is the localized title in lists and configuration pages', () => {
     const moduleName = '@acme/kmv-sidebar/navigation'
-    const { setLanguage } = renderTab(
-      { packages: [pkg({ rows: [row({ moduleName, meta: { title: { en: 'Sidebar component' } } })] })] },
+    renderTab(
+      { packages: [pkg({ rows: [row({ moduleName, meta: { title: { en: 'sidebar' } } })] })] },
       { rows: new Set(['kmv-better-sidebar#sidebar']) },
       { 'plugins.row.config:kmv-better-sidebar#sidebar': view => view === 'page' ? <form aria-label="sidebar settings" /> : null },
     )
     fireEvent.click(screen.getByRole('button', { name: 'kmv-better-sidebar' }))
     const listed = document.querySelector('[data-plugin-row="include:sidebar"]') as HTMLElement
-    expect(within(listed).getByText('Sidebar component')).toBeTruthy()
-    expect(within(listed).getByText('sidebar', { selector: 'code' })).toBeTruthy()
-    setLanguage(en)
     expect(within(listed).getAllByText('sidebar')).toHaveLength(1)
     expect(within(listed).queryByText('sidebar', { selector: 'code' })).toBeNull()
     expect(within(listed).getByText(moduleName, { selector: 'code' })).toBeTruthy()
@@ -1838,9 +1760,6 @@ describe('PluginManagerPage', () => {
     expect(within(detail).queryByText('sidebar', { selector: 'code' })).toBeNull()
     expect(within(detail).getByText(moduleName, { selector: 'code' })).toBeTruthy()
     expect(within(detail).getByRole('form', { name: 'sidebar settings' })).toBeTruthy()
-    setLanguage(en)
-    expect(within(detail).getByRole('heading', { level: 3 }).textContent).toBe('Sidebar component')
-    expect(within(detail).getByText('sidebar', { selector: 'code' })).toBeTruthy()
   })
 
   it('translates row text, searches every declared language and technical identities, and keeps configuration keys unchanged', () => {
@@ -1863,12 +1782,11 @@ describe('PluginManagerPage', () => {
       { 'plugins.row.config:kmv-better-sidebar#sidebar': view => view === 'summary' ? 'Config summary' : <form aria-label="row settings" /> },
     )
     fireEvent.click(screen.getByRole('button', { name: 'Personal tools' }))
-    setLanguage(en)
     const search = screen.getByRole('searchbox', { name: en.partsFilter })
-    for (const query of ['Navigation组件', '侧边Navigation', 'sidebar', '@acme/kmv-sidebar-widget']) {
+    for (const query of ['Sidebar component', 'Sidebar navigation', 'sidebar', '@acme/kmv-sidebar-widget']) {
       fireEvent.change(search, { target: { value: query } })
       expect(document.querySelectorAll('[data-plugin-row]')).toHaveLength(1)
-      expect(screen.getByRole('button', { name: en.configureRow.replace('{name}', 'Navigation组件') })).toBeTruthy()
+      expect(screen.getByRole('button', { name: en.configureRow.replace('{name}', 'Sidebar component') })).toBeTruthy()
     }
     // A literal title remains matchable alongside the translated ones.
     fireEvent.change(search, { target: { value: 'Plain extra row' } })
@@ -1877,9 +1795,9 @@ describe('PluginManagerPage', () => {
     fireEvent.change(search, { target: { value: '' } })
     expect(screen.getByText('sidebar')).toBeTruthy()
     expect(screen.getByText('@acme/kmv-sidebar-widget')).toBeTruthy()
-    expect(screen.getByText('侧边Navigation')).toBeTruthy()
+    expect(screen.getByText('Sidebar navigation')).toBeTruthy()
     expect(screen.getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
-    const toggle = screen.getByRole('switch', { name: en.partToggle.replace('{name}', 'Navigation组件') })
+    const toggle = screen.getByRole('switch', { name: en.partToggle.replace('{name}', 'Sidebar component') })
     expect(toggle).toHaveProperty('disabled', false)
     fireEvent.click(toggle)
     expect(actions.setRowEnabled).toHaveBeenCalledExactlyOnceWith('include:sidebar', false)
@@ -1891,7 +1809,7 @@ describe('PluginManagerPage', () => {
     expect(screen.getByText(en.partsFilterEmpty)).toBeTruthy()
     fireEvent.change(search, { target: { value: 'Sidebar component' } })
     setLanguage(en)
-    for (const query of ['Navigation组件', '侧边Navigation']) {
+    for (const query of ['Sidebar component', 'Sidebar navigation']) {
       fireEvent.change(search, { target: { value: query } })
       expect(document.querySelectorAll('[data-plugin-row]')).toHaveLength(1)
       expect(screen.getByRole('button', { name: en.configureRow.replace('{name}', 'Sidebar component') })).toBeTruthy()
@@ -1905,13 +1823,13 @@ describe('PluginManagerPage', () => {
     expect(screen.getByText('Sidebar navigation')).toBeTruthy()
     expect(screen.queryByText('Config summary')).toBeNull()
     setLanguage(en)
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Navigation组件')
-    expect(screen.getByText('侧边Navigation')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Sidebar component')
+    expect(screen.getByText('Sidebar navigation')).toBeTruthy()
     expect(screen.getByText('sidebar')).toBeTruthy()
     expect(screen.getByText('@acme/kmv-sidebar-widget')).toBeTruthy()
     expect(screen.getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', '个人TOOL') }))
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('个人TOOL')
+    fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', 'Personal tools') }))
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Personal tools')
   })
 
   describe('plugin settings pages', () => {

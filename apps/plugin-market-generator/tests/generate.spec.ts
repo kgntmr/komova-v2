@@ -143,7 +143,7 @@ it('lists every bundle version from the registry document that is neither deprec
   expect(first.index).toMatchObject({ format: 1, title: 'Test Market', description: 'For tests' })
   expect(first.index.plugins).toEqual([
     {
-      name: 'kmv-a', title: { en: 'Alpha' }, icon: expect.stringMatching(/^icons\/[0-9a-f]{16}\.png$/u) as string, author: 'Jane Doe', homepage: 'https://example.com/kmv-a',
+      name: 'kmv-a', title: { en: 'Alpha', zh: '甲' }, icon: expect.stringMatching(/^icons\/[0-9a-f]{16}\.png$/u) as string, author: 'Jane Doe', homepage: 'https://example.com/kmv-a',
       repository: { url: 'https://github.com/jane/plugins', directory: 'packages/a' },
       metadata: { keywords: ['alpha', '', 'alpha'] },
       versions: [

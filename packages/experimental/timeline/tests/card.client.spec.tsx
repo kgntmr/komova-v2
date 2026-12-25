@@ -132,7 +132,7 @@ describe('conversation task cards', () => {
     expect(screen.getByText('Save and recover')).toBeTruthy()
     expect(screen.getByText('Changes survive reopening.')).toBeTruthy()
     expect(screen.getByText('Waiting for an older backup sample.')).toBeTruthy()
-    expect(screen.getByText(/距离上次UpdateTask Tree 6 min/)).toBeTruthy()
+    expect(screen.getByText(/6 min/)).toBeTruthy()
     expect(container.querySelectorAll('time')).toHaveLength(1)
     expect(container.querySelector('time')?.dateTime).toBe(new Date(receipt.at).toISOString())
     rerender(<TaskCard {...props({ timeline: receipt })} />)

@@ -5,7 +5,7 @@ import { defaultWorkspaceDirectory, validateDocumentsDirectory } from '../src/de
 describe('system Documents directory', () => {
   it.each([
     ['darwin', '/Users/a/文档/\n', '/Users/a/文档/komova-workspaces/default-workspace', 'osascript'],
-    ['win32', 'D:\\Redirected Documents\r\n', 'D:\\Redirected Documents\\komova\\default-workspace', 'powershell.exe'],
+    ['win32', 'D:\\Redirected Documents\r\n', 'D:\\Redirected Documents\\komova-workspaces\\default-workspace', 'powershell.exe'],
     ['linux', '/home/a/My Documents\n', '/home/a/My Documents/komova-workspaces/default-workspace', 'xdg-user-dir'],
   ] as const)('uses the %s account directory and preserves spaces and Unicode', async (platform, stdout, path, command) => {
     const run = vi.fn<NativeCommandRunner>(async () => ({ stdout, stderr: '' }))

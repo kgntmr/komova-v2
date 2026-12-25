@@ -247,16 +247,16 @@ describe('WorkspacePicker', () => {
 
   it('ranks name prefixes, substrings and fuzzy hits ahead of path matches', () => {
     const b = mount([
-      { ...workspace('path', 'Archive'), path: '/projects/kmv/Archive' },
-      workspace('fuzzy', 'komova'),
+      { ...workspace('path', 'Archive'), path: '/projects/komova/Archive' },
+      workspace('fuzzy', 'Ko-mo-va'),
       workspace('substring', 'Team Komova'),
       workspace('prefix', 'Komova release'),
     ])
     const search = screen.getByRole('searchbox', { name: 'Search workspaces' })
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull()
-    fireEvent.change(search, { target: { value: 'ＤＳＨ' } })
+    fireEvent.change(search, { target: { value: 'ＫＯＭＯＶＡ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['Komova release', 'Team Komova', 'komova', 'Archive', 'Add workspace…'])
+      .toEqual(['Komova release', 'Team Komova', 'Ko-mo-va', 'Archive', 'Add workspace…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('prefix'))
   })

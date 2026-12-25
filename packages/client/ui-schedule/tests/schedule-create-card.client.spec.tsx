@@ -257,7 +257,7 @@ describe('ScheduleCreateCard', () => {
 
   it('shows the weekly frequency in the active locale', () => {
     render(<ScheduleCreateCard {...props(settled(weeklyTask), vi.fn(), makeTranslate(en))} />)
-    expect(screen.getByText(`每Mon、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(en))}）`)).toBeDefined()
+    expect(screen.getByText(`Weekly on Mon, Wed at 09:00 (${zoneLabel('Asia/Shanghai', makeTranslate(en))})`)).toBeDefined()
   })
 
   it('keeps a pending call as a title row with no open action and no result body', () => {

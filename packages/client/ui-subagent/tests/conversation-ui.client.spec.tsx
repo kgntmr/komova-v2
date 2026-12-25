@@ -335,14 +335,14 @@ describe('SubagentHeaderLineage', () => {
     vi.useFakeTimers()
     const beforeExpand = vi.getTimerCount()
     fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
-    expect(screen.getByRole('treeitem', { name: /indexer.*5秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /indexer.*5s/ })).toBeTruthy()
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    expect(screen.getByRole('treeitem', { name: /indexer.*6秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /indexer.*6s/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse worker descendants' }))
     expect(vi.getTimerCount()).toBe(beforeExpand)
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
     fireEvent.click(screen.getByRole('button', { name: 'Expand worker descendants' }))
-    expect(screen.getByRole('treeitem', { name: /indexer.*7秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /indexer.*7s/ })).toBeTruthy()
   })
 
   it('lazily expands and collapses descendant catalogs with direct-parent navigation', () => {
@@ -928,17 +928,17 @@ describe('CatalogTree', () => {
     const input = props(catalog({ entries }), {}, summaries)
     render(<HeaderCatalog {...input} />)
 
-    const runningRow = screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1分10秒/ })
+    const runningRow = screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1m 10s/ })
     expect(within(runningRow).getByText('4.6K tok')).toBeTruthy()
     expect(within(runningRow).getByText('1m 10s')).toBeTruthy()
-    const finishedRow = screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02分03秒/ })
+    const finishedRow = screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02m 03s/ })
     expect(finishedRow.querySelector('[data-state="done"]')).not.toBeNull()
-    const interruptedRow = screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6秒/ })
+    const interruptedRow = screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6s/ })
     expect(interruptedRow.querySelector('[data-state="idle"]')).not.toBeNull()
     for (const row of [runningRow, finishedRow, interruptedRow]) {
       expect(row.querySelector('[data-state]')?.parentElement?.className).toContain('rowActivitySlot')
     }
-    expect(screen.getByRole('treeitem', { name: /days.*12天05h 06分07秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /days.*12d 05h 06m 07s/ })).toBeTruthy()
     // The exact duration reaches the row's accessible name; the compact cell carries no native title.
     expect(screen.getByText('12d 5h').hasAttribute('title')).toBe(false)
     expect(screen.getByText('1d')).toBeTruthy()
@@ -948,9 +948,9 @@ describe('CatalogTree', () => {
     expect(screen.getByText('~1y')).toBeTruthy()
 
     await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    expect(screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1分11秒/ })).toBeTruthy()
-    expect(screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02分03秒/ })).toBeTruthy()
-    expect(screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6秒/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /running.*4\.6K tok · 1m 11s/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /finished.*completed.*123 tok · 1h 02m 03s/ })).toBeTruthy()
+    expect(screen.getByRole('treeitem', { name: /interrupted.*not running.*123M tok · 6s/ })).toBeTruthy()
   })
 
 
@@ -1575,7 +1575,7 @@ describe('breadcrumb switcher', () => {
       } },
     })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    fireEvent.click(screen.getByRole('button', { name: /^切换Subagents：/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Switch subagent: / }))
     await act(async () => { await Promise.resolve() })
     const menu = within(screen.getByRole('dialog'))
     const worker = menu.getByRole('treeitem', { name: /^worker/ })
@@ -1593,7 +1593,7 @@ describe('breadcrumb switcher', () => {
     }), sessionId: CHILD, lineageSessionId: CHILD }
     const view = render(<HeaderCatalog {...loading} />)
     // Until the catalog loads, the switcher names the Session by its own title.
-    const switcher = screen.getByRole('button', { name: /^切换Subagents：/ })
+    const switcher = screen.getByRole('button', { name: /^Switch subagent: / })
     switcher.focus()
     fireEvent.keyDown(switcher, { key: 'ArrowDown' })
     const menu = screen.getByRole('dialog')
@@ -1654,11 +1654,11 @@ describe('breadcrumb switcher', () => {
 describe('SubagentReadOnlyComposer', () => {
   it('keeps an unknown child read-only until its descriptor is available', () => {
     render(<SubagentReadOnlyComposer matched={{ reason: 'unknown' }} t={t} />)
-    expect(screen.getByRole('status').textContent).toContain('Read子Session后才能OK是否continuable')
+    expect(screen.getByRole('status').textContent).toContain('Read the child session to determine whether it can be continued.')
   })
 
   it('explains that one-shot histories never accept follow-ups', () => {
     render(<SubagentReadOnlyComposer matched={{ reason: 'one-shot' }} t={t} />)
-    expect(screen.getByRole('status').textContent).toContain('one-shotTo-dosUnsupported后续Message')
+    expect(screen.getByRole('status').textContent).toContain('One-shot tasks do not accept follow-ups')
   })
 })

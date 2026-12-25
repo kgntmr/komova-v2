@@ -136,7 +136,7 @@ describe('session format guard through the assembled app', () => {
       },
     })
     expect(result.stderr).toContain(
-      `session "${sessionId}" uses log format v${SESSION_FORMAT_VERSION + 99}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer komova — upgrade Komova to open it`,
+      `session "${sessionId}" uses log format v${SESSION_FORMAT_VERSION + 99}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer version of Komova — upgrade Komova to open it`,
     )
     // macOS reports the temp dir via the /private symlink parent; assert the
     // stable path suffix instead of the realpath-dependent prefix.
@@ -212,7 +212,7 @@ describe('session format guard through the assembled app', () => {
       },
     })
     expect(result.stderr).toContain(
-      `session "${sessionId}" contains event type "future/event" (seq 2) unknown to this Komova instance and not marked ignorable; refusing to interpret the log — it was likely written by a newer komova`,
+      `session "${sessionId}" contains event type "future/event" (seq 2) unknown to this Komova instance and not marked ignorable; refusing to interpret the log — it was likely written by a newer version of Komova`,
     )
     // macOS reports the temp dir via the /private symlink parent; assert the
     // stable path suffix instead of the realpath-dependent prefix.

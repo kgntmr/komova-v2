@@ -57,7 +57,7 @@ function setup(options: {
 }
 
 function trigger(): HTMLButtonElement {
-  return screen.getByRole('button', { name: /^访问模式/ }) as HTMLButtonElement
+  return screen.getByRole('button', { name: /^Access mode/ }) as HTMLButtonElement
 }
 
 describe('PermissionSelect', () => {
@@ -151,8 +151,8 @@ describe('PermissionSelect', () => {
     fireEvent.click(autoOption)
 
     const dialog = screen.getByRole('dialog', { name: 'Enable Auto review (experimental)?' })
-    expect(dialog.textContent).toContain('不使用Sandbox')
-    expect(dialog.textContent).toContain('误放行或误Deny')
+    expect(dialog.textContent).toContain('without a sandbox')
+    expect(dialog.textContent).toContain('falsely allow or deny')
     fireEvent.click(screen.getByRole('checkbox', { name: 'I understand these risks and want to continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enable Auto review' }))
     expect(select).toHaveBeenCalledExactlyOnceWith('auto')

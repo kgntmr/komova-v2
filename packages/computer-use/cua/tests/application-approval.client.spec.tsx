@@ -48,7 +48,7 @@ it.each(['allow', 'reject', 'rememberAllow', 'rememberReject'] as const)('return
     t: makeTranslate(en), resolveText: text => text.en ?? text.en } as ApplicationApprovalProps} />)
   const [name, card] = factory.mock.calls[0]!
   expect(name).toBe('conversation.approval.card')
-  expect(card).toMatchObject({ title: 'Allow吗？', description: '本次To-dos', subject: { name: 'Calculator' } })
+  expect(card).toMatchObject({ title: 'Allow?', description: 'Scope', subject: { name: 'Calculator' } })
   expect(card).not.toHaveProperty('allowLabel')
   expect(card.canAnswer()).toBe(true)
   expect(card.warning).toEqual({ label: en.approvalRisks, title: en.approvalRiskTitle, detail: en.approvalRiskNotice })

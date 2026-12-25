@@ -98,7 +98,7 @@ describe('Toast', () => {
       const glyph = view.getByRole('alert').querySelector('[aria-hidden]')
       expect(glyph?.className).toContain('success')
       expect(glyph?.querySelector('svg')).toBeTruthy()
-      expect(view.getByRole('alert').textContent).toBe('Session archived. You can Undo或filter archived sessions')
+      expect(view.getByRole('alert').textContent).toBe('Session archived. You can Undo or filter archived sessions')
       fireEvent.click(view.getByRole('button', { name: 'Undo' }))
       expect(undo).toHaveBeenCalledTimes(1)
       fireEvent.click(view.getByRole('button', { name: 'filter archived sessions' }))

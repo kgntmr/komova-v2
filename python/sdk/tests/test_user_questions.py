@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from komova import Komova, KomovaClient, KomovaConfig, UserQuestionRequest
+from komova import Komova, KomovaClient, KomovaClientConfig, UserQuestionRequest
 from komova.errors import TransportClosedError
 
 
@@ -71,8 +71,8 @@ for line in sys.stdin:
     return path
 
 
-def config(callback=None) -> KomovaConfig:
-    return KomovaConfig(on_user_question=callback, request_timeout_seconds=5)
+def config(callback=None) -> KomovaClientConfig:
+    return KomovaClientConfig(on_user_question=callback, request_timeout_seconds=5)
 
 
 def initialize(client: KomovaClient, root: Path) -> None:

@@ -31,7 +31,7 @@ it('keeps settings errors concise and cleanup recovery distinct', () => {
   expect(configurationMessage('read', en)).toBe('Settings file error; updates are paused')
   expect(configurationMessage('format', en)).toBe('Settings file error; updates are paused')
   expect(configurationMessage('channel', en)).toBe('Settings file error; updates are paused')
-  expect(configurationMessage('cleanup', en)).toContain('请RestartApplication')
+  expect(configurationMessage('cleanup', en)).toContain('restart the app')
   expect(configurationMessage('cleanup', en)).not.toContain('settings file')
 })
 

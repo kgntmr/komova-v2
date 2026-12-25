@@ -463,7 +463,7 @@ describe('MessageItem arms', () => {
     )
     fireEvent.click(view.getByRole('button', { name: /^Context injection\s*new\/AGENTS\.md, old\/AGENTS\.md$/ }))
     const files = [...view.container.querySelectorAll('[data-context-files] li')].map(node => node.textContent)
-    expect(files).toEqual(['new/AGENTS.mdadded', 'Updated old/AGENTS.md已'])
+    expect(files).toEqual(['new/AGENTS.mdadded', 'old/AGENTS.mdupdated'])
   })
 
   it('keeps an interleaved unknown block in the order the model received it', () => {
@@ -608,7 +608,7 @@ describe('MessageItem arms', () => {
     )
     fireEvent.click(view.getByRole('button', { name: /^Context injection\s*plugin$/ }))
     expect(view.container.querySelector('[data-context-fields] dd')?.textContent)
-      .toMatch(/… truncated，共 \d+ 字符$/)
+      .toMatch(/… truncated, \d+ characters total$/)
   })
 
   it('an empty replacement catalog stays a catalog: it retires every earlier name', () => {
@@ -868,7 +868,7 @@ describe('MessageItem arms', () => {
     expect(view.container.querySelector('[data-context-recall-icon]')).not.toBeNull()
     fireEvent.click(view.getByRole('button', { name: /^Session recall\s*重构 loader, 修 CI$/ }))
     const rows = [...view.container.querySelectorAll('[data-context-recalls] li')].map(node => node.textContent)
-    expect(rows).toEqual(['重构 loader保留 18 条 · 省略 42 条truncated', '修 CI保留 3 条 · 省略 0 条'])
+    expect(rows).toEqual(['重构 loader18 kept · 42 omittedtruncated', '修 CI3 kept · 0 omitted'])
     expect(view.container.querySelector('[data-context-text]')?.textContent).toBe('recalled material')
   })
 
@@ -876,7 +876,7 @@ describe('MessageItem arms', () => {
     const unknownView = render(
       <MessageItem t={t} node={{ kind: 'unknown', seq: 4, type: 'surface/next', data: { x: 1 } } as never} />,
     )
-    expect(unknownView.getByText(/Unknown surface 事件：surface\/next/)).toBeTruthy()
+    expect(unknownView.getByText(/Unknown surface event: surface\/next/)).toBeTruthy()
   })
 
   it.each([
@@ -951,15 +951,15 @@ describe('MessageItem arms', () => {
     expect(summary.getAttribute('aria-expanded')).toBe('false')
     expect(row.dataset.active).toBe('true')
     expect(row.dataset.failed).toBeUndefined()
-    expect(view.getByRole('status').textContent).toBe('Retrying model request（1/2） · 3s')
-    expect(within(summary).getAllByText('Retrying model request（1/2）').length).toBeGreaterThan(0)
+    expect(view.getByRole('status').textContent).toBe('Retrying model request (1/2) · 3s')
+    expect(within(summary).getAllByText('Retrying model request (1/2)').length).toBeGreaterThan(0)
     expect(within(summary).getAllByText('3s').length).toBeGreaterThan(0)
     expect(view.queryByText('Retry delay: ')).toBeNull()
 
     act(() => { vi.advanceTimersByTime(1_100) })
-    expect(view.getByRole('status').textContent).toBe('Retrying model request（1/2） · 2s')
+    expect(view.getByRole('status').textContent).toBe('Retrying model request (1/2) · 2s')
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(view.getByRole('status').textContent).toBe('Retrying model request（1/2） · 1s')
+    expect(view.getByRole('status').textContent).toBe('Retrying model request (1/2) · 1s')
 
     view.rerender(
       <MessageItem
@@ -982,12 +982,12 @@ describe('MessageItem arms', () => {
         }}
       />,
     )
-    expect(view.getByRole('status').textContent).toBe('Retrying model request（2/2） · 4s')
+    expect(view.getByRole('status').textContent).toBe('Retrying model request (2/2) · 4s')
 
     fireEvent.click(summary)
     expect(summary.getAttribute('aria-expanded')).toBe('true')
-    expect(view.getByText('Retry delay: ').parentElement?.textContent).toBe('Retry delay: 3500ms')
-    expect(view.getByText('Failure reason: ').parentElement?.textContent).toBe('Failure reason: 再次断开')
+    expect(view.getByText('Retry delay:').parentElement?.textContent).toBe('Retry delay: 3500ms')
+    expect(view.getByText('Failure reason:').parentElement?.textContent).toBe('Failure reason: 再次断开')
 
     view.rerender(
       <MessageItem t={t} node={{
@@ -1009,7 +1009,7 @@ describe('MessageItem arms', () => {
       />,
     )
     expect(row.dataset.active).toBeUndefined()
-    expect(view.getByRole('status').textContent).toBe('Retried model request（2/2） · 4s')
+    expect(view.getByRole('status').textContent).toBe('Retried model request (2/2) · 4s')
 
     view.rerender(
       <MessageItem t={t} node={{
@@ -1029,7 +1029,7 @@ describe('MessageItem arms', () => {
       }}
       />,
     )
-    expect(view.getByRole('status').textContent).toBe('Retried model request（3/∞） · 4s')
+    expect(view.getByRole('status').textContent).toBe('Retried model request (3/∞) · 4s')
 
     view.rerender(
       <MessageItem t={t} node={{
@@ -1050,7 +1050,7 @@ describe('MessageItem arms', () => {
       }}
       />,
     )
-    expect(view.getByRole('status').textContent).toBe('Model request retry cancelled（1/2） · 4s')
+    expect(view.getByRole('status').textContent).toBe('Model request retry cancelled (1/2) · 4s')
   })
 
   it('keeps the retrying label while the retried request is in flight', () => {
@@ -1062,10 +1062,10 @@ describe('MessageItem arms', () => {
     const view = render(<MessageItem t={t} node={node} retryInFlight />)
     const row = view.container.querySelector('[data-retry-row]') as HTMLElement
     expect(row.dataset.active).toBe('true')
-    expect(view.getByRole('status').textContent).toBe('Retrying model request（1/2） · 1s')
+    expect(view.getByRole('status').textContent).toBe('Retrying model request (1/2) · 1s')
     view.rerender(<MessageItem t={t} node={node} />)
     expect(row.dataset.active).toBeUndefined()
-    expect(view.getByRole('status').textContent).toBe('Retried model request（1/2） · 1s')
+    expect(view.getByRole('status').textContent).toBe('Retried model request (1/2) · 1s')
   })
 
   it('marks an empty model answer with the warning glyph', () => {
@@ -1130,11 +1130,11 @@ describe('formatMessageClock', () => {
   })
 
   it('prefixes month and day across days in the same year', () => {
-    expect(formatMessageClock(new Date(2026, 0, 1, 14, 24).getTime(), t, now)).toBe('1月1日 14:24')
+    expect(formatMessageClock(new Date(2026, 0, 1, 14, 24).getTime(), t, now)).toBe('1/1 14:24')
   })
 
   it('prefixes year, month, and day across years', () => {
-    expect(formatMessageClock(new Date(2025, 11, 31, 9, 5).getTime(), t, now)).toBe('2025年12月31日 09:05')
+    expect(formatMessageClock(new Date(2025, 11, 31, 9, 5).getTime(), t, now)).toBe('2025-12-31 09:05')
   })
 
   it('arms the next local midnight from an in-day instant', () => {
@@ -1168,7 +1168,7 @@ describe('useCalendarDay boundary refresh', () => {
     act(() => {
       vi.advanceTimersByTime(msUntilNextLocalMidnight(dayStart) + 1)
     })
-    expect(screen.getByText('7月29日 14:24')).toBeTruthy()
+    expect(screen.getByText('7/29 14:24')).toBeTruthy()
   })
 })
 

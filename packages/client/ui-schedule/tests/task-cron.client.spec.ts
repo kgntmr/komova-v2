@@ -40,7 +40,7 @@ describe('Vixie star flags mirrored from the Host', () => {
     const conjunction = cronPreview(parsed('0 9 */2 * 1'), tEn, 'en')
     expect(conjunction).toContain(' and ')
     expect(conjunction).not.toContain(' or ')
-    expect(cronPreview(parsed('0 9 */2 * 1'), tEn, 'en')).toContain('且')
+    expect(cronPreview(parsed('0 9 */2 * 1'), tEn, 'en')).toContain(' and ')
     // Without a star on either side the fields stay alternatives.
     expect(cronPreview(parsed('0 9 1 * 1'), tEn, 'en')).toContain(' or ')
   })
@@ -59,7 +59,7 @@ describe('Vixie star flags mirrored from the Host', () => {
     expect(cronPreview(parsed('0 9 1 * 0-6'), tEn, 'en')).toBe('Every day at 09:00')
     // Neither side covers every value: both are named as alternatives.
     expect(cronPreview(parsed('0 9 1,2 * 1,3'), tEn, 'en')).toBe('Day 1, 2 of every month or Mon, Wed at 09:00')
-    expect(cronPreview(parsed('0 9 1,2 * 1,3'), tEn, 'en')).toBe('Day 1、2 of every month or 周一、Wed 09:00')
+    expect(cronPreview(parsed('0 9 1,2 * 1,3'), tEn, 'en')).toBe('Day 1, 2 of every month or Mon, Wed at 09:00')
   })
 })
 

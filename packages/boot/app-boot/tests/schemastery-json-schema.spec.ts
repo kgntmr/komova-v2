@@ -321,7 +321,7 @@ describe('Schemastery input projection', () => {
     const result = project(schema)
     expect(JSON.stringify(result.schema)).toContain('credential-ref')
     expect(JSON.stringify(result.schema)).toContain('Credential reference')
-    expect(JSON.stringify(result.schema)).toContain('凭据引用')
+    expect(JSON.stringify(result.schema)).toContain('Credential reference')
     expect(JSON.stringify(project(Schema.natural().role('ms').default(100)).schema)).toContain('ms')
     expect(JSON.stringify(project(Schema.string().role('secret')).schema)).toContain('secret')
   })

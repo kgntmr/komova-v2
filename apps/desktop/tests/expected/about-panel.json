@@ -12,7 +12,7 @@
       "iconPath": "<app icon>"
     }
   },
-  "darwin:zh-CN": {
+  "darwin:en": {
     "menu": [
       { "label": "About Komova", "role": "about" },
       { "type": "separator" }
@@ -25,7 +25,7 @@
       "iconPath": "<app icon>"
     }
   },
-  "win32:zh-CN": {
+  "win32:en": {
     "menu": [
       { "label": "About Komova" },
       { "type": "separator" }
@@ -51,7 +51,7 @@
       "iconPath": "<app icon>"
     }
   },
-  "linux:zh-CN": {
+  "linux:en": {
     "menu": [
       { "label": "About Komova" },
       { "type": "separator" }

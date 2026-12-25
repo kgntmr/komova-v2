@@ -341,11 +341,11 @@ describe('SessionArchiveConfirmDialog', () => {
       { kind: 'schedule', items: [{ id: 'schedule-1', label: 'check the build' }] },
     ])
     const dialog = screen.getByRole('dialog', { name: 'Stop and archive this session?' })
-    expect(dialog.textContent).toContain('“Busy session”仍有正在进行的工作')
+    expect(dialog.textContent).toContain('“Busy session” still has work in progress')
     const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
     expect(lines).toEqual([
       'The turn in progress',
-      '2 running subagent: reviewer、child-2',
+      '2 running subagents: reviewer, child-2',
       '1 background job: pnpm run build',
       '1 scheduled reminder: check the build',
     ])
@@ -590,7 +590,7 @@ describe('RowActionToast', () => {
   it('the stopped-and-archived notice offers the same undo and filter actions under its own wording', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'stoppedAndArchived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Stopped and Archive. You can undo或filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Session stopped and archived. You can undo or filter archived sessions')
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
@@ -619,7 +619,7 @@ describe('RowActionToast', () => {
   it('the archived notice takes itself down, then undoes the archive or shows the archived rows', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo或filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
@@ -639,7 +639,7 @@ describe('RowActionToast', () => {
   it('reports a Workspace archive count with the filter action and no undo', async () => {
     const { dismissToast, showArchived, notify } = await toastSurface()
     notify({ kind: 'workspaceSessionsArchived', count: 3 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 3 个Sessions. You can filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 3 sessions. You can filter archived sessions')
     expect(screen.queryByRole('button', { name: 'undo' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledOnce()
@@ -649,13 +649,13 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as hidden for the Workspace archive notice', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 2 个Sessions. You can filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions. You can filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the Workspace archive filter action while the %s filter shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 2 session')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -674,7 +674,7 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as the hidden default and keeps the filter action', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo或filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the filter action while the %s filter already shows archived rows', async (archivedFilter) => {

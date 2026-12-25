@@ -73,7 +73,7 @@ function candidates(ctx: Context): (KomovaAuthCandidate | KomovaAuthUnresolved)[
 
 function unresolvedMessage(candidate: KomovaAuthUnresolved): string {
   const error = candidate.error instanceof Error ? candidate.error.message : String(candidate.error)
-  return `The DeepSeek ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
+  return `The ${candidate.kind === 'account' ? 'Komova' : 'DeepSeek'} ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
 }
 
 /** Ready while a kind has a credential, failed at a kind whose settings do not resolve, else waiting for a credential. */

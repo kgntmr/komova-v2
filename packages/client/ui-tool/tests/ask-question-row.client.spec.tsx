@@ -255,7 +255,7 @@ describe('AskQuestionRow', () => {
     // timeout lands; the projection is what says the question is over.
     render(<AskQuestionRow {...rowProps(resultNode(READABLE_ARGS, PENDING_RESULT))} />)
 
-    expect(screen.getByText('Ended')).toBeTruthy()
+    expect(screen.getByText('closed')).toBeTruthy()
     expect(screen.queryByRole('button', { name: PILL.reopen })).toBeNull()
     expect(screen.queryByRole('button', { name: PILL.review })).toBeNull()
     fireEvent.click(screen.getByRole('button', { expanded: false }))
@@ -300,7 +300,7 @@ describe('AskQuestionRow', () => {
     })
     render(<AskQuestionRow {...rowProps(repaired, { settled: { c1: [] }, reviewPanel })} />)
 
-    expect(screen.getByText('Ended')).toBeTruthy()
+    expect(screen.getByText('closed')).toBeTruthy()
     expect(screen.queryByRole('button', { name: PILL.review })).toBeNull()
     expect(reviewPanel).not.toHaveBeenCalled()
   })
@@ -343,7 +343,7 @@ describe('AskQuestionRow', () => {
 
   it('a reply that settled the call without answers leaves the row closed', () => {
     render(<AskQuestionRow {...rowProps(resultNode(READABLE_ARGS, PENDING_RESULT), { settled: { c1: [] } })} />)
-    expect(screen.getByText('Ended')).toBeTruthy()
+    expect(screen.getByText('closed')).toBeTruthy()
     expect(screen.queryByRole('button', { name: PILL.review })).toBeNull()
     expect(screen.queryByRole('button', { name: PILL.reopen })).toBeNull()
   })
@@ -577,7 +577,7 @@ describe('AskQuestionRow', () => {
     // ASK_CANCELLED: the ask_user_question handler's cancel error.
     const view = render(<AskQuestionRow {...rowProps(resultNode(READABLE_ARGS, null,
       { isError: true, error: { name: 'UserQuestionError', code: 'ASK_CANCELLED' } }))} />)
-    expect(screen.getByText('Cancelled')).toBeTruthy()
+    expect(screen.getByText('cancelled')).toBeTruthy()
     expect(view.container.querySelector('[data-state="ok"]')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { expanded: false }))
     expect(screen.getByText('This question set was cancelled before answers were submitted.')).toBeTruthy()
@@ -608,7 +608,7 @@ describe('AskQuestionRow', () => {
   ])('cancelled result keeps raw diagnostics for $label', ({ args }) => {
     const view = render(<AskQuestionRow {...rowProps(resultNode(args, null,
       { isError: true, error: { name: 'UserQuestionError', code: 'ASK_CANCELLED' } }))} />)
-    expect(screen.getByText('Cancelled')).toBeTruthy()
+    expect(screen.getByText('cancelled')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { expanded: false }))
     expect(view.container.querySelector('[class*="ioCard"]')).not.toBeNull()
   })
@@ -618,7 +618,7 @@ describe('AskQuestionRow', () => {
       { isError: true, error: { name: 'Interrupted', code: 'interrupted' } }))} />)
     expect(view.container.querySelector('[data-state="stopped"]')).not.toBeNull()
     expect(view.container.querySelector('[data-state="stopped"] svg')).not.toBeNull()
-    expect(screen.queryByText('Cancelled')).toBeNull()
+    expect(screen.queryByText('cancelled')).toBeNull()
     expect(screen.getByText(ARGS)).toBeTruthy()
   })
 

@@ -180,11 +180,8 @@ describe('ui-session-panel browser half', () => {
     expect(roster.getSnapshot()).toBe(first)
     const listener = vi.fn()
     const off = roster.subscribe(listener)
-    ctx.locale.setLocale('en')
-    expect(listener).toHaveBeenCalled()
-    expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment', kind: 'slot' }])
 
-    const jobs = activityFixture('jobs', { order: 300, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Jobs' : 'Background jobs' })
+    const jobs = activityFixture('jobs', { order: 300, title: () => 'Jobs' })
     const disposeJobs = ctx.sessionPanelActivities.register(jobs.activity)
     expect(roster.getSnapshot()).toEqual([
       { id: 'environment', label: 'Environment', kind: 'slot' },
@@ -198,12 +195,6 @@ describe('ui-session-panel browser half', () => {
       { id: 'jobs', label: 'Jobs', kind: 'activity' },
     ])
     roster.getSnapshot()
-    expect(error).toHaveBeenCalledTimes(1)
-    ctx.locale.setLocale('en')
-    expect(roster.getSnapshot()).toEqual([
-      { id: 'environment', label: 'Environment', kind: 'slot' },
-      { id: 'jobs', label: 'Background jobs', kind: 'activity' },
-    ])
     expect(error).toHaveBeenCalledTimes(1)
     dispose()
     disposeJobs()

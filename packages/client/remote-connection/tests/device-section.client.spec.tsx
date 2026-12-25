@@ -181,7 +181,7 @@ it('shows a pairing applicant without a sign-out action until its login is admit
 
   setPresence([{ source: 'kmv/admission', status: 'preparing' }])
   expect(row.getByText('Waiting for connection')).toBeTruthy()
-  expect(row.getByRole('button', { name: 'Sign out：Pixel 8' })).toBeTruthy()
+  expect(row.getByRole('button', { name: 'Sign out on Pixel 8' })).toBeTruthy()
   const provider = { source: 'observer', status: 'pending', streamId: brandString<DevicePresenceId>('probe') }
   setPresence([provider, { source: 'kmv/gateway', status: 'live' }])
   expect(row.getByText('Online')).toBeTruthy()

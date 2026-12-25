@@ -27,7 +27,7 @@ const input = (overrides: Partial<CrashReportInput> = {}): CrashReportInput => (
     errno: -4058, code: 'ENOENT', syscall: 'open', path: 'C:\\Temp\\kmv-subprocess-x\\out.log',
   }),
   rendererConsole: [],
-  app: { name: 'Komova', version: '0.1.7', platform: 'win32', arch: 'x64', electron: '44.0.0', node: '24.18.1', locale: 'en_US' },
+  app: { name: 'Komova', version: '0.1.7', platform: 'win32', arch: 'x64', electron: '44.0.0', node: '24.18.1', locale: 'zh_CN' },
   time: new Date('2026-09-22T10:30:00.123Z'),
   ...overrides,
 })

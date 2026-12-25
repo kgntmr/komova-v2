@@ -9,7 +9,7 @@ afterEach(cleanup)
 
 it.each([
   { dictionary: en, seconds: 7200, interval: '2 hours' },
-  { dictionary: en, seconds: 3600, interval: '1h' },
+  { dictionary: en, seconds: 3600, interval: '1 hour' },
   { dictionary: en, seconds: 5400, interval: '90 minutes' },
   { dictionary: en, seconds: 90, interval: '90 seconds' },
 ])('shows $seconds seconds using the configured limit and locale', async ({ dictionary, seconds, interval }) => {

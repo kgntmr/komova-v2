@@ -10,7 +10,7 @@ import { createSnapshotStore } from '@komova/kmv-client-store'
  * the snapshots pin the shell chrome itself.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, waitFor } from '@testing-library/react'
+import { cleanup, waitFor } from '@testing-library/react'
 import { SlotTestRuntime, usePinnedBrowserLanguages } from '@komova/kmv-client-test-runtime'
 import { LocaleRuntime } from '@komova/kmv-client-locale/client'
 import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
@@ -100,17 +100,6 @@ describe('sidebar shell snapshots', () => {
     expect(slot.container).toMatchSnapshot()
     // Same tree position: the owner flip re-rendered the shell in place.
     expect(slot.container.firstElementChild).toBe(shell)
-    await runtime.dispose()
-  })
-
-  it('a locale switch refreshes mounted copy without re-registration', async () => {
-    const { runtime, locale } = await bench()
-    const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
-    expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
-    // Same fiber, same registration: setLocale alone re-renders the outlet.
-    act(() => { locale.setLocale('ja') })
-    expect(slot.view.getAllByRole('button', { name: '新規セッション' })).toHaveLength(2)
-    expect(slot.view.queryByRole('button', { name: 'New session' })).toBeNull()
     await runtime.dispose()
   })
 

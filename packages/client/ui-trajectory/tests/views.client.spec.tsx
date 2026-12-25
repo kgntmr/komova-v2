@@ -576,7 +576,7 @@ describe('tab switching in ConversationRoot', () => {
 
     fireEvent.keyDown(screen.getByRole('row', { name: /TOOL/ }), { key: 'Enter' })
     expect(screen.getByRole('complementary', { name: 'Event details' })).toBeTruthy()
-    expect(screen.getByText('第 1 turns · 第 1 steps')).toBeTruthy()
+    expect(screen.getByText('Turn 1 · Step 1')).toBeTruthy()
     expect(screen.getByText('Completed')).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Result' })).toBeTruthy()
 
@@ -1399,11 +1399,11 @@ describe('TrajectoryView state', () => {
     expect(screen.queryByRole('row', { name: /SUBTOOL.*bash/ })).toBeNull()
     expect(screen.getByRole('row', { name: /TOOL.*run_code/ })).toBeTruthy()
     expect(screen.getByRole('row', { name: /TOOL.*write/ })).toBeTruthy()
-    expect(screen.getByRole('row', { name: /Collapse的Subcalls/ }).textContent).toBe('…3 个Tool calls · bash, read, grep')
+    expect(screen.getByRole('row', { name: /Collapsed subcalls/ }).textContent).toBe('…3 tool calls · bash, read, grep')
     fireEvent.click(screen.getByRole('button', { name: 'Expand subcalls' }))
     expect(screen.getByRole('row', { name: /SUBTOOL.*bash/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
-    fireEvent.keyDown(screen.getByRole('row', { name: /Collapse的Subcalls/ }), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByRole('row', { name: /Collapsed subcalls/ }), { key: 'Enter' })
     expect(screen.getByRole('row', { name: /SUBTOOL.*bash/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search trajectory' }), { target: { value: 'bash' } })
@@ -1414,7 +1414,7 @@ describe('TrajectoryView state', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Collapse turns' }))
     view.rerender(<TrajectoryView {...props} viewRequest={{ view: 'trajectory', focus: { kind: 'tool-call', callId: 'grandchild' } }} />)
     expect(screen.getByRole('row', { name: /SUBTOOL.*grep/ }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.queryByRole('row', { name: /Collapse的/ })).toBeNull()
+    expect(screen.queryByRole('row', { name: /Collapsed (?:turn|assistant)/ })).toBeNull()
   })
 
   it.each(['click', 'Enter', ' '])('expands a subcall summary with %j', (activation) => {
@@ -1424,12 +1424,12 @@ describe('TrajectoryView state', () => {
       {...standaloneDuration()}
     />)
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
-    const summary = screen.getByRole('row', { name: /Collapse的Subcalls.*3 个Tool calls/ })
+    const summary = screen.getByRole('row', { name: /Collapsed subcalls.*3 tool calls/ })
     expect(summary.tabIndex).toBe(0)
     if (activation === 'click') fireEvent.click(summary)
     else fireEvent.keyDown(summary, { key: activation })
     expect(screen.getAllByRole('row', { name: /SUBTOOL/ })).toHaveLength(3)
-    expect(screen.queryByRole('row', { name: /Collapse的Subcalls/ })).toBeNull()
+    expect(screen.queryByRole('row', { name: /Collapsed subcalls/ })).toBeNull()
   })
 
   it.each([
@@ -1444,14 +1444,14 @@ describe('TrajectoryView state', () => {
     />)
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
     for (const kind of outer) {
-      fireEvent.click(screen.getByRole('button', { name: `Collapse所有${kind}` }))
+      fireEvent.click(screen.getByRole('button', { name: `Collapse ${kind.toLowerCase()}` }))
     }
-    expect(screen.getAllByRole('row', { name: /Collapse的/ })).toHaveLength(1)
-    expect(screen.queryByRole('row', { name: /Collapse的Subcalls/ })).toBeNull()
+    expect(screen.getAllByRole('row', { name: /Collapsed (?:turn|assistant)/ })).toHaveLength(1)
+    expect(screen.queryByRole('row', { name: /Collapsed subcalls/ })).toBeNull()
     for (const kind of outer.toReversed()) {
-      fireEvent.click(screen.getByRole('button', { name: `Expand所有${kind}` }))
+      fireEvent.click(screen.getByRole('button', { name: `Expand ${kind.toLowerCase()}` }))
     }
-    expect(screen.getByRole('row', { name: /Collapse的Subcalls/ })).toBeTruthy()
+    expect(screen.getByRole('row', { name: /Collapsed subcalls/ })).toBeTruthy()
     expect(screen.getByRole('row', { name: /TOOL.*write/ })).toBeTruthy()
     expect(screen.queryByRole('row', { name: /SUBTOOL/ })).toBeNull()
   })

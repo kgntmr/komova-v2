@@ -1013,14 +1013,14 @@ describe('WorkspaceBrowser', () => {
       fireEvent.click(overflow)
       expectVisible(visible)
     }
-    expect(screen.queryByRole('button', { name: /Expand其余/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Expand \d+ more/ })).toBeNull()
     const collapse = screen.getByRole('button', { name: 'Show less' })
     labels.push(collapse.textContent ?? '')
     expect(labels).toMatchInlineSnapshot(`
       [
-        "Expand其余 12 个Sessions",
-        "Expand其余 7 个Sessions",
-        "Expand其余 2 个Sessions",
+        "Show 12 more sessions",
+        "Show 7 more sessions",
+        "Show 2 more sessions",
         "Show less",
       ]
     `)
@@ -2528,9 +2528,9 @@ describe('WorkspaceBrowser', () => {
     const dialog = screen.getByRole('dialog', { name: 'Delete workspace' })
     // The removal is a warning: its title carries the warning mark.
     expect(within(dialog).getByRole('heading', { name: 'Delete workspace' }).querySelector('svg')).not.toBeNull()
-    expect(dialog.textContent).toContain('将把“Alpha”从Workspaces列表中Remove')
-    expect(dialog.textContent).toContain('File夹与Sessions记录会保留')
-    expect(dialog.textContent).toContain('其Sessions将显示在“Ungrouped”下')
+    expect(dialog.textContent).toContain('This removes “Alpha” from the workspace list')
+    expect(dialog.textContent).toContain('The folder and session logs will be kept')
+    expect(dialog.textContent).toContain('Its sessions will appear under Ungrouped')
 
     const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' })
     fireEvent.click(confirm)

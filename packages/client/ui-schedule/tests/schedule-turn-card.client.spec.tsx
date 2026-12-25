@@ -578,7 +578,7 @@ describe('ScheduleTurnCard', () => {
     render(<ScheduleTurnCard {...cardProps(
       [settledBlock(weeklyTask)], openTaskDetail, makeTranslate(en),
     )} />)
-    expect(screen.getByText(`每Mon、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(en))}）`)).toBeDefined()
+    expect(screen.getByText(`Weekly on Mon, Wed at 09:00 (${zoneLabel('Asia/Shanghai', makeTranslate(en))})`)).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Open task details: Check the deployment' }))
     expect(openTaskDetail).toHaveBeenCalledExactlyOnceWith('task-weekly' as ScheduleId)
   })

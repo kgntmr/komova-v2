@@ -26,7 +26,7 @@ const signedOut: SpeechPreparationState = { phase: 'unavailable', reason: 'sign-
 
 function catalog(options: { cloud?: SpeechPreparationState; local?: SpeechPreparationState; mode?: 'auto' | 'explicit'; selected?: SpeechProviderId; language?: string }): SpeechCatalog {
   const providers: SpeechProviderView[] = []
-  if (options.local) providers.push({ id: LOCAL, name: 'SenseVoiceSmall (INT8)', location: 'host-local', languages: ['auto', 'en', 'yue', 'ja', 'ko'], preparation: options.local,
+  if (options.local) providers.push({ id: LOCAL, name: 'SenseVoiceSmall (INT8)', location: 'host-local', languages: ['auto', 'zh', 'en', 'yue', 'ja', 'ko'], preparation: options.local,
     setupEstimate: { recommendedDiskBytes: 1e9, expectedMemoryBytes: 1e9, minimumMinutes: 1, maximumMinutes: 10 } })
   if (options.cloud) providers.push({ id: CLOUD, name: 'DeepSeek', location: 'cloud', languages: ['auto'], preparation: options.cloud })
   return { providers, maxAudioBytes: 1000, maxDurationSeconds: 120,
@@ -49,8 +49,8 @@ describe('guidance', () => {
   it('labels providers by processing location and offers every listed language in menu order', () => {
     const both = catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' } })
     expect(both.providers.map(row => providerLabel(row, t))).toEqual(['SenseVoiceSmall (INT8) local recognition', 'DeepSeek cloud recognition'])
-    expect(offeredLanguages(both, ['auto', 'en', 'ja', 'es'])).toEqual(['auto', 'en', 'ja', 'yue', 'ko'])
-    expect(offeredLanguages(catalog({ local: { phase: 'ready' }, selected: LOCAL }), ['auto', 'es', 'zh'])).toEqual(['auto', 'en', 'yue', 'ja', 'ko'])
+    expect(offeredLanguages(both, ['auto', 'zh', 'en', 'ja', 'es'])).toEqual(['auto', 'zh', 'en', 'ja', 'yue', 'ko'])
+    expect(offeredLanguages(catalog({ local: { phase: 'ready' }, selected: LOCAL }), ['auto', 'es', 'zh'])).toEqual(['auto', 'zh', 'en', 'yue', 'ja', 'ko'])
     expect(offeredLanguages(null, ['auto'])).toEqual([])
   })
 })
@@ -237,9 +237,9 @@ describe('preferences', () => {
     expect(screen.getByText('Currently using: SenseVoiceSmall (INT8) local recognition')).toBeTruthy()
     expect(screen.getByText(en.cloudBilling)).toBeTruthy()
     const guide = screen.getByRole<HTMLAnchorElement>('link', { name: en.cloudGuide })
-    expect([guide.href, guide.target, guide.rel]).toEqual(['https://api-docs.deepseek.com/zh-cn/guides/asr', '_blank', 'noopener noreferrer'])
+    expect([guide.href, guide.target, guide.rel]).toEqual(['https://api-docs.deepseek.com/guides/asr', '_blank', 'noopener noreferrer'])
     expect(screen.getByText(en['selection.autoHelp'])).toBeTruthy()
-    expect(screen.getAllByText(/本地识别$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/local recognition$/).length).toBeGreaterThan(0)
     // Automatic lists cloud before local regardless of which one is in use.
     expect(cardIds()).toEqual([CLOUD, LOCAL])
     expect(screen.getByText(en['unavailable.sign-in-required'])).toBeTruthy()
@@ -256,8 +256,8 @@ describe('preferences', () => {
     const language = screen.getByLabelText<HTMLSelectElement>(en.language)
     expect(language.disabled).toBe(false)
     expect(language.value).toBe('zh')
-    expect(within(language).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(['auto', 'en', 'ja', 'yue', 'ko'])
-    expect(within(language).getAllByRole('option').map(option => option.textContent).slice(0, 3)).toEqual([en.auto, en.en, en.en])
+    expect(within(language).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(['auto', 'zh', 'en', 'ja', 'yue', 'ko'])
+    expect(within(language).getAllByRole('option').map(option => option.textContent).slice(0, 3)).toEqual([en.auto, en.zh, en.en])
     expect(screen.getByText(en['languageFallback.cloud'])).toBeTruthy()
     fireEvent.change(language, { target: { value: 'en' } })
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ language: 'en' }) })

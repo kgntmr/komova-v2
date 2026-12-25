@@ -69,7 +69,7 @@ describe('assertVersion', () => {
       refusal = error
     }
     expect(refusal).toBeInstanceOf(SessionFormatUnsupportedError)
-    expect((refusal as Error).message).toContain('written by a newer komova — upgrade Komova to open it')
+    expect((refusal as Error).message).toContain('written by a newer version of Komova — upgrade Komova to open it')
     expect((refusal as Error).message).toContain(`(raw log: ${LOCATION.path})`)
     expect((refusal as SessionFormatUnsupportedError).location).toBe(LOCATION)
   })
@@ -93,7 +93,7 @@ describe('assertVersion', () => {
 describe('sessionFormatVersionRefusal', () => {
   it('states the direction for newer and older stored versions', () => {
     expect(sessionFormatVersionRefusal('s', SESSION_FORMAT_VERSION + 1))
-      .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION + 1}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer komova — upgrade Komova to open it`)
+      .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION + 1}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer version of Komova — upgrade Komova to open it`)
     expect(sessionFormatVersionRefusal('s', SESSION_FORMAT_VERSION - 1))
       .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION - 1}, older than the supported v${SESSION_FORMAT_VERSION}, and this build ships no upgrade path for it`)
   })
@@ -127,7 +127,7 @@ describe('validateStoredEvents', () => {
     ] as unknown as SessionEvent[]
     expect(() => validateStoredEvents(m, events)).toThrow(SessionFormatUnsupportedError)
     expect(() => validateStoredEvents(m, events)).toThrow(
-      'session "unknown-type" contains event type "mystery/event" (seq 0) unknown to this komova',
+      'session "unknown-type" contains event type "mystery/event" (seq 0) unknown to this Komova instance',
     )
     // With an artifact, the refusal points at the raw log.
     let refusal: unknown

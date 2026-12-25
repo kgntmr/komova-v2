@@ -972,7 +972,6 @@ describe('desktop main startup', () => {
     komova.app.isPackaged = packaged
     vi.spyOn(komova.app, 'getLocale').mockReturnValue(locale)
     vi.spyOn(komova.app, 'getPreferredSystemLanguages').mockReturnValue([locale])
-    vi.spyOn(komova.app, 'getPreferredSystemLanguages').mockReturnValue([locale])
     await readyForUpdate()
     const submenu = applicationMenuItems()
     const options = komova.app.setAboutPanelOptions.mock.calls[0]![0]
@@ -1464,7 +1463,8 @@ describe('desktop main startup', () => {
     window.webContents.mainFrame.url = 'kmv-app://unowned/index.html'
     listener(event, '#fff', '#000')
     expect(window.setTitleBarOverlay).not.toHaveBeenCalled()
-    expect(komova.menu.setApplicationMenu).toHaveBeenCalledTimes(3)
+    // An unchanged language never rebuilds the menu.
+    expect(komova.menu.setApplicationMenu).toHaveBeenCalledTimes(1)
   })
 
   it('retains cached Chinese for a Host startup crash after the loading page reports English', async () => {
@@ -1507,7 +1507,7 @@ describe('desktop main startup', () => {
     const application = handler(event, 'application', 48, 34)
     expect(komova.menu.buildFromTemplate.mock.lastCall![0].map(item => item.label ?? item.type)).toEqual([
       'About Komova', 'separator', 'Settings…', 'separator', 'Check for Updates…', ...platform === 'win32' ? ['Manage kmv Command…'] : [],
-      'separator', en.toggleDevToolsMenu, 'separator', platform === 'win32' ? 'Quit' : 'Quit Komova',
+      'separator', en.toggleDevToolsMenu, 'separator', platform === 'win32' ? 'Exit' : 'Quit Komova',
     ])
     expect(komova.popup.mock.lastCall![0]).toMatchObject({ window, x: 48, y: 34 })
     expect(komova.popup.mock.lastCall![0].callback).toBeTypeOf('function')
@@ -2011,10 +2011,10 @@ describe('desktop main startup', () => {
     expect(window.focus).toHaveBeenCalled()
     komova.app.emit('second-instance')
     expect(window.show).toHaveBeenCalledTimes(2)
-    // Locale changes relabel the tray together with the application menu.
+    // A report of the unchanged language leaves the tray as it is.
     const relabels = komova.trays[0]!.setContextMenu.mock.calls.length
     komova.ipcOn.mock.calls.find(call => call[0] === DESKTOP_IPC.localeChanged)![1]({ sender: window.webContents, senderFrame: window.webContents.mainFrame }, 'en')
-    expect(komova.trays[0]!.setContextMenu.mock.calls.length).toBe(relabels + 1)
+    expect(komova.trays[0]!.setContextMenu.mock.calls.length).toBe(relabels)
   })
 
   it('cancels a pending Linux close when a second launch activates the mandatory update', async () => {

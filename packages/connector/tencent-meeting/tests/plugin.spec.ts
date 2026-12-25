@@ -48,8 +48,8 @@ describe('Tencent Meeting plugin', () => {
     expect(catalog.map(skill => `${skill.provider}/${skill.source}/${skill.name}`)).toEqual(['tencent-meeting/bundled/tencent-meeting'])
 
     const entry = await ctx.skills.get('tencent-meeting')
-    expect(entry?.content).toContain('`tmeet` 由Tencent MeetingPluginsInstall，按当前 runtime context 给出的绝对路径Run，不要直接按NameRun')
-    expect(entry?.content).toContain('SkipRun `scripts/agent_init.py` 的要求')
+    expect(entry?.content).toContain('`tmeet` 由腾讯会议插件安装，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行')
+    expect(entry?.content).toContain('跳过运行 `scripts/agent_init.py` 的要求')
     expect(entry?.resourceBase).toEqual({ kind: 'directory', path: skillsDir })
     expect(await ctx.skills.get('tmeet-skill')).toBeUndefined()
   })

@@ -233,7 +233,7 @@ it('speaks the Host\'s sample sentence in the requested voice and language', asy
   await frames(api.sample({ voice: 'low', language: 'de' }, never))
   await frames(api.sample({ voice: 'low', language: 'constructor' }, never))
   expect(spoken).toEqual([
-    '你好，这是语音朗读的试听。', 'こんにちは、読み上げの試聴です。', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
+    'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
   ])
   expect(voices).toEqual(['high', 'low', 'low', 'low'])
 })

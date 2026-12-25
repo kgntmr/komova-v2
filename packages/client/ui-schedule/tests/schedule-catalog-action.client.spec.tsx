@@ -495,7 +495,7 @@ describe('ScheduleCatalogAction rows', () => {
     expect(formatScheduleFrequency(item, makeTranslate(en)))
       .toBe(`Weekly on Mon, Wed at 09:00 (${zoneLabel('Asia/Shanghai', makeTranslate(managerEn))})`)
     expect(formatScheduleFrequency(item, makeTranslate(en)))
-      .toBe(`每Mon、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(managerEn))}）`)
+      .toBe(`Weekly on Mon, Wed at 09:00 (${zoneLabel('Asia/Shanghai', makeTranslate(managerEn))})`)
   })
 
   it('labels a weekly rule with whole seconds and for a single weekday', () => {
@@ -510,7 +510,7 @@ describe('ScheduleCatalogAction rows', () => {
     expect(formatScheduleFrequency(milliseconds, makeTranslate(en)))
       .toBe('Weekly on Mon, Tue, Wed, Thu, Fri, Sat, Sun at 09:00 (UTC+00:00)')
     expect(formatScheduleFrequency(milliseconds, makeTranslate(en)))
-      .toBe('Weekly on 一、二、三、四、五、六、日 at 09:00 (UTC+00:00)')
+      .toBe('Weekly on Mon, Tue, Wed, Thu, Fri, Sat, Sun at 09:00 (UTC+00:00)')
   })
 
   it('labels a cron rule with its described sentence and zone', () => {
@@ -520,7 +520,7 @@ describe('ScheduleCatalogAction rows', () => {
     expect(formatScheduleFrequency(item, makeTranslate(en)))
       .toBe(`Mon–Fri at 09:00 (${zoneLabel('America/New_York', makeTranslate(managerEn))})`)
     expect(formatScheduleFrequency(item, makeTranslate(en)))
-      .toBe(`Mon–五 09:00（${zoneLabel('America/New_York', makeTranslate(managerEn))}）`)
+      .toBe(`Mon–Fri at 09:00 (${zoneLabel('America/New_York', makeTranslate(managerEn))})`)
   })
 
   it('omits a cron rule zone equal to the host zone and names another zone', () => {
@@ -534,7 +534,7 @@ describe('ScheduleCatalogAction rows', () => {
     expect(formatScheduleFrequency(item, t, { system: 'UTC', label: zone => zoneLabel(zone, named) }))
       .toBe(`Every 15 minutes (${zoneLabel('Asia/Shanghai', named)})`)
     expect(formatScheduleFrequency(item, makeTranslate(en), { system: 'UTC', label: zone => zoneLabel(zone, makeTranslate(managerEn)) }))
-      .toBe(`Every 15 minute（${zoneLabel('Asia/Shanghai', makeTranslate(managerEn))}）`)
+      .toBe(`Every 15 minutes (${zoneLabel('Asia/Shanghai', makeTranslate(managerEn))})`)
   })
 
   it('labels a rule this parser cannot describe as Custom', () => {

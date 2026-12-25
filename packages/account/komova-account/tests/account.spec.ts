@@ -1345,7 +1345,7 @@ it.each([null, []])('rejects invalid initialization and exchange payload fields:
   await f.wait('waiting-browser')
   const callback = await fetch(f.callback(), { redirect: 'manual' })
   expect(callback.status).toBe(200)
-  expect(await callback.text()).toContain('Could not sign in')
+  expect(await callback.text()).toContain('Sign-in failed')
   expect((await f.wait('failed')).status).toBe('signed-out')
 })
 

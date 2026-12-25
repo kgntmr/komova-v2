@@ -12,6 +12,7 @@ import { bundlePatchPaths, composeEntries, initProfile, readProfileManifest } fr
 import { OPTIONAL_BUNDLES, PROFILE_TEMPLATES } from '../packages/util/official-bundles/src/bundles.ts'
 import type { KmvBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { createPluginProfile } from '../apps/desktop/src/project-manager.ts'
+import { SHIPPED_LOCALE_IDS } from './shipped-locales.ts'
 
 const root = resolve(import.meta.dirname, '..')
 
@@ -281,21 +282,21 @@ describe('optional bundles', () => {
       || row.name === '@komova/kmv-tool-schedule')).toBe(false)
   })
 
-  it.each(OPTIONAL_BUNDLES)('%s resolves a title, description, and icon in both shipped languages', (name) => {
+  it.each(OPTIONAL_BUNDLES)('%s resolves a title, description, and icon in every shipped language', (name) => {
     const meta = readPluginMeta(name, pathToFileURL(`${bundle(name).dir}/package.json`).href)
     expect(meta?.error).toBeUndefined()
     for (const field of [meta?.title, meta?.description]) {
       expect(typeof field).toBe('object')
-      for (const language of ['en', 'zh']) expect((field as Record<string, string>)[language]).toMatch(/\S/)
+      for (const language of SHIPPED_LOCALE_IDS) expect((field as Record<string, string>)[language]).toMatch(/\S/)
     }
     expect(meta?.icon).toMatch(/^data:image\//)
   })
 })
 
 describe('Desktop remote configuration delivery', () => {
-  it('enables the private row by default and omits it from the Web profile', () => {
+  it('ships the private row disabled and omits it from the Web profile', () => {
     expect(composeEntries(profileLayers('desktop')).find(row => row.id === 'remote-config'))
-      .toMatchObject({ name: '@komova/kmv-remote-config', disabled: false })
+      .toMatchObject({ name: '@komova/kmv-remote-config', disabled: true })
     expect(composeEntries(profileLayers('web')).some(row => row.id === 'remote-config')).toBe(false)
   })
   it('allows a profile override to disable retrieval', () => {

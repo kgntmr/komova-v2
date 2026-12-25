@@ -71,7 +71,7 @@ async function inspect(ctx: Context): Promise<SpeechPreparationState> {
 
 function unresolvedMessage(candidate: KomovaAuthUnresolved): string {
   const error = candidate.error instanceof Error ? candidate.error.message : String(candidate.error)
-  return `The DeepSeek ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
+  return `The ${candidate.kind === 'account' ? 'Komova' : 'DeepSeek'} ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
 }
 
 /** Release the first credential in {@link ORDER}; stops at a kind whose settings do not resolve. */

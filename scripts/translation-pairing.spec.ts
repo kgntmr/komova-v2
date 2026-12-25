@@ -261,7 +261,7 @@ describe('translation pairing records', () => {
     const computed = computeTranslationPairingRecord(paths, english, chinese, context, trees)
 
     expect([...computed]).toEqual([
-      ['/guide', { en: '3f43f06d1244d874', zh: '021cfe53b05ba084' }],
+      ['/guide', { en: '89200b724c26d297', zh: 'af17471881e66a98' }],
       ['/guide/tail', { en: '945d8537bf1f2b5f', zh: '0a851cb395705d76' }],
     ])
     expect(computed).toEqual(record(english, chinese))

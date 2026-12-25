@@ -52,7 +52,7 @@ describe('desktop macOS release signature', () => {
     expect(config.protocols).toEqual([{ name: 'Komova', schemes: ['kmv'] }])
     expect(portablePath(config.directories.output)).toContain('/.desktop-build/targets/mac-arm64/artifacts')
     expect(config.mac.extendInfo.NSMicrophoneUsageDescription).toContain('microphone')
-    expect(config.mac.extendInfo.CFBundleLocalizations).toEqual(SHIPPED_LOCALE_IDS.map(id => id === 'en' ? 'en_US' : id))
+    expect(config.mac.extendInfo.CFBundleLocalizations).toEqual([...SHIPPED_LOCALE_IDS])
     expect(config.mac.entitlementsInherit).toBe(config.mac.entitlements)
     const entitlements = readFileSync(config.mac.entitlements, 'utf8')
     for (const key of ['com.apple.security.cs.allow-jit', 'com.apple.security.cs.allow-unsigned-executable-memory',

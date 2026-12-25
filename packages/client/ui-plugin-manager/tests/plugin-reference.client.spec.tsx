@@ -16,7 +16,7 @@ afterEach(cleanup)
 
 const t = ((key: PluginManagerLocaleKey): string => en[key]) as Parameters<typeof createPluginReferenceSource>[0]['t']
 
-function bundle(name: string, title?: { en: string }, description?: { en: string }): BundleInfo {
+function bundle(name: string, title?: { en: string; zh?: string }, description?: { en: string; zh?: string }): BundleInfo {
   return {
     name,
     official: false,
@@ -32,7 +32,7 @@ function bundle(name: string, title?: { en: string }, description?: { en: string
 }
 
 function deps(bundles: readonly BundleInfo[] = [
-  bundle('@acme/plugin', { en: 'Acme' }, { en: 'Acme plugin' }),
+  bundle('@acme/plugin', { en: 'Acme', zh: '插件' }, { en: 'Acme plugin', zh: '插件说明' }),
   bundle('@acme/tool', { en: 'Tool' }),
 ]) {
   const openBundle = vi.fn(() => true)
@@ -72,7 +72,7 @@ describe('plugin reference source', () => {
       section: 'Plugins',
       value: '@[Acme](kmv-plugin:@acme/plugin)',
     })
-    const chinese = await source.candidates(session, { ...request, query: 'Plugins' })
+    const chinese = await source.candidates(session, { ...request, query: '插件' })
     expect(chinese.map(candidate => candidate.name)).toEqual(['@acme/plugin'])
     const abbreviation = await source.candidates(session, { ...request, query: 'TOOL' })
     expect(abbreviation.map(candidate => candidate.name)).toEqual(['@acme/tool'])

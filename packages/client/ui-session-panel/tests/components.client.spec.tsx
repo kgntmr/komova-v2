@@ -115,7 +115,7 @@ describe('SessionPanelToggle', () => {
   it('shows each source with ongoing work as its icon and count, in order, while the panel is hidden', () => {
     const { props } = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('subagents', 'Subagent', 3), work('jobs', 'Background jobs', 2)])
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel Subagent 3，Background jobs 2' })
+    const button = screen.getByRole('button', { name: 'Session panel Subagent 3, Background jobs 2' })
     expect(glyphs(button)).toEqual(['subagents', 'jobs'])
     expect(panelGlyph(button)).toBe(false)
     expect(shown(screen.getByText('3'))).toBe(true)
@@ -161,7 +161,7 @@ describe('SessionPanelToggle', () => {
     expect(glowing(button)).toBe(true)
     const pair = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('shell', 'Terminal'), work('jobs', 'Background jobs', 2)])
     view.rerender(<SessionPanelToggle {...pair.props} />)
-    expect(screen.getByRole('button', { name: 'Session panel Terminal，Background jobs 2' })).toBe(button)
+    expect(screen.getByRole('button', { name: 'Session panel Terminal, Background jobs 2' })).toBe(button)
     expect(glyphs(button)).toEqual(['shell', 'jobs'])
     expect(shown(title)).toBe(false)
     // When either source stops, its count box stays empty instead of flashing a 0 while the part collapses.
@@ -964,7 +964,7 @@ describe('SessionPanel', () => {
     expect(jobsNow.querySelectorAll('[data-activity-row]')).toHaveLength(4)
     expect(teamNow.querySelectorAll('[data-activity-row]')).toHaveLength(4)
     expect(teamNow.querySelector('[data-activity-fold]')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand（Background jobs）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand (Background jobs)' }))
     expect(jobsNow.querySelectorAll('[data-activity-row]')).toHaveLength(7)
     const hidden = panelProps(true, { pinned: false, overlay: null }, vi.fn(), manyItems)
     view.rerender(<SessionPanel {...hidden.props} useSections={selectorOf(sections)} />)
@@ -985,7 +985,7 @@ describe('SessionPanel', () => {
     expect(view.container.querySelector('[data-session-panel-section="team"]')?.querySelectorAll('[data-activity-row]')).toHaveLength(0)
     expect(view.container.querySelector('[data-session-panel-section="team"] [data-activity-fold]')).not.toBeNull()
     // Closing the manually opened fold collapses jobs back to 4 active rows while team stays folded.
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse（Background jobs）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse (Background jobs)' }))
     expect(view.container.querySelector('[data-session-panel-section="jobs"]')?.querySelectorAll('[data-activity-row]')).toHaveLength(4)
     expect(view.container.querySelector('[data-session-panel-section="team"]')?.querySelectorAll('[data-activity-row]')).toHaveLength(0)
     // Collapsing jobs via its section title excludes its 7 items from the budget, so team expands (7 <= 10).
@@ -1860,7 +1860,7 @@ describe('ActivitySection', () => {
     expect(onContextMenu).toHaveBeenCalledTimes(2)
 
     // Settled rows sit behind Expand when 2+ are hidden; expanding shows relative time with ago and stopped duration.
-    fireEvent.click(screen.getByRole('button', { name: 'Expand（Demo）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand (Demo)' }))
     expect(view.container.querySelector('[data-activity-row="done-row"] [data-activity-time]')?.textContent).toBe('2m ago')
     const doneAnchor = view.container.querySelector('[data-activity-row="done-row"]')!
     fireEvent.pointerEnter(doneAnchor, { pointerType: 'mouse' })
@@ -2307,9 +2307,9 @@ describe('ActivitySection', () => {
     )
     expect(settledOnly.container.querySelectorAll('[data-activity-row]')).toHaveLength(0)
     expect(settledOnly.container.querySelector('ul')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand（Background jobs）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand (Background jobs)' }))
     expect(settledOnly.container.querySelectorAll('[data-activity-row]')).toHaveLength(7)
-    expect(screen.getByRole('button', { name: 'Collapse（Background jobs）' }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Collapse (Background jobs)' }).getAttribute('aria-expanded')).toBe('true')
     settledOnly.unmount()
 
     // Mixed section (7 active + 7 settled): shows first 4 active + "Expand"; expanding shows remaining active then settled.
@@ -2326,7 +2326,7 @@ describe('ActivitySection', () => {
       />,
     )
     expect(view.container.querySelectorAll('[data-activity-row]')).toHaveLength(4)
-    fireEvent.click(screen.getByRole('button', { name: 'Expand（Background jobs）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand (Background jobs)' }))
     const rows = [...view.container.querySelectorAll('[data-activity-row]')]
     expect(rows).toHaveLength(14)
     expect(rows.slice(0, 7).every(r => r.getAttribute('data-activity-status') === 'running')).toBe(true)
@@ -2368,13 +2368,13 @@ describe('ActivitySection', () => {
     )
     const first = render(renderControlled())
     expect(first.container.querySelectorAll('[data-activity-row]')).toHaveLength(4)
-    fireEvent.click(screen.getByRole('button', { name: 'Expand（Background jobs）' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand (Background jobs)' }))
     expect(lifted).toBe(true)
     first.unmount()
 
     const reopened = render(renderControlled())
     expect(reopened.container.querySelectorAll('[data-activity-row]')).toHaveLength(14)
-    expect(screen.getByRole('button', { name: 'Collapse（Background jobs）' }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Collapse (Background jobs)' }).getAttribute('aria-expanded')).toBe('true')
   })
 
   it('renders a custom item icon when provided, falls back to ActivityStatusIcon when omitted, and omits duplicate hover status time', () => {

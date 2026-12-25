@@ -267,11 +267,11 @@ describe('session reference URI and inline mentions', () => {
     const uri = encodeSessionReferenceUri(sessionId)
     expect(decodeSessionReferenceUri(uri)).toBe(sessionId)
 
-    const mention = formatSessionReferenceMention({ sessionId, label: '源]Session' })
+    const mention = formatSessionReferenceMention({ sessionId, label: '源]会话' })
     const parsed = parseSessionReferenceText(`compare ${mention} and ${uri}`)
-    expect(parsed.text).toBe(`compare @源]Session and @${sessionId}`)
+    expect(parsed.text).toBe(`compare @源]会话 and @${sessionId}`)
     expect(parsed.references).toEqual([
-      { sessionId, label: '源]Session' },
+      { sessionId, label: '源]会话' },
       { sessionId, label: sessionId },
     ])
     expect(formatSessionReferenceMention({ sessionId })).toContain(`@[${sessionId.replaceAll('\\', '\\\\').replaceAll(']', '\\]')}]`)
@@ -294,7 +294,7 @@ describe('session reference URI and inline mentions', () => {
   })
 
   it('encodes ids as unpadded base64url JSON for every padding length and both URL-safe symbols', () => {
-    expect(['a', 'ab', 'abc', '~~~', '???', 'Session'].map(id => encodeSessionReferenceUri(brandString<SessionId>(id)))).toEqual([
+    expect(['a', 'ab', 'abc', '~~~', '???', '会话'].map(id => encodeSessionReferenceUri(brandString<SessionId>(id)))).toEqual([
       'kmv-session:ImEi', 'kmv-session:ImFiIg', 'kmv-session:ImFiYyI', 'kmv-session:In5-fiI', 'kmv-session:Ij8_PyI',
       'kmv-session:IuS8muivnSI',
     ])

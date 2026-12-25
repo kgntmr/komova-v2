@@ -116,9 +116,9 @@ function commandSource(
 }
 
 const COMMANDS: FakeCommand[] = [
-  { name: 'goal', description: '设定Goal', input: { hint: 'Goal objective' } },
+  { name: 'goal', description: '设定目标', input: { hint: 'Goal objective' } },
   { name: 'compact', description: 'CompactContext' },
-  { name: 'vision', description: '识别Image', input: { hint: '想问什么', attachments: true } },
+  { name: 'vision', description: '识别图片', input: { hint: '想问什么', attachments: true } },
 ]
 
 const PNG: SubmitAttachment = { type: 'image', mediaType: 'image/png', data: 'AA==' }
@@ -361,7 +361,7 @@ describe('scenario H: the command chip deletes whole', () => {
     b.type(`/${name}`)
     await b.space()
     expect(b.shell.snapshot.phase).toBe('claimed')
-    b.append('这是Goal')
+    b.append('这是目标')
     for (let i = 0; i < 5; i++) {
       const { end } = b.shell.caretSpan()
       b.erase(end - 1, end)
@@ -635,12 +635,12 @@ describe('scenario I: unknown /xyz + enter', () => {
         trigger: '/', name: 'command',
         candidates: () => Promise.resolve([]),
         onPick: () => undefined,
-        matchEnter: () => Promise.reject(new Error('Directory预热Failed')),
+        matchEnter: () => Promise.reject(new Error('目录预热失败')),
       } as never)
     })
     act(() => { b.shell.setDraft('/plan 上线') })
     fireEvent.keyDown(b.textarea, { key: 'Enter' })
-    await vi.waitFor(() => { expect(b.view.getByText('Directory预热Failed')).toBeTruthy() })
+    await vi.waitFor(() => { expect(b.view.getByText('目录预热失败')).toBeTruthy() })
     // Never a silent downgrade: draft retained, sink untouched.
     expect(b.shell.snapshot.draft).toBe('/plan 上线')
     expect(b.sink).not.toHaveBeenCalled()

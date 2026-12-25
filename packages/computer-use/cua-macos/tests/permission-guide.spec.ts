@@ -28,9 +28,9 @@ it('matches language variants and falls back to English for unsupported language
   const parameters = createPermissionParameters(2000)
   expect(parameters('requestPermission', 'accessibility', 'ZH-CN')).toEqual({
     permission: 'accessibility', pollIntervalMs: 2000,
-    instruction: '将 {application} 拖入SYSTEMSettings中的列表以AllowAccessibility', backLabel: 'Back', finderLabel: 'Show in Finder',
-    unavailableMessage: '找不到此Application。请重新Enable“Computer use”Plugins后Retry',
-    settingsMessage: '请手动Open System Settings > 隐私与安全性 > Accessibility',
+    instruction: 'Drag {application} to the list in System Settings to allow Accessibility', backLabel: 'Back', finderLabel: 'Show in Finder',
+    unavailableMessage: 'Application unavailable. Enable Computer Use again and retry.',
+    settingsMessage: 'Open System Settings > Privacy & Security > Accessibility manually.',
   })
   expect(parameters('requestPermission', 'screenRecording', 'it')).toEqual(parameters('requestPermission', 'screenRecording', 'en'))
   expect(() => PermissionGuideParameters.parse({ ...parameters('requestPermission', 'accessibility', 'en'), pollIntervalMs: 0 })).toThrow()

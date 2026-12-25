@@ -179,7 +179,7 @@ describe('EditProjectDialog', () => {
     const b = await bench()
     b.ask(beta)
     fireEvent.change(nameField(), { target: { value: 'Half typed' } })
-    fireEvent.click(button('notes removed'))
+    fireEvent.click(button('Remove notes'))
     b.ask(alpha)
     expect(nameField().value).toBe('Alpha')
     expect(folderPaths()).toEqual(['/projects/app'])
@@ -208,7 +208,7 @@ describe('EditProjectDialog', () => {
 
       // While saving: the name, the folder controls, and the actions wait, and close requests are ignored.
       expect(input.disabled).toBe(true)
-      for (const name of ['Save', 'Cancel', 'Add folder', 'Set as main folder', 'docs removed', 'notes removed']) expect(button(name).disabled).toBe(true)
+      for (const name of ['Save', 'Cancel', 'Add folder', 'Set as main folder', 'Remove docs', 'Remove notes']) expect(button(name).disabled).toBe(true)
       fireEvent.keyDown(document, { key: 'Escape' })
       fireEvent.click(button('Close'))
       expect(b.settleEditProject).not.toHaveBeenCalled()
@@ -227,7 +227,7 @@ describe('EditProjectDialog', () => {
       expect(screen.queryByRole('alert')).toBeNull()
       expect(button('Save').disabled).toBe(false)
       // A folder change saves alone; the name that stayed is not written.
-      fireEvent.click(button('notes removed'))
+      fireEvent.click(button('Remove notes'))
       await act(async () => { fireEvent.click(button('Save')) })
       expect(b.saveProject.mock.calls).toStrictEqual([[twin, { resources: dirs('/home/u/docs') }]])
       expect(screen.queryByRole('dialog')).toBeNull()
@@ -295,7 +295,7 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       const renamed: WorkspaceView = { ...beta, title: 'Renamed elsewhere' }
       await b.runtime.workspaces.update((draft) => { draft.items = [alpha, renamed] })
-      fireEvent.click(button('notes removed'))
+      fireEvent.click(button('Remove notes'))
       fireEvent.click(button('Save'))
       expect(b.saveProject.mock.calls).toStrictEqual([[renamed, { resources: dirs('/home/u/docs') }]])
     })
@@ -369,12 +369,12 @@ describe('EditProjectDialog', () => {
       b.addFolder('/srv/extra')
       expect(folderPaths()).toEqual(['/home/u/notes', '/home/u/docs', '/srv/extra'])
       // Removing the main folder hands its place to the next one.
-      fireEvent.click(button('notes removed'))
+      fireEvent.click(button('Remove notes'))
       expect(folderPaths()).toEqual(['/home/u/docs', '/srv/extra'])
-      fireEvent.click(button('docs removed'))
+      fireEvent.click(button('Remove docs'))
       expect(folderPaths()).toEqual(['/srv/extra'])
       // A Workspace keeps at least one folder: the last one cannot be removed and needs no main mark.
-      expect(button('extra removed').disabled).toBe(true)
+      expect(button('Remove extra').disabled).toBe(true)
       expect(screen.queryByText('Main folder')).toBeNull()
       expect(screen.queryByRole('button', { name: 'Set as main folder' })).toBeNull()
 
@@ -455,7 +455,7 @@ describe('EditProjectDialog', () => {
       expect(button('Save').disabled).toBe(false)
       // The edited list stays for another try.
       expect(folderPaths()).toEqual(['/home/u/notes', '/home/u/docs'])
-      fireEvent.click(button('docs removed'))
+      fireEvent.click(button('Remove docs'))
       expect(screen.queryByRole('alert')).toBeNull()
     })
 
@@ -500,7 +500,7 @@ describe('EditProjectDialog', () => {
       const hint = screen.getByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')
       // Under the folder list, and there before any edit.
       expect(hint.previousElementSibling?.querySelector('[data-project-folder]')).not.toBeNull()
-      fireEvent.click(button('notes removed'))
+      fireEvent.click(button('Remove notes'))
       expect(hint.isConnected).toBe(true)
       // A refused save adds its reason below the hint.
       b.saveProject.mockRejectedValueOnce(refusal('workspace/environment-resources-invalid'))
@@ -537,7 +537,7 @@ describe('EditProjectDialog', () => {
         expect(rowOf('docs')).toMatchObject({ icon: 'kmw-icon-folder-close-regular', texts: ['docs', '/home/u'] })
         expect(rowOf('docs').row.hasAttribute('data-unavailable')).toBe(false)
         // It can still be removed, and the rest saves as before.
-        fireEvent.click(button('notes removed'))
+        fireEvent.click(button('Remove notes'))
         fireEvent.click(button('Save'))
         expect(b.saveProject.mock.calls).toStrictEqual([[beta, { resources: dirs('/home/u/docs') }]])
       })
@@ -576,7 +576,7 @@ describe('EditProjectDialog', () => {
         expect(rowOf('site')).toMatchObject({ icon: 'kmw-icon-warning-triangle-outline-regular', texts: ['site', TAG] })
         expect(alert.textContent).toBe('A folder marked Unavailable is missing or is not a folder. Remove it and try again.')
         // Removing it clears the reason, and the list saves.
-        fireEvent.click(button('site removed'))
+        fireEvent.click(button('Remove site'))
         expect(screen.queryByRole('alert')).toBeNull()
       })
 
@@ -631,7 +631,7 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       await b.runtime.workspaces.setEnvironments([app, environment('env-docs', ['/home/u/docs', '/home/u/notes', '/srv/shared'])])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes', '/srv/shared'])
-      fireEvent.click(button('shared removed'))
+      fireEvent.click(button('Remove shared'))
       await b.runtime.workspaces.setEnvironments([app, environment('env-docs', ['/home/u/docs'])])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
       // The edited list differs from what the environment holds now, so it is written.

@@ -48,7 +48,7 @@ describe('WeCom plugin', () => {
     expect(catalog.map(skill => `${skill.provider}/${skill.source}/${skill.name}`)).toEqual(['wecom/bundled/wecom'])
 
     const entry = await ctx.skills.get('wecom')
-    expect(entry?.content).toContain('`wecom-cli` 由WeComPluginsInstall，按当前 runtime context 给出的绝对路径Run，不要直接按NameRun')
+    expect(entry?.content).toContain('`wecom-cli` 由企业微信插件安装，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行')
     expect(entry?.resourceBase).toEqual({ kind: 'directory', path: skillsDir })
     expect(await ctx.skills.get('wecomcli-shared')).toBeUndefined()
   })

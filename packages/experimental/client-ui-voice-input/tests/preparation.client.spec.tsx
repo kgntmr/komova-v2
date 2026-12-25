@@ -48,7 +48,7 @@ it('uses measured byte progress in both the collapsed summary and expanded activ
     steps: steps.map(step => ({ ...step, status: step.kind === 'model' ? 'running' : step.kind === 'verify' ? 'complete' : step.status })),
   }
   const b = fixture(state)
-  expect(screen.getByRole('status').textContent).toContain('638.0 / 936.0 MB，68%')
+  expect(screen.getByRole('status').textContent).toContain('638.0 / 936.0 MB, 68%')
   expect(screen.getByRole('progressbar').getAttribute('value')).toBe('638000000')
   fireEvent.click(screen.getByRole('button', { name: /Prepare recognition model/ }))
   expect(screen.getByRole('progressbar').getAttribute('max')).toBe('936000000')
@@ -92,7 +92,7 @@ it('explains download failures on the Host machine and retains an actionable ret
   } })
   const alert = screen.getByRole('alert')
   expect(alert.textContent).toContain('Cannot download model.int8.onnx: the download address could not be resolved.')
-  expect(alert.textContent).toContain('Run Komova 的机器的 DNS 和代理Settings')
+  expect(alert.textContent).toContain('DNS and proxy settings on the machine running Komova')
   expect(alert.textContent).toContain('Download source: https://mirror.example')
   expect(alert.textContent).toContain('Error code: ENOTFOUND')
   expect(alert.textContent).not.toContain('fetch failed')
@@ -158,9 +158,9 @@ it('shows provider-specific installation estimates before preparation and remove
   } }
   b.rerender(<PreparationCard {...b.props} provider={provider} />)
   expect(screen.getByText(en['setup.local'])).toBeTruthy()
-  expect(screen.getByText(/Suggested预留约 5 GB/)).toBeTruthy()
-  expect(screen.getByText(/Model加载后约 2 GB/)).toBeTruthy()
-  expect(screen.getByText(/参考 5–30 minute/)).toBeTruthy()
+  expect(screen.getByText(/about 5 GB/i)).toBeTruthy()
+  expect(screen.getByText(/2 GB/)).toBeTruthy()
+  expect(screen.getByText(/5–30 minutes/)).toBeTruthy()
   b.rerender(<PreparationCard {...b.props} provider={{ ...provider, preparation: { phase: 'checking', startedAt: Date.now() } }} />)
   expect(screen.queryByText(en['setup.local'])).toBeNull()
 })
@@ -221,7 +221,7 @@ it('locks source changes while a preparation request is pending and hides them d
 it('gives each speech recognition language a distinct localized name', () => {
   for (const dictionary of [en]) {
     const names = [
-      dictionary.en, dictionary.en, dictionary.yue, dictionary.ja, dictionary.es,
+      dictionary.zh, dictionary.en, dictionary.yue, dictionary.ja, dictionary.es,
       dictionary.fr, dictionary.de, dictionary.ru, dictionary.pt, dictionary.ko,
     ]
     expect(new Set(names).size).toBe(names.length)

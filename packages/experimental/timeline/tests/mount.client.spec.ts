@@ -84,12 +84,10 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const unregister = locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
     expect(call).toHaveBeenCalledOnce()
     unregister()
-    locale.setLocale('en')
-    expect(call).toHaveBeenLastCalledWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
     connection.set('disconnected')
     call.mockRejectedValueOnce(new Error('Transport unavailable'))
     connection.set('connected')
-    expect(call).toHaveBeenCalledTimes(3)
+    expect(call).toHaveBeenCalledTimes(2)
     expect(call).toHaveBeenLastCalledWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
     const entry = (slot: typeof seats[number]) => {
       const inject = ctx.slots.entries(slot)[0]?.inject

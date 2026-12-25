@@ -167,8 +167,8 @@ it('sends client identity headers on notification requests without a profile pre
   expect(f.requests.map(request => [
     request.url, request.bundleId, request.platform, request.version, request.locale, request.timezoneOffset,
   ])).toEqual([
-    ['/api/v0/users/notifications/list', '', 'web', '3.0.0', 'en_US', '-18000'],
-    ['/api/v0/users/notifications/events', '', 'web', '3.0.0', 'en_US', '-18000'],
+    ['/api/v0/users/notifications/list', '', 'web', '3.0.0', 'zh_CN', '-18000'],
+    ['/api/v0/users/notifications/events', '', 'web', '3.0.0', 'zh_CN', '-18000'],
   ])
 })
 
@@ -218,7 +218,7 @@ it.each([0.5, 300, 2_147_483.647])('preserves the server polling delay in second
 it('reads generic notifications in server order with account and client headers', async () => {
   const f = await fixture()
   await f.grant('test-account-token')
-  const result = await f.account.getNotifications(clientMetadata('en'))
+  const result = await f.account.getNotifications(clientMetadata('zh-CN'))
   expect(result).toEqual<AccountNotificationBatch>({ nextPollAfterSeconds: 300, notifications: [
     { id: ORDER as AccountNotificationId, createdAt: '2026-10-21T08:00:00Z',
       displayUntil: null, title: 'Product news', body: 'New features are available.', actions: [] },
@@ -226,7 +226,7 @@ it('reads generic notifications in server order with account and client headers'
       displayUntil: null, title: 'Product news', body: 'New features are available.', actions: [] },
   ] })
   expect(f.requests).toEqual([
-    { method: 'GET', url: '/api/v0/users/notifications/list', token: 'test-account-token', locale: 'en_US',
+    { method: 'GET', url: '/api/v0/users/notifications/list', token: 'test-account-token', locale: 'zh_CN',
       bundleId: '', platform: 'web', version: '1.2.3', timezoneOffset: '28800' },
   ])
 })
@@ -243,7 +243,7 @@ it.each(['list', 'content'] as const)('accepts a %s notification without a busin
   expect(notification).not.toHaveProperty('type')
 })
 
-it.each(['notice', '123', '', 'Product公告/one?lang=zh&part=2#latest%'])('preserves the string ID %j across list, content, and events', async (value) => {
+it.each(['notice', '123', '', '产品公告/one?lang=zh&part=2#latest%'])('preserves the string ID %j across list, content, and events', async (value) => {
   const f = await fixture()
   await f.grant('test-account-token')
   const id = value as AccountNotificationId
@@ -277,7 +277,7 @@ it('keeps action targets and business expiry separate from the display deadline'
 })
 
 it.each([
-  ['en', 'en_US'],
+  ['zh-CN', 'zh_CN'],
   ['en-US', 'en_US'],
 ])('selects %s copy through the locale header and never a language query', async (locale, wireLocale) => {
   const f = await fixture()
@@ -400,9 +400,9 @@ it.each(['replacement', 'abort'] as const)('discards an opening snapshot invalid
 it.each(['displayed', 'cta_clicked', 'dismissed'] as const)('reports %s with the grant, locale, and a JSON body', async (event) => {
   const f = await fixture()
   await f.grant('test-account-token')
-  expect(await f.account.reportNotificationEvent(ORDER as AccountNotificationId, event, clientMetadata('en'))).toBe(true)
+  expect(await f.account.reportNotificationEvent(ORDER as AccountNotificationId, event, clientMetadata('zh-CN'))).toBe(true)
   expect(f.requests).toEqual([
-    { method: 'POST', url: '/api/v0/users/notifications/events', token: 'test-account-token', locale: 'en_US',
+    { method: 'POST', url: '/api/v0/users/notifications/events', token: 'test-account-token', locale: 'zh_CN',
       bundleId: '', platform: 'web', version: '1.2.3', timezoneOffset: '28800',
       contentType: 'application/json', body: JSON.stringify({ notification_id: ORDER, type: event }) },
   ])
@@ -547,16 +547,16 @@ it('reads localized content of a consumed notification without listing or acknow
   const f = await fixture()
   await f.grant('test-account-token')
   f.notifications([])
-  f.content(wire(ORDER, { title: 'Product公告', body: '新功能已上线', actions: [
-    { label: 'Got it', style: 'secondary', target: { type: 'dismiss' } },
+  f.content(wire(ORDER, { title: '产品公告', body: '新功能已上线', actions: [
+    { label: '知道了', style: 'secondary', target: { type: 'dismiss' } },
   ] }))
-  const content = await f.account.getNotificationContent(ORDER as AccountNotificationId, clientMetadata('en'))
-  expect(content).toMatchObject({ id: ORDER, title: 'Product公告', body: '新功能已上线',
-    actions: [{ label: 'Got it', style: 'secondary', target: { type: 'dismiss' } }] })
+  const content = await f.account.getNotificationContent(ORDER as AccountNotificationId, clientMetadata('zh'))
+  expect(content).toMatchObject({ id: ORDER, title: '产品公告', body: '新功能已上线',
+    actions: [{ label: '知道了', style: 'secondary', target: { type: 'dismiss' } }] })
   expect(f.requests.map(request => request.url)).toEqual([
     `/api/v0/users/notifications/content?id=${ORDER}`,
   ])
-  expect(f.requests.at(-1)).toMatchObject({ method: 'GET', token: 'test-account-token', locale: 'en_US' })
+  expect(f.requests.at(-1)).toMatchObject({ method: 'GET', token: 'test-account-token', locale: 'zh_CN' })
 })
 
 it('does not query notification content while signed out', async () => {

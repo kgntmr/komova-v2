@@ -29,14 +29,14 @@ describe('plugin names', () => {
   }
 
   it('prefers the active language, then English, then the package segment', () => {
-    expect(pluginDisplayName(group, 'en')).toBe('Change requests面板')
+    expect(pluginDisplayName(group, 'en')).toBe('Change request panel')
     expect(pluginDisplayName(group, 'fr')).toBe('Change request panel')
     expect(pluginDisplayName({
       plugin: 'officeToPdf',
       package: '@komova/kmv-office-to-pdf',
       titles: { en: 'office-to-pdf' },
       endpoints: ['officeToPdf/render'],
-    }, 'en')).toBe('Office to pdf')
+    }, 'en')).toBe('office-to-pdf')
     expect(pluginDisplayName({ plugin: 'forgePanel', endpoints: [] }, 'en')).toBe('Forge panel')
   })
 

@@ -33,12 +33,12 @@ it('routes the exact successful attempt to its registered machine', () => {
 })
 
 it.each(['test', 'production'])('explains how to rebuild debugging packages for %s', (preset) => {
-  for (const [qualification, remedy] of [['unsigned', 'signing=signed'], ['unnotarized', 'Cancel勾选“Skip公证”']]) {
+  for (const [qualification, remedy] of [['unsigned', 'signing=signed'], ['unnotarized', 'without skipping notarization']]) {
     const f = fixture()
     f.source.preset = preset
     f.source.qualification = qualification!
     expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow(remedy)
-    expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow('重跑当前发布To-dos无效')
+    expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow('running this publish job again has no effect')
   }
 })
 

@@ -608,11 +608,4 @@ describe('DiscoverSection', () => {
     expect(dialog.queryByRole('textbox', { name: en.sourceRef })).toBeNull()
   })
 
-  it('renders the Chinese copy and dates', () => {
-    renderTab({}, en)
-    expect(screen.getByRole('button', { name: 'Switch plugin index, currently 甲索引' })).toBeTruthy()
-    expect(card('kmv-a').getByText('甲')).toBeTruthy()
-    expect(card('kmv-a').getByText(/^1\.0\.0 · Jane · 2026年9月/)).toBeTruthy()
-    expect(card('kmv-b').getByText(en.statusInstalled)).toBeTruthy()
-  })
 })

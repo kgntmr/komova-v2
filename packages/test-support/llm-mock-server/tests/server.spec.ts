@@ -196,7 +196,7 @@ describe('mock LLM server wire behaviors', () => {
   it('preserves UTF-8 code points split across request chunks', async () => {
     const server = await start(['success'])
     const encoded = Buffer.from(JSON.stringify({ messages: [{ role: 'user', content: '你好' }] }))
-    const characterOffset = encoded.indexOf(Buffer.from('You'))
+    const characterOffset = encoded.indexOf(Buffer.from('你'))
     expect(characterOffset).toBeGreaterThanOrEqual(0)
 
     await rawMessages(server, [

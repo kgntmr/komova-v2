@@ -28,13 +28,13 @@ const click = async (name: string) => { await act(async () => { fireEvent.click(
 
 const DISCONNECTED: ConnectorAccountDisplay = {
   phase: 'disconnected', status: { en: 'Not connected' }, badge: 'Not connected',
-  buttons: [{ label: 'Connect演示', command: { kind: 'start', operation: 'connect' }, variant: 'primary' }], notes: [],
+  buttons: [{ label: 'Connect fixture', command: { kind: 'start', operation: 'connect' }, variant: 'primary' }], notes: [],
 }
 
 function entry(display: ConnectorAccountDisplay = DISCONNECTED, extra: Partial<ConnectorAccountEntry> = {}): ConnectorAccountEntry {
   return {
     key: KEY, packageName: KEY, display,
-    copy: { title: { en: 'Fixture account' }, hint: '与Terminal共用。', activation: { title: 'Connect演示', body: 'PluginsEnabled。', connect: 'Connect演示' } },
+    copy: { title: { en: 'Fixture account' }, hint: 'Shared with the terminal.', activation: { title: 'Connect fixture', body: 'The plugin is enabled.', connect: 'Connect fixture' } },
     ...extra,
   }
 }
@@ -57,14 +57,14 @@ const prompt = (props: ReturnType<typeof face>, onDismiss = vi.fn(), onOpenDetai
 
 it('shows the registrant title, status, detail, notes, and hint, and starts each button\'s operation on the Host', async () => {
   const props = sectionOf({
-    ...DISCONNECTED, detail: '先关联一个Application。',
-    notes: [{ text: 'Application：cli_a', button: { label: '更换', command: { kind: 'start', operation: 'link-app' }, variant: 'ghost' } }, { text: '普通Instructions' }],
+    ...DISCONNECTED, detail: 'Link an application first.',
+    notes: [{ text: 'Application: cli_a', button: { label: 'Replace', command: { kind: 'start', operation: 'link-app' }, variant: 'ghost' } }, { text: 'Plain instructions' }],
   })
   const { container } = render(<ConnectorAccountSectionEntry {...props} />)
-  for (const text of ['演示Account', 'Not connected', '先关联一个Application。', '普通Instructions', '与Terminal共用。']) expect(screen.getByText(text)).toBeTruthy()
+  for (const text of ['Fixture account', 'Not connected', 'Link an application first.', 'Plain instructions', 'Shared with the terminal.']) expect(screen.getByText(text)).toBeTruthy()
   expect(container.querySelector('[data-connector-account="disconnected"][data-connector-account-key="@acme/fixture"]')).toBeTruthy()
-  await click('Connect演示')
-  await click('更换')
+  await click('Connect fixture')
+  await click('Replace')
   expect(props.start.mock.calls).toEqual([[KEY, 'connect'], [KEY, 'link-app']])
   expect(props.follow.mock.calls).toEqual([[KEY, OP], [KEY, OP]])
 })
@@ -74,7 +74,7 @@ it('disables the buttons while a call is pending or the Host stream is down', as
   const answer = Promise.withResolvers<RemoteResult<ConnectorOperationId>>()
   props.start.mockReturnValueOnce(answer.promise)
   render(<ConnectorAccountSectionEntry {...props} />)
-  fireEvent.click(button('Connect演示'))
+  fireEvent.click(button('Connect fixture'))
   expect(disabled()).toEqual([true])
   await act(async () => { answer.resolve(STARTED) })
   expect(disabled()).toEqual([false])
@@ -117,13 +117,13 @@ it('disables an open confirmation and the activation prompt\'s Connect while the
   cleanup()
   const offline = sectionOf({ ...DISCONNECTED, connect: { kind: 'start', operation: 'connect' } }, { linked: false })
   render(prompt(offline))
-  fireEvent.click(button('Connect演示'))
-  expect((button('Connect演示') as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(button('Connect fixture'))
+  expect((button('Connect fixture') as HTMLButtonElement).disabled).toBe(true)
   expect(offline.start).not.toHaveBeenCalled()
 })
 
 it.each<[string, ConnectorAccountDisplay['failure'], string]>([
-  ['the guidance, then its diagnostic items', { text: 'Failed。', details: ['login', 'exit 3', 'internal'] }, 'Failed。 排障信息：login · exit 3 · internal'],
+  ['the guidance, then its diagnostic items', { text: 'Failed。', details: ['login', 'exit 3', 'internal'] }, 'Failed。 Diagnostic: login · exit 3 · internal'],
   ['the guidance alone without diagnostic items', { text: 'Failed。' }, 'Failed。'],
   ['the guidance alone for an empty diagnostic list', { text: 'Failed。', details: [] }, 'Failed。'],
 ])('reports %s', (_name, failure, expected) => {
@@ -135,10 +135,10 @@ it('reports a start whose result is a failure or whose call rejected, without fo
   const props = face()
   props.start.mockResolvedValueOnce(REFUSED).mockRejectedValueOnce(new Error('Remote method is no longer mounted'))
   render(<ConnectorAccountSectionEntry {...props} />)
-  await click('Connect演示')
+  await click('Connect fixture')
   expect(props.failed).toHaveBeenCalledOnce()
   expect(disabled()).toEqual([false])
-  await click('Connect演示')
+  await click('Connect fixture')
   expect(props.failed).toHaveBeenCalledTimes(2)
   expect(props.follow).not.toHaveBeenCalled()
 })
@@ -201,8 +201,8 @@ it('prompts to connect only while disconnected, waits while checking or connecti
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(onDismiss).not.toHaveBeenCalled()
   rerender(at('disconnected'))
-  expect(screen.getByRole('dialog', { name: 'Connect演示' })).toBeTruthy()
-  expect(screen.getByText('PluginsEnabled。')).toBeTruthy()
+  expect(screen.getByRole('dialog', { name: 'Connect fixture' })).toBeTruthy()
+  expect(screen.getByText('The plugin is enabled.')).toBeTruthy()
   fireEvent.click(button(en['activation.later']))
   expect(onDismiss).toHaveBeenCalledOnce()
   rerender(at('connected'))
@@ -214,12 +214,12 @@ it('connects from the prompt through the operation the display names, or only op
   const onOpenDetails = vi.fn()
   const named = sectionOf({ ...DISCONNECTED, connect: { kind: 'start', operation: 'link-app' } })
   const { rerender } = render(prompt(named, vi.fn(), onOpenDetails))
-  await click('Connect演示')
+  await click('Connect fixture')
   expect(onOpenDetails).toHaveBeenCalledOnce()
   expect(named.start).toHaveBeenCalledWith(KEY, 'link-app')
   const bare = face()
   rerender(prompt(bare, vi.fn(), onOpenDetails))
-  fireEvent.click(button('Connect演示'))
+  fireEvent.click(button('Connect fixture'))
   expect(onOpenDetails).toHaveBeenCalledTimes(2)
   expect(bare.start).not.toHaveBeenCalled()
 })
@@ -229,8 +229,8 @@ it('starts once for a second click before the first call answers', async () => {
   const answer = Promise.withResolvers<RemoteResult<ConnectorOperationId>>()
   props.start.mockReturnValueOnce(answer.promise)
   render(prompt(props))
-  fireEvent.click(button('Connect演示'))
-  fireEvent.click(button('Connect演示'))
+  fireEvent.click(button('Connect fixture'))
+  fireEvent.click(button('Connect fixture'))
   await act(async () => { answer.resolve(STARTED) })
   expect(props.start).toHaveBeenCalledOnce()
   expect(props.follow).toHaveBeenCalledOnce()
@@ -241,7 +241,7 @@ it('shows the latest notice with the registrant text or the shared failure copy'
   const { rerender } = render(toast(undefined))
   expect(document.body.textContent).toBe('')
   rerender(toast({ seq: 1, kind: 'succeeded', text: { en: 'Connected' } }))
-  expect(screen.getByText('演示Connected')).toBeTruthy()
+  expect(screen.getByText('Connected')).toBeTruthy()
   rerender(toast({ seq: 2, kind: 'action-failed' }))
   expect(screen.getByText(en['notice.action-failed'])).toBeTruthy()
 })
@@ -249,9 +249,9 @@ it('shows the latest notice with the registrant text or the shared failure copy'
 it('shows an account by key as its section or only its status line, and nothing before the Host lists it', () => {
   const props = face()
   const { container, rerender } = render(<ConnectorAccountFactory {...props} presentation="section" />)
-  expect(screen.getByText('演示Account')).toBeTruthy()
+  expect(screen.getByText('Fixture account')).toBeTruthy()
   rerender(<ConnectorAccountFactory {...props} presentation="status" />)
-  expect(screen.queryByText('演示Account')).toBeNull()
+  expect(screen.queryByText('Fixture account')).toBeNull()
   expect(container.querySelector('[data-connector-account="disconnected"][data-connector-account-key="@acme/fixture"]')?.textContent).toBe('Not connected')
   rerender(<ConnectorAccountFactory {...face({}, [])} presentation="status" />)
   expect(document.body.textContent).toBe('')

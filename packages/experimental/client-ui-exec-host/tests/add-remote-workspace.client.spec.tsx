@@ -532,7 +532,7 @@ it('says that this machine could not create its folder, without advice about the
   fireEvent.click(await confirmable())
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toBe(fill(en.workspaceLocalFailed, { path: '/home/build', host: 'Build host' }))
-  expect(alert.textContent).toContain('This machine')
+  expect(alert.textContent).toContain('on this machine')
   expect(alert.textContent).not.toBe(fill(en.workspaceFailed, { path: '/home/build', host: 'Build host' }))
   expect(screen.getByRole('dialog', { name: en.flowTitle }).textContent).toContain(en.flowRetry)
 })

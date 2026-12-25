@@ -375,13 +375,13 @@ describe('ui-settings-models apply', () => {
     set()
     await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(1) })
     const first = slots.entries('plugins.item')[0]!
-    expect(resolveSlotLabel(first.options.label)).toBe('标题')
+    expect(resolveSlotLabel(first.options.label)).toBe('Titles')
     expect((first.inject as () => object)()).toMatchObject({ taskId: task.id })
     set()
     expect(slots.entries('plugins.item')[0]).toBe(first)
     const renamed = { ...task, label: { en: 'New titles' } }
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [renamed] } })
-    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('新标题')
+    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('New titles')
     const current = slots.entries('plugins.item')[0]
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [structuredClone(renamed)] } })
     expect(slots.entries('plugins.item')[0]).toBe(current)
@@ -415,7 +415,7 @@ describe('ui-settings-models apply', () => {
     expect(ids()).toEqual(occupied)
   })
 
-  it('registers the zh/en nav dictionaries and disposes everything with the fiber', async () => {
+  it('registers the nav dictionary and disposes everything with the fiber', async () => {
     const b = await bench()
     declare(b.slots)
     const fiber = b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
@@ -425,7 +425,6 @@ describe('ui-settings-models apply', () => {
     expect(b.slots.entries('settings.section')).toHaveLength(0)
     expect(b.slots.entries('settings.onboarding')).toHaveLength(0)
     // The (ns, locale) seats are free again — the dictionary disposers ran.
-    expect(() => b.locale.register('settings.models', 'en', {})).not.toThrow()
     expect(() => b.locale.register('settings.models', 'en', {})).not.toThrow()
   })
 })

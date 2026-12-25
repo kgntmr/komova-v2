@@ -176,7 +176,7 @@ describe('QueueDock', () => {
       const initial = { ...snapshotWith([]), pendingSubmissions: pending }
       const source = liveSession(initial)
       const view = render(<QueueDock {...kitFor(initial)} useSession={source.useSession} useProjection={source.useProjection} />)
-      fireEvent.click(view.getByRole('button', { name: /3 条Queued/ }))
+      fireEvent.click(view.getByRole('button', { name: /3 queued messages/ }))
       const order = () => [...view.container.querySelectorAll('[data-queue-dock] li')]
         .map(element => pending.find(input => element.textContent?.includes(input.text))!.requestId)
       expect(order()).toEqual(['A', 'B', 'C'])
@@ -234,7 +234,7 @@ describe('QueueDock', () => {
     expect(view.getByRole('img', { name: 'Queued message image' }).getAttribute('src')).toBe('blob:queue-preview')
     expect(view.getByLabelText('Queued file notes.txt').textContent).toContain('2.4GB')
     expect(view.getByRole('status').textContent).toBe('Sending…')
-    for (const name of ['Edit queued message', 'Remove queued message', 'Steer message']) {
+    for (const name of ['Edit queued message', 'Remove queued message', 'Steer queued message']) {
       const button = view.getByRole('button', { name }) as HTMLButtonElement
       expect(button.disabled).toBe(true)
       fireEvent.click(button)
@@ -251,7 +251,7 @@ describe('QueueDock', () => {
     expect(view.getAllByText('等待上传')).toHaveLength(1)
     expect(view.container.querySelector('[data-submission-echo]')).toBeNull()
     expect(view.queryByRole('status')).toBeNull()
-    for (const name of ['Edit queued message', 'Remove queued message', 'Steer message']) {
+    for (const name of ['Edit queued message', 'Remove queued message', 'Steer queued message']) {
       expect((view.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(false)
     }
     fireEvent.click(view.getByRole('button', { name: 'Edit queued message' }))
@@ -274,7 +274,7 @@ describe('QueueDock', () => {
     act(() => { source.push({ ...pending, pendingSubmissions: [...pending.pendingSubmissions, {
       requestId: 'queued-request' as never, placement: 'queued', time: 2, text: '新排队回显', attachments: [],
     }] }) })
-    fireEvent.click(view.getByRole('button', { name: '2 条QueuedSending…' }))
+    fireEvent.click(view.getByRole('button', { name: '2 queued messagesSending…' }))
     expect(view.queryByText('留在正文')).toBeNull()
     expect(view.getByText('原有排队')).toBeTruthy()
     expect(view.getByText('新排队回显').closest('[data-submission-echo]')).not.toBeNull()
@@ -329,7 +329,7 @@ describe('QueueDock', () => {
     const source = liveSession(pending)
     const view = render(<QueueDock {...kitFor(pending)} useSession={source.useSession} useProjection={source.useProjection} />)
     expect(view.getByRole('status').textContent).toBe('Sending…')
-    const header = view.getByRole('button', { name: /2 条Queued\s*Sending…/ })
+    const header = view.getByRole('button', { name: /2 queued messages\s*Sending…/ })
     expect(header.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(header)
     expect(view.getAllByRole('status')).toHaveLength(1)
@@ -520,7 +520,7 @@ describe('QueueDock', () => {
     expect(container.querySelectorAll('button')).toHaveLength(7)
     expect(container.querySelectorAll('[aria-label="Edit queued message"]')).toHaveLength(2)
     expect(container.querySelectorAll('[aria-label="Remove queued message"]')).toHaveLength(2)
-    expect(container.querySelectorAll('[aria-label="Steer message"]')).toHaveLength(2)
+    expect(container.querySelectorAll('[aria-label="Steer queued message"]')).toHaveLength(2)
     expect((container.querySelectorAll('[aria-label="Edit queued message"]')[0] as HTMLButtonElement).disabled).toBe(false)
     expect((container.querySelectorAll('[aria-label="Edit queued message"]')[1] as HTMLButtonElement).disabled).toBe(true)
     expect(container.querySelectorAll('[aria-label="Edit queued message"]')[1]?.getAttribute('title'))
@@ -781,7 +781,7 @@ describe('QueueDock', () => {
       <QueueDock {...kitFor(running, { updateQueue })} useSession={source.useSession} useProjection={source.useProjection} />,
     )
 
-    const button = rendered.getByLabelText('Steer message')
+    const button = rendered.getByLabelText('Steer queued message')
     expect(button).toHaveProperty('disabled', false)
     fireEvent.click(button)
     await waitFor(() => {
@@ -789,8 +789,8 @@ describe('QueueDock', () => {
     })
 
     act(() => { source.push({ ...running, running: false }) })
-    expect(rendered.getByLabelText('Steer message')).toHaveProperty('disabled', true)
-    expect(rendered.getByLabelText('Steer message').getAttribute('title')).toBe('Steering is available only while the agent is running')
+    expect(rendered.getByLabelText('Steer queued message')).toHaveProperty('disabled', true)
+    expect(rendered.getByLabelText('Steer queued message').getAttribute('title')).toBe('Steering is available only while the agent is running')
   })
 
   it('renders ordinary queue actions for a continuable child', () => {
@@ -812,7 +812,7 @@ describe('QueueDock', () => {
     expect(view.getByText('pending child follow-up')).toBeTruthy()
     expect(view.getByLabelText('Edit queued message')).toBeTruthy()
     expect(view.getByLabelText('Remove queued message')).toBeTruthy()
-    expect(view.getByLabelText('Steer message')).toBeTruthy()
+    expect(view.getByLabelText('Steer queued message')).toBeTruthy()
   })
 
   it('keeps a one-shot child Queue read-only', () => {
@@ -834,7 +834,7 @@ describe('QueueDock', () => {
     expect(view.getByText('pending child follow-up')).toBeTruthy()
     expect(view.queryByLabelText('Edit queued message')).toBeNull()
     expect(view.queryByLabelText('Remove queued message')).toBeNull()
-    expect(view.queryByLabelText('Steer message')).toBeNull()
+    expect(view.queryByLabelText('Steer queued message')).toBeNull()
   })
 
   it('keeps the row and reports a genuine steer failure', async () => {
@@ -846,7 +846,7 @@ describe('QueueDock', () => {
       <QueueDock {...kitFor(snap, { updateQueue, notify })} useSession={source.useSession} useProjection={source.useProjection} />,
     )
 
-    fireEvent.click(getByLabelText('Steer message'))
+    fireEvent.click(getByLabelText('Steer queued message'))
     await waitFor(() => {
       expect(notify).toHaveBeenCalledWith(
         'error',

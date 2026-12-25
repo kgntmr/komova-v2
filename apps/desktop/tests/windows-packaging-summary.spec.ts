@@ -15,20 +15,20 @@ it('separates workflow identity, requested source, and resolved build version', 
     PACKAGE_VERSION: '0.2.2-rc.1.20261110.1.1', PACKAGE_SIGNING: 'signed',
     KMV_PACKAGING_PRESET: 'test', KMV_DESKTOP_UPDATE_CHANNEL: 'nightly',
   })
-  expect(summary).toContain('| 源码 ref | <code>feature/windows</code> |')
-  expect(summary).toContain('| 检出源码 SHA | <code>source-sha</code> |')
-  expect(summary).toContain('| 工作流 SHA | <code>workflow-sha</code> |')
-  expect(summary).toContain('| Revision模式 | <code>default</code> |')
-  expect(summary).toContain('| 解析后的Revision号 | <code>0.2.2-rc.1.20261110.1.1</code> |')
-  expect(summary).toContain('不代表构建、签名或发布成功')
+  expect(summary).toContain('| Source ref | <code>feature/windows</code> |')
+  expect(summary).toContain('| Checked-out source SHA | <code>source-sha</code> |')
+  expect(summary).toContain('| Workflow SHA | <code>workflow-sha</code> |')
+  expect(summary).toContain('| Version mode | <code>default</code> |')
+  expect(summary).toContain('| Resolved version | <code>0.2.2-rc.1.20261110.1.1</code> |')
+  expect(summary).toContain('They do not mean that the build, signing or release succeeded')
 })
 
 it('retains unresolved and machine-default labels after an earlier failure', () => {
   const summary = windowsPackagingSummary({ PACKAGE_SOURCE_REF: 'bad-source' })
-  expect(summary).toContain('| 检出源码 SHA | 尚未取得 |')
-  expect(summary).toContain('| 解析后的Revision号 | 尚Unknown成功 |')
+  expect(summary).toContain('| Checked-out source SHA | not available yet |')
+  expect(summary).toContain('| Resolved version | not resolved yet |')
   expect(summary).toContain('machine default (not read by this summary)')
-  expect(summary).toContain('| 缓存命名空间 | 共享缓存 |')
+  expect(summary).toContain('| Cache namespace | shared cache |')
 })
 
 it('escapes input markup and excludes unrelated environment and private configuration', () => {

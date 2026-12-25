@@ -51,7 +51,7 @@ it('shows the fixed website replacement before production approval only when sel
   const summary = await desktopPublicationSummary(source, planned, 'c'.repeat(64), true, 'desktop-production')
   await expect(summary).toMatchFileSnapshot('./expected/publication-production-website.md')
   expect(summary).toContain('download.deepseek.com/desktop/kmv-latest-windows-x64.exe')
-  expect(summary).toContain('无防降级保护')
+  expect(summary).toContain('without downgrade protection')
   expect(await desktopPublicationSummary(source, planned, 'c'.repeat(64), false, 'desktop-production')).not.toContain('Fixed website installer')
   expect(await desktopPublicationSummary({ ...source, preset: 'test', testReleaseId: 'a'.repeat(32) },
     [{ channel: 'stable', plan: { ...plan, environment: 'test' } }], 'c'.repeat(64), true, 'desktop-test')).not.toContain('Fixed website installer')

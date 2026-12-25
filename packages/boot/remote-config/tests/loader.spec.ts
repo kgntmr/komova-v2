@@ -35,10 +35,12 @@ async function boot(root: string, endpoint = 'https://example.test/config', with
   }[]
   const row = shipped.flatMap(patch => patch.insert).find(entry => entry.id === 'remote-config')
   if (!row) throw new Error('Missing Desktop remote-config row')
+  // The product ships the row switched off: its default address is not ours.
+  expect(row.disabled).toBe(true)
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
     '- name: cordis:storage', '- name: cordis:json', '  config:', `    root: ${JSON.stringify(join(root, 'storages'))}`,
-    '- name: cordis:domain', '  config:', '    backend: json', '- name: cordis:config', `  disabled: ${row.disabled}`,
+    '- name: cordis:domain', '  config:', '    backend: json', '- name: cordis:config', '  disabled: false',
     '  config:', `    endpoint: ${endpoint}`, '',
   ].join('\n'))
   await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(configPath).href } })

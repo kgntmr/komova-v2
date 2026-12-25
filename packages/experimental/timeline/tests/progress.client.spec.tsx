@@ -168,7 +168,7 @@ describe('progress display precision', () => {
     render(<Progress value={0} status="active" label="Progress" parts={parts} t={translate} />)
     const bar = screen.getByRole('progressbar')
     expect(bar.getAttribute('aria-valuetext')).toBe(
-      'Completed work: 0 (0.00%)\n2 项Active的工作 (100.00%)\n0 项Pending的工作 (0.00%)\n0 项阻塞的工作 (0.00%)',
+      'Completed work: 0 (0.00%)\nActive work: 2 (100.00%)\nWork to start: 0 (0.00%)\nBlocked work: 0 (0.00%)',
     )
     fireEvent.mouseEnter(segment(bar, 'active'))
     expect(bar.getAttribute('data-tooltip')).toBe('Active work: 2 (100.00%)')

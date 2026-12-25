@@ -212,7 +212,7 @@ describe('user Content Factory', () => {
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
     act(() => { b.locale.setLocale('en') })
-    expect(view.getByText('Referenced session · Alpha、Beta')).toBeTruthy()
+    expect(view.getByText('Referenced session · Alpha, Beta')).toBeTruthy()
     expect(view.getByRole('button', { name: '▾ Extra content block' })).toBeTruthy()
     expect(view.container.querySelector('pre')?.textContent).toContain(
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,

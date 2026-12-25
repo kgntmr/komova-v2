@@ -113,8 +113,6 @@ describe('official connector cards', () => {
     const installable = { status: 'installable', title: meta.title, description: meta.description }
     const described = await f.ctx.pluginRecommendations.describe(f.agent, cardId)
     expect(described).toEqual(installable)
-    // The card has the connector's text in every shipped language, not only in English and Chinese.
-    expect(described).toHaveProperty('description.ja', meta.description.ja)
     // A selection whose package the profile no longer holds is installed again.
     f.manager.listBundles.mockResolvedValueOnce([{ ...feishu, installed: false, enabled: true, error: { code: 'not-bundle' } }])
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual(installable)

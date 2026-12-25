@@ -25,7 +25,7 @@ Use `kmv --profile sdk-preset` when an SDK client needs Agents composed like the
 <a id="use-this-package"></a>
 ## Use this package
 
-Launch the profile directly, or select it from an SDK client: `profile="sdk-preset"` in the Python `KomovaConfig`, `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
+Launch the profile directly, or select it from an SDK client: `profile="sdk-preset"` in the Python `KomovaClientConfig`, `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
 
 ```sh
 export KMV_HOME=/absolute/path/to/example-kmv-home

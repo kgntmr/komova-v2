@@ -29,7 +29,7 @@ function references(text: string, nodes: readonly UserTextNode[]) {
 describe('original-text reference competition', () => {
   it('keeps an earlier complete file instead of a Session label inside its path', () => {
     const { evaluate } = setup()
-    const text = '参照 @types Repair @src/@types/react/index.d.ts'
+    const text = '参照 @types 修复 @src/@types/react/index.d.ts'
     expect(references(text, evaluate({ text, facts: { sessionLabels: ['types'] } }))).toEqual([
       ['session', '@types', { label: 'types' }],
       ['file', '@src/@types/react/index.d.ts', { path: 'src/@types/react/index.d.ts', label: 'index.d.ts' }],
@@ -38,9 +38,9 @@ describe('original-text reference competition', () => {
 
   it('keeps an earlier complete file instead of a wire Session inside its path', () => {
     const { evaluate } = setup()
-    const text = '@src/@[Session一](kmv-session:x)'
+    const text = '@src/@[会话一](kmv-session:x)'
     expect(references(text, evaluate({ text, facts: {} }))).toEqual([
-      ['file', text, { path: 'src/@[Session一](kmv-session:x)', label: '@[Session一](kmv-session:x)' }],
+      ['file', text, { path: 'src/@[会话一](kmv-session:x)', label: '@[会话一](kmv-session:x)' }],
     ])
   })
 
@@ -54,21 +54,21 @@ describe('original-text reference competition', () => {
   })
 
   it.each([
-    ['@Session一@src/a.ts', '@src/a.ts'], ['@Session一/plan', '/plan'],
+    ['@会话一@src/a.ts', '@src/a.ts'], ['@会话一/plan', '/plan'],
   ])('does not turn the suffix into an original word boundary in %s', (text, tail) => {
     const { evaluate } = setup()
-    expect(evaluate({ text, facts: { sessionLabels: ['Session一'], skillNames: ['plan'] } })).toEqual([
-      { id: 'session', start: 0, end: 4, data: { label: 'Session一' } },
+    expect(evaluate({ text, facts: { sessionLabels: ['会话一'], skillNames: ['plan'] } })).toEqual([
+      { id: 'session', start: 0, end: 4, data: { label: '会话一' } },
       { id: 'text', start: 4, end: text.length, data: { text: tail } },
     ])
   })
 
   it('preserves real whitespace boundaries and stable same-start Session precedence', () => {
     const { evaluate } = setup()
-    const facts = { sessionLabels: ['Session一', 'types'], skillNames: ['plan'] }
-    const text = '@Session一 @src/a.ts /plan'
+    const facts = { sessionLabels: ['会话一', 'types'], skillNames: ['plan'] }
+    const text = '@会话一 @src/a.ts /plan'
     expect(references(text, evaluate({ text, facts }))).toEqual([
-      ['session', '@Session一', { label: 'Session一' }], ['file', '@src/a.ts', { path: 'src/a.ts', label: 'a.ts' }],
+      ['session', '@会话一', { label: '会话一' }], ['file', '@src/a.ts', { path: 'src/a.ts', label: 'a.ts' }],
       ['skill', '/plan', { name: 'plan' }],
     ])
     expect(evaluate({ text: '@types/react/index.d.ts', facts })).toEqual([
@@ -94,15 +94,15 @@ describe('original-text reference competition', () => {
   it('matches a new evaluator through additions and withdrawals of multiple business Facts', () => {
     const { evaluate, registry } = setup()
     const texts = [
-      '🙂 @Session一 @src/@types/react/index.d.ts /review @docs/',
+      '🙂 @会话一 @src/@types/react/index.d.ts /review @docs/',
       '/review @"docs /review notes.md" @types/react/index.d.ts',
-      '@Session一@src/a.ts @Session一/plan @src/@[Session一](kmv-session:x)',
+      '@会话一@src/a.ts @会话一/plan @src/@[会话一](kmv-session:x)',
       '@多词 /review @src/a.ts /goal',
     ]
     const factsList: readonly Partial<UserTextFacts>[] = [
-      {}, { sessionLabels: ['Session一', 'types'] }, { skillNames: ['review', 'plan'] },
-      { sessionLabels: ['Session一', 'types'], skillNames: ['review', 'plan'] },
-      { sessionLabels: ['多词 /review', 'Session一'], skillNames: ['review'], commands: [{ start: 0, end: 7, name: 'review' }] },
+      {}, { sessionLabels: ['会话一', 'types'] }, { skillNames: ['review', 'plan'] },
+      { sessionLabels: ['会话一', 'types'], skillNames: ['review', 'plan'] },
+      { sessionLabels: ['多词 /review', '会话一'], skillNames: ['review'], commands: [{ start: 0, end: 7, name: 'review' }] },
       {},
     ]
     for (const text of texts) for (const facts of factsList) {

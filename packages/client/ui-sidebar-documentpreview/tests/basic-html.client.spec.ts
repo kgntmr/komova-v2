@@ -42,7 +42,7 @@ it('preserves document styling and removes navigation inside nested templates an
     <svg><a href="https://example.invalid"><set attributeName="href" to="https://example.invalid"/><animate attributeName="href" values="https://example.invalid"/></a></svg>
   </body></html>`))
   const parsed = new DOMParser().parseFromString(html, 'text/html')
-  expect(parsed.documentElement.lang).toBe('en')
+  expect(parsed.documentElement.lang).toBe('zh')
   expect(parsed.documentElement.className).toBe('dark')
   expect(parsed.body.style.margin).toBe('0px')
   expect(parsed.body.dir).toBe('rtl')

@@ -47,7 +47,7 @@ describe('kmv-skill-badge', () => {
     expect(image.readUInt32BE(16)).toBe(726)
     expect(image.readUInt32BE(20)).toBe(120)
     expect(createHash('sha256').update(image).digest('hex')).toBe(
-      'f2c4f5ec9cbe847c0c763545c4d839efa8485bc74203733d0a0e8259f233c653',
+      'a402331fb05382f3bb3760e5d0a82d1ba84e1604971e62f71e145c3e1972aeca',
     )
   })
 })

@@ -98,7 +98,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
       expect(document.querySelector('[data-sample="bash"]')).not.toBeNull()
     }, { timeout: 30_000 })
     expect(document.querySelector('[contenteditable="true"]')).toBeNull()
-    expect(document.body.textContent).toContain('这个共享Session当前无法Send message')
+    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
     expect(screen.queryByRole('button', { name: 'Stop generating' })).toBeNull()
 
     // The owner widens the share to writing: the same page keeps its transcript, and the composer
@@ -107,7 +107,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     mode = { sessionMode: 'future-mode' }
     await act(async () => { window.dispatchEvent(new Event('focus')) })
     await waitFor(() => { expect(answeredModes).toContain('future-mode') }, { timeout: 15_000 })
-    expect(document.body.textContent).toContain('这个共享Session当前无法Send message')
+    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
     expect(document.querySelector('[contenteditable="true"]')).toBeNull()
     expect(owner.prompts).toHaveLength(0)
 
@@ -118,7 +118,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     mode = { sessionMode: 'write' }
     await act(async () => { window.dispatchEvent(new Event('focus')) })
     await waitFor(() => { expect(answeredModes).toContain('write') }, { timeout: 15_000 })
-    expect(document.body.textContent).toContain('这个共享Session当前无法Send message')
+    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
     expect(document.body.textContent).not.toContain('Read only')
     expect(document.querySelector('[contenteditable="true"]')).toBeNull()
     expect(owner.prompts).toHaveLength(0)
@@ -132,7 +132,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     // What writing the Session does not carry: the Workspace around it stays the owner's, so no New
     // Session, no Workspace verbs, and no reordering.
     expect(screen.queryByRole('button', { name: 'New Session' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^在“/u })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^New session in/u })).toBeNull()
     const workspace = inputFixture.context().get('workspaces')?.list.getSnapshot().items[0]
     if (workspace === undefined) throw new Error('shared Workspace is not listed')
     const menus = inputFixture.context().get('contextMenus')
@@ -147,7 +147,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     // The Session's own verbs stay the owner's — the one this page may use there is the branch the
     // mode grants — so the row's menu is not a second way into the owner's Session management: it
     // opens on the branch verb and carries neither rename nor archive.
-    const sourceVerbs = screen.getByRole('button', { name: /^Session“/u })
+    const sourceVerbs = screen.getByRole('button', { name: /^Session actions for/u })
     await act(async () => { fireEvent.click(sourceVerbs) })
     expect(await screen.findByRole('menuitem', { name: /^Fork session/u })).toBeDefined()
     expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull()
@@ -188,7 +188,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     await waitFor(() => {
       expect(document.querySelector('[contenteditable="true"]')).toBeNull()
     }, { timeout: 15_000 })
-    expect(document.body.textContent).toContain('这个共享Session当前无法Send message')
+    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
     expect(screen.queryByRole('button', { name: 'Stop generating' })).toBeNull()
     expect(screen.getAllByRole('button', { name: 'Branch into a new conversation' }).length).toBeGreaterThan(0)
     const beforeDeniedSend = owner.prompts.length
@@ -210,7 +210,7 @@ describe('Assembled liveshare viewer page on a writable share', () => {
     await waitFor(() => {
       expect(screen.queryAllByRole('button', { name: 'Branch into a new conversation' })).toHaveLength(0)
     }, { timeout: 15_000 })
-    expect(document.body.textContent).toContain('这个共享Session当前无法Send message')
+    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
     expect(screen.queryByRole('button', { name: 'Stop generating' })).toBeNull()
   }, 180_000)
 })

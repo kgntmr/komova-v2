@@ -587,7 +587,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
     for (const access of ['read', 'write'] as const) {
       const failure = await ctx.sessionPersistence.open(id, access).then(() => undefined, (error: unknown) => error as Error)
       expect(failure?.name).toBe('SessionFormatUnsupportedError')
-      expect(failure?.message).toMatch(/written by a newer Komova instance.*upgrade Komova/)
+      expect(failure?.message).toMatch(/written by a newer version of Komova.*upgrade Komova/)
       expect(failure?.message).toContain(`(raw log: ${path})`)
     }
     // Listing skips the unreadable header instead of failing the whole root.
@@ -704,7 +704,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
     ].join('\n'))
 
     await expect(readAll(ctx.sessionPersistence, m.id))
-      .rejects.toThrow(/contains event type "request\/header-delta" \(seq 1\) unknown to this komova/)
+      .rejects.toThrow(/contains event type "request\/header-delta" \(seq 1\) unknown to this Komova instance/)
   })
 
   it('rejects a stored full header carrying the legacy fallback reason', async () => {
@@ -2240,7 +2240,7 @@ describe('JsonlSessionPersistence: scanLog unit', () => {
     const header = Buffer.from(`${JSON.stringify(toHeaderLine(meta('incremental')))}\n`)
     const body = Buffer.from(`${oneTurnLog().map(event => JSON.stringify(event)).join('\n').replace('"hi"', '"你好"')}
 `)
-    const split = body.indexOf(Buffer.from('You')) + 1
+    const split = body.indexOf(Buffer.from('你')) + 1
     const firstChunk = Buffer.from(body.subarray(0, split))
     const scanner = new SessionLogScanner(header)
 

@@ -133,7 +133,7 @@ describe('WebSearchCard billing', () => {
   it.each<[string, readonly string[], string]>([
     ['one own field', ['searchBaseURL'], 'Overridden by searchBaseURL'],
     // The page's resolver picks Chinese, so two names join with the Chinese enumeration comma.
-    ['both own fields', ['searchBaseURL', 'searchApiKeyEnv'], 'Overridden by searchBaseURL、searchApiKeyEnv'],
+    ['both own fields', ['searchBaseURL', 'searchApiKeyEnv'], 'Overridden by searchBaseURL, searchApiKeyEnv'],
   ])('tags the billing with %s and locks its menu', (_label, advancedOverride, tag) => {
     renderPage({ ...apis(), searchBilling: { value: 'auto', overridden: false, advancedOverride } })
     expect(region(en.searchSection).getByText(tag, { exact: true })).toBeTruthy()
@@ -145,7 +145,7 @@ describe('WebSearchCard billing', () => {
   it('joins the overriding field names with the separator of the active language', () => {
     renderPage({ ...apis(), fetchBilling: { value: 'auto', overridden: false, advancedOverride: ['fetchBaseURL', 'fetchApiKeyEnv'] } })
     expect(resolveText).toHaveBeenCalledWith(expect.objectContaining({ en: ', ' }))
-    expect(region(en.fetchSection).getByText('Overridden by fetchBaseURL、fetchApiKeyEnv', { exact: true })).toBeTruthy()
+    expect(region(en.fetchSection).getByText('Overridden by fetchBaseURL, fetchApiKeyEnv', { exact: true })).toBeTruthy()
   })
 
   it('lists the three billings and selects a new one for its capability only', () => {
@@ -187,7 +187,7 @@ describe('WebSearchCard billing', () => {
     expect([en.billing, en.billingAuto, en.billingAccount, en.billingApiKey])
       .toEqual(['Billing', 'Automatic', 'Signed-in Komova account', 'DeepSeek API key'])
     expect([en.billing, en.billingAuto, en.billingAccount, en.billingApiKey])
-      .toEqual(['Billing', 'Automatic', 'Signed-in Komova account', 'DeepSeek API Key'])
+      .toEqual(['Billing', 'Automatic', 'Signed-in Komova account', 'DeepSeek API key'])
     expect([en.billingAutoHint, en.billingAccountHint, en.billingApiKeyHint, en.billingAdvancedOverride]).toEqual([
       'Follows the conversation\'s Komova account or API key; with other models, uses the API key first, then the signed-in account.',
       'Requires signing in to Komova.',
@@ -257,7 +257,7 @@ describe('WebSearchCard', () => {
     expect(searchMenu().textContent).toBe(en.providerDeepSeek)
     expect(fetchMenu().textContent).toBe(en.providerLocal)
     expect(region(en.searchSection).getByText(DESCRIPTIONS['deepseek-search-api']!.en)).toBeTruthy()
-    expect(region(en.fetchSection).getByText('This machine获取Instructions')).toBeTruthy()
+    expect(region(en.fetchSection).getByText('Direct fetch description.')).toBeTruthy()
     expect(region(en.searchSection).getByLabelText(en.count)).toHaveProperty('value', '10')
     for (const label of [en.credential, en.baseUrl]) expect(screen.queryByLabelText(label)).toBeNull()
     expect(region(en.fetchSection).queryByRole('textbox')).toBeNull()
@@ -322,7 +322,7 @@ describe('WebSearchCard', () => {
 
   it('shows each selected provider’s registered description as plain text, with no action of its own', () => {
     renderPage()
-    expect(region(en.fetchSection).getByText('This machine获取Instructions').tagName).toBe('P')
+    expect(region(en.fetchSection).getByText('Direct fetch description.').tagName).toBe('P')
     expect(region(en.fetchSection).queryAllByRole('button').map(button => button.id)).toEqual(['plugin-config-web-fetch-provider'])
     expect(resolveText).toHaveBeenCalledWith(DESCRIPTIONS.http)
   })
@@ -332,9 +332,9 @@ describe('WebSearchCard', () => {
     renderPage({
       ...base,
       search: { ...base.search, options: [{ id: 'exa', title: 'Exa', description: { en: 'Exa search.' }, missing: false }] },
-      fetch: { ...base.fetch, selected: 'jina', kind: 'plugin', options: [{ id: 'jina', description: { en: 'Jina.' }, missing: false }] },
+      fetch: { ...base.fetch, selected: 'jina', kind: 'plugin', options: [{ id: 'jina', description: { en: '' }, missing: false }] },
     })
-    expect(paragraphs(en.searchSection)).toEqual(['Exa Search', en.pluginProviderHint])
+    expect(paragraphs(en.searchSection)).toEqual(['Exa search.', en.pluginProviderHint])
     // An empty translation shows no paragraph.
     expect(paragraphs(en.fetchSection)).toEqual([en.pluginProviderHint])
   })

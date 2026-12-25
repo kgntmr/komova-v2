@@ -411,7 +411,7 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(Object.keys(overlayFace).sort()).toEqual(['dismissNotice', 'hooks'])
     expect(Object.keys(overlayFace.hooks)).toEqual(['pluginManager'])
     const text = { en: 'Local tools' }
-    expect(face.resolveText(text)).toBe('本地TOOL')
+    expect(face.resolveText(text)).toBe('Local tools')
     b.locale.setLocale('en')
     expect(face.resolveText(text)).toBe('Local tools')
     b.locale.setLocale('en')
