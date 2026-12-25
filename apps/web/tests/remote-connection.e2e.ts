@@ -25,7 +25,7 @@ const UNTRUSTED_OVERLAY = fileURLToPath(new URL('./remote-connection-untrusted.o
  * @param page - application page of a Remote fixture, whose CLI starts with a default Workspace.
  */
 async function startupSession(page: Page): Promise<void> {
-  await page.locator('[data-composer-input][data-placeholder="Describe what you want to build, / commands, @ files or sessions"]')
+  await page.locator('[data-composer-input][data-placeholder="Describe what you want to build, / commands, @ files or conversations"]')
     .waitFor({ state: 'attached' })
 }
 

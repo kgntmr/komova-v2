@@ -101,7 +101,7 @@ async function measureRowActions(row: Locator) {
 describe('web e2e: sidebar search alignment and row action targets', () => {
   const workspaceTitle = 'Sidebar geometry workspace'
   const sessionTitle = 'Sidebar geometry session'
-  const archivedTitle = 'Archived geometry session with a long title that fills its sidebar row'
+  const archivedTitle = 'Archived geometry conversation with a long title that fills its sidebar row'
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page
@@ -147,8 +147,8 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
 
   it('aligns the 32px expanded search with both edges of New session', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-search-alignment'))
-    const searchButton = page.getByRole('button', { name: 'Search sessions', exact: true })
-    const input = page.getByPlaceholder('Search session names', { exact: true })
+    const searchButton = page.getByRole('button', { name: 'Search conversations', exact: true })
+    const input = page.getByPlaceholder('Search conversation names', { exact: true })
     const search = input.locator('..')
     const newSession = page.locator('button[class*="newSession"]')
     const measure = async () => {
@@ -185,7 +185,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     expect(tripwire.warnings).toEqual([])
   })
 
-  it.each(['Search sessions', 'View options', 'Add workspace'])('keeps the %s tooltip visible across its full bounds', async (name) => {
+  it.each(['Search conversations', 'View options', 'Add workspace'])('keeps the %s tooltip visible across its full bounds', async (name) => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-toolbar-tooltip'))
     const trigger = page.getByRole('button', { name, exact: true })
     await trigger.hover()
@@ -225,10 +225,10 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
 
   it('interpolates header spacing with the search expansion and collapse', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-search-transition'))
-    const header = page.locator('[class*="sectionHeader"]').filter({ has: page.getByRole('button', { name: 'Search sessions', exact: true }) })
+    const header = page.locator('[class*="sectionHeader"]').filter({ has: page.getByRole('button', { name: 'Search conversations', exact: true }) })
     for (const expand of [true, false]) {
       const samples = await header.evaluate(async (element, { expand, duration }) => {
-        const button = element.querySelector<HTMLButtonElement>('button[aria-label="Search sessions"]')
+        const button = element.querySelector<HTMLButtonElement>('button[aria-label="Search conversations"]')
         const input = element.querySelector<HTMLInputElement>('input')
         if (button === null || input === null) throw new Error('Search controls are missing')
         // Pause transitions at their first frame, before scheduler delays can consume their duration.
@@ -299,8 +299,8 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
   ] as const)('lands the header at its final rail-to-wide geometry ($entry, prior search: $usedSearch)', async ({ usedSearch, entry }) => {
     onTestFailed(() => saveFailureShot(page, `web-e2e-sidebar-rail-${entry}-${String(usedSearch)}`))
     if (usedSearch) {
-      await page.getByRole('button', { name: 'Search sessions', exact: true }).click()
-      const input = page.getByPlaceholder('Search session names', { exact: true })
+      await page.getByRole('button', { name: 'Search conversations', exact: true }).click()
+      const input = page.getByPlaceholder('Search conversation names', { exact: true })
       if (entry === 'toggle-with-query') await input.fill(sessionTitle)
       else await input.press('Escape')
     }
@@ -328,7 +328,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
           paddingLeft: Number.parseFloat(style.paddingLeft), paddingRight: Number.parseFloat(style.paddingRight),
           gap: Number.parseFloat(style.columnGap),
           transitionDuration: style.transitionDuration,
-          searchExpanded: header.querySelector('button[aria-label="Search sessions"]')?.getAttribute('aria-expanded'),
+          searchExpanded: header.querySelector('button[aria-label="Search conversations"]')?.getAttribute('aria-expanded'),
         }
       }
       const first = await new Promise<ReturnType<typeof measure>>((resolve) => {
@@ -340,7 +340,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
         })
         observer.observe(root, { attributes: true, attributeFilter: ['class'] })
         const trigger = entry === 'search'
-          ? root.querySelector<HTMLButtonElement>('button[aria-label="Search sessions"]')
+          ? root.querySelector<HTMLButtonElement>('button[aria-label="Search conversations"]')
           : document.querySelector<HTMLButtonElement>('button[aria-label="Open sidebar"]')
         if (trigger === null) { observer.disconnect(); throw new Error('Rail expansion trigger is missing') }
         trigger.click()
@@ -366,7 +366,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     expect(samples.sameHeader).toBe(true)
     expect(samples.sameAdd).toBe(true)
     if (entry === 'search') {
-      await expect.poll(() => page.getByPlaceholder('Search session names', { exact: true })
+      await expect.poll(() => page.getByPlaceholder('Search conversation names', { exact: true })
         .evaluate(element => element === document.activeElement)).toBe(true)
     }
     expect(tripwire.pageErrors).toEqual([])
@@ -377,11 +377,11 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     await page.getByRole('button', { name: 'View options', exact: true }).click()
     await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
     await expect.poll(() => page.locator('[data-row-key="session:sidebar-search-geometry"]').textContent()).toContain(archivedTitle)
-    await page.getByRole('button', { name: 'Search sessions', exact: true }).click()
-    await page.getByPlaceholder('Search session names', { exact: true }).fill('Archived geometry')
+    await page.getByRole('button', { name: 'Search conversations', exact: true }).click()
+    await page.getByPlaceholder('Search conversation names', { exact: true }).fill('Archived geometry')
     const row = page.getByRole('treeitem').filter({ hasText: archivedTitle })
     await row.hover()
-    await row.getByRole('button', { name: 'Unarchive session', exact: true }).waitFor()
+    await row.getByRole('button', { name: 'Unarchive conversation', exact: true }).waitFor()
     const geometry = await row.evaluate((element) => {
       const title = element.querySelector<HTMLElement>('[class*="searchResultTitle"]')
       const button = element.querySelector('button')
@@ -418,7 +418,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     try {
       const extra = await scaffold.ctx.workspaceRegistry.create(directory, 'Sidebar drag workspace')
       try {
-        const rows = page.locator('[role="tree"][aria-label="Sessions"] [data-row-key^="workspace:"]')
+        const rows = page.locator('[role="tree"][aria-label="Conversations"] [data-row-key^="workspace:"]')
         await expect.poll(() => rows.count()).toBe(2)
         const before = await rows.evaluateAll(elements => elements.map(element => element.getAttribute('data-row-key')))
         await rows.last().hover()
@@ -584,8 +584,8 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     const restingBox = await row.boundingBox()
     await row.hover()
     const labels = kind === 'session'
-      ? [`Session actions for ${sessionTitle}`, 'Archive session', 'Pin session'] as const
-      : [`Workspace actions for ${workspaceTitle}`, `New session in ${workspaceTitle}`] as const
+      ? [`Conversation actions for ${sessionTitle}`, 'Archive conversation', 'Pin conversation'] as const
+      : [`Workspace actions for ${workspaceTitle}`, `New chat in ${workspaceTitle}`] as const
     await row.getByRole('button', { name: labels[0], exact: true }).waitFor()
     const metrics = await measureRowActions(row)
     expect(await row.boundingBox()).toEqual(restingBox)
@@ -619,12 +619,12 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     expect(metrics.actions.at(-1)?.trailingInset).toBe(ACTION_TRAILING_INSET)
 
     if (kind === 'session') expect(await row.getAttribute('aria-selected')).toBe('false')
-    const selectedRows = page.locator('[role="tree"][aria-label="Sessions"] [aria-selected="true"]')
+    const selectedRows = page.locator('[role="tree"][aria-label="Conversations"] [aria-selected="true"]')
     const selectedKeys = await selectedRows.evaluateAll(rows => rows.map(row => row.getAttribute('data-row-key')))
     const expanded = await row.getAttribute('aria-expanded')
     const menuButton = row.getByRole('button', { name: labels[0], exact: true })
     const menu = page.getByRole('menu')
-    const menuAction = kind === 'session' ? 'Pin session' : 'Edit workspace…'
+    const menuAction = kind === 'session' ? 'Pin conversation' : 'Edit workspace…'
     const first = metrics.actions[0]
     if (first === undefined) throw new Error('row has no menu trigger')
     for (const point of first.points.slice(0, 4)) {
@@ -638,7 +638,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
       await menuButton.hover()
     }
     const tooltipAnchor = row.getByRole('button', { name: labels[1], exact: true })
-    const tooltip = page.getByRole('tooltip').filter({ hasText: kind === 'session' ? 'Archive' : 'New session' })
+    const tooltip = page.getByRole('tooltip').filter({ hasText: kind === 'session' ? 'Archive' : 'New chat' })
     await tooltipAnchor.hover()
     await tooltip.waitFor({ timeout: 10_000 })
     const anchorBox = await tooltipAnchor.boundingBox()

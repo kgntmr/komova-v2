@@ -126,7 +126,7 @@ describe('/stop', () => {
     expect(taskAgent.status).toBe('idle')
     expect(sharedAgent.status).toBe('running')
     expect(foreignAgent.status).toBe('running')
-    expect(text(komova)).toBe('Stopped 1 session(s).')
+    expect(text(komova)).toBe('Stopped 1 conversation(s).')
     expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [task.sessionId] })
 
     keep()
@@ -146,7 +146,7 @@ describe('/stop', () => {
     await komova.receive(message)
 
     await Promise.all(agents.map(agent => agent.whenIdle()))
-    expect(text(komova)).toBe('Stopped 2 session(s).')
+    expect(text(komova)).toBe('Stopped 2 conversation(s).')
     expect(komova.outcome(message.id)).toEqual({
       kind: 'handled', by: BY, sessions: [shared.sessionId, task.sessionId],
     })
@@ -159,7 +159,7 @@ describe('/stop', () => {
     await ensureShared(komova)
     const message = inbound('/stop')
     await komova.receive(message)
-    expect(text(komova)).toBe('No session is running.')
+    expect(text(komova)).toBe('No conversation is running.')
     expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
   })
 
@@ -173,7 +173,7 @@ describe('/stop', () => {
     await komova.receive(message)
 
     expect(agent.status).toBe('running')
-    expect(text(komova)).toBe('No session is running.')
+    expect(text(komova)).toBe('No conversation is running.')
     expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
     keep()
     await agent.whenIdle()
@@ -200,7 +200,7 @@ describe('/stop', () => {
     await agent.whenIdle()
     expect(komova.outcome(stopMsg.id)).toBeUndefined()
     expect(komova.replies).toHaveLength(1)
-    expect(text(komova)).toBe('Stopped 1 session(s).')
+    expect(text(komova)).toBe('Stopped 1 conversation(s).')
 
     // The session is now idle; pumping the pending `/stop` replays the persisted reply instead of recomputing
     // `'没有正在运行的会话。'` (which would fail `ImSender` with an `operationId` conflict and wedge the chat).
@@ -238,7 +238,7 @@ describe('/stop', () => {
     await Promise.all([dispatcherAgent.whenIdle(), otherAgent.whenIdle()])
     expect(dispatcherAgent.status).toBe('idle')
     expect(otherAgent.status).toBe('idle')
-    expect(text(komova)).toBe('Stopped 2 session(s).')
+    expect(text(komova)).toBe('Stopped 2 conversation(s).')
     expect(komova.outcome(fromOther.id)).toEqual({
       kind: 'handled', by: BY, sessions: [localOther.sessionId, dispatcher.sessionId],
     })
@@ -251,7 +251,7 @@ describe('/stop', () => {
     await againAgent.whenIdle()
     expect(stopSpy).toHaveBeenCalledTimes(1)
     expect(stopSpy).toHaveBeenCalledWith('im:dispatcher:team')
-    expect(text(komova)).toBe('Stopped 1 session(s).')
+    expect(text(komova)).toBe('Stopped 1 conversation(s).')
     expect(komova.outcome(fromDefault.id)).toEqual({
       kind: 'handled', by: BY, sessions: [dispatcher.sessionId],
     })
@@ -260,7 +260,7 @@ describe('/stop', () => {
     // `/clear` and `/status` stay scoped to sessions whose default chat matches the command chat.
     const clearOther = inbound('/clear', { chat: { id: 'other', type: 'group' } })
     await komova.receive(clearOther)
-    expect(text(komova)).toBe('No session to reset.')
+    expect(text(komova)).toBe('No conversation to reset.')
     expect(komova.base.host.get('im:dispatcher:team')?.generation).toBe(0)
 
     keep()
@@ -279,7 +279,7 @@ describe('/stop', () => {
     const fromOther = inbound('/stop', { chat: { id: 'other', type: 'group' } })
     await komova.receive(fromOther)
     expect(agent.status).toBe('running')
-    expect(text(komova)).toBe('No session is running.')
+    expect(text(komova)).toBe('No conversation is running.')
     expect(komova.outcome(fromOther.id)).toEqual({ kind: 'handled', by: BY })
 
     keep()
@@ -300,7 +300,7 @@ describe('/clear and /new', () => {
     const message = inbound('/clear')
     await komova.receive(message)
 
-    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
+    expect(text(komova)).toBe('Reset 1 conversation(s); the next turn starts from a fresh context.')
     expect(komova.base.resets).toEqual([{ record: shared, reason: 'session-commands:/clear' }])
     expect(komova.base.host.get(shared.key)?.generation).toBe(1)
     expect(komova.base.host.get(oneshot.key)).toBe(oneshot)
@@ -313,7 +313,7 @@ describe('/clear and /new', () => {
     await ensureShared(komova)
     const nothing = inbound('/new')
     await komova.receive(nothing)
-    expect(text(komova)).toBe('No session to reset.')
+    expect(text(komova)).toBe('No conversation to reset.')
     expect(komova.base.resets).toEqual([])
 
     const other = await bootCommands()
@@ -385,7 +385,7 @@ describe('/clear and /new', () => {
 
     expect(komova.base.host.get(shared.key)?.generation).toBe(1)
     expect(komova.base.resets).toHaveLength(1)
-    expect(text(komova)).toBe('No session to reset.')
+    expect(text(komova)).toBe('No conversation to reset.')
     expect(komova.outcome(clear.id)).toEqual({ kind: 'handled', by: BY })
     slow.mockRestore()
   })
@@ -402,7 +402,7 @@ describe('/status', () => {
       const seconds = inbound('/status')
       await komova.receive(seconds)
       expect(lines(komova)).toEqual([
-        `Session: ${record.sessionId}`, 'Model: mock', 'State: idle', 'Queued: 0', 'Last active: 5s ago',
+        `Conversation: ${record.sessionId}`, 'Model: mock', 'State: idle', 'Queued: 0', 'Last active: 5s ago',
       ])
       expect(komova.base.model.requests).toEqual([])
 
@@ -436,7 +436,7 @@ describe('/status', () => {
   it('reports a chat without a session', async () => {
     const komova = await bootCommands()
     await komova.receive(inbound('/status'))
-    expect(text(komova)).toBe('This chat has no session yet.')
+    expect(text(komova)).toBe('This chat has no conversation yet.')
   })
 })
 
@@ -451,7 +451,7 @@ describe('/help', () => {
     await komova.receive(message)
     const listed = lines(komova)
     expect(listed[0]).toBe('Commands:')
-    expect(listed).toContain('/stop — Stop the running session')
+    expect(listed).toContain('/stop — Stop the running conversation')
     expect(listed).toContain('/help — Show this help')
     expect(listed).toContain('/compact — Compact history')
     expect(listed).not.toContain('/other — Not exposed')
@@ -550,7 +550,7 @@ describe('passthrough', () => {
   it('reports when the chat has no session to run the command on', async () => {
     const komova = await bootCommands()
     await komova.receive(inbound('/compact'))
-    expect(text(komova)).toBe('This chat has no session yet.')
+    expect(text(komova)).toBe('This chat has no conversation yet.')
   })
 })
 
@@ -570,10 +570,10 @@ describe('permissions', () => {
     expect(lines(komova)[2]).toBe('State: idle')
 
     await komova.receive(inbound('/stop', { sender: { id: 'admin-user', name: 'Admin' } }))
-    expect(text(komova)).toBe('No session is running.')
+    expect(text(komova)).toBe('No conversation is running.')
 
     await komova.receive(inbound('/clear', { sender: { id: 'other-user', name: 'Other' } }))
-    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
+    expect(text(komova)).toBe('Reset 1 conversation(s); the next turn starts from a fresh context.')
   })
 
   it('lets every sender act by default', async () => {
@@ -589,11 +589,11 @@ describe('locale', () => {
     const komova = await bootCommands({ commands: { locale: 'en' } })
     await ensureShared(komova)
     await komova.receive(inbound('/stop'))
-    expect(text(komova)).toBe('No session is running.')
+    expect(text(komova)).toBe('No conversation is running.')
     await komova.receive(inbound('/help'))
-    expect(lines(komova)).toContain('/stop — Stop the running session')
+    expect(lines(komova)).toContain('/stop — Stop the running conversation')
     await komova.receive(inbound('/clear'))
-    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
+    expect(text(komova)).toBe('Reset 1 conversation(s); the next turn starts from a fresh context.')
     await komova.receive(inbound('/status'))
     expect(lines(komova)[2]).toBe('State: idle')
   })
@@ -665,7 +665,7 @@ describe('lifecycle', () => {
     expect(reopenedTable?.has(expiredKey)).toBe(false)
     expect(reopenedTable?.has(stopKey)).toBe(true)
     expect(second.outcome(pendingStop.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
-    expect(text(second)).toBe('Stopped 1 session(s).')
+    expect(text(second)).toBe('Stopped 1 conversation(s).')
   })
 
   it('settles a pending command receipt as unknown on replay without re-running /stop on a newer turn', async () => {
@@ -729,7 +729,7 @@ describe('lifecycle', () => {
     // Reopening pruned the expired `pending` row; re-running `/stop` executes cleanly instead of replying interrupted.
     second.intake.pump()
     await second.intake.idle()
-    expect(text(second)).toBe('No session is running.')
+    expect(text(second)).toBe('No conversation is running.')
   })
 
   it('rolls back the pending receipt when passthrough execute() returns undefined so retries pass through', async () => {

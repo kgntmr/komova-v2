@@ -49,7 +49,7 @@ describe('Session Markdown copy toast', () => {
   it('shows the success outcome and dismisses after the banner completes', () => {
     vi.useFakeTimers()
     const b = bench({ kind: 'success', seq: 1 })
-    expect(b.getByRole('alert').textContent).toBe('Session copied as Markdown.')
+    expect(b.getByRole('alert').textContent).toBe('Conversation copied as Markdown.')
     act(() => { vi.advanceTimersByTime(4_000) })
     expect(b.dismiss).toHaveBeenCalledOnce()
   })
@@ -57,7 +57,7 @@ describe('Session Markdown copy toast', () => {
   it('shows separate preparation and clipboard failure copy', () => {
     const preparation = bench({ kind: 'preparationFailed', seq: 2 })
     expect(preparation.getByRole('alert').textContent).toBe(
-      'Could not read the Session for copying. Try again.',
+      'Could not read the conversation for copying. Try again.',
     )
     cleanup()
     const clipboard = bench({ kind: 'clipboardFailed', seq: 3 })

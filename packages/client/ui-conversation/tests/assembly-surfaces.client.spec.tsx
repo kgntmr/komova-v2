@@ -255,7 +255,7 @@ describe('title projection across assembled surfaces', () => {
   it('one summary update re-labels the current-session crumb', async () => {
     const runtime = await bench()
     const view = runtime.renderRoot()
-    const hierarchy = view.getByRole('navigation', { name: 'Session hierarchy' })
+    const hierarchy = view.getByRole('navigation', { name: 'Conversation hierarchy' })
     expect(within(hierarchy).getByText('S').tagName).toBe('SPAN')
 
     await runtime.sessions.updateSummary(SID, { displayTitle: '修订标题', title: '修订标题' })

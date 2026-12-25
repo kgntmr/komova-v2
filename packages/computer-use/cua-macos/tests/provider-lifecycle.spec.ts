@@ -376,7 +376,7 @@ async function executeProgram(
 
 async function selectApplication(f: Awaited<ReturnType<typeof setup>>) {
   await f.ctx.plugin(UserQuestions)
-  f.ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] }))
+  f.ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] }))
   native.request.mockResolvedValueOnce({ appHandle: 'app-one', name: 'Fixture', running: true,
     authorization: { id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' } })
   // Under a PTC root the model reaches `cua` from a program.
@@ -595,7 +595,7 @@ it('rejects a relative helper path before publishing computer-use operations', a
   await expect(NativeProvider.apply(ctx, { ...config, allowedApps: [], helperPath: 'relative-helper' })).rejects.toThrow('macOS CUA helperPath must be absolute')
 })
 
-it.each(['Allow for this session', 'Deny'])('obtains %s before a stopped application can launch', async (choice) => {
+it.each(['Allow for this conversation', 'Deny'])('obtains %s before a stopped application can launch', async (choice) => {
   const f = await setup()
   await f.ctx.plugin(UserQuestions)
   const asked: PromiseWithResolvers<void> = Promise.withResolvers()
@@ -625,7 +625,7 @@ it.each(['Allow for this session', 'Deny'])('obtains %s before a stopped applica
 it('rejects a launch result that changes the approved handle', async () => {
   const f = await setup()
   await f.ctx.plugin(UserQuestions)
-  f.ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] }))
+  f.ctx.on('user-questions/request', async () => ({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] }))
   native.request.mockResolvedValueOnce({ appHandle: 'pending-app', name: 'Fixture', running: false, authorization: {
     id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app',
   } }).mockResolvedValueOnce({ appHandle: 'another-app', name: 'Fixture', running: true })
@@ -1475,7 +1475,7 @@ it.each([true, false])('stores application consent separately from configuration
 
 })
 
-it.each(['Allow for this session', 'Always allow'])('applies the legacy helper session limit to %s even with a saved grant', async (choice) => {
+it.each(['Allow for this conversation', 'Always allow'])('applies the legacy helper session limit to %s even with a saved grant', async (choice) => {
   const grant = { id: 'a'.repeat(64), name: 'Fixture' }
   const f = await permissionProfile([grant])
   await f.ctx.plugin(UserQuestions)
@@ -1487,7 +1487,7 @@ it.each(['Allow for this session', 'Always allow'])('applies the legacy helper s
   native.request.mockResolvedValue({ appHandle: 'old-app', name: 'Fixture', running: true,
     authorization: { ...grant, persistable: false } })
   const result = await f.execute('getApp', { selector: 'Fixture' })
-  expect(offered).toHaveBeenCalledWith([{ label: 'Allow for this session' }, { label: 'Deny' }])
+  expect(offered).toHaveBeenCalledWith([{ label: 'Allow for this conversation' }, { label: 'Deny' }])
   if (choice === 'Always allow') expect(result.error?.info).toMatchObject({ code: 'APP_ACCESS_DENIED' })
   else expect(result.isError).toBe(false)
   expect((await f.ctx.cuaAccess.applications()).allowedApps).toEqual([grant])
@@ -1635,10 +1635,10 @@ async function hoverFixture(requireApproval = true) {
   await thinkingTurn(f)
   const questions = await f.ctx.plugin(UserQuestions)
   const questionId = 'cua-system-input'
-  const approved = { answers: [{ id: questionId, selected: ['Allow for this session'] }] }
+  const approved = { answers: [{ id: questionId, selected: ['Allow for this conversation'] }] }
   const ask = vi.fn(async () => approved)
   f.ctx.on('user-questions/request', async ({ questions }) => questions[0]!.id === questionId ? ask()
-    : { answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
+    : { answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
   let index = 0
   const call = (agent: typeof f.handle.agent, method: string, params: Record<string, unknown>) => executeToolFixture(f.ctx, {
     agent, signal: new AbortController().signal, callId: brandString<ToolCallId>(`hover-${++index}`), name: 'cua', arguments: { method, params },
@@ -1662,7 +1662,7 @@ it('disables both approval deadlines when approvalTimeoutMs is false', async () 
     expect(timeout).toBeUndefined()
     const id = questions[0]!.id
     asked.push(id)
-    return { answers: [{ id, selected: ['Allow for this session'] }] }
+    return { answers: [{ id, selected: ['Allow for this conversation'] }] }
   })
   native.request.mockResolvedValueOnce({ appHandle: 'app-one', name: 'Fixture', running: true,
     authorization: { id: 'a'.repeat(64), name: 'Fixture' } })
@@ -1846,8 +1846,8 @@ it('rechecks the selection after a pending approval and does not dispatch revoke
   const f = await permissionProfile([], undefined, false)
   await thinkingTurn(f)
   await f.ctx.plugin(UserQuestions)
-  let appChoice = 'Allow for this session'
-  const approved = { answers: [{ id: 'cua-system-input', selected: ['Allow for this session'] }] }
+  let appChoice = 'Allow for this conversation'
+  const approved = { answers: [{ id: 'cua-system-input', selected: ['Allow for this conversation'] }] }
   const ask = vi.fn(async () => approved)
   f.ctx.on('user-questions/request', async ({ questions }) => questions[0]!.id === 'cua-system-input' ? ask()
     : { answers: [{ id: 'cua-app-access', selected: [appChoice] }] })
@@ -1992,7 +1992,7 @@ it.each([true, false])('rejects a delegated pointer move before asking or dispat
     meta: { origin: 'subagent', parentSession: f.handle.agent.id } })
   // This case starts with application access already granted to the child.
   const selectAnswer = vi.spyOn(f.ctx.userQuestions, 'ask')
-    .mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
+    .mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
   await f.select(agent)
   selectAnswer.mockClear()
   native.request.mockClear()
@@ -2026,7 +2026,7 @@ it.each([true, false])('uses the declared systemInput capability for a non-macOS
   await selectApplication(f)
   native.request.mockClear()
   const answer = vi.spyOn(f.ctx.userQuestions, 'ask').mockResolvedValue({
-    answers: [{ id: 'cua-system-input', selected: ['Allow for this session'] }],
+    answers: [{ id: 'cua-system-input', selected: ['Allow for this conversation'] }],
   })
   if (!systemInput) {
     const denied = await f.execute('drag', { appHandle: 'app-one', windowId: '7', fromX: 1, fromY: 1, toX: 2, toY: 2, useSystemInput: true })

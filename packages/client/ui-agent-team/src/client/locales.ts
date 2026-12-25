@@ -8,18 +8,18 @@ export type TeamKey = keyof typeof en
 
 /** English dictionary (the key-set source of truth). */
 export const en = {
-  'command.title': 'Agent teamwork',
+  'command.title': 'Swarm',
   'command.running': 'Running',
   'command.done': 'Completed',
   'command.failed': 'Failed',
   'command.failedReason': 'Failed: {reason}',
-  'mode.label': 'Enable agent teamwork',
+  'mode.label': 'Enable Swarm',
   'mode.on': 'On',
   'mode.off': 'Off',
   'mode.description': 'Coordinate work and progress across agents with a shared task board for better results on complex tasks, with correspondingly higher token costs.',
-  'mode.failed': 'Could not confirm the agent teamwork setting was saved. Try again: {message}',
-  'disable.title': 'Disable agent teamwork?',
-  'disable.description': 'Disabling agent teamwork during a conversation stops the use of shared task tools and team coordination instructions.',
+  'mode.failed': 'Could not confirm the Swarm setting was saved. Try again: {message}',
+  'disable.title': 'Disable Swarm?',
+  'disable.description': 'Disabling Swarm during a conversation stops the use of shared task tools and coordination instructions.',
   'disable.warning': 'Disabling it may affect cache reuse, increase subsequent token usage and costs, and affect collaboration on the current task.',
   'disable.cancel': 'Cancel',
   'disable.confirm': 'Disable',

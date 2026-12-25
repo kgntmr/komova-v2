@@ -93,7 +93,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
         await input.fill(PROMPT)
         await input.press('Enter')
         await waiting.promise
-        await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+        await page.getByRole('tab', { name: 'Activity', exact: true }).click()
         const request = page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true })
         await request.click()
         const panel = page.getByRole('tabpanel')
@@ -113,7 +113,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
         expect(await row.locator('pre').count()).toBe(0)
         const group = row.locator('xpath=ancestor::*[@data-chat-group-key][1]')
         await compareOrRefreshGolden(PREPARING_EXPECTED, await group.ariaSnapshot(), MODE)
-        await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+        await page.getByRole('tab', { name: 'Activity', exact: true }).click()
         const assistant = page.locator('tr[data-kind="message"][data-running="true"]').first()
         await assistant.click()
         await panel.locator('dl').first().getByText('Pending', { exact: true }).waitFor()
@@ -139,7 +139,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
       if (MODE === 'record') {
         await recordFixture(scaffold, sessionId, FIXTURE)
       } else {
-        await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+        await page.getByRole('tab', { name: 'Activity', exact: true }).click()
         await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
         const panel = page.getByRole('tabpanel')
         await panel.getByText('Completed', { exact: true }).waitFor()
@@ -253,7 +253,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
     const call = sessionEvents.find(event => event.type === 'tool/call' && event.data.name === 'run_code')
     if (call?.type !== 'tool/call') throw new Error('recorded PTC call missing')
     const args = JSON.parse(call.data.arguments) as { code: string; description: string }
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
     const row = page.locator('tr[data-kind="tool"]').filter({ hasText: 'run_code' }).first()
     await row.click()
     await page.getByRole('tab', { name: 'Code', exact: true }).waitFor()

@@ -163,7 +163,7 @@ describe('web e2e: fresh round trip through the real assembly', () => {
       await page.locator('[data-submission-echo]', { hasText: PROMPT }).waitFor()
       await expect.poll(() => input.textContent()).toBe('')
       expect(await input.getAttribute('contenteditable')).toBe('true')
-      const row = page.getByRole('tree', { name: 'Sessions', exact: true })
+      const row = page.getByRole('tree', { name: 'Conversations', exact: true })
         .locator('[role="treeitem"][aria-selected="true"]')
       await expect.poll(() => row.getAttribute('draggable'), { timeout: 5_000 }).toBe('true')
       expect(sessionEvents.some(event => event.type === 'turn/start')).toBe(false)
@@ -204,11 +204,11 @@ describe('web e2e: fresh round trip through the real assembly', () => {
         expect(hostSummary).toMatchObject({ blank: true, running: false })
         await row.getByText('2d', { exact: true }).waitFor()
         expect(await row.getAttribute('draggable')).toBe('true')
-        expect(await row.getByText('New Session', { exact: true }).count()).toBe(0)
+        expect(await row.getByText('New Chat', { exact: true }).count()).toBe(0)
         expect(sessionEvents.some(event => event.type === 'turn/start')).toBe(false)
         const checkpoint = [
           `selected sidebar rows: ${await row.count()}`,
-          `new-session labels: ${await row.getByText('New Session', { exact: true }).count()}`,
+          `new-session labels: ${await row.getByText('New Chat', { exact: true }).count()}`,
           `row draggable: ${await row.getAttribute('draggable')}`,
           `host history blank: ${hostSummary?.blank}`,
           `composer: ${JSON.stringify(await input.textContent())}`,

@@ -456,7 +456,7 @@ describe('plugin registration', () => {
     const b = await bench()
     expect(tabsOf(b.slots)).toEqual([
       { id: 'chat', label: 'Chat' },
-      { id: 'trajectory', label: 'Trajectory' },
+      { id: 'trajectory', label: 'Activity' },
     ])
   })
 
@@ -539,14 +539,14 @@ describe('tab switching in ConversationRoot', () => {
     const b = await bench()
     const view = mount(b)
     expect(screen.getByTestId('chat-body')).toBeTruthy()
-    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Chat', 'Trajectory'])
+    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Chat', 'Activity'])
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     expect(screen.queryByText(/turns ·/)).toBeNull()
     expect(view.container.querySelectorAll('tr[data-turn-start="true"]')).toHaveLength(2)
     expect(screen.queryByRole('columnheader')).toBeNull()
-    expect(screen.getByRole('toolbar', { name: 'Trajectory toolbar' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: 'Trajectory timeline' })).toBeTruthy()
+    expect(screen.getByRole('toolbar', { name: 'Activity toolbar' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Activity timeline' })).toBeTruthy()
     expect(view.container.querySelector('[data-conversation-composer-overlay]')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse turns' }))
     expect(view.container.querySelector('[data-collapsed-summary="turn"]')).toBeTruthy()
@@ -561,18 +561,18 @@ describe('tab switching in ConversationRoot', () => {
   it('labels the trajectory tab in the active locale', async () => {
     const b = await bench()
     const labelOf = () => tabsOf(b.slots).find(tab => tab.id === 'trajectory')?.label
-    expect(labelOf()).toBe('Trajectory')
+    expect(labelOf()).toBe('Activity')
     const locale = b.ctx.get('locale') as { setLocale(id: string): void }
     locale.setLocale('en')
-    expect(labelOf()).toBe('Trajectory')
+    expect(labelOf()).toBe('Activity')
     locale.setLocale('en')
-    expect(labelOf()).toBe('Trajectory')
+    expect(labelOf()).toBe('Activity')
   })
 
   it('opens a local record inspector and switches payload tabs without opening chat details', async () => {
     const b = await bench()
     mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
 
     fireEvent.keyDown(screen.getByRole('row', { name: /TOOL/ }), { key: 'Enter' })
     expect(screen.getByRole('complementary', { name: 'Event details' })).toBeTruthy()
@@ -609,13 +609,13 @@ describe('tab switching in ConversationRoot', () => {
     }
     const b = await bench(historySnapshot(nodes, { requests: [compaction] }))
     const view = mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
 
     expect(screen.getByText('Between turns')).toBeTruthy()
     expect(view.container.textContent).not.toContain('Turn null')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Request #2 · Compaction' }))
-    expect(screen.getByText('Compaction · Between turns')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Request #2 · Context optimisation' }))
+    expect(screen.getByText('Context optimisation · Between turns')).toBeTruthy()
     expect(view.container.textContent).not.toContain('Turn null')
   })
 
@@ -638,16 +638,16 @@ describe('tab switching in ConversationRoot', () => {
       partial: { turn: 1, step: 1, blocks: [{ kind: 'text', text: 'still streaming' }] },
     }))
     mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     const detail = () => screen.getByRole('complementary', { name: 'Event details' })
 
     fireEvent.click(screen.getByRole('row', { name: /still streaming/ }))
     expect(within(detail()).getByText('Pending')).toBeTruthy()
     expect(within(detail()).queryByText('Completed')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Request #2 · Compaction' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Request #2 · Context optimisation' }))
     expect(within(detail()).getByText('Pending')).toBeTruthy()
-    expect(within(detail()).queryByText('COMPACTED')).toBeNull()
+    expect(within(detail()).queryByText('OPTIMISED')).toBeNull()
   })
 
   it('activates only the selected standalone compaction section', async () => {
@@ -692,10 +692,10 @@ describe('tab switching in ConversationRoot', () => {
     ]
     const b = await bench(historySnapshot(nodes, { requests: compactions }))
     mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
 
-    const firstRequest = screen.getByRole('button', { name: 'Request #2 · Compaction' })
-    const secondRequest = screen.getByRole('button', { name: 'Request #4 · Compaction' })
+    const firstRequest = screen.getByRole('button', { name: 'Request #2 · Context optimisation' })
+    const secondRequest = screen.getByRole('button', { name: 'Request #4 · Context optimisation' })
     const firstSection = firstRequest.closest('tr')?.querySelector('span')
     const secondSection = secondRequest.closest('tr')?.querySelector('span')
     expect(firstSection?.textContent).toBe('Between turns')
@@ -705,19 +705,19 @@ describe('tab switching in ConversationRoot', () => {
     expect(firstSection?.className).toMatch(/turnLabelActive/)
     expect(secondSection?.className).not.toMatch(/turnLabelActive/)
     expect(screen.getByText('Request #2')).toBeTruthy()
-    expect(screen.getByText('Compaction · Between turns')).toBeTruthy()
+    expect(screen.getByText('Context optimisation · Between turns')).toBeTruthy()
 
     fireEvent.click(secondRequest)
     expect(firstSection?.className).not.toMatch(/turnLabelActive/)
     expect(secondSection?.className).toMatch(/turnLabelActive/)
     expect(screen.getByText('Request #4')).toBeTruthy()
-    expect(screen.getByText('Compaction · Between turns')).toBeTruthy()
+    expect(screen.getByText('Context optimisation · Between turns')).toBeTruthy()
   })
 
   it('dragging the overview focuses overlapping records without filtering the ledger', async () => {
     const b = await bench()
     mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
@@ -749,7 +749,7 @@ describe('tab switching in ConversationRoot', () => {
   it('clicking a timeline block clears the range, selects the record, and opens its inspector', async () => {
     const b = await bench()
     const view = mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
@@ -787,8 +787,8 @@ describe('tab switching in ConversationRoot', () => {
   it('empty window keeps the toolbar and reports no timing data', async () => {
     const b = await bench(historySnapshot([]))
     mount(b)
-    fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
-    expect(screen.getByRole('toolbar', { name: 'Trajectory toolbar' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
+    expect(screen.getByRole('toolbar', { name: 'Activity toolbar' })).toBeTruthy()
     expect(screen.getByText('No timing data')).toBeTruthy()
     expect(screen.getByRole<HTMLButtonElement>('button', {
       name: 'Collapse turns',
@@ -1340,7 +1340,7 @@ describe('timeline projection', () => {
         ...standaloneDuration(),
       },
     ))
-    expect(screen.getByRole('toolbar', { name: 'Trajectory toolbar' })).toBeTruthy()
+    expect(screen.getByRole('toolbar', { name: 'Activity toolbar' })).toBeTruthy()
     expect(screen.queryByRole('row')).toBeNull()
   })
 })
@@ -1399,16 +1399,16 @@ describe('TrajectoryView state', () => {
     expect(screen.queryByRole('row', { name: /SUBTOOL.*bash/ })).toBeNull()
     expect(screen.getByRole('row', { name: /TOOL.*run_code/ })).toBeTruthy()
     expect(screen.getByRole('row', { name: /TOOL.*write/ })).toBeTruthy()
-    expect(screen.getByRole('row', { name: /Collapsed subcalls/ }).textContent).toBe('…3 tool calls · bash, read, grep')
+    expect(screen.getByRole('row', { name: /Collapsed subcalls/ }).textContent).toBe('…3 tool actions · bash, read, grep')
     fireEvent.click(screen.getByRole('button', { name: 'Expand subcalls' }))
     expect(screen.getByRole('row', { name: /SUBTOOL.*bash/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
     fireEvent.keyDown(screen.getByRole('row', { name: /Collapsed subcalls/ }), { key: 'Enter' })
     expect(screen.getByRole('row', { name: /SUBTOOL.*bash/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search trajectory' }), { target: { value: 'bash' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search activity' }), { target: { value: 'bash' } })
     expect(screen.getByRole('row', { name: /SUBTOOL.*bash/ })).toBeTruthy()
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search trajectory' }), { target: { value: '' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search activity' }), { target: { value: '' } })
     expect(screen.queryByRole('row', { name: /SUBTOOL.*bash/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Collapse calls' }))
     fireEvent.click(screen.getByRole('button', { name: 'Collapse turns' }))
@@ -1424,7 +1424,7 @@ describe('TrajectoryView state', () => {
       {...standaloneDuration()}
     />)
     fireEvent.click(screen.getByRole('button', { name: 'Collapse subcalls' }))
-    const summary = screen.getByRole('row', { name: /Collapsed subcalls.*3 tool calls/ })
+    const summary = screen.getByRole('row', { name: /Collapsed subcalls.*3 tool actions/ })
     expect(summary.tabIndex).toBe(0)
     if (activation === 'click') fireEvent.click(summary)
     else fireEvent.keyDown(summary, { key: activation })
@@ -1596,7 +1596,7 @@ describe('TrajectoryView state', () => {
     await waitFor(() => { expect(screen.getByRole('button', { name: 'Request #11' })).toBeTruthy() })
     fireEvent.click(screen.getByRole('button', { name: 'Request #11' }))
     fireEvent.click(screen.getByRole('tab', { name: 'Usage' }))
-    expect(screen.getByText('Session cumulative').closest('section')?.textContent).toContain('11 tok')
+    expect(screen.getByText('Conversation cumulative').closest('section')?.textContent).toContain('11 tok')
   })
 
   it.each([

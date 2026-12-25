@@ -23,15 +23,15 @@ export type SidebarFilesKey = keyof typeof en
 
 /** English dictionary (the key-set source of truth). */
 export const en = {
-  'shortcut.noSession': 'Select a session first',
+  'shortcut.noSession': 'Select a conversation first',
   'type.label': 'Files',
   'guide.title': 'Workspace files',
-  'guide.description': 'Browse files in this session\'s workspace',
+  'guide.description': 'Browse files in this conversation\'s workspace',
   loading: 'Reading…',
   empty: 'Empty directory',
   emptyHidden: 'Hidden entries are not shown',
   truncated: 'Too many entries, showing only some of them.',
-  noWorkspace: 'This session has no workspace directory.',
+  noWorkspace: 'This conversation has no workspace directory.',
   reload: 'Reload',
   autoRefresh: 'Auto refresh',
   'autoRefresh.enable': 'Enable auto refresh',

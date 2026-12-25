@@ -204,7 +204,7 @@ it.skipIf(MODE === 'record')('renders recorded official notice titles after reop
     await session.waitFor()
     await session.click()
     const heading = page.locator('[data-turn-trigger] > button > span').nth(1)
-    await expect.poll(() => heading.textContent()).toBe('Subagent run completed')
+    await expect.poll(() => heading.textContent()).toBe('Agent run completed')
     await compareOrRefreshGolden(join(DIR, 'ui.expected.md'),
       await captureExpandedTurnProcessAria(page, '[data-chat-flow]', scaffold.workspaceCwd), MODE)
     expect(tripwire.pageErrors).toEqual([])

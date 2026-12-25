@@ -28,7 +28,7 @@ const MODE = webSnapshotMode()
 const VIEWPORT = { width: 800, height: 720 } as const
 
 /** Chip aria-label on the English page; the seat renders only while plan is the effective target. */
-const CHIP_ARIA = 'Plan mode on, press to turn off'
+const CHIP_ARIA = 'Plan & Execute on, press to turn off'
 const SHORT_MODEL = 'DeepSeek-V4-Flash'
 const LONG_MODEL = 'DeepSeek-V4-Flash-Vision-Exp'
 

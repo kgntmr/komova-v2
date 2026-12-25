@@ -39,7 +39,7 @@ describe('Turn trigger notices', () => {
   })
 
   it.each([
-    [{ kind: 'schedule' }, 'schedule', 'Automation task'],
+    [{ kind: 'schedule' }, 'schedule', 'Scheduled task'],
     [{ kind: 'tool-jobs' }, 'job', 'Background task updated'],
     [{ kind: 'cordis-host-runner' }, 'plugin', 'Plugin status updated'],
     [{ kind: 'goal' }, 'goal', 'Continuing goal'],
@@ -48,8 +48,8 @@ describe('Turn trigger notices', () => {
     [{ kind: 'subagent-settled' }, 'subagent', 'Subtask status updated'],
     [{ kind: 'webhook', provider: 'github' }, 'github', 'GitHub event received'],
     [{ kind: 'webhook', provider: 'custom' }, 'webhook', 'External event received'],
-    [{ kind: 'custom-extension' }, 'request', 'Execution requested'],
-    [{ kind: 'retry' }, 'request', 'Execution requested'],
+    [{ kind: 'custom-extension' }, 'request', 'Work requested'],
+    [{ kind: 'retry' }, 'request', 'Work requested'],
   ] as const)('presents the recorded %j source', (source, icon, title) => {
     const node = trigger(source)
     const details = turnTriggerDetails(node.data)
@@ -75,9 +75,9 @@ describe('Turn trigger notices', () => {
   })
 
   it.each([
-    { locale: en, title: 'Automation task' },
-    { locale: en, title: 'Automation task' },
-  ])('uses the automation task label $title and shared clock', ({ locale, title }) => {
+    { locale: en, title: 'Scheduled task' },
+    { locale: en, title: 'Scheduled task' },
+  ])('uses the scheduled task label $title and shared clock', ({ locale, title }) => {
     const node = trigger({ kind: 'schedule' })
     const view = render(<TurnTriggerNodeView node={node} t={makeTranslate(locale)} />)
     expect(view.getByRole('button').textContent).toContain(title)
@@ -100,12 +100,12 @@ describe('Turn trigger notices', () => {
   })
 
   it.each([
-    ['completed', 'Subagent run completed', 'Subagent run completed'],
-    ['aborted', 'Subagent run stopped', 'Subagent run stopped'],
-    ['error', 'Subagent run failed', 'Subagent run failed'],
-    ['max-tokens', 'Subagent reached the token limit', 'Subagent reached the token limit'],
-    ['refusal', 'Subagent declined the task', 'Subagent declined the task'],
-    ['backend-specific', 'Subagent run ended unexpectedly', 'Subagent run ended unexpectedly'],
+    ['completed', 'Agent run completed', 'Agent run completed'],
+    ['aborted', 'Agent run stopped', 'Agent run stopped'],
+    ['error', 'Agent run failed', 'Agent run failed'],
+    ['max-tokens', 'Agent reached the token limit', 'Agent reached the token limit'],
+    ['refusal', 'Agent declined the task', 'Agent declined the task'],
+    ['backend-specific', 'Agent run ended unexpectedly', 'Agent run ended unexpectedly'],
   ])('presents only the recorded %s outcome in both locales', (stopReason, english, chinese) => {
     const source = { kind: 'subagent-settled', stopReason, senderSessionId: 'child-1' }
     const node = trigger(source)

@@ -2799,11 +2799,11 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const statuses = view.getAllByRole('status')
     expect(statuses.map(status => status.textContent)).toEqual([
-      'This turn failedAPI key is invalidAUTH',
-      'This turn failedplugin exploded',
-      'This turn failedRequest quota exhausted.QUOTA',
-      'This turn failedRequest quota exhausted.ACCOUNT_QUOTA',
-      'Task stoppedThe Komova process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when Komova restarted. Unfinished tool calls have unknown outcomes.',
+      'Unable to generate a responseAPI key is invalidAUTH',
+      'Unable to generate a responseplugin exploded',
+      'Unable to generate a responseRequest quota exhausted.QUOTA',
+      'Unable to generate a responseRequest quota exhausted.ACCOUNT_QUOTA',
+      'Task stoppedThe Komova process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when Komova restarted. Unfinished tool actions have unknown outcomes.',
     ])
     // The transient notice is the frame-wide host's job; the failure row keeps
     // neither a recharge affordance nor a toast of its own.
@@ -2819,7 +2819,7 @@ describe('ChatView', () => {
     expect(statuses.map(status => status.textContent)).toEqual([
       'Output token limit reachedThe reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.',
     ])
-    expect(view.queryByText('This turn failed')).toBeNull()
+    expect(view.queryByText('Unable to generate a response')).toBeNull()
   })
 
   it('removes Inspect when trajectory is unavailable and restores it with the view', () => {
@@ -5034,7 +5034,7 @@ describe('ChatView', () => {
     })
     const h = makeKomova({ nodes: [running] })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getByText('Compacting context…')).toBeTruthy()
+    expect(view.getByText('Optimising context…')).toBeTruthy()
     expect(view.container.querySelector('[data-state="running"]')).not.toBeNull()
 
     act(() => {
@@ -5043,17 +5043,17 @@ describe('ChatView', () => {
           ...running,
           outcome: {
             kind: 'success',
-            text: 'Compacted 16 history items (~11309 tokens).',
+            text: 'Optimised 16 history items (~11309 tokens).',
             sourceEventSeq: 7,
           },
         }, compaction()],
       })
     })
 
-    expect(view.queryByText('Compacting context…')).toBeNull()
-    expect(view.queryByText('Context compacted')).toBeNull()
-    expect(view.getByText('Compacted 16 history items (~11309 tokens)')).toBeTruthy()
-    const row = view.getByRole('button', { name: /compact.*View compaction summary in the sidebar/ })
+    expect(view.queryByText('Optimising context…')).toBeNull()
+    expect(view.queryByText('Context optimised')).toBeNull()
+    expect(view.getByText('Optimised 16 history items (~11309 tokens)')).toBeTruthy()
+    const row = view.getByRole('button', { name: /compact.*View optimisation summary in the sidebar/ })
     expect(row.getAttribute('aria-expanded')).toBeNull()
     expect(row.getAttribute('data-compaction-seq')).toBe('8')
     expect(row.querySelector('[data-compaction-icon="context"]')).not.toBeNull()
@@ -5067,9 +5067,9 @@ describe('ChatView', () => {
     const h = makeKomova({ nodes: [compaction({ seq: 12, summaryEventSeq: 11 })] })
     h.setCompactionPreview(false)
     const view = render(<h.ChatView {...h.props} />)
-    const row = view.getByRole('button', { name: /Context compacted/ })
+    const row = view.getByRole('button', { name: /Context optimised/ })
     expect(row).toHaveProperty('disabled', true)
-    expect(row.textContent).not.toContain('View compaction summary in the sidebar')
+    expect(row.textContent).not.toContain('View optimisation summary in the sidebar')
     fireEvent.click(row)
     expect(h.openCompaction).not.toHaveBeenCalled()
     act(() => { h.setCompactionPreview(true) })
@@ -5093,11 +5093,11 @@ describe('ChatView', () => {
       nodes: [command({
         commandId: 'cmd-compact-failed' as CommandNode['commandId'],
         name: 'compact',
-        outcome: { kind: 'error', text: 'Compaction cancelled.' },
+        outcome: { kind: 'error', text: 'Context optimisation cancelled.' },
       })],
     })
     const failedView = render(<failed.ChatView {...failed.props} />)
-    expect(failedView.getByText('Compaction cancelled.')).toBeTruthy()
+    expect(failedView.getByText('Context optimisation cancelled.')).toBeTruthy()
     expect(failedView.container.querySelector('[data-state="error"]')).not.toBeNull()
   })
 

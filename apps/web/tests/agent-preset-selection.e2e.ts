@@ -394,7 +394,7 @@ describe('web e2e: agent-preset selection', () => {
       (JSON.parse(localStorage.getItem('kmv.sessions.current') ?? '{}') as { sessionId?: string }).sessionId)
     expect(currentSessionId).toBeDefined()
     const creation = page.waitForResponse('**/api/session/create')
-    await page.getByRole('button', { name: 'New session', exact: true }).last().click()
+    await page.getByRole('button', { name: 'New chat', exact: true }).last().click()
     const created = await creation
     expect(created.request().postDataJSON()).toHaveProperty('payload.args.request.sessionId', currentSessionId)
     expect(created.request().postDataJSON()).not.toHaveProperty('payload.args.request.agentPreset')
@@ -436,8 +436,8 @@ describe('web e2e: agent-preset selection', () => {
     expect(snapshot).toContain('Minimal mode')
     // The Session's subagents live in the Session panel, whose toggle follows the preset label.
     expect(snapshot).not.toContain('button "1 subagent"')
-    expect(snapshot.indexOf('Minimal mode')).toBeLessThan(snapshot.indexOf('button "Session panel"'))
-    expect(snapshot.indexOf('button "Session panel"')).toBeLessThan(snapshot.indexOf('button "More actions"'))
+    expect(snapshot.indexOf('Minimal mode')).toBeLessThan(snapshot.indexOf('button "Conversation panel"'))
+    expect(snapshot.indexOf('button "Conversation panel"')).toBeLessThan(snapshot.indexOf('button "More actions"'))
     // Static chrome, not a control: the header can only report a composition
     // the host would refuse to change.
     expect(snapshot).not.toContain('button "Minimal mode"')
@@ -724,7 +724,7 @@ it.each([false, true])('starts Creator from Plugins with Coding Tools=%s without
     await scaffold.ctx.sessions.flush(creator.session)
     await page.getByText('Creator fixture completed without a model call.', { exact: true }).waitFor()
     // New Session returns to the Standard blank and its unsent draft.
-    const newSession = page.getByRole('button', { name: 'New session', exact: true }).filter({ hasText: 'New Session' })
+    const newSession = page.getByRole('button', { name: 'New chat', exact: true }).filter({ hasText: 'New Chat' })
     const [reopening] = await Promise.all([page.waitForResponse('**/api/session/create'), newSession.click()])
     expect(reopening.request().postDataJSON()).toHaveProperty('payload.args.request.sessionId', standard.id)
     expect(await reopening.json()).toMatchObject({ result: { ok: true, value: { sessionId: standard.id, agentPreset: 'standard' } } })

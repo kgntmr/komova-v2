@@ -73,9 +73,9 @@ async function ensureSeedOpen(page: Page): Promise<void> {
   }
   const chat = page.getByRole('tab', { name: 'Chat', exact: true })
   // Search is a collapsed header action; expand it so the input is actionable.
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  const search = page.getByPlaceholder('Search session names', { exact: false })
+  const search = page.getByPlaceholder('Search conversation names', { exact: false })
   if (await chat.count() === 0) {
     await search.fill('WATERFALL')
     const result = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
@@ -199,13 +199,13 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     // editing search (the compact layout dropped group session counts).
     await page.getByText('Ungrouped', { exact: true }).waitFor({ timeout: 30_000 })
     // Search is a collapsed header action; expand it so the input is actionable.
-    const searchButton = page.getByRole('button', { name: 'Search sessions' })
+    const searchButton = page.getByRole('button', { name: 'Search conversations' })
     if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-    const search = page.getByPlaceholder('Search session names', { exact: false })
+    const search = page.getByPlaceholder('Search conversation names', { exact: false })
     // The cold row has not been opened, so only the persisted log can satisfy
     // this query. First search lazily reconciles the SQLite content index.
     await search.fill('zzzqx-no-such-session')
-    await page.getByText('No matching sessions').waitFor({ timeout: 30_000 })
+    await page.getByText('No matching conversations').waitFor({ timeout: 30_000 })
     await expect.poll(
       () => page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem').count(),
       { timeout: 10_000 },
@@ -217,7 +217,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     // differently cased fragment can match only through local id matching.
     await search.fill('PANES-WEB')
     await expect.poll(() => result.count(), { timeout: 10_000 }).toBe(1)
-    await page.getByRole('status', { name: 'Searching session history…' }).waitFor({ state: 'detached', timeout: 30_000 })
+    await page.getByRole('status', { name: 'Searching conversation history…' }).waitFor({ state: 'detached', timeout: 30_000 })
     await compareOrRefreshGolden(
       ID_SEARCH_EXPECTED,
       await captureStableAria(page, '[class*="listArea"]', scaffold.workspaceCwd),
@@ -236,7 +236,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     await result.click()
     // Search navigation returns to the browser with the opened Session row exposed.
     await expect.poll(() => search.inputValue(), { timeout: 5_000 }).toBe('')
-    const selectedRow = page.locator('[role="tree"][aria-label="Sessions"] [role="treeitem"][aria-selected="true"]')
+    const selectedRow = page.locator('[role="tree"][aria-label="Conversations"] [role="treeitem"][aria-selected="true"]')
     await expect.poll(() => selectedRow.count(), { timeout: 10_000 }).toBe(1)
     await expect.poll(() => page.getByText('FIRST_DONE', { exact: true }).count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(1)
     await expect.poll(() => page.getByRole('heading', { name: 'Navigation Summary' }).count(), { timeout: 15_000 }).toBe(1)
@@ -319,7 +319,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('renders the trajectory ledger and opens its local record inspector', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-trajectory'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     await page.waitForTimeout(100)
     const overlayLayout = await page.getByRole('table').evaluate((table) => {
       const host = table.closest('[data-conversation-scroll]')
@@ -365,7 +365,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     await page.getByRole('tab', { name: 'Result' }).click()
     await expect.poll(() => page.getByText('NAVIGATION_OK', { exact: false }).count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
     expect(await page.locator('[data-timeline-span="message"][data-assistant-timing="true"]').count()).toBeGreaterThan(0)
-    await page.getByText('Raw results are only available for live tool calls', { exact: true }).waitFor()
+    await page.getByText('Raw results are only available for live tool activity', { exact: true }).waitFor()
     const snapshot = (await captureStableAria(page, '[class*="viewArea"]', scaffold.workspaceCwd))
       .split(SEED_ID).join('{{seededId}}')
     await compareOrRefreshGolden(TRAJECTORY_EXPECTED, snapshot, MODE)
@@ -375,7 +375,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('keeps trajectory folding and search usable at 390px in every locale', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-trajectory-toolbar-narrow'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     const toolbar = page.getByRole('toolbar')
     const search = toolbar.getByRole('searchbox')
     try {
@@ -413,7 +413,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('restores Assistant timing from recorded history', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-timing'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     await page.getByRole('button', { name: 'Request #1', exact: true }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Timing', exact: true }).click()
@@ -449,12 +449,12 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       && new URL(response.url()).pathname === '/api/session.export', { timeout: 30_000 })
     const downloadPromise = page.waitForEvent('download', { timeout: 30_000 })
     await exportButton.click()
-    await page.getByRole('menuitem', { name: 'Download session log' }).click()
+    await page.getByRole('menuitem', { name: 'Download conversation log' }).click()
     const response = await responsePromise
     expect(response.status()).toBe(200)
     const download = await downloadPromise
     expect(download.suggestedFilename()).toMatch(/^kmv-session-.+\.zip$/)
-    const dialog = page.getByRole('dialog', { name: 'Session download started' })
+    const dialog = page.getByRole('dialog', { name: 'Conversation download started' })
     await dialog.waitFor({ timeout: 30_000 })
     // The real host streamed the ZIP; its root entry is the persisted log
     // text verbatim (the assembled seam: real route, real persistence read).
@@ -507,12 +507,12 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       const exportDone = slashEvents.find(event =>
         event.type === 'command/done' && event.data.commandId === exportRun.data.commandId)
       expect(exportDone?.type).toBe('command/done')
-      await page.getByRole('dialog', { name: 'Session download started' }).waitFor({ timeout: 30_000 })
-      await page.getByRole('dialog', { name: 'Session download started' })
+      await page.getByRole('dialog', { name: 'Conversation download started' }).waitFor({ timeout: 30_000 })
+      await page.getByRole('dialog', { name: 'Conversation download started' })
         .getByText('Close', { exact: true }).click()
       await observer.getByText('Session log download requested.', { exact: true }).waitFor({ timeout: 30_000 })
       expect(observerDownloads).toBe(0)
-      expect(await observer.getByRole('dialog', { name: 'Session download started' }).count()).toBe(0)
+      expect(await observer.getByRole('dialog', { name: 'Conversation download started' }).count()).toBe(0)
       expect({
         pageErrors: observerTripwire.pageErrors,
         slotErrors: observerSlotErrors,
@@ -546,11 +546,11 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       && new URL(response.url()).pathname === '/api/session.markdown', { timeout: 30_000 })
     const copyButton = page.getByRole('button', { name: 'More actions' })
     await copyButton.click()
-    await page.getByRole('menuitem', { name: 'Copy Session as Markdown' }).click()
+    await page.getByRole('menuitem', { name: 'Copy conversation as Markdown' }).click()
     const response = await markdownResponse
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8')
-    await page.getByText('Session copied as Markdown.', { exact: true }).waitFor({ timeout: 30_000 })
+    await page.getByText('Conversation copied as Markdown.', { exact: true }).waitFor({ timeout: 30_000 })
     expect(await page.evaluate(() => Number(Reflect.get(globalThis, '__kmvClipboardWrites')))).toBe(1)
 
     const sourcePath = (await scaffold.ctx.sessionPersistence.stat(brandString<SessionId>(SEED_ID)))?.location?.path
@@ -579,14 +579,14 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     expect(normalized.endsWith('\n\n')).toBe(false)
 
     await copyButton.click()
-    expect(await page.getByRole('menuitem', { name: 'Copy Session as Markdown' }).isDisabled()).toBe(false)
+    expect(await page.getByRole('menuitem', { name: 'Copy conversation as Markdown' }).isDisabled()).toBe(false)
     await page.keyboard.press('Escape')
   }, 60_000)
 
   it.skipIf(MODE === 'record')('focuses the ledger by dragging an overview interval', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-timeline'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     const plot = page.getByLabel('Timeline overview; drag horizontally to focus events')
     await plot.waitFor({ timeout: 15_000 })
     const before = await page.locator('tr[data-kind]').count()
@@ -761,7 +761,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       expect((await observed.next()).value).toEqual({ available: true, value: { answer: 42 } })
     } finally { abort.abort(); await observed.return?.() }
 
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     await page.locator('tr[data-kind="tool"]').filter({ hasText: 'live_result_probe' }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Result', exact: true }).click()
@@ -826,9 +826,9 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     })
     expect(newer.results).toHaveLength(1000)
     expect(newer.results.every(entry => !entry.result.isError)).toBe(true)
-    await details.getByText('Raw results are only available for live tool calls', { exact: true }).waitFor()
+    await details.getByText('Raw results are only available for live tool activity', { exact: true }).waitFor()
     // Keep hover and focus tooltips out of the recorded result panel.
-    await details.getByText('Raw results are only available for live tool calls', { exact: true }).click()
+    await details.getByText('Raw results are only available for live tool activity', { exact: true }).click()
     await details.getByRole('tooltip').waitFor({ state: 'hidden' })
     await compareOrRefreshGolden(
       EVICTED_RESULT_EXPECTED, await captureStableAria(page, '#trajectory-detail-panel', scaffold.workspaceCwd), MODE,
@@ -852,7 +852,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       turn: 3, step: 1, callId, name: 'run_code',
       arguments: JSON.stringify({ code: 'inspect("PTC output")', description: 'Long program output' }),
     })
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     await page.locator('tr[data-kind="tool"]').filter({ hasText: 'Long program output' }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Result', exact: true }).click()

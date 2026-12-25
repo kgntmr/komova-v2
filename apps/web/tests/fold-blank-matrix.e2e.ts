@@ -446,9 +446,9 @@ async function placeReader(page: Page, root: string, reader: Reader): Promise<vo
 
 async function openSessionBySearch(page: Page, query: string): Promise<void> {
   await page.getByText('Ungrouped', { exact: true }).waitFor({ timeout: 30_000 })
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  await page.getByRole('textbox', { name: 'Search session names', exact: true }).fill(query)
+  await page.getByRole('textbox', { name: 'Search conversation names', exact: true }).fill(query)
   const results = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
   await expect.poll(() => results.count(), { timeout: 60_000 }).toBe(1)
   await results.click()
@@ -685,7 +685,7 @@ async function prepareWorld(browser: Browser, scenario: Case, scaffold: WebScaff
   await choosePreferences(page, scenario)
   const subagents = (await showSessionPanel(page)).locator('[data-session-panel-section="subagents"]')
   await subagents.locator('[data-activity-row]').getByRole('button').filter({ hasText: siblingLabel }).click()
-  const switcher = page.getByRole('button', { name: `Switch subagent: ${siblingLabel}`, exact: true })
+  const switcher = page.getByRole('button', { name: `Switch agent: ${siblingLabel}`, exact: true })
   await switcher.waitFor({ timeout: 15_000 })
   await switcher.click()
   const openAside = page.locator('[data-subagent-panel]').getByRole('treeitem', { name: new RegExp(CHILD_LABEL) })

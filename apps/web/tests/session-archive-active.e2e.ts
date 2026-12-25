@@ -157,8 +157,8 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     expect(scaffold.ctx.agents.get(sessionId)?.status).toBe('running')
 
     await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Stop and archive this session?' })
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Stop and archive this conversation?' })
     await dialog.waitFor({ timeout: 10_000 })
     // A foreground Bash command is a registered job from its start, so the
     // Host reports it beside the turn; stopping the turn kills it.
@@ -185,8 +185,8 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     if (agent === undefined) throw new Error('the running Session lost its Agent')
     const settled = scaffold.whenTurnSettled(30_000)
     await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Stop and archive this session?' })
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Stop and archive this conversation?' })
     await dialog.waitFor({ timeout: 10_000 })
     await dialog.getByRole('button', { name: 'Stop and archive', exact: true }).click()
 
@@ -221,7 +221,7 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
     await expect.poll(() => sessionRow().count(), { timeout: 10_000 }).toBe(1)
     await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Unarchive session' }).click()
+    await page.getByRole('menuitem', { name: 'Unarchive conversation' }).click()
     await expect.poll(() => [...scaffold.ctx.workspaceRegistry.archivedSessionIds], { timeout: 10_000 }).toEqual([])
     await sessionRow().click()
     await expect.poll(() => sessionRow().getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')

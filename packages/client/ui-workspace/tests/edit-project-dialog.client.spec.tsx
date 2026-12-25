@@ -497,7 +497,7 @@ describe('EditProjectDialog', () => {
     it('says under the list a reader may change that the change reaches the Workspace’s existing Sessions', async () => {
       const b = await bench()
       b.ask(beta)
-      const hint = screen.getByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')
+      const hint = screen.getByText('Folder changes apply to every conversation in this workspace. Existing conversations use the new folders from their next turn.')
       // Under the folder list, and there before any edit.
       expect(hint.previousElementSibling?.querySelector('[data-project-folder]')).not.toBeNull()
       fireEvent.click(button('Remove notes'))
@@ -600,7 +600,7 @@ describe('EditProjectDialog', () => {
       b.ask(beta)
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
       // No list to change, so nothing to say about changing it.
-      expect(screen.queryByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeNull()
+      expect(screen.queryByText('Folder changes apply to every conversation in this workspace. Existing conversations use the new folders from their next turn.')).toBeNull()
       // The main folder is still told apart; nothing can be reordered, removed, or added.
       expect(within(folderList().getAllByRole('listitem')[0]!).getByText('Main folder')).toBeTruthy()
       expect(folderList().queryAllByRole('button')).toEqual([])
@@ -617,11 +617,11 @@ describe('EditProjectDialog', () => {
       expect(folderPaths()).toEqual(['/home/u/docs'])
       expect(folderList().queryAllByRole('button')).toEqual([])
       expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull()
-      expect(screen.queryByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeNull()
+      expect(screen.queryByText('Folder changes apply to every conversation in this workspace. Existing conversations use the new folders from their next turn.')).toBeNull()
       // The environment arriving brings its folders, their controls and the hint to the open dialog.
       await b.runtime.workspaces.setEnvironments([app, docs])
       expect(folderPaths()).toEqual(['/home/u/docs', '/home/u/notes'])
-      expect(screen.getByText('Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.')).toBeTruthy()
+      expect(screen.getByText('Folder changes apply to every conversation in this workspace. Existing conversations use the new folders from their next turn.')).toBeTruthy()
       expect(button('Set as main folder')).toBeTruthy()
       expect(button('Add folder')).toBeTruthy()
     })

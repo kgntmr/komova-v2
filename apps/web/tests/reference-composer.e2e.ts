@@ -204,7 +204,7 @@ describe.skipIf(MODE === 'record')('web e2e: file and session references through
     )
     await compareOrRefreshGolden(MENU_EXPECTED, snapshot, MODE)
     expect(snapshot).toContain('Files & folders')
-    expect(snapshot).toContain('Sessions')
+    expect(snapshot).toContain('Conversations')
     expect(snapshot).not.toContain('text: reference Files & folders')
     expect(snapshot).toContain('reference.txt')
     // A seed reaches disk as a log alone, and the Host labels a session from
@@ -603,7 +603,7 @@ describe.skipIf(MODE === 'record')('web e2e: file and session references through
     await page.mouse.move(row.x + 30, row.y + row.height / 2)
     await page.mouse.down()
     await page.mouse.move(row.x + 40, row.y + row.height / 2 + 10, { steps: 3 })
-    const target = page.locator('[data-drop-zone]').filter({ hasText: 'Reference this session' })
+    const target = page.locator('[data-drop-zone]').filter({ hasText: 'Reference this conversation' })
     const sidebarTarget = page.locator('[data-drop-zone]').filter({ hasText: 'Open in sidebar' })
     await sidebarTarget.waitFor()
     const card = (zone: Locator): Promise<string> => zone.evaluate(element => getComputedStyle(element.firstElementChild!).visibility)

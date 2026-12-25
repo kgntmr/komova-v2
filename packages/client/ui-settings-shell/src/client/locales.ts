@@ -14,7 +14,7 @@ export const en: Record<ShellSettingsLocaleKey, string> = {
   title: 'Shell',
   description: 'Limit how long each command may run and how much it may output.',
   timeoutMs: 'Command timeout (ms)',
-  timeoutMsHint: 'How long one command may run before it is terminated.',
+  timeoutMsHint: 'How long one command may run before it is stopped.',
   maxOutputBytes: 'Output cap per stream (bytes)',
   maxOutputBytesHint: 'Output beyond this spills to a temporary file rather than being lost.',
   overridden: 'Overridden',

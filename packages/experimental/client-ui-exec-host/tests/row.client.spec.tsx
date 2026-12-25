@@ -58,7 +58,7 @@ it('explains where the Session runs when the row is tapped, as touch has no hove
   expect(screen.queryByRole('tooltip')).toBeNull()
   fireEvent.click(place)
   expect(screen.getByRole('tooltip').textContent).toBe(
-    'Tool calls run on Build box in /srv/app. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
+    'Tool actions run on Build box in /srv/app. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
   )
 })
 
@@ -74,7 +74,7 @@ it('names a host by its handle once the stream of the Host\'s list failed, witho
   if (place === null) throw new Error('the row is not rendered')
   fireEvent.click(place)
   expect(screen.getByRole('tooltip').textContent).toBe(
-    'Tool calls run on build in /srv/app. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
+    'Tool actions run on build in /srv/app. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
   )
 })
 

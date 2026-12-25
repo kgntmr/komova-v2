@@ -188,7 +188,7 @@ describe('WorkspaceBrowser', () => {
     })
     expect(renderFactorySlot).toHaveBeenCalledWith('contextMenu.button', {
       target: { kind: 'session', value: { sessionId: sid('session-one'), displayTitle: 'session-one' } },
-      label: 'Session actions for session-one', size: 'row', opener: expect.any(String) as string,
+      label: 'Conversation actions for session-one', size: 'row', opener: expect.any(String) as string,
     })
     if (mode === 'workspace') {
       expect(renderFactorySlot).toHaveBeenCalledWith('contextMenu.button', {
@@ -303,7 +303,7 @@ describe('WorkspaceBrowser', () => {
     })
     const rows = () => screen.getAllByRole('treeitem').filter(row => row.getAttribute('aria-expanded') === null)
     expect(rows().map(row => row.textContent)).toEqual([
-      expect.stringContaining('New Session'), expect.stringContaining('tie-a'), expect.stringContaining('tie-b'),
+      expect.stringContaining('New Chat'), expect.stringContaining('tie-a'), expect.stringContaining('tie-b'),
     ])
     expect(b.store.getSnapshot().sessionOrderByAccount).toEqual({})
     rerender(b, { useSessions: hook(sessionState([
@@ -325,8 +325,8 @@ describe('WorkspaceBrowser', () => {
     fireEvent.click(screen.getByText('alpha'))
     const current = screen.getByText('current').closest('[role="treeitem"]')
     expect(current?.getAttribute('aria-selected')).toBe('false')
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-    const input = screen.getByPlaceholderText('Search session names')
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+    const input = screen.getByPlaceholderText('Search conversation names')
     expect(document.activeElement).toBe(input)
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     const add = screen.getByRole('button', { name: 'Add workspace' })
@@ -420,7 +420,7 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessionState([old, blank], { main: blank.id })),
       useWorkspaces: hook({ ...groups(['old', 'blank']), state: 'loading' }),
     })
-    expect(names()).toEqual([expect.stringContaining('New Session'), expect.stringContaining('old')])
+    expect(names()).toEqual([expect.stringContaining('New Chat'), expect.stringContaining('old')])
     expect(b.store.getSnapshot().sessionOrderByAccount[account]).toEqual(['blank', 'old', 'absent'])
 
     rerender(b, {
@@ -538,7 +538,7 @@ describe('WorkspaceBrowser', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'In one list' }))
     // Store-driven flip: title changes, rows flatten newest-first, headers gone.
     expect(b.store.getSnapshot().groupBy).toBe('flat')
-    expect(screen.getByText('Sessions')).toBeTruthy()
+    expect(screen.getByText('Conversations')).toBeTruthy()
     expect(screen.queryByText('alpha')).toBeNull()
     expect(screen.getByText('alpha-s')).toBeTruthy()
     expect(screen.getByText('beta-s')).toBeTruthy()
@@ -636,14 +636,14 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'View options' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Archived only' }))
-    expect(screen.getByText('No archived sessions yet')).toBeTruthy()
-    expect(screen.queryByText('No sessions yet')).toBeNull()
+    expect(screen.getByText('No archived conversations yet')).toBeTruthy()
+    expect(screen.queryByText('No conversations yet')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'View other sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'View other conversations' }))
     expect(b.store.getSnapshot().archivedFilter).toBe('default')
     fireEvent.click(screen.getByText('alpha'))
     expect(screen.getByText('kept')).toBeTruthy()
-    expect(screen.queryByText('No archived sessions yet')).toBeNull()
+    expect(screen.queryByText('No archived conversations yet')).toBeNull()
   })
 
   it('Archived only nests tree children of hidden Workspaces under the nearest shown ancestor', () => {
@@ -846,7 +846,7 @@ describe('WorkspaceBrowser', () => {
     expect(screen.queryByText('session-6')).toBeNull()
     expect(screen.queryByText('session-7')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more conversations' }))
     expect(screen.getByText('session-6')).toBeTruthy()
     expect(screen.getByText('session-7')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Show less' })).toBeTruthy()
@@ -856,7 +856,7 @@ describe('WorkspaceBrowser', () => {
     fireEvent.click(screen.getByText('alpha'))
     expect(b.store.getSnapshot().groupExpansion).toEqual({ alpha: true })
     expect(screen.queryByText('session-6')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 2 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 2 more conversations' })).toBeTruthy()
   })
 
   it('raises the watermark to the last attention row and keeps it after the attention ends', () => {
@@ -877,7 +877,7 @@ describe('WorkspaceBrowser', () => {
     expectVisible(5)
     rerender(b, { useSessionStatus: status('session-9', { running: true }) })
     expectVisible(9)
-    expect(screen.getByRole('button', { name: 'Show 3 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 3 more conversations' })).toBeTruthy()
     rerender(b, { useSessionStatus: status('session-9', {}) })
     expectVisible(9)
 
@@ -890,7 +890,7 @@ describe('WorkspaceBrowser', () => {
     expectVisible(7)
     rerender(b, { useSessionStatus: status('session-8', { completionUnread: true, completionFailed: false }) })
     expectVisible(8)
-    fireEvent.click(screen.getByRole('button', { name: 'Show 4 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 4 more conversations' }))
     expectVisible(12)
     fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
     expectVisible(8)
@@ -916,7 +916,7 @@ describe('WorkspaceBrowser', () => {
     })
     expect(screen.getByText('session-8')).toBeTruthy()
     expect(screen.queryByText('session-9')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 4 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 4 more conversations' })).toBeTruthy()
   })
 
   it('stops automatic raises at 50 rows while Show more continues past them', () => {
@@ -945,10 +945,10 @@ describe('WorkspaceBrowser', () => {
     rerender(b, { useSessionStatus: running('session-50', 'session-55') })
     expect(screen.getByText('session-50')).toBeTruthy()
     expect(screen.queryByText('session-51')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Show 10 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 10 more conversations' }))
     expect(screen.getByText('session-55')).toBeTruthy()
     expect(screen.queryByText('session-56')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Show 5 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 5 more conversations' }))
     expect(screen.getByText('session-60')).toBeTruthy()
   })
 
@@ -985,7 +985,7 @@ describe('WorkspaceBrowser', () => {
     rerender(b, { useSessions: hook(sessionState(items, { main: sid('session-8') })) })
     expect(screen.getByText('session-8')).toBeTruthy()
     expect(screen.queryByText('session-9')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 1 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 1 more conversations' })).toBeTruthy()
   })
 
   it.each([false, true])('expands 17 ordinary sessions five at a time and resets after the final partial batch (blank: %s)', (withBlank) => {
@@ -1002,12 +1002,12 @@ describe('WorkspaceBrowser', () => {
         expect(screen.queryByText(item.displayTitle) !== null).toBe(index < count)
       }
       expect(screen.getAllByRole('treeitem')).toHaveLength(count + 1 + Number(withBlank))
-      expect(screen.queryByText('New Session') !== null).toBe(withBlank)
+      expect(screen.queryByText('New Chat') !== null).toBe(withBlank)
     }
     expectVisible(5)
     const labels: string[] = []
     for (const [remaining, visible] of [[12, 10], [7, 15], [2, 17]] as const) {
-      const overflow = screen.getByRole('button', { name: `Show ${remaining} more sessions` })
+      const overflow = screen.getByRole('button', { name: `Show ${remaining} more conversations` })
       labels.push(overflow.textContent ?? '')
       expect(screen.queryByRole('button', { name: 'Show less' })).toBeNull()
       fireEvent.click(overflow)
@@ -1018,17 +1018,17 @@ describe('WorkspaceBrowser', () => {
     labels.push(collapse.textContent ?? '')
     expect(labels).toMatchInlineSnapshot(`
       [
-        "Show 12 more sessions",
-        "Show 7 more sessions",
-        "Show 2 more sessions",
+        "Show 12 more conversations",
+        "Show 7 more conversations",
+        "Show 2 more conversations",
         "Show less",
       ]
     `)
     fireEvent.click(collapse)
     expectVisible(5)
-    fireEvent.click(screen.getByRole('button', { name: 'Show 12 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 12 more conversations' }))
     expectVisible(10)
-    expect(screen.getByRole('button', { name: 'Show 7 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 7 more conversations' })).toBeTruthy()
   })
 
   it('keeps each Workspace batch limit independent when another Workspace expands or collapses', () => {
@@ -1043,24 +1043,24 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.click(screen.getByText('alpha'))
     fireEvent.click(screen.getByText('beta'))
-    fireEvent.click(screen.getByRole('button', { name: 'Show 12 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 12 more conversations' }))
     expect(screen.getByText('alpha-10')).toBeTruthy()
     expect(screen.queryByText('alpha-11')).toBeNull()
     expect(screen.queryByText('beta-6')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Show 6 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 6 more conversations' }))
     expect(screen.getByText('beta-10')).toBeTruthy()
     expect(screen.queryByText('beta-11')).toBeNull()
     fireEvent.click(screen.getByText('alpha'))
     fireEvent.click(screen.getByText('alpha'))
     expect(screen.queryByText('alpha-6')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 12 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 12 more conversations' })).toBeTruthy()
     expect(screen.getByText('beta-10')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Show 1 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 more conversations' }))
     expect(screen.getByText('beta-11')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
     expect(screen.queryByText('beta-6')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 6 more sessions' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Show 12 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 6 more conversations' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 12 more conversations' })).toBeTruthy()
   })
 
   it('keeps the blank New Session outside the five-row folding quota', () => {
@@ -1070,12 +1070,12 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessionState([blank, ...ordinary], { main: blank.id })),
       useWorkspaces: hook(workspaceState([workspace('alpha', [blank.id, ...ordinary.map(item => item.id)])])),
     })
-    expect(screen.getByText('New Session')).toBeTruthy()
+    expect(screen.getByText('New Chat')).toBeTruthy()
     for (const item of ordinary.slice(0, 5)) expect(screen.getByText(item.displayTitle)).toBeTruthy()
     expect(screen.queryByText('session-6')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 1 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 1 more conversations' })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show 1 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 more conversations' }))
     expect(screen.getByText('session-6')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
     expect(screen.queryByText('session-6')).toBeNull()
@@ -1085,7 +1085,7 @@ describe('WorkspaceBrowser', () => {
     })
     expect(screen.getByText('blank')).toBeTruthy()
     expect(screen.queryByText('session-5')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 2 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 2 more conversations' })).toBeTruthy()
   })
 
   it('pins the blank while collapsed drags keep an ordinary source visible', async () => {
@@ -1100,7 +1100,7 @@ describe('WorkspaceBrowser', () => {
         .toEqual(['blank', 'session-1', 'session-2', 'session-3', 'session-4', 'session-5', 'session-6'])
     })
 
-    const blankRow = screen.getByText('New Session').closest('[role="treeitem"]') as HTMLElement
+    const blankRow = screen.getByText('New Chat').closest('[role="treeitem"]') as HTMLElement
     expect(blankRow.draggable).toBe(false)
     fireEvent.dragStart(blankRow, { dataTransfer: dragData() })
     expect(b.store.getSnapshot().sessionOrderByAccount.alpha)
@@ -1127,7 +1127,7 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessionState([blank, ...ordinary], { main: blank.id })),
       useWorkspaces: hook(workspaceState([workspace('alpha', [blank.id, ...ordinary.map(item => item.id)])])),
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Show 7 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 7 more conversations' }))
     const source = screen.getByText('session-10').closest('[role="treeitem"]') as HTMLElement
     const target = screen.getByText('session-6').closest('[role="treeitem"]') as HTMLElement
     target.getBoundingClientRect = () => ({
@@ -1142,12 +1142,12 @@ describe('WorkspaceBrowser', () => {
       'session-10', 'session-6', 'session-7', 'session-8', 'session-9', 'session-11', 'session-12',
     ])
     expect(screen.getAllByRole('treeitem').slice(1).map(row => row.querySelector('[class*="title"]')?.textContent)).toEqual([
-      'New Session', 'session-1', 'session-2', 'session-3', 'session-4', 'session-5',
+      'New Chat', 'session-1', 'session-2', 'session-3', 'session-4', 'session-5',
       'session-10', 'session-6', 'session-7', 'session-8', 'session-9',
     ])
     expect(screen.queryByText('session-11')).toBeNull()
     expect(screen.queryByText('session-12')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 2 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 2 more conversations' })).toBeTruthy()
   })
 
   it('discards manual positions on recency selection and switches to Manual on drag', async () => {
@@ -1313,7 +1313,7 @@ describe('WorkspaceBrowser', () => {
     expect(open).not.toHaveBeenCalled()
     expect(notifyArchivedNotOpenable).toHaveBeenCalledOnce()
     expect(screen.getByText('gone').closest('[role="treeitem"]')?.getAttribute('aria-description'))
-      .toBe('Archived sessions cannot be opened. Unarchive it to view.')
+      .toBe('Archived conversations cannot be opened. Unarchive it to view.')
   })
 
   it('does not open an archived search result or clear its query; it raises the not-openable notice instead', async () => {
@@ -1326,15 +1326,15 @@ describe('WorkspaceBrowser', () => {
       notifyArchivedNotOpenable,
     })
     act(() => { b.store.actions.setArchivedFilter('show') })
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-    const input = screen.getByPlaceholderText('Search session names')
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+    const input = screen.getByPlaceholderText('Search conversation names')
     fireEvent.change(input, { target: { value: 'gone' } })
     await act(async () => { await Promise.resolve() })
     const row = within(screen.getByRole('tree', { name: 'Search results' })).getByRole('treeitem')
     fireEvent.click(row)
     expect(open).not.toHaveBeenCalled()
     expect(notifyArchivedNotOpenable).toHaveBeenCalledOnce()
-    expect(row.getAttribute('aria-description')).toBe('Archived sessions cannot be opened. Unarchive it to view.')
+    expect(row.getAttribute('aria-description')).toBe('Archived conversations cannot be opened. Unarchive it to view.')
     expect((input as HTMLInputElement).value).toBe('gone')
   })
 
@@ -1347,13 +1347,13 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'View options' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'All conversations (show archived)' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'e' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'e' } })
     await act(async () => { await Promise.resolve() })
     const tree = screen.getByRole('tree', { name: 'Search results' })
     expect(within(tree).getByText('alive')).toBeTruthy()
     expect(within(tree).getByText('gone')).toBeTruthy()
-    const unarchive = within(tree).getAllByRole('button', { name: 'Unarchive session' })
+    const unarchive = within(tree).getAllByRole('button', { name: 'Unarchive conversation' })
     expect(unarchive).toHaveLength(1)
     fireEvent.click(unarchive[0]!)
     expect(unarchiveSession).toHaveBeenCalledWith(sid('gone'))
@@ -1383,7 +1383,7 @@ describe('WorkspaceBrowser', () => {
       expect(b.store.getSnapshot().groupExpansion).toEqual({ alpha: true })
     })
     expect(screen.queryByText('alpha-s')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'New session in alpha' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New chat in alpha' }))
     expect(b.store.getSnapshot().groupExpansion).toEqual({ alpha: true })
     expect(screen.getByText('alpha-s')).toBeTruthy()
     expect(startSession).toHaveBeenCalledWith(wid('alpha'))
@@ -1397,7 +1397,7 @@ describe('WorkspaceBrowser', () => {
     // The loose session's group is UNGROUPED_KEY: expanded by the effect.
     expect(screen.getByText('loose')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Workspace actions for Ungrouped' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'New session in Ungrouped' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New chat in Ungrouped' })).toBeNull()
   })
 
   it('keeps an already-expanded group when the selection moves within it', () => {
@@ -1428,21 +1428,21 @@ describe('WorkspaceBrowser', () => {
         workspace('alpha', ['alpha-blank']), workspace('beta', ['beta-blank']),
       ])),
     })
-    expect(screen.getByText('New Session')).toBeTruthy()
+    expect(screen.getByText('New Chat')).toBeTruthy()
     expect(screen.queryByText('alpha-blank')).toBeNull()
     expect(screen.queryByText('beta-blank')).toBeNull()
 
     rerender(b, { useSessions: hook({ ...sessions, main: staleBlank.id }) })
-    expect(screen.getAllByText('New Session')).toHaveLength(1)
+    expect(screen.getAllByText('New Chat')).toHaveLength(1)
     b.store.actions.setGroupBy('flat')
     rerender(b, {})
-    expect(screen.getAllByText('New Session')).toHaveLength(1)
+    expect(screen.getAllByText('New Chat')).toHaveLength(1)
     // Search excludes blank rows entirely — neither the canonical stored
     // title nor the localized display label participates in matching.
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'new session' } })
-    expect(screen.queryByText('New Session')).toBeNull()
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'New Session' } })
-    expect(screen.queryByText('New Session')).toBeNull()
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'new session' } })
+    expect(screen.queryByText('New Chat')).toBeNull()
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'New Chat' } })
+    expect(screen.queryByText('New Chat')).toBeNull()
   })
 
   it.each(['workspace', 'flat', 'ungrouped'] as const)('keeps a new blank first across %s mode switches and enables drag after the first prompt', (mode) => {
@@ -1470,12 +1470,12 @@ describe('WorkspaceBrowser', () => {
       ], { main: sid('blank') })),
       useWorkspaces: groups(['old', 'mid', 'blank']),
     })
-    expect(names()).toEqual(['New Session', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'mid', 'old'])
     expect(b.store.getSnapshot().orderBy).toBe('updated')
     pick('Manual')
-    expect(names()).toEqual(['New Session', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'mid', 'old'])
     pick('Last updated')
-    const blank = screen.getByText('New Session').closest('[role="treeitem"]') as HTMLElement
+    const blank = screen.getByText('New Chat').closest('[role="treeitem"]') as HTMLElement
     expect(blank.draggable).toBe(false)
     const old = screen.getByText('old').closest('[role="treeitem"]') as HTMLElement
     old.getBoundingClientRect = () => ({
@@ -1483,10 +1483,10 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.dragStart(blank, { dataTransfer: dragData() })
     fireDrag(old, 'drop', 180)
-    expect(names()).toEqual(['New Session', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'mid', 'old'])
     b.view.unmount()
     const restored = mount({ useSessions: b.props.useSessions, useWorkspaces: b.props.useWorkspaces })
-    expect(names()).toEqual(['New Session', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'mid', 'old'])
     rerender(restored, { useSessions: hook(sessionState([
       summary('old', 100), summary('mid', 200), summary('blank', 300),
     ], { main: sid('blank') })) })
@@ -1504,11 +1504,11 @@ describe('WorkspaceBrowser', () => {
       ], { main: sid('new-blank') })),
       useWorkspaces: groups(['old', 'mid', 'blank', 'new-blank']),
     })
-    expect(names()).toEqual(['New Session', 'mid', 'old', 'blank'])
+    expect(names()).toEqual(['New Chat', 'mid', 'old', 'blank'])
     pick('Last updated')
-    expect(names()).toEqual(['New Session', 'blank', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'blank', 'mid', 'old'])
     pick('Manual')
-    expect(names()).toEqual(['New Session', 'blank', 'mid', 'old'])
+    expect(names()).toEqual(['New Chat', 'blank', 'mid', 'old'])
   })
 
   it('shows local metadata matches immediately, then clears back to the grouped tree', async () => {
@@ -1522,24 +1522,24 @@ describe('WorkspaceBrowser', () => {
         useSessions: hook(sessions),
         useWorkspaces: hook(workspaceState([workspace('alpha', ['needle-row', 'other-row'])])),
       })
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-      const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+      const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
       fireEvent.change(input, { target: { value: 'needle' } })
       const resultTree = screen.getByRole('tree', { name: 'Search results' })
       expect(screen.getByText('Needle row')).toBeTruthy()
       expect(screen.queryByText('Other row')).toBeNull()
       const status = screen.getByRole('status')
-      expect(status.getAttribute('aria-label')).toBe('Searching session history…')
+      expect(status.getAttribute('aria-label')).toBe('Searching conversation history…')
       // Local matches already show, so only one skeleton row trails them.
       expect(status.childElementCount).toBe(1)
       expect(resultTree.contains(status)).toBe(false)
 
       fireEvent.change(input, { target: { value: 'zzz' } })
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
-      expect(screen.getByText('No matching sessions')).toBeTruthy()
+      expect(screen.getByText('No matching conversations')).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
       expect(input.value).toBe('')
-      expect(screen.getByRole('tree', { name: 'Sessions' })).toBeTruthy()
+      expect(screen.getByRole('tree', { name: 'Conversations' })).toBeTruthy()
       // Clicking the field row focuses the input (wide mode).
       fireEvent.click(input.parentElement as HTMLElement)
       expect(document.activeElement).toBe(input)
@@ -1550,14 +1550,14 @@ describe('WorkspaceBrowser', () => {
 
   it('collapses an empty search on outside click but keeps a non-empty query expanded', () => {
     mount()
-    const search = screen.getByRole('button', { name: 'Search sessions' })
+    const search = screen.getByRole('button', { name: 'Search conversations' })
     fireEvent.click(search)
     expect(search.getAttribute('aria-expanded')).toBe('true')
     fireEvent.click(document.body)
     expect(search.getAttribute('aria-expanded')).toBe('false')
 
     fireEvent.click(search)
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: '   ' } })
     fireEvent.click(document.body)
     expect(search.getAttribute('aria-expanded')).toBe('false')
@@ -1597,9 +1597,9 @@ describe('WorkspaceBrowser', () => {
         open,
         searchSessions,
       })
-      const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+      const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
       fireEvent.change(input, { target: { value: 'waterfall token' } })
-      expect(screen.getByRole('status', { name: 'Searching session history…' })).toBeTruthy()
+      expect(screen.getByRole('status', { name: 'Searching conversation history…' })).toBeTruthy()
       expect(screen.queryByText('Research notes')).toBeNull()
 
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
@@ -1613,7 +1613,7 @@ describe('WorkspaceBrowser', () => {
       expect(open).toHaveBeenCalledWith(sid('body-hit'))
       expect(input.value).toBe('')
       expect(screen.queryByRole('tree', { name: 'Search results' })).toBeNull()
-      expect(screen.getByRole('tree', { name: 'Sessions' })).toBeTruthy()
+      expect(screen.getByRole('tree', { name: 'Conversations' })).toBeTruthy()
       expect(b.store.getSnapshot().groupExpansion).toEqual({ root: true, research: true })
       const targetRow = screen.getByText('Research notes').closest('[role="treeitem"]')
       expect(targetRow).toBeTruthy()
@@ -1636,7 +1636,7 @@ describe('WorkspaceBrowser', () => {
     ])
     const pending = { ...workspaceState([]), phase: 'pending' as const, state: 'loading' as const }
     const b = mount({ useSessions: hook(sessions), useWorkspaces: hook(pending) })
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'needle' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
@@ -1671,7 +1671,7 @@ describe('WorkspaceBrowser', () => {
       state: 'loading' as const,
     }
     const b = mount({ useSessions: hook(sessions), useWorkspaces: hook(reconnecting) })
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'needle' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
@@ -1696,7 +1696,7 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessionState(items)),
       useWorkspaces: hook(workspaceState([workspace('alpha', items.map(item => item.id))])),
     })
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'session-11' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
@@ -1705,12 +1705,12 @@ describe('WorkspaceBrowser', () => {
     expect(screen.getByText('session-11')).toBeTruthy()
     expect(screen.queryByText('session-12')).toBeNull()
     expect(scrollIntoView.mock.instances.at(-1)).toBe(screen.getByText('session-11').closest('[role="treeitem"]'))
-    fireEvent.click(screen.getByRole('button', { name: 'Show 6 more sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 6 more conversations' }))
     expect(screen.getByText('session-16')).toBeTruthy()
     fireEvent.click(screen.getByText('alpha'))
     fireEvent.click(screen.getByText('alpha'))
     expect(screen.queryByText('session-6')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 12 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 12 more conversations' })).toBeTruthy()
   })
 
   it('reveals a search result beyond the automatic 50-row limit', () => {
@@ -1719,11 +1719,11 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessionState(items)),
       useWorkspaces: hook(workspaceState([workspace('alpha', items.map(item => item.id))])),
     })
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'session-58' } })
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'session-58' } })
     fireEvent.click(screen.getByRole('treeitem'))
     expect(screen.getByText('session-58')).toBeTruthy()
     expect(screen.queryByText('session-59')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 2 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 2 more conversations' })).toBeTruthy()
   })
 
   it('keeps the bounded group projection when the revealed result is already within it', () => {
@@ -1739,13 +1739,13 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessions),
       useWorkspaces: hook(workspaceState([workspace('research', [...sessions.ids])])),
     })
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'needle' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
     expect(screen.getByText('Needle session')).toBeTruthy()
     expect(screen.queryByText('hidden')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show 1 more sessions' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show 1 more conversations' })).toBeTruthy()
     expect(scrollIntoView).toHaveBeenCalledOnce()
   })
 
@@ -1753,7 +1753,7 @@ describe('WorkspaceBrowser', () => {
     const sessions = sessionState([summary('target', 1, { displayTitle: 'Needle session' })])
     const pending = { ...workspaceState([]), phase: 'pending' as const, state: 'loading' as const }
     const b = mount({ useSessions: hook(sessions), useWorkspaces: hook(pending) })
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'needle' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
@@ -1777,7 +1777,7 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'View options' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'In one list' }))
-    const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
     fireEvent.change(input, { target: { value: 'needle' } })
     fireEvent.click(screen.getByRole('treeitem'))
 
@@ -1796,7 +1796,7 @@ describe('WorkspaceBrowser', () => {
     try {
       const searchSessions = vi.fn(async () => ({ items: [], hasMore: false }))
       mount({ searchSessions })
-      const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+      const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
       expect(input.maxLength).toBe(500)
       fireEvent.change(input, { target: { value: 'y'.repeat(501) } })
       expect(input.value).toBe('y'.repeat(500))
@@ -1827,14 +1827,14 @@ describe('WorkspaceBrowser', () => {
         useWorkspaces: hook(workspaceState([workspace('alpha', ['local-hit'])])),
         searchSessions,
       })
-      fireEvent.change(screen.getByPlaceholderText('Search session names'), {
+      fireEvent.change(screen.getByPlaceholderText('Search conversation names'), {
         target: { value: 'needle' },
       })
       expect(screen.getByText('Needle title')).toBeTruthy()
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
       expect(screen.getByText('Needle title')).toBeTruthy()
       expect(screen.queryByText('内容搜索暂不可用，仅显示名称匹配。')).toBeNull()
-      expect(screen.queryByText('No matching sessions')).toBeNull()
+      expect(screen.queryByText('No matching conversations')).toBeNull()
     } finally {
       vi.useRealTimers()
     }
@@ -1864,7 +1864,7 @@ describe('WorkspaceBrowser', () => {
         ])),
         searchSessions,
       })
-      const input = screen.getByPlaceholderText('Search session names')
+      const input = screen.getByPlaceholderText('Search conversation names')
       fireEvent.change(input, { target: { value: 'first' } })
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
       const firstSignal = searchSessions.mock.calls[0]?.[1] as AbortSignal
@@ -1898,7 +1898,7 @@ describe('WorkspaceBrowser', () => {
         ? first
         : Promise.resolve({ items: [], hasMore: false }))
       mount({ searchSessions })
-      const input = screen.getByPlaceholderText('Search session names')
+      const input = screen.getByPlaceholderText('Search conversation names')
       fireEvent.change(input, { target: { value: 'first' } })
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
 
@@ -1917,15 +1917,15 @@ describe('WorkspaceBrowser', () => {
     vi.useFakeTimers()
     try {
       const b = mount()
-      expect(screen.getByText('No sessions yet')).toBeTruthy()
+      expect(screen.getByText('No conversations yet')).toBeTruthy()
       b.store.actions.setGroupBy('flat')
       rerender(b, {})
-      expect(screen.getByText('No sessions yet')).toBeTruthy()
-      fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'x' } })
+      expect(screen.getByText('No conversations yet')).toBeTruthy()
+      fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'x' } })
       // No matches yet, so the empty list shows two skeleton rows.
-      expect(screen.getByRole('status', { name: 'Searching session history…' }).childElementCount).toBe(2)
+      expect(screen.getByRole('status', { name: 'Searching conversation history…' }).childElementCount).toBe(2)
       await act(async () => { await vi.advanceTimersByTimeAsync(250) })
-      expect(screen.getByText('No matching sessions')).toBeTruthy()
+      expect(screen.getByText('No matching conversations')).toBeTruthy()
     } finally {
       vi.useRealTimers()
     }
@@ -1940,13 +1940,13 @@ describe('WorkspaceBrowser', () => {
       // jsdom observes the motion opt-in; the browser suite measures the resulting transitions.
       const motionEnabled = () => header.className.includes('searchSpacingMotion')
       expect(motionEnabled()).toBe(false)
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
       expect(motionEnabled()).toBe(true)
       rerender(b, { wide: false })
       expect(motionEnabled()).toBe(false)
       rerender(b, { wide: true })
       expect(motionEnabled()).toBe(false)
-      const input = screen.getByPlaceholderText<HTMLInputElement>('Search session names')
+      const input = screen.getByPlaceholderText<HTMLInputElement>('Search conversation names')
       if (dismissal === 'clear') {
         fireEvent.change(input, { target: { value: 'query' } })
         fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
@@ -1956,15 +1956,15 @@ describe('WorkspaceBrowser', () => {
       } else fireEvent.click(document.body)
       expect(motionEnabled()).toBe(true)
       expect(input.value).toBe('')
-      expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('false')
+      expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('false')
       expect(screen.getByRole('button', { name: 'Add workspace' })).toBe(add)
       expect(add.closest('[class*="sectionHeader"]')).toBe(header)
       rerender(b, { wide: false })
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
       rerender(b, { wide: true })
       expect(motionEnabled()).toBe(false)
       act(() => { vi.advanceTimersByTime(300) })
-      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search session names'))
+      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search conversation names'))
       expect(screen.getByRole('button', { name: 'Add workspace' })).toBe(add)
     } finally {
       vi.useRealTimers()
@@ -1993,30 +1993,30 @@ describe('WorkspaceBrowser', () => {
     }
     b.view.rerender(<Profiler id="rail-search" onRender={() => {
       // The shell's external-store update can commit before state queued by a passive effect.
-      if (screen.queryByPlaceholderText('Search session names') === null) return
-      committedSearchStates.push(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded') === 'true')
+      if (screen.queryByPlaceholderText('Search conversation names') === null) return
+      committedSearchStates.push(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded') === 'true')
     }}><Shell /></Profiler>)
     if (usedSearch) {
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-      fireEvent.keyDown(screen.getByPlaceholderText('Search session names'), { key: 'Escape' })
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+      fireEvent.keyDown(screen.getByPlaceholderText('Search conversation names'), { key: 'Escape' })
       act(() => { layout.set({ wide: false }) })
     }
     committedSearchStates.length = 0
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
     expect(committedSearchStates.length).toBeGreaterThan(0)
     expect(committedSearchStates.every(Boolean)).toBe(true)
-    expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('true')
   })
 
   it('treats a new shortcut source with no request as idle', () => {
     const b = mount()
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
-    fireEvent.keyDown(screen.getByPlaceholderText('Search session names'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
+    fireEvent.keyDown(screen.getByPlaceholderText('Search conversation names'), { key: 'Escape' })
     const controls = createWorkspaceShortcutControls()
     rerender(b, { useWorkspaceShortcuts: bindSnapshotSelector(controls.state), requestSearch: controls.search })
-    expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('false')
     act(() => { controls.search() })
-    expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('true')
   })
 
   it('expands an inert drawer with retained wide content before focusing search', () => {
@@ -2028,7 +2028,7 @@ describe('WorkspaceBrowser', () => {
       act(() => { b.controls.search() })
       expect(expandSidebar).toHaveBeenCalledOnce()
       act(() => { vi.advanceTimersByTime(300) })
-      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search session names'))
+      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search conversation names'))
     } finally {
       vi.useRealTimers()
     }
@@ -2041,17 +2041,17 @@ describe('WorkspaceBrowser', () => {
       const b = mount({ wide: false, expandSidebar })
       // No wide chrome in rail state.
       expect(screen.queryByText('Workspaces')).toBeNull()
-      expect(screen.queryByPlaceholderText('Search session names')).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+      expect(screen.queryByPlaceholderText('Search conversation names')).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
       expect(expandSidebar).toHaveBeenCalledTimes(1)
       // The wide flip mounts the input and focuses it after the slide.
       rerender(b, { wide: true })
-      const input = screen.getByPlaceholderText('Search session names')
+      const input = screen.getByPlaceholderText('Search conversation names')
       expect(document.activeElement).not.toBe(input)
       act(() => { vi.advanceTimersByTime(300) })
       expect(document.activeElement).toBe(input)
       // Wide search button is decorative (tabIndex -1, no expand call).
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
       expect(expandSidebar).toHaveBeenCalledTimes(1)
     } finally {
       vi.useRealTimers()
@@ -2062,19 +2062,19 @@ describe('WorkspaceBrowser', () => {
     vi.useFakeTimers()
     try {
       const b = mount({ wide: false })
-      fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
       rerender(b, { wide: true })
       // In the browser the rail click keeps bubbling to document after the
       // wide flip mounted the outside-click listener, with the unmounted rail
       // button as its target — outside searchRoot. It must not dismiss the
       // search it just opened.
       fireEvent.click(document.body)
-      expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('true')
+      expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('true')
       act(() => { vi.advanceTimersByTime(300) })
-      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search session names'))
+      expect(document.activeElement).toBe(screen.getByPlaceholderText('Search conversation names'))
       // The gesture has settled: outside clicks dismiss the search again.
       fireEvent.click(document.body)
-      expect(screen.getByRole('button', { name: 'Search sessions' }).getAttribute('aria-expanded')).toBe('false')
+      expect(screen.getByRole('button', { name: 'Search conversations' }).getAttribute('aria-expanded')).toBe('false')
     } finally {
       vi.useRealTimers()
     }
@@ -2529,8 +2529,8 @@ describe('WorkspaceBrowser', () => {
     // The removal is a warning: its title carries the warning mark.
     expect(within(dialog).getByRole('heading', { name: 'Delete workspace' }).querySelector('svg')).not.toBeNull()
     expect(dialog.textContent).toContain('This removes “Alpha” from the workspace list')
-    expect(dialog.textContent).toContain('The folder and session logs will be kept')
-    expect(dialog.textContent).toContain('Its sessions will appear under Ungrouped')
+    expect(dialog.textContent).toContain('The folder and conversation logs will be kept')
+    expect(dialog.textContent).toContain('Its conversations will appear under Ungrouped')
 
     const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' })
     fireEvent.click(confirm)
@@ -2595,7 +2595,7 @@ describe('WorkspaceBrowser', () => {
       useSessions: hook(sessions),
       useWorkspaces: hook(workspaceState([workspace('alpha', ['needle-a'])])),
     })
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'needle' } })
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'needle' } })
     const row = screen.getByText('Needle A').closest('[role="treeitem"]') as HTMLElement
     expect(row.hasAttribute('draggable')).toBe(false)
   })
@@ -2638,15 +2638,15 @@ describe('Workspace tree grouping', () => {
       ])),
     })
     fireEvent.click(screen.getByText('Child'))
-    fireEvent.click(within(section('Child')).getByRole('button', { name: 'Show 2 more sessions' }))
-    fireEvent.click(within(section('Projects')).getAllByRole('button', { name: 'Show 2 more sessions' })[0]!)
+    fireEvent.click(within(section('Child')).getByRole('button', { name: 'Show 2 more conversations' }))
+    fireEvent.click(within(section('Projects')).getAllByRole('button', { name: 'Show 2 more conversations' })[0]!)
     expect(screen.getByText('child-7')).toBeTruthy()
     expect(screen.getByText('root-7')).toBeTruthy()
     fireEvent.click(screen.getByText('Child'))
     fireEvent.click(screen.getByText('Child'))
     expect(screen.queryByText('child-6')).toBeNull()
     expect(screen.getByText('root-7')).toBeTruthy()
-    fireEvent.click(within(section('Child')).getByRole('button', { name: 'Show 2 more sessions' }))
+    fireEvent.click(within(section('Child')).getByRole('button', { name: 'Show 2 more conversations' }))
     fireEvent.click(screen.getByText('Projects'))
     fireEvent.click(screen.getByText('Projects'))
     expect(screen.queryByText('root-6')).toBeNull()
@@ -2691,7 +2691,7 @@ describe('Workspace tree grouping', () => {
     expect(screen.getAllByText('Child')).toHaveLength(1)
     fireEvent.click(screen.getByText('Child'))
     expect(within(section('Child')).getByText('child-session')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'New session in Projects' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New chat in Projects' }))
     expect(b.props.startSession).toHaveBeenCalledWith(root.workspaceId)
     rerender(b, { useWorkspaces: hook(workspaceState([child, root])) })
     expect(screen.queryByText('Team')).toBeNull()
@@ -2775,7 +2775,7 @@ describe('Workspace tree grouping', () => {
       useWorkspaces: hook(workspaceState([root, team, child])),
       useSessions: hook(sessionState([summary('child-session', 1)])),
     })
-    fireEvent.change(screen.getByPlaceholderText('Search session names'), { target: { value: 'child-session' } })
+    fireEvent.change(screen.getByPlaceholderText('Search conversation names'), { target: { value: 'child-session' } })
     fireEvent.click(screen.getByRole('treeitem'))
     expect(b.store.getSnapshot().groupExpansion).toEqual({ child: true })
     expect(screen.getByText('child-session')).toBeTruthy()
@@ -2856,7 +2856,7 @@ describe('Sidebar header actions', () => {
     expect(slots.rendered).not.toContain('sidebar.workspaces.header.action')
     // The label, the search seat, the cluster of the two buttons the header always had, and the add menu's root.
     expect(tags()).toEqual(['span', 'div', 'div', 'span'])
-    expect(buttons()).toEqual(['Search sessions', 'View options', 'Add workspace'])
+    expect(buttons()).toEqual(['Search conversations', 'View options', 'Add workspace'])
     expect(cluster().childElementCount).toBe(2)
     expect(header().querySelector('[style*="workspace-header-action-count"]')).toBeNull()
     // An entry that registers adds one element to the header; when it unregisters, the header is as it was.
@@ -2872,7 +2872,7 @@ describe('Sidebar header actions', () => {
     const slots = withAction()
     mount({ renderSlot: slots.renderSlot, useHeaderActionCount: counted(2) })
     // The actions follow the add button in the layout and in the focus order.
-    expect(buttons()).toEqual(['Search sessions', 'View options', 'Add workspace', 'Add from elsewhere'])
+    expect(buttons()).toEqual(['Search conversations', 'View options', 'Add workspace', 'Add from elsewhere'])
     // They have a cluster of their own, the element after the one that ends with the add button, which is told
     // how many buttons it holds.
     const list = slots.action().parentElement!
@@ -2883,7 +2883,7 @@ describe('Sidebar header actions', () => {
     // The expanded search hides both clusters, which takes their controls out of the focus order.
     const hidden = (element: Element): boolean => element.className.includes('headerActionsHidden')
     expect([hidden(cluster()), hidden(list)]).toEqual([false, false])
-    fireEvent.click(screen.getByRole('button', { name: 'Search sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Search conversations' }))
     expect([hidden(cluster()), hidden(list)]).toEqual([true, true])
   })
 
@@ -3009,7 +3009,7 @@ describe('Sidebar header actions', () => {
       renderSlot: slots.renderSlot, useHeaderActionCount: counted(1),
       useDirectoryFlow: bindSnapshotSelector({ getSnapshot: () => false, subscribe: () => () => {} }),
     })
-    expect(buttons()).toEqual(['Search sessions', 'View options', 'Add from elsewhere'])
+    expect(buttons()).toEqual(['Search conversations', 'View options', 'Add from elsewhere'])
     fireEvent.click(slots.action())
     await waitFor(() => { expect(slots.outcomes).toEqual([true]) })
     expect(b.props.startSession).toHaveBeenCalledWith(wid('created'), { clearPreviousDraft: false })

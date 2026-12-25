@@ -459,18 +459,18 @@ describe('ReviewList filter menu', () => {
     const menu = within(document.body)
     for (const label of ['View', 'Order', 'Status', 'Review requests']) expect(menu.getByText(label)).toBeTruthy()
     expect(rows()).toEqual([
-      ['Detailed', true], ['Compact', false], ['Sort byRecently updated', false], ['Open', true], ['Merged', false], ['Closed', false],
+      ['Detailed', true], ['Optimise', false], ['Sort byRecently updated', false], ['Open', true], ['Merged', false], ['Closed', false],
       ['RepositoryAll repositories', false], ['AuthorAll authors', false], ['Include team requests', true],
       ['Only requests made of me', false],
     ])
-    fireEvent.click(menu.getByRole('menuitem', { name: 'Compact' }))
+    fireEvent.click(menu.getByRole('menuitem', { name: 'Optimise' }))
     expect(b.props.onView).toHaveBeenCalledWith('compact')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     cleanup()
 
     const compact = renderList({ frame: lists, view: 'compact' })
     open(compact)
-    expect(rows().slice(0, 2)).toEqual([['Detailed', false], ['Compact', true]])
+    expect(rows().slice(0, 2)).toEqual([['Detailed', false], ['Optimise', true]])
     fireEvent.click(within(document.body).getByRole('menuitem', { name: 'Detailed' }))
     expect(compact.props.onView).toHaveBeenCalledWith('detailed')
   })

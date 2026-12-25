@@ -187,7 +187,7 @@ describe.skipIf(MODE === 'record')('web e2e: Workspace folders', () => {
     const row = page.locator(`[data-row-key="session:${id}"]`)
     await expect.poll(async () => {
       if (await row.isVisible()) return true
-      const collapsed = page.locator('[role="tree"][aria-label="Sessions"] [role="treeitem"][aria-expanded="false"]').first()
+      const collapsed = page.locator('[role="tree"][aria-label="Conversations"] [role="treeitem"][aria-expanded="false"]').first()
       if (await collapsed.count() > 0) await collapsed.click()
       return row.isVisible()
     }, WAIT).toBe(true)
@@ -361,7 +361,7 @@ describe.skipIf(MODE === 'record')('web e2e: Workspace folders', () => {
 
       // New Session and a reload both stay in the main folder.
       const creation = page.waitForResponse('**/api/session/create')
-      await pressProjectRowAction(page, alpha.id, 'New session in alpha')
+      await pressProjectRowAction(page, alpha.id, 'New chat in alpha')
       const created = await (await creation).json() as { result: { ok: boolean; value: { sessionId: string } } }
       expect(created.result).toMatchObject({ ok: true, value: { sessionId: second } })
       await reload(world)

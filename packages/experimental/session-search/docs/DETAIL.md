@@ -1,1 +1,1 @@
-![An agent answers a question about past work by searching earlier sessions and finding two matches](preview.svg)
+![An agent answers a question about past work by searching earlier conversations and finding two matches](preview.svg)

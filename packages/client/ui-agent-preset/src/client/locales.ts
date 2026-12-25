@@ -69,7 +69,7 @@ export const en: Record<AgentPresetSettingsKey, string> = {
     'Includes all Standard mode capabilities. Better suited to tasks that call tools in batches and then filter, organize, deduplicate, count, or summarize the results.',
   presetMinimalName: 'Minimal mode',
   presetMinimalDescription:
-    'The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance.',
+    'The agent uses a terminal and image reading, with context optimisation. Useful for testing and comparing its basic performance.',
   presetCordisName: 'Creator mode',
   presetCordisDescription:
     'Customize Komova through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode.',

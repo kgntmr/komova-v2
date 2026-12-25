@@ -230,7 +230,7 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
       const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
       await dialog.getByRole('button', { name: 'Models', exact: true }).click()
       const setup = dialog.getByText('DeepSeek API', { exact: true }).locator('xpath=ancestor::li')
-      await dialog.getByRole('button', { name: 'Add model provider' }).click()
+      await dialog.getByRole('button', { name: 'Add AI provider' }).click()
       await dialog.getByRole('tab', { name: 'Custom model API' }).click()
       const custom = dialog.getByRole('tabpanel', { name: 'Custom model API' })
       await custom.getByRole('button', { name: 'Add model', exact: true }).click()

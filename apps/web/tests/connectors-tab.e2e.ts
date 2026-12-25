@@ -1,5 +1,5 @@
 /**
- * The Connectors section inside the Installed workspace lists official connectors before Experimental plugins,
+ * The Connectors section inside the Installed workspace lists official connectors before Labs plugins,
  * deduplicates installed connectors from the Installed group, switches an installed one, shows a missing one with its
  * packed feature preview, and installs it at the running Komova version.
  */
@@ -85,7 +85,7 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
         const coldRequests = requests
         expect(coldRequests).toBe(1)
         const originalImage = await feishu.locator('img').elementHandle()
-        await navigation.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+        await navigation.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
         await panel.waitFor({ state: 'detached' })
         expect(await originalImage?.evaluate((image: HTMLImageElement) => image.isConnected)).toBe(false)
         // A cached ref may remove a committed skeleton before paint; count only visible animation-frame samples.
@@ -210,8 +210,8 @@ it('lists official connectors in the Installed workspace section, switches an in
   const panel = page.locator('[data-plugin-panel]')
   const connectorsSection = panel.locator('[data-mine-group="connectors"]')
   await connectorsSection.waitFor()
-  // Connectors no longer registers a separate tab; it sits inside Installed before Experimental plugins.
-  expect(await panel.getByRole('tab', { name: 'Connectors', exact: true }).count()).toBe(0)
+  // Connectors no longer registers a separate tab; it sits inside Installed before Labs plugins.
+  expect(await panel.getByRole('tab', { name: 'Integrations', exact: true }).count()).toBe(0)
   const groupIds = await panel.locator('[data-mine-group]').evaluateAll(elements =>
     elements.map(element => element.getAttribute('data-mine-group')),
   )

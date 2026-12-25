@@ -264,7 +264,7 @@ it('labels the built-in item, follows the active locale, opens its page, and ski
     const item = f.ctx.slots.entries('plugins.item')[0]!
     const label = item.options.label
     assert(typeof label === 'function')
-    expect(label()).toBe('Computer use')
+    expect(label()).toBe('Local Agent')
     const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
     assert(typeof control.openDetails === 'function')
     const openDetails = control.openDetails as () => void
@@ -330,7 +330,7 @@ it('registers the Computer use activity and serves live application and icon res
     expect(activity.order).toBe(400)
     expect(activity.showOnIsland).toBeUndefined()
     expect(activity.uncounted).toBeUndefined()
-    expect(activity.title()).toBe('Computer use')
+    expect(activity.title()).toBe('Local Agent')
     f.sessionAppIcon.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
     let appAttempts = 0
     f.sessionApps.mockImplementation((_sessionId, signal) => ({

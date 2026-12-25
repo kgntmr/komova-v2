@@ -50,9 +50,9 @@ async function probeTab(page: Page, name: string): Promise<TabProbe> {
 }
 
 async function openSeededSession(page: Page): Promise<void> {
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  await page.getByRole('textbox', { name: 'Search session names', exact: true }).fill(FIXTURE.markers.user(1))
+  await page.getByRole('textbox', { name: 'Search conversation names', exact: true }).fill(FIXTURE.markers.user(1))
   const results = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
   const deadline = Date.now() + 60_000
   while (await results.count() !== 1) {
@@ -96,12 +96,12 @@ describe('web e2e: conversation view tabs', () => {
     expect(tripwire.pageErrors).toEqual([])
   })
 
-  it('keeps the selected bar above the Trajectory toolbar', async () => {
+  it('keeps the selected bar above the Activity toolbar', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-conversation-view-tabs-trajectory'))
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
-    const toolbar = page.getByRole('toolbar', { name: 'Trajectory toolbar' })
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
+    const toolbar = page.getByRole('toolbar', { name: 'Activity toolbar' })
     await toolbar.waitFor({ timeout: 30_000 })
-    const trajectory = await probeTab(page, 'Trajectory')
+    const trajectory = await probeTab(page, 'Activity')
     // The toolbar must start within the bar's overhang, or the probe cannot fail.
     expect((await toolbar.boundingBox())!.y).toBeLessThanOrEqual(trajectory.button.bottom + 1)
     expect(trajectory.ownsBarOverhang).toBe(true)

@@ -45,15 +45,15 @@ describe('decisions', () => {
   it('submits selected and deselected Sessions, waits for the next frame, then focuses the card', async () => {
     const value = view([item('a', 'awaiting-decision', { title: 'Alpha' }), item('b', 'awaiting-decision')], { previousRun: 'unsettled' })
     const run = show(value)
-    expect(screen.getByRole('heading').textContent).toBe('2 sessions were interrupted by a restart')
-    expect(status()).toBe('2 sessions were interrupted by a restart')
-    expect(screen.getByText('The app quit soon after it last started, so sessions were not continued automatically. Choose which to continue.')).not.toBeNull()
+    expect(screen.getByRole('heading').textContent).toBe('2 conversations were interrupted by a restart')
+    expect(status()).toBe('2 conversations were interrupted by a restart')
+    expect(screen.getByText('The app quit soon after it last started, so conversations were not continued automatically. Choose which to continue.')).not.toBeNull()
     expect(checkbox('Select all').checked).toBe(true)
-    fireEvent.click(checkbox('Untitled session'))
+    fireEvent.click(checkbox('Untitled conversation'))
     expect(checkbox('Select all').checked).toBe(false)
     expect(checkbox('Select all').indeterminate).toBe(true)
     fireEvent.click(checkbox('Select all'))
-    expect(checkbox('Untitled session').checked).toBe(true)
+    expect(checkbox('Untitled conversation').checked).toBe(true)
     fireEvent.click(checkbox('Select all'))
     expect(button('Continue selected (0)').disabled).toBe(true)
     fireEvent.click(checkbox('Alpha'))
@@ -62,10 +62,10 @@ describe('decisions', () => {
     expect(button('Continue selected (1)').disabled).toBe(true)
     expect(button("Don't continue").disabled).toBe(true)
     // The selection survives until the Host's next frame replaces the question.
-    expect(checkbox('Untitled session').checked).toBe(false)
+    expect(checkbox('Untitled conversation').checked).toBe(false)
     act(() => { run.store.set({ ...value }) })
     expect(button("Don't continue").disabled).toBe(false)
-    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Session recovery' }))
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Conversation recovery' }))
     await act(async () => { fireEvent.click(button("Don't continue")) })
     expect(run.decide).toHaveBeenLastCalledWith({ resume: [], dismiss: ['a', 'b'] })
   })
@@ -85,8 +85,8 @@ describe('decisions', () => {
 
   it('omits Select all for a single Session and disables continuing when it is unchecked', () => {
     show(view([item('a', 'awaiting-decision', { title: 'Alpha' })]))
-    expect(screen.getByRole('heading').textContent).toBe('1 session was interrupted by a restart')
-    expect(screen.getByText('The model in each continued session is told about the restart.')).not.toBeNull()
+    expect(screen.getByRole('heading').textContent).toBe('1 conversation was interrupted by a restart')
+    expect(screen.getByText('The model in each continued conversation is told about the restart.')).not.toBeNull()
     expect(screen.queryByRole('checkbox', { name: 'Select all' })).toBeNull()
     fireEvent.click(checkbox('Alpha'))
     expect(button('Continue selected (0)').disabled).toBe(true)
@@ -95,8 +95,8 @@ describe('decisions', () => {
   it('offers only continue-all or no-continue above the selection limit', async () => {
     const items = Array.from({ length: 200 }, (_, index) => item(`s${String(index)}`, 'awaiting-decision', { title: `Session ${String(index)}` }))
     const run = show(view(items, { previousRun: 'unsettled' }))
-    expect(screen.getByRole('heading').textContent).toBe('200 sessions were interrupted by a restart')
-    expect(screen.getByText('With this many sessions, you can only continue all or none.')).not.toBeNull()
+    expect(screen.getByRole('heading').textContent).toBe('200 conversations were interrupted by a restart')
+    expect(screen.getByText('With this many conversations, you can only continue all or none.')).not.toBeNull()
     expect(screen.queryAllByRole('checkbox')).toEqual([])
     expect(screen.queryByText('Session 0')).toBeNull()
     await act(async () => { fireEvent.click(button('Continue all')) })
@@ -114,21 +114,21 @@ describe('decisions', () => {
 describe('progress', () => {
   it('shows running progress and opens a listed Session', () => {
     const run = show(view([item('b', 'queued'), item('c', 'resuming', { title: 'Gamma' }), item('d', 'resumed')]))
-    expect(screen.getByRole('heading').textContent).toBe('Continuing sessions 1/3')
-    expect(status()).toBe('Continuing sessions 1/3')
+    expect(screen.getByRole('heading').textContent).toBe('Continuing conversations 1/3')
+    expect(status()).toBe('Continuing conversations 1/3')
     const bar = screen.getByRole('progressbar')
     expect(bar.getAttribute('aria-valuenow')).toBe('1')
     expect(bar.getAttribute('aria-valuemax')).toBe('3')
     expect(screen.getAllByText(/^(Waiting|Continuing|Continued)$/u).map(node => node.textContent)).toEqual(['Waiting', 'Continuing', 'Continued'])
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
-    fireEvent.click(button('Open session: Gamma'))
+    fireEvent.click(button('Open conversation: Gamma'))
     expect(run.openSession).toHaveBeenCalledWith('c')
   })
 
   it.each([
-    [[item('a', 'resumed')], 'Continued 1 session'],
-    [[item('a', 'resumed'), item('b', 'resumed')], 'Continued 2 sessions'],
-    [[item('a', 'resumed'), item('b', 'failed', { error: 'not found' })], '1 of 2 sessions continued, 1 failed'],
+    [[item('a', 'resumed')], 'Continued 1 conversation'],
+    [[item('a', 'resumed'), item('b', 'resumed')], 'Continued 2 conversations'],
+    [[item('a', 'resumed'), item('b', 'failed', { error: 'not found' })], '1 of 2 conversations continued, 1 failed'],
   ])('summarizes settled progress without a bar and closes it', async (items, heading) => {
     const run = show(view(items))
     expect(screen.getByRole('heading').textContent).toBe(heading)
@@ -141,26 +141,26 @@ describe('progress', () => {
     const run = show(view([item('a', 'awaiting-decision', { title: 'Alpha' })]))
     await act(async () => { fireEvent.click(button('Continue selected (1)')) })
     act(() => { run.store.set(view([item('a', 'queued', { title: 'Alpha' })])) })
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Continuing sessions 0/1' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Continuing conversations 0/1' }))
   })
 
   it.each([
-    [{ error: 'busy', errorCode: 'session/agent-busy' }, 'The session is busy. Try continuing it later.'],
-    [{ error: 'held', errorCode: 'session/writer-held' }, 'Another instance of the app is using this session.'],
+    [{ error: 'busy', errorCode: 'session/agent-busy' }, 'The conversation is busy. Try continuing it later.'],
+    [{ error: 'held', errorCode: 'session/writer-held' }, 'Another instance of the app is using this conversation.'],
     [{ error: 'internal failure', errorCode: 'gateway/internal' }, 'Could not continue: internal failure'],
     [{ error: 'restore exploded' }, 'Could not continue: restore exploded'],
     [{}, 'Could not continue: '],
   ])('describes a failed Session with its localized reason (%j)', (failure, reason) => {
     show(view([item('a', 'failed', failure)]))
     expect(screen.getByText('Failed')).not.toBeNull()
-    const title = button('Open session: Untitled session')
+    const title = button('Open conversation: Untitled conversation')
     expect(document.getElementById(title.getAttribute('aria-describedby')!)?.textContent).toBe(reason)
   })
 
   it('notes a continued Session whose message may not have been saved', () => {
     show(view([item('a', 'resumed', { error: 'unacknowledged', errorCode: 'SESSION_AUTO_RESUME_UNFLUSHED' }), item('b', 'resumed')]))
-    expect(screen.getByRole('heading').textContent).toBe('Continued 2 sessions')
-    const [noted, plain] = screen.getAllByRole('button', { name: 'Open session: Untitled session' })
+    expect(screen.getByRole('heading').textContent).toBe('Continued 2 conversations')
+    const [noted, plain] = screen.getAllByRole('button', { name: 'Open conversation: Untitled conversation' })
     expect(document.getElementById(noted!.getAttribute('aria-describedby')!)?.textContent).toBe('The continuation message may not have been saved.')
     expect(plain?.hasAttribute('aria-describedby')).toBe(false)
   })
@@ -178,13 +178,13 @@ describe('earlier restarts', () => {
     expect(headings[0]).toBe(`Restart at ${time}`)
     expect(headings).toHaveLength(2)
     expect(status()).toBe('')
-    expect(screen.getByText('1 of 2 sessions continued, 1 failed')).not.toBeNull()
-    expect(screen.getByText('Continued 1 session')).not.toBeNull()
+    expect(screen.getByText('1 of 2 conversations continued, 1 failed')).not.toBeNull()
+    expect(screen.getByText('Continued 1 conversation')).not.toBeNull()
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[1]!) })
     expect(run.decide).toHaveBeenLastCalledWith({ resume: [], dismiss: [], acknowledge: ['r2'] })
     act(() => { run.store.set(view([], { earlierRuns: [earlierRuns[0]!] })) })
-    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Session recovery' }))
-    fireEvent.click(button('Open session: Alpha'))
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Conversation recovery' }))
+    fireEvent.click(button('Open conversation: Alpha'))
     expect(run.openSession).toHaveBeenCalledWith('a')
   })
 
@@ -199,7 +199,7 @@ describe('earlier restarts', () => {
 describe('locales', () => {
   it('renders both sections together in Chinese', () => {
     show(view([item('a', 'awaiting-decision'), item('b', 'resuming')]), en, 'en')
-    expect(screen.getAllByRole('heading').map(node => node.textContent)).toEqual(['1 session was interrupted by a restart', 'Continuing sessions 0/1'])
+    expect(screen.getAllByRole('heading').map(node => node.textContent)).toEqual(['1 conversation was interrupted by a restart', 'Continuing conversations 0/1'])
   })
 
   it('keeps every dictionary complete and every placeholder intact', () => {

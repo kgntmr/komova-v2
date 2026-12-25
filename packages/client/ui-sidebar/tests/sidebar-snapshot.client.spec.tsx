@@ -61,7 +61,7 @@ describe('sidebar shell snapshots', () => {
     const { runtime } = await bench()
     const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
     // Wordmark + capsule both start a session in the expanded state.
-    expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
+    expect(slot.view.getAllByRole('button', { name: 'New chat' })).toHaveLength(2)
     expect(slot.container).toMatchSnapshot()
     await runtime.dispose()
   })
@@ -70,7 +70,7 @@ describe('sidebar shell snapshots', () => {
     const { runtime } = await bench({ locale: 'en' })
     const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
     // Wordmark + capsule both start a session in the expanded state.
-    expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
+    expect(slot.view.getAllByRole('button', { name: 'New chat' })).toHaveLength(2)
     expect(slot.container).toMatchSnapshot()
     await runtime.dispose()
   })
@@ -82,7 +82,7 @@ describe('sidebar shell snapshots', () => {
     // With no occupant the layer renders the owner's content unchanged, so the
     // capsule keeps its box and no wrapper element joins the row.
     expect(layer?.children).toHaveLength(1)
-    expect(layer?.firstElementChild?.getAttribute('aria-label')).toBe('New session')
+    expect(layer?.firstElementChild?.getAttribute('aria-label')).toBe('New chat')
     expect(layer?.firstElementChild?.tagName).toBe('BUTTON')
     await runtime.dispose()
   })
@@ -95,7 +95,7 @@ describe('sidebar shell snapshots', () => {
     // The wide content (wordmark shortcut) unmounts at the 150ms settle;
     // only the rail's capsule remains a New-session button.
     await waitFor(() => {
-      expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(1)
+      expect(slot.view.getAllByRole('button', { name: 'New chat' })).toHaveLength(1)
     })
     expect(slot.container).toMatchSnapshot()
     // Same tree position: the owner flip re-rendered the shell in place.
@@ -110,7 +110,7 @@ describe('sidebar shell snapshots', () => {
       const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
       expect(slot.container).toMatchSnapshot('windows expanded')
       slot.update({ collapsed: true, width: 0, drawer: false, animating: false })
-      expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(1)
+      expect(slot.view.getAllByRole('button', { name: 'New chat' })).toHaveLength(1)
       expect(slot.container).toMatchSnapshot('windows collapsed')
     } finally {
       await runtime.dispose()

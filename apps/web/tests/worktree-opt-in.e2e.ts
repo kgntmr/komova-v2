@@ -94,7 +94,7 @@ it('persists the unified review and worktree switch and retains checkouts after 
   const detail = panel.locator(`[data-plugin-detail="${BUNDLE}"]`)
   await detail.waitFor()
   expect(await panel.locator(`[data-plugin-package="${STANDALONE}"]`).count()).toBe(0)
-  expect(await detail.getByText('Experimental', { exact: true }).count()).toBe(1)
+  expect(await detail.getByText('Labs', { exact: true }).count()).toBe(1)
   let toggle = detail.getByRole('switch', { name: 'Enable Change requests & worktrees', exact: true })
   expect(await toggle.getAttribute('aria-checked')).toBe('false')
   expect(await selectedBundles()).not.toContain(BUNDLE)

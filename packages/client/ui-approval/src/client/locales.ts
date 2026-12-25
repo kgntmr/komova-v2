@@ -7,7 +7,7 @@ export type ApprovalKey = keyof typeof en
 export const en = {
   waiting: 'Waiting for approval',
   'detail.aria': 'Approval details',
-  escalation: 'Tool {toolName} requests privileged execution',
+  escalation: 'Tool {toolName} requests elevated access',
   reject: 'Reject',
   rejectCountdown: 'Reject ({seconds}s)',
   allow: 'Allow',

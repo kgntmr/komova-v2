@@ -11,8 +11,8 @@ export type AgentLoopSettingsLocaleKey =
 /** English copy. */
 export const en: Record<AgentLoopSettingsLocaleKey, string> = {
   title: 'Agent loop',
-  description: 'Control how the Agent dispatches tool calls.',
-  maxParallel: 'Parallel tool calls',
+  description: 'Control how the agent uses tools.',
+  maxParallel: 'Tools used in parallel',
   maxParallelHint: 'Upper bound on parallel-safe calls running at once within one step.',
   overridden: 'Overridden',
   reset: 'Reset to default',

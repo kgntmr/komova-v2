@@ -181,13 +181,13 @@ describe.each([
 
   it('pins a running descendant on its idle owner row and reports it beside running jobs on the panel toggle', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-subagent-activity'))
-    const sidebar = page.getByRole('tree', { name: 'Sessions' })
-    const ownerRow = sidebar.getByRole('treeitem', { name: /1 subagent running.*Delegate a background job/ })
+    const sidebar = page.getByRole('tree', { name: 'Conversations' })
+    const ownerRow = sidebar.getByRole('treeitem', { name: /1 agent running.*Delegate a background job/ })
     await ownerRow.waitFor({ timeout: 10_000 })
     expect(parentHandle.agent.status).toBe('idle')
     await compareOrRefreshGolden(
       RUNNING_OWNER_EXPECTED,
-      await captureStableAria(page, '[role="tree"][aria-label="Sessions"]', scaffold.workspaceCwd),
+      await captureStableAria(page, '[role="tree"][aria-label="Conversations"]', scaffold.workspaceCwd),
       MODE,
     )
     expect(await ownerRow.locator('[data-state="ongoing"]').count()).toBe(1)
@@ -215,7 +215,7 @@ describe.each([
         await panel.locator(`[data-session-panel-section="${section}"]`).locator('[data-state="ongoing"]').first()
           .waitFor({ timeout: 10_000 })
       }
-      await expectToggle(page, scoped, 'Session panel', true)
+      await expectToggle(page, scoped, 'Conversation panel', true)
       await dismissSessionPanel(page)
     }
     const extraJobs: { id: ReturnType<typeof scaffold.ctx.jobs.start>; resolve: () => void }[] = []
@@ -261,7 +261,7 @@ describe.each([
     const child = scaffold.ctx.agents.get(childId)!
     child.cancel({ kind: 'user' })
     await child.whenIdle()
-    await expectToggle(page, scoped, 'Session panel', false)
+    await expectToggle(page, scoped, 'Conversation panel', false)
     await assertFixtureInventory(SNAPSHOT_DIR, ['owner-running.expected.md', 'compact-running.expected.md'])
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])

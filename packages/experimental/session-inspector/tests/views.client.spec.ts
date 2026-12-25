@@ -75,7 +75,7 @@ describe('Session Inspector Sidebar tab', () => {
     expect(tabs.get('nodejs-inspector')).toBeUndefined()
     ctx.locale.setLocale('en')
     expect(tabs.get(KIND)?.title('')).toBe(en['tab.title'])
-    expect(tabs.guide()[0]?.description?.()).toBe('Analyze raw logs and grouped chat messages for the current session in the sidebar.')
+    expect(tabs.guide()[0]?.description?.()).toBe('Analyze raw logs and grouped chat messages for the current conversation in the sidebar.')
     await fiber.dispose()
     expect(entries()).toEqual([])
     expect(tabs.get(KIND)).toBeUndefined()

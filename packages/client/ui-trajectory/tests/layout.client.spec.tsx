@@ -455,7 +455,7 @@ describe('deriveTrajectoryLayout', () => {
 
     expect(turns.map(turn => turn.turn)).toEqual([1, null, 2])
     expect(turns[1]?.groups).toMatchObject([{
-      title: 'Compaction 3',
+      title: 'Context optimisation 3',
       cells: [{
         kind: 'compacted',
         sourceSeq: 3,
@@ -673,7 +673,7 @@ describe('run_code sub-dispatch cells', () => {
     const turns = deriveTrajectoryLayout({ nodes: withSubCalls(subCalls), partial: null, runningCalls: [] })
     const cells = turns[0]!.groups.flatMap(g => g.cells)
     expect(cells.map(c => c.kind)).toEqual(['message', 'tool', 'subtool', 'subtool'])
-    expect(cells[0]?.text).toBe('Tool call only')
+    expect(cells[0]?.text).toBe('Tool activity only')
     // Sequential indexes across the interleave; durations from the pair times.
     expect(cells.map(c => c.index)).toEqual([1, 2, 3, 4])
     expect(cells[2]).toMatchObject({

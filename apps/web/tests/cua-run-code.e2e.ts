@@ -107,7 +107,7 @@ it.skipIf(mode === 'record')('shows standard CUA programs and their recorded sou
     await page.screenshot({ path: join(evidence, 'standard-code-cards-narrow.png'), animations: 'disabled' })
     if (viewport !== null) await page.setViewportSize(viewport)
   }
-  await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+  await page.getByRole('tab', { name: 'Activity', exact: true }).click()
   const row = page.getByRole('row', { name: new RegExp(`cua_run_code ${description}`) })
   await row.click()
   await page.getByRole('tab', { name: 'Code', exact: true }).click()

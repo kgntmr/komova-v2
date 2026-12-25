@@ -21,7 +21,7 @@ import { newEnglishPage, saveFailureShot } from './support.ts'
 const FIXTURE = '@fixture/workspace-slots'
 
 /** The header's visible buttons while the fixture's action is registered, in layout order. */
-const WITH_ACTION = ['Search sessions', 'View options', 'Add workspace', 'Add fixture workspace']
+const WITH_ACTION = ['Search conversations', 'View options', 'Add workspace', 'Add fixture workspace']
 
 /** The narrowest width the sidebar's resize handle allows, in CSS pixels. */
 const SIDEBAR_MIN_WIDTH = 264
@@ -169,7 +169,7 @@ describe('web e2e: lists another package fills around a workspace', () => {
 
     // No action is registered: the header holds its three controls, and no element for the list.
     const plain = await headerLayout(page)
-    expect(plain.buttons.map(button => button.name)).toEqual(['Search sessions', 'View options', 'Add workspace'])
+    expect(plain.buttons.map(button => button.name)).toEqual(['Search conversations', 'View options', 'Add workspace'])
     expect(await page.locator('[data-sidebar-workspace-header] [data-slot="sidebar.workspaces.header.action"]').count()).toBe(0)
     const plainChildren = await page.locator('[data-sidebar-workspace-header]').evaluate(header => header.children.length)
 
@@ -210,9 +210,9 @@ describe('web e2e: lists another package fills around a workspace', () => {
     expect({ overflows: narrow.overflows, labelCut: narrow.labelCut }).toEqual({ overflows: false, labelCut: false })
 
     // The expanded search hides the action with the header's own buttons, and gives it back.
-    await page.getByRole('button', { name: 'Search sessions', exact: true }).click()
+    await page.getByRole('button', { name: 'Search conversations', exact: true }).click()
     await expect.poll(async () => (await headerLayout(page)).buttons.map(button => button.name), SETTLE)
-      .toEqual(['Search sessions', 'Clear search'])
+      .toEqual(['Search conversations', 'Clear search'])
     await page.getByRole('button', { name: 'Clear search', exact: true }).click()
     await expect.poll(async () => (await headerLayout(page)).buttons.map(button => button.name), SETTLE).toEqual(WITH_ACTION)
 
@@ -245,7 +245,7 @@ describe('web e2e: lists another package fills around a workspace', () => {
     unload()
     await action.waitFor({ state: 'detached', timeout: 30_000 })
     const restored = await headerLayout(page)
-    expect(restored.buttons.map(button => button.name)).toEqual(['Search sessions', 'View options', 'Add workspace'])
+    expect(restored.buttons.map(button => button.name)).toEqual(['Search conversations', 'View options', 'Add workspace'])
     expect(restored.buttons.map(({ right, width, height, top }) => ({ right, width, height, top })))
       .toEqual(plain.buttons.map(({ right, width, height, top }) => ({ right, width, height, top })))
     expect(await page.locator('[data-sidebar-workspace-header]').evaluate(header => header.children.length)).toBe(plainChildren)

@@ -14,7 +14,7 @@ it('drops a model directly into the middle of an inactive row gap', async () => 
   await openSettings(page, 'en')
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await dialog.getByRole('button', { name: 'Models', exact: true }).click()
-  await dialog.getByRole('button', { name: 'Add model provider' }).click()
+  await dialog.getByRole('button', { name: 'Add AI provider' }).click()
   await dialog.getByLabel('Provider', { exact: true }).selectOption('minimax-cn')
   await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
   await dialog.getByRole('button', { name: 'Edit minimax-cn' }).click()

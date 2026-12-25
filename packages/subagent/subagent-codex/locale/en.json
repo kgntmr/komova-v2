@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Codex subagent",
+    "title": "Codex agent",
     "description": "Delegate one task to Codex using its native authentication and settings."
   }
 }

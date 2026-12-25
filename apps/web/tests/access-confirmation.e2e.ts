@@ -78,7 +78,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     expect(Math.abs(currentTriggerBox!.y - currentMenuBox!.y - currentMenuBox!.height - 4)).toBeLessThan(1)
 
     await currentMenu.getByRole('menuitem', { name: 'Auto review EXP' }).click()
-    const autoDialog = page.getByRole('dialog', { name: 'Enable Auto review (experimental)?' })
+    const autoDialog = page.getByRole('dialog', { name: 'Enable Auto review (Labs)?' })
     await autoDialog.waitFor({ timeout: 10_000 })
     const autoEnable = autoDialog.getByRole('button', { name: 'Enable Auto review' })
     expect(await autoEnable.isDisabled()).toBe(true)
@@ -120,7 +120,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     expect(Math.abs(composerBox!.y - slashPickerBox!.y - slashPickerBox!.height - 4)).toBeLessThan(1)
 
     await slashPicker.getByRole('option', { name: 'Auto review EXP' }).click()
-    const slashDialog = page.getByRole('dialog', { name: 'Enable Auto review (experimental)?' })
+    const slashDialog = page.getByRole('dialog', { name: 'Enable Auto review (Labs)?' })
     await slashDialog.waitFor({ timeout: 10_000 })
     expect(await slashDialog.count()).toBe(1)
     expect(await slashPicker.count()).toBe(0)
@@ -211,7 +211,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await expect.poll(() => access.getAttribute('aria-label')).toBe('Access mode, current: Auto review')
     expect(await access.getByText('Auto review', { exact: true }).isVisible()).toBe(false)
     expect(await access.getByText('EXP', { exact: true }).count()).toBe(0)
-    expect(await access.getAttribute('title')).toBe('Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.')
+    expect(await access.getAttribute('title')).toBe('Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.')
     await writeComposerDraft(page, input, '/permission')
     await input.press('Escape')
     await input.press('Enter')

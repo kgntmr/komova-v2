@@ -358,7 +358,7 @@ describe('candidates', () => {
         name: 'Research',
         description: '~/project · 1h',
         icon: 'session',
-        section: 'Sessions',
+        section: 'Conversations',
       }),
     ])
   })
@@ -516,8 +516,8 @@ describe('candidates', () => {
     })
     const candidates = await source.candidates(session, request('worker'))
     expect(candidates.map(candidate => ({ name: candidate.name, section: candidate.section }))).toEqual([
-      { name: 'researcher', section: 'Subagents' },
-      { name: 'Ordinary title', section: 'Sessions' },
+      { name: 'researcher', section: 'Agents' },
+      { name: 'Ordinary title', section: 'Conversations' },
     ])
     const [candidate] = candidates
     expect(source.onPick({

@@ -8,15 +8,15 @@ export type PermissionSettingsKey = keyof typeof en
 
 /** English dictionary (the key-set source of truth). */
 export const en = {
-  'title': 'Default session permission',
-  'description': 'Choose the default permission mode for new sessions',
+  'title': 'Default conversation permission',
+  'description': 'Choose the default permission mode for new conversations',
   'loading': 'Loading',
   'unavailable': 'Unavailable',
   'preset.readOnly': 'Read Only',
   'preset.workspaceWrite': 'Workspace Write',
   'preset.fullAccess': 'Full access',
   'confirm.title': 'Enable Full access?',
-  'confirm.description': 'Full access lets new sessions reduce confirmation steps and perform more actions directly, including sensitive operations, file changes, or external commands. Only use it when you trust subsequent tasks.',
+  'confirm.description': 'Full access lets new conversations reduce confirmation steps and perform more actions directly, including sensitive operations, file changes, or external commands. Only use it when you trust subsequent tasks.',
   'confirm.acknowledge': 'I understand the risks and want to continue',
   'confirm.cancel': 'Cancel',
   'confirm.enable': 'Enable Full access',
@@ -39,9 +39,9 @@ export const accessEn = {
   'confirm.enable': 'Enable Full access',
   'auto.label': 'Auto review',
   'auto.badge': 'EXP',
-  'auto.description': 'Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.',
-  'auto.confirm.title': 'Enable Auto review (experimental)?',
-  'auto.confirm.description': 'Auto review runs without a sandbox. Before every native tool call and PTC inner call, the same model as the current agent reviews whether to allow it; you approve or reject each call it denies. This feature is experimental, can falsely allow or deny actions, and uses additional tokens.',
+  'auto.description': 'Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.',
+  'auto.confirm.title': 'Enable Auto review (Labs)?',
+  'auto.confirm.description': 'Auto review runs without execution environment restrictions. Before every native tool action and PTC inner action, the same model as the current agent reviews whether to allow it; you approve or reject each action it denies. This feature is in Labs, can falsely allow or deny actions, and uses additional tokens.',
   'auto.confirm.acknowledge': 'I understand these risks and want to continue',
   'auto.confirm.enable': 'Enable Auto review',
 } satisfies Record<string, string>

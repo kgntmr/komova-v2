@@ -102,7 +102,7 @@ describe('control detail adapters', () => {
   it.each([
     [{ timedOut: false }, 'Wait ended'],
     [{ timedOut: true }, 'Wait timed out'],
-    [{ timedOut: false, noProgress: { message: 'No pending work' } }, 'No active subagents'],
+    [{ timedOut: false, noProgress: { message: 'No pending work' } }, 'No active agents'],
   ] as const)('renders inbox wait results and historical activity diagnostics (%j)', (value, summary) => {
     const translate = makeTranslate(en, commonEn)
     expect(translate('tool.title.waitAgent')).toBe('Waiting for messages…')

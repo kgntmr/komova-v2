@@ -103,13 +103,13 @@ describe('shared-session origin chain', () => {
       matched: { subjectId: 'subject-42' }, t: translate(),
     } as never))
     expect(view.container.querySelector('[data-liveshare-origin="subject-42"]')?.textContent)
-      .toBe('From a shared session [subject-42]')
+      .toBe('From a shared conversation [subject-42]')
     view.unmount()
     const named = render(createElement(SharedSessionOrigin, {
       matched: { subjectId: 'subject-42', displayName: '许翰翔' }, t: translate(),
     } as never))
     expect(named.container.querySelector('[data-liveshare-origin="subject-42"]')?.textContent)
-      .toBe('From a shared session [许翰翔]')
+      .toBe('From a shared conversation [许翰翔]')
   })
 
   it('defines the shared-session line in every dictionary', () => {

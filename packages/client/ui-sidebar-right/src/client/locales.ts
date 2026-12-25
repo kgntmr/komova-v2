@@ -19,7 +19,7 @@ export const en = {
   'command.noRefresh': 'This page cannot be refreshed',
   'command.toggle': 'Toggle right sidebar',
   'command.fullscreen': 'Toggle panel fullscreen',
-  'command.noSession': 'Select a session first',
+  'command.noSession': 'Select a conversation first',
   'command.noFocus': 'Focus a right sidebar pane first',
   'command.stale': 'The page changed; focus it again',
   'command.collapsed': 'Expand the right sidebar first',

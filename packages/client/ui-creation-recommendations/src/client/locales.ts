@@ -6,9 +6,9 @@ export const en = {
   creationCost: 'Creation may take a while and use a large number of tokens.',
   creationBackground: 'Click Create to start in the background. You can keep chatting here.',
   initialContent: 'Starts with', expandContent: 'View all content', collapseContent: 'Collapse content',
-  'sidebar-right': 'Right sidebar', page: 'Session tab', 'sidebar-left': 'Global page', custom: 'Write your own',
+  'sidebar-right': 'Right sidebar', page: 'Conversation tab', 'sidebar-left': 'Global page', custom: 'Write your own',
   'sidebar-rightHint': 'View alongside this conversation',
-  pageHint: 'Open beside Chat and Trajectory',
+  pageHint: 'Open beside Chat and Activity',
   'sidebar-leftHint': 'Open from the left sidebar',
   customHint: 'Describe where you want it',
   customLabel: 'Where should it appear?',
@@ -33,7 +33,7 @@ export const en = {
   'access-denied': 'This connection cannot change plugins.',
   'not-live-root': 'Open the original conversation to use this card.',
   closing: 'The creation plugin is stopping. Try again after it reloads.',
-  'read-only': 'This Session is read-only. Switch the permission preset to create pages.',
+  'read-only': 'This conversation is read-only. Switch the permission preset to create pages.',
   'source-missing': 'The page files are gone. Ask for a new proposal.',
 }
 

@@ -188,7 +188,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     const liveInput = page.locator('[data-composer-input][contenteditable="true"]').first()
     const liveMenu = page.getByRole('listbox', { name: 'Trigger suggestions' })
     await writeComposerDraft(page, liveInput, '@')
-    await liveMenu.getByText('Subagents', { exact: true }).waitFor({ timeout: 15_000 })
+    await liveMenu.getByText('Agents', { exact: true }).waitFor({ timeout: 15_000 })
     liveReferenceOptions = await liveMenu.getByRole('option').allTextContents()
     await page.keyboard.press('Escape')
     await writeComposerDraft(page, liveInput, '')
@@ -389,8 +389,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
   it('retries a failed cold catalog and discovers descendants through the breadcrumb switcher', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-unread-catalog'))
     // The Session panel reads nothing when it shows; the child's switcher is the explicit activation of the parent's level.
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
-    const trigger = hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
+    const trigger = hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true })
     const subagentsSection = await showSubagentsSection(page)
     await subagentsSection.locator('[data-activity-row]').getByRole('button').filter({ hasText: LABEL }).click()
     await trigger.waitFor()
@@ -401,7 +401,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     const projections = vi.spyOn(scaffold.ctx.sessionController, 'projections')
     const menu = page.locator('[data-subagent-panel]')
-    const tree = menu.getByRole('tree', { name: 'Subagent sessions' })
+    const tree = menu.getByRole('tree', { name: 'Agent conversations' })
     try {
       const childUrl = page.url()
       await page.locator('[data-composer-input]').first().hover()
@@ -450,7 +450,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     const input = page.locator('[data-composer-input][contenteditable="true"]').first()
     const menu = page.getByRole('listbox', { name: 'Trigger suggestions' })
     await writeComposerDraft(page, input, '@')
-    await menu.getByText('Subagents', { exact: true }).waitFor({ timeout: 15_000 })
+    await menu.getByText('Agents', { exact: true }).waitFor({ timeout: 15_000 })
     await menu.getByRole('option', { name: new RegExp(LABEL) }).waitFor({ timeout: 15_000 })
     expect(await menu.getByRole('option', { name: new RegExp(CHILD_TITLE) }).count()).toBe(0)
     await page.keyboard.press('Escape')
@@ -460,8 +460,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
   it('enters the sibling tree after pointer or keyboard activation of the breadcrumb switcher', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-trigger-focus'))
     await (await showSubagentsSection(page)).locator('[data-activity-row]').getByRole('button').filter({ hasText: LABEL }).click()
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
-    const trigger = hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
+    const trigger = hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true })
     const panel = page.locator('[data-subagent-panel]')
     try {
       for (const activation of ['click', 'Enter', 'Space']) {
@@ -528,8 +528,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     onTestFailed(() => saveFailureShot(page, 'screenshots/non-migrating-session-reads/web-e2e-subagent-tree'))
     // From a fresh page, the child's switcher prepares the parent's level and the child's; reopening the
     // switcher expands both from the catalogs those reads left, requesting nothing more.
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
-    const trigger = hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
+    const trigger = hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true })
     const subagentsSection = await showSubagentsSection(page)
     await subagentsSection.locator('[data-activity-row]').getByRole('button').filter({ hasText: LABEL }).click()
     await trigger.waitFor()
@@ -551,7 +551,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     // Reopen the switcher to verify cached tree expansion and geometry without additional projection requests.
     const catalogReads = apiCalls.filter(path => path === '/api/session/projections').length
     await trigger.click()
-    const catalogTree = menu.getByRole('tree', { name: 'Subagent sessions' })
+    const catalogTree = menu.getByRole('tree', { name: 'Agent conversations' })
     await catalogTree.getByRole('button', { name: `Expand ${LABEL} descendants`, exact: true }).waitFor()
     expect(await catalogTree.evaluate((element) => {
       const rect = element.getBoundingClientRect()
@@ -564,7 +564,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     expect(await oneShotDisclosure.count()).toBe(0)
     await compareOrRefreshGolden(
       fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/disclosures.expected.md', import.meta.url)),
-      await captureStableAria(page, '[role="tree"][aria-label="Subagent sessions"]', scaffold.workspaceCwd), MODE,
+      await captureStableAria(page, '[role="tree"][aria-label="Agent conversations"]', scaffold.workspaceCwd), MODE,
     )
     const oneShotRow = page.getByRole('treeitem', { name: new RegExp(ONE_SHOT_LABEL) })
     expect(await oneShotRow.locator('[data-state="done"]').count()).toBe(1)
@@ -616,7 +616,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await clickDisclosureGutter(3)
     const grandchildRow = page.getByRole('treeitem', { name: new RegExp(NESTED_LABEL) })
     await grandchildRow.waitFor({ timeout: 15_000 })
-    expect(await catalogTree.getByText('Loading subagents…', { exact: true }).count()).toBe(0)
+    expect(await catalogTree.getByText('Loading agents…', { exact: true }).count()).toBe(0)
     expect(await grandchildRow.getAttribute('aria-expanded')).toBeNull()
     expect(await grandchildRow.getByRole('button', { name: `Expand ${NESTED_LABEL} descendants` }).count()).toBe(0)
     await clickDisclosureGutter(26)
@@ -673,14 +673,14 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
     const snapshot = await captureStableAria(
       page,
-      '[role="tree"][aria-label="Subagent sessions"]',
+      '[role="tree"][aria-label="Agent conversations"]',
       scaffold.workspaceCwd,
     )
     await compareOrRefreshGolden(TREE_EXPECTED, snapshot, MODE)
     expect(apiCalls.filter(path => path === '/api/session/projections')).toHaveLength(catalogReads)
     await page.getByRole('treeitem', { name: new RegExp(NESTED_LABEL) }).getByText(NESTED_LABEL, { exact: true }).click()
     await page.getByText(NESTED_PROMPT).waitFor()
-    await hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true }).waitFor()
+    await hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true }).waitFor()
     expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
     expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
     await hierarchy.getByRole('button').first().click()
@@ -704,7 +704,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
 
   it('opens child history in the right Sidebar and releases it when closed', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-sidebar-chat'))
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
     // A Session panel row opens its subagent in the right Sidebar from its row-end control and leaves the root in place.
     await (await showSubagentsSection(page)).locator('[data-activity-row]').filter({ hasText: LABEL })
       .getByRole('button', { name: `Open ${LABEL} in sidebar`, exact: true }).click()
@@ -715,7 +715,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     // Open the one-shot child first so the breadcrumb switcher offers "Open in sidebar" for its continuable sibling.
     const subagentsSection = await showSubagentsSection(page)
     await subagentsSection.locator('[data-activity-row]').getByRole('button').filter({ hasText: ONE_SHOT_LABEL }).click()
-    const oneShotTrigger = hierarchy.getByRole('button', { name: `Switch subagent: ${ONE_SHOT_LABEL}`, exact: true })
+    const oneShotTrigger = hierarchy.getByRole('button', { name: `Switch agent: ${ONE_SHOT_LABEL}`, exact: true })
     await oneShotTrigger.waitFor()
     await oneShotTrigger.click()
     const switcherPanel = page.locator('[data-subagent-panel]')
@@ -734,13 +734,13 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     // Switch to the continuable child so the breadcrumb switcher offers "Open in sidebar" for the one-shot sibling.
     await oneShotTrigger.click()
     await switcherPanel.getByRole('treeitem', { name: new RegExp(LABEL) }).getByText(LABEL, { exact: true }).click()
-    const childTrigger = hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true })
+    const childTrigger = hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true })
     await childTrigger.waitFor()
     await childTrigger.click()
     await switcherPanel.getByRole('treeitem', { name: new RegExp(ONE_SHOT_LABEL) })
       .getByRole('button', { name: `Open ${ONE_SHOT_LABEL} in sidebar`, exact: true }).click()
     await page.locator('[data-sidebar-chat]').getByText(
-      'One-shot tasks do not accept follow-ups; review the full execution record here.',
+      'One-shot tasks do not accept follow-ups; review the full record of the work here.',
     ).waitFor({ timeout: 15_000 })
     await page.locator('[data-sidebar-right-panel] [data-dockkit-tab-close]').click()
     await page.locator('[data-sidebar-chat]').waitFor({ state: 'detached' })
@@ -759,8 +759,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     if (scaffold.ctx.agents.get(childId) !== undefined) {
       throw new Error(`viewing the child activated it; API calls: ${apiCalls.join(', ')}`)
     }
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
-    const currentCrumb = hierarchy.getByRole('button', { name: `Switch subagent: ${LABEL}` })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
+    const currentCrumb = hierarchy.getByRole('button', { name: `Switch agent: ${LABEL}` })
     await currentCrumb.waitFor()
     const crumbGeometry = await Promise.all([hierarchy.getByRole('button').first(), currentCrumb].map(crumb => crumb.evaluate((element) => {
       const style = getComputedStyle(element)
@@ -785,7 +785,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await page.locator('[data-composer-input]').first().hover()
     const sidebar = await captureStableAria(
       page,
-      '[role="tree"][aria-label="Sessions"]',
+      '[role="tree"][aria-label="Conversations"]',
       scaffold.workspaceCwd,
     )
     await compareOrRefreshGolden(SIDEBAR_EXPECTED, sidebar, MODE)
@@ -809,12 +809,12 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       await page.reload({ waitUntil: 'load' })
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
       await expect.poll(() => requested, { timeout: 15_000 }).toBe(true)
-      expect(await page.getByText('This subagent is read-only for now', { exact: true }).count()).toBe(0)
-      expect(await page.getByRole('navigation', { name: 'Session hierarchy' }).count()).toBe(0)
+      expect(await page.getByText('This agent is read-only for now', { exact: true }).count()).toBe(0)
+      expect(await page.getByRole('navigation', { name: 'Conversation hierarchy' }).count()).toBe(0)
       expect(await page.getByRole('button', { name: /^Task message received/ }).count()).toBe(0)
       releaseCatalog()
-      await page.getByRole('button', { name: `Switch subagent: ${LABEL}` }).waitFor({ timeout: 15_000 })
-      const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' })
+      await page.getByRole('button', { name: `Switch agent: ${LABEL}` }).waitFor({ timeout: 15_000 })
+      const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or conversations' })
       await input.waitFor({ timeout: 15_000 })
       await expect.poll(() => input.isEnabled(), { timeout: 15_000 }).toBe(true)
       acknowledgeReloadConnectionLoss(tripwire, warningStart)
@@ -858,7 +858,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       })
       expect(scaffold.ctx.agentDefaultModel.currentSelection()).toEqual(defaults)
       await saveFailureShot(page, 'web-subagent-model-selection-preview')
-      const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' })
+      const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or conversations' })
       await input.fill('/')
       await page.getByRole('option', { name: /^Model/ }).click()
       await page.getByRole('option', { name: 'DeepSeek-V4-Flash', exact: true }).click()
@@ -883,7 +883,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
         resolveEnded()
       })
     })
-    const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' })
+    const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or conversations' })
     await input.fill(FOLLOWUP)
     await input.press('Enter')
     await expect.poll(
@@ -936,8 +936,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await page.getByText(NESTED_PROMPT).waitFor()
     // The docked panel stays beside the grandchild's conversation; the snapshot below is of the conversation alone.
     await dismissSessionPanel(page)
-    expect(await page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' }).isEnabled()).toBe(true)
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
+    expect(await page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or conversations' }).isEnabled()).toBe(true)
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
     const crumbs = await hierarchy.getByRole('button').allTextContents()
     expect(crumbs.slice(-2)).toEqual([LABEL, NESTED_LABEL])
     expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
@@ -951,48 +951,48 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
 
   it('opens a one-shot child as permanently read-only history', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-one-shot'))
-    const parentSession = page.getByRole('tree', { name: 'Sessions' })
+    const parentSession = page.getByRole('tree', { name: 'Conversations' })
       .getByRole('treeitem', { name: /Ask a research subagent to/ })
     await parentSession.click()
     await (await showSubagentsSection(page)).locator('[data-activity-row]')
       .getByRole('button').filter({ hasText: ONE_SHOT_LABEL }).click()
-    await page.getByText('One-shot tasks do not accept follow-ups; review the full execution record here.').waitFor()
+    await page.getByText('One-shot tasks do not accept follow-ups; review the full record of the work here.').waitFor()
     expect(scaffold.ctx.agents.get(oneShotId)).toBeUndefined()
   })
 
   it('places an ordinary fork from a subagent beside its workspace-owning ancestor', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-fork'))
-    await page.getByRole('tree', { name: 'Sessions' })
+    await page.getByRole('tree', { name: 'Conversations' })
       .getByRole('treeitem', { name: /Ask a research subagent to/ })
       .click()
     await (await showSubagentsSection(page)).locator('[data-activity-row]')
       .getByRole('button').filter({ hasText: LABEL }).click()
-    await page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' }).waitFor()
+    await page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or conversations' }).waitFor()
     const forkResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/session/fork')
     await page.getByRole('button', { name: 'Branch into a new conversation' }).last().click()
     const forkReceipt = await (await forkResponse).json() as { result: { ok: boolean } }
     expect(forkReceipt.result).toMatchObject({ ok: true })
     await expect.poll(
-      () => page.getByRole('tree', { name: 'Sessions' }).getByRole('treeitem').count(),
+      () => page.getByRole('tree', { name: 'Conversations' }).getByRole('treeitem').count(),
       { timeout: 15_000 },
     ).toBe(3)
-    expect(await page.getByRole('tree', { name: 'Sessions' })
+    expect(await page.getByRole('tree', { name: 'Conversations' })
       .getByRole('treeitem', { name: 'Ungrouped', exact: true }).count()).toBe(0)
-    const hierarchy = page.getByRole('navigation', { name: 'Session hierarchy' })
+    const hierarchy = page.getByRole('navigation', { name: 'Conversation hierarchy' })
     // The current crumb is plain text; the fork sits at the root, so no ancestor crumb buttons remain.
     await expect.poll(() => hierarchy.getByText(`${CHILD_TITLE} (1)`, { exact: true }).count()).toBe(1)
     expect(await hierarchy.getByRole('button').count()).toBe(0)
     await compareOrRefreshGolden(
       FORK_EXPECTED,
-      await captureStableAria(page, '[role="tree"][aria-label="Sessions"]', scaffold.workspaceCwd),
+      await captureStableAria(page, '[role="tree"][aria-label="Conversations"]', scaffold.workspaceCwd),
       MODE,
     )
   })
 
   it('cold-resumes the original subagent while its ordinary fork stays active', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-post-fork-followup'))
-    const sessions = page.getByRole('tree', { name: 'Sessions' })
+    const sessions = page.getByRole('tree', { name: 'Conversations' })
     await sessions.getByRole('treeitem', { name: /Ask a research subagent to/ }).click()
     await (await showSubagentsSection(page)).locator('[data-activity-row]')
       .getByRole('button').filter({ hasText: LABEL }).click()
@@ -1046,18 +1046,18 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await scaffold.ctx.agentTeams.createTask(parent, {
       subject: 'Root-only shared task', description: 'Inspect from the root conversation.', writeScopes: [],
     })
-    await page.getByRole('tree', { name: 'Sessions' })
+    await page.getByRole('tree', { name: 'Conversations' })
       .getByRole('treeitem', { name: /Ask a research subagent to/ }).click()
     const rootSection = await showSubagentsSection(page)
     await page.locator('[data-session-panel-section="shared-tasks"] [data-session-panel-activities="shared-tasks"]')
       .getByText('Root-only shared task', { exact: true }).waitFor()
     const rootHeader = rootSection.getByRole('heading', { level: 2 }).locator('..')
-    expect(await rootHeader.getByRole('heading', { level: 2 }).textContent()).toBe('Subagents')
+    expect(await rootHeader.getByRole('heading', { level: 2 }).textContent()).toBe('Agents')
     expect(await rootHeader.locator('[data-activity-badge="total"] [aria-hidden="true"]').textContent()).toBe('3')
     expect(await rootHeader.getByRole('button').count()).toBe(1)
     expect(await rootHeader.locator('[data-section-collapse]').count()).toBe(1)
     await rootSection.locator('[data-activity-row]').getByRole('button').filter({ hasText: LABEL }).click()
-    const switcher = page.getByRole('button', { name: `Switch subagent: ${LABEL}`, exact: true })
+    const switcher = page.getByRole('button', { name: `Switch agent: ${LABEL}`, exact: true })
     await switcher.click()
     const panel = page.locator('[data-subagent-panel]')
     await panel.getByRole('treeitem', { name: new RegExp(ONE_SHOT_LABEL) }).waitFor()
@@ -1086,7 +1086,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     onTestFailed(() => saveFailureShot(page, 'web-e2e-subagent-fold'))
     const parent = scaffold.ctx.agents.get(parentId)
     if (parent === undefined) throw new Error('fold fixture requires the live parent')
-    await page.getByRole('tree', { name: 'Sessions' })
+    await page.getByRole('tree', { name: 'Conversations' })
       .getByRole('treeitem', { name: /Ask a research subagent to/ }).click()
     // Eight catalog-only members (+ 3 existing = 11 total, > 10 fold threshold), all settled so all 11 fold behind Show 11 more.
     const createdAfter = Date.now() + 60_000
@@ -1215,7 +1215,7 @@ describe('web e2e: migration-required subagent catalog', () => {
     const model = vi.spyOn(scaffold.ctx.llm, 'stream')
     try {
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      const workspaceRow = page.getByRole('tree', { name: 'Sessions' }).getByRole('treeitem').first()
+      const workspaceRow = page.getByRole('tree', { name: 'Conversations' }).getByRole('treeitem').first()
       await workspaceRow.click()
       await page.locator(`[data-row-key="session:${parentId}"]`).click()
       await showSessionPanel(page)
@@ -1236,7 +1236,7 @@ describe('web e2e: migration-required subagent catalog', () => {
       expect(projections).not.toHaveBeenCalled()
 
       await childRow.getByRole('button').filter({ hasText: childLabel }).click()
-      await page.getByRole('button', { name: `Switch subagent: ${childLabel}`, exact: true }).waitFor()
+      await page.getByRole('button', { name: `Switch agent: ${childLabel}`, exact: true }).waitFor()
       await showSessionPanel(page)
       const grandchildRow = list.locator('[data-activity-row]').filter({ hasText: grandchildLabel })
       await grandchildRow.waitFor()

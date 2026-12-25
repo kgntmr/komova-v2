@@ -32,5 +32,5 @@ export const en = {
   connect: 'Connect account',
   'builds-blocked': 'These packages have install scripts that pnpm did not run. Once allowed, the scripts run here with your permissions, and the permission is saved in this profile. Allow only packages you trust.',
   approveBuilds: 'Allow these scripts and retry',
-  'install-failed': 'Could not install. Retry, or install it from Connectors in Plugins.',
+  'install-failed': 'Could not install. Retry, or install it from Integrations in Plugins.',
 } satisfies Record<string, string>

@@ -1548,7 +1548,7 @@ ${facts.join('\n')}`,
         if (await workspace.getAttribute('aria-expanded') === 'false') await workspace.click()
         await row.hover()
         await row.locator('button[aria-label^="Session actions for "]').click()
-        await forkPage.getByRole('menuitem', { name: 'Fork session', exact: true }).click()
+        await forkPage.getByRole('menuitem', { name: 'Fork conversation', exact: true }).click()
         await expect.poll(() => timeline.ctx.agents.list().some(agent => agent.session.header.isSeeded)).toBe(true)
         const fork = timeline.ctx.agents.list().find(agent => agent.session.header.isSeeded)
         if (fork === undefined) throw new Error('No fork was created')
@@ -1895,7 +1895,7 @@ ${facts.join('\n')}`,
       await panel.getByRole('button', { name: 'Voice input', exact: true }).waitFor()
       expect(await detail.getByRole('switch', { name: 'Enable Voice input', exact: true }).count()).toBe(1)
       // Schedule ships in the delivered composition, so no bundle card carries it in either language.
-      expect(await panel.getByRole('button', { name: 'Automation tasks', exact: true }).count()).toBe(0)
+      expect(await panel.getByRole('button', { name: 'Scheduled tasks', exact: true }).count()).toBe(0)
       // The official configuration pages follow the language too, from their own dictionary.
       for (const title of ['Shell', 'Agent loop', 'Subagent', 'Web search and fetch']) {
         await panel.getByRole('button', { name: title, exact: true }).waitFor()
@@ -1923,7 +1923,7 @@ ${facts.join('\n')}`,
       await connectFreshWorkspaceEn(teamPage, scaffold.workspaceCwd)
       await teamPage.getByRole('button', { name: /^Select model/u }).click()
       await teamPage.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).click()
-      const mode = teamPage.getByRole('switch', { name: 'Enable agent teamwork', exact: true })
+      const mode = teamPage.getByRole('switch', { name: 'Enable Swarm', exact: true })
       await mode.waitFor()
       expect(await mode.getAttribute('aria-checked')).toBe('false')
       await mode.click()
@@ -1944,9 +1944,9 @@ ${facts.join('\n')}`,
     // offers a switch for them.
     expect(scheduleRows()).toHaveLength(2)
     expect(scheduleRows().every(entry => entry.fiber?.state === FiberState.ACTIVE)).toBe(true)
-    expect(await panel.getByRole('button', { name: 'Automation tasks', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('button', { name: 'Scheduled tasks', exact: true }).count()).toBe(0)
     expect(await panel.getByRole('switch', { name: 'Enable Automation tasks', exact: true }).count()).toBe(0)
-    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Automation tasks', exact: true }).waitFor()
+    await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Scheduled tasks', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
@@ -2385,7 +2385,7 @@ ${facts.join('\n')}`,
       await expect.poll(async () => Math.round((await shell.boundingBox())!.width)).toBe(280)
 
       // Switch to a Session and back to Plugins: selection, expanded group, sidebar scroll, and width are preserved.
-      await probe.getByRole('button', { name: 'New session', exact: true }).last().click()
+      await probe.getByRole('button', { name: 'New chat', exact: true }).last().click()
       await expect.poll(() => panel.count()).toBe(0)
       await probe.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
       await detail.waitFor({ timeout: 10_000 })

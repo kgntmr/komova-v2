@@ -49,8 +49,8 @@ it('renders nothing when no disable request exists', () => {
 it('shows the localized title, two paragraphs, and actions without a checkbox', () => {
   const input = props()
   render(<TeamDisableConfirmation {...input.props} />)
-  const dialog = within(screen.getByRole('dialog', { name: 'Disable agent teamwork?' }))
-  expect(dialog.getByRole('heading', { name: 'Disable agent teamwork?' })).toBeTruthy()
+  const dialog = within(screen.getByRole('dialog', { name: 'Disable Swarm?' }))
+  expect(dialog.getByRole('heading', { name: 'Disable Swarm?' })).toBeTruthy()
   expect(dialog.getByText(en['disable.description'], { selector: 'p' })).toBeTruthy()
   expect(dialog.getByText(en['disable.warning'], { selector: 'p' })).toBeTruthy()
   expect(dialog.getAllByRole('paragraph')).toHaveLength(2)

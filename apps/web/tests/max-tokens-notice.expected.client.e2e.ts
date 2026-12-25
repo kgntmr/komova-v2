@@ -34,7 +34,7 @@ describe('assembled max-tokens turn-end notice', () => {
   it('renders the localized truncation notice after the cut-off answer instead of ending silently', async () => {
     mountAssembledApp()
 
-    const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
+    const tree = await screen.findByRole('tree', { name: 'Conversations' }, { timeout: 10_000 })
     fireEvent.click(await within(tree).findByText('Fixture history session'))
     // The truncated answer itself stays in the flow: the notice supplements the
     // partial output, it never replaces it.

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "IM automation",
-    "description": "Store and dispatch messages from admitted Feishu/Lark or QQ chats, host agent sessions, and publish replies with durable receipts."
+    "description": "Store and dispatch messages from admitted Feishu/Lark or QQ chats, host agent conversations, and publish replies with durable receipts."
   }
 }

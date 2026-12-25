@@ -326,7 +326,7 @@ describe('TrajectoryTable', () => {
         cells: [{
           index: 1,
           kind: 'message',
-          text: 'Tool call only',
+          text: 'Tool activity only',
           sourceBlocks: [{
             type: 'tool-call', content: '{}', callId: 'call-1', toolName: 'read',
           }],
@@ -337,7 +337,7 @@ describe('TrajectoryTable', () => {
 
     render(<TrajectoryTable turns={turns} {...FOLD_PROPS} />)
 
-    expect(screen.getByText('(tool call only)')).toBeTruthy()
+    expect(screen.getByText('(tool activity only)')).toBeTruthy()
   })
 
   it('localizes the summary for folded Assistant tool calls', () => {
@@ -356,7 +356,7 @@ describe('TrajectoryTable', () => {
       />,
     )
 
-    expect(screen.getByText('2 tool calls · bash')).toBeTruthy()
+    expect(screen.getByText('2 tool actions · bash')).toBeTruthy()
   })
 
   it('shows assistant timing facts after keyboard selection', () => {
@@ -922,7 +922,7 @@ describe('TrajectoryTable', () => {
       <TrajectoryTable turns={TURNS} {...FOLD_PROPS} historyLoading />,
     )
 
-    expect(screen.getByRole('status').textContent).toContain('Loading trajectory…')
+    expect(screen.getByRole('status').textContent).toContain('Loading activity…')
     expect(screen.getByRole('status').querySelector('[data-state="ongoing"]')).not.toBeNull()
     expect(screen.getByRole('table').getAttribute('data-scroll-ready')).toBeNull()
 
@@ -1342,10 +1342,10 @@ describe('TrajectoryTable', () => {
     expect(screen.queryByRole('button', { name: 'Raw result' })).toBeNull()
     fireEvent.click(screen.getByRole('row', { name: /historical/ }))
     expect(dispose).toHaveBeenCalledOnce()
-    expect(screen.getByText('Raw results are only available for live tool calls')).toBeTruthy()
+    expect(screen.getByText('Raw results are only available for live tool activity')).toBeTruthy()
     expect(screen.getByText('old answer')).toBeTruthy()
     fireEvent.click(screen.getByRole('row', { name: /recorded/ }))
-    expect(screen.queryByText('Raw results are only available for live tool calls')).toBeNull()
+    expect(screen.queryByText('Raw results are only available for live tool activity')).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: 'Summary' }))
     expect(dispose).toHaveBeenCalledTimes(2)
     view.unmount()
@@ -1364,11 +1364,11 @@ describe('TrajectoryTable', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Result' }))
     const raw = screen.getByRole('region', { name: 'Raw result' })
     expect(within(raw).getByText('Running…')).toBeTruthy()
-    expect(within(raw).queryByText('Raw results are only available for live tool calls')).toBeNull()
+    expect(within(raw).queryByText('Raw results are only available for live tool activity')).toBeNull()
     view.rerender(<TrajectoryTable turns={turns({
       ...cell, isError: true, outputDetail: 'Error: execution failed', timeSeconds: 0.1,
     })} {...FOLD_PROPS} />)
-    expect(within(raw).getByText('Raw results are only available for live tool calls')).toBeTruthy()
+    expect(within(raw).getByText('Raw results are only available for live tool activity')).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Rendered result' }).textContent).toContain('Error: execution failed')
   })
 
@@ -1389,12 +1389,12 @@ describe('TrajectoryTable', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Result' }))
     expect(screen.getByRole('region', { name: 'Raw result' }).textContent).toContain('live:')
     act(() => { callbacks[0]?.(undefined) })
-    expect(screen.getByText('Raw results are only available for live tool calls')).toBeTruthy()
+    expect(screen.getByText('Raw results are only available for live tool activity')).toBeTruthy()
     expect(screen.getByText('rendered')).toBeTruthy()
     fireEvent.click(screen.getByRole('row', { name: /historical result/ }))
     expect(dispose).toHaveBeenCalledOnce()
     act(() => { callbacks[0]?.({ live: true }) })
-    expect(screen.getByText('Raw results are only available for live tool calls')).toBeTruthy()
+    expect(screen.getByText('Raw results are only available for live tool activity')).toBeTruthy()
     expect(screen.getByText('historical')).toBeTruthy()
   })
 
@@ -1696,10 +1696,10 @@ describe('TrajectoryTable', () => {
     render(<NestedCallTable initialTools={[NESTED_TOOL_ID]} />)
 
     const summary = screen.getByRole('row', {
-      name: /Collapsed subcalls summary, 2 tool calls · bash, read/,
+      name: /Collapsed subcalls summary, 2 tool actions · bash, read/,
     })
     expect(summary.getAttribute('data-collapsed-summary')).toBe('tool')
-    expect(summary.textContent).toBe('…2 tool calls · bash, read')
+    expect(summary.textContent).toBe('…2 tool actions · bash, read')
     expect(summary.tabIndex).toBe(0)
     expect(screen.getByRole('row', { name: /TOOL.*run_code/ })).toBeTruthy()
     expect(screen.getByRole('row', { name: /TOOL.*write/ })).toBeTruthy()
@@ -1731,12 +1731,12 @@ describe('TrajectoryTable', () => {
     expect(screen.queryByRole('row', { name: /Collapsed subcalls summary/ })).toBeNull()
 
     fireEvent.click(screen.getByRole('row', { name: /Collapsed turn summary/ }))
-    expect(screen.getByRole('row', { name: /Collapsed assistant summary, 4 tool calls/ }))
+    expect(screen.getByRole('row', { name: /Collapsed assistant summary, 4 tool actions/ }))
       .toBeTruthy()
     expect(screen.queryByRole('row', { name: /Collapsed subcalls summary/ })).toBeNull()
 
     fireEvent.click(screen.getByRole('row', { name: /Collapsed assistant summary/ }))
-    expect(screen.getByRole('row', { name: /Collapsed subcalls summary, 2 tool calls/ }))
+    expect(screen.getByRole('row', { name: /Collapsed subcalls summary, 2 tool actions/ }))
       .toBeTruthy()
     expect(screen.getByRole('row', { name: /TOOL.*write/ })).toBeTruthy()
     expect(screen.queryByRole('row', { name: /SUBTOOL/ })).toBeNull()

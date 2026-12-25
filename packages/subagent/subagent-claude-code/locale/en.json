@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Claude Code subagent",
+    "title": "Claude Code agent",
     "description": "Delegate one task to Claude Code using its native authentication and settings."
   }
 }

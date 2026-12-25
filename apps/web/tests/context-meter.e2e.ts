@@ -82,7 +82,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         const panels = [
           { trigger, name: 'of context used' },
           ...withStats ? [
-            { trigger: page.locator('[data-composer-stat="activity"] button'), name: 'Session statistics' },
+            { trigger: page.locator('[data-composer-stat="activity"] button'), name: 'Conversation statistics' },
             { trigger: page.locator('[data-composer-stat="usage"] button'), name: 'Token usage' },
           ] : [],
         ]

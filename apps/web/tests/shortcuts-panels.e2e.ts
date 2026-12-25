@@ -172,7 +172,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       await expect.poll(() => panel.getByRole('tab', { name: /Browser/ }).count()).toBe(1)
       await page.keyboard.press(`${primary}+Shift+,`)
       await expect.poll(() => panel.getByRole('tab', { name: /Browser/ }).count()).toBe(2)
-      await expect.poll(() => panel.getByRole('button', { name: 'Disable sandbox restrictions', exact: true }).isEnabled()).toBe(true)
+      await expect.poll(() => panel.getByRole('button', { name: 'Disable execution environment restrictions', exact: true }).isEnabled()).toBe(true)
       await compareOrRefreshGolden(join(expected, 'browser.expected.md'),
         await captureStableAria(page, '[data-sidebar-right-panel]', scaffold.workspaceCwd), mode)
       await panel.locator('[data-dockkit-tab-close]').last().click()

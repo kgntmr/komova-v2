@@ -149,7 +149,7 @@ describe('web e2e: Models settings page beside a deployment\'s provider rows', (
 
   it('refuses a new provider under an ID the deployment uses', async () => {
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    await dialog.getByRole('button', { name: 'Add model provider', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Add AI provider', exact: true }).click()
     // The catalog mode offers no provider that is already configured, by either file.
     const offered = await dialog.getByLabel('Provider', { exact: true }).locator('option').evaluateAll(nodes => nodes.map(node => (node as HTMLOptionElement).value))
     expect(offered).not.toContain('minimax-cn')

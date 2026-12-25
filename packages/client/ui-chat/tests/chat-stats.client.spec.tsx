@@ -170,10 +170,10 @@ describe('composer stats pills', () => {
     fireEvent.click(timePill)
     expect(timePill.getAttribute('aria-expanded')).toBe('true')
     const dialog = view.getByRole('dialog')
-    expect(dialog.getAttribute('aria-label')).toBe('Session statistics')
+    expect(dialog.getAttribute('aria-label')).toBe('Conversation statistics')
     // Portaled out of the composer dock.
     expect(dialog.parentElement).toBe(document.body)
-    expect(dialog.firstChild?.textContent).toBe('Session statistics1 turns 1 steps')
+    expect(dialog.firstChild?.textContent).toBe('Conversation statistics1 turns 1 steps')
     const details = dialog.querySelector('[data-session-stats-details]') as HTMLElement
     expect(details).toBeTruthy()
     expect(details.textContent).toContain('LLM time3.8s')
@@ -231,7 +231,7 @@ describe('composer stats pills', () => {
     const [timePill, usagePill] = [...view.getAllByRole('button')] as [HTMLElement, HTMLElement]
 
     fireEvent.click(timePill)
-    expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('Session statistics')
+    expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('Conversation statistics')
     // A sibling pill's pointerdown lands outside the open dialog and closes it.
     fireEvent.pointerDown(usagePill)
     fireEvent.click(usagePill)
@@ -249,7 +249,7 @@ describe('composer stats pills', () => {
     // A click inside the panel keeps it open; focus moving away does not close it.
     fireEvent.click(view.getByRole('dialog'))
     fireEvent.focusIn(usagePill)
-    expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('Session statistics')
+    expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('Conversation statistics')
     fireEvent.click(usagePill)
     const dialogs = view.getAllByRole('dialog')
     expect(dialogs).toHaveLength(1)
@@ -275,7 +275,7 @@ describe('composer stats pills', () => {
     expect(usagePill.textContent).toBe('10K tok·Cache hit 99.95%')
     fireEvent.click(timePill)
     const timeDialog = view.getByRole('dialog')
-    expect(timeDialog.getAttribute('aria-label')).toBe('Session statistics')
+    expect(timeDialog.getAttribute('aria-label')).toBe('Conversation statistics')
     expect(timeDialog.textContent).toContain('LLM time3.8s')
     expect(timeDialog.textContent).toContain('Avg time to first token (TTFT)0.8s')
     expect(timeDialog.textContent).toContain('Tokens per second (TPS)20 tok/s')
@@ -320,7 +320,7 @@ describe('composer stats pills', () => {
       fireEvent.pointerEnter(timePill)
       act(() => { vi.advanceTimersByTime(200) })
       expect(tooltipText(view)).toBeNull()
-      expect(view.getByRole('dialog').firstChild?.textContent).toBe('Session statistics1 turns 1 steps')
+      expect(view.getByRole('dialog').firstChild?.textContent).toBe('Conversation statistics1 turns 1 steps')
     })
 
     it('pins a cut-off static reading on tap', () => {

@@ -646,7 +646,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
     expect(scaffold.ctx.commands.list(commandHandle.agent)).toContainEqual({
       definitionId: '@komova/kmv-command-feedback',
       name: 'feedback',
-      description: 'Record feedback about this session',
+      description: 'Record feedback about this conversation',
       input: { hint: '<text>' },
     })
   } finally {

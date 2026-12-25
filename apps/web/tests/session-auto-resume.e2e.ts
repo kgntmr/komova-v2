@@ -84,10 +84,10 @@ it('continues a Session a Host shutdown interrupted once the bundle is switched 
     const enabled = await scaffold.ctx.pluginManager.setBundleEnabled(BUNDLE, true)
     expect(enabled).toMatchObject({ application: 'applied', enabled: true })
     expect(await settled).toBe(sessionId)
-    const card = page.getByRole('region', { name: 'Session recovery' })
-    await card.getByRole('heading', { name: 'Continued 1 session' }).waitFor({ timeout: 20_000 })
-    await card.getByRole('button', { name: `Open session: ${TITLE}` }).waitFor({ timeout: 20_000 })
-    await page.getByText('Execution requested').first().waitFor({ timeout: 20_000 })
+    const card = page.getByRole('region', { name: 'Conversation recovery' })
+    await card.getByRole('heading', { name: 'Continued 1 conversation' }).waitFor({ timeout: 20_000 })
+    await card.getByRole('button', { name: `Open conversation: ${TITLE}` }).waitFor({ timeout: 20_000 })
+    await page.getByText('Work requested').first().waitFor({ timeout: 20_000 })
 
     const session = scaffold.ctx.agents.get(sessionId)?.session
     if (session === undefined) throw new Error('the resumed Session has no live Agent')

@@ -347,7 +347,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
     const row = dialog.getByText('Performance & usage', { exact: true }).locator('../..')
     await row.getByRole('button', { name: 'Detailed', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Compact', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Optimise', exact: true }).click()
     await expect.poll(() => scaffold.ctx.settings.describe().find(row => row.ns === 'ui-chat')?.value).toMatchObject({ performanceUsage: 'compact' })
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
     await expect.poll(() => stats.locator('button').count()).toBe(0)
@@ -359,9 +359,9 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     const warningStart = tripwire.warnings.length
     await page.reload()
     await openSettings(page, 'en')
-    await row.getByRole('button', { name: 'Compact', exact: true }).waitFor()
+    await row.getByRole('button', { name: 'Optimise', exact: true }).waitFor()
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    await row.getByRole('button', { name: 'Compact', exact: true }).click()
+    await row.getByRole('button', { name: 'Optimise', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Detailed', exact: true }).click()
     await expect.poll(() => scaffold.ctx.settings.describe().find(row => row.ns === 'ui-chat')?.value).toMatchObject({ performanceUsage: 'detailed' })
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
@@ -409,7 +409,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     if (buttonBox === null) throw new Error('fork source row action has no layout box')
     await page.mouse.click(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2)
     const beforeNested = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
-    await page.getByRole('menuitem', { name: 'Fork session' }).click()
+    await page.getByRole('menuitem', { name: 'Fork conversation' }).click()
     await expect.poll(
       () => scaffold.ctx.agents.list().filter(agent => !beforeNested.has(agent.id)).length,
       { timeout: 15_000 },
@@ -432,7 +432,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     expect(await sourceRow.textContent()).toContain('Use the read tool twice (1)')
     const tree = await captureStableAria(
       page,
-      '[role="tree"][aria-label="Sessions"]',
+      '[role="tree"][aria-label="Conversations"]',
       scaffold.workspaceCwd,
     )
     await compareOrRefreshGolden(FORK_EXPECTED, tree, MODE)
@@ -451,7 +451,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     await row.hover()
     await row.locator('button[aria-label^="Session actions for "]').click()
     const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
-    await page.getByRole('menuitem', { name: 'Fork session', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Fork conversation', exact: true }).click()
     await expect.poll(() => scaffold.ctx.agents.list().some(agent => !existing.has(agent.id))).toBe(true)
     expect(scaffold.ctx.agents.list().find(agent => !existing.has(agent.id))!.session.header.parentSession).toBeUndefined()
     expect(scaffold.ctx.agents.get(id)).toBeUndefined()
@@ -478,7 +478,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
 
     const warningStart = tripwire.warnings.length
     await page.reload({ waitUntil: 'load' })
-    await page.getByRole('button', { name: /^Show \d+ more sessions$/ }).click()
+    await page.getByRole('button', { name: /^Show \d+ more conversations$/ }).click()
     const row = page.locator(`[data-row-key="session:${id}"]`)
     await row.waitFor()
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
@@ -492,17 +492,17 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     try {
       await row.hover()
       await row.locator('button[aria-label^="Session actions for "]').click()
-      await page.getByRole('menuitem', { name: 'Fork session', exact: true }).click()
-      const notice = page.getByRole('alert').filter({ hasText: 'Open the original session to complete migration before creating a branch.' })
+      await page.getByRole('menuitem', { name: 'Fork conversation', exact: true }).click()
+      const notice = page.getByRole('alert').filter({ hasText: 'Open the original conversation to complete migration before creating a branch.' })
       await notice.waitFor()
-      expect(await page.getByRole('menuitem', { name: 'Fork session', exact: true }).count()).toBe(0)
+      expect(await page.getByRole('menuitem', { name: 'Fork conversation', exact: true }).count()).toBe(0)
       expect(forkRequests).toEqual(['/api/session/fork'])
       expect(scaffold.ctx.agents.get(id)).toBeUndefined()
       expect(await readdir(directory)).toEqual(['session.v3.jsonl.zstd'])
       expect(await readFile(predecessor)).toEqual(source)
       await compareOrRefreshGolden(UNOPENED_FORK_EXPECTED,
         await captureStableAria(page, '[role="alert"]', scaffold.workspaceCwd), MODE)
-      await notice.getByRole('button', { name: 'Open original session', exact: true }).click()
+      await notice.getByRole('button', { name: 'Open original conversation', exact: true }).click()
       await expect.poll(() => row.getAttribute('aria-selected')).toBe('true')
       await expect.poll(() => scaffold.ctx.agents.get(id)).toBeDefined()
       await expect(scaffold.ctx.sessionPersistence.stat(id)).resolves.toMatchObject({ formatStatus: 'current' })

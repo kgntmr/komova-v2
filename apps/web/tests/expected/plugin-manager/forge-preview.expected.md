@@ -1,5 +1,5 @@
 - heading "Change requests & worktrees" [level=3]
-- text: v{{version}} Experimental
+- text: v{{version}} Labs
 - paragraph: "Keep linked change requests beside your conversation, both GitHub pull requests and GitLab merge requests: follow checks and reviews, inspect diffs, and send feedback to the agent. Review local changes and use a separate worktree to isolate each task. GitHub features require the gh CLI installed and signed in on the host. GitLab merge requests require the glab CLI signed in on the host."
 - status
 - switch "Enable Change requests & worktrees": Enable
@@ -11,7 +11,7 @@
   - text: 8 total
   - list:
     - listitem:
-      - text: Worktree service Create named Git worktrees and change the current session's working directory.
+      - text: Worktree service Create named Git worktrees and change the current conversation's working directory.
       - code: worktree
       - code: "@komova/kmv-experimental-worktree"
       - text: "Off"
@@ -21,7 +21,7 @@
       - code: "@komova/kmv-experimental-tool-worktree"
       - text: "Off"
     - listitem:
-      - text: Worktree option Lets a new Session start in a Git worktree, shows the worktree's creation and restoration in the conversation, and adds the worktree settings.
+      - text: Worktree option Lets a new conversation start in a Git worktree, shows the worktree's creation and restoration in the conversation, and adds the worktree settings.
       - code: worktree-ui
       - code: "@komova/kmv-client-ui-worktree"
       - text: "Off"
@@ -41,12 +41,12 @@
       - code: "@komova/kmv-forge-gitlab"
       - text: "Off"
     - listitem:
-      - text: Session change requests Bind change requests to the Session that created, pushed, or tracked them, and watch their status.
+      - text: Conversation change requests Bind change requests to the conversation that created, pushed, or tracked them, and watch their status.
       - code: forge-session
       - code: "@komova/kmv-experimental-forge-session"
       - text: "Off"
     - listitem:
-      - text: Change request panel Shows a Session's change requests in the Session panel.
+      - text: Change request panel Shows a conversation's change requests in the conversation panel.
       - code: forge-panel
       - code: "@komova/kmv-experimental-client-ui-forge"
       - text: "Off"

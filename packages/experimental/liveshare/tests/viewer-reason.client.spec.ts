@@ -29,11 +29,11 @@ describe('viewer reason copy', () => {
     // The Host made the child but could not install its read-only limits: the reader is told the branch
     // exists and cannot be used, never that nothing was created and never that it can be driven.
     expect(viewerReasonText(t, 'fork-enforcement-failed'))
-      .toBe('The branch Session was created, but its sandbox limits could not be installed, so it cannot be used')
+      .toBe('The branch conversation was created, but its execution environment limits could not be installed, so it cannot be used')
     // One request naming a prefix its earlier request did not is refused instead of making a second
     // child, so the reader is told no new Session came out of it.
     expect(viewerReasonText(t, 'fork-operation-conflict'))
-      .toBe('This branch request named a different prefix than the earlier one, so no new Session was created')
+      .toBe('This branch request named a different prefix than the earlier one, so no new conversation was created')
     // The branch the reader already owns stayed where it was; what failed is the Host's preparation of
     // it, and the same code answers a prompt into that branch and a stop of it, so the copy names the
     // action the reader asked for rather than a message in particular.
@@ -42,23 +42,23 @@ describe('viewer reason copy', () => {
     // The two refusals a source write comes back with: the owner's share no longer allows writing it,
     // and the Host cannot confine it. Neither states what became of the request, because the Host
     // re-checks both after the dispatch — a refusal here is not a rollback.
-    expect(viewerReasonText(t, 'share-not-writable')).toBe('The owner does not allow writing this Session')
+    expect(viewerReasonText(t, 'share-not-writable')).toBe('The owner does not allow writing this conversation')
     expect(viewerReasonText(t, 'source-write-unavailable'))
-      .toBe('This Host has not finished setting up the shared session’s execution limits, so it cannot drive it right now; try again later, and contact the owner if it keeps failing')
+      .toBe('This Host has not finished setting up the shared conversation’s execution limits, so it cannot drive it right now; try again later, and contact the owner if it keeps failing')
   })
 
   it('states the reason it knows with the stable code, and never the Host\u2019s own words', () => {
     // The page states its own reason for a code it knows, with that code beside it so a reader can
     // quote what was refused.
-    expect(viewerRefusalText(t, 'fork-not-permitted')).toBe('The owner does not allow branching this Session (fork-not-permitted)')
+    expect(viewerRefusalText(t, 'fork-not-permitted')).toBe('The owner does not allow branching this conversation (fork-not-permitted)')
     expect(viewerRefusalText(t, 'fork-prepare-failed'))
       .toBe('The Host could not prepare this branch, so this action did not run (fork-prepare-failed)')
     // The composer's own draft and the Stop it offers come back with these two codes, so both are
     // stated the same way: this page's reason with the Host's stable code beside it.
     expect(viewerRefusalText(t, 'share-not-writable'))
-      .toBe('The owner does not allow writing this Session (share-not-writable)')
+      .toBe('The owner does not allow writing this conversation (share-not-writable)')
     expect(viewerRefusalText(t, 'source-write-unavailable'))
-      .toBe('This Host has not finished setting up the shared session’s execution limits, so it cannot drive it right now; try again later, and contact the owner if it keeps failing (source-write-unavailable)')
+      .toBe('This Host has not finished setting up the shared conversation’s execution limits, so it cannot drive it right now; try again later, and contact the owner if it keeps failing (source-write-unavailable)')
   })
 
   it('states no refusal for a code it does not know', () => {

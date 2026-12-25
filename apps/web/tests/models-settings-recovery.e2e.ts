@@ -64,13 +64,13 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     expect(await dialog.getByRole('button', { name: 'Edit acme-gateway', exact: true }).count()).toBe(1)
     expect(await dialog.getByText(CUSTOM_FAILURE, { exact: true }).count()).toBe(1)
     // Each stored failure is followed by the guide page written in the interface language.
-    const guides = dialog.getByRole('link', { name: 'Model configuration guide', exact: true })
+    const guides = dialog.getByRole('link', { name: 'Model settings guide', exact: true })
     expect(await guides.count()).toBe(2)
     expect(await guides.first().getAttribute('href')).toBe('https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md')
-    expect(await dialog.getByRole('button', { name: 'Add model provider', exact: true }).isEnabled()).toBe(true)
+    expect(await dialog.getByRole('button', { name: 'Add AI provider', exact: true }).isEnabled()).toBe(true)
     await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
 
-    await dialog.getByRole('button', { name: 'Add model provider', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Add AI provider', exact: true }).click()
     // Both modes stay offered beside a failed route: the card opens on the
     // third-party mode with the custom-API segment enabled.
     expect(await dialog.getByRole('tab', { name: 'Custom model API' }).isEnabled()).toBe(true)

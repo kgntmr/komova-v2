@@ -323,7 +323,7 @@ describe('ui-workspace apply', () => {
     // Copy rides the standard locale seat: the entry declares the namespace
     // and apply registered both dictionaries.
     expect(before.slots.entries('sidebar.workspaces')[0]!.locale).toBe('workspace')
-    expect(before.locale.bind('workspace')('session.new')).toBe('New Session')
+    expect(before.locale.bind('workspace')('session.new')).toBe('New Chat')
 
     const after = await bench()
     await after.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
@@ -1184,7 +1184,7 @@ it('archives a Workspace\'s Sessions from its menu and reports the outcome', asy
   }
 
   // A Workspace whose members are all archived offers the action disabled.
-  expect((await itemOf('beta')).item).toMatchObject({ label: 'Archive all sessions', disabled: true })
+  expect((await itemOf('beta')).item).toMatchObject({ label: 'Archive all conversations', disabled: true })
   const alpha = await itemOf('alpha')
   expect(alpha.item).toMatchObject({ disabled: false })
   const announced = vi.fn()

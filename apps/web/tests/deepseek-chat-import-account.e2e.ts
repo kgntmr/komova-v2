@@ -172,7 +172,7 @@ it('refreshes the Session list after account import and shows both titles after 
     // The dialog preselects the Workspace of the Session in view, so the scenario starts in one.
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     const rows = page.getByRole('treeitem')
-    await rows.filter({ has: page.getByText('New Session', { exact: true }) }).waitFor({ timeout: 15_000 })
+    await rows.filter({ has: page.getByText('New Chat', { exact: true }) }).waitFor({ timeout: 15_000 })
     await openSettings(page, 'en')
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByRole('button', { name: 'General', exact: true }).click()
@@ -194,7 +194,8 @@ it('refreshes the Session list after account import and shows both titles after 
     ])
     const summary = await dialog.getByRole('status').textContent()
     // The server refused a new export, so the summary names when the downloaded one was written.
-    expect(summary).toMatch(/^Imported 2 sessions into workspace\.This export was created on .*2026.*\. Later chats are not included\.$/u)
+    expect(summary).toMatch(/^Imported 2 conversations into workspace\./u)
+    expect(summary).toMatch(/This export was created on .*2026.*\. Later chats are not included\.$/u)
     await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
     await page.keyboard.press('Escape')

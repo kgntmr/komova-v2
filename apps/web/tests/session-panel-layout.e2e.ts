@@ -669,7 +669,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     expect(reporting.x + reporting.width).toBeCloseTo(glyph.x + glyph.width, 1)
     await toggle.click()
     await shows(page, 'docked')
-    await page.getByRole('button', { name: 'Session panel', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel', exact: true }).waitFor()
     expect((await settledBox()).width).toBe(glyph.width)
 
     // At rest the handle and fold icon do not show; over the non-grip part of the title row both show,

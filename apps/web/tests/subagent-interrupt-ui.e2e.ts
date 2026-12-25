@@ -273,7 +273,7 @@ describe.skipIf(MODE === 'record')('web e2e: composer interrupt for a running co
     await page.reload({ waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    await page.getByRole('navigation', { name: 'Session hierarchy' })
+    await page.getByRole('navigation', { name: 'Conversation hierarchy' })
       .getByRole('button').first().click()
     await (await showSessionPanel(page))
       .locator('[data-session-panel-activities="subagents"] [data-activity-row]')

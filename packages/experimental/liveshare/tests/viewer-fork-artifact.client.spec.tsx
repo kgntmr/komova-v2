@@ -110,7 +110,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
       expect(document.querySelector('[data-sample="bash"]')).not.toBeNull()
     }, { timeout: 30_000 })
     expect(document.querySelector('[contenteditable="true"]')).toBeNull()
-    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
+    expect(document.body.textContent).toContain('This shared conversation cannot accept messages right now')
     // The read-only page offers no way to change the shared Session's own settings.
     expect(screen.queryByRole('button', { name: /^Access mode/u })).toBeNull()
     // Reordering Sessions and Workspaces is the same Host state rename and delete write, so no row on
@@ -161,7 +161,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
      * @param labels - Expected accessible label prefixes in menu order.
      */
     const expectMenu = async (row: HTMLElement, labels: readonly string[]): Promise<void> => {
-      const trigger = within(row).getByRole('button', { name: /Session actions for/u })
+      const trigger = within(row).getByRole('button', { name: /Conversation actions for/u })
       await act(async () => { fireEvent.click(trigger) })
       const items = await screen.findAllByRole('menuitem')
       expect(items).toHaveLength(labels.length)
@@ -171,11 +171,11 @@ describe('Assembled liveshare viewer page branching a share', () => {
       await act(async () => { fireEvent.keyDown(document, { key: 'Escape' }) })
       await waitFor(() => { expect(screen.queryByRole('menu')).toBeNull() })
     }
-    await expectMenu(childRow, ['Copy Session ID'])
+    await expectMenu(childRow, ['Copy conversation ID'])
     const sourceRow = document.querySelector<HTMLElement>('[role="treeitem"][data-row-key="session:fx-alpha"]')
     if (sourceRow === null) throw new Error('shared Session row is not listed')
     expect(sourceRow).not.toBe(childRow)
-    await expectMenu(sourceRow, ['Fork session', 'Copy Session ID'])
+    await expectMenu(sourceRow, ['Fork conversation', 'Copy conversation ID'])
 
     const childId = childRow.dataset.rowKey?.replace(/^session:/u, '')
     if (childId === undefined) throw new Error('scripted Owner child is not listed')
@@ -215,7 +215,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
     // share's own answer names.
     expect(document.body.textContent).toContain('The owner set this share to read only')
     // No Session on the page offers a verb any more: the grant that carried them is gone.
-    await expectMenu(sourceRow, ['Copy Session ID'])
+    await expectMenu(sourceRow, ['Copy conversation ID'])
     expect(document.contains(sourceRow)).toBe(true)
 
     // Opening the shared Session again shows no branch action at all: the grant this page held is
@@ -224,7 +224,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
     await waitFor(() => {
       expect(document.querySelector('[contenteditable="true"]')).toBeNull()
     }, { timeout: 15_000 })
-    expect(document.body.textContent).toContain('This shared session cannot accept messages right now')
+    expect(document.body.textContent).toContain('This shared conversation cannot accept messages right now')
     expect(screen.queryAllByRole('button', { name: 'Branch into a new conversation' })).toHaveLength(0)
 
     // The owner allows branching again: the page follows the answer it now holds rather than the one
@@ -236,13 +236,13 @@ describe('Assembled liveshare viewer page branching a share', () => {
         .toBeGreaterThan(0)
     }, { timeout: 15_000 })
     // The sidebar row follows the same answer, and shows it again on the Session it belongs to.
-    await expectMenu(sourceRow, ['Fork session', 'Copy Session ID'])
+    await expectMenu(sourceRow, ['Fork conversation', 'Copy conversation ID'])
     // Negative control: restoring source branching never revives a revoked child, and the child states
     // the fork verdict rather than the view tier's note, which would claim a reach it lost.
     await act(async () => { fireEvent.click(childRow) })
     await waitFor(() => {
       expect(document.querySelector('[contenteditable="true"]')).toBeNull()
-      expect(document.body.textContent).toContain('The owner does not allow branching this Session')
+      expect(document.body.textContent).toContain('The owner does not allow branching this conversation')
     })
     expect(owner.prompts).toHaveLength(1)
     await act(async () => { fireEvent.click(sourceRow) })

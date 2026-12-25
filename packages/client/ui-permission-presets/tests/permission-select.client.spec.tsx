@@ -150,8 +150,8 @@ describe('PermissionSelect', () => {
       .not.toBe(screen.getByRole('menuitem', { name: 'Full access' }).querySelector('svg')!.innerHTML)
     fireEvent.click(autoOption)
 
-    const dialog = screen.getByRole('dialog', { name: 'Enable Auto review (experimental)?' })
-    expect(dialog.textContent).toContain('without a sandbox')
+    const dialog = screen.getByRole('dialog', { name: 'Enable Auto review (Labs)?' })
+    expect(dialog.textContent).toContain('without execution environment restrictions')
     expect(dialog.textContent).toContain('falsely allow or deny')
     fireEvent.click(screen.getByRole('checkbox', { name: 'I understand these risks and want to continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enable Auto review' }))
@@ -162,7 +162,7 @@ describe('PermissionSelect', () => {
     expect(trigger().getAttribute('aria-label')).toBe('Access mode, current: Auto review')
     expect(trigger().textContent).toBe('Auto review')
     expect(trigger().querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
-    expect(trigger().getAttribute('title')).toBe('Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.')
+    expect(trigger().getAttribute('title')).toBe('Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.')
   })
 
   it('revokes open UI when locked or either source disappears', () => {

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Webhook runtime",
-    "description": "Create Komova sessions in a workspace through Webhook rules without waiting for completion."
+    "description": "Create Komova conversations in a workspace through Webhook rules without waiting for completion."
   }
 }

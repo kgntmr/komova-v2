@@ -27,7 +27,7 @@ it('keeps settings and expanded plugin dialogs clear of the Windows caption acro
       await openSettings(page, 'en')
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       const settingsMask = settings.locator('..').locator(':scope > [aria-hidden="true"]')
-      const permissionText = settings.getByText('Default session permission', { exact: true }).locator('..')
+      const permissionText = settings.getByText('Default conversation permission', { exact: true }).locator('..')
       expect(await permissionText.evaluate(el => getComputedStyle(el).paddingRight)).toBe('48px')
       const cubes = settings.getByRole('button', { name: /Light|Dark|System/ })
       const cubeBoxes = await cubes.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()))

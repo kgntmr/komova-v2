@@ -300,7 +300,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     expect(bootFailures).toEqual([])
     const action = await offered
     const header = await headerButtons(page)
-    expect(header.map(button => button.name)).toEqual(['Search sessions', 'View options', ENGLISH.add, ENGLISH.hosts])
+    expect(header.map(button => button.name)).toEqual(['Search conversations', 'View options', ENGLISH.add, ENGLISH.hosts])
     expect(header[3]).toEqual({ ...header[2], name: ENGLISH.hosts, left: header[2]!.left + header[2]!.width + 4 })
     expect(await action.locator('svg').count()).toBe(1)
     // A pointer that rests on the button is told what it adds.

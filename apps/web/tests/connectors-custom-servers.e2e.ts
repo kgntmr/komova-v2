@@ -44,11 +44,11 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   const connectorsSection = panel.locator('[data-mine-group="connectors"]')
   await connectorsSection.waitFor()
 
-  await connectorsSection.getByRole('button', { name: 'Add MCP server', exact: true }).click()
+  await connectorsSection.getByRole('button', { name: 'Add integration', exact: true }).click()
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-menu.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), webSnapshotMode())
-  await page.getByRole('menuitem', { name: 'Add MCP server', exact: true }).click()
-  const adding = page.getByRole('dialog', { name: 'Add an MCP server', exact: true })
+  await page.getByRole('menuitem', { name: 'Add integration', exact: true }).click()
+  const adding = page.getByRole('dialog', { name: 'Add an integration', exact: true })
   await adding.waitFor()
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/connectors-custom-servers/add-dialog.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
@@ -65,8 +65,8 @@ it('opens the new server form from the Connectors section `+` button, adds a rem
   const urlInput = serverPage.getByRole('textbox', { name: 'URL', exact: true })
   const editor = await urlInput.elementHandle()
   await urlInput.fill(`${fixture.url}?draft`)
-  await connectorsSection.getByRole('button', { name: 'Add MCP server', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Add MCP server', exact: true }).click()
+  await connectorsSection.getByRole('button', { name: 'Add integration', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Add integration', exact: true }).click()
   await adding.getByRole('button', { name: 'Close', exact: true }).click()
   expect(await editor!.evaluate(element => element.isConnected)).toBe(true)
   expect(await urlInput.inputValue()).toBe(`${fixture.url}?draft`)

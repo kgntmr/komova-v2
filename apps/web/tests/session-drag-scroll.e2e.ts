@@ -49,7 +49,7 @@ describe('web e2e: session drag scrolling', () => {
   it('scrolls the Session list while a dragged Session rests near its edges', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-session-drag-scroll'))
     const rows = page.locator('[role="treeitem"]:not([aria-expanded])')
-    const more = page.getByText(/^Show \d+ more sessions$/)
+    const more = page.getByText(/^Show \d+ more conversations$/)
     await expect.poll(async () => {
       if (await more.count() > 0) await more.click()
       return rows.count()

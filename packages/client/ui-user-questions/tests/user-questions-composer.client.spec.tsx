@@ -57,7 +57,7 @@ const sessionState: SessionState = {
 }
 const sessionList = {
   ids: [SID],
-  byId: { [SID]: { id: SID, displayTitle: 'Session', running: false, retainedBy: {}, blank: false, updatedAt: 0 } },
+  byId: { [SID]: { id: SID, displayTitle: 'Conversation', running: false, retainedBy: {}, blank: false, updatedAt: 0 } },
   phase: 'ready' as const,
   projectionsBySession: {},
 }
@@ -1098,7 +1098,7 @@ describe('timed card', () => {
     expect(screen.queryByText(/Continuing in \d+s/)).toBeNull()
     // The close button names the reopen path, not a dismissal of the question.
     expect(screen.queryByLabelText('Dismiss all questions')).toBeNull()
-    fireEvent.click(screen.getByLabelText('Close the panel — reopen it from the tool call'))
+    fireEvent.click(screen.getByLabelText('Close the panel — reopen it from the tool activity'))
 
     await vi.waitFor(() => { expect(hide).toHaveBeenCalledOnce() })
     expect(answer).not.toHaveBeenCalled()
@@ -1111,7 +1111,7 @@ describe('timed card', () => {
     carrier.attachSeat({ hide })
     render(<QuestionComposer matched={carrier} {...kit} />)
 
-    fireEvent.click(screen.getByLabelText('Close the panel — reopen it from the tool call'))
+    fireEvent.click(screen.getByLabelText('Close the panel — reopen it from the tool activity'))
 
     expect(hide).toHaveBeenCalledOnce()
     expect(screen.queryByText('Cannot submit right now; try again in a moment.')).toBeNull()

@@ -1753,10 +1753,10 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
     const record = pluginRecordOf(event)
     return record?.type === 'plugin:forge-session/binding' ? [record.data] : []
   })
-  await chooseCardAction(page, change, '#7', 'Remove from this Session')
+  await chooseCardAction(page, change, '#7', 'Remove from this conversation')
   await change.waitFor({ state: 'detached' })
   await panel.locator('[data-session-panel-section="change-requests"]').waitFor({ state: 'hidden' })
-  await page.getByRole('alert').filter({ hasText: 'Removed #7 from this Session' }).getByRole('button', { name: 'Undo', exact: true }).click()
+  await page.getByRole('alert').filter({ hasText: 'Removed #7 from this conversation' }).getByRole('button', { name: 'Undo', exact: true }).click()
   await showSessionPanel(page)
   await title.waitFor({ timeout: 20_000 })
   await expect.poll(bindings).toEqual([{ action: 'track', url: PULL }, { action: 'dismiss', url: PULL }, { action: 'track', url: PULL }])
@@ -1907,7 +1907,7 @@ it.skipIf(MODE === 'record')('starts the Session in a worktree when the first me
     { action: 'request', from: 'refs/heads/main' },
     { created: { path: directory, branch, baseCommit: await git(project, 'rev-parse', 'main'), repositoryRoot: project } },
   ])
-  expect(await page.getByText('This Session has started, so it can no longer use a worktree', { exact: true }).count()).toBe(0)
+  expect(await page.getByText('This conversation has started, so it can no longer use a worktree', { exact: true }).count()).toBe(0)
   expect(tripwire.pageErrors).toEqual([])
   expect(tripwire.warnings).toEqual([])
 })
@@ -2523,7 +2523,7 @@ it.skipIf(MODE === 'record')('retains a wrapped code line and tree width across 
     expect(position.offset).toBe(-7)
     for (const destination of ['tab', 'session', 'tab', 'session']) {
       if (destination === 'tab') await page.getByRole('tab').filter({ hasText: 'Start' }).click()
-      else await page.getByRole('button', { name: 'New session', exact: true }).last().click()
+      else await page.getByRole('button', { name: 'New chat', exact: true }).last().click()
       await expect.poll(() => view.isVisible()).toBe(false)
       await layout()
       expect(await scroll.evaluate(element => element.clientWidth)).toBe(0)
@@ -2994,7 +2994,7 @@ it.skipIf(MODE === 'record')('archives a clean UI worktree and restores its reta
   await scaffold.ctx.sessionController.rename({ sessionId, title })
   const row = page.getByRole('treeitem').filter({ has: page.getByText(title, { exact: true }) })
   await row.hover()
-  await row.getByRole('button', { name: 'Archive session', exact: true }).click()
+  await row.getByRole('button', { name: 'Archive conversation', exact: true }).click()
   await expect.poll(async () => {
     try { await access(directory); return true } catch { return false }
   }, { timeout: 20_000 }).toBe(false)
@@ -3003,7 +3003,7 @@ it.skipIf(MODE === 'record')('archives a clean UI worktree and restores its reta
   await page.getByRole('button', { name: 'View options', exact: true }).click()
   await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
   await row.hover()
-  await row.getByRole('button', { name: 'Unarchive session', exact: true }).click()
+  await row.getByRole('button', { name: 'Unarchive conversation', exact: true }).click()
   // Unarchiving completes on the Host after the press. Until the Session list receives the change, the row describes
   // itself as not openable, and a click on it shows that notice instead of opening the Session.
   await expect.poll(() => row.getAttribute('aria-description'), { timeout: 20_000 }).toBeNull()
@@ -3945,7 +3945,7 @@ it.skipIf(MODE === 'record')('opens the local changes of a clean checkout and sh
   await head.click()
   const menu = page.locator('[data-forge-head-menu]')
   await menu.getByRole('menuitem', { name: 'topic', exact: true }).waitFor()
-  expect(await menu.getByRole('group').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label')))).toEqual(['This session', 'Local branches', 'Remote branches'])
+  expect(await menu.getByRole('group').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label')))).toEqual(['This conversation', 'Local branches', 'Remote branches'])
   // The branch a worktree has checked out carries the mark; the Session's checked-out branch is its own row.
   // Branches committed within one second list in either order.
   // The worktree mark can arrive after the branch names.

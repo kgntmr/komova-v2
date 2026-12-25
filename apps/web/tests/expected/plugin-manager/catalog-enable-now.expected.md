@@ -9,7 +9,7 @@ Catalog metadata: Komova target source and version omitted
 - dialog "Installed":
   - button "Close"
   - status: Installed
-  - paragraph: Codex subagent
+  - paragraph: Codex agent
   - paragraph: Version 1.0.0
   - paragraph: "@komova/kmv-subagent-codex@1.0.0"
   - button "Show install details"
@@ -26,7 +26,7 @@ Catalog metadata: Komova target source and version omitted
 - dialog "Installed":
   - button "Close"
   - status: Installed
-  - paragraph: Claude Code subagent
+  - paragraph: Claude Code agent
   - paragraph: Version 1.0.0
   - paragraph: "@komova/kmv-subagent-claude-code@1.0.0"
   - button "Show install details"

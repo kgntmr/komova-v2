@@ -56,7 +56,7 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
     await page.keyboard.press('Meta+Slash')
     const reference = page.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true })
     await reference.waitFor()
-    if (['Rename session', 'Fork session', 'Archive session'].includes(label)) {
+    if (['Rename conversation', 'Fork conversation', 'Archive conversation'].includes(label)) {
       const row = reference.getByRole('listitem').filter({ has: page.getByText(label, { exact: true }) })
       expect(await row.count()).toBe(1)
       expect(await row.getByText('Unavailable', { exact: true }).count()).toBe(0)
@@ -76,22 +76,22 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
 
   it('runs seven owner operations with saved bindings and preserves the completed fork prefix', async () => {
     const console = watchConsole(page)
-    await bind('Search sessions')
+    await bind('Search conversations')
     await page.keyboard.press('Meta+Shift+Comma')
-    const search = page.getByPlaceholder('Search session names', { exact: true })
+    const search = page.getByPlaceholder('Search conversation names', { exact: true })
     await expect.poll(() => search.evaluate(element => element === document.activeElement)).toBe(true)
-    expect(await page.getByRole('button', { name: 'Search sessions', exact: true }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+,')
+    expect(await page.getByRole('button', { name: 'Search conversations', exact: true }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+,')
     await page.keyboard.press('Escape')
 
-    await bind('Rename session')
+    await bind('Rename conversation')
     await page.keyboard.press('Meta+Shift+Comma')
-    const rename = page.getByRole('dialog', { name: 'Rename session', exact: true })
-    await rename.getByLabel('Session name').fill('T4 source')
+    const rename = page.getByRole('dialog', { name: 'Rename conversation', exact: true })
+    await rename.getByLabel('Conversation name').fill('T4 source')
     await rename.getByRole('button', { name: 'Rename', exact: true }).click()
     await rename.waitFor({ state: 'hidden' })
     await expect.poll(async () => (await readPersistedEvents(scaffold, sourceId)).some(event => event.type === 'session/title' && event.data.title === 'T4 source')).toBe(true)
 
-    await bind('Fork session')
+    await bind('Fork conversation')
     const original = await readPersistedEvents(scaffold, sourceId)
     const lastEnd = original.findLastIndex(event => event.type === 'turn/end')
     const existing = new Set(scaffold.ctx.agents.list().map(agent => agent.id))
@@ -114,9 +114,9 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
 
     await childRow.click()
     await expect.poll(() => childRow.getAttribute('aria-selected')).toBe('true')
-    await bind('Archive session')
+    await bind('Archive conversation')
     await sourceRow.hover()
-    await page.getByRole('button', { name: 'Session actions for T4 source', exact: true }).click()
+    await page.getByRole('button', { name: 'Conversation actions for T4 source', exact: true }).click()
     await page.getByRole('menu').waitFor()
     await compareOrRefreshGolden(join(root, 'session-menu.expected.md'),
       await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), mode)
@@ -149,8 +149,8 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
     const details = page.getByRole('button', { name: `Copy: ${workspaceMainDirectory(scaffold, workspace)}`, exact: true })
     await workspaceRow.getByText(workspaceLabel, { exact: true }).hover()
     await details.waitFor()
-    await workspaceRow.getByRole('button', { name: `New session in ${workspaceLabel}`, exact: true }).hover()
-    const newSessionTooltip = page.getByRole('tooltip').filter({ hasText: 'New Session' })
+    await workspaceRow.getByRole('button', { name: `New chat in ${workspaceLabel}`, exact: true }).hover()
+    const newSessionTooltip = page.getByRole('tooltip').filter({ hasText: 'New Chat' })
     await newSessionTooltip.waitFor()
     expect(await details.isVisible()).toBe(true)
     expect(await newSessionTooltip.evaluate(element => Number(getComputedStyle(element).zIndex)))
@@ -160,7 +160,7 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
     await page.mouse.move(700, 100)
 
     const previousSessionIds = [...workspace.sessionIds]
-    await bind('New Session')
+    await bind('New Chat')
     const newSessionCreated = page.waitForResponse('**/api/session/create')
     await page.keyboard.press('Meta+Shift+Comma')
     const newSessionResponse = await newSessionCreated
@@ -171,7 +171,7 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
     expect(previousSessionIds).toEqual([newSessionId])
     expect(newSessionResponse.request().postDataJSON()).toHaveProperty('payload.args.request.sessionId', newSessionId)
     await page.locator(`[data-conversation-session="${newSessionId}"]`).waitFor()
-    await expect.poll(() => page.getByRole('treeitem', { selected: true }).textContent()).toContain('New Session')
+    await expect.poll(() => page.getByRole('treeitem', { selected: true }).textContent()).toContain('New Chat')
     expect(workspace.sessionIds).toEqual(previousSessionIds)
 
     await bind('Open locally')
@@ -245,7 +245,7 @@ it.skipIf(mode === 'record')('explains a first-turn fork refusal and retries fro
     await page.keyboard.press('Escape')
     await reference.waitFor({ state: 'hidden' })
     await page.keyboard.press('Meta+Shift+Comma')
-    const unavailable = page.getByRole('alert').filter({ hasText: 'This session has no completed turn' })
+    const unavailable = page.getByRole('alert').filter({ hasText: 'This conversation has no completed turn' })
     await unavailable.waitFor()
     await compareOrRefreshGolden(join(root, 'fork-unavailable.expected.md'),
       await unavailable.ariaSnapshot(), mode)
@@ -308,10 +308,10 @@ it.skipIf(mode === 'record').each([
       })
     }, primary)).toEqual([false, false])
     expect(await page.getByRole('dialog').count()).toBe(0)
-    const rename = page.getByRole('dialog', { name: 'Rename session', exact: true })
+    const rename = page.getByRole('dialog', { name: 'Rename conversation', exact: true })
     expect(await rename.count()).toBe(0)
     await page.keyboard.press(`${primary}+Alt+G`)
-    await rename.getByLabel('Session name').waitFor()
+    await rename.getByLabel('Conversation name').waitFor()
     await page.keyboard.press('Escape')
     await rename.waitFor({ state: 'hidden' })
     await page.keyboard.press(`${primary}+Alt+Comma`)
@@ -329,7 +329,7 @@ it.skipIf(mode === 'record').each([
     await page.keyboard.press('Escape')
     await reference.waitFor({ state: 'hidden' })
     await page.keyboard.press(`${primary}+Alt+K`)
-    const search = page.getByPlaceholder('Search session names', { exact: true })
+    const search = page.getByPlaceholder('Search conversation names', { exact: true })
     await expect.poll(() => search.evaluate(element => element === document.activeElement)).toBe(true)
     const searchAppearance = await search.evaluate((element) => {
       const input = getComputedStyle(element)

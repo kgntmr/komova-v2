@@ -60,7 +60,7 @@ it('boots the built plugin graph and renders a fixture session end to end', asyn
   mountAssembledApp()
 
   // The sidebar renders from the boot graph: every inject layer activated.
-  const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
+  const tree = await screen.findByRole('tree', { name: 'Conversations' }, { timeout: 10_000 })
   if (clientBuildValue('KMV_CLIENT_BUILD_PROFILE') === 'official') {
     expect(document.querySelector('svg[viewBox="0 0 78 24"]')).not.toBeNull()
   } else {
@@ -169,7 +169,7 @@ it('boots the built plugin graph and renders a fixture session end to end', asyn
 it('boots without ui-chat and does not select another conversation view implicitly', async () => {
   mountAssembledApp({ exclude: ['@komova/kmv-client-ui-chat'] })
 
-  const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
+  const tree = await screen.findByRole('tree', { name: 'Conversations' }, { timeout: 10_000 })
   const boot = Reflect.get(window, '__KMV_BOOT__') as { entries: Array<{ id: string }> } | undefined
   expect(boot?.entries.some(entry => entry.id === '@komova/kmv-client-ui-chat')).toBe(false)
   const sessionTitle = await within(tree).findByText('Fixture history session')

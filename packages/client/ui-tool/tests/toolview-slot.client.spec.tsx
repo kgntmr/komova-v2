@@ -168,7 +168,7 @@ describe('keyed toolview hole through the real machinery', () => {
     expect(view.getByText('Bash')).toBeTruthy()
     expect(view.getByText('Build')).toBeTruthy()
     // mystery: no registration under that key → render-site fallback.
-    expect(view.getByText('Tool call')).toBeTruthy()
+    expect(view.getByText('Tool activity')).toBeTruthy()
     await b.runtime.dispose()
   })
 
@@ -189,7 +189,7 @@ describe('keyed toolview hole through the real machinery', () => {
     try {
       const view = b.runtime.renderRoot()
       expect(view.getByText(title)).toBeTruthy()
-      expect(view.queryByText('Tool call')).toBeNull()
+      expect(view.queryByText('Tool activity')).toBeNull()
       expect(view.getByRole('button', { name: name.endsWith('_render') ? 'input.xlsx' : 'input.xlsx → xlsx' })).toBeTruthy()
       fireEvent.click(view.container.querySelector('[data-expandable]')!)
       expect(view.getByText(output)).toBeTruthy()
@@ -312,7 +312,7 @@ describe('keyed toolview hole through the real machinery', () => {
   it('a live keyed registration takes over its tool row and unload reverts to the fallback', async () => {
     const b = await bench([toolResult(3, 'c2', 'mystery', '{"n":1}')])
     const view = b.runtime.renderRoot()
-    expect(view.getByText('Tool call')).toBeTruthy()
+    expect(view.getByText('Tool activity')).toBeTruthy()
     let dispose = (): void => {}
     dispose = b.slots.register(
       { name: 'tool.call.toolview', key: 'mystery' },
@@ -320,11 +320,11 @@ describe('keyed toolview hole through the real machinery', () => {
     await b.runtime.flush()
     // Per-key version tick: the row flipped without a remount of the view.
     expect(view.getByTestId('mystery-row')).toBeTruthy()
-    expect(view.queryByText('Tool call')).toBeNull()
+    expect(view.queryByText('Tool activity')).toBeNull()
     dispose()
     await b.runtime.flush()
     expect(view.queryByTestId('mystery-row')).toBeNull()
-    expect(view.getByText('Tool call')).toBeTruthy()
+    expect(view.getByText('Tool activity')).toBeTruthy()
     await b.runtime.dispose()
   })
 

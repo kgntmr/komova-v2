@@ -109,12 +109,12 @@ describe('pin action', () => {
   it('row button toggles the pin', () => {
     const pin = pinShare()
     const view = render(<PinSessionRowButton {...actionRow} {...pin} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pin session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin conversation' }))
     expect(pin.pinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.unpinSession).not.toHaveBeenCalled()
 
     view.rerender(<PinSessionRowButton {...actionRow} {...pin} usePinned={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Unpin session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin conversation' }))
     expect(pin.unpinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.pinSession).toHaveBeenCalledOnce()
   })
@@ -127,7 +127,7 @@ describe('pin action', () => {
     // A pinned row asks for its unpin endpoint instead.
     const pinned = render(<PinSessionRowButton {...actionRow} {...pinShare(['one'])} useSessionAccess={useSessionAccess} />)
     expect(useSessionAccess).toHaveBeenLastCalledWith(sid('one'), 'workspace/unpinSession')
-    expect(pinned.getByRole('button', { name: 'Unpin session' })).toBeTruthy()
+    expect(pinned.getByRole('button', { name: 'Unpin conversation' })).toBeTruthy()
   })
 
   it('offers nothing on an archived Session', () => {
@@ -155,10 +155,10 @@ describe('archive action', () => {
   it('row button archives and restores', () => {
     const archive = archiveShare()
     const view = render(<ArchiveSessionRowButton {...actionRow} {...archive} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Archive session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Archive conversation' }))
     expect(archive.archiveSession).toHaveBeenCalledWith(sid('one'))
     view.rerender(<ArchiveSessionRowButton {...actionRow} {...archive} useArchived={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Unarchive session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unarchive conversation' }))
     expect(archive.unarchiveSession).toHaveBeenCalledWith(sid('one'))
     expect(archive.archiveSession).toHaveBeenCalledOnce()
   })
@@ -198,7 +198,7 @@ describe('SessionRenameDialog', () => {
     composer.setSelectionRange(5, 9)
 
     ask('one', 'Session title')
-    const firstInput = screen.getByLabelText<HTMLInputElement>('Session name')
+    const firstInput = screen.getByLabelText<HTMLInputElement>('Conversation name')
     expect(document.activeElement).toBe(firstInput)
     expect([firstInput.selectionStart, firstInput.selectionEnd]).toEqual([0, 'Session title'.length])
     fireEvent.keyDown(firstInput, { key: 'Escape' })
@@ -208,7 +208,7 @@ describe('SessionRenameDialog', () => {
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'Session title')
-    const secondInput = screen.getByLabelText<HTMLInputElement>('Session name')
+    const secondInput = screen.getByLabelText<HTMLInputElement>('Conversation name')
     expect(document.activeElement).toBe(secondInput)
     fireEvent.change(secondInput, { target: { value: 'Renamed session' } })
     await act(async () => { fireEvent.keyDown(secondInput, { key: 'Enter' }) })
@@ -224,8 +224,8 @@ describe('SessionRenameDialog', () => {
     const renameSession = vi.fn(() => pending.promise)
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', '旧标题')
-    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
-    const input = screen.getByLabelText<HTMLInputElement>('Session name')
+    expect(screen.getByRole('dialog', { name: 'Rename conversation' })).toBeTruthy()
+    const input = screen.getByLabelText<HTMLInputElement>('Conversation name')
     expect(input.value).toBe('旧标题')
     // Confirming the current title is allowed (that gesture pins an automatic
     // title); a blank draft is not, by button or by Enter.
@@ -251,7 +251,7 @@ describe('SessionRenameDialog', () => {
     const renameSession = vi.fn(async () => {})
     const { ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('Session name')
+    const input = screen.getByLabelText<HTMLInputElement>('Conversation name')
     fireEvent.change(input, { target: { value: 'New' } })
     // Enter that commits a composition must not submit.
     fireEvent.compositionStart(input)
@@ -269,7 +269,7 @@ describe('SessionRenameDialog', () => {
       .mockRejectedValueOnce('denied')
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('Session name')
+    const input = screen.getByLabelText<HTMLInputElement>('Conversation name')
     fireEvent.change(input, { target: { value: 'New' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('title write failed') })
@@ -279,14 +279,14 @@ describe('SessionRenameDialog', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('denied') })
-    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Rename conversation' })).toBeTruthy()
   })
 
   it('Cancel, Escape, and Close settle without renaming; a request for another Session starts a fresh draft', () => {
     const renameSession = vi.fn(async () => {})
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Draft' } })
+    fireEvent.change(screen.getByLabelText('Conversation name'), { target: { value: 'Draft' } })
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionRename).toHaveBeenCalledOnce()
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -299,9 +299,9 @@ describe('SessionRenameDialog', () => {
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'First')
-    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Edited' } })
+    fireEvent.change(screen.getByLabelText('Conversation name'), { target: { value: 'Edited' } })
     ask('two', 'Second')
-    expect(screen.getByLabelText<HTMLInputElement>('Session name').value).toBe('Second')
+    expect(screen.getByLabelText<HTMLInputElement>('Conversation name').value).toBe('Second')
   })
 })
 
@@ -340,12 +340,12 @@ describe('SessionArchiveConfirmDialog', () => {
       { kind: 'job', items: [{ id: 'bash-1', label: 'pnpm run build' }] },
       { kind: 'schedule', items: [{ id: 'schedule-1', label: 'check the build' }] },
     ])
-    const dialog = screen.getByRole('dialog', { name: 'Stop and archive this session?' })
+    const dialog = screen.getByRole('dialog', { name: 'Stop and archive this conversation?' })
     expect(dialog.textContent).toContain('“Busy session” still has work in progress')
     const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
     expect(lines).toEqual([
       'The turn in progress',
-      '2 running subagents: reviewer, child-2',
+      '2 running agents: reviewer, child-2',
       '1 background job: pnpm run build',
       '1 scheduled reminder: check the build',
     ])
@@ -405,7 +405,7 @@ describe('SessionArchiveConfirmDialog', () => {
     ])
     const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
     expect(lines).toEqual([
-      '1 running subagent: reviewer',
+      '1 running agent: reviewer',
       '2 background jobs: bash-1, bash-2',
       '2 scheduled reminders: check the build, stand-up',
       '1 other item of work (probe)',
@@ -497,8 +497,8 @@ describe('RowActionToast', () => {
       act(() => { vi.advanceTimersByTime(3000) })
       act(() => { locale.setLocale('en'); view.set({ ...view.getSnapshot(), archivedFilter: 'show' }) })
       expect(screen.getByRole('alert')).toBe(alert)
-      expect(alert.textContent).toContain('Session archived')
-      expect(screen.queryByRole('button', { name: 'filter archived sessions' })).toBeNull()
+      expect(alert.textContent).toContain('Conversation archived')
+      expect(screen.queryByRole('button', { name: 'filter archived conversations' })).toBeNull()
       act(() => { vi.advanceTimersByTime(3999) })
       expect(dismissToast).not.toHaveBeenCalled()
       act(() => { vi.advanceTimersByTime(1) })
@@ -515,8 +515,8 @@ describe('RowActionToast', () => {
   })
 
   it('keeps the fork notice after menu unmount and opens only on its action', async () => {
-    const message = 'Open the original session to complete migration before creating a branch.'
-    const action = 'Open original session'
+    const message = 'Open the original conversation to complete migration before creating a branch.'
+    const action = 'Open original conversation'
     const { dismissToast, openForkSource, notify } = await toastSurface()
     const forkSession = vi.fn((sessionId: SessionId) => { notify({ kind: 'forkRequiresOpen', sessionId }) })
     forkSession(ROW.sessionId)
@@ -590,13 +590,13 @@ describe('RowActionToast', () => {
   it('the stopped-and-archived notice offers the same undo and filter actions under its own wording', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'stoppedAndArchived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session stopped and archived. You can undo or filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Conversation stopped and archived. You can undo or filter archived conversations')
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
 
     notify({ kind: 'stoppedAndArchived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived conversations' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -619,7 +619,7 @@ describe('RowActionToast', () => {
   it('the archived notice takes itself down, then undoes the archive or shows the archived rows', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Conversation archived. You can undo or filter archived conversations')
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
@@ -628,7 +628,7 @@ describe('RowActionToast', () => {
     expect(screen.queryByRole('alert')).toBeNull()
 
     notify({ kind: 'archived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived conversations' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -639,9 +639,9 @@ describe('RowActionToast', () => {
   it('reports a Workspace archive count with the filter action and no undo', async () => {
     const { dismissToast, showArchived, notify } = await toastSurface()
     notify({ kind: 'workspaceSessionsArchived', count: 3 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 3 sessions. You can filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 3 conversations. You can filter archived conversations')
     expect(screen.queryByRole('button', { name: 'undo' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived conversations' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(showArchived).toHaveBeenCalledOnce()
   })
@@ -649,21 +649,21 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as hidden for the Workspace archive notice', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions. You can filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 conversations. You can filter archived conversations')
   })
 
   it.each(['show', 'only'] as const)('omits the Workspace archive filter action while the %s filter shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 conversations')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
   it.each([
-    [{ kind: 'workspaceSessionsArchived', count: 1 } as const, 'Archived 1 session. You can filter archived sessions'],
-    [{ kind: 'workspaceSessionsArchived', count: 2 } as const, 'Archived 2 sessions. You can filter archived sessions'],
-    [{ kind: 'workspaceSessionsActive', count: 1 } as const, '1 session is still running. Stop it and try again.'],
-    [{ kind: 'workspaceSessionsActive', count: 2 } as const, '2 sessions are still running. Stop them and try again.'],
+    [{ kind: 'workspaceSessionsArchived', count: 1 } as const, 'Archived 1 conversation. You can filter archived conversations'],
+    [{ kind: 'workspaceSessionsArchived', count: 2 } as const, 'Archived 2 conversations. You can filter archived conversations'],
+    [{ kind: 'workspaceSessionsActive', count: 1 } as const, '1 conversation is still running. Stop it and try again.'],
+    [{ kind: 'workspaceSessionsActive', count: 2 } as const, '2 conversations are still running. Stop them and try again.'],
     [{ kind: 'workspaceSessionsArchiveFailed' } as const, 'Archive failed. Try again later.'],
   ])('renders the Workspace archive notice %o in English', async (notice, text) => {
     const { notify } = await toastSurface()
@@ -674,21 +674,21 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as the hidden default and keeps the filter action', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
+    expect(screen.getByRole('alert').textContent).toBe('Conversation archived. You can undo or filter archived conversations')
   })
 
   it.each(['show', 'only'] as const)('omits the filter action while the %s filter already shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo')
-    expect(screen.queryByRole('button', { name: 'filter archived sessions' })).toBeNull()
+    expect(screen.getByRole('alert').textContent).toBe('Conversation archived. You can undo')
+    expect(screen.queryByRole('button', { name: 'filter archived conversations' })).toBeNull()
     expect(screen.getByRole('button', { name: 'undo' })).toBeTruthy()
   })
 
   it.each([
     ['pinFailed', 'Pin failed. Try again later.'],
     ['unpinFailed', 'Unpin failed. Try again later.'],
-    ['archivedNotOpenable', 'Archived sessions cannot be opened. Unarchive it to view.'],
+    ['archivedNotOpenable', 'Archived conversations cannot be opened. Unarchive it to view.'],
     ['defaultWorkspaceFailed', 'Unable to create default workspace. Use Choose workspace to select a folder.'],
   ] as const)('shows the %s warning and takes it down when its hold ends', async (kind, text) => {
     const { dismissToast, notify } = await toastSurface()
@@ -712,7 +712,7 @@ describe('RowActionToast', () => {
     try {
       notify({ kind: 'createFailed', message: 'agent-preset/invalid: agent-presets: preset "broken" failed to mount' })
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toBe('New session failed: agent-preset/invalid: agent-presets: preset "broken" failed to mount')
+      expect(alert.textContent).toBe('New chat failed: agent-preset/invalid: agent-presets: preset "broken" failed to mount')
       expect(alert.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(4000) })
       expect(dismissToast).not.toHaveBeenCalled()

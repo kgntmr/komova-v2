@@ -1,5 +1,5 @@
 - heading "Komova badge skill" [level=3]
-- text: v{{version}} Experimental
+- text: v{{version}} Labs
 - paragraph: Let agents add a “powered by Komova” badge to documents, pull requests, and other outputs.
 - status
 - switch "Enable Komova badge skill": Enable

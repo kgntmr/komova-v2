@@ -308,13 +308,13 @@ async function pointAt(page: Page, where: 'list' | 'away'): Promise<void> {
 async function expandSeededSessions(page: Page): Promise<void> {
   const bucket = page.getByText('Ungrouped', { exact: true }).locator('..').locator('..')
   await bucket.waitFor({ timeout: 15_000 })
-  const rows = page.locator('[role="tree"][aria-label="Sessions"] [role="treeitem"]')
+  const rows = page.locator('[role="tree"][aria-label="Conversations"] [role="treeitem"]')
   const deadline = Date.now() + 30_000
   for (;;) {
     if (await bucket.getAttribute('aria-expanded') !== 'true') {
       await page.getByText('Ungrouped', { exact: true }).click()
     }
-    const showMore = page.getByRole('button', { name: /Show \d+ more sessions/ })
+    const showMore = page.getByRole('button', { name: /Show \d+ more conversations/ })
     if (await bucket.getAttribute('aria-expanded') === 'true'
       && await rows.count() < SEED_COUNT
       && await showMore.count() > 0) {
@@ -559,7 +559,7 @@ describe('web e2e: sidebar session list scrollbar (reserved gutter / themed thum
         const geometry = await nestedScrollGeometry(page)
         return geometry.headerTop === geometry.viewportTop
       }).toBe(true)
-      const searchButton = await page.getByRole('button', { name: 'Search sessions', exact: true }).boundingBox()
+      const searchButton = await page.getByRole('button', { name: 'Search conversations', exact: true }).boundingBox()
       if (searchButton === null) throw new Error('Search sessions has no layout box')
       await page.mouse.click(searchButton.x + searchButton.width / 2, searchButton.y + searchButton.height / 2)
       expect(await input.evaluate(el => el === document.activeElement)).toBe(true)
