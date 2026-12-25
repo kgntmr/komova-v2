@@ -53,6 +53,18 @@ export function boundedQuery(query: string): string {
   return Array.from(words).slice(0, QUERY_MAX_CHARS).join('').trimEnd()
 }
 
+const NAMED_CHARACTERS: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+
+/** Turn the HTML character references Brave escapes titles and descriptions with back into text. */
+function decodeCharacters(value: string): string {
+  return value.replace(/&(?:#[xX]([0-9a-fA-F]{1,6})|#([0-9]{1,7})|(amp|lt|gt|quot|apos));/gu,
+    (reference: string, hex?: string, decimal?: string, name?: string) => {
+      if (name !== undefined) return NAMED_CHARACTERS[name] as string
+      const code = hex === undefined ? Number(decimal) : Number.parseInt(hex, 16)
+      return code <= 0x10ffff ? String.fromCodePoint(code) : reference
+    })
+}
+
 /**
  * Validate a Web Search API response and project its web results.
  * @param response - untrusted JSON from the endpoint; it has no `web` section when nothing matched.
@@ -73,8 +85,8 @@ export function mapBraveResponse(response: unknown): WebSearchResult {
     const publishedAt = text(item.page_age)
     return {
       url,
-      ...title === undefined ? {} : { title },
-      ...snippet === undefined ? {} : { snippet },
+      ...title === undefined ? {} : { title: decodeCharacters(title) },
+      ...snippet === undefined ? {} : { snippet: decodeCharacters(snippet) },
       ...publishedAt === undefined ? {} : { publishedAt },
     }
   })
@@ -88,7 +100,7 @@ function aborted(signal: AbortSignal | undefined): boolean {
 
 /** The failure a cancelled search reports. */
 function searchAborted(cause: unknown): WebError {
-  return new WebError('web search was aborted', 'WEB_ABORTED', cause === undefined ? undefined : { cause })
+  return new WebError('web search was aborted', 'WEB_ABORTED', { cause })
 }
 
 /**

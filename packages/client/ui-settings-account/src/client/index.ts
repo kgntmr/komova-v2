@@ -112,8 +112,9 @@ export function apply(ctx: Context): void {
   }
   ctx.effect(() => () => { revision++ }, 'account: details request lifetime')
   // Without sign-in only the launcher below is registered, so nothing reads or watches the account.
-  const whenAccount: typeof ctx.remoteAccess.whenAccess = (endpoint, activate) =>
-    config.signIn ? ctx.remoteAccess.whenAccess(endpoint, activate) : () => {}
+  const whenAccount = (...grant: Parameters<typeof ctx.remoteAccess.whenAccess>): void => {
+    if (config.signIn) ctx.remoteAccess.whenAccess(...grant)
+  }
   // The account stream, and the reads it starts, follow access to this host's account state.
   whenAccount('account/watch', function* () {
     const stream = ctx.remote.$stream<AccountUpdate>({

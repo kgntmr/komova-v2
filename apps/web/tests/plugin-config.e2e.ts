@@ -170,16 +170,16 @@ describe('web e2e: plugin configuration pages', () => {
     expect(await fetchMenu.textContent()).toBe('Direct fetch')
     expect(await panel.getByRole('button', { name: 'Web search provider Automatic', exact: true }).count()).toBe(1)
     expect(await panel.getByRole('button', { name: 'Web fetch provider Direct fetch', exact: true }).count()).toBe(1)
-    expect(await entries(searchMenu)).toEqual(['Automatic', 'DeepSeek Search API', 'DeepSeek server-side search'])
+    expect(await entries(searchMenu)).toEqual(['Automatic', 'Brave Search', 'DeepSeek Search API', 'DeepSeek server-side search'])
     expect(await entries(fetchMenu)).toEqual(['Direct fetch', 'DeepSeek Fetch API'])
     expect(await settingsDocument()).not.toContain('searchProvider:')
     // The page fixes the menu order itself; the Loader imports plugins concurrently, so the
     // Host's registration order is not the YAML row order and only its membership is checked here.
     const hostWeb = scaffold.ctx.get('web') as { listProviders(): Record<'search' | 'fetch', { id: string }[]> } | undefined
-    expect(hostWeb?.listProviders().search.map(provider => provider.id).sort()).toEqual(['deepseek-official', 'deepseek-search-api'])
+    expect(hostWeb?.listProviders().search.map(provider => provider.id).sort()).toEqual(['brave-search', 'deepseek-official', 'deepseek-search-api'])
     // Automatic selection states which provider the Host runs for each model and shows no provider panel.
     expect(await searchSection.getByText(
-      'Follows the conversation\'s model: DeepSeek models use DeepSeek server-side search, which has no per-search charge; other models use DeepSeek Search API.', { exact: true },
+      'Uses Brave Search while its API key is configured. Otherwise follows the conversation\'s model: DeepSeek models use DeepSeek server-side search, which has no per-search charge; other models use DeepSeek Search API.', { exact: true },
     ).count()).toBe(1)
     expect(await searchSection.getByRole('link', { name: 'Search & Fetch guide', exact: true }).getAttribute('href'))
       .toBe('https://api-docs.deepseek.com/guides/search')
@@ -256,7 +256,7 @@ describe('web e2e: plugin configuration pages', () => {
     await openPage(panel, 'Web search and fetch')
     expect(await searchMenu.textContent()).toBe('DeepSeek server-side search')
     expect(await messagesEndpoint.inputValue()).toBe('https://messages.test/anthropic/v1')
-    expect(await entries(searchMenu)).toEqual(['Automatic', 'DeepSeek Search API', 'DeepSeek server-side search'])
+    expect(await entries(searchMenu)).toEqual(['Automatic', 'Brave Search', 'DeepSeek Search API', 'DeepSeek server-side search'])
     expect(await save.isDisabled()).toBe(true)
     expect(await settingsDocument()).toContain('searchProvider: deepseek-official')
     await choose(searchMenu, 'DeepSeek Search API')

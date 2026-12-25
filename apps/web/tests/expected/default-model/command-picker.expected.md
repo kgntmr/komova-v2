@@ -1,6 +1,10 @@
 - textbox "Filter options":
   - /placeholder: Search models…
 - listbox "/model matches":
+  - group "Acme Gateway":
+    - text: Acme Gateway
+    - option "Acme Large" [selected]
+    - option "Acme Small"
   - group "DeepSeek":
     - text: DeepSeek
     - option "DeepSeek-V4-Flash"
@@ -8,7 +12,3 @@
   - group "Origin Gateway":
     - text: Origin Gateway
     - option "Origin Large"
-  - group "Acme Gateway":
-    - text: Acme Gateway
-    - option "Acme Large" [selected]
-    - option "Acme Small"

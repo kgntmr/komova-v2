@@ -85,6 +85,10 @@ function komova(options: {
   automatic?: boolean
   models?: boolean
   catalogFailure?: string
+  savedDefault?: { provider: string; model: string }
+  providerFailure?: string
+  catalogGate?: Promise<undefined>
+  saveFailure?: string
 } = {}) {
   if (document.getElementById('root') === null) {
     const appRoot = document.createElement('div')
@@ -94,7 +98,9 @@ function komova(options: {
   let fileConfigured = false
   const configured = options.configured ?? (() => fileConfigured)
   const apiKeyEnv = options.apiKeyEnv === undefined ? 'DEEPSEEK_API_KEY' : options.apiKeyEnv
-  const mutate = vi.fn(() => Promise.resolve(remoteOk(deepSeekNamespace(apiKeyEnv))))
+  const mutate = vi.fn(() => Promise.resolve(options.saveFailure === undefined
+    ? remoteOk(deepSeekNamespace(apiKeyEnv))
+    : remoteFail(options.saveFailure)))
   const set = vi.fn((_ref: string, _value: string) => {
     if (options.setFailure !== undefined) return Promise.resolve(remoteFail(options.setFailure))
     fileConfigured = true
@@ -103,11 +109,17 @@ function komova(options: {
   const groups = options.models === false ? [] : [{ id: 'deepseek-official', name: 'DeepSeek', models: [
     { id: 'flash', name: 'Flash' }, { id: 'pro', name: 'Pro' },
   ] }]
-  const catalog = vi.fn(() => Promise.resolve(options.catalogFailure === undefined
-    ? remoteOk({
-      default: { provider: 'other', model: 'old' }, routableProviders: ['deepseek-official'], failures: [], groups,
-    })
-    : remoteFail(options.catalogFailure)))
+  const failures = options.providerFailure === undefined
+    ? []
+    : [{ id: 'deepseek-official', name: 'DeepSeek', message: options.providerFailure }]
+  const catalog = vi.fn(async () => {
+    await options.catalogGate
+    return options.catalogFailure === undefined
+      ? remoteOk({
+        default: options.savedDefault ?? { provider: 'other', model: 'old' }, routableProviders: ['deepseek-official'], failures, groups,
+      })
+      : remoteFail(options.catalogFailure)
+  })
   const face = {
     llm: {
       listProviders: () => {
@@ -387,9 +399,35 @@ describe('first model', () => {
     ], undefined)
   })
 
+  it('starts from the saved default when this provider still lists it', async () => {
+    const h = komova({ savedDefault: { provider: 'deepseek-official', model: 'pro' } })
+    await saveKey(h)
+    await waitFor(() => { expect(screen.getByLabelText<HTMLSelectElement>(en.model).value).toBe('pro') })
+  })
+
+  it('stays open and shows why the model could not be saved', async () => {
+    const h = komova({ saveFailure: 'settings are read-only' })
+    await saveKey(h)
+    await waitFor(() => { expect(screen.getByLabelText<HTMLSelectElement>(en.model).value).toBe('flash') })
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingStart }))
+    expect((await screen.findByRole('alert')).textContent).toBe('settings are read-only')
+    expect(h.complete).not.toHaveBeenCalled()
+  })
+
+  it('ignores a model list that arrives after the step closed', async () => {
+    const gate = Promise.withResolvers<undefined>()
+    const h = komova({ catalogGate: gate.promise })
+    await saveKey(h)
+    cleanup()
+    gate.resolve(undefined)
+    await gate.promise
+    expect(h.mutate).not.toHaveBeenCalled()
+  })
+
   it.each([
     [{ models: false }, en.onboardingModelsEmpty],
     [{ catalogFailure: 'catalog offline' }, 'catalog offline'],
+    [{ models: false, providerFailure: 'key refused' }, 'key refused'],
   ])('lets the user leave when no model is listed', async (options, message) => {
     const h = komova(options)
     await saveKey(h)

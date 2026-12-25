@@ -260,6 +260,13 @@ describe('WebRuntime execution resolution', () => {
       await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } })).resolves.toMatchObject({ content: 'brave' })
     })
 
+    it('runs a preferred provider that does not report readiness', async () => {
+      const { web } = await mountWeb()
+      web.registerSearchProvider(makeSearchProvider('deepseek-search-api', available, () => Promise.resolve(searchResult('deepseek'))))
+      web.registerSearchProvider(makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))))
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'brave' })
+    })
+
     it('follows the DeepSeek route rules while Brave Search has no key', async () => {
       const web = await mountBrave(false)
       await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'deepseek-search-api' })

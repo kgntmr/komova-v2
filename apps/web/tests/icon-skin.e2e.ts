@@ -50,7 +50,7 @@ it.each(['light', 'dark'] as const)('renders a 16px permission trigger and 14px 
   await page.getByRole('button', { name: 'Account menu', exact: true }).click()
   const accountMenu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Settings', exact: true }) })
   const accountIcons = accountMenu.getByRole('menuitem').locator('svg')
-  await expect.poll(() => accountIcons.count()).toBe(3)
+  await expect.poll(() => accountIcons.count()).toBe(2)
   for (const accountIcon of await accountIcons.all()) {
     const accountBox = await accountIcon.boundingBox()
     expect(accountBox && [accountBox.width, accountBox.height]).toEqual([14, 14])

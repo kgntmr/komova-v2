@@ -123,6 +123,18 @@ describe('Brave Search failures', () => {
     await expect(provider({ baseURL }).search({ query: 'q' }, controller.signal)).rejects.toMatchObject({ code: 'WEB_ABORTED' })
   })
 
+  it('refuses a successful response that is not JSON', async () => {
+    const { baseURL } = await serve((_request, response) => { response.writeHead(200).end('<html>') })
+    await expect(provider({ baseURL }).search({ query: 'q' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_ERROR' })
+  })
+
+  it('returns titles and descriptions as text, without the HTML escapes the API adds', () => {
+    const item = { url: 'https://a.test/?x=1&amp;y=2', title: 'Tom &amp; &#39;Jerry&#x27;', description: '&lt;b&gt; &quot;q&quot; &amp;lt; &#x110000; &nope;' }
+    expect(mapBraveResponse({ web: { results: [item] } }).sources).toEqual([
+      { url: item.url, title: "Tom & 'Jerry'", snippet: '<b> "q" &lt; &#x110000; &nope;' },
+    ])
+  })
+
   it('reads a response without web results as empty and refuses malformed ones', () => {
     expect(mapBraveResponse({ query: {} })).toEqual({ sources: [], truncated: false })
     for (const body of [undefined, [], { web: [] }, { web: { results: {} } }, { web: { results: [{ title: 'no url' }] } }, { web: { results: ['x'] } }]) {
