@@ -12,15 +12,15 @@
   - button "Subagent"
   - button "Web search and fetch"
   - button "Agent loop"
-  - button "Terminal"
+  - button "Shell"
   - heading "Experimental" [level=2]
-  - button "SpeechIN"
-  - button "SpeechRead aloud"
-  - button "CustomPlugin index"
-  - button "Automatic授权审查"
-  - button "Change requests与Worktree"
+  - button "Voice input"
+  - button "Read aloud"
+  - button "Custom plugin indexes"
+  - button "Auto authorization review"
+  - button "Change requests & worktrees"
   - button "Connectors"
-  - button "Expand其余 9 项"
+  - button "Show 9 more"
 - separator "Resize plugin sidebar"
 - heading "@fixture/bundle" [level=3]
 - text: v0.0.1
@@ -33,25 +33,24 @@
   - tab "Overview"
 - tabpanel "Settings":
   - heading "Components" [level=4]
-  - text: 共 3 个
+  - text: 3 total
   - list:
     - listitem:
       - text: "@fixture/bundle Registry description for the fixture bundle."
       - code: fixture-row
       - text: Running
-      - switch "Enable组件 @fixture/bundle" [checked]
+      - switch "Enable component @fixture/bundle" [checked]
     - listitem:
-      - text: FileSearch Search workspaces中的File。
+      - text: File Search
       - code: fixture-search
       - code: "@fixture/bundle/search"
       - text: Running
-      - switch "Enable组件 FileSearch" [checked]
+      - switch "Enable component File Search" [checked]
     - listitem:
-      - text: Code审查 审查Workspace中的改动。
+      - text: "@fixture/bundle/review"
       - code: fixture-review
-      - code: "@fixture/bundle/review"
       - text: Running
-      - switch "Enable组件 Code审查" [checked]
+      - switch "Enable component @fixture/bundle/review" [checked]
 - complementary:
   - heading "Version information" [level=4]
   - term: Current version

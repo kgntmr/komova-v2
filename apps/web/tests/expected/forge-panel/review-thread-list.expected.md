@@ -1,4 +1,4 @@
-- complementary "Threads列表，共 5 个":
+- complementary "Review threads, 5 in total":
   - text: Threads 5
   - button "Close the thread list"
   - radiogroup "Filter threads":
@@ -8,8 +8,8 @@
   - heading "docs/panel.md" [level=3]
   - button "File thread Add a screenshot."
   - heading "src/panel.ts" [level=3]
-  - button "R2 · 1 条Reply Why two?"
+  - button "R2 · 1 replies Why two?"
   - button "L15 The old fifteen was a number."
   - button "R15 Settled. Resolved"
-  - button "原在 R9 · 在 fffffff 上 This line moved. Outdated"
-  - button "在 GitHub 中Inspect"
+  - button "Originally R9 · on fffffff This line moved. Outdated"
+  - button "View on GitHub"

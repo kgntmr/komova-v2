@@ -1,91 +1,91 @@
 - button "Collapse panel.ts" [expanded]
 - text: src/panel.ts
-- button "panel.ts 有 3 条Unresolved的Threads，跳到下一条": 3 条Unresolved
+- button "panel.ts has 3 unresolved threads; go to the next one": 3 unresolved
 - text: +2 −2
-- checkbox "将 panel.ts 标记为Viewed"
-- button "panel.ts 的More actions"
-- button "选择第 L1 行": "1"
+- checkbox "Mark panel.ts as viewed"
+- button "More actions for panel.ts"
+- button "Select line L1": "1"
 - text: export const n1 = 1
-- button "选择第 R1 行": "1"
+- button "Select line R1": "1"
 - text: export const n1 = 1
-- button "选择第 L2 行": "2"
+- button "Select line L2": "2"
 - text: export const n2 = 2
-- button "选择第 R2 行": "2"
+- button "Select line R2": "2"
 - text: export const n2 = 'two'
 - region "R2":
-  - text: R2 · 在 aaaaaaa 上 lin 2 h 前
-  - button "lin 的Comment操作"
+  - text: R2 · on aaaaaaa lin 2 h ago
+  - button "Actions for the comment by lin"
   - paragraph:
     - text: Why
     - strong: two
     - text: "?"
-  - text: octo 2 h 前 Author
+  - text: octo 2 h ago Author
   - paragraph: It reads better.
   - button "Reply…"
   - button "Add to input"
-  - button "在 GitHub 中Inspect"
+  - button "View on GitHub"
   - button "Resolve thread"
-- button "选择第 L3 行": "3"
+- button "Select line L3": "3"
 - text: export const n3 = 3
-- button "选择第 R3 行": "3"
+- button "Select line R3": "3"
 - text: export const n3 = 3
-- button "选择第 L4 行": "4"
+- button "Select line L4": "4"
 - text: export const n4 = 4
-- button "选择第 R4 行": "4"
+- button "Select line R4": "4"
 - text: export const n4 = 4
-- button "选择第 L5 行": "5"
+- button "Select line L5": "5"
 - text: export const n5 = 5
-- button "选择第 R5 行": "5"
+- button "Select line R5": "5"
 - text: export const n5 = 5
-- button "6 行未Changes"
-- button "选择第 L12 行": "12"
+- button "6 unchanged lines"
+- button "Select line L12": "12"
 - text: export const n12 = 12
-- button "选择第 R12 行": "12"
+- button "Select line R12": "12"
 - text: export const n12 = 12
-- button "选择第 L13 行": "13"
+- button "Select line L13": "13"
 - text: export const n13 = 13
-- button "选择第 R13 行": "13"
+- button "Select line R13": "13"
 - text: export const n13 = 13
-- button "选择第 L14 行": "14"
+- button "Select line L14": "14"
 - text: export const n14 = 14
-- button "选择第 R14 行": "14"
+- button "Select line R14": "14"
 - text: export const n14 = 14
-- button "选择第 L15 行": "15"
+- button "Select line L15": "15"
 - text: export const n15 = 15
-- button "选择第 R15 行": "15"
+- button "Select line R15": "15"
 - text: export const n15 = 'fifteen'
 - region "L15":
-  - text: L15 · 在 aaaaaaa 上 lin 2 h 前
-  - button "lin 的Comment操作"
+  - text: L15 · on aaaaaaa lin 2 h ago
+  - button "Actions for the comment by lin"
   - paragraph: The old fifteen was a number.
   - button "Reply…"
   - button "Add to input"
-  - button "在 GitHub 中Inspect"
+  - button "View on GitHub"
   - button "Resolve thread"
-- text: Resolved的Threads · lin
+- text: Resolved thread · lin
 - button "Expand"
-- button "选择第 L16 行": "16"
+- button "Select line L16": "16"
 - text: export const n16 = 16
-- button "选择第 R16 行": "16"
+- button "Select line R16": "16"
 - text: export const n16 = 16
-- button "选择第 L17 行": "17"
+- button "Select line L17": "17"
 - text: export const n17 = 17
-- button "选择第 R17 行": "17"
+- button "Select line R17": "17"
 - text: export const n17 = 17
-- button "选择第 L18 行": "18"
+- button "Select line L18": "18"
 - text: export const n18 = 18
-- button "选择第 R18 行": "18"
+- button "Select line R18": "18"
 - text: export const n18 = 18
 - button "Remaining unchanged lines"
-- text: 1 条ThreadsOutdated：所在Code已被后续Submit修改
+- text: "1 outdated threads: later commits changed their code"
 - button "Collapse" [expanded]
-- region "原在 R9":
-  - text: 原在 R9 · 在 fffffff 上 Outdated
+- region "Originally R9":
+  - text: Originally R9 · on fffffff Outdated
   - button "View file at that commit"
-  - text: "@@ -1,5 +1,5 @@ export const n1 = 1 -export const n2 = 2 +export const n2 = 'two' lin 2 h 前"
-  - button "lin 的Comment操作"
+  - text: "@@ -1,5 +1,5 @@ export const n1 = 1 -export const n2 = 2 +export const n2 = 'two' lin 2 h ago"
+  - button "Actions for the comment by lin"
   - paragraph: This line moved.
   - button "Reply…"
   - button "Add to input"
-  - button "在 GitHub 中Inspect"
+  - button "View on GitHub"
   - button "Resolve thread"

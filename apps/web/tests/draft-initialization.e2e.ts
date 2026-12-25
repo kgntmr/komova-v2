@@ -398,8 +398,8 @@ it('restores repeated file, folder and Session capsules across edits, Workspace 
       ],
       "paragraphs": [
         "工作区乙 🧭 é 雪",
-        "notes 雪.md 目录/ 关联会话 🧩 ",
-        "notes 雪.md 目录/ 关联会话 🧩 ",
+        "notes 雪.md Directory/ Linked session 🧩 ",
+        "notes 雪.md Directory/ Linked session 🧩 ",
         "普通文字 @"notes 雪.md"，末尾 🦉",
       ],
     }

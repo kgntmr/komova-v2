@@ -1,12 +1,12 @@
-- button "Inspect的Branch：main": main
-- button "基准Branch：origin/main": origin/main
-- button "Inspect的Submit：All commits": All commits
+- 'button "Branch shown: main"': main
+- 'button "Base branch: origin/main"': origin/main
+- 'button "Commits shown: All commits"': All commits
 - button "Create change request"
 - button "Branch"
-- button "All 0 个File" [disabled]
+- button "All 0 files" [disabled]
 - button "Refresh changes"
 - button "Expand all files" [disabled]
-- button "Split view" [pressed]
+- button "Side by side" [pressed]
 - button "Wrap lines" [pressed]
 - status:
   - text: No comparison was run because Git filter settings could not be read completely. Check the Git settings and output limit, then retry.

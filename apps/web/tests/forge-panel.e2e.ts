@@ -1496,11 +1496,11 @@ it.skipIf(MODE === 'record')('changes a pull request\'s state from the state chi
   await choose('Draft')
   await expect.poll(state).toBe('Draft')
   // Closing waits for the confirming row.
-  await choose('Close')
+  await choose('Closed')
   await menu.getByRole('menuitem', { name: 'Close #9', exact: true }).waitFor()
   expect(await state()).toBe('Draft')
   await menu.getByRole('menuitem', { name: 'Close #9', exact: true }).click()
-  await expect.poll(state).toBe('Close')
+  await expect.poll(state).toBe('Closed')
   // A closed pull request can only be opened again, and it comes back as the draft it was.
   await chip.click()
   expect(await menu.getByRole('menuitem').allInnerTexts()).toEqual(['Open', 'Close'])

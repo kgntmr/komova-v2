@@ -1609,6 +1609,30 @@ describe('PluginManagerPage', () => {
     expect(within(detail).getByText(en.statusProblem)).toBeTruthy()
   })
 
+  it('shows metadata diagnostics without blocking management or displaying legacy descriptions', () => {
+    const error = 'locale/en.json: invalid title'
+    const { actions, set } = renderTab({
+      packages: [pkg({ enabled: false, description: 'Legacy description.', meta: { error } })],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'kmv-better-sidebar' }))
+    const detail = () => document.querySelector('[data-plugin-detail]') as HTMLElement
+    expect(within(detail()).getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
+    expect(screen.queryByText('Legacy description.')).toBeNull()
+    const enable = within(detail()).getByRole('switch', { name: en.enableToggle.replace('{name}', 'kmv-better-sidebar') })
+    expect(enable).toHaveProperty('disabled', false)
+    fireEvent.click(enable)
+    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('kmv-better-sidebar', true)
+    const uninstall = uninstallMenu(detail(), en)
+    expect(uninstall).toHaveProperty('disabled', false)
+    fireEvent.click(uninstall)
+    expect(actions.uninstall).toHaveBeenCalledExactlyOnceWith('kmv-better-sidebar')
+
+    set({ packages: [pkg({ meta: { title: 'Literal title', description: { en: 'English fallback.' } } })] })
+    expect(within(detail()).getByRole('heading', { level: 3 }).textContent).toBe('Literal title')
+    expect(within(detail()).getByText('English fallback.')).toBeTruthy()
+    expect(document.querySelector('[data-package-meta-error]')).toBeNull()
+  })
+
   it('keeps a selected bundle running when only its metadata carries a diagnostic', () => {
     const name = 'kmv-better-sidebar'
     const error = 'kmv.bundle.listedByDefault must be a boolean'

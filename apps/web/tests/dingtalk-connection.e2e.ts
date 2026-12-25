@@ -132,7 +132,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
     await section.getByRole('button', { name: 'Connect DingTalk', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([authUrl(1), authUrl(2)])
-    await section.getByText('已登录为 E2E 组织 的 E2E 用户。可以在对话中直接请 Agent 使用钉钉。', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as E2E USER at E2E 组织. Ask the agent to use DingTalk directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
     await page.getByText('DingTalk connected', { exact: true }).waitFor({ timeout: 10_000 })
 
     // Signing in again while connected adds another organization's account; the section shows the account dws then reports.
@@ -141,7 +141,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connecting')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([authUrl(1), authUrl(2), authUrl(3)])
-    await section.getByText('已登录为 第二个 E2E 组织 的 第二个 E2E 用户。可以在对话中直接请 Agent 使用钉钉。', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as 第二个 E2E 用户 at 第二个 E2E 组织. Ask the agent to use DingTalk directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
 
     await section.getByRole('button', { name: 'Sign out', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Sign out of DingTalk?' })

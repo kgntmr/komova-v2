@@ -1,5 +1,5 @@
-- dialog "Add MCP server":
-  - heading "Add MCP server" [level=2]
+- dialog "Add an MCP server":
+  - heading "Add an MCP server" [level=2]
   - button "Close"
   - text: Name
   - textbox "Name"
@@ -12,7 +12,7 @@
     - /placeholder: https://
   - text: Authentication
   - tablist "Authentication":
-    - tab "无" [selected]
+    - tab "None" [selected]
     - tab "Bearer token"
     - tab "OAuth"
   - group "Headers":

@@ -1,1 +1,1 @@
-- text: kmv-{{worktree}} Worktree · From release
+- text: kmv-{{worktree}} Worktree · from release
