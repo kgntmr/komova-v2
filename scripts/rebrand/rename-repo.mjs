@@ -6,7 +6,9 @@
  *   node rename-repo.mjs --find <regex> [--rules <rules.mjs>] [--root <dir>]
  *
  * The run is idempotent: a second run over its own output changes nothing. `--check` exits 1 when
- * anything would still change, so it can gate a merge. `--find` writes nothing: it lists every
+ * anything would still change, so it can gate a merge. Every mode but `--find` stops before writing when
+ * the rules would give two different names in one package, or two environment variables, the same new
+ * name; list a merge that is meant in the rules' `mergedNames`. `--find` writes nothing: it lists every
  * spelling the regex matches, with a count and one example file, as the rules would leave it. Run it
  * without rules to survey a name, and with rules to see what a rename leaves behind. No dependencies
  * beyond Node and Git.
@@ -52,9 +54,43 @@ export function rename(text, path) {
   return out
 }
 
+const DECLARATION = /^(?:export )?(?:default )?(?:declare )?(?:abstract )?(?:async )?(?:class|interface|type|enum|function|const|let|var|def|namespace) ([\w$]+)|^([A-Za-z_]\w*)(?=(?:: [\w[\]., |]+)? = )/
+const ENVIRONMENT = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g
+const CODE = /\.(?:[cm]?[jt]sx?|py|sh|ps1|ya?ml)$/
+/** New name -> the old names that become it, per package for declarations and once for environment variables. */
+const names = new Map()
+const packages = new Map()
+const packageOf = (dir) => {
+  if (!packages.has(dir)) {
+    const owner = dir === '.' || ['package.json', 'pyproject.toml'].some(name => existsSync(join(root, dir, name)))
+    packages.set(dir, owner ? dir : packageOf(dirname(dir)))
+  }
+  return packages.get(dir)
+}
+const record = (scope, from, to, path) => {
+  const key = `${scope}\0${to}`
+  if (!names.has(key)) names.set(key, new Map())
+  if (!names.get(key).has(from)) names.get(key).set(from, path)
+}
+/** Record what each declared name and environment variable of one file becomes. */
+function recordNames(before, after, path) {
+  if (!CODE.test(path)) return
+  const [old, next] = [before.split('\n'), after.split('\n')]
+  if (old.length !== next.length) return
+  // Tests of one package are separate programs, so each file is its own scope.
+  const scope = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:spec|e2e|test)\./.test(path) ? path : packageOf(dirname(path))
+  for (let at = 0; at < old.length; at++) {
+    const [from, to] = [DECLARATION.exec(old[at]), DECLARATION.exec(next[at])]
+    if (from && to) record(scope, from[1] ?? from[2], to[1] ?? to[2], path)
+    const [variables, renamed] = [old[at].match(ENVIRONMENT) ?? [], next[at].match(ENVIRONMENT) ?? []]
+    if (variables.length === renamed.length) variables.forEach((name, index) => { record('environment', name, renamed[index], path) })
+  }
+}
+
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 const tracked = git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0').filter(Boolean)
 const changedText = []
+const writes = []
 const moves = []
 const spellings = new Map()
 const note = (text, path) => {
@@ -77,8 +113,9 @@ for (const path of new Set(tracked)) {
       if (find !== undefined) note(next, path)
       if (next !== text) {
         changedText.push(path)
-        if (!dryRun) writeFileSync(file, next)
+        if (!dryRun) writes.push([file, next])
       }
+      if (find === undefined) recordNames(text, next, path)
     }
   }
   const target = rename(path, path)
@@ -94,7 +131,18 @@ if (find !== undefined) {
   process.exit(0)
 }
 
+const clashes = [...names].filter(([key, olds]) => olds.size > 1 && !(rules.mergedNames ?? []).includes(key.split('\0')[1]))
+if (clashes.length > 0) {
+  for (const [key, olds] of clashes) {
+    const [scope, to] = key.split('\0')
+    console.error(`${to} (${scope}) would replace ${[...olds].map(([from, path]) => `${from} in ${path}`).join(' and ')}`)
+  }
+  console.error(`name clash: ${clashes.length} new names stand for more than one old name; nothing was written`)
+  process.exit(1)
+}
+
 if (!dryRun) {
+  for (const [file, text] of writes) writeFileSync(file, text)
   for (const [from, to] of moves) {
     mkdirSync(dirname(join(root, to)), { recursive: true })
     renameSync(join(root, from), join(root, to))

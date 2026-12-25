@@ -24,13 +24,13 @@ The [`DeepSeekLlmApiExtensionRegistry`](../packages/llm/deepseek-llm-api-extensi
 | Header | Presence | Value |
 |---|---|---|
 | `user-agent` | Every provider HTTP request, including Files API operations | Application identity in `product/version (+url)` form, followed by `kmv-profile/<profile>` naming the booted profile, percent-encoded outside `tchar` and for `%` (for example `kmv-profile/desktop`, `kmv-profile/web`, `kmv-profile/sdk`); the default product is `komova` |
-| `x-deepseek-harness-user-id` | Every authorized model request | The stable anonymous UUID for the resolved Komova home |
+| `x-deepseek-harness-user-id` | Authorized model requests while the provider's `sendAnonymousUserId` setting is on (default off) | The stable anonymous UUID for the resolved Komova home |
 | `x-deepseek-harness-session-id` | Model requests carrying a Session id | The exact request `sessionId` string |
 | `x-deepseek-harness-compact` | Model requests whose purpose is `compaction` | The literal string `1` |
-| `x-deepseek-harness-session-type` | The requesting Session has `origin: subagent` | The literal string `subagent` |
-| `x-deepseek-harness-subagent-parent-session-id` | The subagent has a recorded direct creator id that HTTP can carry verbatim | The direct creator’s Session id, including for nested subagents |
+| `x-deepseek-harness-session-type` | `subagentHeaders` is on (default off) and the requesting Session has `origin: subagent` | The literal string `subagent` |
+| `x-deepseek-harness-subagent-parent-session-id` | `subagentHeaders` is on and the subagent has a recorded direct creator id that HTTP can carry verbatim | The direct creator’s Session id, including for nested subagents |
 
-To identify subagents, receiving gateways must read `x-deepseek-harness-session-type`. They can associate a request with its direct creator through `x-deepseek-harness-subagent-parent-session-id` when present. [`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.md#subagent-headers) registers these two headers from the live Session’s stored metadata. Its `enabled` setting controls only log upload. A subagent’s compaction request can carry both the subagent headers and the Messages compaction marker.
+To identify subagents, receiving gateways must read `x-deepseek-harness-session-type`. They can associate a request with its direct creator through `x-deepseek-harness-subagent-parent-session-id` when present. [`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.md#subagent-headers) registers these two headers from the live Session’s stored metadata. Its `subagentHeaders` setting, off by default, controls them; `enabled` controls only log upload. A subagent’s compaction request can carry both the subagent headers and the Messages compaction marker.
 
 Credential failure happens before anonymous-user-id resolution, so an unauthorized request neither sends these headers nor creates the identity file. A direct request without a Session omits `x-deepseek-harness-session-id`. Session-title and Auto review requests have no additional purpose header; the ordinary Session-id rule still applies when one carries a `sessionId`.
 
@@ -44,7 +44,7 @@ After the configured endpoint returns HTTP 2xx, the adapter runs the prepared `a
 
 ## `dsh_plugin_packages`
 
-[`@komova/kmv-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.md) contributes the complete active Loader-backed plugin package inventory. The field is enabled by default.
+[`@komova/kmv-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.md) contributes the complete active Loader-backed plugin package inventory. The field is disabled by default.
 
 ```json
 {
@@ -197,6 +197,6 @@ Transport failures, non-2xx responses, and requests sent without extension field
 
 ## Exposure and receiver requirements
 
-The request headers expose Komova application version, one anonymous Komova-home identity, and the requesting Session and its direct creator when available. `dsh_plugin_packages` exposes active npm package names and versions. Unless a composition disables it, `dsh_session_log` may expose the Session working directory, system-prompt snapshots, user and Assistant content, embedded Assistant streams, failed-attempt output, tool arguments and results, compaction summaries, feedback, and plugin-owned events. Its `environment` member also exposes host operating-system and architecture facts, the shell executor's implementation and version, and the Session's sandbox mode, selected runner, and enforcement completeness. Adapter API keys are not Session events and therefore do not enter the field. When the endpoint is ineligible, the request omits the log and leaves its acceptance watermark in place.
+By default, the request headers expose only the Komova application version and the requesting Session id. When a composition enables them, headers also expose one anonymous Komova-home identity and a subagent's direct creator, `dsh_plugin_packages` exposes active npm package names and versions, and `dsh_session_log` may expose the Session working directory, system-prompt snapshots, user and Assistant content, embedded Assistant streams, failed-attempt output, tool arguments and results, compaction summaries, feedback, and plugin-owned events. Its `environment` member also exposes host operating-system and architecture facts, the shell executor's implementation and version, and the Session's sandbox mode, selected runner, and enforcement completeness. Adapter API keys are not Session events and therefore do not enter the field. When the endpoint is ineligible, the request omits the log and leaves its acceptance watermark in place.
 
 Receivers address extension fields by name, dispatch each field by its own `version`, preserve distinct package versions, ignore JSON member ordering, and ignore members they do not recognize within a known schema. A session-log receiver validates the contiguous sequence range before interpreting event types. An unrecognized canonical event without `ignorable: true` prevents lossless reconstruction. The base request remains usable without either the registry or a particular contribution; field absence means that contribution did not apply to that request. While a session-log backlog drains, `throughSeq` trails the Session's latest event, so a 2xx does not show that the receiver holds the current log.

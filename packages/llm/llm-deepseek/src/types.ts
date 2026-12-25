@@ -82,6 +82,8 @@ export interface DeepSeekConnectionOptions {
   filesApiTimeoutMs: number
   /** Upload expiry, refresh, and quota-recovery policy. */
   filePolicy: DeepSeekFilePolicy
+  /** Whether model requests carry the anonymous installation id. */
+  sendAnonymousUserId: boolean
   /** Provider-owned model-request retry policy, already resolved. */
   retryPolicy: ResolvedRetryPolicy
 }
@@ -141,7 +143,7 @@ export interface DeepSeekAdapterOptions<Connection extends DeepSeekConnectionOpt
    * credential for the route's own endpoint; omission reports `MISSING_CREDENTIAL`.
    */
   missingCredential?: (connection: Connection, provider: string) => LlmError
-  /** Resolve the komova-home anonymous id shared with telemetry and feedback. */
+  /** Resolve the komova-home anonymous id; called only when {@link DeepSeekConnectionOptions.sendAnonymousUserId} is on. */
   resolveUserId: () => AnonymousUserId
   /** Resolve the current durable attachment service; absence rejects image input. */
   resolveAttachments?: () => AttachmentStore | undefined

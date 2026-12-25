@@ -402,7 +402,7 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(server.headers[0]?.['user-agent']).toBe(userAgent())
     expect(server.headers[0]).not.toHaveProperty('x-client-platform')
     expect(server.headers[0]).not.toHaveProperty('x-client-version')
-    expect(server.headers[0]?.['x-deepseek-harness-user-id']).toBe(getOrCreateAnonymousUserId())
+    expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-user-id')
     expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-session-id')
     expect(server.headers[0]).not.toHaveProperty('http-referer')
     expect(server.headers[0]).not.toHaveProperty('x-openrouter-title')
@@ -1238,9 +1238,9 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(kinds).toEqual(['block-start', 'text-delta', 'block-end', 'usage', 'finish'])
   })
 
-  it('forwards Komova user and session ids for host-side trajectory routing', async () => {
+  it('forwards Komova user and session ids for host-side trajectory routing when the anonymous id is on', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await komova(server.url)
+    const ctx = await komova(server.url, { sendAnonymousUserId: true })
 
     await assemble(ctx, {
       model: 'deepseek-v4-flash',
@@ -2380,7 +2380,7 @@ describe('plugin registration and config', () => {
 
   it('resolves connection facts and the credential exactly once per stream call', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const options = vi.fn(() => resolveAdapterOptions({ baseURL: server.url }))
+    const options = vi.fn(() => resolveAdapterOptions({ baseURL: server.url, sendAnonymousUserId: true }))
     const resolveAuth = vi.fn(() => Promise.resolve({ headers: { 'x-api-key': 'per-request-key' } }))
     const resolveUserId = vi.fn(() => TEST_USER_ID)
     const adapter = new DeepSeekAdapter({ options, resolveAuth, resolveUserId, prepareExtensions: noExtensions })

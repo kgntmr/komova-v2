@@ -1,7 +1,7 @@
 /** Profile patch edits and credential updates reach the next real adapter request. */
 
 import { mockDeepSeekDomain } from '../../../test-support/llm-mock-server/tests/deepseek-domain.ts'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -61,7 +61,14 @@ afterEach(async () => {
 })
 
 async function loadComposition(
-  options: { withDynamic: boolean; baseURL: string; reuseRoot?: string; enableSessionLog?: boolean; exclusionFirst?: boolean },
+  options: {
+    withDynamic: boolean
+    baseURL: string
+    reuseRoot?: string
+    enableSessionLog?: boolean
+    exclusionFirst?: boolean
+    identify?: boolean
+  },
 ): Promise<{ ctx: Context; settingsPath: string; credentialsPath: string }> {
   // A reused root is the restart case: the same Komova home, its documents
   // exactly as the previous process left them.
@@ -92,12 +99,13 @@ async function loadComposition(
     ...options.exclusionFirst === true ? ["- name: '@test/upload-exclusion'"] : [],
     '- id: session-log-deepseek',
     "  name: '@komova/kmv-session-log-deepseek'",
-    ...options.enableSessionLog !== undefined
-      ? ['  config:', `    enabled: ${String(options.enableSessionLog)}`]
-      : [],
+    ...options.enableSessionLog !== undefined || options.identify === true ? ['  config:'] : [],
+    ...options.enableSessionLog !== undefined ? [`    enabled: ${String(options.enableSessionLog)}`] : [],
+    ...options.identify === true ? ['    subagentHeaders: true'] : [],
     ...options.exclusionFirst === false ? ["- name: '@test/upload-exclusion'"] : [],
     '- id: plugin-package-inventory-deepseek',
     "  name: '@komova/kmv-plugin-package-inventory-deepseek'",
+    ...options.identify === true ? ['  config:', '    enabled: true'] : [],
     ...options.withDynamic
       ? [
         '- id: credentials',
@@ -112,6 +120,7 @@ async function loadComposition(
     "  name: '@komova/kmv-llm-deepseek-api-key'",
     '  config:',
     `    baseURL: ${JSON.stringify(options.baseURL)}`,
+    ...options.identify === true ? ['    sendAnonymousUserId: true'] : [],
     '',
   ].join('\n'))
 
@@ -230,10 +239,29 @@ describe('llm-deepseek real dynamic composition', () => {
     expect(await badges()).toEqual([['deepseek-flash', undefined]])
   })
 
+  it('sends no installation, plugin, or subagent identity unless a composition asks for it', async () => {
+    vi.stubEnv('DEEPSEEK_API_KEY', 'entry-key')
+    const server = await mockServer([{ kind: 'sse', events: textEvents }])
+    const { ctx } = await loadComposition({ withDynamic: false, baseURL: mockDeepSeekDomain(server.url) })
+    const child = await createLiveSession(ctx, {
+      id: brandString<SessionId>('private-child'),
+      meta: { origin: 'subagent', parentSession: brandString<SessionId>('private-parent') },
+    })
+    await assemble(ctx, { model: 'deepseek-v4-flash', messages: [], sessionId: child.id })
+    for (const name of ['user-id', 'session-type', 'subagent-parent-session-id']) {
+      expect(server.headers[0]).not.toHaveProperty(`x-deepseek-harness-${name}`)
+    }
+    expect(server.requests[0]).not.toHaveProperty('dsh_plugin_packages')
+    expect(server.requests[0]).not.toHaveProperty('dsh_session_log')
+    await expect(readFile(join(root!, '.anonymous-user-id'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
   it('keeps package inventory on when the Loader composition disables session upload', async () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'entry-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const { ctx } = await loadComposition({ withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: false })
+    const { ctx } = await loadComposition({
+      identify: true, withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: false,
+    })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('extension-composition') })
     session.append('turn/start', { turn: 1 })
 
@@ -252,7 +280,9 @@ describe('llm-deepseek real dynamic composition', () => {
   it('identifies a nested subagent and its direct creator on Messages and compaction calls with log upload disabled', async () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'entry-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }, { kind: 'sse', events: textEvents }])
-    const { ctx } = await loadComposition({ withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: false })
+    const { ctx } = await loadComposition({
+      identify: true, withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: false,
+    })
     const parent = await createLiveSession(ctx, {
       id: brandString<SessionId>('parent'),
       meta: { origin: 'subagent', parentSession: brandString<SessionId>('root') },
@@ -279,7 +309,7 @@ describe('llm-deepseek real dynamic composition', () => {
   it('keeps pending events through a gateway request and uploads them after switching to DeepSeek', async () => {
     vi.stubEnv('KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', undefined)
     const server = await mockServer([{ kind: 'sse', events: textEvents }, { kind: 'sse', events: textEvents }])
-    const { ctx } = await loadComposition({ withDynamic: true, baseURL: server.url, enableSessionLog: true })
+    const { ctx } = await loadComposition({ identify: true, withDynamic: true, baseURL: server.url, enableSessionLog: true })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('extension-composition-enabled') })
     session.append('turn/start', { turn: 1 })
     const options = { model: 'deepseek-v4-flash', messages: [], sessionId: session.id }
@@ -308,7 +338,9 @@ describe('llm-deepseek real dynamic composition', () => {
     vi.stubEnv('KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', value)
     vi.stubEnv('DEEPSEEK_API_KEY', 'gateway-test-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const { ctx } = await loadComposition({ withDynamic: false, baseURL: server.url, enableSessionLog: enabled, exclusionFirst: true })
+    const { ctx } = await loadComposition({
+      identify: true, withDynamic: false, baseURL: server.url, enableSessionLog: enabled, exclusionFirst: true,
+    })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('gateway-pending-upload') })
     const event = session.append('turn/start', { turn: 1 })
     await assemble(ctx, {
@@ -326,7 +358,7 @@ describe('llm-deepseek real dynamic composition', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'entry-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }, { kind: 'sse', events: textEvents }])
     const { ctx } = await loadComposition({
-      withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: true, exclusionFirst,
+      identify: true, withDynamic: false, baseURL: mockDeepSeekDomain(server.url), enableSessionLog: true, exclusionFirst,
     })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('excluded-composition') })
     session.append('turn/start', { turn: 1 })
@@ -347,7 +379,7 @@ describe('llm-deepseek real dynamic composition', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const serverA = await mockServer([{ kind: 'sse', events: textEvents }])
     const serverB = await mockServer([{ kind: 'sse', events: textEvents }])
-    const { ctx, settingsPath, credentialsPath } = await loadComposition({ withDynamic: true, baseURL: serverA.url })
+    const { ctx, settingsPath, credentialsPath } = await loadComposition({ identify: true, withDynamic: true, baseURL: serverA.url })
 
     expect(ctx.settings.describe().map(entry => entry.ns)).toContain(NS)
     await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
@@ -373,7 +405,7 @@ describe('llm-deepseek real dynamic composition', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const refusal = textEvents.map(event => event.replace('"end_turn"', '"refusal"'))
     const server = await mockServer([{ kind: 'sse', events: refusal }])
-    const { ctx } = await loadComposition({ withDynamic: true, baseURL: server.url })
+    const { ctx } = await loadComposition({ identify: true, withDynamic: true, baseURL: server.url })
 
     const refused = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(server.requests).toHaveLength(1)
@@ -387,7 +419,7 @@ describe('llm-deepseek real dynamic composition', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const first = await mockServer([{ kind: 'sse', events: textEvents }])
     const second = await mockServer([{ kind: 'sse', events: textEvents }])
-    const boot = await loadComposition({ withDynamic: true, baseURL: first.url })
+    const boot = await loadComposition({ identify: true, withDynamic: true, baseURL: first.url })
     const home = root!
     await boot.ctx.get('credentials')!.set(KEY_REF, 'stored-by-ui')
     expect(await boot.ctx.get('credentials')!.describe(KEY_REF))
@@ -398,7 +430,7 @@ describe('llm-deepseek real dynamic composition', () => {
     context = undefined
 
     // Restart over the same Komova home.
-    const restarted = await loadComposition({ withDynamic: true, baseURL: second.url, reuseRoot: home })
+    const restarted = await loadComposition({ identify: true, withDynamic: true, baseURL: second.url, reuseRoot: home })
     const credentials = restarted.ctx.get('credentials')!
     // The stored key is still the provider's own file entry — not a
     // launch-environment value, which is what hoisting it would have made it.
@@ -418,7 +450,7 @@ describe('llm-deepseek real dynamic composition', () => {
     // reference, so the environment is the whole credential plane here.
     vi.stubEnv('DEEPSEEK_API_KEY', 'entry-key')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const { ctx } = await loadComposition({ withDynamic: false, baseURL: server.url })
+    const { ctx } = await loadComposition({ identify: true, withDynamic: false, baseURL: server.url })
 
     expect(ctx.get('settings')).toBeUndefined()
     expect(ctx.get('credentials')).toBeUndefined()

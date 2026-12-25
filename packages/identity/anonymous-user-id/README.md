@@ -33,7 +33,7 @@ Three things your installation sends out carry the same id, so records line up a
 
 - **Session telemetry** — your telemetry exports carry the id as the `user.id` resource attribute, so a collector can group an installation's records.
 - **Feedback** — each feedback acknowledgement names the anonymous installation that recorded it.
-- **DeepSeek requests** — every provider request carries the `x-deepseek-harness-user-id` header, so usage can be attributed per installation.
+- **DeepSeek requests** — only when `sendAnonymousUserId` is switched on for the provider (off by default), each request carries the `x-deepseek-harness-user-id` header.
 
 ### Observing and resetting the id
 
@@ -96,7 +96,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [kmv-home-paths](../../util/home-paths/README.md) — owns `$KMV_HOME` and `~/.kmv` resolution.
 - [kmv-session-telemetry-otel](../../session/session-telemetry-otel/README.md) — reports the id as the OTel Resource `user.id`.
 - [kmv-command-feedback](../../feedback/command-feedback/README.md) — embeds the id in the feedback acknowledgement.
-- [kmv-llm-deepseek](../../llm/llm-deepseek/README.md) — sends `x-deepseek-harness-user-id` on provider requests.
+- [kmv-llm-deepseek](../../llm/llm-deepseek/README.md) — sends `x-deepseek-harness-user-id` when `sendAnonymousUserId` is on.
 - [Session telemetry subsystem](../../../docs/subsystems/session-telemetry.md) — the telemetry seam and its backend contract.
 
 -----

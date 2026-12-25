@@ -13,13 +13,13 @@ afterEach(async () => {
   await Promise.all(contexts.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-async function komova(enabled = true): Promise<Context> {
+async function komova(enabled = true, subagentHeaders = true): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(SessionLogDeepSeek, { enabled })
+  await ctx.plugin(SessionLogDeepSeek, { enabled, subagentHeaders })
   return ctx
 }
 
@@ -44,6 +44,15 @@ it.each([true, false])('sends a recorded direct parent that need not be live whe
     'x-deepseek-harness-session-type': 'subagent',
     'x-deepseek-harness-subagent-parent-session-id': 'offline parent',
   })
+})
+
+it('sends no subagent headers unless they are switched on', async () => {
+  const ctx = await komova(true, false)
+  const child = await createLiveSession(ctx, {
+    id: brandString<SessionId>('subagent-headers-off'),
+    meta: { origin: 'subagent', parentSession: brandString<SessionId>('parent') },
+  })
+  expect(ctx.deepseekLlmApiExtensions.headers({ sessionId: child.id })).toEqual({})
 })
 
 it('keeps the subagent marker when its parent id is absent or cannot be sent verbatim', async () => {

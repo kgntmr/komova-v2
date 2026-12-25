@@ -1045,7 +1045,7 @@ it.skipIf(MODE === 'record')('lists merged and closed change requests, orders th
   const filter = list.getByRole('button', { name: 'Filter', exact: true })
   await filter.click()
   await page.getByRole('menuitem', { name: 'Merged', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Close', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Closed', exact: true }).click()
   expect(await filter.getAttribute('aria-expanded')).toBe('true')
   await expect.poll(async () => (await rows()).map(row => row.join(' ')).sort()).toEqual(['#3 merged', '#5 closed', '#61 merged', '#7 open'])
   expect(await requested.getByRole('button', { name: /Review requested/ }).textContent()).toBe('Review requested4')
@@ -1488,7 +1488,7 @@ it.skipIf(MODE === 'record')('changes a pull request\'s state from the state chi
   expect(await state()).toBe('Draft')
   await chip.click()
   // The chip and the rows of its menu name a state with the same word.
-  expect(await menu.getByRole('menuitem').allInnerTexts()).toEqual(['Draft', 'Open', 'Close'])
+  expect(await menu.getByRole('menuitem').allInnerTexts()).toEqual(['Draft', 'Open', 'Closed'])
   await page.keyboard.press('Escape')
 
   await choose('Open')
@@ -3845,7 +3845,7 @@ it.skipIf(MODE === 'record')('keeps the changes toolbar and header on one line, 
   await page.setViewportSize({ width: 340, height: 800 })
   await expect.poll(async () => (await layout()).overflow).toBeLessThanOrEqual(0)
   expect(seen[0]).toBe('1680:0')
-  expect(seen.at(-1)).toBe('340:3')
+  expect(seen.at(-1)).toBe('340:2')
   expect(await more.isVisible()).toBe(true)
 
   await page.setViewportSize({ width: 390, height: 800 })

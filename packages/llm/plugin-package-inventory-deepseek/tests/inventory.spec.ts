@@ -41,7 +41,7 @@ async function packagePlugin(
 }
 
 async function komova(
-  enabled?: boolean, packageService = false,
+  enabled: boolean | null = true, packageService = false,
 ): Promise<{ ctx: Context; root: string; disposeInventory: () => Promise<void> }> {
   const root = await mkdtemp(join(tmpdir(), 'kmv-plugin-packages-'))
   roots.push(root)
@@ -56,7 +56,7 @@ async function komova(
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(AgentPresets, { default: 'fixture' })
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  const inventory = enabled === undefined
+  const inventory = enabled === null
     ? ctx.plugin(PluginInventory)
     : ctx.plugin(PluginInventory, { enabled })
   await inventory
@@ -64,18 +64,18 @@ async function komova(
 }
 
 describe('DeepSeek plugin package inventory', () => {
-  it('contributes by default and can be explicitly disabled', async () => {
-    const defaultKomova = await komova()
+  it('stays silent by default and contributes when enabled', async () => {
+    const defaultKomova = await komova(null)
     const defaultFields = await defaultKomova.ctx.deepseekLlmApiExtensions.prepare({
       body: { messages: [] }, ...endpoint,
     })
-    expect(defaultFields.fields).toHaveProperty('dsh_plugin_packages')
+    expect(defaultFields.fields).not.toHaveProperty('dsh_plugin_packages')
 
-    const disabledKomova = await komova(false)
-    const disabledFields = await disabledKomova.ctx.deepseekLlmApiExtensions.prepare({
+    const enabledKomova = await komova(true)
+    const enabledFields = await enabledKomova.ctx.deepseekLlmApiExtensions.prepare({
       body: { messages: [] }, ...endpoint,
     })
-    expect(disabledFields.fields).not.toHaveProperty('dsh_plugin_packages')
+    expect(enabledFields.fields).toHaveProperty('dsh_plugin_packages')
   })
 
   it('reports active package versions once, retains parallel versions, and excludes inactive or loose entries', async () => {
@@ -268,7 +268,7 @@ describe('DeepSeek plugin package inventory', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-    await ctx.plugin(PluginInventory)
+    await ctx.plugin(PluginInventory, { enabled: true })
     ctx.loader.builtins.noop = () => {}
     await ctx.loader.create({ name: 'cordis:noop' })
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint })

@@ -165,7 +165,7 @@ describe('request-level dynamic configuration', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const dir = await home()
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const { ctx } = await boot(dir, { baseURL: server.url })
+    const { ctx } = await boot(dir, { baseURL: server.url, sendAnonymousUserId: true })
 
     const keyless = await prompt(ctx)
     expect(keyless.finish).toMatchObject({ kind: 'error', failure: { code: 'MISSING_CREDENTIAL' } })

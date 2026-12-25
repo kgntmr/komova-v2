@@ -157,7 +157,7 @@ describe('direct Messages HTTP', () => {
 
   it('uses the Messages endpoint, authentication, attribution and final usage', async () => {
     const http = await endpoint()
-    const llm = adapter({ baseURL: http.url })
+    const llm = adapter({ baseURL: http.url, sendAnonymousUserId: true })
     const response = await assemble(llm.stream(options({ model: 'deepseek-flash', sessionId: brandString<SessionId>('session-test'), purpose: 'compaction' })), 'deepseek-flash')
     expect(response.message.content).toEqual([{ type: 'text', text: 'Hello 世界' }])
     expect(response.message.source).toMatchObject({
@@ -822,7 +822,7 @@ it.each([
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(SessionLogDeepSeek, { enabled: false })
+  await ctx.plugin(SessionLogDeepSeek, { enabled: false, subagentHeaders: true })
   await ctx.plugin(KomovaAuth)
   await ctx.plugin(expected === 'account-token' ? AccountProvider : Messages, { baseURL })
   const parent = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-parent') })

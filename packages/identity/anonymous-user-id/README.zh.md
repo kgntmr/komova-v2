@@ -33,7 +33,7 @@ Komova 为每个 komova home 使用一个匿名标识符，以关联同一套安
 
 - **会话遥测**——你的遥测导出会以 `user.id` Resource 属性携带该 id，采集器因此可以按安装分组记录。
 - **反馈**——每条反馈确认都会标明记录该反馈的匿名安装。
-- **DeepSeek 请求**——每次提供方请求都会携带 `x-deepseek-harness-user-id` 标头，因此可以按安装归因用量。
+- **DeepSeek 请求**——仅当提供方的 `sendAnonymousUserId` 开启时（默认关闭），请求才会携带 `x-deepseek-harness-user-id` 标头。
 
 ### 查看与重置 id
 
@@ -96,7 +96,7 @@ const userId = getOrCreateAnonymousUserId() // stable for the process lifetime
 - [kmv-home-paths](../../util/home-paths/README.zh.md)——负责 `$KMV_HOME` 与 `~/.kmv` 的解析。
 - [kmv-session-telemetry-otel](../../session/session-telemetry-otel/README.zh.md)——将该 id 作为 OTel Resource `user.id` 上报。
 - [kmv-command-feedback](../../feedback/command-feedback/README.zh.md)——将 id 嵌入反馈确认。
-- [kmv-llm-deepseek](../../llm/llm-deepseek/README.zh.md)——在提供方请求中发送 `x-deepseek-harness-user-id`。
+- [kmv-llm-deepseek](../../llm/llm-deepseek/README.zh.md)——在 `sendAnonymousUserId` 开启时发送 `x-deepseek-harness-user-id`。
 - [会话遥测子系统](../../../docs/subsystems/session-telemetry.zh.md)——遥测 seam 及其后端约定。
 
 -----

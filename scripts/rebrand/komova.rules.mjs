@@ -132,6 +132,10 @@ export default {
     /(?<![\w@/-])dsh-session-title-llm(?![\w/-])/g,
     // hash seeds: changing one invalidates every recorded Session schema
     /\bdsh-persistence-(?:schema|finalization-record)-v/g,
+    /startsWith\('@deepseek-ai\/'\)/g, // the check that the old scope never comes back
+    // section addresses made from the wire and stored names above
+    /(?<=llm-api-wire-extensions(?:\/|(?:\.zh)?\.md#))dsh-(?:plugin-packages|session-log)\b/g,
+    /(?<=resolved-persistence-types\/(?:kind-)?)dsh-session-title-llm\b/g,
     // ordinary words that happen to contain the short name
     /handshak/gi,
     /spreadsheet/gi,

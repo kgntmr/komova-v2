@@ -159,7 +159,7 @@ describe('web e2e: settings modal and General preferences', () => {
     const navigation = dialog.getByRole('navigation')
     await navigation.getByRole('button', { name: 'Agent presets', exact: true }).waitFor()
     const sections = await navigation.getByRole('button').allTextContents()
-    expect(sections).not.toContain('Plugin management')
+    expect(sections).not.toContain('Plugins')
     expect(sections).toContain('Models')
     await pluginsPage.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })

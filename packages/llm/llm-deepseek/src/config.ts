@@ -57,6 +57,8 @@ export interface Config {
   fileRefreshMarginSeconds: Volatile<number>
   /** Oldest komova-owned files deleted before one quota-recovery upload retry (default 100). */
   fileQuotaCleanupBatch: Volatile<number>
+  /** Send this installation's random anonymous id with every model request. Defaults to `false`. */
+  sendAnonymousUserId: Volatile<boolean>
   /** Provider-owned model-request retry policy; omission uses normal mode with five retries. */
   retryPolicy: Volatile<RetryPolicyConfig | undefined>
 }
@@ -116,6 +118,7 @@ export const deepSeekConfigFields = {
   fileExpiresAfterSeconds: z.number().step(1).min(3_600).max(2_592_000).default(DEFAULT_FILE_EXPIRY_SECONDS).volatile(),
   fileRefreshMarginSeconds: z.number().step(1).min(0).default(DEFAULT_FILE_REFRESH_MARGIN_SECONDS).volatile(),
   fileQuotaCleanupBatch: z.number().step(1).min(1).max(1_000).default(DEFAULT_FILE_QUOTA_CLEANUP_BATCH).volatile(),
+  sendAnonymousUserId: z.boolean().default(false).volatile(),
   retryPolicy: RetryPolicySchema.volatile(),
 }
 
@@ -363,6 +366,7 @@ export function resolveAdapterOptions(config: Options, environment?: LaunchEnvir
       uploadMaxRetries: fileUploadMaxRetries,
       uploadRetryDelayMs: fileUploadRetryDelayMs,
     },
+    sendAnonymousUserId: config.sendAnonymousUserId ?? false,
     retryPolicy: resolveRetryPolicy(config.retryPolicy, 'llm-deepseek: retryPolicy'),
   }
 }

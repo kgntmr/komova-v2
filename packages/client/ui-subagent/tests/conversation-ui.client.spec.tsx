@@ -398,7 +398,7 @@ describe('SubagentHeaderLineage', () => {
     expect(deferred.refreshProjection).not.toHaveBeenCalled()
     expect(screen.getByRole('treeitem', { name: /worker/ }).getAttribute('aria-busy')).toBeNull()
     expect(screen.queryByText('Loading subagents…')).toBeNull()
-    expect(screen.queryByRole('treeitem', { name: 'Loading earlierSubagents' })).toBeNull()
+    expect(screen.queryByRole('treeitem', { name: 'Loading subagents…' })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
     expect(screen.queryByText(/unknown mode/)).toBeNull()
 

@@ -30,6 +30,7 @@ kind: "package-reference"
 | 配置键 | 默认值 | 含义 |
 |---|---:|---|
 | `enabled` | `false` | 向符合条件的模型端点发送 `dsh_session_log`。修改从下一次请求生效；设为 `false` 可停止会话日志上传。 |
+| `subagentHeaders` | `false` | 标记 subagent 请求，并写明创建每个 subagent 的会话。 |
 | `maxBytes` | 8 MiB | 单次请求携带的 `dsh_session_log` 字段序列化后的最大 UTF-8 字节数。 |
 
 随附 profile 会挂载该插件，但默认关闭上传；`enabled: true` 会发送请求字段并追加接受水位。Web 开关可通过当前 profile 覆盖组合包默认值；home patch 和命令行 overlay 保持更高优先级，会拒绝与其冲突的表单写入。
@@ -75,7 +76,7 @@ DeepSeek 适配器会在 HTTP 2xx 后、消费 SSE（Server-Sent Events）正文
 <a id="subagent-headers"></a>
 ## Subagent 标头
 
-插件通过 `ctx.deepseekLlmApiExtensions.registerHeader()` 注册 `x-deepseek-harness-session-type` 与 `x-deepseek-harness-subagent-parent-session-id`。请求对应的存活会话具有 `origin: subagent` 时，前者为 `subagent`，后者为记录的 `parentSession`，即该 subagent 的直接创建者，且父会话不必存活。根会话、fork 会话、侧边会话、直接请求和已失效的会话 id 都不发送这两个标头。HTTP 无法原样携带父会话 id 时，注册表省略该标头并保留类型标头。`enabled` 只控制日志字段，因此禁用上传时仍发送这两个标头。[DeepSeek 协议参考](../../../docs/deepseek-llm-api-wire-extensions.zh.md)将它们与其他请求标头一并列出。
+插件通过 `ctx.deepseekLlmApiExtensions.registerHeader()` 注册 `x-deepseek-harness-session-type` 与 `x-deepseek-harness-subagent-parent-session-id`。仅在 `subagentHeaders` 开启时发送。请求对应的存活会话具有 `origin: subagent` 时，前者为 `subagent`，后者为记录的 `parentSession`，即该 subagent 的直接创建者，且父会话不必存活。根会话、fork 会话、侧边会话、直接请求和已失效的会话 id 都不发送这两个标头。HTTP 无法原样携带父会话 id 时，注册表省略该标头并保留类型标头。`enabled` 只控制日志字段。[DeepSeek 协议参考](../../../docs/deepseek-llm-api-wire-extensions.zh.md)将它们与其他请求标头一并列出。
 
 <a id="model-experience"></a>
 ## 模型体验
