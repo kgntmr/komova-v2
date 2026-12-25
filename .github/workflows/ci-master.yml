@@ -64,7 +64,7 @@ jobs:
     name: windows node 24 / wine
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -145,7 +145,7 @@ jobs:
     name: serial / macos
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v5.0.0
         with:
@@ -247,7 +247,7 @@ jobs:
             blacksmith: ''
             workload: production-site
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v5.0.0
         with:
@@ -358,7 +358,7 @@ jobs:
             blacksmith: ''
             workers: '2'
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v5.0.0
         with:
