@@ -92,7 +92,7 @@ it('requires a fixed browser clock for snapshots of visible Forge review comment
     await page.clock.setFixedTime(WEB_FIXTURE_TIME + 60_000)
     await expect(captureStableAria(page, 'main', '/workspace', options)).rejects.toThrow('page.clock.setFixedTime')
     await page.clock.setFixedTime(WEB_FIXTURE_TIME)
-    await page.setContent('<main><article data-forge-thread-comment>1 个月前</article></main>')
+    await page.setContent('<main><article data-forge-thread-comment>1 mo ago</article></main>')
     await expect(captureStableAria(page, 'main', '/workspace', options)).resolves.toContain('1 mo ago')
   } finally {
     await browser.close()
