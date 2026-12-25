@@ -55,7 +55,7 @@ function registerUi(ctx: Context): void {
   const publish = (): void => {
     const accountUi = present.accountUi ? ctx.get('accountUi') : undefined
     accountSource.set({
-      offered: hostHasAccount && accountUi !== undefined,
+      offered: hostHasAccount && accountUi?.signInOffered === true,
       signedIn: accountUi?.getSnapshot().view?.status === 'credential-stored',
       canSignIn: present.accountSignIn,
       revision,

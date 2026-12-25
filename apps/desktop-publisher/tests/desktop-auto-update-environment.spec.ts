@@ -62,17 +62,17 @@ describe('desktop auto-update environment', () => {
 
   it.each([undefined, RELEASE_ID, 'unused-test-value'])('keeps production paths independent of test release ID %s', (id) => {
     expect(resolveDesktopAutoUpdateConfig({
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       DOWNLOAD_TEST_RELEASE_ID: id,
     }, 'win32', 'x64')).toMatchObject({
       environment: 'production',
       channel: 'stable',
       target: 'win-x64',
-      publicUrl: 'https://download.deepseek.com/kmv-desk/feeds/win-x64/',
+      publicUrl: 'https://download.example.com/kmv-desk/feeds/win-x64/',
       binaryKeyPrefix: 'kmv-desk/bin/win-x64/stable',
     })
     expect(resolveDesktopUploadConfig({
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       DOWNLOAD_PROD_COS_BUCKET: 'production-download-bucket',
     }, 'win32', 'x64')).toMatchObject({
       bucket: 'production-download-bucket',
@@ -93,7 +93,7 @@ describe('desktop auto-update environment', () => {
       DOWNLOAD_TEST_RELEASE_ID: RELEASE_ID,
     }, 'darwin', 'arm64')).toThrow(/DOWNLOAD_TEST_COS_BUCKET/u)
     expect(() => resolveDesktopUploadConfig({
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
     }, 'win32', 'x64')).toThrow(/DOWNLOAD_PROD_COS_BUCKET/u)
   })
 
@@ -106,13 +106,17 @@ describe('desktop auto-update environment', () => {
     }, 'darwin', 'arm64')).toThrow(/HTTPS origin/u)
   })
 
+  it('has no built-in production address', () => {
+    expect(() => resolveDesktopAutoUpdateConfig({ KMV_DESKTOP_AUTO_UPDATE_ENV: 'production' }, 'win32', 'x64')).toThrow(/DOWNLOAD_PROD_ORIGIN/u)
+  })
+
   it('rejects unknown deployments and targets', () => {
     expect(() => resolveDesktopAutoUpdateEnvironment({
       KMV_DESKTOP_AUTO_UPDATE_ENV: 'staging',
     })).toThrow(/test.*production/u)
     expect(resolveDesktopAutoUpdateTarget('linux', 'x64')).toBe('linux-x64')
     expect(() => resolveDesktopAutoUpdateTarget('linux', 'arm64')).toThrow()
-    expect(desktopWebsiteInstallerUrl('linux-x64')).toBe('https://download.deepseek.com/desktop/kmv-latest-linux-x64.AppImage')
+    expect(desktopWebsiteInstallerUrl('linux-x64', 'https://download.example.com')).toBe('https://download.example.com/desktop/kmv-latest-linux-x64.AppImage')
     expect(desktopBuildRecordFilename('linux-x64')).toBe('linux-x64-release.json')
   })
 
@@ -123,7 +127,7 @@ describe('desktop auto-update environment', () => {
     expect(desktopUpdateMetadataFilename('1.2.3', 'darwin', 'nightly')).toBe('nightly-mac.yml')
     expect(desktopUpdateMetadataFilename('1.2.3-beta.2', 'win32', 'nightly')).toBe('nightly.yml')
     expect(resolveDesktopAutoUpdateConfig({
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       KMV_DESKTOP_UPDATE_CHANNEL: 'nightly',
     }, 'win32', 'x64')).toMatchObject({
       channel: 'nightly',
@@ -142,12 +146,12 @@ it.each([
   ['win-x64', 'kmv-latest-windows-x64.exe'],
   ['win-arm64', 'kmv-latest-windows-arm64.exe'],
 ] as const)('uses the production origin for website target %s', (target, filename) => {
-  expect(desktopWebsiteInstallerUrl(target)).toBe(`https://download.deepseek.com/desktop/${filename}`)
+  expect(desktopWebsiteInstallerUrl(target, 'https://download.example.com')).toBe(`https://download.example.com/desktop/${filename}`)
 })
 
 it.each([['darwin', 'arm64', 'mac-arm64', 'stable-mac.yml'], ['darwin', 'x64', 'mac-x64', 'stable-mac.yml'], ['win32', 'x64', 'win-x64', 'stable.yml'], ['win32', 'arm64', 'win-arm64', 'stable.yml']] as const)
 ('routes stable metadata and binaries separately for %s %s', (platform, arch, target, filename) => {
-  const config = resolveDesktopAutoUpdateConfig({ KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', KMV_DESKTOP_UPDATE_CHANNEL: 'stable' }, platform, arch)
+  const config = resolveDesktopAutoUpdateConfig({ KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com', KMV_DESKTOP_UPDATE_CHANNEL: 'stable' }, platform, arch)
   expect(config.channel).toBe('stable')
   expect(config.keyPrefix).toBe(`kmv-desk/feeds/${target}`)
   expect(config.binaryKeyPrefix).toBe(`kmv-desk/bin/${target}/stable`)
@@ -158,7 +162,7 @@ it.each([['darwin', 'arm64', 'mac-arm64', 'stable-mac.yml'], ['darwin', 'x64', '
 
 it.each(['stable', 'develop', 'nightly'] as const)('isolates %s binaries while preserving feed paths', (channel) => {
   for (const [platform, arch, target] of [['darwin', 'arm64', 'mac-arm64'], ['win32', 'x64', 'win-x64'], ['win32', 'arm64', 'win-arm64']] as const) {
-    const config = resolveDesktopAutoUpdateConfig({ KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+    const config = resolveDesktopAutoUpdateConfig({ KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       KMV_DESKTOP_UPDATE_CHANNEL: channel }, platform, arch)
     expect(config.keyPrefix).toBe(`kmv-desk/feeds/${target}`)
     expect(config.binaryKeyPrefix).toBe(`kmv-desk/bin/${target}${channel === 'nightly' ? '' : `/${channel}`}`)

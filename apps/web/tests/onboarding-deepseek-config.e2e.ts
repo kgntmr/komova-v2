@@ -21,7 +21,7 @@ import { credentialOnboardingStarted, openSettings, APP_BROWSER_LOCALE, connectF
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/onboarding-deepseek-config', import.meta.url))
 const WELCOME_EXPECTED = join(SNAPSHOT_DIR, 'welcome.expected.md')
-const SIGN_IN_EXPECTED = join(SNAPSHOT_DIR, 'sign-in.expected.md')
+const FIRST_MODEL_EXPECTED = join(SNAPSHOT_DIR, 'first-model.expected.md')
 const MISSING_EXPECTED = join(SNAPSHOT_DIR, 'missing.expected.md')
 const MODELS_EXPECTED = join(SNAPSHOT_DIR, 'models.expected.md')
 const DEFAULT_MODELS_EXPECTED = join(SNAPSHOT_DIR, 'default-models.expected.md')
@@ -75,21 +75,28 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.en.continueLabel }).click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
 
-    const signIn = page.getByRole('dialog', { name: 'Get started', exact: true })
-    await signIn.waitFor({ timeout: 15_000 })
-    await compareOrRefreshGolden(SIGN_IN_EXPECTED,
-      await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
-    await signIn.getByRole('button', { name: 'Add API Key', exact: true }).click()
-    const credentialStep = page.getByRole('dialog', { name: 'Add an API key to get started' })
+    const credentialStep = page.getByRole('dialog', { name: 'Choose your AI provider' })
     await credentialStep.waitFor({ timeout: 15_000 })
-    const keyInput = credentialStep.getByLabel('API key', { exact: true })
-    await keyInput.waitFor({ timeout: 10_000 })
+    const provider = credentialStep.getByRole('combobox', { name: 'Provider', exact: true })
+    await provider.waitFor({ timeout: 10_000 })
+    // No provider is preselected, and the list is in name order.
+    expect(await provider.inputValue()).toBe('')
+    const names = (await provider.getByRole('option').allTextContents()).slice(1)
+    expect(names).toEqual(names.toSorted((left, right) => left.localeCompare(right, 'en', { sensitivity: 'base' })))
+    expect(names).toEqual(expect.arrayContaining(['DeepSeek API', 'openrouter']))
     const initial = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(MISSING_EXPECTED, initial, MODE)
 
-    await keyInput.fill(secret)
+    await provider.selectOption({ label: 'DeepSeek API' })
+    await credentialStep.getByLabel('API key', { exact: true }).fill(secret)
     await credentialStep.getByRole('button', { name: 'Save and continue' }).click()
     await credentialStep.waitFor({ state: 'detached', timeout: 15_000 })
+    const firstModel = page.getByRole('dialog', { name: 'Choose a model to start with', exact: true })
+    await expect.poll(() => firstModel.getByRole('combobox', { name: 'Model', exact: true }).inputValue()).toBe('deepseek-flash')
+    await compareOrRefreshGolden(FIRST_MODEL_EXPECTED,
+      await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
+    await firstModel.getByRole('button', { name: 'Start', exact: true }).click()
+    await firstModel.waitFor({ state: 'detached', timeout: 15_000 })
     expect(await page.locator('#root').evaluate(root => (root as HTMLElement).inert)).toBe(false)
 
     const stored = await readFile(join(scaffold.komovaHome, '.credentials.yaml'), 'utf8')
@@ -117,7 +124,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     acknowledgeReloadConnectionLoss(tripwire, secondReloadWarnings)
     await page.waitForSelector('[class*="frame"]', { timeout: 15_000 })
     expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title }).count()).toBe(0)
-    expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
+    expect(await page.getByRole('dialog', { name: 'Choose your AI provider' }).count()).toBe(0)
 
     // An old acknowledgement means materially revised copy: welcome returns,
     // while the already-configured provider step remains complete.
@@ -130,7 +137,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     await welcome.waitFor({ timeout: 15_000 })
     await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.en.continueLabel }).click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
-    expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
+    expect(await page.getByRole('dialog', { name: 'Choose your AI provider' }).count()).toBe(0)
 
     expect((await page.content()).includes(secret)).toBe(false)
     expect((await page.locator('body').ariaSnapshot()).includes(secret)).toBe(false)
@@ -159,7 +166,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
         if (document.querySelector(
           '[role="dialog"][aria-label="Preview Notice"], '
           + '[role="dialog"][aria-label="Get started"], '
-          + '[role="dialog"][aria-label="Add an API key to get started"]',
+          + '[role="dialog"][aria-label="Choose your AI provider"]',
         ) !== null) {
           sightings.push('chrome')
         }
@@ -197,7 +204,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     expect(await page.evaluate(() =>
       (window as unknown as { __takeoverSightings: string[] }).__takeoverSightings)).toEqual([])
     expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title }).count()).toBe(0)
-    expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
+    expect(await page.getByRole('dialog', { name: 'Choose your AI provider' }).count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
@@ -315,7 +322,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
   it('keeps the fixture inventory closed', async () => {
     await assertFixtureInventory(
       SNAPSHOT_DIR,
-      ['welcome.expected.md', 'sign-in.expected.md', 'missing.expected.md', 'models.expected.md', 'default-models.expected.md', 'empty.expected.md'],
+      ['welcome.expected.md', 'first-model.expected.md', 'missing.expected.md', 'models.expected.md', 'default-models.expected.md', 'empty.expected.md'],
     )
   })
 })

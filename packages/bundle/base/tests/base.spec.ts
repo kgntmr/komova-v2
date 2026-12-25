@@ -43,6 +43,7 @@ describe('kmv-base bundle', () => {
     expect(rows.find(row => row.id === 'web')?.config).toEqual({ fetchProvider: 'http' })
     expect(rows.find(row => row.id === 'web-deepseek-api')).toEqual({ id: 'web-deepseek-api', name: '@komova/kmv-web-deepseek-api' })
     expect(rows.find(row => row.id === 'web-fetch-http')).toBeDefined()
+    expect(rows.find(row => row.id === 'web-search-brave')).toEqual({ id: 'web-search-brave', name: '@komova/kmv-web-search-brave' })
     expect(rows.find(row => row.id === 'web-search-deepseek')).toMatchObject({
       name: '@komova/kmv-web-search-deepseek', config: { apiKeyEnv: 'DEEPSEEK_API_KEY' },
     })
@@ -51,6 +52,7 @@ describe('kmv-base bundle', () => {
     expect(manifest.dependencies).not.toHaveProperty('@komova/kmv-subagent-claude-code')
     expect(manifest.dependencies).toHaveProperty('@komova/kmv-web-fetch-http')
     expect(manifest.dependencies).toHaveProperty('@komova/kmv-web-deepseek-api')
+    expect(manifest.dependencies).toHaveProperty('@komova/kmv-web-search-brave')
     expect(manifest.dependencies).toHaveProperty('@komova/kmv-web-search-deepseek')
   })
 

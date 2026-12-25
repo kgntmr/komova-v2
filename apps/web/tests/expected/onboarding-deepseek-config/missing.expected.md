@@ -1,9 +1,45 @@
-- dialog "Add an API key to get started":
-  - heading "Add an API key to get started" [level=2]
-  - paragraph: Configure the official DeepSeek provider to start building.
-  - text: API key
-  - button "Authentication details": "?"
-  - textbox "API key":
-    - /placeholder: Enter your API key
+- dialog "Choose your AI provider":
+  - heading "Choose your AI provider" [level=2]
+  - paragraph: Pick a provider and enter your API key. You can add or change providers any time in Settings.
+  - text: Provider
+  - combobox "Provider":
+    - option "Select a provider" [disabled] [selected]
+    - option "ant-ling"
+    - option "anthropic"
+    - option "baseten"
+    - option "cerebras"
+    - option "deepseek"
+    - option "DeepSeek API"
+    - option "fireworks"
+    - option "github-copilot"
+    - option "google"
+    - option "groq"
+    - option "huggingface"
+    - option "kimi-coding"
+    - option "meta"
+    - option "minimax"
+    - option "minimax-cn"
+    - option "mistral"
+    - option "moonshotai"
+    - option "moonshotai-cn"
+    - option "nvidia"
+    - option "openai"
+    - option "opencode"
+    - option "opencode-go"
+    - option "openrouter"
+    - option "qwen-token-plan"
+    - option "qwen-token-plan-cn"
+    - option "qwen-token-plan-individual"
+    - option "qwen-token-plan-individual-cn"
+    - option "radius"
+    - option "together"
+    - option "vercel-ai-gateway"
+    - option "xai"
+    - option "xiaomi"
+    - option "xiaomi-token-plan-ams"
+    - option "xiaomi-token-plan-cn"
+    - option "xiaomi-token-plan-sgp"
+    - option "zai"
+    - option "zai-coding-cn"
   - button "Configure later"
   - button "Save and continue" [disabled]

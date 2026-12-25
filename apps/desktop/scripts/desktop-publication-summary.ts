@@ -25,6 +25,7 @@ function link(url: string, label = url): string { return `<a href="${text(url)}"
  * @param uploadWebsite Whether the selected operation also replaces the production website installer.
  * @param environment Deployment environment selected by the preparation job.
  * @param bucketOverride Bucket name used when website-only publication has no channel upload plan.
+ * @param origin Production download origin from the publishing configuration.
  * @returns GitHub-flavored Markdown with final URLs and upload-byte fingerprints, without credentials or local paths.
  */
 export async function desktopPublicationSummary(
@@ -33,7 +34,8 @@ export async function desktopPublicationSummary(
   approval: string,
   uploadWebsite: boolean,
   environment: ReturnType<typeof desktopDeploymentEnvironment>,
-  bucketOverride?: string,
+  bucketOverride: string | undefined,
+  origin: string,
 ): Promise<string> {
   const first = plans[0]?.plan
   const environmentName = first?.environment ?? source.preset
@@ -86,7 +88,7 @@ export async function desktopPublicationSummary(
     row('Packaging source', `${link(runUrl, `Packaging run #${source.runId} · attempt ${source.attempt}`)}<br>Source: ${code(`${source.sourceRef} @ ${source.commit}`)}<br>Packaging machine: ${code(source.runnerName)}`),
     target === 'linux-x64' ? row('AppImage integrity', 'Size and SHA-512 verified') : row('Signing and notarization', signingResult),
     ...(uploadWebsite && environmentName === 'production' ? [row('Fixed website installer',
-      `${link(desktopWebsiteInstallerUrl(target))}<br>Replaced by version ${code(version)}, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval.`)] : []),
+      `${link(desktopWebsiteInstallerUrl(target, origin))}<br>Replaced by version ${code(version)}, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval.`)] : []),
     '', automatic ? '### Automatic release steps' : '### After approval', '',
     ...(plans.length > 0 ? [
       '1. Check the build and the release target again; stop if they differ from the approved summary.',

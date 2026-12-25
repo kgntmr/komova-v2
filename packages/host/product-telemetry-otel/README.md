@@ -31,7 +31,7 @@ Mount the plugin in a Cordis composition with the application identity; override
 - name: '@komova/kmv-otel'
 - name: '@komova/kmv-host-product-telemetry-otel'
   config:
-    endpoint: https://dsh-otel-collector.deepseeksvc.com/v1/logs
+    endpoint: http://127.0.0.1:4318/v1/logs
     serviceName: komova
     serviceVersion: !!js process.env.KMV_APP_VERSION
     compression: gzip
@@ -40,7 +40,7 @@ Mount the plugin in a Cordis composition with the application identity; override
 
 | Field | Default | Meaning |
 |---|---|---|
-| `endpoint` | `https://dsh-otel-collector.deepseeksvc.com/v1/logs` | Full HTTP(S) logs URL |
+| `endpoint` | `http://127.0.0.1:4318/v1/logs` | Full HTTP(S) logs URL |
 | `serviceName`, `serviceVersion` | required | Application identity on the OTel resource |
 | `channel` | `dsh_otel_report` | Collector `x-channel` header |
 | `compression` | SDK environment | `gzip` or `none`; omission honors OTel compression environment variables |

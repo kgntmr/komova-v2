@@ -19,7 +19,7 @@ import { openSettings, APP_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/onboarding-usable-provider', import.meta.url))
 const DISMISSED_EXPECTED = join(SNAPSHOT_DIR, 'dismissed.expected.md')
 const MODE = webSnapshotMode()
-const CREDENTIAL_STEP = 'Add an API key to get started'
+const CREDENTIAL_STEP = 'Choose your AI provider'
 
 describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-run onboarding', () => {
   let scaffold: WebScaffold
@@ -44,9 +44,6 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
 
   it('closes the setup card without discarding the add card beside it', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-onboarding-setup-card-cancel'))
-    const signIn = page.getByRole('dialog', { name: 'Get started', exact: true })
-    await signIn.waitFor({ timeout: 15_000 })
-    await signIn.getByRole('button', { name: 'Add API Key', exact: true }).click()
     const credentialStep = page.getByRole('dialog', { name: CREDENTIAL_STEP })
     await credentialStep.waitFor({ timeout: 15_000 })
     await credentialStep.getByRole('button', { name: 'Configure later' }).click()

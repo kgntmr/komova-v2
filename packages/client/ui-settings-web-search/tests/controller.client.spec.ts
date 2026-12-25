@@ -3,7 +3,7 @@ import type { SettingsPathOpView } from '@komova/kmv-api-remotes/client'
 import { RemoteError, stubConfigForm, type StubConfigForm } from '@komova/kmv-client-test-runtime'
 import {
   WebSearchCardController,
-  type WebApiSettings, type WebLegacySettings, type WebProviderSelection,
+  type WebApiSettings, type WebBraveSettings, WebLegacySettings, type WebProviderSelection,
 } from '../src/client/web-search-card-controller.ts'
 
 /** Make the stub behave like a Host that accepts every write. */
@@ -72,16 +72,19 @@ function bench(options: { accept?: boolean; configured?: boolean | Record<string
   const web = stubConfigForm<WebProviderSelection>()
   const api = stubConfigForm<WebApiSettings>()
   const legacy = stubConfigForm<WebLegacySettings>()
+  const brave = stubConfigForm<WebBraveSettings>()
   if (options.accept === true) {
     acceptWrites(web)
     acceptWrites(api)
     acceptWrites(legacy)
   }
   const remote = remoteApi(options.configured ?? true)
-  const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, options.ctx ?? remote.ctx)
+  const controller = new WebSearchCardController({
+    web: web.scope, api: api.scope, legacy: legacy.scope, brave: brave.scope,
+  }, options.ctx ?? remote.ctx)
   const face = controller.inject()
   return {
-    web, api, legacy, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
+    web, api, legacy, brave, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
   }
 }
 
@@ -409,7 +412,9 @@ describe('WebSearchCardController legacy key', () => {
     web.publish({ status: 'ready', writable: true, value: LEGACY_SELECTION, base: LEGACY_SELECTION, user: {} })
     legacy.publish({ status: 'ready', writable: true, value: { apiKeyEnv: 'SERVED_KEY' }, base: {}, user: {} })
     const remote = remoteApi({ SERVED_KEY: true })
-    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, remote.ctx)
+    const controller = new WebSearchCardController({
+      web: web.scope, api: api.scope, legacy: legacy.scope, brave: stubConfigForm<WebBraveSettings>().scope,
+    }, remote.ctx)
     try {
       expect(remote.describe).toHaveBeenCalledExactlyOnceWith(['SERVED_KEY'])
       await vi.waitFor(() => { expect(controller.inject().hooks.webSearchCard.getSnapshot().legacyKey?.configured).toBe(true) })
@@ -1061,6 +1066,38 @@ describe('WebSearchCardController automatic selection', () => {
       await vi.waitFor(() => { expect(b.state().dirty).toBe(false) })
       expect(b.web.mutate).toHaveBeenLastCalledWith([{ op: 'unset', path: ['searchProvider'] }], undefined)
       expect(b.state().search).toMatchObject({ selected: '', auto: true })
+    } finally { b.controller.dispose() }
+  })
+})
+
+describe('WebSearchCardController Brave Search', () => {
+  const WITH_BRAVE = { ...SHIPPED_PROVIDERS, search: [...SHIPPED_PROVIDERS.search, { id: 'brave-search', title: 'Brave Search' }] }
+
+  it('lists Brave Search first and saves its key under its own reference with the selection', async () => {
+    const b = bench({ accept: true, configured: { DEEPSEEK_API_KEY: true } })
+    b.credentials.listProviders.mockResolvedValue({ ok: true, value: WITH_BRAVE })
+    try {
+      serve(b, { value: { fetchProvider: 'http' }, base: { fetchProvider: 'http' } })
+      await vi.waitFor(() => { expect(b.state().search.options.map(option => option.id)).toEqual(['brave-search', 'deepseek-search-api', 'deepseek-official']) })
+      expect(b.state().legacyKey).toBeUndefined()
+      b.face.selectProvider('searchProvider', 'brave-search')
+      await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'brave' }, legacyKey: { ref: 'BRAVE_API_KEY', configured: false } }) })
+      b.face.edit('legacyApiKey', 'brave-key')
+      b.face.save()
+      await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledExactlyOnceWith('BRAVE_API_KEY', 'brave-key') })
+    } finally { b.controller.dispose() }
+  })
+
+  it('follows a renamed key reference and drops a draft typed for another provider', async () => {
+    const b = bench({ accept: true })
+    b.credentials.listProviders.mockResolvedValue({ ok: true, value: WITH_BRAVE })
+    try {
+      serve(b, { value: LEGACY_SELECTION })
+      await vi.waitFor(() => { expect(b.state().search.options).toHaveLength(3) })
+      b.face.edit('legacyApiKey', 'deepseek-key')
+      b.brave.publish({ status: 'ready', writable: true, value: { apiKeyEnv: 'TEAM_BRAVE_KEY' }, base: {}, user: {} })
+      b.face.selectProvider('searchProvider', 'brave-search')
+      expect(b.state().legacyKey).toMatchObject({ ref: 'TEAM_BRAVE_KEY', text: '' })
     } finally { b.controller.dispose() }
   })
 })

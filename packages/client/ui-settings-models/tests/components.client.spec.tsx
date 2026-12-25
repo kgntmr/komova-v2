@@ -3590,7 +3590,7 @@ it('keeps an inherited profile endpoint ahead of dynamic provider configuration'
 it('renders the localized account row as signed in without an edit action', async () => {
   const scripted = scriptedFace({})
   const { controller } = await mountFace(scripted)
-  const row = controller.store.getSnapshot().rows[0]!
+  const row = controller.store.getSnapshot().rows.find(candidate => candidate.entry.provider === 'deepseek-official')!
   await act(async () => { controller.store.update((state) => {
     state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'komova-account' } }]
   }) })

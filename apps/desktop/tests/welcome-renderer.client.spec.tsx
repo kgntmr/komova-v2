@@ -11,7 +11,7 @@ import type { WelcomeSaveResult, WelcomeNotice } from '../src/welcome-api.ts'
 const html = readFileSync(join(import.meta.dirname, '../renderer/welcome.html'), 'utf8')
 afterEach(cleanup)
 
-function mount(language = 'en', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined)) {
+function mount(language = 'en', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), signIn = true) {
   cleanup()
   const stopAccount = vi.fn()
   const api = {
@@ -26,7 +26,7 @@ function mount(language = 'en', takeNotice = vi.fn<() => Promise<WelcomeNotice |
     saveApiKey: vi.fn<(value: string) => Promise<WelcomeSaveResult>>().mockResolvedValue({ ok: true }),
     skip: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   }
-  const mounted = render(<Welcome api={api} />)
+  const mounted = render(<Welcome api={api} signIn={signIn} />)
   const input = document.querySelector('input')!
   const button = (id: string) => document.querySelector<HTMLButtonElement>(id)!
   const enterKey = (value: string) => {
@@ -57,6 +57,19 @@ describe('desktop welcome presentation', () => {
     expect(view.document.activeElement).toBe(view.input)
     expect(view.input.type).toBe('password')
     await expect(view.copy()).toMatchFileSnapshot(`./expected/welcome/${language}-api-key.expected.txt`)
+  })
+
+  it('offers only a way into the workspace while sign-in is off', async () => {
+    const view = mount('en', undefined, false)
+    await expect(view.copy()).toMatchFileSnapshot('./expected/welcome/en-start.expected.txt')
+    view.api.skip.mockRejectedValueOnce(new Error('closed'))
+    fireEvent.click(view.button('#get-started'))
+    await vi.waitFor(() => { expect(view.document.querySelector('#start-error')!.textContent).toBe(view.api.messages.welcomeContinueFailed) })
+    fireEvent.click(view.button('#get-started'))
+    await vi.waitFor(() => { expect(view.button('#get-started').disabled).toBe(false) })
+    expect(view.api.skip).toHaveBeenCalledTimes(2)
+    expect(view.document.querySelector<HTMLElement>('#start-error')!.hidden).toBe(true)
+    expect(view.api.startSignIn).not.toHaveBeenCalled()
   })
 
   it('sends one trimmed key, prevents competing actions, and clears it after saving', async () => {

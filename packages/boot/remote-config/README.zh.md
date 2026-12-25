@@ -30,7 +30,7 @@ kind: "package-reference"
 - id: remote-config
   disabled: false
   config:
-    endpoint: https://harness.deepseek.com/api/v0/config
+    endpoint: https://config.example.com/api/v0/config
 ```
 
 响应采用 YAML，包含 `schema_version: 1`、非空 `revision` 和 `features`。支持的可选配置项为 `recommended_update_channel`（`stable`、`develop`、`nightly`）及 `auto_enable_experimental_plugins`（默认 `false`）。未知字段会被忽略。没有可用配置时不推荐任何渠道。revision 是不透明标识，不用于版本排序。

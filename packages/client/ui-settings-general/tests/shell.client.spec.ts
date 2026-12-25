@@ -44,7 +44,7 @@ const PRODUCT_SECTIONS: readonly string[] = ['general', 'models', 'agent-presets
 /** Onboarding steps the web-app roster registers, in coordinator order; both come from ui-settings-models. */
 const PRODUCT_ONBOARDING: readonly { id: string; order: number }[] = [
   { id: 'welcome-notice', order: -100 },
-  { id: 'deepseek-official', order: 0 },
+  { id: 'ai-provider', order: 0 },
 ]
 
 describe('ui-settings-general shell', () => {
@@ -114,6 +114,8 @@ describe('ui-settings-general shell', () => {
   })
 
   it('shows Account first only while signed in and removes it on sign-out', async ({ start }) => {
+    vi.stubGlobal('__KMV_CONTACT_CONFIG__', { signIn: true })
+    onTestFinished(() => { vi.unstubAllGlobals() })
     const c = await start()
     const { sections } = injectedOf(c).hooks
     await c.mock.streams.opened('account/watch', 1)

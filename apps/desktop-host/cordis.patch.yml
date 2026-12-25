@@ -1,5 +1,5 @@
 - insert:
     - id: remote-config
       name: '@komova/kmv-remote-config'
-      # Its default address belongs to DeepSeek. Set your own `endpoint` before turning it on.
+      # Komova serves no remote configuration. Set your own `endpoint` before turning it on.
       disabled: true

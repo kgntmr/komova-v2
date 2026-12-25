@@ -785,6 +785,7 @@
       "@komova/kmv-web-app": ["./packages/bundle/web-app/src"],
       "@komova/kmv-web-deepseek-api": ["./packages/web/web-deepseek-api/src"],
       "@komova/kmv-web-fetch-http": ["./packages/web/web-fetch-http/src"],
+      "@komova/kmv-web-search-brave": ["./packages/web/web-search-brave/src"],
       "@komova/kmv-web-search-deepseek": ["./packages/web/web-search-deepseek/src"],
       "@komova/kmv-webhook": ["./packages/experimental/webhook/src"],
       "@komova/kmv-webhook-github": ["./packages/experimental/webhook-github/src"],

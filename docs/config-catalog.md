@@ -884,12 +884,14 @@ export interface Config extends ContactConfig {
   developerTools: Volatile<boolean>
 }
 
-/** Questionnaire destination shared by Host and Client. */
+/** Public account options shared by Host and Client. */
 export interface ContactConfig {
   /** HTTPS questionnaire URL; override for a test form. */
   contactFormUrl: string
   /** Source name a questionnaire expects; empty for a plain page, which then receives no account or device facts. */
   contactSource: string
+  /** Whether this deployment offers account sign-in, with the account page, balance, and top-up that follow it. */
+  signIn: boolean
 }
 
 /** Persisted steps; a native top-up page leaves the durable step at credit. */
@@ -6394,8 +6396,8 @@ export type ApprovalPolicy = 'ask' | 'never'
  */
 export interface WebRuntimeConfig {
   /**
-   * Explicit search provider id. Omitted = the usable DeepSeek provider assigned to the route of the model
-   * request, and otherwise auto-select when exactly one usable.
+   * Explicit search provider id. Omitted = Brave Search while it is ready, then the usable DeepSeek provider
+   * assigned to the route of the model request, and otherwise auto-select when exactly one usable.
    */
   readonly searchProvider: Volatile<string | undefined>
   /** Explicit fetch provider id. Omitted = auto-select when exactly one usable. */
@@ -6513,6 +6515,28 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-web-fetch-http -->
+
+<!-- BEGIN GENERATED config-catalog:@komova/kmv-web-search-brave -->
+<a id="komovakmv-web-search-brave"></a>
+
+## `@komova/kmv-web-search-brave`
+
+- `inject`: `web`
+- `refs`: `Volatile` (`@komova/cordis`)
+- `source`: [`packages/web/web-search-brave/src/index.ts`](../packages/web/web-search-brave/src/index.ts)
+
+```ts config-catalog
+/** Plugin config; every field has a default. */
+export interface Config {
+  /** Credential reference holding the Brave Search API key; defaults to `BRAVE_API_KEY`. */
+  apiKeyEnv: Volatile<string>
+  /** Results requested per search, 1 to 20. */
+  count: Volatile<number>
+  /** Web Search API base; `/web/search` is appended. */
+  baseURL: Volatile<string>
+}
+```
+<!-- END GENERATED config-catalog:@komova/kmv-web-search-brave -->
 
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-web-search-deepseek -->
 <a id="komovakmv-web-search-deepseek"></a>

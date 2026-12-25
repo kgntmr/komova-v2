@@ -303,7 +303,7 @@ describe('reasoning levels in the model list', () => {
   const operations: ModelsOperations = {
     discoverModels: () => Promise.resolve({ kind: 'found', models: [] }),
     storeCredential: vi.fn(),
-    removeCredential: vi.fn(),
+    removeCredential: vi.fn(), startingModels: vi.fn(), saveDefaultModel: vi.fn(),
     writeSettings: vi.fn(),
   }
 

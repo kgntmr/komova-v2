@@ -202,7 +202,7 @@ it.each([
   const target = 'linux-x64'
   const artifacts = join(root, '.desktop-build', 'targets', target, 'artifacts')
   const config = join(root, 'config')
-  const origin = production ? 'https://download.deepseek.com' : 'https://updates.example.com'
+  const origin = production ? 'https://download.example.com' : 'https://updates.example.com'
   const id = 'a'.repeat(32)
   const prefix = production ? 'kmv-desk' : `kmv-desk/${id}`
   const commit = 'b'.repeat(40)
@@ -219,7 +219,7 @@ it.each([
   await mkdir(join(config, 'publishing'))
   await writeFile(join(config, `publishing/${preset}.json`), JSON.stringify({ origin, bucket: 'test-123', credentialsFile: join(root, 'absent'),
     ...(production ? { githubApp: { clientId: 'fixture', privateKeyFile: join(root, 'key') } } : {}) }))
-  await writeFile(join(config, `presets/${preset}.env`), production ? 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\n' : `KMV_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
+  await writeFile(join(config, `presets/${preset}.env`), production ? 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\nDOWNLOAD_PROD_ORIGIN=https://download.example.com\n' : `KMV_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
   await writeFile(join(root, 'package.json'), '{"version":"1.0.0"}')
   const record = { schemaVersion: 1, target, environment: preset, channel, version: '1.0.0',
     publicUrl: `${origin}/${prefix}/feeds/linux-x64/`, commit, dirty: false }
@@ -251,9 +251,9 @@ it.each([
     ['stable', 'develop', 'nightly'].map(name => `${prefix}/feeds/linux-x64/${name}-linux.yml`),
   )
   if (channel === 'stable') {
-    const installer = await prepareWebsiteInstaller(directory, manifest, { ...selected.route, runnerLabel: 'kmv-linux' }, 'owner/repo', 'test-123')
+    const installer = await prepareWebsiteInstaller(directory, manifest, { ...selected.route, runnerLabel: 'kmv-linux' }, 'owner/repo', 'test-123', 'https://download.example.com')
     try {
-      expect(installer.plan.publicUrl).toBe('https://download.deepseek.com/desktop/kmv-latest-linux-x64.AppImage')
+      expect(installer.plan.publicUrl).toBe('https://download.example.com/desktop/kmv-latest-linux-x64.AppImage')
       expect(installer.contentDisposition).toContain(filename)
     } finally {
       await installer.handle.close()
@@ -261,7 +261,7 @@ it.each([
   } else {
     await expect(prepareDesktopPublication({ ...inputs, DESKTOP_UPLOAD_WEBSITE: 'true' })).rejects.toThrow('stable')
   }
-  const rollout = await prepareDesktopRollout(directory, manifest, { KMV_DESKTOP_AUTO_UPDATE_ENV: preset, DOWNLOAD_PROD_COS_BUCKET: 'test-123', DOWNLOAD_TEST_COS_BUCKET: 'test-123',
+  const rollout = await prepareDesktopRollout(directory, manifest, { KMV_DESKTOP_AUTO_UPDATE_ENV: preset, DOWNLOAD_PROD_ORIGIN: 'https://download.example.com', DOWNLOAD_PROD_COS_BUCKET: 'test-123', DOWNLOAD_TEST_COS_BUCKET: 'test-123',
     DOWNLOAD_TEST_ORIGIN: origin, DOWNLOAD_TEST_RELEASE_ID: id }, 'nightly')
   expect(rollout.expected).not.toContain('stale.7z')
   const objects = new Map<string, DesktopRemoteObject>()

@@ -3,7 +3,7 @@
       name: '@komova/kmv-experimental-speech-to-text'
       config:
         defaultProvider: auto
-        autoOrder: [deepseek-asr, sensevoice-local]
+        autoOrder: [sensevoice-local, deepseek-asr]
     - id: speech-to-text-sensevoice
       disabled: !!js process.platform === 'win32' && process.arch === 'arm64'
       name: '@komova/kmv-experimental-speech-to-text-sensevoice'

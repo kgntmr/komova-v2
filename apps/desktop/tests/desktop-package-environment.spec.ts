@@ -32,7 +32,7 @@ describe('Desktop local packaging configuration', () => {
     await withDirectory(async (directory) => {
       await mkdir(join(directory, 'presets'))
       const settings = preset === 'test' ? RELEASE : { KMV_DESKTOP_APP_ID: RELEASE.KMV_DESKTOP_APP_ID,
-        KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com' }
+        KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com' }
       await writeFile(join(directory, 'presets', `${preset}.env`),
         Object.entries({ ...settings, KMV_DESKTOP_AUTO_UPDATE_ENV: preset }).map(([key, value]) => `${key}=${value}`).join('\n'))
       const selected = loadDesktopPackageEnvironment('linux', { KMV_PACKAGING_PRESET: preset,

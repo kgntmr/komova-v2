@@ -10,6 +10,7 @@
 # This scenario exercises the account launcher after initial setup.
 - id: ui-settings-account
   config:
+    signIn: true
     step: done
     completion: completed
 - id: ui-account-notifications

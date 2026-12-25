@@ -21,7 +21,7 @@ export const en = {
   'notice.api-key-invalid': 'The DeepSeek API key is invalid. Replace it in model settings',
   'notice.quota-exceeded': 'Your DeepSeek balance is too low to continue reading',
   'notice.text-rejected': 'This content cannot be read aloud',
-  'settings.signInRequired': 'Sign in to Komova or configure an API key to show the Read aloud button under replies',
+  'settings.signInRequired': 'Add a DeepSeek API key in Models to show the Read aloud button under replies',
   'settings.signIn': 'Sign in to Komova',
   'settings.unavailable': 'Speech synthesis is not ready, so replies cannot be read aloud yet',
   'settings.billing': 'Reading aloud uses DeepSeek cloud speech synthesis, billed per submitted character to your Komova account or API key. A reply is submitted one segment at a time, and stopping a reading submits no further segments.',

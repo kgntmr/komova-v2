@@ -55,6 +55,7 @@ function injectedOf(entry: { inject?: (() => object) | undefined }): object {
   return injected
 }
 beforeEach(() => {
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
   vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test')
   vi.stubGlobal('screen', { width: 1512, height: 982 })
   vi.stubGlobal('devicePixelRatio', 2)
@@ -124,7 +125,7 @@ it('claims account balance notices from the frame-wide quota chain and declines 
 }, 60_000)
 
 it('shares account actions across seats, publishes dialog ownership, and opens contextual support', async ({ start }) => {
-  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/?prefill_device_model=old&hide_device_model=1', contactSource: 'komova' })
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/?prefill_device_model=old&hide_device_model=1', contactSource: 'komova', signIn: true })
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   vi.stubGlobal('kmvDesktop', {})
   const c = await start()
@@ -179,7 +180,7 @@ it('shares account actions across seats, publishes dialog ownership, and opens c
 }, 60_000)
 
 it('prefills the native device description from the Desktop bridge on every click', async ({ start }) => {
-  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app' })
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app', signIn: true })
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const deviceInfo = vi.fn(async () => 'platform=darwin; os=15.0; app_arch=arm64; cpu=Apple M3; memory_gib=16.0')
   vi.stubGlobal('kmvDesktop', { deviceInfo })
@@ -202,7 +203,7 @@ it('prefills the native device description from the Desktop bridge on every clic
 }, 60_000)
 
 it('opens the questionnaire with screen resolution when the native read fails', async ({ start }) => {
-  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app' })
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app', signIn: true })
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const deviceInfo = vi.fn(async (): Promise<string> => { throw new Error('platform ipc unavailable') })
   vi.stubGlobal('kmvDesktop', { deviceInfo })
@@ -217,7 +218,7 @@ it('opens the questionnaire with screen resolution when the native read fails', 
 }, 60_000)
 
 it('reports the account sampled by the click when a native read outlasts a sign-out', async ({ start }) => {
-  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app' })
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { contactFormUrl: 'https://example.test/form/', contactSource: 'app', signIn: true })
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const device = Promise.withResolvers<string>()
   vi.stubGlobal('kmvDesktop', { deviceInfo: vi.fn(() => device.promise) })
@@ -704,3 +705,15 @@ it('ignores a delayed iterator rejection after the account plugin has unloaded',
   await c.flush()
   expect(actions.hooks.account.getSnapshot()).toMatchObject({ view: undefined, failed: false })
 })
+
+it('offers settings and feedback without any account surface while sign-in is off', async ({ start }) => {
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, {})
+  const c = await start()
+  expect(operations(c).signInOffered).toBe(false)
+  expect(c.ctx.accountUi.signInOffered).toBe(false)
+  expect(c.mock.streams.end('account/watch')).toBe(0)
+  expect(c.ctx.get('accountSignIn')).toBeUndefined()
+  expect(quotaNoticeEntry(c)).toBeUndefined()
+  expect(greetingEntry(c)).toBeUndefined()
+  expect(c.ctx.slots.entries('settings.models.sign-in')).toHaveLength(0)
+}, 60_000)

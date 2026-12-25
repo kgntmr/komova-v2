@@ -13,3 +13,8 @@ it.each([
   expect(active).toContain('speech-to-text-deepseek')
   expect(active.includes('speech-to-text-sensevoice')).toBe(local)
 })
+
+it('tries recognition on this machine before the cloud', () => {
+  const speech = patch.flatMap(change => change.insert ?? []).find(row => row.id === 'speech-to-text')
+  expect(speech?.config).toEqual({ defaultProvider: 'auto', autoOrder: ['sensevoice-local', 'deepseek-asr'] })
+})

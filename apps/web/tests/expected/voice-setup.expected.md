@@ -1,7 +1,6 @@
 - dialog "Prepare speech recognition":
   - heading "Prepare speech recognition" [level=2]
   - button "Cancel"
-  - paragraph: Sign in to Komova or configure an API key to use cloud recognition without downloading models. You can also download a local model so recordings stay on the machine running Komova.
+  - paragraph: Download a local model so recordings stay on the machine running Komova. To use cloud recognition without a download, add a DeepSeek API key in Models.
   - button "Later"
   - button "Download local model"
-  - button "Sign in to Komova"

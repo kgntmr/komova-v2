@@ -1540,7 +1540,8 @@ describe('web tools offered by route readiness', () => {
     await create('web-search-unloaded')
     deferred = true
     ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
-    expect(pending).toHaveLength(1)
+    // Selection asks Brave Search whether it is ready first, so this provider is asked a moment later.
+    await vi.waitFor(() => { expect(pending).toHaveLength(1) })
     await fiber.dispose()
     pending[0]?.reject(new Error('settled after unload'))
     await settle()

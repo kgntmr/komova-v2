@@ -88,7 +88,8 @@ export async function prepareDesktopPublication(
   const environment = source.preset === 'test'
     ? { KMV_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
       DOWNLOAD_TEST_RELEASE_ID: source.testReleaseId ?? '', DOWNLOAD_TEST_COS_BUCKET: config.bucket }
-    : { KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_COS_BUCKET: config.bucket }
+    : { KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: config.origin,
+      DOWNLOAD_PROD_COS_BUCKET: config.bucket }
   const plans = []
   for (const channel of channels) {
     const plan = await createDesktopUploadPlan(source.target, {
@@ -198,7 +199,7 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === import.meta.fi
       }
       if (env.GITHUB_STEP_SUMMARY && !env.DESKTOP_APPROVED_PACKAGE) await appendFile(env.GITHUB_STEP_SUMMARY,
         await desktopPublicationSummary(manifest.source, plans, approval, uploadWebsite,
-          deploymentEnvironmentSchema.parse(route.deploymentEnvironment), config.bucket))
+          deploymentEnvironmentSchema.parse(route.deploymentEnvironment), config.bucket, config.origin))
       process.stdout.write(`desktop publish: verified ${route.target} ${manifest.source.version}; no credentials read or COS requests made\n`)
     } else {
       if (!channelsRequested) throw new Error('desktop publish: no update channel selected for COS feed publication')

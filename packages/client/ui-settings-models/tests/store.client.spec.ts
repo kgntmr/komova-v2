@@ -41,13 +41,13 @@ it.each([false, true])('retains configuration diagnostics when the route is acti
   }])
 })
 
-it('places account and official before third-party providers', () => {
-  const providers = ['custom', 'deepseek-official', 'komova-account', 'openai']
+it('lists providers by name after the signed-in account, preferring none', () => {
+  const providers = ['openai', 'deepseek-official', 'komova-account', 'custom']
   const directory = providers.map(provider => ({
     provider, displayName: provider, settingsNs: 'fixture', settingsPath: [],
   }))
   expect(joinProviderDirectory([], directory).map(row => row.provider))
-    .toEqual(['komova-account', 'deepseek-official', 'custom', 'openai'])
+    .toEqual(['komova-account', 'custom', 'deepseek-official', 'openai'])
   expect(directory.map(row => row.provider)).toEqual(providers)
 })
 
@@ -265,9 +265,8 @@ describe('ModelsSettingsStore', () => {
     expect(state.status).toBe('ready')
     expect(state.writable).toBe(true)
     expect(state.credentialError).toBeNull()
-    // Named references first (rows order), then the derived <ROUTE>_API_KEY
-    // of every row whose profile names none — one batched describe.
-    expect(seenRefs).toEqual([['DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GHOST_API_KEY']])
+    // Each row's named reference, or its derived <ROUTE>_API_KEY, in row order — one batched describe.
+    expect(seenRefs).toEqual([['ANTHROPIC_API_KEY', 'DEEPSEEK_API_KEY', 'GHOST_API_KEY', 'OPENAI_API_KEY']])
     const byProvider = new Map(state.rows.map(row => [row.entry.provider, row]))
     expect(byProvider.get('deepseek-official')).toMatchObject({
       configured: true,

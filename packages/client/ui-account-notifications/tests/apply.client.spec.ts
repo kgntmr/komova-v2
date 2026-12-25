@@ -5,6 +5,7 @@ import { ok } from '@komova/kmv-remote-mock'
 import { RemoteError } from '@komova/kmv-typert-protocol'
 import { createClientTest, type TestClient, webApp } from '@komova/kmv-client-test-runtime/src/assembly/index.ts'
 import type { AccountNotificationBatch, AccountNotificationId, AccountDetails, AccountView, SignInAttemptId } from '@komova/kmv-komova-account/types'
+import { CONTACT_CONFIG_GLOBAL } from '@komova/kmv-client-ui-settings-account/src/contact-config.ts'
 import type { AccountSectionInjected } from '@komova/kmv-client-ui-settings-account/client'
 import type { AccountNotificationsInjected } from '../src/client/AccountNotifications.tsx'
 import type { Context } from '@komova/cordis'
@@ -35,7 +36,7 @@ function notificationOperations(c: TestClient): AccountNotificationsInjected {
   const injected: object = c.ctx.slots.entries('settings.launcher.notifications')[0]!.inject!()
   return injected as AccountNotificationsInjected
 }
-beforeEach(() => { vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test') })
+beforeEach(() => { vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test'); vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true }) })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('reads the unnotified bonus in the active locale and acknowledges only after the card renders', async ({ start }) => {

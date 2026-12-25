@@ -9,5 +9,6 @@
 # The scenario signs in from the account menu after initial setup.
 - id: ui-settings-account
   config:
+    signIn: true
     step: done
     completion: completed

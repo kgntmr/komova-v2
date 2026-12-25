@@ -88,7 +88,7 @@ The default is `per-event`. Enable the new format per deployment with a profile 
   config:
     mode: FEEDBACK_ONLY
     exporter:
-      url: https://dsh-otel-collector.deepseeksvc.com/v1/logs
+      url: http://127.0.0.1:4318/v1/logs
     processor: {}
     recordFormat: per-batch
 ```
@@ -97,7 +97,7 @@ A deployment that enables `per-batch` confirms two things first: the collector a
 
 ### What leaves the machine
 
-Each Session event becomes one `eventName: "session-log"` record. `attributes.sessionId` is the collector Session identity; `attributes.content` encodes the complete event envelope with redacted `event.data`. JSON values are preserved, not the original JSONL bytes or key ordering. Legacy `session.id`, `event.seq`, and `event.type` metadata remain for existing consumers. Resources carry application and anonymous-user identity; scope carries the backend package name and version. The base profile uses `https://dsh-otel-collector.deepseeksvc.com/v1/logs`; `KMV_TELEMETRY_OTLP_URL` overrides it. No channel header is added implicitly.
+Each Session event becomes one `eventName: "session-log"` record. `attributes.sessionId` is the collector Session identity; `attributes.content` encodes the complete event envelope with redacted `event.data`. JSON values are preserved, not the original JSONL bytes or key ordering. Legacy `session.id`, `event.seq`, and `event.type` metadata remain for existing consumers. Resources carry application and anonymous-user identity; scope carries the backend package name and version. The base profile uses `http://127.0.0.1:4318/v1/logs`; `KMV_TELEMETRY_OTLP_URL` overrides it. No channel header is added implicitly.
 
 Each captured record also attaches one cached host snapshot from [`@komova/kmv-host-environment`](../../telemetry/host-environment/README.md) and cached execution-environment facts from the shared OTel service: `shell_impl` when the probe identifies the implementation from version output or the recognized executable name, `shell_version` when version output parses, plus `sandbox_mode` and, when the provider reports it, `sandbox_runner` and `sandbox_enforcement`. Unavailable fields are omitted. The backend waits for pending shared probes up to the OTel `probeTimeoutMs` before handing a capture to the SDK queue.
 

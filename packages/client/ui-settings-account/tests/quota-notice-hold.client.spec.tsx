@@ -59,6 +59,7 @@ function sectionOperations(account: AccountSnapshot, pages: PlatformPages): Acco
     hooks: {
       account: { getSnapshot: () => account, subscribe: () => () => {} },
     },
+    signInOffered: true,
     openPlatformPage: pages.open,
     refreshAccount: async () => {},
     avatarFailed: () => {},

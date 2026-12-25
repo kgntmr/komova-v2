@@ -3285,6 +3285,9 @@ importers:
       '@komova/kmv-web-fetch-http':
         specifier: workspace:*
         version: link:../../web/web-fetch-http
+      '@komova/kmv-web-search-brave':
+        specifier: workspace:*
+        version: link:../../web/web-search-brave
       '@komova/kmv-web-search-deepseek':
         specifier: workspace:*
         version: link:../../web/web-search-deepseek
@@ -4016,6 +4019,9 @@ importers:
       '@komova/kmv-deliverable-file-references':
         specifier: workspace:*
         version: link:../../deliverables/deliverable-file-references
+      '@komova/kmv-dev-context':
+        specifier: workspace:*
+        version: link:../../context/dev-context
       '@komova/kmv-device-hub':
         specifier: workspace:*
         version: link:../../host/device-hub
@@ -4028,9 +4034,6 @@ importers:
       '@komova/kmv-frame-forwarding':
         specifier: workspace:*
         version: link:../../shared-texture/frame-forwarding
-      '@komova/kmv-dev-context':
-        specifier: workspace:*
-        version: link:../../context/dev-context
       '@komova/kmv-host-authentication-token':
         specifier: workspace:*
         version: link:../../host/authentication-token
@@ -10339,6 +10342,46 @@ importers:
         specifier: workspace:*
         version: link:../../session/working-directory
 
+  packages/context/dev-context:
+    dependencies:
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@komova/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@komova/kmv-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@komova/kmv-agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@komova/kmv-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@komova/kmv-exec-host-policy':
+        specifier: workspace:*
+        version: link:../../experimental/exec-host-policy
+      '@komova/kmv-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@komova/kmv-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@komova/kmv-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@komova/kmv-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@komova/kmv-web-app':
+        specifier: workspace:*
+        version: link:../../bundle/web-app
+      '@komova/kmv-working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+
   packages/context/file-reference:
     devDependencies:
       '@komova/cordis':
@@ -10405,46 +10448,6 @@ importers:
       '@komova/kmv-tools':
         specifier: workspace:*
         version: link:../../core/tools
-      '@komova/kmv-working-directory':
-        specifier: workspace:*
-        version: link:../../session/working-directory
-
-  packages/context/dev-context:
-    dependencies:
-      zod:
-        specifier: 4.6.6
-        version: 4.6.6
-    devDependencies:
-      '@komova/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@komova/kmv-agent':
-        specifier: workspace:*
-        version: link:../../core/agent
-      '@komova/kmv-agent-loop-testkit':
-        specifier: workspace:*
-        version: link:../../test-support/agent-loop-testkit
-      '@komova/kmv-brand':
-        specifier: workspace:*
-        version: link:../../util/brand
-      '@komova/kmv-exec-host-policy':
-        specifier: workspace:*
-        version: link:../../experimental/exec-host-policy
-      '@komova/kmv-llm':
-        specifier: workspace:*
-        version: link:../../llm/llm
-      '@komova/kmv-session':
-        specifier: workspace:*
-        version: link:../../core/session
-      '@komova/kmv-session-projection':
-        specifier: workspace:*
-        version: link:../../session/session-projection
-      '@komova/kmv-system-prompt':
-        specifier: workspace:*
-        version: link:../../core/system-prompt
-      '@komova/kmv-web-app':
-        specifier: workspace:*
-        version: link:../../bundle/web-app
       '@komova/kmv-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
@@ -24523,6 +24526,22 @@ importers:
         specifier: workspace:*
         version: link:../web
 
+  packages/web/web-search-brave:
+    dependencies:
+      '@komova/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@komova/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@komova/kmv-credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@komova/kmv-web':
+        specifier: workspace:*
+        version: link:../web
+
   packages/web/web-search-deepseek:
     dependencies:
       '@komova/schemastery':
@@ -25097,6 +25116,9 @@ importers:
       '@komova/kmv-web-fetch-http':
         specifier: workspace:*
         version: link:../../packages/web/web-fetch-http
+      '@komova/kmv-web-search-brave':
+        specifier: workspace:*
+        version: link:../../packages/web/web-search-brave
       '@komova/kmv-web-search-deepseek':
         specifier: workspace:*
         version: link:../../packages/web/web-search-deepseek

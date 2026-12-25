@@ -15,7 +15,7 @@ Check the details below, then select **Review deployments**, choose <code>deskto
 | Update YAML | <a href="https&#58;//download.example.com/kmv-desk/feeds/win-x64/stable.yml">https&#58;//download.example.com/kmv-desk/feeds/win-x64/stable.yml</a><br>This release updates the file. Before approval it may be missing or still name the old version. |
 | Packaging source | <a href="https&#58;//github.com/owner/repo/actions/runs/20/attempts/3">Packaging run #20 · attempt 3</a><br>Source: <code>kmv-v1.0.0 @ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code><br>Packaging machine: <code>windows-publisher</code> |
 | Signing and notarization | EXE signature verified |
-| Fixed website installer | <a href="https&#58;//download.deepseek.com/desktop/kmv-latest-windows-x64.exe">https&#58;//download.deepseek.com/desktop/kmv-latest-windows-x64.exe</a><br>Replaced by version <code>1.0.0</code>, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval. |
+| Fixed website installer | <a href="https&#58;//download.example.com/desktop/kmv-latest-windows-x64.exe">https&#58;//download.example.com/desktop/kmv-latest-windows-x64.exe</a><br>Replaced by version <code>1.0.0</code>, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval. |
 
 ### After approval
 

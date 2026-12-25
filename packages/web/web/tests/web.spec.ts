@@ -242,6 +242,45 @@ describe('WebRuntime execution resolution', () => {
     })
   })
 
+  describe('with Brave Search registered and none configured', () => {
+    /** Mount the seam with Brave Search, answering `ready`, beside both DeepSeek search providers. */
+    async function mountBrave(ready: boolean, config: Parameters<typeof mountWeb>[0] = {}): Promise<WebRuntime> {
+      const { web } = await mountWeb(config)
+      for (const id of ['deepseek-search-api', 'deepseek-official']) {
+        web.registerSearchProvider(makeSearchProvider(id, available, () => Promise.resolve(searchResult(id))))
+      }
+      web.registerSearchProvider({
+        ...makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))), ready: () => Promise.resolve(ready),
+      })
+      return web
+    }
+
+    it.each([undefined, 'openai', 'deepseek-official'])('runs Brave Search on the %s route while its key is configured', async (llmProvider) => {
+      const web = await mountBrave(true)
+      await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } })).resolves.toMatchObject({ content: 'brave' })
+    })
+
+    it('follows the DeepSeek route rules while Brave Search has no key', async () => {
+      const web = await mountBrave(false)
+      await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'deepseek-search-api' })
+      await expect(web.search({ query: 'q', llmProvider: 'deepseek-official' })).resolves.toMatchObject({ content: 'deepseek-official' })
+    })
+
+    it('leaves a configured provider in charge', async () => {
+      const web = await mountBrave(true, { searchProvider: 'deepseek-search-api' })
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'deepseek-search-api' })
+    })
+
+    it('selects an unready Brave Search only when nothing else is usable', async () => {
+      const { web } = await mountWeb()
+      web.registerSearchProvider({
+        ...makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))), ready: () => Promise.resolve(false),
+      })
+      await expect(web.searchReady('openai')).resolves.toBe(false)
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'brave' })
+    })
+  })
+
   it('runs the selected provider and returns its result', async () => {
     const { web } = await mountWeb()
     web.registerSearchProvider(makeSearchProvider('exa', available, () => Promise.resolve(

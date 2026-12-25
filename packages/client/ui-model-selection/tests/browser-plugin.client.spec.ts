@@ -297,7 +297,7 @@ describe('ui-model-selection dual entry', () => {
     expect(b.popup().searchLabels?.()).toEqual({ placeholder: 'Search models…', empty: 'No models available.', noResults: 'No matching models.' })
   })
 
-  it('orders popup provider groups account-first while retaining third-party catalog order', async () => {
+  it('orders popup provider groups account-first and every other provider by name', async () => {
     const b = await bench()
     try {
       b.setGroups([

@@ -5,7 +5,7 @@ import type { SettingsFormLabels } from '@komova/kmv-client-ui-primitives/client
 /** Locale keys the page renders. */
 export type WebSearchSettingsLocaleKey =
   | 'title' | 'description' | 'searchSection' | 'fetchSection'
-  | 'providerDeepSeek' | 'providerLocal' | 'providerDeepSeekFetch' | 'providerMissing' | 'providerAuto' | 'searchAutoHint'
+  | 'providerBrave' | 'braveKeyHint' | 'providerDeepSeek' | 'providerLocal' | 'providerDeepSeekFetch' | 'providerMissing' | 'providerAuto' | 'searchAutoHint'
   | 'providerLegacy' | 'legacyKeyHint' | 'maxUses' | 'maxUsesHint' | 'invalidMaxUses'
   | 'providersFailed' | 'providersLoading' | 'retry'
   | 'pluginProviderHint' | 'searchGuide' | 'searchGuideUrl'
@@ -23,6 +23,8 @@ export const en: Record<WebSearchSettingsLocaleKey, string> = {
   description: 'Choose the providers web search and web fetch use.',
   searchSection: 'Web search provider',
   fetchSection: 'Web fetch provider',
+  providerBrave: 'Brave Search',
+  braveKeyHint: 'Saved as {ref} on the machine running Komova and sent only to Brave.',
   providerDeepSeek: 'DeepSeek Search API',
   providerLegacy: 'DeepSeek server-side search',
   legacyKeyHint: 'Uses the signed-in account on account-model requests; otherwise uses this API key ({ref}), shared with Models by default.',
@@ -33,7 +35,7 @@ export const en: Record<WebSearchSettingsLocaleKey, string> = {
   providerDeepSeekFetch: 'DeepSeek Fetch API',
   providerMissing: '{id} (not loaded)',
   providerAuto: 'Automatic',
-  searchAutoHint: "Follows the conversation's model: DeepSeek models use DeepSeek server-side search, which has no per-search charge; other models use DeepSeek Search API.",
+  searchAutoHint: "Uses Brave Search while its API key is configured. Otherwise follows the conversation's model: DeepSeek models use DeepSeek server-side search, which has no per-search charge; other models use DeepSeek Search API.",
   providersFailed: 'Could not load all options',
   providersLoading: 'Loading options…',
   retry: 'Retry',

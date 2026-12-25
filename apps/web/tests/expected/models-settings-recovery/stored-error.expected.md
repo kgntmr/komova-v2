@@ -11,6 +11,14 @@
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
+      - text: acme-gateway Custom
+      - button "Edit acme-gateway": Edit
+      - button "Delete acme-gateway": Delete
+      - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
+      - paragraph:
+        - link "Model configuration guide":
+          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
+    - listitem:
       - text: openrouter
       - button "Edit openrouter": Edit
       - button "Delete openrouter": Delete
@@ -22,14 +30,6 @@
       - text: zai
       - button "Edit zai": Edit
       - button "Delete zai": Delete
-    - listitem:
-      - text: acme-gateway Custom
-      - button "Edit acme-gateway": Edit
-      - button "Delete acme-gateway": Delete
-      - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
-      - paragraph:
-        - link "Model configuration guide":
-          - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
   - button "Add model provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]

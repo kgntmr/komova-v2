@@ -46,7 +46,7 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `searchProvider` | （未设置） | 固定的搜索提供方 id；未设置时优先使用[请求的模型路由](#provider-selection)对应的可用 DeepSeek 提供方，否则仅在恰好一个可用时自动选择 |
+| `searchProvider` | （未设置） | 固定的搜索提供方 id；未设置时优先使用已配置密钥的 Brave Search，其次是[请求的模型路由](#provider-selection)对应的可用 DeepSeek 提供方，否则仅在恰好一个可用时自动选择 |
 | `fetchProvider` | （未设置） | 固定的抓取提供方 id；未设置时仅在恰好一个可用时自动选择 |
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-web)是每个受支持字段及其 JSDoc 的穷尽式真源。
@@ -80,7 +80,7 @@ const page = await ctx.web.fetch({ url: 'https://example.com' })
 | 无 id，没有可用提供方 | `WEB_PROVIDER_UNAVAILABLE` |
 | 无 id，多个可用提供方 | `WEB_PROVIDER_AMBIGUOUS` |
 
-随附的 `deepseek-official` 与 `deepseek-search-api` 搜索 id 分别选择旧版 Messages 搜索与直接 Search API。没有配置搜索提供方时，为 `deepseek-official` 或 `komova-account` 模型路由上的模型请求发起的搜索优先使用 `deepseek-official`，因为 DeepSeek 不对 Messages 搜索按次收费；其他路由上的请求以及不服务于任何模型请求的搜索优先使用 `deepseek-search-api`。这一优先规则固定在本包中，仅在被优先的提供方已注册且可用时生效，因此没有这些提供方的组合按上表选择。[base 组合](../../bundle/base/cordis.patch.yml)挂载这两个提供方且不配置搜索提供方。已配置的 `searchProvider` 或 `$KMV_WEB_SEARCH_PROVIDER` 对所有路由生效。
+随附的 `deepseek-official` 与 `deepseek-search-api` 搜索 id 分别选择旧版 Messages 搜索与直接 Search API。没有配置搜索提供方时，只要 `brave-search` 有密钥，所有搜索都使用它。没有该密钥时，为 `deepseek-official` 或 `komova-account` 模型路由上的模型请求发起的搜索优先使用 `deepseek-official`，因为 DeepSeek 不对 Messages 搜索按次收费；其他路由上的请求以及不服务于任何模型请求的搜索优先使用 `deepseek-search-api`。这些优先规则固定在本包中，仅在被优先的提供方已注册且可用时生效，因此没有这些提供方的组合按上表选择。[base 组合](../../bundle/base/cordis.patch.yml)挂载这三个提供方且不配置搜索提供方。已配置的 `searchProvider` 或 `$KMV_WEB_SEARCH_PROVIDER` 对所有路由生效。
 
 提供方的可用性是一项廉价的局部检查——例如其 API 密钥是否存在——并且从不发起网络调用，因此选择保持快速且确定。
 
@@ -141,7 +141,7 @@ const fetchOffered = await ctx.web.fetchReady('deepseek-official')
 本包建立在一个刻意的分离之上：
 
 - **一个 seam，两个独立操作。** 搜索与抓取没有共享请求 schema 或业务逻辑，但它们共用一个服务，使提供方选择、取消、错误与产品配置只有一个归属方。并行的 `Search`／`Fetch` 方法对是有意为之。
-- **选择绝不依赖顺序。** 能力要么固定提供方 id，要么在恰好注册一个可用提供方时自动选择，未固定的搜索优先使用请求的模型路由对应的 DeepSeek 提供方；`search()`／`fetch()` 在执行时解析提供方。
+- **选择绝不依赖顺序。** 能力要么固定提供方 id，要么在恰好注册一个可用提供方时自动选择，未固定的搜索优先使用已有密钥的 Brave Search，其次是请求的模型路由对应的 DeepSeek 提供方；`search()`／`fetch()` 在执行时解析提供方。
 - **服务拥有结果上限。** `maxResults` 由 seam 在提供方返回后强制执行，因此超量返回的提供方绝不可能泄漏超出调用方要求的来源。
 
 ### 源码地图
@@ -195,7 +195,7 @@ const fetchOffered = await ctx.web.fetchReady('deepseek-official')
 - **没有可用性观测**：`listProviders()` 与 `web/providers-changed` 只报告哪些提供方已注册，不报告它们是否可用；没有能力状态查询，`searchReady()` 与 `fetchReady()` 只报告选中提供方的凭据就绪状态，选择失败时回答 true。可用性只能通过执行搜索或抓取并按抛出的 code 路由来观测，无提供方失败是通用的 `WEB_PROVIDER_UNAVAILABLE`，不枚举逐提供方原因。
 - **搜索请求只携带 `query`、`maxResults` 与 `llmProvider`**：提供方无关的控制项（新近程度、域名过滤条件、区域提示、搜索深度）暂缓至后端都能诚实支持时。
 - **`WebFetchBody` 没有 `pdf` 分支**：可提取文本的 PDF 支持属于明确的延期工作；封闭联合会使新增该分支成为跨 web 包、由编译强制执行的变更。
-- **按路由的搜索优先规则是固定的**：两条 DeepSeek 模型路由与两个 DeepSeek 搜索提供方 id 是本包中的常量，因此部署只能通过配置 `searchProvider` 改变结果；提供方无关的规则延期至出现第二组路由与提供方时。
+- **按路由的搜索优先规则是固定的**：Brave Search 的 id、两条 DeepSeek 模型路由与两个 DeepSeek 搜索提供方 id 是本包中的常量，因此部署只能通过配置 `searchProvider` 改变结果；提供方无关的规则延期至出现第二组路由与提供方时。
 - **提供方支持的页面提取不属于 `fetch()` 范围**：Firecrawl/Tavily 风格的 `web_extract` 能力延期，而不会扩展抓取操作。
 
 <a id="dev-note"></a>

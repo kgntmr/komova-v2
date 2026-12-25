@@ -230,7 +230,8 @@
 
     # OTel releases a Session-log prefix only after explicit user feedback,
     # regardless of model provider. Ordinary activity never triggers capture.
-    # KMV_TELEMETRY_OTLP_URL overrides the production endpoint. A non-empty
+    # KMV_TELEMETRY_OTLP_URL names your own collector; the default is one on
+    # this computer, so nothing leaves it unless you set an address. A non-empty
     # KMV_TELEMETRY_DISABLED — any value, including '0'/'false' — opts the
     # process out (the launchers patch the row disabled; config cannot disable
     # a row). Exports carry the Komova home's anonymous user id ($KMV_HOME/.anonymous-user-id,
@@ -249,7 +250,7 @@
         shutdownTimeoutMillis: 3000
         maxRequestBytes: 4000000
         exporter:
-          url: !!js process.env.KMV_TELEMETRY_OTLP_URL ?? 'https://dsh-otel-collector.deepseeksvc.com/v1/logs'
+          url: !!js process.env.KMV_TELEMETRY_OTLP_URL ?? 'http://127.0.0.1:4318/v1/logs'
           compression: gzip
           timeoutMillis: 1000
         processor:
@@ -524,6 +525,9 @@
       name: '@komova/kmv-web'
       config:
         fetchProvider: http
+
+    - id: web-search-brave
+      name: '@komova/kmv-web-search-brave'
 
     - id: web-search-deepseek
       name: '@komova/kmv-web-search-deepseek'

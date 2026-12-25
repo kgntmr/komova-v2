@@ -61,7 +61,7 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
     await expect(prepareDesktopPublication({ ...env, DESKTOP_UPLOAD_WEBSITE: 'true' }, signature))
       .rejects.toThrow('installer must be built for stable')
     expect(signatureChecks).toBe(1)
-    const summary = await desktopPublicationSummary(prepared.manifest.source, prepared.plans, 'c'.repeat(64), false, prepared.route.deploymentEnvironment!)
+    const summary = await desktopPublicationSummary(prepared.manifest.source, prepared.plans, 'c'.repeat(64), false, prepared.route.deploymentEnvironment!, undefined, 'https://download.example.com')
     await expect(summary).toMatchFileSnapshot(`./expected/publication-${target}.md`)
     const feed = preparedPlan.artifacts.find(file => file.channelMetadata)!
     expect(summary).toContain(createHash('sha256').update(feed.contents!).digest('hex'))
@@ -75,7 +75,7 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
       const stagedFeed = stagedPlan.artifacts.find(file => file.channelMetadata)!
       expect(load(stagedFeed.contents!)).toMatchObject({ stagingPercentage: Number(percentage) })
       expect(staged.approval).not.toBe(prepared.approval)
-      expect(await desktopPublicationSummary(staged.manifest.source, staged.plans, staged.approval, false, staged.route.deploymentEnvironment!)).toContain(`${percentage}%`)
+      expect(await desktopPublicationSummary(staged.manifest.source, staged.plans, staged.approval, false, staged.route.deploymentEnvironment!, undefined, 'https://download.example.com')).toContain(`${percentage}%`)
       await expect(prepareDesktopPublication({ ...env, DESKTOP_STAGING_PERCENTAGE: percentage,
         DESKTOP_APPROVED_PACKAGE: prepared.approval }, signature)).rejects.toThrow(/changed after approval/u)
     }
@@ -105,7 +105,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
     await writeFile(join(configRoot, 'presets/production.env'), 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\n')
     await writeFile(join(configRoot, 'publishing/production.json'), JSON.stringify({
-      edgeOneZoneId: 'zone-fixture', bucket: 'prod-1250000000', origin: 'https://download.deepseek.com',
+      edgeOneZoneId: 'zone-fixture', bucket: 'prod-1250000000', origin: 'https://download.example.com',
       credentialsFile: join(root, 'absent-credentials.json'),
     }))
     const commit = 'b'.repeat(40)
@@ -116,7 +116,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     await writeFile(join(artifacts, `${base}.dmg`), 'fixture DMG')
     await writeFile(join(artifacts, 'mac-arm64-release.json'), JSON.stringify({
       schemaVersion: 1, channel: 'stable', target: 'mac-arm64', environment: 'production', version: '1.0.0', commit, dirty: false,
-      publicUrl: 'https://download.deepseek.com/kmv-desk/feeds/mac-arm64/',
+      publicUrl: 'https://download.example.com/kmv-desk/feeds/mac-arm64/',
     }))
     await writeFile(join(artifacts, 'stable-mac.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.zip`, size: Buffer.byteLength(bytes),
@@ -141,7 +141,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     expect(dual.plans.map(entry => entry.plan.artifacts.find(file => file.channelMetadata)!.filename))
       .toEqual(['stable-mac.yml', 'develop-mac.yml', 'nightly-mac.yml'])
     const dualSummary = await desktopPublicationSummary(
-      dual.manifest.source, dual.plans, 'c'.repeat(64), true, dual.route.deploymentEnvironment!, dual.config.bucket,
+      dual.manifest.source, dual.plans, 'c'.repeat(64), true, dual.route.deploymentEnvironment!, dual.config.bucket, dual.config.origin,
     )
     await expect(dualSummary).toMatchFileSnapshot('./expected/publication-three-channels.md')
     expect(dualSummary).toContain('<code>stable</code>, <code>develop</code>, <code>nightly</code>')
@@ -188,7 +188,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     expect((await readFile(publishOutput, 'utf8')).match(/^record=/gmu)).toHaveLength(3)
     expect(objects.get('kmv-desk/feeds/mac-arm64/stable-mac.yml')?.contents).toContain('version: 1.0.0')
     expect(objects.get('kmv-desk/feeds/mac-arm64/develop-mac.yml')?.contents)
-      .toContain('https://download.deepseek.com/kmv-desk/bin/mac-arm64/develop/')
+      .toContain('https://download.example.com/kmv-desk/bin/mac-arm64/develop/')
 
     const completed = dual.plans.filter(({ channel }) => channel !== 'nightly')
     await executeDesktopChannelPublications({ ...dual, plans: completed }, env, {

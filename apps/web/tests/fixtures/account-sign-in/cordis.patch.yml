@@ -1,0 +1,4 @@
+# The shipped composition offers no account sign-in; scenarios about the account turn it on.
+- id: ui-settings-account
+  config:
+    signIn: true

@@ -28,7 +28,7 @@ it.each([['stable', 'arm64'], ['stable', 'x64'], ['develop', 'arm64'], ['develop
   const version = `${desktopBuildVersionPrefix(manifest.version)}20261103.1`
   const config = createElectronBuilderConfig({
     KMV_DESKTOP_APP_ID: 'com.example.channel-test',
-    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
     KMV_DESKTOP_UPDATE_CHANNEL: channel,
     KMV_DESKTOP_BUILD_VERSION: version,
     KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
@@ -37,7 +37,7 @@ it.each([['stable', 'arm64'], ['stable', 'x64'], ['develop', 'arm64'], ['develop
     APPLE_KEYCHAIN_PROFILE: 'channel-test',
   }, 'darwin', arch)
   expect(config.extraMetadata).toMatchObject({ version, kmvDesktopUpdateChannel: channel })
-  expect(config.publish).toEqual([{ provider: 'generic', url: `https://download.deepseek.com/kmv-desk/feeds/mac-${arch}/`, channel }])
+  expect(config.publish).toEqual([{ provider: 'generic', url: `https://download.example.com/kmv-desk/feeds/mac-${arch}/`, channel }])
 })
 
 it.each(['stable', 'develop', 'nightly'] as const)('accepts a %s prerelease in an unsigned Windows x64 configuration', (channel) => {
@@ -45,7 +45,7 @@ it.each(['stable', 'develop', 'nightly'] as const)('accepts a %s prerelease in a
   const version = `${desktopBuildVersionPrefix(manifest.version)}20261103.1`
   const config = createElectronBuilderConfig({
     KMV_DESKTOP_APP_ID: 'com.example.channel-test',
-    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
     KMV_DESKTOP_UPDATE_CHANNEL: channel,
     KMV_DESKTOP_BUILD_VERSION: version,
     KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
@@ -60,7 +60,7 @@ it.each([
 ] as const)('with target override %s, uses %s for Electron, native files and Office', (override, expected) => {
   const config = createElectronBuilderConfig({
     KMV_DESKTOP_APP_ID: 'com.example.channel-test', KMV_DESKTOP_UNSIGNED: '1',
-    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
+    KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com', KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
     npm_config_arch: 'arm64', KMV_DESKTOP_TARGET_ARCH: override,
   }, 'win32', 'x64')
   expect(config).toHaveProperty('electronDist', join(import.meta.dirname, '..', '.desktop-build', 'targets', 'win-' + expected, 'electron'))

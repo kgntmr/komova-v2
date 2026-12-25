@@ -44,7 +44,7 @@
     - heading "Data management" [level=3]
     - text: Upload session log when using the official model API Help improve DeepSeek models and products.
     - switch "Upload session log when using the official model API"
-    - text: Import DeepSeek chats Import your chats from your Komova account or from a ZIP export of the DeepSeek website, and continue them in Komova.
+    - text: Import DeepSeek chats Import your chats from a ZIP export of the DeepSeek website, and continue them in Komova.
     - button "Import"
   - region "Version and updates":
     - heading "Version and updates" [level=3]

@@ -108,7 +108,9 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({})
+    scaffold = await launchWebScaffold({
+      extraOverlayPath: fileURLToPath(new URL('./fixtures/account-sign-in/cordis.patch.yml', import.meta.url)),
+    })
     const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd, workspaceTitle)
     const id = await seedSession(scaffold, await readFile(SEED, 'utf8'), 'sidebar-action-geometry')
     await workspace.attachSession(id)

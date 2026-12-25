@@ -2,9 +2,10 @@
 /** Account surfaces follow `account/watch` access: a revocation withdraws them and a later grant restores them. */
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AccountView } from '@komova/kmv-komova-account/types'
+import { CONTACT_CONFIG_GLOBAL } from '../src/contact-config.ts'
 import { apply, type AccountSectionInjected } from '../src/client/index.ts'
 
-afterEach(() => { vi.unstubAllEnvs() })
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
 type AccessEffect = (() => void) | Iterable<() => void>
 
@@ -104,6 +105,7 @@ it('withdraws every account surface and the account stream on revocation, and re
     ].map(name => [name, registered.get(name)]),
   )
   try {
+    vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
     apply(ctx as never)
     expect(new Set(guards.map(guard => guard.action))).toEqual(new Set(['account/watch']))
     grant(guards)
@@ -189,6 +191,7 @@ it('drops reads a revoked grant started, and the next grant shows no account sec
     },
   }
   try {
+    vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
     apply(ctx as never)
     grant(guards)
     firstFrames[0]!.release()
@@ -288,6 +291,7 @@ function revocationKomova(scripts: StreamScript[]) {
       },
     },
   }
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
   apply(ctx as never)
   return {
     guards, registered, accepted, getProfile, getNotifications, startSignIn,

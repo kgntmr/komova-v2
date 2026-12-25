@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-models/README.md
 /:
-  en: ef5a6703e0b68d65
-  zh: 7e488e5a50770b04
+  en: e5d38744e31c0896
+  zh: 084e04be70529ce4
 /komova-kmv-client-ui-settings-models:
   en: 92514db9a319836a
   zh: df5f29936e689d2b
 /komova-kmv-client-ui-settings-models/summary:
-  en: 38e8c15ca3768c72
-  zh: 87841a73cc51e6cb
+  en: 380cd5811a450f01
+  zh: c38b92bc4e203c62
 /komova-kmv-client-ui-settings-models/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /komova-kmv-client-ui-settings-models/use-this-package:
-  en: 7fe64a1094a16023
-  zh: e7209c9b69d78808
+  en: 4d5c12c344c55956
+  zh: d8b3fcd6398aa157
 /komova-kmv-client-ui-settings-models/use-this-package/api-keys:
   en: b2c33a73482a7246
   zh: 07aa2669def66fa3
@@ -27,8 +27,8 @@
   en: c5f9d20f0e469951
   zh: 2d25b6d0ad1fd925
 /komova-kmv-client-ui-settings-models/use-this-package/first-run-dialogs:
-  en: 589397a35f82244e
-  zh: 342fbceee2c173a2
+  en: b882f4f84136e426
+  zh: 5e41a1d152bb53b2
 /komova-kmv-client-ui-settings-models/use-this-package/extension-slots:
   en: 4f5ae6d6f0033750
   zh: 6310cb2d490a40aa
@@ -42,8 +42,8 @@
   en: 61c6ce7bb5df5964
   zh: 30bb2558df4755b7
 /komova-kmv-client-ui-settings-models/understand-the-implementation/onboarding-coordinator:
-  en: dc515a31212e477a
-  zh: 770ba77cd9a69f73
+  en: de1b9199f369951e
+  zh: e4a76e15df8d2c46
 /komova-kmv-client-ui-settings-models/further-exploration:
   en: 99f225c95cee9199
   zh: d6f39a9e582c475e

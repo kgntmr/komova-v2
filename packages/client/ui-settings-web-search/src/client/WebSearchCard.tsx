@@ -2,7 +2,7 @@
  * The web search and fetch settings page: one section per capability, each
  * with a provider menu and its explanation. The selected provider's settings
  * below the menu sit in one gray panel: the result count and billing for the
- * DeepSeek Search API, billing for the DeepSeek Fetch API, and the key,
+ * DeepSeek Search API, the key for Brave Search, billing for the DeepSeek Fetch API, and the key,
  * endpoint, and search limit for legacy Messages search. A provider with no
  * settings here shows no panel.
  */
@@ -30,6 +30,7 @@ type T = WebSearchCardProps['t']
 
 /** Dictionary names of the official providers; any other provider shows its registered title or id. */
 const PROVIDER_LABELS: Record<string, WebSearchSettingsLocaleKey> = {
+  [PROVIDER_IDS.braveSearch]: 'providerBrave',
   [PROVIDER_IDS.apiSearch]: 'providerDeepSeek',
   [PROVIDER_IDS.legacySearch]: 'providerLegacy',
   [PROVIDER_IDS.localFetch]: 'providerLocal',
@@ -97,10 +98,10 @@ export function WebSearchCard(props: WebSearchCardProps) {
             )}
           </div>
         )}
-        {search.kind === 'legacy' && state.legacyKey !== undefined && (
+        {(search.kind === 'legacy' || search.kind === 'brave') && state.legacyKey !== undefined && (
           <div className={styles.panel}>
             <SettingsSecretField id="plugin-config-web-search-key" label={t('credential')}
-              hint={t('legacyKeyHint', { ref: state.legacyKey.ref })}
+              hint={t(search.kind === 'brave' ? 'braveKeyHint' : 'legacyKeyHint', { ref: state.legacyKey.ref })}
               // The credentials domain accepts a key even when the settings document
               // itself is read-only; they are separate stores with separate refusals,
               // so the settings document's writability does not disable this control.
@@ -111,14 +112,16 @@ export function WebSearchCard(props: WebSearchCardProps) {
               configured={state.legacyKey.configured}
               stateLabel={state.legacyKey.configured ? t('apiKeySet') : t('apiKeyUnsetApi')}
               onEdit={editLegacyKey} />
-            <SettingsValueField id="plugin-config-web-search-endpoint" label={t('baseUrl')} hint={t('baseUrlHint', { path: '/messages' })}
-              overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidNumber')} disabled={disabled}
-              {...state.messagesBaseURL}
-              onEdit={editMessagesBaseUrl} onReset={resetMessagesBaseUrl} />
-            <SettingsValueField id="plugin-config-web-search-max-uses" label={t('maxUses')} hint={t('maxUsesHint')} numeric
-              overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidMaxUses')} disabled={disabled}
-              {...state.maxUses}
-              onEdit={editMaxUses} onReset={resetMaxUses} />
+            {search.kind === 'legacy' && <>
+              <SettingsValueField id="plugin-config-web-search-endpoint" label={t('baseUrl')} hint={t('baseUrlHint', { path: '/messages' })}
+                overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidNumber')} disabled={disabled}
+                {...state.messagesBaseURL}
+                onEdit={editMessagesBaseUrl} onReset={resetMessagesBaseUrl} />
+              <SettingsValueField id="plugin-config-web-search-max-uses" label={t('maxUses')} hint={t('maxUsesHint')} numeric
+                overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidMaxUses')} disabled={disabled}
+                {...state.maxUses}
+                onEdit={editMaxUses} onReset={resetMaxUses} />
+            </>}
           </div>
         )}
       </section>

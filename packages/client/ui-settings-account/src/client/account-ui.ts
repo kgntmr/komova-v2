@@ -9,6 +9,8 @@ export interface AccountUiState {
 
 /** Read the account stream already owned by the account settings plugin. */
 export interface AccountUi {
+  /** Whether this deployment offers account sign-in; false keeps every account action out of the page. */
+  readonly signInOffered: boolean
   /** Read the current state from the existing account snapshot.
    * @returns the latest account state.
    */

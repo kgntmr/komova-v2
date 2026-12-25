@@ -11,14 +11,14 @@
   - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
+      - text: Acme 网关 Custom
+      - button "Edit Acme 网关 (acme-gateway)" [disabled]: Edit
+      - button "Delete Acme 网关 (acme-gateway)" [disabled]: Delete
+    - listitem:
       - text: minimax-cn
       - img "API key configured"
       - button "Edit minimax-cn" [disabled]: Edit
       - button "Delete minimax-cn" [disabled]: Delete
-    - listitem:
-      - text: Acme 网关 Custom
-      - button "Edit Acme 网关 (acme-gateway)" [disabled]: Edit
-      - button "Delete Acme 网关 (acme-gateway)" [disabled]: Delete
   - button "Add model provider" [disabled]
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]

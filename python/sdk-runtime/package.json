@@ -164,6 +164,7 @@
     "@komova/kmv-util-workspace-path": "workspace:*",
     "@komova/kmv-web": "workspace:*",
     "@komova/kmv-web-fetch-http": "workspace:*",
+    "@komova/kmv-web-search-brave": "workspace:*",
     "@komova/kmv-web-search-deepseek": "workspace:*",
     "@komova/kmv-working-directory": "workspace:*",
     "@komova/kmv-working-directory-context": "workspace:*",

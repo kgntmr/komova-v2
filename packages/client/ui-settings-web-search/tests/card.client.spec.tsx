@@ -502,3 +502,12 @@ describe('WebSearchCard', () => {
     expect(screen.getByRole('button', { name: en.save })).toHaveProperty('disabled', true)
   })
 })
+
+it('shows only the key for Brave Search', () => {
+  const search = { selected: 'brave-search', kind: 'brave', auto: false, options: [{ id: 'brave-search', missing: false }] } as const
+  renderPage({ ...legacy({ ref: 'BRAVE_API_KEY' }), search })
+  expect(screen.getByText(en.braveKeyHint.replace('{ref}', 'BRAVE_API_KEY'))).toBeTruthy()
+  expect(screen.getByRole('button', { name: `${en.searchSection} ${en.providerBrave}` })).toBeTruthy()
+  expect(screen.queryByText(en.maxUses)).toBeNull()
+  expect(screen.queryByText(en.baseUrl)).toBeNull()
+})

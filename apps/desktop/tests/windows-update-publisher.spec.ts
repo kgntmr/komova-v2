@@ -87,7 +87,7 @@ describe('Windows update publisher', () => {
         KMV_DESKTOP_WINDOWS_SIGNTOOL: signTool,
         KMV_DESKTOP_WINDOWS_KEY_CONTAINER: 'test-container',
         KMV_DESKTOP_WINDOWS_TOKEN_PIN: 'test-pin',
-        KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+        KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       }, 'win32', 'x64')
       expect(config.win.forceCodeSigning).toBe(true)
       expect(config.artifactName).toBe('komova-${version}-${os}-${arch}.${ext}')

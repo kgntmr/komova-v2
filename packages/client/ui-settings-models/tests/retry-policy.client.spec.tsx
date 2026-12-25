@@ -64,7 +64,7 @@ function mount(namespace: SettingsNamespaceView, settingsPath: string[] = []) {
   const writeSettings = vi.fn<ModelsOperations['writeSettings']>(() => Promise.resolve({ kind: 'written', view: namespace }))
   const operations: ModelsOperations = {
     storeCredential: vi.fn(() => Promise.resolve(undefined)),
-    removeCredential: vi.fn(() => Promise.resolve(undefined)),
+    removeCredential: vi.fn(() => Promise.resolve(undefined)), startingModels: vi.fn(), saveDefaultModel: vi.fn(),
     writeSettings,
     discoverModels: vi.fn<ModelsOperations['discoverModels']>(() => Promise.resolve({ kind: 'found', models: [] })),
   }

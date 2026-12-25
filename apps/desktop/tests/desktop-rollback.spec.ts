@@ -94,7 +94,7 @@ it('reconstructs a nightly rollback plan from a stable-marked retained package',
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
     await writeFile(join(configRoot, 'presets/production.env'), 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\n')
     await writeFile(join(configRoot, 'publishing/production.json'), JSON.stringify({
-      bucket: 'prod-1250000000', origin: 'https://download.deepseek.com', credentialsFile: join(root, 'absent.json'),
+      bucket: 'prod-1250000000', origin: 'https://download.example.com', credentialsFile: join(root, 'absent.json'),
       githubApp: { clientId: 'app', privateKeyFile: join(root, 'absent-app.pem') },
     }))
     const commit = 'b'.repeat(40)
@@ -104,7 +104,7 @@ it('reconstructs a nightly rollback plan from a stable-marked retained package',
     await writeFile(join(artifacts, `${base}.exe.blockmap`), 'blockmap')
     await writeFile(join(artifacts, 'win-x64-release.json'), JSON.stringify({
       schemaVersion: 1, channel: 'stable', target: 'win-x64', environment: 'production', version: '1.0.0', commit, dirty: false,
-      publicUrl: 'https://download.deepseek.com/kmv-desk/feeds/win-x64/',
+      publicUrl: 'https://download.example.com/kmv-desk/feeds/win-x64/',
     }))
     await writeFile(join(artifacts, 'stable.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.exe`, size: Buffer.byteLength(exeBytes),
@@ -124,7 +124,7 @@ it('reconstructs a nightly rollback plan from a stable-marked retained package',
     const rollbackPlan = prepared.plan!
     expect(prepared.manifest.source.channel).toBe('stable')
     expect(`${rollbackPlan.bucket}/${rollbackPlan.publicUrl}nightly`)
-      .toBe('prod-1250000000/https://download.deepseek.com/kmv-desk/feeds/win-x64/nightly')
+      .toBe('prod-1250000000/https://download.example.com/kmv-desk/feeds/win-x64/nightly')
     expect(rollbackPlan.artifacts.map(file => file.key)).toEqual([
       'kmv-desk/bin/win-x64/komova-1.0.0-win-x64.exe',
       'kmv-desk/bin/win-x64/komova-1.0.0-win-x64.exe.blockmap',

@@ -104,8 +104,8 @@ export function joinProviderDirectory(
     })
   }
   return rows.toSorted((left, right) =>
-    (left.provider === 'komova-account' ? 0 : left.provider === 'deepseek-official' ? 1 : 2)
-      - (right.provider === 'komova-account' ? 0 : right.provider === 'deepseek-official' ? 1 : 2))
+    Number(right.provider === 'komova-account') - Number(left.provider === 'komova-account')
+      || left.displayName.localeCompare(right.displayName, 'en', { sensitivity: 'base' }))
 }
 
 /** One provider row the page renders. */
@@ -479,26 +479,33 @@ export function providerUsable(row: ProviderRow): boolean {
 /** First-run onboarding readiness derived only from the shared Models join. */
 export type OnboardingReadiness =
   | { kind: 'loading' }
-  | { kind: 'adapter-absent' }
   | { kind: 'provider-ready' }
   | { kind: 'credential-missing' }
-  | {
-    kind: 'unavailable'
-    reason:
-      | 'load-failed'
-      | 'provider-inactive'
-      | 'credentials-unavailable'
-      | 'settings-read-only'
-      | 'credential-read-only'
-  }
+  | { kind: 'unavailable'; reason: 'load-failed' | 'no-provider' | 'credentials-unavailable' | 'settings-read-only' }
+
+/**
+ * The providers a first-run user can set up with an API key alone. A provider
+ * that signs in another way or needs an endpoint of its own is added in
+ * Settings, whose editor has those fields.
+ * @param state - current shared Models join snapshot.
+ * @returns the rows in the directory's name order.
+ */
+export function onboardingChoices(state: ModelsSettingsState): ProviderRow[] {
+  return state.rows.filter((row) => {
+    const { entry } = row
+    if (entry.provider === 'komova-account' || !state.namespaces.has(entry.settingsNs)) return false
+    if (row.configured && (!entry.active || row.apiKeyEnv === undefined)) return false
+    if ((entry.baseURLEnv?.length ?? 0) > 0) return false
+    if (entry.nativeAuth !== undefined && entry.nativeAuth.env.length === 0) return false
+    return (row.credential ?? row.derivedCredential)?.writable === true
+  })
+}
 
 /**
  * Project first-run readiness from the provider/settings/credential join used
  * by the Models page. The step exists to leave the user with a model to talk
- * to, so ANY usable provider ends it; only when none exists does the official
- * DeepSeek route — the one route the prompt can offer a key field for — decide
- * whether prompting can help. A missing official configurable-provider
- * declaration means the adapter is not repairable by navigating to Models.
+ * to, so ANY usable provider ends it; only when none exists do the providers
+ * that take a key here decide whether prompting can help.
  * @param state - current shared Models join snapshot.
  * @returns the onboarding state without reading a parallel fact source.
  */
@@ -506,43 +513,11 @@ export function onboardingReadiness(state: ModelsSettingsState): OnboardingReadi
   if ((state.status === 'idle' || state.status === 'loading') && state.rows.length === 0) {
     return { kind: 'loading' }
   }
-  if (state.status === 'error') {
-    return {
-      kind: 'unavailable',
-      reason: 'load-failed',
-    }
-  }
+  if (state.status === 'error') return { kind: 'unavailable', reason: 'load-failed' }
   if (state.rows.some(providerUsable)) return { kind: 'provider-ready' }
-  const row = state.rows.find(candidate =>
-    candidate.entry.provider === 'deepseek-official'
-    && candidate.entry.settingsNs === 'llm-deepseek'
-    && candidate.entry.settingsPath.length === 0)
-  if (row === undefined) return { kind: 'adapter-absent' }
-  if (!row.entry.active) {
-    return {
-      kind: 'unavailable',
-      reason: 'provider-inactive',
-    }
-  }
-  // Past the usable gate an active route names a reference it has no stored
-  // credential for, so the remaining questions are all about that credential.
-  if (state.credentialError !== null || row.credential === undefined) {
-    return {
-      kind: 'unavailable',
-      reason: 'credentials-unavailable',
-    }
-  }
-  if (!state.writable) {
-    return {
-      kind: 'unavailable',
-      reason: 'settings-read-only',
-    }
-  }
-  if (!row.credential.writable) {
-    return {
-      kind: 'unavailable',
-      reason: 'credential-read-only',
-    }
-  }
-  return { kind: 'credential-missing' }
+  if (state.credentialError !== null) return { kind: 'unavailable', reason: 'credentials-unavailable' }
+  if (!state.writable) return { kind: 'unavailable', reason: 'settings-read-only' }
+  return onboardingChoices(state).length === 0
+    ? { kind: 'unavailable', reason: 'no-provider' }
+    : { kind: 'credential-missing' }
 }

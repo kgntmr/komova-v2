@@ -91,7 +91,8 @@ export async function prepareDesktopRolloutCi(env: NodeJS.ProcessEnv) {
   const environment = source.preset === 'test'
     ? { KMV_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
       DOWNLOAD_TEST_RELEASE_ID: source.testReleaseId ?? '', DOWNLOAD_TEST_COS_BUCKET: config.bucket }
-    : { KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_COS_BUCKET: config.bucket }
+    : { KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: config.origin,
+      DOWNLOAD_PROD_COS_BUCKET: config.bucket }
   const recordsRoot = join(dirname(root), 'upload-records')
   const plans = []
   for (const channel of channels) {
@@ -161,7 +162,7 @@ export async function publishDesktopRolloutCi(mode: 'check' | 'apply' | 'website
         '',
         `Target rollout percentage: ${targetLine}.`,
         '',
-        `Website: ${website ? `${desktopWebsiteInstallerUrl(route.target)} (upload the installer and purge the cache)` : 'unchanged'}.${websiteNote}`,
+        `Website: ${website ? `${desktopWebsiteInstallerUrl(route.target, config.origin)} (upload the installer and purge the cache)` : 'unchanged'}.${websiteNote}`,
         '',
         checkLine,
         '',

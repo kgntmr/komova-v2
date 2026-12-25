@@ -30,7 +30,7 @@ Only the fixed configuration endpoint receives identity headers. `X-Harness-Anon
 - id: remote-config
   disabled: false
   config:
-    endpoint: https://harness.deepseek.com/api/v0/config
+    endpoint: https://config.example.com/api/v0/config
 ```
 
 Requests accept YAML with `schema_version: 1`, a nonempty `revision`, and `features`. Supported feature fields are optional `recommended_update_channel` (`stable`, `develop`, `nightly`) and `auto_enable_experimental_plugins` (default `false`). Unknown fields are ignored. Without a usable configuration there is no channel recommendation. Revisions are opaque identifiers, not sortable versions.

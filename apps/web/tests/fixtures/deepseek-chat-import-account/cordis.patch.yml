@@ -9,6 +9,7 @@
 # The scenario opens Settings after initial setup.
 - id: ui-settings-account
   config:
+    signIn: true
     step: done
     completion: completed
 # A long query interval keeps later notification reads out of the scenario.

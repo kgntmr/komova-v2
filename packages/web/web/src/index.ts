@@ -1,9 +1,9 @@
 /**
  * Service Definition for the web access capability seam (`ctx.web`): registries and provider-selecting execution for search and
  * fetch. Duplicate ids are rejected. At execution time, a configured provider must exist and
- * be usable; without one, exactly one usable provider is required, except that a search prefers the
- * usable DeepSeek provider assigned to the route of the model request it serves, so selection never
- * depends on registration order.
+ * be usable; without one, exactly one usable provider is required, except that a search prefers Brave
+ * Search while its key is configured, and otherwise the usable DeepSeek provider assigned to the route of
+ * the model request it serves, so selection never depends on registration order.
  * @module @komova/kmv-web
  */
 
@@ -54,6 +54,12 @@ interface Selection<P> {
   readonly preferredId?: string
 }
 
+/**
+ * Search provider preferred on every route while none is configured and it reports ready. While it is not ready it
+ * is left out of the automatic choice, unless it is the only usable provider.
+ */
+const PREFERRED_SEARCH_PROVIDER = 'brave-search'
+
 /** Provider routes of the DeepSeek API-key and account models. */
 const DEEPSEEK_MODEL_ROUTES: ReadonlySet<string> = new Set(['deepseek-official', 'komova-account'])
 
@@ -76,8 +82,8 @@ const OTHER_ROUTE_SEARCH_PROVIDER = 'deepseek-search-api'
  */
 export interface WebRuntimeConfig {
   /**
-   * Explicit search provider id. Omitted = the usable DeepSeek provider assigned to the route of the model
-   * request, and otherwise auto-select when exactly one usable.
+   * Explicit search provider id. Omitted = Brave Search while it is ready, then the usable DeepSeek provider
+   * assigned to the route of the model request, and otherwise auto-select when exactly one usable.
    */
   readonly searchProvider: Volatile<string | undefined>
   /** Explicit fetch provider id. Omitted = auto-select when exactly one usable. */
@@ -93,6 +99,8 @@ export interface WebRuntimeConfig {
  * - A configured id not registered → `WEB_PROVIDER_CONFIGURED_MISSING`.
  * - A configured id registered but unavailable →
  *   `WEB_PROVIDER_CONFIGURED_UNAVAILABLE`.
+ * - No search id configured, and `brave-search` is usable and ready → that provider. While it is not ready,
+ *   the rules below run without it, unless it is the only usable provider.
  * - No search id configured, and the provider assigned to the route of the model request
  *   the search serves is usable → that provider: `deepseek-official` (Messages search) on the
  *   `deepseek-official` and `komova-account` routes, `deepseek-search-api` on every other
@@ -205,7 +213,8 @@ export class WebRuntime extends TypertRemoteService {
    * @returns the provider's results, capped to `request.maxResults`.
    */
   async search(request: WebSearchRequest, signal?: AbortSignal): Promise<WebSearchResult> {
-    const result = await this.selectSearchProvider(request.llmProvider).search(request, signal)
+    const provider = await this.selectSearchProvider(request.llmProvider)
+    const result = await provider.search(request, signal)
     return capSources(result, request.maxResults)
   }
 
@@ -226,13 +235,20 @@ export class WebRuntime extends TypertRemoteService {
    * @param llmProvider - provider route id of the model request the search serves, when known.
    * @returns the provider the search runs through.
    */
-  private selectSearchProvider(llmProvider: string | undefined): WebSearchProvider {
+  private async selectSearchProvider(llmProvider: string | undefined): Promise<WebSearchProvider> {
     const configuredId = this.config.searchProvider.get() ?? this.searchProviderEnv
     const preferredId = llmProvider !== undefined && DEEPSEEK_MODEL_ROUTES.has(llmProvider)
       ? DEEPSEEK_ROUTE_SEARCH_PROVIDER
       : OTHER_ROUTE_SEARCH_PROVIDER
+    const first = configuredId === undefined ? this.searchProviders.get(PREFERRED_SEARCH_PROVIDER) : undefined
+    let providers: ReadonlyMap<string, WebSearchProvider> = this.searchProviders
+    if (first?.available() === true) {
+      if (await first.ready?.(llmProvider) ?? true) return first
+      const others = [...providers].filter(([id, provider]) => id !== first.id && provider.available())
+      if (others.length > 0) providers = new Map(others)
+    }
     return resolveProvider({
-      providers: this.searchProviders,
+      providers,
       preferredId,
       ...configuredId !== undefined ? { configuredId } : {},
     })
@@ -294,9 +310,11 @@ interface ResolvableProvider {
  * @returns the provider's answer; true when it has no `ready()` or selection fails, because the
  *   operation reports that failure itself.
  */
-async function selectedProviderReady(select: () => ResolvableProvider, llmProvider: string | undefined): Promise<boolean> {
+async function selectedProviderReady(
+  select: () => ResolvableProvider | Promise<ResolvableProvider>, llmProvider: string | undefined,
+): Promise<boolean> {
   let provider: ResolvableProvider
-  try { provider = select() }
+  try { provider = await select() }
   catch (_selectionFailure) { return true /* The operation surfaces the same failure when called. */ }
   return await provider.ready?.(llmProvider) ?? true
 }

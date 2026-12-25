@@ -606,6 +606,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@komova/kmv-web` | yes | Abstract web access capability seam (ctx.web) for the Komova — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
 | `@komova/kmv-web-deepseek-api` | yes | DeepSeek Search and Fetch API providers for the Komova web capability seam (ctx.web) |
 | `@komova/kmv-web-fetch-http` | yes | Anonymous HTTP(S) fetch provider for the Komova web capability seam (ctx.web) |
+| `@komova/kmv-web-search-brave` | yes | Brave Search provider for the Komova web capability seam (ctx.web) |
 | `@komova/kmv-web-search-deepseek` | yes | DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the Komova web capability seam (ctx.web) |
 
 ## workspace

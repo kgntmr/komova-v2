@@ -51,16 +51,16 @@ describe('installer preparation preserves application dependencies', () => {
   it.each(['stable', 'develop', 'nightly'])('embeds the production %s feed in the Linux AppImage', async (channel) => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({ KMV_DESKTOP_APP_ID: 'com.komova.kmv',
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', KMV_DESKTOP_UPDATE_CHANNEL: channel,
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com', KMV_DESKTOP_UPDATE_CHANNEL: channel,
       KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com' }, 'linux', 'x64')
     expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, appId: 'com.komova.kmv', extraMetadata: { kmvDesktopUpdateChannel: channel },
-      publish: [{ provider: 'generic', url: 'https://download.deepseek.com/kmv-desk/feeds/linux-x64/', channel }] })
+      publish: [{ provider: 'generic', url: 'https://download.example.com/kmv-desk/feeds/linux-x64/', channel }] })
   })
 
   it.each(['win32', 'darwin'] as const)('rejects a missing production policy before signing on %s', async (platform) => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     expect(() => createElectronBuilderConfig({ KMV_DESKTOP_APP_ID: 'com.example.installer',
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       KMV_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://test.example.com',
     }, platform, 'x64')).toThrow('KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN')
   })
@@ -154,7 +154,7 @@ describe('installer preparation preserves application dependencies', () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({
       KMV_DESKTOP_APP_ID: 'com.example.installer',
-      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
       KMV_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://harness-test.deepseek.com',
       KMV_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
       KMV_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',

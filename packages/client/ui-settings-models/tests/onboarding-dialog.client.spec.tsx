@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
-/** First-run DeepSeek prompt behavior over the shared Models join. */
+/** First-run provider prompt behavior over the shared Models join. */
 import type { GlobalStandardProps } from '@komova/kmv-client-ui-slots/client'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -65,6 +65,11 @@ function deepSeekNamespace(apiKeyEnv: string | null): SettingsNamespaceView {
   }
 }
 
+/** Pick the DeepSeek route in the open step. */
+function chooseDeepSeek(): void {
+  fireEvent.change(screen.getByLabelText(en.provider), { target: { value: 'deepseek-official' } })
+}
+
 function komova(options: {
   provider?: boolean
   providerSettingsNs?: string
@@ -78,6 +83,8 @@ function komova(options: {
   providersFailure?: string
   setFailure?: string
   automatic?: boolean
+  models?: boolean
+  catalogFailure?: string
 } = {}) {
   if (document.getElementById('root') === null) {
     const appRoot = document.createElement('div')
@@ -93,6 +100,14 @@ function komova(options: {
     fileConfigured = true
     return Promise.resolve(remoteOk(undefined))
   })
+  const groups = options.models === false ? [] : [{ id: 'deepseek-official', name: 'DeepSeek', models: [
+    { id: 'flash', name: 'Flash' }, { id: 'pro', name: 'Pro' },
+  ] }]
+  const catalog = vi.fn(() => Promise.resolve(options.catalogFailure === undefined
+    ? remoteOk({
+      default: { provider: 'other', model: 'old' }, routableProviders: ['deepseek-official'], failures: [], groups,
+    })
+    : remoteFail(options.catalogFailure)))
   const face = {
     llm: {
       listProviders: () => {
@@ -139,7 +154,9 @@ function komova(options: {
     },
   }
   // The page plugin's context, scripted down to the namespaces it reaches.
-  const ctx = { remote: { ...face, models: { initializeDefaultModel: async () => ({ ok: true, value: undefined }) } } } as never
+  const ctx = { remote: { ...face, models: {
+    initializeDefaultModel: async () => ({ ok: true, value: undefined }), catalog,
+  } } } as never
   const operations = createModelsOperations(ctx)
   const controller = new ModelsSettingsStore(ctx, settingsSchema, new SettingsDescribeMirror(ctx))
   const openSection = vi.fn()
@@ -147,7 +164,7 @@ function komova(options: {
   const unusedHook = (() => { throw new Error('unused standard hook') }) as never
   const automatic = createSnapshotStore(options.automatic ?? true)
   const props: KomovaOnboardingDialogProps = {
-    stepId: 'deepseek-official',
+    stepId: 'ai-provider',
     complete,
     openSection,
     renderSlot: (_name, _props, options) => options?.fallback,
@@ -185,6 +202,9 @@ describe('KomovaOnboardingDialog', () => {
     expect(await screen.findByRole('dialog', { name: en.onboardingTitle })).toBeTruthy()
     expect(document.getElementById('root')?.inert).toBe(true)
     expect(screen.getByText(en.onboardingDescription)).toBeTruthy()
+    expect(screen.getByLabelText<HTMLSelectElement>(en.provider).value).toBe('')
+    expect(screen.queryByLabelText(en.keyInput)).toBeNull()
+    chooseDeepSeek()
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     await waitFor(() => { expect(document.activeElement).toBe(key) })
     expect(screen.queryByText(en.customized)).toBeNull()
@@ -212,8 +232,9 @@ describe('KomovaOnboardingDialog', () => {
     await screen.findByRole('dialog')
     const save = screen.getByRole<HTMLButtonElement>('button', { name: en.onboardingSave })
     expect(save.disabled).toBe(true)
+    chooseDeepSeek()
     fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: '   ' } })
-    expect(save.disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.onboardingSave }).disabled).toBe(true)
     expect(screen.getByText(en.keyRequired)).toBeTruthy()
     expect(h.set).not.toHaveBeenCalled()
   })
@@ -225,6 +246,7 @@ describe('KomovaOnboardingDialog', () => {
       const h = komova(options)
       const view = render(<KomovaOnboardingDialog {...h.props} />)
       await screen.findByRole('dialog')
+      chooseDeepSeek()
       fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-live' } })
       fireEvent.click(screen.getByRole('button', { name: en.onboardingSave }))
       expect(await screen.findByText(message)).toBeTruthy()
@@ -247,7 +269,7 @@ describe('KomovaOnboardingDialog', () => {
     expect(h.mutate).not.toHaveBeenCalled()
   })
 
-  it('does not block the product when DeepSeek setup is unavailable', async () => {
+  it('does not block the product when no provider can be set up', async () => {
     for (const h of [
       komova({ describeFailure: 'credentials service is absent' }),
       komova({ credential: { writable: false } }),
@@ -335,4 +357,46 @@ it('keeps explicit API key setup available when automatic onboarding is disabled
   render(<KomovaOnboardingDialog {...h.props} />)
   await waitFor(() => { expect(screen.getByRole('dialog')).toBeTruthy() })
   expect(h.complete).not.toHaveBeenCalled()
+})
+
+describe('first model', () => {
+  async function saveKey(h: ReturnType<typeof komova>): Promise<void> {
+    render(<KomovaOnboardingDialog {...h.props} />)
+    await screen.findByRole('dialog')
+    chooseDeepSeek()
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-live' } })
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingSave }))
+    await screen.findByRole('dialog', { name: en.onboardingModelTitle })
+  }
+
+  it('asks for a model once the key is stored and saves it as the default', async () => {
+    const h = komova()
+    await saveKey(h)
+    expect(h.set).toHaveBeenCalledExactlyOnceWith('DEEPSEEK_API_KEY', 'sk-live')
+    // The provider is usable by now, which must not end the step before a model is saved.
+    expect(h.complete).not.toHaveBeenCalled()
+    const model = screen.getByLabelText<HTMLSelectElement>(en.model)
+    await waitFor(() => { expect(model.value).toBe('flash') })
+    fireEvent.change(model, { target: { value: 'pro' } })
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingStart }))
+    await waitFor(() => { expect(h.complete).toHaveBeenCalledOnce() })
+    expect(h.mutate).toHaveBeenCalledExactlyOnceWith('agent-default-model', [
+      { op: 'set', path: ['provider'], value: 'deepseek-official' },
+      { op: 'set', path: ['model'], value: 'pro' },
+      { op: 'unset', path: ['reasoningEffort'] },
+    ], undefined)
+  })
+
+  it.each([
+    [{ models: false }, en.onboardingModelsEmpty],
+    [{ catalogFailure: 'catalog offline' }, 'catalog offline'],
+  ])('lets the user leave when no model is listed', async (options, message) => {
+    const h = komova(options)
+    await saveKey(h)
+    expect((await screen.findByRole('alert')).textContent).toBe(message)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.onboardingStart }).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingLater }))
+    expect(h.complete).toHaveBeenCalledOnce()
+    expect(h.mutate).not.toHaveBeenCalled()
+  })
 })

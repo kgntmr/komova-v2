@@ -172,6 +172,7 @@ function accountUi(ctx: Context, status: 'signed-out' | 'credential-stored' | un
   let current = status
   const clientMetadata = vi.fn((_locale: string) => CLIENT)
   const withdraw = ctx.provide('accountUi', {
+    signInOffered: true,
     getSnapshot: () => ({ view: current === undefined ? undefined : { status: current, attempt: null, links: { usageUrl: '', topUpUrl: '' } }, failed: false }),
     clientMetadata,
   })

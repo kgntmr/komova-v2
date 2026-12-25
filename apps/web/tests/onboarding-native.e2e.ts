@@ -24,7 +24,7 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
     scaffold = await launchWebScaffold({
       deepSeekMissingCredential: true,
       welcomeNoticePending: true,
-      ...desktop ? {} : { extraOverlayPath: fileURLToPath(new URL('./fixtures/onboarding-native/cordis.patch.yml', import.meta.url)) },
+      extraOverlayPath: fileURLToPath(new URL('./fixtures/onboarding-native/cordis.patch.yml', import.meta.url)),
     })
     browser = await chromium.launch()
     page = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale: APP_BROWSER_LOCALE })
@@ -70,13 +70,13 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
       await accountMenu.click()
       const menu = page.getByRole('menu')
       await menu.waitFor()
-      expect(await menu.getByRole('menuitem').count()).toBe(3)
-      for (const name of ['Settings', 'Feedback', 'Sign in']) {
+      expect(await menu.getByRole('menuitem').count()).toBe(2)
+      for (const name of ['Settings', 'Feedback']) {
         expect(await menu.getByRole('menuitem', { name, exact: true }).count()).toBe(1)
       }
       const menuBox = (await menu.boundingBox())!
       expect(Math.abs(menuBox.width - 124)).toBeLessThan(1)
-      expect(Math.abs(menuBox.height - 128)).toBeLessThan(1)
+      expect(Math.abs(menuBox.height - 88)).toBeLessThan(1)
       expect(Math.abs(triggerBox.y - (menuBox.y + menuBox.height) - 4)).toBeLessThan(1)
       for (const row of await menu.getByRole('menuitem').all()) {
         const rowBox = (await row.boundingBox())!
@@ -96,7 +96,7 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
       await settings.getByRole('button', { name: 'Models', exact: true }).click()
       await settings.getByLabel('API key', { exact: true }).waitFor()
       expect(await settings.getByRole('button', { name: 'Remote connection', exact: true }).count()).toBe(desktop ? 0 : 1)
-      expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
+      expect(await page.getByRole('dialog', { name: 'Choose your AI provider' }).count()).toBe(0)
       expect(await welcome.count()).toBe(0)
       expect(credentialWrites).toEqual([])
       const aria = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)

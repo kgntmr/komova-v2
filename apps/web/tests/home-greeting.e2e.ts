@@ -41,7 +41,9 @@ describe('account greeting on the blank home of the default web profile', () => 
   let browser: Browser
 
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({ firstUse: true })
+    scaffold = await launchWebScaffold({
+      firstUse: true, extraOverlayPath: fileURLToPath(new URL('./fixtures/account-sign-in/cordis.patch.yml', import.meta.url)),
+    })
     const account = scaffold.ctx.komovaAccount
     const state: AccountView = {
       status: 'credential-stored', attempt: null,

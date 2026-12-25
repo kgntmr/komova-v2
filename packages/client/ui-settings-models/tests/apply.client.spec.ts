@@ -71,7 +71,7 @@ function declare(slots: SlotRegistry): () => void {
 
 /** The official-DeepSeek step's injected automatic-onboarding source. */
 function automaticSource(slots: SlotRegistry): ObservableSnapshot<boolean> {
-  const entry = slots.entries('settings.onboarding').find(candidate => candidate.options.id === 'deepseek-official')!
+  const entry = slots.entries('settings.onboarding').find(candidate => candidate.options.id === 'ai-provider')!
   return (entry.inject as () => { hooks: { automatic: ObservableSnapshot<boolean> } })().hooks.automatic
 }
 
@@ -89,7 +89,7 @@ describe('ui-settings-models apply', () => {
     try {
       const plugin = ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: false }))
       await plugin.await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['welcome-notice', 'deepseek-official'])
+      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['welcome-notice', 'ai-provider'])
       expect(automaticSource(slots).getSnapshot()).toBe(false)
       expect(slots.entries('settings.section').map(entry => entry.options.id)).toEqual(['models'])
       await plugin.dispose()
@@ -120,14 +120,14 @@ describe('ui-settings-models apply', () => {
     }
   })
 
-  it('leaves automatic onboarding and the welcome notice to the native shell', async () => {
+  it('asks for a provider in the native shell without the welcome notice', async () => {
     vi.stubGlobal('kmvDesktop', {})
     const { ctx, slots } = await bench()
     declare(slots)
     try {
       await ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: true })).await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['deepseek-official'])
-      expect(automaticSource(slots).getSnapshot()).toBe(false)
+      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['ai-provider'])
+      expect(automaticSource(slots).getSnapshot()).toBe(true)
     } finally {
       await ctx.fiber.dispose()
     }
@@ -164,7 +164,7 @@ describe('ui-settings-models apply', () => {
       component: WelcomeNotice,
       options: { id: 'welcome-notice', order: -100 },
     })
-    const deepSeek = onboarding.find(entry => entry.options.id === 'deepseek-official')!
+    const deepSeek = onboarding.find(entry => entry.options.id === 'ai-provider')!
     expect(deepSeek.component).toBe(KomovaOnboardingDialog)
     const analytics = (deepSeek.inject!() as object) as import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected
     analytics.track?.('api_key_save_click', {})
@@ -172,7 +172,7 @@ describe('ui-settings-models apply', () => {
     before.ctx.provide('productAnalytics', { track } as never)
     analytics.track?.('api_key_save_click', {})
     expect(track).toHaveBeenCalledWith('api_key_save_click', {})
-    expect(deepSeek.options).toMatchObject({ id: 'deepseek-official', order: 0 })
+    expect(deepSeek.options).toMatchObject({ id: 'ai-provider', order: 0 })
     const deepSeekInjected = (
       deepSeek.inject as unknown as () => import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected
     )()
@@ -462,7 +462,7 @@ describe('pushed invalidations', () => {
     declare(b.slots)
     await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
     const entry = b.slots.entries('settings.onboarding')
-      .find(candidate => candidate.options.id === 'deepseek-official')!
+      .find(candidate => candidate.options.id === 'ai-provider')!
     const injected = (
       entry.inject as unknown as
       () => import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected

@@ -2,9 +2,10 @@
 /** Account state updates continue after default-model initialization refuses. */
 import { expect, it, vi, afterEach } from 'vitest'
 import type { AccountView, SignInAttemptId } from '@komova/kmv-komova-account/types'
+import { CONTACT_CONFIG_GLOBAL } from '../src/contact-config.ts'
 import { apply, type AccountSectionInjected } from '../src/client/index.ts'
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
 it.each(['accepted', 'refused', 'disconnected', 'pending'] as const)('initializes account models and keeps reading account state: %s', async (outcome) => {
   vi.stubGlobal('kmvDesktop', {})
@@ -74,6 +75,7 @@ it.each(['accepted', 'refused', 'disconnected', 'pending'] as const)('initialize
     },
   }
   try {
+    vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
     apply(ctx as never)
     await done.promise
     expect(initializeDefaultModel).toHaveBeenCalledExactlyOnceWith()
