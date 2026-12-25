@@ -186,7 +186,7 @@ export const en = {
   create: 'Create provider',
   creating: 'Creating\u2026',
   welcomeTitle: 'Preview Notice',
-  welcomeBody: 'Komova 0.2 is still in preview, and many areas need continued improvement and refinement. We welcome feedback and suggestions from all developers and users. The new desktop app now targets a broad range of users, while developer-related advanced features can be enabled in the settings. Komova’s product features and plugin APIs are expected to continue rapid iteration and evolution, and will gradually stabilize over time.\n\nWe look forward to exploring the limits of intelligence together with users and developers around the world, building on open-source, reusable, and composable infrastructure. We welcome everyone to bring their ideas to life with Komova and participate in the community to enrich the plugin ecosystem.',
+  welcomeBody: 'Komova is still in preview, and many areas need continued improvement. We welcome your feedback. Developer features can be turned on in Settings.\n\nFeatures and plugin APIs are expected to change quickly and will stabilize over time. You can extend Komova with your own plugins.',
   welcomeContinue: 'Continue',
   welcomeError: 'The acknowledgement could not be saved. Please try again.',
   onboardingTitle: 'Choose your AI provider',
