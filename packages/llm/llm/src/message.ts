@@ -1,8 +1,8 @@
 /** Message value types, content text extraction, identity, and immutable construction helpers. */
 
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import { randomUUID } from '@komova/kmv-util-crypto'
+import { brandString } from '@komova/kmv-brand'
+import { deepFreeze } from '@komova/kmv-util-values'
 import type { ContentBlock, MessageId, ToolCallId } from './types.ts'
 
 /** Provider/model identity and adapter-private replay data for an assistant message. */
@@ -126,7 +126,7 @@ export type ContextFormed =
   | { readonly form: 'recall' }
 
 /**
- * Where a message (or injected content) came from, in the harness's own
+ * Where a message (or injected content) came from, in Komova's own
  * vocabulary. Merge-extensible sum type — each producer declares its own
  * `kind` in its own module; there is no shared catch-all `plugin` kind.
  * Model and tool sources answer their role messages; user messages carry any
@@ -334,7 +334,7 @@ export function createToolResultMessage(input: ToolResultMessageInput): ToolResu
 /**
  * Extract and join only text blocks in content order, preserving their whitespace unless `trim` is set.
  * Non-text blocks contribute neither text nor separators; content is not modified.
- * Import from `@deepseek-ai/dsh-llm/message` in Host and browser code.
+ * Import from `@komova/kmv-llm/message` in Host and browser code.
  * @param content - source blocks to read in their existing order.
  * @param options - optional text extraction settings.
  * @param options.separator - text inserted between text blocks; defaults to an empty string.

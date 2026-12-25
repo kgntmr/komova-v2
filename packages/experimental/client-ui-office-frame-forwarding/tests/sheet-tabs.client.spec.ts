@@ -19,14 +19,14 @@ function fixture(initial = 2) {
   })
   const onSelect = vi.fn(), documentKey = vi.fn()
   const parts = [{ index: 2, name: 'Summary' }, { index: 4, name: 'Revenue and operating expenses' }, { index: 7, name: 'Forecast' }]
-  function Harness() {
+  function Komova() {
     const [selected, setSelected] = useState(initial)
     return createElement('div', { onKeyDown: documentKey }, createElement(SheetTabs, {
       parts, selected, panelId: 'sheet-panel', label: en.sheet, listLabel: en.sheetList,
       onSelect: (part) => { onSelect(part); setSelected(part) },
     }))
   }
-  const view = render(createElement(Harness))
+  const view = render(createElement(Komova))
   const list = screen.getByRole('tablist', { name: en.sheet })
   const scroll = list.parentElement!, root = scroll.parentElement!
   const resize = (available: number, content: number) => {

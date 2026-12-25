@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { AgentHandle } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import type { AgentHandle } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-system-prompt'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -85,7 +85,7 @@ describe('chat agent preset', () => {
       ? [{ kind: event.data.source.kind, text: event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('') }]
       : [])
 
-    expect(system?.content).toEqual([{ type: 'text', text: '该助手为DeepSeek，由深度求索公司创造。' }])
+    expect(system?.content).toEqual([{ type: 'text', text: 'The assistant is Komova.' }])
     expect(requestHeader.tools?.map(tool => tool.name)).toEqual(['web_fetch', 'web_search'])
     expect(injected.map(message => message.kind)).toEqual(['latest-reminder'])
     expect(injected[0]?.text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},[^,\n]+,,Web,[^,\n]+\n<\/system-reminder>$/u)

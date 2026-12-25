@@ -6,15 +6,15 @@
   width: 240px;
   height: 64px;
   padding: 0 12px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-specific-input-major, transparent);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-specific-input-major, transparent);
   box-sizing: border-box;
   text-align: left;
 }
 
 .failed {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--kmw-alias-state-error-primary);
 }
 
 .icon {
@@ -62,7 +62,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -72,13 +72,13 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 15px;
 }
 
 .metaFailed {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .remove {
@@ -94,8 +94,8 @@
   border: none;
   border-radius: 50%;
   corner-shape: round;
-  background: var(--dsw-alias-button-contrast-fill);
-  color: var(--dsw-alias-label-primary-inverted);
+  background: var(--kmw-alias-button-contrast-fill);
+  color: var(--kmw-alias-label-primary-inverted);
   opacity: 0;
   cursor: pointer;
   transition: opacity 0.2s ease-in-out;
@@ -134,8 +134,8 @@
 }
 
 .removeFailed {
-  background: var(--dsw-alias-state-error-primary);
-  color: var(--dsw-alias-label-on-color);
+  background: var(--kmw-alias-state-error-primary);
+  color: var(--kmw-alias-label-on-color);
   opacity: 1;
 }
 
@@ -147,7 +147,7 @@
   overflow: hidden;
   height: 2px;
   border-radius: 1px;
-  background: var(--dsw-specific-file-upload-track);
+  background: var(--kmw-specific-file-upload-track);
 }
 
 .progressBar {
@@ -155,7 +155,7 @@
   width: 35%;
   height: 100%;
   border-radius: inherit;
-  background: var(--dsw-alias-brand-primary);
+  background: var(--kmw-alias-brand-primary);
   animation: file-card-progress 1.2s ease-in-out infinite alternate;
 }
 

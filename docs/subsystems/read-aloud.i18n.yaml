@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/read-aloud.md
 /read-aloud:
-  en: 5596501cb04ccb67
-  zh: c2bdeeb27cb63ce2
+  en: 8cb31233a1a42633
+  zh: a4fa8e5c7f2505b5
 /read-aloud/synthesis-providers:
   en: 8b2edca903ac2130
   zh: e057e0c3a3bb8f05

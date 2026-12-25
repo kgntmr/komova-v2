@@ -7,8 +7,8 @@
  * round is left out entirely. The import records no agent preset, so the
  * composer offers the choice and the continued turn records the preset it
  * runs under.
- * Record: DSH_SNAPSHOT=record writes the current Session generation; a keyless
- * DSH_SNAPSHOT=refresh then writes the system-prompt and tool-schema pins.
+ * Record: KMV_SNAPSHOT=record writes the current Session generation; a keyless
+ * KMV_SNAPSHOT=refresh then writes the system-prompt and tool-schema pins.
  */
 import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { strToU8, zipSync } from 'fflate'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFailed } from 'vitest'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
 import {
   assertFixtureInventory, fixtureUserPrompts, launchWebScaffold, recordFixture, selectedSessionFixture,
   watchConsole, webSnapshotMode, type WebScaffold,

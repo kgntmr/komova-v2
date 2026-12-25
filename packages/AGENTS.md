@@ -1,4 +1,4 @@
-# AGENTS.md — Harness Packages
+# AGENTS.md — Komova Packages
 
 These package-specific rules supplement the repo-wide [conventions](../AGENTS.md#conventions).
 
@@ -26,5 +26,5 @@ These package-specific rules supplement the repo-wide [conventions](../AGENTS.md
 - **Package tsconfig:** follow the aggregate and split-face rules in [development.md](../docs/development.md#typescript-project-layout).
 - `src/types.ts` contains only types — no runtime code.
 - Tests live at package level under `tests/`, not `src/__tests__/`.
-- Update package README and JSDoc contracts with behavior changes ([prose standard](../.agents/skills/dsh-prose-standard/SKILL.md)); group READMEs link their subsystem page or cite an [exemption](../scripts/verify-subsystem-pages.ts).
+- Update package README and JSDoc contracts with behavior changes ([prose standard](../.agents/skills/kmv-prose-standard/SKILL.md)); group READMEs link their subsystem page or cite an [exemption](../scripts/verify-subsystem-pages.ts).
 - Follow [package README contracts](README.md#package-readme-contracts) and [adding-a-package](../docs/cookbook/adding-a-package.md#4-write-the-package-readme) for Model Experience and Known Limitations.

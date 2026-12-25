@@ -3,26 +3,26 @@ import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-direc
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SubagentRuntime, { applyChildComposition } from '@deepseek-ai/dsh-subagent'
-import { assembleContextFor, type Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import AgentPresets from '@komova/kmv-agent-preset-registry'
+import SubagentRuntime, { applyChildComposition } from '@komova/kmv-subagent'
+import { assembleContextFor, type Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { createUserMessage } from '@komova/kmv-llm'
+import { projectToolSchema } from '@komova/kmv-tools'
+import * as SubagentSpawn from '@komova/kmv-subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as tool from '../src/index.ts'
 import { SubagentPresetSelection } from '../src/preset-selection.ts'
 import { mountScriptedProvider, type Config as ProviderConfig } from './scripted-provider.ts'
-import { callSubagent, text } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { callSubagent, text } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -35,7 +35,7 @@ afterEach(async () => {
 })
 
 async function mountSpawn(ctx: Context, providerName: string): Promise<void> {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-tool-preset-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-tool-preset-'))
   roots.push(root)
   await ctx.plugin(JsonlSessionPersistence, { root })
   await ctx.plugin(SubagentSpawn, { providerName })

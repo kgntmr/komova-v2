@@ -2,12 +2,12 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { workspaceWritableRoots } from '@deepseek-ai/dsh-sandbox'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import { workspaceWritableRoots } from '@komova/kmv-sandbox'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import { renderContextSnapshot } from '@komova/kmv-system-prompt'
 import * as sandboxPolicyGit from '../src/index.ts'
-import { agentIn, announced, cleanup, compose, extraRoots, git, repository, scratch, worktree } from './harness.ts'
+import { agentIn, announced, cleanup, compose, extraRoots, git, repository, scratch, worktree } from './komova.ts'
 
 afterEach(cleanup)
 afterEach(() => { vi.restoreAllMocks() })

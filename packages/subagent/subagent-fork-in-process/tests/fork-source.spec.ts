@@ -1,24 +1,24 @@
 /** Fork creation failures release unaccepted child Agents and their storage ownership. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { AgentRegistry } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
+import type { SessionId as SessionIdType } from '@komova/kmv-session'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import SubagentRuntime from '@komova/kmv-subagent'
+import * as persistence from '@komova/kmv-session-persistence-jsonl'
 import * as fork from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { startTestActivation } from '../../subagent/tests/local-activation.ts'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 
 async function fixture(script: ConstructorParameters<typeof MockAdapter>[0] = [textResponse('parent reply'), textResponse('child reply')]) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-fork-source-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())

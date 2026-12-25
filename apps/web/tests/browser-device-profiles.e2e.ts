@@ -3,15 +3,15 @@ import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { DeviceList, DeviceLogoutResult } from '@deepseek-ai/dsh-device-hub/types'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-user-approval'
+import { credentialKey } from '@komova/kmv-credentials'
+import type { DeviceList, DeviceLogoutResult } from '@komova/kmv-device-hub/types'
+import type { SessionEvent } from '@komova/kmv-session'
+import type {} from '@komova/kmv-user-approval'
 import { chromium, devices, type Page, type WebSocket } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { launchRemoteConnectionFixture } from './remote-connection-fixture.ts'
 import { fixtureUserPrompts, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspace, openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspace, openSettings, APP_BROWSER_LOCALE } from './support.ts'
 
 it.skipIf(webSnapshotMode() === 'record').each(['Token', 'QR'] as const)('acknowledges a pending event after another tab renews the %s cookie', async (method) => {
   const fixture = fileURLToPath(new URL('../../../snapshots/web/approval-composer/session.v3.jsonl', import.meta.url))
@@ -57,7 +57,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['Token', 'QR'] as const)('acknow
   const reject = first.locator('[data-approval-key]').getByRole('button', { name: 'Reject', exact: true })
   await reject.waitFor()
 
-  const cookiePrefix = method === 'QR' ? 'dsh-remote-' : 'dsh-auth-'
+  const cookiePrefix = method === 'QR' ? 'kmv-remote-' : 'kmv-auth-'
   const loginCookie = async () => (await context.cookies(scaffold.baseUrl)).find(cookie => cookie.name.startsWith(cookiePrefix))?.value
   const before = await loginCookie()
   const second = await context.newPage()
@@ -99,7 +99,7 @@ async function phones(observer: Page) {
     id: device.id,
     platform: device.platform,
     secure: device.secure,
-    gateway: device.states.find(state => state.source === 'dsh/gateway')?.status,
+    gateway: device.states.find(state => state.source === 'kmv/gateway')?.status,
   }))
 }
 
@@ -158,7 +158,7 @@ it('accepts and renews the default Web cookie after Token restarts with login st
   const renewal = await scaffold.hostFetch(scaffold.authenticatedUrl, { redirect: 'manual' })
   expect(renewal.status).toBe(303)
   const [setCookie] = renewal.headers.getSetCookie()
-  expect(setCookie).toMatch(/^dsh-auth-[^=]+=v1\./u)
+  expect(setCookie).toMatch(/^kmv-auth-[^=]+=v1\./u)
   const cookie = setCookie!.split(';', 1)[0]!
   expect((await fetch(scaffold.baseUrl, { headers: { cookie } })).status).toBe(200)
 })
@@ -173,7 +173,7 @@ async function releasedBrowserCookie(scaffold: WebScaffold) {
   const issuedAt = Date.now()
   const body = Buffer.from(JSON.stringify({ version: 1, authority, issuedAt, expiresAt: issuedAt + 3_600_000 })).toString('base64url')
   const signature = createHmac('sha256', Buffer.from(record.payload.secret, 'base64url')).update(body).digest('base64url')
-  const name = `dsh-auth-${createHash('sha256').update(authority).digest('base64url')}`
+  const name = `kmv-auth-${createHash('sha256').update(authority).digest('base64url')}`
   return { name, value: `v1.${body}.${signature}`, url: scaffold.baseUrl, httpOnly: true, sameSite: 'Strict' as const }
 }
 
@@ -245,7 +245,7 @@ it('restores live browser presence on the original WebSocket when only Device Hu
     expect(sockets).toEqual([original])
     expect(original.isClosed()).toBe(false)
     const device = scaffold.ctx.deviceHub.get(before[0]!.id)
-    expect(device?.states).toContainEqual({ source: 'dsh/gateway', status: 'live' })
+    expect(device?.states).toContainEqual({ source: 'kmv/gateway', status: 'live' })
   }
   // Wait for a failed reopen on the original socket before allowing the replacement Hub to mount.
   let reopening: string | undefined
@@ -305,7 +305,7 @@ it('keeps one row after login Cookie removal and separates browser profiles on t
       await secondTab.close()
       await expect.poll(() => phones(observer)).toMatchObject([{ id: originalId, gateway: 'disconnected' }])
 
-      expect((await phone.cookies()).map(cookie => cookie.name)).toEqual([expect.stringMatching(/^dsh-auth-/u)])
+      expect((await phone.cookies()).map(cookie => cookie.name)).toEqual([expect.stringMatching(/^kmv-auth-/u)])
       await phone.clearCookies()
       const returning = await phone.newPage()
       expect((await returning.goto(fixture.url))?.status()).toBe(401)
@@ -351,14 +351,14 @@ async function remoteBrowsers(secure = false, locale = 'en-US') {
 
 async function openRemoteSettings(page: Page) {
   await page.locator('[data-composer-input]').first().waitFor({ state: 'attached' })
-  await openSettings(page, 'zh')
-  const settings = page.getByRole('dialog', { name: '设置', exact: true })
-  await settings.getByRole('button', { name: '远程连接', exact: true }).click()
+  await openSettings(page, 'en')
+  const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
+  await settings.getByRole('button', { name: 'Remote connection', exact: true }).click()
   return settings
 }
 
 it.each(['QR', 'Token'])('keeps one device row while a browser reconnects with its existing %s cookie', async (issuer) => {
-  const { owner, phone, browser, fixture } = await remoteBrowsers(false, ZH_BROWSER_LOCALE)
+  const { owner, phone, browser, fixture } = await remoteBrowsers(false, APP_BROWSER_LOCALE)
   const url = issuer === 'QR' ? (await webRpc<{ url: string }>(owner, 'remoteConnection/create')).url : fixture.authenticatedUrl
   const profile = await loginProfile(await phone.newPage(), url)
   const signedIn = await phones(owner)
@@ -384,7 +384,7 @@ it.each(['QR', 'Token'])('keeps one device row while a browser reconnects with i
       server.send(message)
     })
   })
-  const rows = owner.getByRole('region', { name: '设备管理', exact: true }).getByRole('listitem', { name: 'Pixel 7', exact: true })
+  const rows = owner.getByRole('region', { name: 'Device management', exact: true }).getByRole('listitem', { name: 'Pixel 7', exact: true })
   try {
     expect((await returning.goto(fixture.url))?.status()).toBe(200)
     await expect.poll(() => waitingForPresence, { timeout: 30_000 }).toBe(true)
@@ -401,7 +401,7 @@ it.each(['QR', 'Token'])('keeps one device row while a browser reconnects with i
   }
 
   await expect.poll(() => phones(owner)).toMatchObject([{ id: original.id, gateway: 'live' }])
-  await rows.getByText('在线', { exact: true }).waitFor()
+  await rows.getByText('Online', { exact: true }).waitFor()
   expect(await rows.count()).toBe(1)
 })
 
@@ -422,12 +422,12 @@ it('centers the QR sign-in status while the phone exchanges its invitation', asy
     await target.goto(ticket.url)
     await intercepted.promise
     const pending = target.locator('#qr-pending')
-    await pending.getByText('HARNESS', { exact: true }).waitFor()
+    await pending.getByText('KOMOVA', { exact: true }).waitFor()
     expect(await pending.getByRole('status').innerText()).toBe('Signing in…')
     expect(await pending.locator('.spinner').isVisible()).toBe(true)
     expect(await target.locator('#token-form').isVisible()).toBe(false)
-    expect(await target.locator('dsh-device-pairing').isVisible()).toBe(false)
-    const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+    expect(await target.locator('kmv-device-pairing').isVisible()).toBe(false)
+    const screenshots = process.env['KMV_REMOTE_CONNECTION_SCREENSHOTS']
     if (screenshots) await mkdir(screenshots, { recursive: true })
     for (const [width, colorScheme] of [[390, 'light'], [1200, 'dark']] as const) {
       await target.setViewportSize({ width, height: 844 })
@@ -460,7 +460,7 @@ it('centers the QR sign-in status while the phone exchanges its invitation', asy
 })
 
 it('registers browser-provided device details for Token, QR and pairing over HTTPS', async () => {
-  const { owner, browser, fixture } = await remoteBrowsers(true, ZH_BROWSER_LOCALE)
+  const { owner, browser, fixture } = await remoteBrowsers(true, APP_BROWSER_LOCALE)
   const android = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'
   const reported = {
     kind: 'phone', platformVersion: '15.0.0', browser: { name: 'Chrome', version: '130.0.6723.58' },
@@ -506,38 +506,38 @@ it('registers browser-provided device details for Token, QR and pairing over HTT
   expect(requests).toHaveLength(1)
   const { devices: pending } = await deviceRpc<DeviceList>(owner, 'list')
   const pendingPhone = pending.find(device => device.model === 'Pixel 9')
-  expect(pendingPhone).toMatchObject({ ...reported, platform: 'android', states: [{ source: 'dsh/admission', status: 'pending' }] })
+  expect(pendingPhone).toMatchObject({ ...reported, platform: 'android', states: [{ source: 'kmv/admission', status: 'pending' }] })
   expect(pendingPhone?.lastLoginAt).toBeUndefined()
   const settings = await openRemoteSettings(owner)
-  const row = settings.getByRole('region', { name: '设备管理', exact: true })
+  const row = settings.getByRole('region', { name: 'Device management', exact: true })
     .getByRole('listitem', { name: 'Pixel 9', exact: true })
-  const signOut = row.getByRole('button', { name: /退出登录/ })
-  await row.getByText('配对中', { exact: true }).waitFor()
+  const signOut = row.getByRole('button', { name: /Sign out/ })
+  await row.getByText('Pairing', { exact: true }).waitFor()
   expect(await signOut.count()).toBe(0)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['KMV_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) {
     await mkdir(screenshots, { recursive: true })
     await row.screenshot({ path: join(screenshots, 'devices-pairing.png'), animations: 'disabled' })
   }
-  const approval = settings.getByRole('region', { name: '配对申请', exact: true })
-  expect(await approval.getByRole('button', { name: '拒绝', exact: true }).isEnabled()).toBe(true)
+  const approval = settings.getByRole('region', { name: 'Pairing requests', exact: true })
+  expect(await approval.getByRole('button', { name: 'Deny', exact: true }).isEnabled()).toBe(true)
   const beforeApproval = Date.now()
   await Promise.all([
     gatewayOpened(applicant), recognizedProfile(applicant), reportedBrowserDetails(applicant),
-    approval.getByRole('button', { name: '批准', exact: true }).click(),
+    approval.getByRole('button', { name: 'Approve', exact: true }).click(),
   ])
   await recorded('Pixel 9', beforeApproval)
-  await row.getByText('在线', { exact: true }).waitFor()
-  expect(await row.getByText('配对中', { exact: true }).count()).toBe(0)
+  await row.getByText('Online', { exact: true }).waitFor()
+  expect(await row.getByText('Pairing', { exact: true }).count()).toBe(0)
   expect(await signOut.isEnabled()).toBe(true)
 })
 
 it('updates the device directory in a second browser after a desktop-mode iPad reports details', async () => {
-  const { owner, browser, fixture } = await remoteBrowsers(false, ZH_BROWSER_LOCALE)
+  const { owner, browser, fixture } = await remoteBrowsers(false, APP_BROWSER_LOCALE)
   const settings = await openRemoteSettings(owner)
-  const directory = settings.getByRole('region', { name: '设备管理', exact: true })
-  const desktopRow = directory.getByRole('listitem', { name: 'macOS 上的 Safari', exact: true })
-  const tabletRow = directory.getByRole('listitem', { name: 'iOS 上的 Safari', exact: true })
+  const directory = settings.getByRole('region', { name: 'Device management', exact: true })
+  const desktopRow = directory.getByRole('listitem', { name: 'Safari on macOS', exact: true })
+  const tabletRow = directory.getByRole('listitem', { name: 'Safari on iOS', exact: true })
   const tablet = await browser.newPage({
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15',
     hasTouch: true,
@@ -611,7 +611,7 @@ it('signs out pairing, QR and Token credentials registered to the same browser p
   expect(paired).toMatchObject([{ platform: 'Android', gateway: 'live', secure: false }])
   const deviceId = paired[0]!.id
   const remoteCookie = async () => {
-    const cookie = (await phone.cookies(fixture.url)).find(row => row.name.startsWith('dsh-remote-'))
+    const cookie = (await phone.cookies(fixture.url)).find(row => row.name.startsWith('kmv-remote-'))
     if (!cookie) throw new Error('Remote did not issue a browser cookie')
     return cookie
   }
@@ -627,7 +627,7 @@ it('signs out pairing, QR and Token credentials registered to the same browser p
   // Receive Token's Cookie while the Remote Cookie is present, then admit a tab with Token alone.
   await qr.evaluate(async (url) => { await fetch(url, { redirect: 'manual' }) }, fixture.authenticatedUrl)
   const cookies = await phone.cookies(fixture.url)
-  expect(cookies.map(cookie => cookie.name)).toEqual(expect.arrayContaining([qrCookie.name, expect.stringMatching(/^dsh-auth-/u)]))
+  expect(cookies.map(cookie => cookie.name)).toEqual(expect.arrayContaining([qrCookie.name, expect.stringMatching(/^kmv-auth-/u)]))
   await phone.clearCookies({ name: qrCookie.name })
   const tokenSocket = await openGateway(await phone.newPage(), fixture.url)
   await phone.addCookies([qrCookie])
@@ -667,33 +667,33 @@ it('revokes a QR login while its phone is offline and refuses the returning brow
 })
 
 it('withdraws the login link from an idle settings panel when another browser signs its device out', async () => {
-  const { owner, phone, fixture } = await remoteBrowsers(false, ZH_BROWSER_LOCALE)
+  const { owner, phone, fixture } = await remoteBrowsers(false, APP_BROWSER_LOCALE)
   const target = await phone.newPage()
   const ticket = await webRpc<{ url: string }>(owner, 'remoteConnection/create')
   const socket = await openGateway(target, ticket.url)
   const settings = await openRemoteSettings(target)
-  const address = settings.getByRole('region', { name: '访问地址', exact: true })
+  const address = settings.getByRole('region', { name: 'Access address', exact: true })
   const preview = address.locator('code')
-  const copy = address.getByRole('button', { name: '复制链接', exact: true })
+  const copy = address.getByRole('button', { name: 'Copy link', exact: true })
   const hasLoginLink = async () => await preview.textContent() === fixture.authenticatedUrl
   await expect.poll(hasLoginLink).toBe(true)
   expect(await copy.isEnabled()).toBe(true)
   const documentStarted = await target.evaluate(() => performance.timeOrigin)
 
   const manager = await openRemoteSettings(owner)
-  const row = manager.getByRole('region', { name: '设备管理' }).getByRole('listitem', { name: 'Pixel 7', exact: true })
-  await row.getByRole('button', { name: /退出登录/ }).click()
-  await owner.getByRole('dialog', { name: '退出 Pixel 7 的登录？' }).getByRole('button', { name: '退出登录', exact: true }).click()
+  const row = manager.getByRole('region', { name: 'Device management' }).getByRole('listitem', { name: 'Pixel 7', exact: true })
+  await row.getByRole('button', { name: /Sign out/ }).click()
+  await owner.getByRole('dialog', { name: 'Sign out on Pixel 7?' }).getByRole('button', { name: 'Sign out', exact: true }).click()
   await row.waitFor({ state: 'detached' })
 
   await expect.poll(() => socket.isClosed()).toBe(true)
   await expect.poll(async () => await preview.textContent() === new URL(fixture.url).origin).toBe(true)
   expect(await copy.isDisabled()).toBe(true)
-  expect(await target.getByText('链接已复制', { exact: true }).count()).toBe(0)
+  expect(await target.getByText('Link copied', { exact: true }).count()).toBe(0)
   expect(await target.evaluate(() => performance.timeOrigin)).toBe(documentStarted)
   expect(await rootStatus(target)).toBe(401)
   expect(await rootStatus(owner)).toBe(200)
-  const directoryError = settings.getByRole('region', { name: '设备管理', exact: true }).getByRole('alert')
+  const directoryError = settings.getByRole('region', { name: 'Device management', exact: true }).getByRole('alert')
   await directoryError.waitFor()
   await directoryError.scrollIntoViewIfNeeded()
   const padding = await directoryError.evaluate((element) => {
@@ -705,11 +705,11 @@ it('withdraws the login link from an idle settings panel when another browser si
   expect(padding.top).toBeGreaterThanOrEqual(16)
   expect(padding.top).toBeLessThanOrEqual(17)
   expect(padding.bottom).toBe(padding.top)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['KMV_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) {
     await mkdir(screenshots, { recursive: true })
     await target.screenshot({ path: join(screenshots, 'devices-signed-out-mobile.png'), animations: 'disabled' })
-    await settings.getByRole('region', { name: '设备管理', exact: true }).screenshot({
+    await settings.getByRole('region', { name: 'Device management', exact: true }).screenshot({
       path: join(screenshots, 'devices-signed-out-card-mobile.png'), animations: 'disabled',
     })
   }
@@ -721,25 +721,25 @@ it('withdraws the login link from an idle settings panel when another browser si
 })
 
 it('manages a second browser from Remote connection settings on wide and narrow screens', async () => {
-  const { owner, ownerSocket, phone, fixture } = await remoteBrowsers(false, ZH_BROWSER_LOCALE)
+  const { owner, ownerSocket, phone, fixture } = await remoteBrowsers(false, APP_BROWSER_LOCALE)
   const target = await phone.newPage()
   await openGateway(target, fixture.authenticatedUrl)
   const [targetDevice] = await phones(owner)
   if (!targetDevice) throw new Error('Signed-in phone was missing from the device directory')
   const settings = await openRemoteSettings(owner)
-  const remoteTab = settings.getByRole('button', { name: '远程连接', exact: true })
-  const directory = settings.getByRole('region', { name: '设备管理' })
+  const remoteTab = settings.getByRole('button', { name: 'Remote connection', exact: true })
+  const directory = settings.getByRole('region', { name: 'Device management' })
   const self = directory.getByRole('listitem').first()
-  await self.getByText('当前设备', { exact: true }).waitFor()
+  await self.getByText('This device', { exact: true }).waitFor()
   expect(await self.getByRole('button').count()).toBe(0)
   const row = directory.getByRole('listitem', { name: 'Pixel 7', exact: true })
-  const signOut = row.getByRole('button', { name: /退出登录/ })
-  const confirmation = owner.getByRole('dialog', { name: '退出 Pixel 7 的登录？' })
-  const confirmSignOut = confirmation.getByRole('button', { name: '退出登录', exact: true })
-  const address = settings.getByRole('region', { name: '访问地址', exact: true }).locator('code')
-  await row.getByText('在线', { exact: true }).waitFor()
+  const signOut = row.getByRole('button', { name: /Sign out/ })
+  const confirmation = owner.getByRole('dialog', { name: 'Sign out on Pixel 7?' })
+  const confirmSignOut = confirmation.getByRole('button', { name: 'Sign out', exact: true })
+  const address = settings.getByRole('region', { name: 'Access address', exact: true }).locator('code')
+  await row.getByText('Online', { exact: true }).waitFor()
   await expect.poll(() => signOut.isEnabled()).toBe(true)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['KMV_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) await mkdir(screenshots, { recursive: true })
   for (const [width, colorScheme] of [[1200, 'light'], [390, 'dark']] as const) {
     await owner.setViewportSize({ width, height: 900 })
@@ -773,7 +773,7 @@ it('manages a second browser from Remote connection settings on wide and narrow 
       path: join(screenshots, `devices-hover-${colorScheme}.png`), animations: 'disabled',
     })
     await signOut.click()
-    const cancel = confirmation.getByRole('button', { name: '取消', exact: true })
+    const cancel = confirmation.getByRole('button', { name: 'Cancel', exact: true })
     await expect.poll(() => cancel.evaluate(element => element === document.activeElement)).toBe(true)
     if (screenshots) await confirmation.screenshot({
       path: join(screenshots, `devices-confirm-${colorScheme}.png`), animations: 'disabled',
@@ -784,8 +784,8 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   }
 
   const phoneSettings = await openRemoteSettings(target)
-  const phoneDirectory = phoneSettings.getByRole('region', { name: '设备管理', exact: true })
-  const phoneSignOut = phoneDirectory.getByRole('button', { name: /退出登录/ })
+  const phoneDirectory = phoneSettings.getByRole('region', { name: 'Device management', exact: true })
+  const phoneSignOut = phoneDirectory.getByRole('button', { name: /Sign out/ })
   expect(await target.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
   await expect.poll(() => phoneSignOut.isEnabled()).toBe(true)
   await phoneSignOut.scrollIntoViewIfNeeded()
@@ -795,27 +795,27 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   expect(await target.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(devices['Pixel 7'].viewport.width)
   if (screenshots) await phoneSettings.screenshot({
     path: join(screenshots, 'devices-mobile-touch.png'), animations: 'disabled',
-    mask: [phoneSettings.getByRole('region', { name: '访问地址', exact: true }).locator('code')], maskColor: '#858991',
+    mask: [phoneSettings.getByRole('region', { name: 'Access address', exact: true }).locator('code')], maskColor: '#858991',
   })
   await target.touchscreen.tap(phoneButton!.x + phoneButton!.width / 2, phoneButton!.y - 7)
   const phoneConfirmation = target.getByRole('dialog').filter({
-    has: target.getByRole('button', { name: '退出登录', exact: true }),
+    has: target.getByRole('button', { name: 'Sign out', exact: true }),
   })
-  await phoneConfirmation.getByRole('button', { name: '取消', exact: true }).click()
+  await phoneConfirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
   await phoneConfirmation.waitFor({ state: 'hidden' })
 
   await target.close()
-  await row.getByText('离线', { exact: true }).waitFor()
+  await row.getByText('Offline', { exact: true }).waitFor()
   expect(await phones(owner)).toMatchObject([{ id: targetDevice.id, gateway: 'disconnected' }])
   await expect.poll(() => signOut.isEnabled()).toBe(true)
   await signOut.press('Enter')
   await confirmSignOut.press('Enter')
-  const message = '已退出 Pixel 7 的相关登录'
+  const message = 'Signed out associated sessions on Pixel 7'
   const toast = owner.getByRole('alert').filter({ hasText: message })
   await toast.waitFor()
   expect(await row.getByText(message).count()).toBe(0)
   await row.waitFor({ state: 'detached' })
-  const heading = directory.getByRole('heading', { name: '设备管理', level: 3 })
+  const heading = directory.getByRole('heading', { name: 'Device management', level: 3 })
   expect(await heading.evaluate(element => element === document.activeElement)).toBe(true)
   expect(await toast.isVisible()).toBe(true)
   if (screenshots) {
@@ -829,7 +829,7 @@ it('manages a second browser from Remote connection settings on wide and narrow 
 
   await openGateway(owner, fixture.url)
   await openRemoteSettings(owner)
-  await self.getByText('当前设备', { exact: true }).waitFor()
+  await self.getByText('This device', { exact: true }).waitFor()
   expect(await row.count()).toBe(0)
   expect(await directory.getByRole('listitem').count()).toBe(1)
   await self.scrollIntoViewIfNeeded()
@@ -846,6 +846,6 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   })
   await openGateway(returning, fixture.authenticatedUrl)
   expect(await phones(owner)).toMatchObject([{ id: targetDevice.id, gateway: 'live' }])
-  await row.getByText('在线', { exact: true }).waitFor()
-  await self.getByText('当前设备', { exact: true }).waitFor()
+  await row.getByText('Online', { exact: true }).waitFor()
+  await self.getByText('This device', { exact: true }).waitFor()
 })

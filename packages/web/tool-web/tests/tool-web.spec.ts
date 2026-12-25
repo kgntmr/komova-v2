@@ -1,23 +1,23 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { ToolExecutionPipeline, ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { ToolExecutionPipeline, ToolStep } from '@komova/kmv-tools/pipeline'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent, type AgentOptions, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CredentialKey, CredentialRef } from '@deepseek-ai/dsh-credentials'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents, type Agent, type AgentOptions, type ModelSelection } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { CredentialKey, CredentialRef } from '@komova/kmv-credentials'
+import { createScope, type Scope } from '@komova/kmv-scope'
 import TurndownService from 'turndown'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionInput, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import type { WebFetchProvider, WebSearchProvider, WebSearchResult } from '@deepseek-ai/dsh-web'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import ToolRuntime, { type ToolExecutionInput, type ToolExecutionResult } from '@komova/kmv-tools'
+import type { SessionId } from '@komova/kmv-session'
+import WebRuntime from '@komova/kmv-web'
+import type { WebFetchProvider, WebSearchProvider, WebSearchResult } from '@komova/kmv-web'
+import * as ToolWeb from '@komova/kmv-tool-web'
 import {
   formatSearchOutput,
   formatFetchOutput,
@@ -32,9 +32,9 @@ import {
   fetchMetaFromResult,
   WEB_SEARCH_MAX_QUERIES,
   WEB_SEARCH_MAX_RESULTS,
-} from '@deepseek-ai/dsh-tool-web'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { ToolResult } from '@deepseek-ai/dsh-tools'
+} from '@komova/kmv-tool-web'
+import { createUserMessage, type ContentBlock } from '@komova/kmv-llm'
+import type { ToolResult } from '@komova/kmv-tools'
 import { parseSearchArgs } from '../src/search.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -824,7 +824,7 @@ describe('tool-web execution through the real registry', () => {
   })
 
   it.each([
-    ['Messages search for a model request on a DeepSeek model route', 'deepseek-account', 'deepseek-official'],
+    ['Messages search for a model request on a DeepSeek model route', 'komova-account', 'deepseek-official'],
     ['the Search API for a model request on another route', 'openai', 'deepseek-search-api'],
     ['the Search API for a Session that has made no model request', undefined, 'deepseek-search-api'],
   ])('with no provider configured, searches through %s', async (_label, route, expected) => {
@@ -886,7 +886,7 @@ describe('tool-web execution through the real registry', () => {
       truncated: false,
     })
     // The model schema exposes no timeout: the tool forwards only the url; the
-    // tool-call budget is owned by dsh-tool-call-timeout-policy over exec.signal.
+    // tool-call budget is owned by kmv-tool-call-timeout-policy over exec.signal.
     expect(seen.request).toEqual({ url: 'https://a.test' })
     expect(seen.signal).toBe(controller.signal)
     await fiber.dispose()
@@ -1298,7 +1298,7 @@ describe('web tools offered by route readiness', () => {
     for (const provider of setup.providers) ctx.web.registerSearchProvider(provider)
     for (const provider of setup.fetchProviders ?? []) ctx.web.registerFetchProvider(provider)
     const fiber = await ctx.plugin(ToolWeb, {})
-    const loop = await mountAgentLoopTestHarness(ctx)
+    const loop = await mountAgentLoopTestKomova(ctx)
     const create = (id: string, options: AgentOptions) => loop.create(brandString<SessionId>(id), options)
     const agent = await create('web-search-admission', { provider: setup.route ?? 'deepseek-official', model: 'deepseek-v4-flash' })
     const select = (provider: string, model = 'deepseek-v4-flash') => { agent.model.select({ provider, model }) }
@@ -1313,7 +1313,7 @@ describe('web tools offered by route readiness', () => {
 
   it('withholds web_search and its guidance when the selected provider cannot authenticate the route', async () => {
     const asked: (string | undefined)[] = []
-    const { step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)] })
+    const { step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'], asked)] })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_fetch')
     expect(tools).not.toContain('web_search')
@@ -1322,7 +1322,7 @@ describe('web tools offered by route readiness', () => {
   })
 
   it('offers web_search and its guidance when the selected provider can authenticate the route', async () => {
-    const { step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'])], route: 'deepseek-account' })
+    const { step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'])], route: 'komova-account' })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_search')
     expect(prompt).toContain(searchGuidance)
@@ -1340,24 +1340,24 @@ describe('web tools offered by route readiness', () => {
 
   it('follows the model selected for the Agent', async () => {
     const asked: (string | undefined)[] = []
-    const { select, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { select, step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'], asked)], route: 'komova-account' })
     expect((await step()).tools).toContain('web_search')
     select('deepseek-official')
     expect((await step()).tools).not.toContain('web_search')
     // Another model on the same route keeps the answer without asking again.
     select('deepseek-official', 'deepseek-v4-pro')
     expect((await step()).tools).not.toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-official'])
-    select('deepseek-account')
+    expect(asked).toEqual(['komova-account', 'deepseek-official'])
+    select('komova-account')
     expect((await step()).tools).toContain('web_search')
   })
 
   it('checks again when a request records a route that no selection named', async () => {
     const asked: (string | undefined)[] = []
-    const { ctx, create, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { ctx, create, step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'], asked)], route: 'komova-account' })
     const adapter = new MockAdapter([textResponse('done')])
-    ctx.llm.registerAdapter(['deepseek-account', 'deepseek-official'], adapter)
-    let route = 'deepseek-account'
+    ctx.llm.registerAdapter(['komova-account', 'deepseek-official'], adapter)
+    let route = 'komova-account'
     const agent = await create('web-search-live-route', { get provider() { return route }, model: 'deepseek-v4-flash' })
     expect((await step(agent)).tools).toContain('web_search')
     route = 'deepseek-official'
@@ -1366,38 +1366,38 @@ describe('web tools offered by route readiness', () => {
     // The step started with the previous answer; the step after its request uses the new route's answer.
     expect(adapter.requests[0]?.tools?.map(tool => tool.name)).toContain('web_search')
     expect((await step(agent)).tools).not.toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-account', 'deepseek-official'])
+    expect(asked).toEqual(['komova-account', 'komova-account', 'deepseek-official'])
   })
 
   it('follows credential and provider changes on one route', async () => {
     const readyRoutes: string[] = []
-    const { ctx, step } = await compose({ providers: [routeProvider('deepseek', readyRoutes)], route: 'deepseek-account' })
+    const { ctx, step } = await compose({ providers: [routeProvider('deepseek', readyRoutes)], route: 'komova-account' })
     const withheld = await step()
     expect(withheld.tools).not.toContain('web_search')
     expect(withheld.prompt).not.toContain(searchGuidance)
-    readyRoutes.push('deepseek-account')
+    readyRoutes.push('komova-account')
     expect((await step()).tools).not.toContain('web_search')
     ctx.emit('credentials/reference-updated', brandString<CredentialRef>('DEEPSEEK_API_KEY'))
     const offered = await step()
     expect(offered.tools).toContain('web_search')
     expect(offered.prompt).toContain(searchGuidance)
     readyRoutes.length = 0
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     const withdrawn = await step()
     expect(withdrawn.tools).not.toContain('web_search')
     expect(withdrawn.prompt).not.toContain(searchGuidance)
-    readyRoutes.push('deepseek-account')
+    readyRoutes.push('komova-account')
     expect((await step()).tools).not.toContain('web_search')
-    ctx.web.registerFetchProvider(fetchRouteProvider('deepseek-fetch', ['deepseek-account']))
+    ctx.web.registerFetchProvider(fetchRouteProvider('deepseek-fetch', ['komova-account']))
     expect((await step()).tools).toEqual(expect.arrayContaining(['web_search', 'web_fetch']))
   })
 
   it('checks again after a preset change and for Agents that exist when tool-web loads', async () => {
     const asked: (string | undefined)[] = []
-    const { ctx, agent, fiber, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { ctx, agent, fiber, step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'], asked)], route: 'komova-account' })
     agent.session.append('agent-preset/selected', { agentPreset: 'other' })
     expect((await step()).tools).toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-account'])
+    expect(asked).toEqual(['komova-account', 'komova-account'])
     await fiber.dispose()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     await ctx.plugin(ToolWeb, {})
@@ -1411,15 +1411,15 @@ describe('web tools offered by route readiness', () => {
       available: () => true,
       search: () => Promise.resolve({ sources: [], truncated: false }),
       ready: (llmProvider) => {
-        if (llmProvider === 'deepseek-account') return Promise.resolve(true)
+        if (llmProvider === 'komova-account') return Promise.resolve(true)
         const deferred = Promise.withResolvers<boolean>()
         pending.push(deferred)
         return deferred.promise
       },
     }
-    const { select, step } = await compose({ providers: [provider], route: 'deepseek-account' })
+    const { select, step } = await compose({ providers: [provider], route: 'komova-account' })
     select('deepseek-official')
-    select('deepseek-account')
+    select('komova-account')
     expect((await step()).tools).toContain('web_search')
     pending[0]?.resolve(false)
     expect((await step()).tools).toContain('web_search')
@@ -1428,7 +1428,7 @@ describe('web tools offered by route readiness', () => {
   it('executes web_search only in steps whose route is ready', async () => {
     const searched: string[] = []
     const { ctx, agent, select, step } = await compose({
-      providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)], route: 'deepseek-account',
+      providers: [routeProvider('deepseek', ['komova-account'], [], searched)], route: 'komova-account',
     })
     const search = async (toolStep: ToolStep, query: string) => await executeToolFixture(ctx, {
       agent, toolStep, signal: testToolSignal, callId: brandString<ToolCallId>(`route-${query}`), name: 'web_search', arguments: { queries: [query] },
@@ -1437,16 +1437,16 @@ describe('web tools offered by route readiness', () => {
     select('deepseek-official')
     const unready = (await step()).toolStep
     expect((await search(unready, 'unready')).error?.info?.code).toBe('UNKNOWN_TOOL')
-    select('deepseek-account')
+    select('komova-account')
     expect((await search((await step()).toolStep, 'ready-again')).isError).toBe(false)
     expect(searched).toEqual(['ready', 'ready-again'])
   })
 
   it('keeps each Agent on its own route', async () => {
-    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'])], route: 'deepseek-account' })
+    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'])], route: 'komova-account' })
     const { agent: other } = await ctx.agents.create({
       sessionId: brandString<SessionId>('web-search-other-agent'),
-      agentOptions: { provider: 'deepseek-account', model: 'deepseek-v4-flash' },
+      agentOptions: { provider: 'komova-account', model: 'deepseek-v4-flash' },
       // A selection recorded while the Agent is created applies when its creation is announced.
       setup: (_agentCtx, created) => { created.model.select({ provider: 'deepseek-official', model: 'deepseek-v4-flash' }) },
     })
@@ -1459,7 +1459,7 @@ describe('web tools offered by route readiness', () => {
   /**
    * Mount tool-web over a search provider whose readiness answer the test controls.
    * @param ready - answers each readiness question.
-   * @returns the context, tool-web's fiber, its warn and error spies, and an Agent factory on `deepseek-account`.
+   * @returns the context, tool-web's fiber, its warn and error spies, and an Agent factory on `komova-account`.
    */
   async function controlledReadiness(ready: () => Promise<boolean>) {
     const provider: WebSearchProvider = {
@@ -1476,19 +1476,19 @@ describe('web tools offered by route readiness', () => {
     const fiber = await ctx.plugin(ToolWeb, { fetch: false })
     const warn = vi.spyOn(fiber.ctx.logger, 'warn').mockImplementation(() => {})
     const error = vi.spyOn(fiber.ctx.logger, 'error').mockImplementation(() => {})
-    const loop = await mountAgentLoopTestHarness(ctx)
-    const create = (id: string) => loop.create(brandString<SessionId>(id), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+    const loop = await mountAgentLoopTestKomova(ctx)
+    const create = (id: string) => loop.create(brandString<SessionId>(id), { provider: 'komova-account', model: 'deepseek-v4-flash' })
     return { ctx, fiber, warn, error, create }
   }
 
-  const rejectedWarning = (session: string) => `tool-web: cannot check whether web_search is available on provider "deepseek-account" (Session ${session}); Agents on that provider do not see it until a later check succeeds. Check that provider's Web credentials and settings: %o`
+  const rejectedWarning = (session: string) => `tool-web: cannot check whether web_search is available on provider "komova-account" (Session ${session}); Agents on that provider do not see it until a later check succeeds. Check that provider's Web credentials and settings: %o`
 
   it('hides the tool and warns once per provider with the Session and next step when readiness checks reject', async () => {
     const failure = new Error('credential store unavailable')
     const { ctx, warn, error, create } = await controlledReadiness(() => Promise.reject(failure))
     const agent = await create('web-search-rejected')
     const other = await create('web-search-rejected-other')
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     expect(ctx.tools.get('web_search', other)).toBeUndefined()
@@ -1503,15 +1503,15 @@ describe('web tools offered by route readiness', () => {
     const agent = await create('web-search-flapping')
     expect(ctx.tools.get('web_search', agent)).toBeDefined()
     answer = () => Promise.reject(failure)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     answer = () => Promise.resolve(true)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeDefined()
     answer = () => Promise.reject(failure)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     expect(warn.mock.calls).toEqual([[rejectedWarning('web-search-flapping'), failure], [rejectedWarning('web-search-flapping'), failure]])
@@ -1522,7 +1522,7 @@ describe('web tools offered by route readiness', () => {
     const agent = await create('web-search-route-unreadable')
     const failure = new Error('model selection unreadable')
     vi.spyOn(agent.model, 'current').mockImplementation(() => { throw failure })
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     await settle()
     expect(error.mock.calls).toEqual([['tool-web: cannot update web_search for Session web-search-route-unreadable: %o', failure]])
     expect(warn).not.toHaveBeenCalled()
@@ -1539,7 +1539,7 @@ describe('web tools offered by route readiness', () => {
     })
     await create('web-search-unloaded')
     deferred = true
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('komova-account'))
     expect(pending).toHaveLength(1)
     await fiber.dispose()
     pending[0]?.reject(new Error('settled after unload'))
@@ -1550,7 +1550,7 @@ describe('web tools offered by route readiness', () => {
 
   it('refuses a web_search call in a step that withheld it', async () => {
     const searched: string[] = []
-    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)] })
+    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['komova-account'], [], searched)] })
     const { toolStep } = await step()
     const result = await executeToolFixture(ctx, {
       agent, toolStep, signal: testToolSignal, callId: brandString<ToolCallId>('withheld-search'), name: 'web_search', arguments: { queries: ['q'] },
@@ -1563,7 +1563,7 @@ describe('web tools offered by route readiness', () => {
     const asked: (string | undefined)[] = []
     const { step } = await compose({
       providers: [routeProvider('deepseek', ['deepseek-official'])],
-      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], asked)],
+      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['komova-account'], asked)],
     })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_search')
@@ -1575,7 +1575,7 @@ describe('web tools offered by route readiness', () => {
 
   it('offers web_fetch and its guidance when the selected fetch provider can authenticate the route', async () => {
     const { step } = await compose({
-      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'])], route: 'deepseek-account',
+      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['komova-account'])], route: 'komova-account',
     })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_fetch')
@@ -1596,7 +1596,7 @@ describe('web tools offered by route readiness', () => {
   it('refuses a web_fetch call in a step that withheld it', async () => {
     const fetched: string[] = []
     const { ctx, agent, step } = await compose({
-      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], [], fetched)],
+      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['komova-account'], [], fetched)],
     })
     const { toolStep } = await step()
     const result = await executeToolFixture(ctx, {
@@ -1610,9 +1610,9 @@ describe('web tools offered by route readiness', () => {
     const searched: string[] = []
     const fetched: string[] = []
     const { ctx } = await compose({
-      providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)],
-      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], [], fetched)],
-      route: 'deepseek-account',
+      providers: [routeProvider('deepseek', ['komova-account'], [], searched)],
+      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['komova-account'], [], fetched)],
+      route: 'komova-account',
     })
     for (const [name, args] of [['web_search', { queries: ['q'] }], ['web_fetch', { url: 'https://a.test' }]] as const) {
       const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>(`agentless-${name}`), name, arguments: args })
@@ -1626,5 +1626,5 @@ describe('web tools offered by route readiness', () => {
 
 /** Preserve the default persona and exact section separators in the oracle. */
 function withPersona(...sections: string[]): string {
-  return ['You are an AI agent powered by DeepSeek Harness.', ...sections].join('\n\n')
+  return ['You are an AI agent powered by Komova.', ...sections].join('\n\n')
 }

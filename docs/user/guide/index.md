@@ -2,7 +2,7 @@
 
 English | [中文](index.zh.md)
 
-Start the Web UI through the [root README](../../../README.md#run); the command prints its URL. This guide begins after that server is running. The `dsh` process uses its invoking directory as the default filesystem location, but a fresh Web UI has no selected workspace until you add one.
+Start the Web UI through the [root README](../../../README.md#run); the command prints its URL. This guide begins after that server is running. The `kmv` process uses its invoking directory as the default filesystem location, but a fresh Web UI has no selected workspace until you add one.
 
 ## Configure a model
 
@@ -12,13 +12,13 @@ The [model configuration guide](./providers.md) covers other providers and custo
 
 ## Choose a workspace
 
-Click **Choose workspace**, add the project directory where you started `dsh`, and select it. The session composer remains unavailable until a workspace is selected.
+Click **Choose workspace**, add the project directory where you started `kmv`, and select it. The session composer remains unavailable until a workspace is selected.
 
 A workspace groups sessions in the sidebar. Adding a folder that is already the main folder of a workspace opens that workspace. Deleting a workspace keeps its folders and its sessions.
 
 ## Edit a workspace's folders
 
-A workspace has one or more folders on the computer that runs `dsh`. The first folder is the main folder, where a new session starts; in the workspace-write permission mode the agent may also change files in the other folders.
+A workspace has one or more folders on the computer that runs `kmv`. The first folder is the main folder, where a new session starts; in the workspace-write permission mode the agent may also change files in the other folders.
 
 To change a workspace's name or folders, choose **Edit workspace…** in the workspace's sidebar menu, or the **Edit workspace** button on the first row of the session panel's Environment section, which names the workspace. Add or remove folders, or choose **Set as main folder**; a workspace keeps at least one folder. **Save** changes no session at once: every session of the workspace, existing ones included, takes the new folders when its next turn starts, as the line under the folder list says. When a save is refused, for example because a folder you added no longer exists, the dialog stays open and states the reason. A folder that is missing on that computer, or is not a folder, shows an **Unavailable** tag in place of its path, both in this dialog and in the Environment section. It cannot become the main folder; remove it, or put the folder back.
 
@@ -40,6 +40,6 @@ The agent can read and edit workspace files, run commands, delegate work, and ma
 - [Send messages between Sessions](../session-control.md)
 - [Use the Python SDK](./python-sdk.md)
 - [Publish the Web UI behind a reverse proxy](./public-deployments.md)
-- [Uninstall DSH Desktop](./desktop-uninstall-cleanup.md)
+- [Uninstall Komova Desktop](./desktop-uninstall-cleanup.md)
 - [Use other CLI modes](../../../apps/cli/README.md)
 - [Develop a plugin](../develop/basic/index.md)

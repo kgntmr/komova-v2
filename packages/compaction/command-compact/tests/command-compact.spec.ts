@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import CommandRuntime, { type CommandResult } from '@deepseek-ai/dsh-commands'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import type { Agent } from '@komova/kmv-agent'
+import CommandRuntime, { type CommandResult } from '@komova/kmv-commands'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
 import {
   CompactionEngine,
   ManualCompactionError,
@@ -12,10 +12,10 @@ import {
   type CompactionResult,
   type CompactionTrigger,
   type ManualCompactAgentContext,
-} from '@deepseek-ai/dsh-compaction'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as commandCompact from '@deepseek-ai/dsh-command-compact'
+} from '@komova/kmv-compaction'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import * as commandCompact from '@komova/kmv-command-compact'
 
 const COMPACTION_ID = brandString<CompactionId>('command-compact-test')
 
@@ -85,14 +85,14 @@ class StubCompactionEngine extends CompactionEngine {
   }
 }
 
-interface Harness {
+interface Komova {
   readonly ctx: Context
   readonly compact: StubCompactionEngine
   readonly agent: Agent
   readonly plugin: Awaited<ReturnType<Context['plugin']>>
 }
 
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(CommandRuntime)
@@ -109,7 +109,7 @@ async function harness(): Promise<Harness> {
 }
 
 async function run(
-  test: Harness,
+  test: Komova,
   suffix = '',
   controller = new AbortController(),
 ): Promise<NonNullable<Awaited<ReturnType<CommandRuntime['execute']>>>> {
@@ -120,7 +120,7 @@ async function run(
 
 /** Assert the executor-owned lifecycle pair and absence from model history. */
 function expectLastLifecycle(
-  test: Harness,
+  test: Komova,
   args: string,
   outcome: CommandResult,
 ): string {
@@ -156,16 +156,16 @@ function expectLastLifecycle(
   return runEvent.data.commandId
 }
 
-describe('@deepseek-ai/dsh-command-compact registration', () => {
+describe('@komova/kmv-command-compact registration', () => {
   it('registers one argument-free command with Loader-safe exports and disposes it', async () => {
-    const test = await harness()
+    const test = await komova()
     expect(commandCompact.name).toBe('command-compact')
     expect(commandCompact.inject).toEqual(['commands', 'compaction'])
     expect('default' in commandCompact).toBe(false)
     const loader = Object.create(Loader.prototype) as Loader
     expect(loader.unwrapExports(commandCompact)).toBe(commandCompact)
     expect(test.ctx.commands.list(test.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-compact',
+      definitionId: '@komova/kmv-command-compact',
       name: 'compact',
       description: 'Compact older conversation history',
     })
@@ -177,7 +177,7 @@ describe('@deepseek-ai/dsh-command-compact registration', () => {
 
 describe('/compact human command', () => {
   it('reports success with useful accounting and forwards the exact target and signal', async () => {
-    const test = await harness()
+    const test = await komova()
     const controller = new AbortController()
     const execution = await run(test, '', controller)
     expect(execution.result).toEqual({
@@ -190,7 +190,7 @@ describe('/compact human command', () => {
   })
 
   it('returns direct no-history and argument-rejection results', async () => {
-    const test = await harness()
+    const test = await komova()
     test.compact.result = null
     const empty = await run(test)
     expect(empty.result).toEqual({
@@ -216,7 +216,7 @@ describe('/compact human command', () => {
     ['commit', 'Compaction did not finish cleanly; some session history may have changed. Inspect the current session state before retrying.'],
     ['persistence', 'Compaction finished, but the session could not be saved.'],
   ] as const)('maps expected %s failures to direct errors', async (code, text) => {
-    const test = await harness()
+    const test = await komova()
     test.compact.failure = new ManualCompactionError(code, 'backend detail')
     const execution = await run(test)
     expect(execution.result).toEqual({ kind: 'error', text })
@@ -224,7 +224,7 @@ describe('/compact human command', () => {
   })
 
   it('preserves cancellation and unexpected implementation failures', async () => {
-    const cancelled = await harness()
+    const cancelled = await komova()
     const controller = new AbortController()
     const abort = new Error('operator cancelled')
     cancelled.compact.operation = () => {
@@ -234,7 +234,7 @@ describe('/compact human command', () => {
     await expect(run(cancelled, '', controller)).rejects.toBe(abort)
     expectLastLifecycle(cancelled, '', { kind: 'error', text: abort.message })
 
-    const unexpected = await harness()
+    const unexpected = await komova()
     const bug = new Error('unexpected backend bug')
     unexpected.compact.failure = bug
     await expect(run(unexpected)).rejects.toBe(bug)
@@ -242,7 +242,7 @@ describe('/compact human command', () => {
   })
 
   it('drains an aborted handler through close and flush before plugin disposal settles', async () => {
-    const test = await harness()
+    const test = await komova()
     const controller = new AbortController()
     const abort = new Error('operator cancelled')
     const started = Promise.withResolvers<undefined>()

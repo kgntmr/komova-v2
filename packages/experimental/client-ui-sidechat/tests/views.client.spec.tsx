@@ -5,11 +5,11 @@ import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { MessageId } from '@komova/kmv-api-remotes/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { en as commonEn } from '../../../client/locale/src/locales/en.ts'
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { ShortcutCatalogEntry } from '@komova/kmv-client-shortcuts/client'
 import type { SidechatArchiveConfirm, SidechatNotice, SidechatRenameTarget } from '../src/client/control.ts'
 import { SIDECHAT_SHORTCUT_ID, SidechatGuideArtwork, SidechatGuideEntry } from '../src/client/guide.tsx'
 import {
@@ -47,7 +47,7 @@ it('shows loading and failure feedback before binding the retained child around 
 
 it('paints the base ground and isolates the tab stacking context so a floating panel keeps its resize corner above the composer', () => {
   const rootRule = /(?:^|\})\s*\.root\s*\{(?<body>[^}]*)\}/.exec(viewsCss)?.groups?.['body']
-  expect(rootRule).toContain('background: var(--dsw-alias-bg-base);')
+  expect(rootRule).toContain('background: var(--kmw-alias-bg-base);')
   expect(rootRule).toContain('isolation: isolate;')
 })
 
@@ -158,7 +158,7 @@ it('offers the assistant reply insertion control only for eligible side replies 
       [{ kind: 'reasoning', text: 'think' }, { kind: 'text', text: '  Side conclusion  ' }],
     )} />)
     const idle = view.getByRole('button', { name: en['action.insertToMain'] })
-    expect(idle.querySelector('svg')!.getAttribute('data-icon')).toBe('dsw-icon-quote-outline-regular')
+    expect(idle.querySelector('svg')!.getAttribute('data-icon')).toBe('kmw-icon-quote-outline-regular')
     fireEvent.click(idle)
     expect(insertIntoMain).toHaveBeenCalledExactlyOnceWith(CHILD, 'Side conclusion')
     expect(view.getByRole('button', { name: en['action.insertToMain'] })).toBeDefined()
@@ -167,7 +167,7 @@ it('offers the assistant reply insertion control only for eligible side replies 
     // A second click while confirmed resets the pending timer cleanly.
     fireEvent.click(view.getByRole('button', { name: en['action.insertedToMain'] }))
     expect(view.getByRole('button', { name: en['action.insertedToMain'] }).querySelector('svg')!.getAttribute('data-icon'))
-      .toBe('dsw-icon-check-outline-regular')
+      .toBe('kmw-icon-check-outline-regular')
     act(() => { vi.advanceTimersByTime(1500) })
     expect(view.getByRole('button', { name: en['action.insertToMain'] })).toBeDefined()
 
@@ -233,15 +233,15 @@ it('renders the floating selection action only in main conversations and clears 
 
 it.each([
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'kmv-resource://sidechat/session/child',
     title: 'Live title',
     byId: { child: { displayTitle: 'Live title', running: false } },
     statuses: new Map(),
-    expectedIcon: 'dsw-icon-queue-outline-regular',
+    expectedIcon: 'kmw-icon-queue-outline-regular',
     expectedState: undefined,
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'kmv-resource://sidechat/session/child',
     title: 'Running from list',
     byId: { child: { displayTitle: 'Running from list', running: true } },
     statuses: new Map(),
@@ -249,7 +249,7 @@ it.each([
     expectedState: 'ongoing',
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'kmv-resource://sidechat/session/child',
     title: 'Waiting for approval',
     byId: { child: { displayTitle: 'Waiting for approval', running: true } },
     statuses: new Map([[CHILD, { running: true, pendingInteraction: { kind: 'approval' } } as never]]),
@@ -257,11 +257,11 @@ it.each([
     expectedState: 'warning',
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'kmv-resource://sidechat/session/child',
     title: en.title,
     byId: {},
     statuses: new Map(),
-    expectedIcon: 'dsw-icon-queue-outline-regular',
+    expectedIcon: 'kmw-icon-queue-outline-regular',
     expectedState: undefined,
   },
   {
@@ -269,7 +269,7 @@ it.each([
     title: en.title,
     byId: {},
     statuses: new Map(),
-    expectedIcon: 'dsw-icon-queue-outline-regular',
+    expectedIcon: 'kmw-icon-queue-outline-regular',
     expectedState: undefined,
   },
 ])('shows the child display title behind its live status mark or chat glyph, with the localized type title as fallback: $title', ({

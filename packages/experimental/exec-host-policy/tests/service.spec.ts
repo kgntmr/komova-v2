@@ -6,21 +6,21 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, MemorySessionDataService, registerScopedAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, type ToolHostTarget } from '@deepseek-ai/dsh-tools'
-import { HarnessError, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { createLiveSession, MemorySessionDataService, registerScopedAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import type { SessionId } from '@komova/kmv-session'
+import SessionStore, { appendPluginRecord, pluginRecordOf } from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { defineTool, type ToolHostTarget } from '@komova/kmv-tools'
+import { KomovaError, ToolCallId } from '@komova/kmv-llm'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import * as NativeRoot from '@komova/kmv-tool-registry-native'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import * as ExecHostPolicy from '../src/index.ts'
 import type { AllowedHost, AllowedHostsRecord } from '../src/index.ts'
 import { registerInProcessExecHost } from './fixtures/in-process-exec-host.ts'
@@ -39,7 +39,7 @@ afterEach(async () => {
 })
 
 async function boot(config: Partial<ExecHostPolicy.Config> = {}): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-policy-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-exec-host-policy-')))
   const ctx = new Context()
   context = ctx
   // Sessions are entered in a store, so their appended events are published as an Agent loop's are.
@@ -265,7 +265,7 @@ describe('execHostPolicy service', () => {
     const ctx = await boot()
     const owner = await agent(ctx)
     ctx.execHostPolicy.setAllowedHosts(owner.session, [LOCAL_HOST, build(directory!)])
-    const refusal = new HarnessError('this session stays on the local machine', 'TEST_HOST_REFUSED')
+    const refusal = new KomovaError('this session stays on the local machine', 'TEST_HOST_REFUSED')
     ctx.on('working-directory/access', (request, next) => {
       if (request.host === undefined || request.host === null) return next()
       throw refusal

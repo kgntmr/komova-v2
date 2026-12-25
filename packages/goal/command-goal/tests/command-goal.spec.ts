@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import GoalService from '@deepseek-ai/dsh-goal'
-import { GoalError, type GoalRef } from '@deepseek-ai/dsh-goal'
-import type { Session, SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as commandGoal from '@deepseek-ai/dsh-command-goal'
-import { createLiveSession, unsupportedModel, createInboxStub, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentStatus } from '@komova/kmv-agent'
+import CommandRuntime from '@komova/kmv-commands'
+import GoalService from '@komova/kmv-goal'
+import { GoalError, type GoalRef } from '@komova/kmv-goal'
+import type { Session, SessionId, SessionEvent } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as commandGoal from '@komova/kmv-command-goal'
+import { createLiveSession, unsupportedModel, createInboxStub, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
-interface Harness {
+interface Komova {
   readonly ctx: Context
   readonly agent: Agent
   readonly session: Session
@@ -48,7 +48,7 @@ async function stubAgent(ctx: Context, id: string): Promise<{ agent: Agent; sess
 }
 
 /** Mount the real command registry, goal domain, and producer. */
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -78,7 +78,7 @@ function domainEvents(session: Session): readonly SessionEvent[] {
 }
 
 /** Execute `/goal` through the same registry boundary as a UI adapter. */
-async function run(test: Harness, suffix = ''): Promise<NonNullable<Awaited<ReturnType<CommandRuntime['execute']>>>['result']> {
+async function run(test: Komova, suffix = ''): Promise<NonNullable<Awaited<ReturnType<CommandRuntime['execute']>>>['result']> {
   const execution = await test.ctx.commands.execute(
     test.agent,
     `/goal${suffix}`,
@@ -94,9 +94,9 @@ function ref(goal: NonNullable<ReturnType<GoalService['get']>>): GoalRef {
   return { id: goal.id, revision: goal.revision }
 }
 
-describe('@deepseek-ai/dsh-command-goal registration', () => {
+describe('@komova/kmv-command-goal registration', () => {
   it('registers one global command with Loader-safe exports and disposes it', async () => {
-    const test = await harness()
+    const test = await komova()
     expect(commandGoal.name).toBe('command-goal')
     expect(commandGoal.inject).toEqual(['commands', 'goals'])
     expect('default' in commandGoal).toBe(false)
@@ -104,7 +104,7 @@ describe('@deepseek-ai/dsh-command-goal registration', () => {
     expect(loader.unwrapExports(commandGoal)).toBe(commandGoal)
 
     expect(test.ctx.commands.list(test.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-goal',
+      definitionId: '@komova/kmv-command-goal',
       name: 'goal',
       description: 'Set or view the goal for a long-running task',
       input: { hint: '[<objective>|clear|edit <objective>|pause|resume]', attachments: true },
@@ -118,7 +118,7 @@ describe('@deepseek-ai/dsh-command-goal registration', () => {
 
 describe('/goal human command', () => {
   it('shows an empty status without mutating the session', async () => {
-    const test = await harness()
+    const test = await komova()
     await expect(run(test)).resolves.toEqual({
       kind: 'success',
       text: 'No goal is currently set.\nUsage: /goal [<objective>|clear|edit <objective>|pause|resume]',
@@ -127,7 +127,7 @@ describe('/goal human command', () => {
   })
 
   it('creates a trimmed objective and refuses silent replacement of unfinished work', async () => {
-    const test = await harness()
+    const test = await komova()
     const created = await run(test, '\n  finish the release  ')
     expect(created.kind).toBe('success')
     expect(created.text).toContain('Goal created\nStatus: active')
@@ -146,13 +146,13 @@ describe('/goal human command', () => {
   })
 
   it('treats only exact control words as controls', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' pause everything only after verification')
     expect(test.ctx.goals.get(test.agent)?.objective).toBe('pause everything only after verification')
   })
 
   it('edits inline, requires an objective, and starts a new goal when the old one is complete', async () => {
-    const empty = await harness()
+    const empty = await komova()
     const invalidEdit = await run(empty, ' edit')
     expect(invalidEdit.kind).toBe('error')
     expect(invalidEdit.text).toContain('requires a replacement objective')
@@ -160,7 +160,7 @@ describe('/goal human command', () => {
     expect(missingEdit.kind).toBe('error')
     expect(missingEdit.text).toContain('/goal edit requires one')
 
-    const test = await harness()
+    const test = await komova()
     await run(test, ' first')
     const first = test.ctx.goals.get(test.agent)!
     const updated = await run(test, ' EDIT\n  second  ')
@@ -178,7 +178,7 @@ describe('/goal human command', () => {
   })
 
   it('returns direct missing-state results for pause, resume, and clear', async () => {
-    const test = await harness()
+    const test = await komova()
     const missingPause = await run(test, ' pause')
     expect(missingPause.kind).toBe('error')
     expect(missingPause.text).toContain('/goal pause requires one')
@@ -189,7 +189,7 @@ describe('/goal human command', () => {
   })
 
   it('pauses, resumes, clears, and converts expected domain rejections to command errors', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' work')
     const redundantResume = await run(test, ' RESUME')
     expect(redundantResume).toEqual({
@@ -209,7 +209,7 @@ describe('/goal human command', () => {
   })
 
   it('shows every durable phase and distinguishes disarmed active state', async () => {
-    const test = await harness()
+    const test = await komova()
     test.ctx.goals.create(test.agent, { objective: 'state matrix', maxGoalRounds: 1 })
     test.ctx.goals.disarm(test.agent)
     expect((await run(test)).text)
@@ -238,13 +238,13 @@ describe('/goal human command', () => {
   })
 
   it('does not turn unexpected implementation failures into expected command results', async () => {
-    const test = await harness()
+    const test = await komova()
     vi.spyOn(test.ctx.goals, 'get').mockImplementationOnce(() => { throw new Error('unexpected failure') })
     await expect(run(test)).rejects.toThrow('unexpected failure')
   })
 
   it('reports corrupt goal state instead of the generic invalid-command result', async () => {
-    const test = await harness()
+    const test = await komova()
     const corrupt = new GoalError('goal replay failed at session event 3: invalid goal stream', 'GOAL_STATE_CORRUPT')
     vi.spyOn(test.ctx.goals, 'get').mockImplementationOnce(() => { throw corrupt })
     await expect(run(test)).rejects.toBe(corrupt)
@@ -254,8 +254,8 @@ describe('/goal human command', () => {
 describe('/goal attachments', () => {
   const PNG = 'AAAA'
 
-  /** Wire the fake store the executor admits through (once per harness). */
-  function provideStore(test: Harness): void {
+  /** Wire the fake store the executor admits through (once per komova). */
+  function provideStore(test: Komova): void {
     let saved = 0
     const saveImage = (input: { mediaType: string; name?: string }) => {
       saved += 1
@@ -289,7 +289,7 @@ describe('/goal attachments', () => {
   }
 
   /** Run /goal with a mixed composer batch through the executor boundary. */
-  async function runWithAttachments(test: Harness, suffix: string, includeFile = true) {
+  async function runWithAttachments(test: Komova, suffix: string, includeFile = true) {
     const attachments = [
       { type: 'image' as const, mediaType: 'image/png' as const, data: PNG, name: 'ref.png' },
       ...(includeFile ? [{ type: 'file' as const, receiptId: 'receipt-notes' }] : []),
@@ -300,7 +300,7 @@ describe('/goal attachments', () => {
   }
 
   it('submits one user followup carrying mixed attachments ahead of the round prompt', async () => {
-    const test = await harness()
+    const test = await komova()
     provideStore(test)
     const followup = vi.fn()
     ;(test.agent as unknown as { followup: typeof followup }).followup = followup
@@ -319,7 +319,7 @@ describe('/goal attachments', () => {
   })
 
   it('accompanies an edit and a post-complete recreate the same way', async () => {
-    const test = await harness()
+    const test = await komova()
     provideStore(test)
     const followup = vi.fn()
     ;(test.agent as unknown as { followup: typeof followup }).followup = followup
@@ -330,7 +330,7 @@ describe('/goal attachments', () => {
   })
 
   it('rejects attachments on sub-commands that cannot use them, leaving the domain untouched', async () => {
-    const test = await harness()
+    const test = await komova()
     provideStore(test)
     const followup = vi.fn()
     ;(test.agent as unknown as { followup: typeof followup }).followup = followup
@@ -347,7 +347,7 @@ describe('/goal attachments', () => {
   })
 
   it('does not submit attachments when goal creation is refused', async () => {
-    const test = await harness()
+    const test = await komova()
     provideStore(test)
     const followup = vi.fn()
     ;(test.agent as unknown as { followup: typeof followup }).followup = followup

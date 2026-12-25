@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-command-goal",
+  "name": "@komova/kmv-command-goal",
   "description": "Human-facing slash command for persisted same-session goals",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/goal/command-goal"
   },
   "type": "module",
@@ -32,26 +32,26 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-commands": "workspace:*",
+    "@komova/kmv-goal": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*"
+    "@komova/kmv-brand": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-agent-loop": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-commands": "workspace:*",
+    "@komova/kmv-goal": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*"
   }
 }

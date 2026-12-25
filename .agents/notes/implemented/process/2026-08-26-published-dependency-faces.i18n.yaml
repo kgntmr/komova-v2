@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-26-published-dependency-faces.md
 /agent-note-published-dependency-faces-and-bounded-peer-relays:
-  en: 553313933867d0f4
-  zh: 11288efed41eea50
+  en: e5b11e2f1dc2b6fb
+  zh: 1b919d9d153a5774
 /agent-note-published-dependency-faces-and-bounded-peer-relays/problem:
   en: a8357e7e0735ad71
   zh: 5217d99a4ef921c7
@@ -12,20 +12,20 @@
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/package-selection:
-  en: bea9dd7f4ea0fcb0
-  zh: 3bc68008411b99eb
+  en: 94ba9da4252cd6ee
+  zh: 24fa512124cd7735
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/dependency-sections:
-  en: d34ebac6c1c7642b
-  zh: 2cf3a60df14b072a
+  en: 6a903ff284ee6dd6
+  zh: 540b0e4850932ef8
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/maintainer-workflow:
-  en: 3f1d8b5bdd273185
-  zh: 87fc6d0d0d1bd60c
+  en: 45eca0a1555e3dc5
+  zh: 106d12445443a011
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/performance-verification:
-  en: c2a10c577628c260
-  zh: 76df123e21fd1b93
+  en: 1e134e87bab11d07
+  zh: 0d1e2b1a1ca39e44
 /agent-note-published-dependency-faces-and-bounded-peer-relays/alternatives-considered:
-  en: e1c6f1cebc9dc6d2
-  zh: 8c4b1959cdd6b3f2
+  en: c0b1b27e2df5668b
+  zh: 76379cad5b0bc55f
 /agent-note-published-dependency-faces-and-bounded-peer-relays/consequences:
   en: 70e475315e0898e2
   zh: bcb54a35da49fc99

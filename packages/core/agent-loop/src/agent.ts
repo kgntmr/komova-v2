@@ -1,7 +1,7 @@
 /**
  * Default Agent driver over queued turns and step-boundary input. Every request
  * is derived from the session log.
- * @module dsh-agent-loop/agent
+ * @module kmv-agent-loop/agent
  */
 
 import type {
@@ -16,27 +16,27 @@ import type {
   InboxTarget,
   PreStepDecision,
   RequestFinishAction,
-} from '@deepseek-ai/dsh-agent'
-import { AgentModel, agentEvents, assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-agent'
+import { AgentModel, agentEvents, assembleContextFor } from '@komova/kmv-agent'
+import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@komova/kmv-llm'
 import {
   LlmError,
   createAssistantMessage,
   createDeveloperMessage,
   errorChain,
   markAgentLoopRequest,
-} from '@deepseek-ai/dsh-llm'
-import { assertNever, deepFreeze } from '@deepseek-ai/dsh-util-values'
-import type { Scope } from '@deepseek-ai/dsh-scope'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@deepseek-ai/dsh-session'
-import { ToolCallRecovery } from '@deepseek-ai/dsh-session'
-import { canonicalHeader, headerEquals } from '@deepseek-ai/dsh-session-store'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
-import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import { ToolBatchExecutionError } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import type { Context } from '@deepseek-ai/cordis'
+} from '@komova/kmv-llm'
+import { assertNever, deepFreeze } from '@komova/kmv-util-values'
+import type { Scope } from '@komova/kmv-scope'
+import { createScope } from '@komova/kmv-scope'
+import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@komova/kmv-session'
+import { ToolCallRecovery } from '@komova/kmv-session'
+import { canonicalHeader, headerEquals } from '@komova/kmv-session-store'
+import { renderContextSections } from '@komova/kmv-system-prompt'
+import type { PromptAssembly } from '@komova/kmv-system-prompt'
+import { ToolBatchExecutionError } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
+import type { Context } from '@komova/cordis'
 import { ReactLoopInbox, type InboxProjectionState } from './inbox.ts'
 import { RuntimeContextProjection } from './runtime-context.ts'
 import { AssistantStreamAttempt } from './assistant-stream.ts'

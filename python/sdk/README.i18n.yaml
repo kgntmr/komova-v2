@@ -2,27 +2,27 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/README.md
-/deepseek-harness-python-sdk:
-  en: 43f7de064985e731
-  zh: 9ad59629660b1f13
-/deepseek-harness-python-sdk/optional-office-operations:
-  en: ddf4dabea526cef1
-  zh: 6e31cab10d2f3ed8
-/deepseek-harness-python-sdk/start-a-runtime:
-  en: 165c9c1616f1e8a3
-  zh: befef76ebd9c8233
-/deepseek-harness-python-sdk/run-text-and-commands:
-  en: 6dec2d510bce71bd
-  zh: 742ca999aaacd137
-/deepseek-harness-python-sdk/client-approvals:
-  en: 1d18c09832dd4a42
-  zh: 6e7260b650a1f987
-/deepseek-harness-python-sdk/customize-plugins:
-  en: 5d91d1905add265f
-  zh: ecec2471aba1d2ad
-/deepseek-harness-python-sdk/native-user-questions:
-  en: 979ad00fe498b2be
-  zh: 4b656bd268292a13
-/deepseek-harness-python-sdk/results-and-notifications:
-  en: 26dcdc193e82adb5
-  zh: 5d4075ff9859b0ce
+/komova-python-sdk:
+  en: 046cd6fc12222e3f
+  zh: 9078db111edcb840
+/komova-python-sdk/optional-office-operations:
+  en: 11e618cab7d03b93
+  zh: 89c4a9e5b48f54b0
+/komova-python-sdk/start-a-runtime:
+  en: faba0b41e8d32215
+  zh: 836d864ad6265ad0
+/komova-python-sdk/run-text-and-commands:
+  en: e0faa4cdd1b0eb26
+  zh: 924daa96719a8638
+/komova-python-sdk/client-approvals:
+  en: 7720ab698ba0c49c
+  zh: e66e9aeae1cbc403
+/komova-python-sdk/customize-plugins:
+  en: 3c31946fc02e0f56
+  zh: 203ad7826df07fcf
+/komova-python-sdk/native-user-questions:
+  en: 1f2dd99d81e0eb8a
+  zh: ea11633f9edf4709
+/komova-python-sdk/results-and-notifications:
+  en: ae061d98f058c7fd
+  zh: ee7e50b794092482

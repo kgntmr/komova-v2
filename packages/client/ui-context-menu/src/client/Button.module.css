@@ -10,11 +10,11 @@
   height: 24px;
   margin: -4px;
   border: none;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
   padding: 0;
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .row > svg {
@@ -29,7 +29,7 @@
 
 @media (hover: hover) {
   .row:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -39,7 +39,7 @@
   flex: none;
   width: 28px;
   padding: 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .toolbar svg {

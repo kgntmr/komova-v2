@@ -14,13 +14,13 @@ const hostDirectory = fileURLToPath(new URL('../../desktop-host/', import.meta.u
 /**
  * Lay out the built Host entry in `root` beside its real dependencies, with profile loading and startup replaced.
  * @param root - Empty directory that becomes the Host's package.
- * @param profileBoot - Source of the module standing in for `@deepseek-ai/dsh/profile-boot`.
+ * @param profileBoot - Source of the module standing in for `@komova/kmv/profile-boot`.
  * @returns Path of the Host entry to fork.
  */
 function installHost(root: string, profileBoot: string): string {
-  const modules = join(root, 'node_modules', '@deepseek-ai')
+  const modules = join(root, 'node_modules', '@komova')
   const manifest = JSON.parse(readFileSync(join(hostDirectory, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
-  const stubbed = new Set(['@deepseek-ai/dsh-app-boot', '@deepseek-ai/dsh'])
+  const stubbed = new Set(['@komova/kmv-app-boot', '@komova/kmv'])
   for (const name of Object.keys(manifest.dependencies)) {
     const destination = join(root, 'node_modules', name)
     mkdirSync(dirname(destination), { recursive: true })
@@ -28,8 +28,8 @@ function installHost(root: string, profileBoot: string): string {
     else symlinkSync(realpathSync(join(hostDirectory, 'node_modules', name)), destination, 'junction')
   }
   writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-  writeFileSync(join(modules, 'dsh-app-boot', 'package.json'), '{"type":"module","exports":"./index.js"}')
-  writeFileSync(join(modules, 'dsh-app-boot', 'index.js'), `
+  writeFileSync(join(modules, 'kmv-app-boot', 'package.json'), '{"type":"module","exports":"./index.js"}')
+  writeFileSync(join(modules, 'kmv-app-boot', 'index.js'), `
     import { writeFileSync } from 'node:fs';
     export class StartupError extends Error {}
     export const loadProfileDirectory = () => {
@@ -39,8 +39,8 @@ function installHost(root: string, profileBoot: string): string {
     export const reportSkippedBundles = () => {};
     export const loadLayeredEnv = () => ({});
   `)
-  writeFileSync(join(modules, 'dsh', 'package.json'), '{"type":"module","exports":{"./profile-boot":"./profile-boot.js"}}')
-  writeFileSync(join(modules, 'dsh', 'profile-boot.js'), profileBoot)
+  writeFileSync(join(modules, 'kmv', 'package.json'), '{"type":"module","exports":{"./profile-boot":"./profile-boot.js"}}')
+  writeFileSync(join(modules, 'kmv', 'profile-boot.js'), profileBoot)
   const entry = join(root, 'index.js')
   copyFileSync(join(hostDirectory, 'lib', 'index.js'), entry)
   return entry
@@ -154,12 +154,12 @@ it('names the rejected credentials document in the fatal event of a failed start
   // Startup fails the way the required-entry audit fails it: the provider's own bundle rejects the document and the
   // rejection is a cause of the startup error. The Host identifies it through another module of the provider package.
   const entry = installHost(root, `
-    import { parseCredentialsDocument } from '@deepseek-ai/dsh-credentials-local';
+    import { parseCredentialsDocument } from '@komova/kmv-credentials-local';
     export async function runProfile() {
       try {
         parseCredentialsDocument('version: 1\\nrefs:\\n  1key: sk-fixture-value\\n', ${JSON.stringify(document)});
       } catch (error) {
-        throw new Error('dsh: startup failed: 1 required plugin did not activate', {
+        throw new Error('kmv: startup failed: 1 required plugin did not activate', {
           cause: new AggregateError([new Error('another entry failed'), error], 'Plugin activation failures'),
         });
       }

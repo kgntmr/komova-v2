@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/client-resources.md
 /client-resources:
-  en: 923099bcd4a48c40
-  zh: 23326282b33f7011
+  en: 5898ab2a3c876f82
+  zh: 8f47833a80642bcf
 /client-resources/addresses:
-  en: 47da087087a3b0c5
-  zh: ddf0ffe347a1fe0c
+  en: d161c4438b2ca5b3
+  zh: c412968427b9af6c
 /client-resources/registering-a-provider:
-  en: bfe0d08fb20a8f55
-  zh: a569b0e65a343943
+  en: 2f9268e30d536c98
+  zh: d99eb8b16d55a6bc
 /client-resources/reading-a-resource:
-  en: d1c77f944148b976
-  zh: 882f95a6046ccc80
+  en: 33ed2bdb733f5bc5
+  zh: f2fa549e3a71d0b5
 /client-resources/holding-and-releasing:
-  en: 4b904d5298237dd3
-  zh: 6952e56fecf9de78
+  en: 99f27a3789abe522
+  zh: bf320e536d8e6e9f
 /client-resources/limits:
   en: 0bb8c1e28d645c4a
   zh: 1c353afec3af2546

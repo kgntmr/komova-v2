@@ -2,18 +2,18 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk-runtime/README.md
-/deepseek-harness-runtime-bin:
-  en: 1ea1d8e6d2c14b02
-  zh: 8e0b9903158667a1
-/deepseek-harness-runtime-bin/installed-commands-and-artifacts:
-  en: 563f5f522d3b6240
-  zh: fbaf5fab6dfb68ac
-/deepseek-harness-runtime-bin/python-module-api:
-  en: 78a200e328d96637
-  zh: f3b7a0b69b7a39e0
-/deepseek-harness-runtime-bin/packaged-profile-resolution:
-  en: d7acc2c43da2cff4
-  zh: 38bdc89484c2b41c
-/deepseek-harness-runtime-bin/build-and-distribution:
-  en: 9f4619f305dfda29
-  zh: 0ba8bddfde1b0308
+/komova-runtime-bin:
+  en: 146cd26734dc4418
+  zh: 9b260771dc9c1832
+/komova-runtime-bin/installed-commands-and-artifacts:
+  en: 32b94759b10adfe2
+  zh: 9f734e75ed18786b
+/komova-runtime-bin/python-module-api:
+  en: c6440c950f49a11d
+  zh: 44c5ba63549113d4
+/komova-runtime-bin/packaged-profile-resolution:
+  en: 0edea3e0d3a0ab64
+  zh: 121c62924584fba5
+/komova-runtime-bin/build-and-distribution:
+  en: 81637debbbaca55b
+  zh: 5f7c7da314377670

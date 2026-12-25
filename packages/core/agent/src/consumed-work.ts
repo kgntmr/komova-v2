@@ -2,10 +2,10 @@
  * Use Inbox removals and cancellation outcomes to distinguish consumed input from dropped work. A turn
  * ending before its first step can also represent an empty or rejected claim.
  * @see [Durable inbox](../README.md#durable-inbox)
- * @module @deepseek-ai/dsh-agent/consumed-work
+ * @module @komova/kmv-agent/consumed-work
  */
 
-import type { SessionEvent, TurnEndReason } from '@deepseek-ai/dsh-session'
+import type { SessionEvent, TurnEndReason } from '@komova/kmv-session'
 
 /** How one agent log accounts for the work it consumed. */
 export interface ConsumedWork {

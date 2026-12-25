@@ -1,22 +1,22 @@
 /** Account route cancellation uses the real loop, registry, and tool lifecycle. */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, expect, it, vi } from 'vitest'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import * as AccountProvider from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@komova/kmv-llm'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import * as DeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import * as AccountProvider from '@komova/kmv-llm-komova-account'
+import KomovaAuth from '@komova/kmv-komova-auth'
 import { assemble } from './assemble.ts'
 
 const contexts: Context[] = []
@@ -33,7 +33,7 @@ function listingRequest(input: string | URL | Request): Response | undefined {
   return url.pathname === '/models' ? new Response(null, { status: 404 }) : undefined
 }
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   contexts.push(ctx)
   for (const plugin of [
@@ -43,7 +43,7 @@ async function harness() {
     await ctx.plugin(plugin)
   }
   await ctx.plugin(AgentLoop, {})
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(DeepSeek, {})
   await ctx.plugin(AccountProvider, {})
   return ctx
@@ -63,17 +63,17 @@ it('never falls back to an API key while signed out', async () => {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(DeepSeek, {})
   await ctx.plugin(AccountProvider, {})
   const fetch = vi.spyOn(globalThis, 'fetch')
-  const result = await assemble(ctx, { provider: 'deepseek-account', model: 'deepseek-v4-flash', messages: [] })
+  const result = await assemble(ctx, { provider: 'komova-account', model: 'deepseek-v4-flash', messages: [] })
   expect(result.finish).toMatchObject({ kind: 'error', failure: { code: 'ACCOUNT_SIGN_IN_REQUIRED' } })
   expect(fetch).not.toHaveBeenCalled()
 })
 
-it.each(['deepseek-account', 'deepseek-official'])('cancels only the active account route during tools: %s', async (provider) => {
-  const ctx = await harness()
+it.each(['komova-account', 'deepseek-official'])('cancels only the active account route during tools: %s', async (provider) => {
+  const ctx = await komova()
   const toolEntered = Promise.withResolvers<undefined>()
   const release = Promise.withResolvers<undefined>()
   const adapter = new ScriptedAdapter(async function* () {
@@ -92,7 +92,7 @@ it.each(['deepseek-account', 'deepseek-official'])('cancels only the active acco
   await toolEntered.promise
   expect(agent.session.requestContext()?.provider).toBe(provider)
   agent.inbox.splice('next-turn', Infinity, 0, [createUserMessage({ content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' } })])
-  ctx.emit('deepseek-account/signed-out')
+  ctx.emit('komova-account/signed-out')
   // Changing settings cannot reclassify the already running tool call.
   expect(agent.session.requestContext()?.provider).toBe(provider)
   expect(agent.inbox.nextTurn).toHaveLength(1)
@@ -101,12 +101,12 @@ it.each(['deepseek-account', 'deepseek-official'])('cancels only the active acco
   await agent.whenIdle()
   expect(agent.status).toBe('idle')
   expect(agent.inbox.nextTurn).toHaveLength(1)
-  expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({ reason: { kind: 'aborted', reason: provider === 'deepseek-account'
-    ? { kind: 'hook', reason: 'deepseek-account/signed-out' } : { kind: 'user' } } })
+  expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({ reason: { kind: 'aborted', reason: provider === 'komova-account'
+    ? { kind: 'hook', reason: 'komova-account/signed-out' } : { kind: 'user' } } })
 })
 
 it.each(['tool', 'retry'])('keeps the active provider until a later step binds a new selection: %s', async (transition) => {
-  const ctx = await harness()
+  const ctx = await komova()
   const preparing = Promise.withResolvers<undefined>()
   const proceed = Promise.withResolvers<undefined>()
   const streaming = Promise.withResolvers<AbortSignal>()
@@ -147,16 +147,16 @@ it.each(['tool', 'retry'])('keeps the active provider until a later step binds a
     selectOfficial(agent)
     return [{ type: 'text', text: 'done' }]
   } }))
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('switch-provider'), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('switch-provider'), { provider: 'komova-account', model: 'deepseek-v4-flash' })
   expect(agent.session.requestContext()?.provider).toBeUndefined()
   try {
     send(agent)
     await preparing.promise
-    expect(agent.session.requestContext()?.provider).toBe('deepseek-account')
+    expect(agent.session.requestContext()?.provider).toBe('komova-account')
     proceed.resolve(undefined)
     const signal = await streaming.promise
-    expect(agent.session.requestContext()?.provider).toBe(transition === 'tool' ? 'deepseek-official' : 'deepseek-account')
-    ctx.emit('deepseek-account/signed-out')
+    expect(agent.session.requestContext()?.provider).toBe(transition === 'tool' ? 'deepseek-official' : 'komova-account')
+    ctx.emit('komova-account/signed-out')
     expect(signal.aborted).toBe(transition === 'retry')
   } finally {
     proceed.resolve(undefined)
@@ -167,7 +167,7 @@ it.each(['tool', 'retry'])('keeps the active provider until a later step binds a
 })
 
 it('does not infer a provider while the first request is still being prepared', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   const preparing = Promise.withResolvers<undefined>()
   const proceed = Promise.withResolvers<undefined>()
   ctx.on('agent/request', async ({ signal }, next) => {
@@ -176,11 +176,11 @@ it('does not infer a provider while the first request is still being prepared', 
     expect(signal.aborted).toBe(false)
     return next()
   })
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('first-preparation'), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('first-preparation'), { provider: 'komova-account', model: 'deepseek-v4-flash' })
   send(agent)
   await preparing.promise
   expect(agent.session.requestContext()?.provider).toBeUndefined()
-  ctx.emit('deepseek-account/signed-out')
+  ctx.emit('komova-account/signed-out')
   proceed.resolve(undefined)
   await agent.whenIdle()
   expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({ reason: { kind: 'error', error: { code: 'ACCOUNT_SIGN_IN_REQUIRED' } } })
@@ -192,9 +192,9 @@ it('never borrows an account token for a missing API key', async () => {
   const ctx = new Context()
   contexts.push(ctx)
   const resolveToken = vi.fn(async (_url: string) => 'fixture-account-token')
-  ctx.provide('deepseekAccount', accountStub({ token: url => resolveToken(url) }))
+  ctx.provide('komovaAccount', accountStub({ token: url => resolveToken(url) }))
   await ctx.plugin(LlmRuntime)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(DeepSeek, {})
   await ctx.plugin(AccountProvider, {})
   const fetch = vi.spyOn(globalThis, 'fetch')
@@ -206,8 +206,8 @@ it('never borrows an account token for a missing API key', async () => {
 
 
 it('propagates account sign-out to the HTTP request signal', async () => {
-  const ctx = await harness()
-  ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-account-token' }))
+  const ctx = await komova()
+  ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-account-token' }))
   const started = Promise.withResolvers<AbortSignal>()
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
     const listed = listingRequest(url)
@@ -219,23 +219,23 @@ it('propagates account sign-out to the HTTP request signal', async () => {
       signal.addEventListener('abort', () => { reject(new Error('request aborted', { cause: signal.reason })) }, { once: true })
     })
   })
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('http-abort'), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('http-abort'), { provider: 'komova-account', model: 'deepseek-v4-flash' })
   send(agent)
   const signal = await started.promise
-  ctx.emit('deepseek-account/signed-out')
+  ctx.emit('komova-account/signed-out')
   await agent.whenIdle()
   expect(signal.aborted).toBe(true)
-  expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({ reason: { kind: 'aborted', reason: { kind: 'hook', reason: 'deepseek-account/signed-out' } } })
+  expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({ reason: { kind: 'aborted', reason: { kind: 'hook', reason: 'komova-account/signed-out' } } })
 })
 
 
 it('cancels an account child without stopping its API-key parent', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   const parentStarted = Promise.withResolvers<AbortSignal>()
   const childStarted = Promise.withResolvers<AbortSignal>()
   ctx.on('llm/stream', async function* (request) {
     const signal = request.signal!
-    if (request.provider === 'deepseek-account') childStarted.resolve(signal)
+    if (request.provider === 'komova-account') childStarted.resolve(signal)
     else parentStarted.resolve(signal)
     yield { type: 'block-start', index: 0, blockType: 'text' }
     await new Promise<void>((resolve) => { signal.addEventListener('abort', () => { resolve() }, { once: true }) })
@@ -243,11 +243,11 @@ it('cancels an account child without stopping its API-key parent', async () => {
   })
   const parent = await ctx.agentLoop.create(brandString<SessionId>('parent'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' })
   const childHandle = await ctx.agents.create({ sessionId: brandString<SessionId>('child'),
-    agentOptions: { provider: 'deepseek-account', model: 'deepseek-v4-flash' } })
+    agentOptions: { provider: 'komova-account', model: 'deepseek-v4-flash' } })
   send(parent)
   send(childHandle.agent)
   const [parentSignal, childSignal] = await Promise.all([parentStarted.promise, childStarted.promise])
-  ctx.emit('deepseek-account/signed-out')
+  ctx.emit('komova-account/signed-out')
   await childHandle.agent.whenIdle()
   expect(childSignal.aborted).toBe(true)
   expect(parentSignal.aborted).toBe(false)
@@ -259,37 +259,37 @@ it('lists each DeepSeek route only when its own credential is present', async ()
   vi.stubEnv('DEEPSEEK_BASE_URL', 'https://api.deepseek.com')
   vi.stubEnv('DEEPSEEK_API_KEY', '')
   vi.stubGlobal('fetch', vi.fn((input: string | URL | Request) => Promise.resolve(listingRequest(input) ?? new Response(null, { status: 500 }))))
-  const ctx = await harness()
+  const ctx = await komova()
   let token: string | undefined
-  ctx.provide('deepseekAccount', accountStub({ token: url => new URL(url).origin === 'https://api.deepseek.com' ? token : undefined }))
-  expect(await ctx.llm.listModels('deepseek-account')).toEqual([])
+  ctx.provide('komovaAccount', accountStub({ token: url => new URL(url).origin === 'https://api.deepseek.com' ? token : undefined }))
+  expect(await ctx.llm.listModels('komova-account')).toEqual([])
   expect(await ctx.llm.listModels('deepseek-official')).toEqual([])
   token = 'fixture-account-token'
-  expect(await ctx.llm.listModels('deepseek-account')).not.toHaveLength(0)
+  expect(await ctx.llm.listModels('komova-account')).not.toHaveLength(0)
   expect(await ctx.llm.listModels('deepseek-official')).toEqual([])
   vi.stubEnv('DEEPSEEK_API_KEY', 'fixture-key')
   expect(await ctx.llm.listModels('deepseek-official')).not.toHaveLength(0)
   token = undefined
-  expect(await ctx.llm.listModels('deepseek-account')).toEqual([])
+  expect(await ctx.llm.listModels('komova-account')).toEqual([])
   expect(await ctx.llm.listModels('deepseek-official')).not.toHaveLength(0)
 })
 
 it('surfaces credential storage failures during catalog discovery', async () => {
-  const ctx = await harness()
-  ctx.provide('deepseekAccount', accountStub({ token: () => { throw new Error('storage unavailable') } }))
-  await expect(ctx.llm.listModels('deepseek-account')).rejects.toThrow('storage unavailable')
+  const ctx = await komova()
+  ctx.provide('komovaAccount', accountStub({ token: () => { throw new Error('storage unavailable') } }))
+  await expect(ctx.llm.listModels('komova-account')).rejects.toThrow('storage unavailable')
 })
 
 it('ignores idle account history but uses the last bound route during a new turn preparation', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   ctx.on('llm/stream', async function* () {
     yield { type: 'finish', reason: { kind: 'stop' } }
   })
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('previous-account-turn'), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('previous-account-turn'), { provider: 'komova-account', model: 'deepseek-v4-flash' })
   send(agent)
   await agent.whenIdle()
   const cancel = vi.spyOn(agent, 'cancel')
-  ctx.emit('deepseek-account/signed-out')
+  ctx.emit('komova-account/signed-out')
   expect(cancel).not.toHaveBeenCalled()
   agent.model.select({ provider: 'deepseek-official', model: 'deepseek-v4-flash' })
   const preparing = Promise.withResolvers<undefined>()
@@ -303,9 +303,9 @@ it('ignores idle account history but uses the last bound route during a new turn
   try {
     send(agent)
     await preparing.promise
-    ctx.emit('deepseek-account/signed-out')
+    ctx.emit('komova-account/signed-out')
     expect(cancel).toHaveBeenCalledExactlyOnceWith(
-      { kind: 'hook', reason: 'deepseek-account/signed-out' }, { keepInbox: true },
+      { kind: 'hook', reason: 'komova-account/signed-out' }, { keepInbox: true },
     )
   } finally {
     proceed.resolve(undefined)
@@ -314,10 +314,10 @@ it('ignores idle account history but uses the last bound route during a new turn
 })
 
 it('records a signed-out request failure and publishes sign-in guidance', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   const guidance = vi.fn()
-  ctx.on('deepseek-account/model-sign-in-required', guidance)
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('signed-out-send'), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+  ctx.on('komova-account/model-sign-in-required', guidance)
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('signed-out-send'), { provider: 'komova-account', model: 'deepseek-v4-flash' })
   send(agent)
   await agent.whenIdle()
   expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({

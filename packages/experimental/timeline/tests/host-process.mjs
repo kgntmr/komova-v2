@@ -1,15 +1,15 @@
 import { executeTool } from './execute-tool.ts'
 // Independent Host process: use the shipped entry and published SDK, with no network or provider key.
-import { Context } from '@deepseek-ai/cordis'
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import { LlmAdapter, ToolCallId } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
+import { SessionAlreadyOwnedError } from '@komova/kmv-session-persistence'
+import * as Jsonl from '@komova/kmv-session-persistence-jsonl'
 import {
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Timeline from '@deepseek-ai/dsh-timeline'
+  mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import * as Timeline from '@komova/kmv-timeline'
 
 const [mode, root, id] = process.argv.slice(2)
 const ctx = new Context()
@@ -36,7 +36,7 @@ try {
     }
     ctx.llm.registerAdapter(['fixture'], new Adapter())
     await ctx.plugin(Timeline, { intervalMs: 86400000, rollupFactors: [] })
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
     const { agent } = await ctx.agents.create({
       sessionId: SessionId(id),
       meta: { cwd: process.cwd() },

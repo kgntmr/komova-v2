@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-terminal-bundle",
+  "name": "@komova/kmv-experimental-terminal-bundle",
   "description": "Let the agent run long-lived commands in terminals you can watch in the sidebar.",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/terminal-bundle"
   },
   "type": "module",
@@ -36,20 +36,20 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-tool-terminal": "workspace:*",
-    "@deepseek-ai/dsh-terminal": "workspace:*",
-    "@deepseek-ai/dsh-terminal-panel": "workspace:*"
+    "@komova/kmv-tool-terminal": "workspace:*",
+    "@komova/kmv-terminal": "workspace:*",
+    "@komova/kmv-terminal-panel": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   }
 }

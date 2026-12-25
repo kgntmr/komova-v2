@@ -1,10 +1,10 @@
 /**
  * Typed failures shared by subagent service and provider operations.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @komova/kmv-subagent
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { KomovaError } from '@komova/kmv-llm'
 
 /**
  * Every machine-routable subagent failure. Each code names one condition;
@@ -87,7 +87,7 @@ export type SubagentErrorCode =
   | 'SUBAGENT_CONTROL_SESSION_STORE_UNAVAILABLE'
 
 /** Typed failure for the subagent seam; `code` is one {@link SubagentErrorCode}. */
-export class SubagentError extends HarnessError {
+export class SubagentError extends KomovaError {
   override readonly code: SubagentErrorCode
 
   /**

@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness, HarnessClient, HarnessConfig, Notification, RunResult, SdkProtocolError
-from deepseek_harness.errors import JsonRpcError
+from komova import Komova, KomovaClient, KomovaConfig, Notification, RunResult, SdkProtocolError
+from komova.errors import JsonRpcError
 
 
 def test_high_level_sdk_runs_turn_and_preserves_auto_review_errors(tmp_path: Path) -> None:
@@ -29,9 +29,9 @@ env_dump = os.environ["ENV_DUMP"]
 json.dump({
     "DEEPSEEK_API_KEY": os.environ.get("DEEPSEEK_API_KEY"),
     "DEEPSEEK_BASE_URL": os.environ.get("DEEPSEEK_BASE_URL"),
-    "DSH_CWD": os.environ.get("DSH_CWD"),
-    "DSH_SESSION_ROOT": os.environ.get("DSH_SESSION_ROOT"),
-    "DSH_CORDIS_CONFIG": os.environ.get("DSH_CORDIS_CONFIG"),
+    "KMV_CWD": os.environ.get("KMV_CWD"),
+    "KMV_SESSION_ROOT": os.environ.get("KMV_SESSION_ROOT"),
+    "KMV_CORDIS_CONFIG": os.environ.get("KMV_CORDIS_CONFIG"),
 }, open(env_dump, "w"))
 
 for line in sys.stdin:
@@ -166,7 +166,7 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(
+    with Komova(
         approval_requests=True,
         model="deepseek-v4-flash",
         reasoning_effort="max",
@@ -179,8 +179,8 @@ for line in sys.stdin:
             "DEEPSEEK_API_KEY": "env-key",
             "DEEPSEEK_BASE_URL": "http://127.0.0.1:4321",
         },
-    ) as harness:
-        result = harness.run([{"type": "text", "text": "say hello"}], session_id="main")
+    ) as komova:
+        result = komova.run([{"type": "text", "text": "say hello"}], session_id="main")
 
     assert result.final_response == "hello from runtime"
     assert result.finish_reason == "max-tokens"
@@ -210,9 +210,9 @@ for line in sys.stdin:
     dumped_env = json.loads(env_dump.read_text())
     assert dumped_env["DEEPSEEK_API_KEY"] == "env-key"
     assert dumped_env["DEEPSEEK_BASE_URL"] == "http://127.0.0.1:4321"
-    assert dumped_env["DSH_CWD"] is None
-    assert dumped_env["DSH_SESSION_ROOT"] is None
-    assert dumped_env["DSH_CORDIS_CONFIG"] is None
+    assert dumped_env["KMV_CWD"] is None
+    assert dumped_env["KMV_SESSION_ROOT"] is None
+    assert dumped_env["KMV_CORDIS_CONFIG"] is None
     assert json.loads(init_dump.read_text()) == {
         "approvalRequests": True,
         "cwd": str(tmp_path),
@@ -249,11 +249,11 @@ for line in sys.stdin:
     )
 
     seen: list[str] = []
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)),
         cwd=str(tmp_path),
-    ) as harness:
-        session = harness.start_session("main")
+    ) as komova:
+        session = komova.start_session("main")
         result = session.run(
             [{"type": "text", "text": "spawn a helper"}],
             on_notification=lambda notification: seen.append(notification.method),
@@ -288,15 +288,15 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)),
         cwd=str(tmp_path),
-    ) as harness:
+    ) as komova:
         with pytest.raises(
             SdkProtocolError,
             match=r"turn/end event requires a string data\.reason\.kind",
         ):
-            harness.run([{"type": "text", "text": "reject malformed turn ending"}], session_id="main")
+            komova.run([{"type": "text", "text": "reject malformed turn ending"}], session_id="main")
 
 
 def test_relative_cwd_is_absolute_in_process_environment_and_wire(
@@ -314,7 +314,7 @@ import sys
 for line in sys.stdin:
     msg = json.loads(line)
     if msg.get("method") == "initialize":
-        json.dump({"process": os.getcwd(), "environment": os.environ.get("DSH_CWD"), "wire": msg["params"]["cwd"]}, open(os.environ["CAPTURE"], "w"))
+        json.dump({"process": os.getcwd(), "environment": os.environ.get("KMV_CWD"), "wire": msg["params"]["cwd"]}, open(os.environ["CAPTURE"], "w"))
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-runtime"}}}), flush=True)
     elif msg.get("method") == "shutdown":
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {}}), flush=True)
@@ -323,7 +323,7 @@ for line in sys.stdin:
     )
     monkeypatch.chdir(tmp_path)
 
-    with DeepSeekHarness(
+    with Komova(
         cwd=".",
         runtime_cwd=".",
         _launch_args=(sys.executable, str(script)),
@@ -365,11 +365,11 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)),
         cwd=str(tmp_path),
-    ) as harness:
-        result = harness.run([{"type": "text", "text": "spawn a helper"}], session_id="main")
+    ) as komova:
+        result = komova.run([{"type": "text", "text": "spawn a helper"}], session_id="main")
 
     assert [notification.method for notification in result.notifications] == [
         "session.event",
@@ -415,16 +415,16 @@ for line in sys.stdin:
     )
 
     seen: list[str] = []
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)),
         cwd=str(tmp_path),
-    ) as harness:
-        result = harness.run(
+    ) as komova:
+        result = komova.run(
             [{"type": "text", "text": "delegate recursively"}],
             session_id="main",
             on_notification=lambda notification: seen.append(notification.method),
         )
-        assert harness.client._notifications.qsize() == 0
+        assert komova.client._notifications.qsize() == 0
 
     assert result.final_response == "root response"
     assert [event["data"]["content"][0]["text"] for event in result.events if event["type"] == "assistant/message"] == ["root response"]
@@ -471,11 +471,11 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)),
         cwd=str(tmp_path),
-    ) as harness:
-        result = harness.run([{"type": "text", "text": "stay in your lane"}], session_id="main")
+    ) as komova:
+        result = komova.run([{"type": "text", "text": "stay in your lane"}], session_id="main")
 
     assert result.final_response == "right session"
     assert [notification.payload.get("sessionId") for notification in result.notifications] == ["main"] * 4
@@ -507,9 +507,9 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(_launch_args=(sys.executable, str(script)), cwd=str(tmp_path)) as harness:
-        result = harness.run([{"type": "text", "text": "one turn"}], session_id="main")
-        assert harness.client._notifications.qsize() == 0
+    with Komova(_launch_args=(sys.executable, str(script)), cwd=str(tmp_path)) as komova:
+        result = komova.run([{"type": "text", "text": "one turn"}], session_id="main")
+        assert komova.client._notifications.qsize() == 0
 
 
 def test_session_run_waits_for_late_idle_without_replaying_stale_notifications(tmp_path: Path) -> None:
@@ -548,9 +548,9 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with DeepSeekHarness(_launch_args=(sys.executable, str(script)), cwd=str(tmp_path)) as harness:
-        first = harness.run([{"type": "text", "text": "first turn"}], session_id="main")
-        second = harness.run([{"type": "text", "text": "second turn"}], session_id="main")
+    with Komova(_launch_args=(sys.executable, str(script)), cwd=str(tmp_path)) as komova:
+        first = komova.run([{"type": "text", "text": "first turn"}], session_id="main")
+        second = komova.run([{"type": "text", "text": "second turn"}], session_id="main")
 
     assert first.final_response == "first"
     assert second.final_response == "second"
@@ -569,7 +569,7 @@ for line in sys.stdin:
     msg = json.loads(line)
     method = msg.get("method")
     if method == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif method == "session/prompt":
         params = msg.get("params") or {}
         print(json.dumps({"jsonrpc": "2.0", "method": "llm/request", "params": {"requestId": "req-1", "sessionId": params["sessionId"], "model": "dsagent", "messages": []}}), flush=True)
@@ -580,9 +580,9 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with HarnessClient(_launch_args=(sys.executable, str(script))) as client:
+    with KomovaClient(_launch_args=(sys.executable, str(script))) as client:
         init = client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
-        assert init.serverInfo.name == "fake-dsh"
+        assert init.serverInfo.name == "fake-kmv"
 
         client.session_prompt("main", [{"type": "text", "text": "fix it"}])
         notification = client.next_notification()
@@ -592,7 +592,7 @@ for line in sys.stdin:
 
 
 def test_client_keeps_unmatched_notifications_available_globally_while_subscribed() -> None:
-    client = HarnessClient()
+    client = KomovaClient()
     with client.subscribe_session_notifications("main"):
         client._handle_message({
             "jsonrpc": "2.0",
@@ -608,7 +608,7 @@ def test_client_keeps_unmatched_notifications_available_globally_while_subscribe
 
 
 def test_notification_timeout_keeps_subscription_available_for_later_events() -> None:
-    client = HarnessClient()
+    client = KomovaClient()
     with client.subscribe_notifications() as subscription:
         with pytest.raises(TimeoutError, match="timed out waiting for an SDK notification"):
             subscription.next(timeout_seconds=0)
@@ -617,7 +617,7 @@ def test_notification_timeout_keeps_subscription_available_for_later_events() ->
 
 
 def test_session_subscription_keeps_descendant_relationships_across_subscriptions() -> None:
-    client = HarnessClient()
+    client = KomovaClient()
     with client.subscribe_session_notifications("main") as first:
         unknown_child = {
             "type": "subagent/catalog", "seq": 0, "time": 1,
@@ -653,7 +653,7 @@ def test_session_subscription_keeps_descendant_relationships_across_subscription
 
 
 def test_subtree_keeps_descendant_completion_after_creator_finishes() -> None:
-    client = HarnessClient()
+    client = KomovaClient()
     with client.subscribe_session_notifications("child") as subtree:
         for method, parent, child in [
             ("subagent.started", "root", "child"),
@@ -669,7 +669,7 @@ def test_subtree_keeps_descendant_completion_after_creator_finishes() -> None:
 
 
 def test_session_subscription_preserves_reused_child_ancestry_after_late_finish() -> None:
-    client = HarnessClient()
+    client = KomovaClient()
     old_seen: list[Notification] = []
     new_seen: list[Notification] = []
     with (
@@ -739,7 +739,7 @@ for line in sys.stdin:
     msg = json.loads(line)
     method = msg.get("method")
     if method == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif method in {"emit-first", "emit-second"}:
         print(json.dumps({"jsonrpc": "2.0", "method": "tick", "params": {"source": method}}), flush=True)
     elif method == "session/prompt":
@@ -753,7 +753,7 @@ for line in sys.stdin:
     def broken_filter(_notification: object) -> bool:
         raise RuntimeError("bad notification filter")
 
-    with HarnessClient(_launch_args=(sys.executable, str(script))) as client:
+    with KomovaClient(_launch_args=(sys.executable, str(script))) as client:
         client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
         with (
             client.subscribe_notifications(broken_filter) as broken,
@@ -782,7 +782,7 @@ for line in sys.stdin:
     msg = json.loads(line)
     method = msg.get("method")
     if method == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif method == "session/prompt":
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"accepted": False}}), flush=True)
     elif method == "shutdown":
@@ -791,7 +791,7 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with HarnessClient(_launch_args=(sys.executable, str(script))) as client:
+    with KomovaClient(_launch_args=(sys.executable, str(script))) as client:
         client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
         with pytest.raises(ValueError):
             client.session_prompt("main", [{"type": "text", "text": "fix it"}])
@@ -809,7 +809,7 @@ for line in sys.stdin:
     msg = json.loads(line)
     method = msg.get("method")
     if method == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
         print(json.dumps({"jsonrpc": "2.0", "id": "bridge-req-1", "method": "llm.request", "params": {"requestId": "req-1", "sessionId": "main", "model": "dsagent", "messages": []}}), flush=True)
     elif "id" in msg and "method" not in msg:
         print(json.dumps({"jsonrpc": "2.0", "method": "response/seen", "params": {"result": msg.get("result")}}), flush=True)
@@ -819,7 +819,7 @@ for line in sys.stdin:
 """.strip()
     )
 
-    with HarnessClient(_launch_args=(sys.executable, str(script))) as client:
+    with KomovaClient(_launch_args=(sys.executable, str(script))) as client:
         client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
 
         request = client.next_request()
@@ -845,16 +845,16 @@ print("node warning: experimental loader", flush=True)
 for line in sys.stdin:
     msg = json.loads(line)
     if msg.get("method") == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif msg.get("method") == "shutdown":
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {}}), flush=True)
         break
 """.strip()
     )
 
-    with HarnessClient(_launch_args=(sys.executable, str(script))) as client:
+    with KomovaClient(_launch_args=(sys.executable, str(script))) as client:
         init = client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
-        assert init.serverInfo.name == "fake-dsh"
+        assert init.serverInfo.name == "fake-kmv"
 
 
 def test_client_request_times_out_when_bridge_does_not_respond(tmp_path: Path) -> None:
@@ -869,8 +869,8 @@ time.sleep(60)
 """.strip()
     )
 
-    with HarnessClient(
-        HarnessConfig(
+    with KomovaClient(
+        KomovaConfig(
             profile="web",
             initialize_timeout_seconds=0.1,
         ),
@@ -902,14 +902,14 @@ signal.signal(signal.SIGTERM, signal.SIG_IGN)
 for line in sys.stdin:
     msg = json.loads(line)
     if msg.get("method") == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif msg.get("method") == "shutdown":
         time.sleep(60)
 """.strip()
     )
 
-    client = HarnessClient(
-        HarnessConfig(
+    client = KomovaClient(
+        KomovaConfig(
             shutdown_timeout_seconds=0.1,
         ),
         _launch_args=(sys.executable, str(script)),
@@ -940,7 +940,7 @@ import time
 for line in sys.stdin:
     msg = json.loads(line)
     if msg.get("method") == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif msg.get("method") == "shutdown":
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {}}), flush=True)
 
@@ -949,8 +949,8 @@ Path(os.environ["QUIESCED_MARKER"]).write_text("quiesced")
 """.strip()
     )
 
-    client = HarnessClient(
-        HarnessConfig(
+    client = KomovaClient(
+        KomovaConfig(
             env={"QUIESCED_MARKER": str(marker)},
             shutdown_timeout_seconds=1,
         ),
@@ -982,7 +982,7 @@ for line in sys.stdin:
 """.strip()
     )
 
-    client = HarnessClient(_launch_args=(sys.executable, str(script)))
+    client = KomovaClient(_launch_args=(sys.executable, str(script)))
     client.start()
     proc = client._proc
     assert proc is not None
@@ -997,39 +997,39 @@ for line in sys.stdin:
 
 
 def test_public_signatures_omit_unsupported_wire_parameters() -> None:
-    from deepseek_harness import DeepSeekHarnessConfig, Session
+    from komova import KomovaConfig, Session
 
-    assert "session_root" not in inspect.signature(HarnessClient.initialize).parameters
-    assert "system_prompt" not in inspect.signature(HarnessClient.initialize).parameters
-    assert "profile" not in inspect.signature(HarnessClient.session_prompt).parameters
-    assert "profile" not in inspect.signature(DeepSeekHarness.run).parameters
+    assert "session_root" not in inspect.signature(KomovaClient.initialize).parameters
+    assert "system_prompt" not in inspect.signature(KomovaClient.initialize).parameters
+    assert "profile" not in inspect.signature(KomovaClient.session_prompt).parameters
+    assert "profile" not in inspect.signature(Komova.run).parameters
     assert "profile" not in inspect.signature(Session.run).parameters
-    assert "system_prompt" not in DeepSeekHarnessConfig.__dataclass_fields__
-    assert "max_tokens" in DeepSeekHarnessConfig.__dataclass_fields__
-    assert "reasoning_effort" in DeepSeekHarnessConfig.__dataclass_fields__
-    assert "max_tokens" in inspect.signature(HarnessClient.initialize).parameters
-    assert "reasoning_effort" in inspect.signature(HarnessClient.initialize).parameters
-    assert "client_name" not in HarnessConfig.__dataclass_fields__
-    assert "client_version" not in HarnessConfig.__dataclass_fields__
-    assert {"dsh_bin", "profile", "patches", "dsh_home"} <= set(
-        DeepSeekHarnessConfig.__dataclass_fields__
+    assert "system_prompt" not in KomovaConfig.__dataclass_fields__
+    assert "max_tokens" in KomovaConfig.__dataclass_fields__
+    assert "reasoning_effort" in KomovaConfig.__dataclass_fields__
+    assert "max_tokens" in inspect.signature(KomovaClient.initialize).parameters
+    assert "reasoning_effort" in inspect.signature(KomovaClient.initialize).parameters
+    assert "client_name" not in KomovaConfig.__dataclass_fields__
+    assert "client_version" not in KomovaConfig.__dataclass_fields__
+    assert {"kmv_bin", "profile", "patches", "kmv_home"} <= set(
+        KomovaConfig.__dataclass_fields__
     )
-    assert {"dsh_bin", "profile", "patches", "dsh_home"} <= set(
-        HarnessConfig.__dataclass_fields__
+    assert {"kmv_bin", "profile", "patches", "kmv_home"} <= set(
+        KomovaConfig.__dataclass_fields__
     )
-    assert "initialize_timeout_seconds" in DeepSeekHarnessConfig.__dataclass_fields__
-    assert "initialize_timeout_seconds" in HarnessConfig.__dataclass_fields__
-    assert DeepSeekHarnessConfig().initialize_timeout_seconds == 30.0
-    assert HarnessConfig().initialize_timeout_seconds == 30.0
+    assert "initialize_timeout_seconds" in KomovaConfig.__dataclass_fields__
+    assert "initialize_timeout_seconds" in KomovaConfig.__dataclass_fields__
+    assert KomovaConfig().initialize_timeout_seconds == 30.0
+    assert KomovaConfig().initialize_timeout_seconds == 30.0
     for removed in ("cordis", "session_root", "runtime_bin", "bridge_bin", "launch_args_override"):
-        assert removed not in DeepSeekHarnessConfig.__dataclass_fields__
-        assert removed not in HarnessConfig.__dataclass_fields__
-    assert "_launch_args" not in HarnessConfig.__dataclass_fields__
+        assert removed not in KomovaConfig.__dataclass_fields__
+        assert removed not in KomovaConfig.__dataclass_fields__
+    assert "_launch_args" not in KomovaConfig.__dataclass_fields__
     assert "session_root" not in RunResult.__dataclass_fields__
 
 
 def test_client_close_is_idempotent_before_and_after_start(tmp_path: Path) -> None:
-    HarnessClient().close()
+    KomovaClient().close()
 
     script = tmp_path / "fake_bridge.py"
     script.write_text(
@@ -1041,14 +1041,14 @@ import sys
 for line in sys.stdin:
     msg = json.loads(line)
     if msg.get("method") == "initialize":
-        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+        print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
     elif msg.get("method") == "shutdown":
         print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {}}), flush=True)
         break
 """.strip()
     )
 
-    client = HarnessClient(_launch_args=(sys.executable, str(script)))
+    client = KomovaClient(_launch_args=(sys.executable, str(script)))
     client.start()
     client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
     client.close()
@@ -1066,8 +1066,8 @@ sys.exit(42)
 """.strip()
     )
 
-    with HarnessClient(
-        HarnessConfig(
+    with KomovaClient(
+        KomovaConfig(
             request_timeout_seconds=2,
         ),
         _launch_args=(sys.executable, str(script)),
@@ -1092,15 +1092,15 @@ with open(os.environ["SEEN"], "w") as seen:
         seen.flush()
         msg = json.loads(line)
         if "id" in msg and msg.get("method") == "initialize":
-            print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-dsh"}}}), flush=True)
+            print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"serverInfo": {"name": "fake-kmv"}}}), flush=True)
         elif "id" in msg and msg.get("method") == "shutdown":
             print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {}}), flush=True)
             break
 """.strip()
     )
 
-    with HarnessClient(
-        HarnessConfig(
+    with KomovaClient(
+        KomovaConfig(
             env={"SEEN": str(output)},
         ),
         _launch_args=(sys.executable, str(script)),
@@ -1119,11 +1119,11 @@ with open(os.environ["SEEN"], "w") as seen:
         json.loads(line)
 
 
-def _install_fake_bundled_dsh(
+def _install_fake_bundled_kmv(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Install a fake runtime package that records dsh argv and serves lifecycle calls."""
-    runtime = tmp_path / "dsh.py"
+    """Install a fake runtime package that records kmv argv and serves lifecycle calls."""
+    runtime = tmp_path / "kmv.py"
     runtime.write_text(
         """
 import json
@@ -1133,8 +1133,8 @@ import sys
 
 json.dump({
     "argv": sys.argv[1:],
-    "DSH_HOME": os.environ.get("DSH_HOME"),
-    "DSH_CORDIS_CONFIG": os.environ.get("DSH_CORDIS_CONFIG"),
+    "KMV_HOME": os.environ.get("KMV_HOME"),
+    "KMV_CORDIS_CONFIG": os.environ.get("KMV_CORDIS_CONFIG"),
 }, open(os.environ["ENV_DUMP"], "w"))
 for line in sys.stdin:
     msg = json.loads(line)
@@ -1146,7 +1146,7 @@ for line in sys.stdin:
 """.strip()
     )
 
-    module_dir = tmp_path / "deepseek_harness_runtime"
+    module_dir = tmp_path / "komova_runtime"
     module_dir.mkdir()
     (module_dir / "__init__.py").write_text(
         f"""
@@ -1156,72 +1156,72 @@ def resolve_bundled_launch_args(mode=None):
     )
 
     monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.delitem(sys.modules, "deepseek_harness_runtime", raising=False)
+    monkeypatch.delitem(sys.modules, "komova_runtime", raising=False)
 
 
-def test_client_default_launch_uses_bundled_dsh_sdk_profile_and_explicit_home(
+def test_client_default_launch_uses_bundled_kmv_sdk_profile_and_explicit_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     env_dump = tmp_path / "env.json"
     home = tmp_path / "home"
     patch = tmp_path / "sdk.patch.yml"
     patch.write_text("[]\n")
-    _install_fake_bundled_dsh(tmp_path, monkeypatch)
+    _install_fake_bundled_kmv(tmp_path, monkeypatch)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("DSH_HOME", str(tmp_path / "ambient-home"))
-    monkeypatch.delenv("DSH_CORDIS_CONFIG", raising=False)
+    monkeypatch.setenv("KMV_HOME", str(tmp_path / "ambient-home"))
+    monkeypatch.delenv("KMV_CORDIS_CONFIG", raising=False)
 
-    with HarnessClient(HarnessConfig(
+    with KomovaClient(KomovaConfig(
         profile="sdk",
         patches=("sdk.patch.yml",),
-        dsh_home=str(home),
-        env={"ENV_DUMP": str(env_dump), "DSH_HOME": str(tmp_path / "env-home")},
+        kmv_home=str(home),
+        env={"ENV_DUMP": str(env_dump), "KMV_HOME": str(tmp_path / "env-home")},
     )) as client:
         init = client.initialize(provider="deepseek-official", cwd="/workspace", model="deepseek-v4-pro")
 
     assert init.serverInfo.name == "bundled-runtime"
     assert json.loads(env_dump.read_text()) == {
         "argv": ["--profile", "sdk", "--patch", str(patch)],
-        "DSH_HOME": str(home),
-        "DSH_CORDIS_CONFIG": None,
+        "KMV_HOME": str(home),
+        "KMV_CORDIS_CONFIG": None,
     }
 
 
-def test_client_accepts_explicit_environment_dsh_home(
+def test_client_accepts_explicit_environment_kmv_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     env_dump = tmp_path / "env.json"
     home = tmp_path / "environment-home"
-    _install_fake_bundled_dsh(tmp_path, monkeypatch)
+    _install_fake_bundled_kmv(tmp_path, monkeypatch)
 
-    with HarnessClient(
-        HarnessConfig(profile="custom", env={"ENV_DUMP": str(env_dump), "DSH_HOME": str(home)})
+    with KomovaClient(
+        KomovaConfig(profile="custom", env={"ENV_DUMP": str(env_dump), "KMV_HOME": str(home)})
     ) as client:
         client.initialize(provider="deepseek-official", cwd="/workspace", model="deepseek-v4-pro")
 
     assert json.loads(env_dump.read_text()) == {
         "argv": ["--profile", "custom"],
-        "DSH_HOME": str(home),
-        "DSH_CORDIS_CONFIG": None,
+        "KMV_HOME": str(home),
+        "KMV_CORDIS_CONFIG": None,
     }
 
 
-def test_client_rejects_an_implicit_default_dsh_home(
+def test_client_rejects_an_implicit_default_kmv_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _install_fake_bundled_dsh(tmp_path, monkeypatch)
-    monkeypatch.delenv("DSH_HOME", raising=False)
+    _install_fake_bundled_kmv(tmp_path, monkeypatch)
+    monkeypatch.delenv("KMV_HOME", raising=False)
 
-    with pytest.raises(ValueError, match="explicit dsh_home or non-empty DSH_HOME"):
-        HarnessClient(HarnessConfig(env={})).start()
+    with pytest.raises(ValueError, match="explicit kmv_home or non-empty KMV_HOME"):
+        KomovaClient(KomovaConfig(env={})).start()
 
 
 def test_client_reports_missing_bundled_runtime_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delitem(sys.modules, "deepseek_harness_runtime", raising=False)
+    monkeypatch.delitem(sys.modules, "komova_runtime", raising=False)
     monkeypatch.setattr(sys, "path", [])
 
-    with pytest.raises(FileNotFoundError, match="Install deepseek-harness-runtime-bin"):
-        HarnessClient(HarnessConfig(dsh_home="/explicit/home")).start()
+    with pytest.raises(FileNotFoundError, match="Install komova-runtime-bin"):
+        KomovaClient(KomovaConfig(kmv_home="/explicit/home")).start()
 
 
 def test_runtime_stderr_lines_reach_the_runtime_logger(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
@@ -1230,14 +1230,14 @@ def test_runtime_stderr_lines_reach_the_runtime_logger(tmp_path: Path, caplog: p
         """
 import sys
 
-print("dsh: fatal load failure: TypeError: boom", file=sys.stderr, flush=True)
+print("kmv: fatal load failure: TypeError: boom", file=sys.stderr, flush=True)
 print("    at node:internal/deps/undici/undici:6933:28", file=sys.stderr, flush=True)
 sys.exit(1)
 """.strip()
     )
 
-    with caplog.at_level(logging.INFO, logger="deepseek_harness.runtime"):
-        with HarnessClient(HarnessConfig(request_timeout_seconds=2), _launch_args=(sys.executable, str(script))) as client:
+    with caplog.at_level(logging.INFO, logger="komova.runtime"):
+        with KomovaClient(KomovaConfig(request_timeout_seconds=2), _launch_args=(sys.executable, str(script))) as client:
             pid = client._proc.pid
             with pytest.raises(Exception, match="fatal load failure"):
                 client.initialize(provider="deepseek-official", cwd="/workspace", model="dsagent")
@@ -1245,8 +1245,8 @@ sys.exit(1)
             client._stderr_thread.join(timeout=5)
             assert not client._stderr_thread.is_alive()
 
-    records = [record for record in caplog.records if record.name == "deepseek_harness.runtime"]
+    records = [record for record in caplog.records if record.name == "komova.runtime"]
     assert [(record.levelno, record.getMessage()) for record in records] == [
-        (logging.INFO, f"dsh runtime[{pid}] stderr: dsh: fatal load failure: TypeError: boom"),
-        (logging.INFO, f"dsh runtime[{pid}] stderr:     at node:internal/deps/undici/undici:6933:28"),
+        (logging.INFO, f"kmv runtime[{pid}] stderr: kmv: fatal load failure: TypeError: boom"),
+        (logging.INFO, f"kmv runtime[{pid}] stderr:     at node:internal/deps/undici/undici:6933:28"),
     ]

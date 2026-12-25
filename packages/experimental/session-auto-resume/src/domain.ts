@@ -3,16 +3,16 @@
  * projection that tells whether a Session's latest Turn was interrupted.
  */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { defineDomain, type DomainTableSpec } from '@deepseek-ai/dsh-storage-domain'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-session-title'
+import { brandString } from '@komova/kmv-brand'
+import { defineDomain, type DomainTableSpec } from '@komova/kmv-storage-domain'
+import type { SessionEvent, SessionId } from '@komova/kmv-session'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import type {} from '@komova/kmv-session-title'
 import { z } from 'zod'
 import type { SessionAutoResumeReportItem, SessionAutoResumeRunId } from './types.ts'
 
 /** Model-visible continuation request delivered to every resumed Session. */
-export const CONTINUATION_TEXT = 'The Harness was restarted while you were working in this session. The user wants you to continue the previous work. Review the conversation, check the outcome of any interrupted tool calls before repeating them, and continue from where you stopped. Subagents that were running were interrupted too and will not reply on their own; continue them or delegate again if you still need their results.'
+export const CONTINUATION_TEXT = 'Komova was restarted while you were working in this session. The user wants you to continue the previous work. Review the conversation, check the outcome of any interrupted tool calls before repeating them, and continue from where you stopped. Subagents that were running were interrupted too and will not reply on their own; continue them or delegate again if you still need their results.'
 
 /**
  * Code a resumed item carries when Session persistence did not acknowledge its continuation message. The

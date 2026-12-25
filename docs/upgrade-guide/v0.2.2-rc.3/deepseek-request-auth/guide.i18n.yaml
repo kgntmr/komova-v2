@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.3/deepseek-request-auth/guide.md
 /:
-  en: 56911e8190557ac2
-  zh: 199a530cada9ef1b
-/deepseek-consumers-authenticate-through-ctx-deepseekauth:
-  en: 0edf2a8ee3bc6aff
-  zh: 3af58b98573eb8f9
-/deepseek-consumers-authenticate-through-ctx-deepseekauth/change:
-  en: 157466403a04468e
-  zh: 5e361579bf85311a
-/deepseek-consumers-authenticate-through-ctx-deepseekauth/migration:
-  en: 5080b12103295b1a
-  zh: f6f681e22a7c2a18
+  en: d640473a3164126d
+  zh: b1e04011ea47fb34
+/deepseek-consumers-authenticate-through-ctx-komovaauth:
+  en: 74543565283abf90
+  zh: 0a25d7266cbcb08b
+/deepseek-consumers-authenticate-through-ctx-komovaauth/change:
+  en: 752cf7d42d3a1550
+  zh: 6875d56d4db89c43
+/deepseek-consumers-authenticate-through-ctx-komovaauth/migration:
+  en: f66bc7850f2cf434
+  zh: 9847d2d1a508f64c

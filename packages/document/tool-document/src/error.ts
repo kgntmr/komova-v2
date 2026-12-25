@@ -1,7 +1,7 @@
-/** Typed Office tool failures. @module @deepseek-ai/dsh-tool-document/src/error */
+/** Typed Office tool failures. @module @komova/kmv-tool-document/src/error */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { OfficeKitErrorCode } from '@deepseek-ai/dsh-office-kit'
+import { KomovaError } from '@komova/kmv-error'
+import type { OfficeKitErrorCode } from '@komova/kmv-office-kit'
 
 /**
  * Every Office tool failure this package classifies itself:
@@ -59,7 +59,7 @@ export const OFFICE_KIT_FAILURE_CODES: Readonly<Record<OfficeKitErrorCode, Offic
 }
 
 /** Typed Office tool failure; `code` is one of {@link OFFICE_TOOL_ERROR_CODES}. */
-export class OfficeToolError extends HarnessError {
+export class OfficeToolError extends KomovaError {
   override readonly code: OfficeToolErrorCode
 
   /**

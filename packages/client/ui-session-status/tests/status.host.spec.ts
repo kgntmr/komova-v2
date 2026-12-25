@@ -1,19 +1,19 @@
-import { Context } from '@deepseek-ai/cordis'
-import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import Typert from '@deepseek-ai/dsh-typert-registry'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
+import { Context } from '@komova/cordis'
+import { SessionId, type SessionEvent } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import Projections from '@komova/kmv-session-projection'
+import RemoteAccess from '@komova/kmv-api-remote-access'
+import Typert from '@komova/kmv-typert-registry'
+import { Peer } from '@komova/kmv-client-connection'
 import { afterEach, expect, it, vi } from 'vitest'
-import { remoteMethods, type RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { remoteMethods, type RemoteInvocation } from '@komova/kmv-typert-protocol'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import SessionStatusService from '../src/index.ts'
 import { SessionReadFollower } from '../src/feed.ts'
 import type { SessionReadState, SessionReadFrame } from '../src/types.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface PrincipalMap {
     'reading-test': { readonly kind: 'reading-test' }
   }
@@ -24,7 +24,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-async function harness(before?: (ctx: Context) => void | Promise<void>) {
+async function komova(before?: (ctx: Context) => void | Promise<void>) {
   const ctx = new Context()
   roots.push(ctx)
   await ctx.plugin(SessionStore)
@@ -66,7 +66,7 @@ async function baseline(service: SessionStatusService): Promise<readonly Session
 }
 
 it('raises no reminder for history recorded before the service started', async () => {
-  const { ctx, service } = await harness(async (context) => {
+  const { ctx, service } = await komova(async (context) => {
     end(await createLiveSession(context, { id: SessionId('history') }), 7)
   })
   expect(await baseline(service)).toEqual([])
@@ -75,14 +75,14 @@ it('raises no reminder for history recorded before the service started', async (
 })
 
 it('raises no reminder for a Session restored from stored history', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const seed = await createUnpublishedSession(ctx, { id: SessionId('seed') })
   await createLiveSession(ctx, { id: SessionId('restored'), seed: end(seed, 7) })
   expect(await baseline(service)).toEqual([])
 })
 
 it('records whether the completing turn failed', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const session = await createLiveSession(ctx, { id: SessionId('failed') })
   session.append('turn/start', { turn: 1 })
   session.append('turn/end', { turn: 1, reason: { kind: 'error', error: { message: 'boom', code: 'UNKNOWN' } } })
@@ -93,7 +93,7 @@ it('records whether the completing turn failed', async () => {
 })
 
 it('broadcasts explicit marks to both frontends and keeps later completions unread', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const session = await createLiveSession(ctx, { id: SessionId('shared') })
   end(session, 1)
   const abort = new AbortController()
@@ -123,7 +123,7 @@ it('broadcasts explicit marks to both frontends and keeps later completions unre
 })
 
 it('filters the baseline and increments by Session access and rejects missing Sessions', async () => {
-  const { ctx, service, allows } = await harness()
+  const { ctx, service, allows } = await komova()
   const visible = await createLiveSession(ctx, { id: SessionId('visible') })
   const hidden = await createLiveSession(ctx, { id: SessionId('hidden') })
   end(visible, 1)
@@ -150,7 +150,7 @@ it('filters the baseline and increments by Session access and rejects missing Se
 })
 
 it('marks cold history without opening it', async () => {
-  const { ctx, service, stat } = await harness()
+  const { ctx, service, stat } = await komova()
   const id = SessionId('cold')
   stat.mockResolvedValue({})
   await service.mark(id, { type: 'unread' })
@@ -161,7 +161,7 @@ it('marks cold history without opening it', async () => {
 })
 
 it('closes an idle follower when its Host owner is disposed', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const iterator = service.follow(new AbortController().signal)[Symbol.asyncIterator]()
   await nextFrame(iterator)
   const pending = iterator.next()
@@ -170,7 +170,7 @@ it('closes an idle follower when its Host owner is disposed', async () => {
 })
 
 it('cancels its access watcher even when a consumer pauses after the baseline', async () => {
-  const { ctx, service, fiber } = await harness()
+  const { ctx, service, fiber } = await komova()
   const follow = ctx.remoteAccess.follow.bind(ctx.remoteAccess)
   let stopped = false
   vi.spyOn(ctx.remoteAccess, 'follow').mockImplementation(async function* (signal) {
@@ -208,7 +208,7 @@ it('preserves the first follower failure even when cancellation follows immediat
 })
 
 it('keeps the first completion unread after a live zero-turn Session is marked unread then read', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const session = await createLiveSession(ctx, { id: SessionId('first-turn') })
   await service.mark(session.id, { type: 'unread' })
   await service.mark(session.id, { type: 'read', throughTurn: 0 })
@@ -217,7 +217,7 @@ it('keeps the first completion unread after a live zero-turn Session is marked u
 })
 
 it('restarts filtered followers on access changes so new grants receive a baseline', async () => {
-  const { ctx, allows } = await harness()
+  const { ctx, allows } = await komova()
   allows.mockRestore()
   const session = await createLiveSession(ctx, { id: SessionId('new-grant') })
   end(session, 1)
@@ -249,7 +249,7 @@ it('restarts filtered followers on access changes so new grants receive a baseli
 })
 
 it('reports a failed access stream without leaving its reading follower open', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   vi.spyOn(ctx.remoteAccess, 'follow').mockImplementation(async function* () {
     yield { type: 'baseline', owner: true }
     throw new Error('access stream failed')
@@ -263,7 +263,7 @@ it('reports a failed access stream without leaving its reading follower open', a
 })
 
 it('discards every record when the service reloads', async () => {
-  const { ctx, service, fiber } = await harness()
+  const { ctx, service, fiber } = await komova()
   const session = await createLiveSession(ctx, { id: SessionId('restart') })
   end(session, 1)
   await service.mark(session.id, { type: 'unread' })
@@ -273,7 +273,7 @@ it('discards every record when the service reloads', async () => {
 })
 
 it('records completions without waiting for or triggering a Session flush', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const flush = vi.fn(() => { throw new Error('unavailable disk') })
   ctx.on('session/flush', flush)
   const session = await createLiveSession(ctx, { id: SessionId('memory-only') })
@@ -283,7 +283,7 @@ it('records completions without waiting for or triggering a Session flush', asyn
 })
 
 it('rechecks a Session opened while its metadata lookup is pending', async () => {
-  const { ctx, service, stat } = await harness()
+  const { ctx, service, stat } = await komova()
   const pending = Promise.withResolvers<object>()
   stat.mockReturnValueOnce(pending.promise)
   const id = SessionId('opening')
@@ -296,7 +296,7 @@ it('rechecks a Session opened while its metadata lookup is pending', async () =>
 })
 
 it('keeps a completion unread when an earlier read position arrives after metadata lookup', async () => {
-  const { ctx, service, stat } = await harness()
+  const { ctx, service, stat } = await komova()
   const pending = Promise.withResolvers<object>()
   stat.mockReturnValueOnce(pending.promise)
   const id = SessionId('opening-completed')
@@ -308,7 +308,7 @@ it('keeps a completion unread when an earlier read position arrives after metada
 })
 
 it.each(['service', 'Host'] as const)('discards pending marks without waiting for metadata during %s teardown', async (owner) => {
-  const { ctx, service, stat, fiber } = await harness()
+  const { ctx, service, stat, fiber } = await komova()
   const pending = Promise.withResolvers<object>()
   stat.mockReturnValueOnce(pending.promise)
   const id = SessionId('closing')
@@ -336,7 +336,7 @@ it.each(['service', 'Host'] as const)('discards pending marks without waiting fo
 })
 
 it('keeps other readers available after a metadata failure', async () => {
-  const { ctx, service, stat } = await harness()
+  const { ctx, service, stat } = await komova()
   stat.mockRejectedValueOnce(new Error('metadata unavailable'))
   await expect(service.mark(SessionId('failed'), { type: 'unread' }))
     .rejects.toMatchObject({ code: 'session-status/unavailable' })
@@ -346,7 +346,7 @@ it('keeps other readers available after a metadata failure', async () => {
 })
 
 it('keeps arbitrary Session ids distinct without filesystem restrictions', async () => {
-  const { ctx, service } = await harness()
+  const { ctx, service } = await komova()
   const ids = ['thread.42', 'user/1', '..', 'a'.repeat(200), '\ud800', '\ufffd'].map(SessionId)
   for (const id of ids) end(await createLiveSession(ctx, { id }), 1)
   expect((await baseline(service)).map(record => record.sessionId).sort()).toEqual([...ids].sort())

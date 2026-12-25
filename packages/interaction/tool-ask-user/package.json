@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-ask-user",
+  "name": "@komova/kmv-tool-ask-user",
   "description": "Model-facing ask_user_question tool over the ctx.userQuestions seam",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/interaction/tool-ask-user"
   },
   "type": "module",
@@ -32,26 +32,26 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-user-questions": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-tool-registry-native": "workspace:*",
+    "@komova/kmv-tool-testkit": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-user-questions": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/schemastery": "workspace:~"
   }
 }

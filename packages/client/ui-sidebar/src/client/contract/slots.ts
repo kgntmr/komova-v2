@@ -10,14 +10,14 @@
 import type { RefCallback } from 'react'
 import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, SlotHookFactory,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { ProductEventMap } from '@deepseek-ai/dsh-client-product-analytics/client'
+} from '@komova/kmv-client-ui-slots/client'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import type { WorkspaceId } from '@komova/kmv-api-workspace-controller/client'
+import type { ShortcutCatalogEntry } from '@komova/kmv-client-shortcuts/client'
+import type { MainPanelId } from '@komova/kmv-client-ui-layout/client'
+import type { ProductEventMap } from '@komova/kmv-client-product-analytics/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotFactoryMap {
     /** Reuse a registered panel icon in navigation rows and menus. */
     'sidebar.panel.icon': {
@@ -38,7 +38,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     /**
      * Brand mark rendered in the expanded brand row and collapsed rail.
      * Declared by this package's `sidebar` entry; deployments may replace
-     * the shell's fish fallback without replacing the surrounding controls.
+     * the shell's Komova mark fallback without replacing the surrounding controls.
      */
     'sidebar.brand.mark': { kind: 'single'; scope: 'root'; owner: SidebarBrandMarkOwnerProps }
     /**

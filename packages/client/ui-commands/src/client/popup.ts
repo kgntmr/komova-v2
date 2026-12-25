@@ -3,10 +3,10 @@
  * validate the draft before consuming the command token.
  * @see [Kinds and decorations](../../README.md#kinds-and-decorations)
  */
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { TokenSpan } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { TokenSpan } from '@komova/kmv-client-ui-input-trigger/client'
+import { TextSearchIndex } from '@komova/kmv-util-text-search'
 import type { PopupSearchLabels, PopupSelectSpec, SelectOption } from './contract.ts'
 import { groupOptions } from './option-groups.ts'
 

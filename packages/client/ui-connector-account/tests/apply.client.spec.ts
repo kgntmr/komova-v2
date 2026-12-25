@@ -3,10 +3,10 @@
  * that owns an account, withdrawing them with the account or the plugin.
  */
 import assert from 'node:assert/strict'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@komova/cordis'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { RemoteError, type RemoteResult } from '@komova/kmv-typert-protocol'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import {
   ConnectorAccountActivationEntry, ConnectorAccountBadgeEntry, ConnectorAccountSectionEntry, ConnectorAccountToastEntry,
@@ -125,7 +125,7 @@ it('shows one tag and one notice entry for the page and each bundle\'s section a
   expect(faceOf(badge).hooks.connectorAccounts).toBe(face.hooks.connectorAccounts)
   expect(faceOf(toast).hooks.connectorAccounts).toBe(face.hooks.connectorAccounts)
   expect([...face.hooks.connectorAccounts.getSnapshot().accounts.keys()]).toEqual([FIXTURE, OTHER, 'mcp:custom'])
-  expect(face.resolveText({ en: 'Connected', zh: '已连接' })).toBe('Connected')
+  expect(face.resolveText({ en: 'Connected' })).toBe('Connected')
   expect(await face.start(FIXTURE, 'connect')).toEqual({ ok: true, value: OP })
   expect(b.start).toHaveBeenCalledWith(FIXTURE, 'connect')
   expect(await face.cancel(FIXTURE, OP)).toEqual({ ok: true, value: undefined })

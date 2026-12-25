@@ -1,8 +1,8 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import type {
   CompactionSummaryNode, ConversationMatch, ConversationNodeContext, ConversationNodeDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-compaction/types'
+} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-compaction/types'
 import { chatNode, contextLocation } from './common.ts'
 import { compactSource, compactSummary, updateCompactionState } from './command.ts'
 

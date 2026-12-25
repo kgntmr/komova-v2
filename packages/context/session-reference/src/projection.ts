@@ -1,13 +1,13 @@
 /** Current-surface projection and byte-bounded rendering. */
 
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
+import { extractTextContent } from '@komova/kmv-llm/message'
 
-import { isCompactCheckpointSource } from '@deepseek-ai/dsh-compaction'
-import type { SessionSurfaceSnapshot } from '@deepseek-ai/dsh-session-query'
-import { TextRetainer } from '@deepseek-ai/dsh-output-retention'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { OptionalSessionSeq, SessionId } from '@deepseek-ai/dsh-session'
+import { isCompactCheckpointSource } from '@komova/kmv-compaction'
+import type { SessionSurfaceSnapshot } from '@komova/kmv-session-query'
+import { TextRetainer } from '@komova/kmv-output-retention'
+import { assertNever } from '@komova/kmv-util-values'
+import { SessionSeq } from '@komova/kmv-session'
+import type { OptionalSessionSeq, SessionId } from '@komova/kmv-session'
 import { stringifyTagSafeJson } from './serialization.ts'
 import type { ReferencedConversationItem } from './types.ts'
 

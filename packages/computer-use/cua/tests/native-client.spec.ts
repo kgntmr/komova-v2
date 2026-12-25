@@ -1,18 +1,18 @@
 /** Controlled connection streams exercise the platform-independent native protocol client. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { PassThrough, Writable } from 'node:stream'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Context } from '@deepseek-ai/cordis'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import Tools, { defineTool } from '@deepseek-ai/dsh-tools'
+import { KomovaError } from '@komova/kmv-error'
+import type { ToolCallId } from '@komova/kmv-llm'
+import { Context } from '@komova/cordis'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import { NativeToolRegistry } from '@komova/kmv-tool-registry-native'
+import Tools, { defineTool } from '@komova/kmv-tools'
 import type { NativeChannel, NativePrepare, NativePrepareObserver } from '../src/native-client.ts'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { NativeClient, NativeError } from '../src/native-client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const shared = vi.hoisted(() => ({ create: vi.fn() }))
 
@@ -422,9 +422,9 @@ describe('native helper transport', () => {
   it('accepts split UTF-8 replies and preserves native refusal codes without closing the connection', async () => {
     const f = fixture()
     const first = f.client.request('listApps', {}, new AbortController().signal)
-    const bytes = Buffer.from(JSON.stringify({ id: f.id(), result: [{ name: '编辑器' }] }) + '\n')
+    const bytes = Buffer.from(JSON.stringify({ id: f.id(), result: [{ name: 'Edit器' }] }) + '\n')
     for (const byte of bytes) f.stdout.write(Buffer.from([byte]))
-    expect(await first).toEqual([{ name: '编辑器' }])
+    expect(await first).toEqual([{ name: 'Edit器' }])
     const second = f.client.request('click', { appHandle: 'app-one' }, new AbortController().signal)
     const rejected = expect(second).rejects.toMatchObject({ name: 'NativeError', code: 'STALE_SNAPSHOT', message: 'STALE_SNAPSHOT: Refresh observation' })
     f.reply({ id: f.id(), error: { code: 'STALE_SNAPSHOT', message: 'Refresh observation' } })
@@ -559,7 +559,7 @@ describe('native helper transport', () => {
   it('rejects a pre-cancelled operation without writing or invalidating acquired handles', async () => {
     const f = fixture()
     const rejected = f.client.request('click', {}, AbortSignal.abort())
-    await expect(rejected).rejects.toBeInstanceOf(HarnessError)
+    await expect(rejected).rejects.toBeInstanceOf(KomovaError)
     await expect(rejected).rejects.toMatchObject({ name: 'NativeError', code: 'NATIVE_CANCELLED' })
     expect(f.requests).toEqual([])
     expect(f.client.disposed).toBe(false)
@@ -742,7 +742,7 @@ describe('native helper transport', () => {
 
   it('keeps native codes available to callers and in the model-visible diagnostic', () => {
     const error = new NativeError('PERMISSION_DENIED', 'Enable Accessibility')
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(KomovaError)
     expect(error.name).toBe('NativeError')
     expect(error.code).toBe('PERMISSION_DENIED')
     expect(error.message).toBe('PERMISSION_DENIED: Enable Accessibility')

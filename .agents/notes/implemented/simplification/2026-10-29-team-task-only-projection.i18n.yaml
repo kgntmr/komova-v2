@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-29-team-task-only-projection.md
 /agent-note-team-projection-retains-only-tasks-and-mode:
-  en: 030f2abb8b5137fe
-  zh: e661455f374c8b1f
+  en: 1be1fd4d6f01336f
+  zh: 1d05764f7bd59a69
 /agent-note-team-projection-retains-only-tasks-and-mode/problem:
   en: 43bd1c0daacd2b86
   zh: a35efb4e84cd9288
 /agent-note-team-projection-retains-only-tasks-and-mode/decision:
-  en: 381f734b10ec076f
-  zh: c870c6f717ecef18
+  en: f840f5d5be82b4b4
+  zh: 4cfd8bdd18c056fa
 /agent-note-team-projection-retains-only-tasks-and-mode/alternatives-considered:
   en: 96a0f421f9f92746
   zh: 314f4557f391f90d

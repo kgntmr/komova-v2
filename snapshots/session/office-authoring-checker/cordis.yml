@@ -1,14 +1,14 @@
 - insert:
     - id: office-kit
-      name: '@deepseek-ai/dsh-office-kit'
+      name: '@komova/kmv-office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js kmvHomePath('office-kit', 'outputs')
 
     - id: tool-document
-      name: '@deepseek-ai/dsh-tool-document'
+      name: '@komova/kmv-tool-document'
 
     - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
+      name: '@komova/kmv-skill-office'
       disabled: false
       config:
         assetRoot: !!js process.cwd() + '/office-skills'

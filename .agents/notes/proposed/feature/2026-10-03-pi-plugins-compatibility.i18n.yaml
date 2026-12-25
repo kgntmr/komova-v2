@@ -3,41 +3,41 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-03-pi-plugins-compatibility.md
 /agent-note-pi-plugins-compatibility-levels-of-support:
-  en: 68e63fd54584ecbc
-  zh: e1cedbf64975bc53
+  en: d73c87ed66bb9aab
+  zh: 1eb9975d1bde2aae
 /agent-note-pi-plugins-compatibility-levels-of-support/problem:
-  en: f98ddabdc0ea831b
-  zh: e695439507286576
+  en: ff31e335522a1d07
+  zh: 7d46772c30d5f66c
 /agent-note-pi-plugins-compatibility-levels-of-support/proposal:
-  en: 37a27883d679bb6a
-  zh: 62c60e0cd06bf8fb
+  en: 55aa5166aa99f648
+  zh: d3801f85cb9b4df0
 /agent-note-pi-plugins-compatibility-levels-of-support/what-a-pi-plugin-is:
   en: fd37c3aa5d6c092b
   zh: e39a84ef9aabaa48
 /agent-note-pi-plugins-compatibility-levels-of-support/level-1-session-facets:
-  en: 5e08e808af0a741a
-  zh: eae79e9c8f1fc301
+  en: d75ea74338641e3f
+  zh: ccb72e19ee64b9ba
 /agent-note-pi-plugins-compatibility-levels-of-support/level-2-presentation-facets-on-the-host:
-  en: 6a4b96426808d653
-  zh: c341dd2ba594ed45
+  en: 698796e4c85ba5f7
+  zh: ee24345ec1584acf
 /agent-note-pi-plugins-compatibility-levels-of-support/level-3-transcript-and-stored-selection:
-  en: defc273e0759bb9f
-  zh: 59a4cf0dd0b46faa
+  en: 28366a50fc592628
+  zh: e7108caa5f661d47
 /agent-note-pi-plugins-compatibility-levels-of-support/level-4-presentation-facets-in-the-browser:
-  en: 5b2fcfdb38eb6121
-  zh: 1d583d9a6486d2dd
+  en: c814ae541952b9da
+  zh: 79cf35401b0a6a94
 /agent-note-pi-plugins-compatibility-levels-of-support/level-5-parity:
-  en: 657aa240a06f663f
-  zh: 74ca5260a5a3d215
+  en: c771df48b3339643
+  zh: d23f467b603c6fb4
 /agent-note-pi-plugins-compatibility-levels-of-support/runtime-differences-the-plugin-model-exposes:
-  en: 114b54fae1ff94cd
-  zh: 0d0dde9f0563b27b
-/agent-note-pi-plugins-compatibility-levels-of-support/chord-mechanisms-to-evaluate-for-dsh:
-  en: e44ed4dcd7fc9eb9
-  zh: 825a41daa69931f9
+  en: 086ab8118ed72dab
+  zh: a7ad838742071532
+/agent-note-pi-plugins-compatibility-levels-of-support/chord-mechanisms-to-evaluate-for-komova:
+  en: 6e60e8014ccff352
+  zh: 383841e7ebefae5c
 /agent-note-pi-plugins-compatibility-levels-of-support/alternatives-considered:
-  en: 390883362b220cfb
-  zh: 1c072dd19744a92e
+  en: 0f4946a68baf39ec
+  zh: 9c80658e6c0117f6
 /agent-note-pi-plugins-compatibility-levels-of-support/acceptance-criteria:
   en: 386ae81c30ec7cfc
   zh: 6f8bc4257fa8898c

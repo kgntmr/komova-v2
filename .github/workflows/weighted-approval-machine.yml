@@ -16,10 +16,10 @@ on:
         required: true
   workflow_call:
     secrets:
-      DSH_APPROVAL_APP_PRIVATE_KEY:
+      KMV_APPROVAL_APP_PRIVATE_KEY:
         description: Approval App private key for the read and status-comment tokens
         required: true
-      DSH_APPROVAL_BOT_TOKEN:
+      KMV_APPROVAL_BOT_TOKEN:
         description: Approval credential supplied by the called job's protected environment
         required: true
 
@@ -29,16 +29,16 @@ permissions: {}
 
 env:
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   review_coverage:
     # The review-area check is advisory and runs in a job without the PAT or the weighted-approval
     # environment. Its result is data for the comment only; it never changes the weighted decision.
     if: >-
-      (vars.DSH_APPROVAL_REVIEW_SCOPE == 'all' || (vars.DSH_APPROVAL_REVIEW_SCOPE != '' &&
-        (github.event_name == 'workflow_run' && github.event.workflow_run.display_title == format('weighted-approval-review-event:{0}', vars.DSH_APPROVAL_REVIEW_SCOPE) ||
-        vars.DSH_APPROVAL_REVIEW_SCOPE == format('{0}', inputs.pull_number || github.event.pull_request.number || github.event.issue.number)))) &&
+      (vars.KMV_APPROVAL_REVIEW_SCOPE == 'all' || (vars.KMV_APPROVAL_REVIEW_SCOPE != '' &&
+        (github.event_name == 'workflow_run' && github.event.workflow_run.display_title == format('weighted-approval-review-event:{0}', vars.KMV_APPROVAL_REVIEW_SCOPE) ||
+        vars.KMV_APPROVAL_REVIEW_SCOPE == format('{0}', inputs.pull_number || github.event.pull_request.number || github.event.issue.number)))) &&
       (github.event_name != 'workflow_dispatch' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) &&
       (github.event_name != 'pull_request_target' || github.event.pull_request.state == 'open') &&
       (github.event_name != 'pull_request_target' || github.event.action != 'edited' || github.event.changes.base.ref != null ||
@@ -87,10 +87,10 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}
+          owner: komova
+          repositories: komova
           permission-contents: read
           permission-pull-requests: read
       - name: Require read token
@@ -107,13 +107,13 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           token: ${{ steps.read-token.outputs.token }}
-          path: .dsh-policy
+          path: .kmv-policy
           'persist-credentials': false
       - name: Resolve review target
         id: target
         env:
           READ_TOKEN: ${{ steps.read-token.outputs.token }}
-        run: node .dsh-policy/.github/review-ownership/resolve-review-target.mjs
+        run: node .kmv-policy/.github/review-ownership/resolve-review-target.mjs
       # The head checkout is only the Git repository the review check fetches into; it checks out
       # README.md only and runs no pull-request code. The token stays available to git fetch.
       - name: Check out pull request head
@@ -136,7 +136,7 @@ jobs:
       - name: Evaluate review coverage
         id: review
         if: steps.target.outputs.found == 'true' && steps.target.outputs.draft == 'false'
-        uses: deepseek-harness/deepseek-harness-check@master
+        uses: komova/komova-check@master
         env:
           CHECK_MODE: report
           MERGE_POLICY_LANGUAGE: en
@@ -176,9 +176,9 @@ jobs:
         github.event.workflow_run.display_title) }}
       cancel-in-progress: false
     if: >-
-      !cancelled() && (vars.DSH_APPROVAL_REVIEW_SCOPE == 'all' || (vars.DSH_APPROVAL_REVIEW_SCOPE != '' &&
-        (github.event_name == 'workflow_run' && github.event.workflow_run.display_title == format('weighted-approval-review-event:{0}', vars.DSH_APPROVAL_REVIEW_SCOPE) ||
-        vars.DSH_APPROVAL_REVIEW_SCOPE == format('{0}', inputs.pull_number || github.event.pull_request.number || github.event.issue.number)))) &&
+      !cancelled() && (vars.KMV_APPROVAL_REVIEW_SCOPE == 'all' || (vars.KMV_APPROVAL_REVIEW_SCOPE != '' &&
+        (github.event_name == 'workflow_run' && github.event.workflow_run.display_title == format('weighted-approval-review-event:{0}', vars.KMV_APPROVAL_REVIEW_SCOPE) ||
+        vars.KMV_APPROVAL_REVIEW_SCOPE == format('{0}', inputs.pull_number || github.event.pull_request.number || github.event.issue.number)))) &&
       (github.event_name != 'workflow_dispatch' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) &&
       (github.event_name != 'pull_request_target' || github.event.pull_request.state == 'open') &&
       (github.event_name != 'pull_request_target' || github.event.action != 'edited' || github.event.changes.base.ref != null ||
@@ -210,10 +210,10 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}
+          owner: komova
+          repositories: komova
           permission-contents: read
           permission-pull-requests: read
       - name: Require read token
@@ -240,10 +240,10 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}
+          owner: komova
+          repositories: komova
           permission-pull-requests: write
       # Both approver teams use the same members-read token. A failed mint must still
       # allow the publisher to retract a stale native review.
@@ -252,10 +252,10 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}
+          owner: komova
+          repositories: komova
           permission-members: read
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -269,11 +269,11 @@ jobs:
         env:
           READ_TOKEN: ${{ steps.read-token.outputs.token }}
           TEAM_READ_TOKEN: ${{ steps.team-token.outputs.token }}
-          APPROVAL_TOKEN: ${{ secrets.DSH_APPROVAL_BOT_TOKEN }}
+          APPROVAL_TOKEN: ${{ secrets.KMV_APPROVAL_BOT_TOKEN }}
           COMMENT_TOKEN: ${{ steps.comment-token.outputs.token }}
           COMMENT_APP_SLUG: ${{ steps.comment-token.outputs.app-slug }}
           REVIEW_RESULT_JSON: ${{ needs.review_coverage.outputs.review_result }}
           REVIEW_RESULT_HEAD_SHA: ${{ needs.review_coverage.outputs.head_sha }}
-          DSH_APPROVAL_REVIEW_SCOPE: ${{ vars.DSH_APPROVAL_REVIEW_SCOPE }}
-          DSH_PRODUCT_APPROVAL_TEAM: ${{ vars.DSH_PRODUCT_APPROVAL_TEAM }}
+          KMV_APPROVAL_REVIEW_SCOPE: ${{ vars.KMV_APPROVAL_REVIEW_SCOPE }}
+          KMV_PRODUCT_APPROVAL_TEAM: ${{ vars.KMV_PRODUCT_APPROVAL_TEAM }}
         run: node .github/review-ownership/publish-approval.mjs

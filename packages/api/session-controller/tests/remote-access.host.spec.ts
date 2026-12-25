@@ -7,24 +7,24 @@
  * `session/projections` admitted per Session through the Gateway.
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
-import type { RemoteAccessBinding, RemoteAccessRole } from '@deepseek-ai/dsh-api-remote-access'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { remoteMethods, type PeerId, type PeerScope, type Principal, type RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import TypertGatewayService from '@komova/kmv-api-gateway'
+import type { RemoteAccessBinding, RemoteAccessRole } from '@komova/kmv-api-remote-access'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { remoteMethods, type PeerId, type PeerScope, type Principal, type RemoteInvocation } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type SessionController from '../src/index.ts'
 import { ApiSessionList } from '../src/list.ts'
 import type { SessionControlFrame, SessionRequestId, SessionSearchValue } from '../src/types.ts'
 import { createSessionTestController } from './test-remote.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
@@ -75,7 +75,7 @@ function guestCall(ctx: Context, method: string, args: Readonly<Record<string, u
   return ctx.typertGateway.invoke({ peer, namespace: 'session', method, args })
 }
 
-async function harness(): Promise<{
+async function komova(): Promise<{
   readonly ctx: Context
   readonly controller: SessionController
   readonly shared: Agent
@@ -87,7 +87,7 @@ async function harness(): Promise<{
   owned.add(ctx)
   await ctx.plugin(TypertRegistry)
   await mountAgentLoopTestDependencies(ctx)
-  const loop = await mountAgentLoopTestHarness(ctx)
+  const loop = await mountAgentLoopTestKomova(ctx)
   const shared = await loop.create(SHARED, {}, { cwd: '/tmp' })
   const hidden = await loop.create(PRIVATE, {}, { cwd: '/tmp' })
   const controller = await createSessionTestController(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
@@ -110,12 +110,12 @@ function message(text: string) {
 
 describe('Session Controller access', () => {
   it('owns the Session resource kind and its default resolver', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     expect(() => ctx.typert.resources.register('session', { field: 'sessionId' })).toThrow(/already registered/)
   })
 
   it('reads the Session resource of events and follow requests from the addressed Session', async () => {
-    const { ctx, controller } = await harness()
+    const { ctx, controller } = await komova()
     const resource = ctx.typert.resources.get('session')
     if (resource?.resolve === undefined) throw new Error('Session resource resolver is missing')
     for (const method of ['events', 'follow']) {
@@ -129,7 +129,7 @@ describe('Session Controller access', () => {
   })
 
   it('resolves named Session IDs and first-object requests without treating unrelated strings as identities', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const resource = ctx.typert.resources.get('session')
     if (resource?.resolve === undefined) throw new Error('Session resource resolver is missing')
     const resolve = (args: Readonly<Record<string, unknown>>, ...names: string[]) => resource.resolve({
@@ -150,7 +150,7 @@ describe('Session Controller access', () => {
   })
 
   it.each(['events', 'follow'])('authorizes %s by Address and rejects coexisting Session IDs through SRC dispatch', async (method) => {
-    const { ctx, shared, hidden } = await harness()
+    const { ctx, shared, hidden } = await komova()
     shared.inbox.append('next-turn', message('shared history'))
     hidden.inbox.append('next-turn', message('private history'))
     await ctx.plugin(TypertGatewayService)
@@ -184,7 +184,7 @@ describe('Session Controller access', () => {
   })
 
   it('lets a global role call session/list and lists only the Sessions a Session role admits', async () => {
-    const { ctx, as } = await harness()
+    const { ctx, as } = await komova()
     await ctx.plugin(TypertGatewayService)
     const held = guestPolicy(ctx, LIST_CALLS, READS_SHARED)
     const rows = async (): Promise<SessionId[]> => {
@@ -205,7 +205,7 @@ describe('Session Controller access', () => {
   })
 
   it('returns a non-owner only the session/search hits whose Session a Session role admits', async () => {
-    const { ctx, as } = await harness()
+    const { ctx, as } = await komova()
     await ctx.plugin(TypertGatewayService)
     guestPolicy(ctx, SEARCH_CALLS, SEARCHES_SHARED)
     const hits: SessionSearchValue = {
@@ -221,7 +221,7 @@ describe('Session Controller access', () => {
   })
 
   it('filters session/control baselines and projection frames for a non-owner', async () => {
-    const { ctx, shared, hidden, as } = await harness()
+    const { ctx, shared, hidden, as } = await komova()
     guestPolicy(ctx, LIST_CALLS, READS_SHARED)
     const abort = new AbortController()
     const guest = as(GUEST, 'control').sessionController.control(abort.signal)[Symbol.asyncIterator]()
@@ -251,7 +251,7 @@ describe('Session Controller access', () => {
   })
 
   it('records a non-owner caller on the prompt source and leaves owner sources unchanged', async () => {
-    const { shared, as } = await harness()
+    const { shared, as } = await komova()
     const signal = new AbortController().signal
     const prompt = (principal: Principal, requestId: string) => as(principal, 'prompt').sessionController.prompt({
       sessionId: SHARED,
@@ -262,7 +262,7 @@ describe('Session Controller access', () => {
     await expect(prompt(GUEST, 'guest-1')).resolves.toEqual({ accepted: true })
     await expect(prompt(OWNER, 'owner-1')).resolves.toEqual({ accepted: true })
     // The durable Inbox splice records each accepted message with its source. This
-    // harness routes no model, so each prompt's Turn fails and returns it, logging
+    // komova routes no model, so each prompt's Turn fails and returns it, logging
     // the same source again; the first insertion of each is the acceptance.
     const logged = shared.session.snapshotEvents()
       .flatMap(event => event.type === 'agent/inbox/spliced' ? event.data.inserted.map(item => item.source) : [])
@@ -274,7 +274,7 @@ describe('Session Controller access', () => {
   })
 
   it('keeps gateway permission checks while allowing an image referenced only by another Session', async () => {
-    const { ctx, hidden } = await harness()
+    const { ctx, hidden } = await komova()
     await ctx.plugin(TypertGatewayService)
     const bindings = guestPolicy(ctx)
     const ref = {
@@ -302,7 +302,7 @@ describe('Session Controller access', () => {
   })
 
   it('lets a non-owner read projections only in a Session its Session role names', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.plugin(TypertGatewayService)
     guestPolicy(ctx, READS_SHARED)
     const projections = (sessionId: SessionId): Promise<unknown> => guestCall(ctx, 'projections', { request: { sessionId } })

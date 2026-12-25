@@ -1,10 +1,10 @@
 /** React-free Client Workspace service and command facade. */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { RemoteFailure } from '@deepseek-ai/dsh-typert-protocol'
-import type { EnvironmentId, EnvironmentResource, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+import { Service, type Context } from '@komova/cordis'
+import { KomovaError } from '@komova/kmv-error'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { RemoteFailure } from '@komova/kmv-typert-protocol'
+import type { EnvironmentId, EnvironmentResource, WorkspaceId } from '@komova/kmv-workspace/types'
 import type { EnvironmentView, WorkspaceView } from '../types.ts'
 import type { ClientWorkspaceModel, WorkspaceSnapshot } from './model.ts'
 
@@ -38,7 +38,7 @@ export class WorkspaceArchiveError extends Error {
  * code or a folded carrier failure, so a surface can explain the refusal in its
  * own words instead of showing the message.
  */
-export class WorkspaceCommandError extends HarnessError {
+export class WorkspaceCommandError extends KomovaError {
   /**
    * @param operation - the refused command, in the words of the message.
    * @param rpcError - Host business or folded carrier failure.

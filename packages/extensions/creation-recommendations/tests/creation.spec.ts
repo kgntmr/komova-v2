@@ -1,17 +1,17 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { ActionCardId } from '@komova/kmv-action-cards'
+import type { SessionId } from '@komova/kmv-session'
+import { defineTool } from '@komova/kmv-tools'
 import { readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
+import type { ChangeResult } from '@komova/kmv-plugin-manager/types'
 import * as CreationRecommendations from '../src/index.ts'
 import { ACTION, fixture, cardId, proposal, installedBundle, recordCard, writeBundle, deliverBundle } from './fixture.ts'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { DESKTOP_ONLY_BUNDLES, HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import { DESKTOP_ONLY_BUNDLES, HIDDEN_BUNDLES } from '@komova/kmv-official-bundles'
 
 /** The Remote result for a recorded page decision. */
 function settled(phase: string, data: object) {
@@ -19,10 +19,10 @@ function settled(phase: string, data: object) {
 }
 
 describe('interface creation', () => {
-  it('resolves the Creator guide and location references from the shipped dsh-doc skill', async () => {
-    const skill = new URL('../../../preset/agent-preset/skills/dsh-doc/', import.meta.url)
+  it('resolves the Creator guide and location references from the shipped kmv-doc skill', async () => {
+    const skill = new URL('../../../preset/agent-preset/skills/kmv-doc/', import.meta.url)
     const content = await readFile(new URL('SKILL.md', skill), 'utf8')
-    expect(content).toContain('name: dsh-doc')
+    expect(content).toContain('name: kmv-doc')
     expect(content).toContain('references/plugin-development.md')
     const guides = new URL('../references/', import.meta.url)
     const documents = [await readFile(new URL('references/plugin-development.md', skill), 'utf8')]
@@ -41,7 +41,7 @@ describe('interface creation', () => {
       { ...installedBundle('enabled'), official: true, meta: { title: 'Existing view', description: 'Inspect current work' } },
       { ...installedBundle('disabled'), official: true, enabled: false, description: 'Optional view' },
       { ...installedBundle('empty'), official: true },
-      { ...installedBundle('localized'), official: true, meta: { title: { en: 'Counter', zh: '计数器' }, description: { en: 'Count tasks', zh: '统计任务' } } },
+      { ...installedBundle('localized'), official: true, meta: { title: { en: 'Counter' }, description: { en: 'Count tasks' } } },
       installedBundle('third-party'),
     )
     expect(f.ctx.tools.get('plugin_manager')).toBeUndefined()
@@ -98,12 +98,12 @@ describe('interface creation', () => {
     expect(spec).toMatchObject({ provider: 'spawn', delivery: 'caller', agentPreset: 'cordis' })
     expect(spec.parent).toBe(f.agent)
     const prompt = spec.prompt.find(block => block.type === 'text')!.text
-    expect(prompt).toContain('Load the dsh-doc skill and read references/plugin-development.md from its reported base directory.')
+    expect(prompt).toContain('Load the kmv-doc skill and read references/plugin-development.md from its reported base directory.')
     expect(prompt).not.toContain('cordis-plugin-development')
-    const guide = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/session-tab.md'))
+    const guide = fileURLToPath(import.meta.resolve('@komova/kmv-creation-recommendations/references/session-tab.md'))
     expect(spec.prompt.find(block => block.type === 'text')?.text).toContain(JSON.stringify(guide))
     expect(await readFile(guide, 'utf8')).toContain('conversation.view')
-    expect(spec.cwd!.startsWith(join(f.agent.session.header.cwd!, '.dsh-created-plugins'))).toBe(true)
+    expect(spec.cwd!.startsWith(join(f.agent.session.header.cwd!, '.kmv-created-plugins'))).toBe(true)
     expect(f.manager.installBundle).toHaveBeenCalledOnce()
     const installedDirectory = f.manager.installBundle.mock.calls[0]![0]
     expect(spec.cwd).not.toBe(installedDirectory)
@@ -133,7 +133,7 @@ describe('interface creation', () => {
     const child = await f.ctx.agents.create({ sessionId: brandString<SessionId>('existing-creator-child'),
       meta: { parentSession: f.agent.id, origin: 'subagent' } })
     await f.propose('card-creation-1', proposal, child.agent)
-    const receipt = { cardId, phase: 'interrupted', slot: 'page' as const, bundleName: '@dsh-local/view-existing' }
+    const receipt = { cardId, phase: 'interrupted', slot: 'page' as const, bundleName: '@kmv-local/view-existing' }
     recordCard(child.agent.session, receipt)
     f.bundles.push(installedBundle(receipt.bundleName))
     await f.ctx.plugin(CreationRecommendations)
@@ -147,7 +147,7 @@ describe('interface creation', () => {
     await f.act('create', 'sidebar-left')
     const spec = await f.complete()
     const instructions: unknown = JSON.parse(spec.prompt.find(block => block.type === 'text')!.text)
-    expect(instructions).toMatchObject({ location: 'sidebar-left', uiReference: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/sidebar-entry.md')),
+    expect(instructions).toMatchObject({ location: 'sidebar-left', uiReference: fileURLToPath(import.meta.resolve('@komova/kmv-creation-recommendations/references/sidebar-entry.md')),
       locationPolicy: 'location and uiReference are the user’s final choice in the card. They override any earlier location described in brief; preserve the requested behavior and data scope while adapting the interface to this chosen location.',
     })
     expect(f.current()).toMatchObject({ phase: 'installed', slot: 'sidebar-left' })
@@ -159,7 +159,7 @@ describe('interface creation', () => {
 
   it('retains actual task content separately from the short plan and hands it to Creator after reload', async () => {
     const f = await fixture()
-    const initialContent = '| 项目 | 负责人 | 状态 |\n| A | 小李 | 未开始 |\n| B | 小王 | 进行中 |\n| C | 小陈 | 已完成 |'
+    const initialContent = '| 项目 | Owner | Status |\n| A | 小李 | Not started |\n| B | 小王 | In progress |\n| C | 小陈 | Completed |'
     await f.propose('card-creation-1', { ...proposal, details: { ...proposal.details, initialContent } })
     expect(f.startActivation).not.toHaveBeenCalled()
     await f.fiber.dispose()
@@ -183,7 +183,7 @@ describe('interface creation', () => {
     await f.propose('card-creation-1', proposal, handle.agent)
     await f.act('create', 'sidebar-right', undefined, handle.agent)
     const spec = await f.entered.promise
-    expect(spec.cwd!.startsWith(join(f.ctx.profileContext.cwd, '.dsh-created-plugins'))).toBe(true)
+    expect(spec.cwd!.startsWith(join(f.ctx.profileContext.cwd, '.kmv-created-plugins'))).toBe(true)
     await f.act('cancel', 'sidebar-right', undefined, handle.agent)
     expect(f.manager.installBundle).not.toHaveBeenCalled()
   })
@@ -196,25 +196,25 @@ describe('interface creation', () => {
     }
     expect(await f.ctx.actionCards.act(f.agent, cardId, 'create')).toEqual({ status: 'refused', reason: 'invalid-location' })
     expect(f.startActivation).not.toHaveBeenCalled()
-    await f.act('create', 'page', '  左侧入口打开全屏日历  ')
+    await f.act('create', 'page', '  左侧入口OpenFullscreen日历  ')
     const spec = await f.complete()
     const instructions: unknown = JSON.parse(spec.prompt.find(block => block.type === 'text')!.text)
     const references = ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file =>
-      fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/' + file)))
-    expect(instructions).toMatchObject({ location: { request: '左侧入口打开全屏日历' }, uiReferences: references })
+      fileURLToPath(import.meta.resolve('@komova/kmv-creation-recommendations/references/' + file)))
+    expect(instructions).toMatchObject({ location: { request: '左侧入口OpenFullscreen日历' }, uiReferences: references })
     expect(instructions).toHaveProperty('locationPolicy', expect.stringContaining('If the placement cannot be implemented, stop without delivering a plugin. Never substitute another location.'))
     expect(instructions).not.toHaveProperty('uiReference')
     for (const reference of references) expect(await readFile(reference, 'utf8')).toMatch(/^# /)
-    expect(f.current()).toMatchObject({ phase: 'installed', customLocation: '左侧入口打开全屏日历' })
+    expect(f.current()).toMatchObject({ phase: 'installed', customLocation: '左侧入口OpenFullscreen日历' })
     recordCard(f.agent.session, { ...f.current()!, phase: 'interrupted' })
     await f.fiber.dispose()
     await f.ctx.plugin(CreationRecommendations)
-    expect(f.current()?.customLocation).toBe('左侧入口打开全屏日历')
+    expect(f.current()?.customLocation).toBe('左侧入口OpenFullscreen日历')
     await f.act('undo')
-    expect(f.current()).toMatchObject({ phase: 'removed', customLocation: '左侧入口打开全屏日历' })
+    expect(f.current()).toMatchObject({ phase: 'removed', customLocation: '左侧入口OpenFullscreen日历' })
   })
 
-  it.each(['', '右侧查看当前会话'])('allows dismissing a custom location without creation: %s', async (customLocation) => {
+  it.each(['', '右侧InspectThis session'])('allows dismissing a custom location without creation: %s', async (customLocation) => {
     const f = await fixture()
     await f.propose()
     expect((await f.act('dismiss', 'page', customLocation)).status).toBe('settled')
@@ -317,16 +317,16 @@ describe('interface creation', () => {
   })
 
   it('keeps a Session usable when profile recovery fails, and checks again before any retry', async () => {
-    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@dsh-local/recover' })
+    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@kmv-local/recover' })
     await f.propose()
-    recordCard(f.agent.session, { cardId: brandString<ActionCardId>('other-kept'), phase: 'kept', slot: 'page', bundleName: '@dsh-local/kept' })
+    recordCard(f.agent.session, { cardId: brandString<ActionCardId>('other-kept'), phase: 'kept', slot: 'page', bundleName: '@kmv-local/kept' })
     await f.fiber.dispose()
     f.manager.listBundles.mockRejectedValue(new Error('profile read failed'))
     await f.ctx.plugin(CreationRecommendations)
     expect(f.current()?.phase).toBe('unconfirmed')
     expect(await f.act('create')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.startActivation).not.toHaveBeenCalled()
-    f.manager.listBundles.mockResolvedValue([installedBundle('@dsh-local/recover')])
+    f.manager.listBundles.mockResolvedValue([installedBundle('@kmv-local/recover')])
     expect((await f.act('create')).status).toBe('settled')
     expect(f.current()?.phase).toBe('installed')
   })
@@ -359,7 +359,7 @@ describe('interface creation', () => {
     await f.propose()
     recordCard(f.agent.session, { cardId, phase: 'installed', slot: 'page' })
     expect(await f.act('undo')).toEqual({ status: 'refused', reason: 'unavailable' })
-    recordCard(f.agent.session, { cardId, phase: 'installed', slot: 'page', bundleName: '@dsh-local/removed' })
+    recordCard(f.agent.session, { cardId, phase: 'installed', slot: 'page', bundleName: '@kmv-local/removed' })
     await f.act('undo')
     expect(f.current()?.phase).toBe('removed')
     expect(f.manager.removeBundle).not.toHaveBeenCalled()
@@ -368,18 +368,18 @@ describe('interface creation', () => {
   it('offers Undo on a page that an earlier build recorded as kept', async () => {
     const f = await fixture()
     await f.propose()
-    recordCard(f.agent.session, { cardId, phase: 'kept', slot: 'page', bundleName: '@dsh-local/view-kept' })
-    f.bundles.push(installedBundle('@dsh-local/view-kept'))
-    expect(await f.act('create')).toEqual(settled('kept', { slot: 'page', bundleName: '@dsh-local/view-kept' }))
-    expect(await f.act('undo')).toEqual(settled('removed', { slot: 'page', bundleName: '@dsh-local/view-kept', application: 'applied' }))
-    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: ['@dsh-local/view-kept'] })
-    expect(f.manager.removeBundle).toHaveBeenCalledExactlyOnceWith('@dsh-local/view-kept')
+    recordCard(f.agent.session, { cardId, phase: 'kept', slot: 'page', bundleName: '@kmv-local/view-kept' })
+    f.bundles.push(installedBundle('@kmv-local/view-kept'))
+    expect(await f.act('create')).toEqual(settled('kept', { slot: 'page', bundleName: '@kmv-local/view-kept' }))
+    expect(await f.act('undo')).toEqual(settled('removed', { slot: 'page', bundleName: '@kmv-local/view-kept', application: 'applied' }))
+    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: ['@kmv-local/view-kept'] })
+    expect(f.manager.removeBundle).toHaveBeenCalledExactlyOnceWith('@kmv-local/view-kept')
   })
 
   it('ignores page receipts whose data no longer validates and decisions of other kinds', async () => {
     const f = await fixture()
     await f.propose()
-    const other = { cardId: brandString<ActionCardId>('other-card'), action: 'other_action', phase: 'creating', data: { slot: 'page', bundleName: '@dsh-local/other' } }
+    const other = { cardId: brandString<ActionCardId>('other-card'), action: 'other_action', phase: 'creating', data: { slot: 'page', bundleName: '@kmv-local/other' } }
     f.agent.session.append('action-cards/decision', other)
     f.ctx.actionCards.record(f.agent, { cardId, action: ACTION, phase: 'installed', data: { slot: 'elsewhere' } })
     expect(await f.act('keep')).toEqual({ status: 'refused', reason: 'unavailable' })
@@ -407,7 +407,7 @@ describe('interface creation', () => {
     const { cwd } = await f.entered.promise
     const name = f.current()!.bundleName!
     if (scenario === 'work files only') await writeBundle(cwd!, name)
-    if (scenario === 'wrong package') await deliverBundle(cwd!, '@dsh-local/wrong-name')
+    if (scenario === 'wrong package') await deliverBundle(cwd!, '@kmv-local/wrong-name')
     if (scenario === 'linked directory') {
       const outside = await deliverBundle(f.directory, name)
       await symlink(outside, join(cwd!, 'bundle'), 'junction')
@@ -437,7 +437,7 @@ describe('interface creation', () => {
   })
 
   it('reconciles an unconfirmed card before Not now, so its installed page keeps Undo', async () => {
-    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@dsh-local/view-recover' })
+    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@kmv-local/view-recover' })
     await f.propose()
     await f.fiber.dispose()
     f.manager.listBundles.mockRejectedValue(new Error('profile read failed'))
@@ -445,28 +445,28 @@ describe('interface creation', () => {
     expect(f.current()?.phase).toBe('unconfirmed')
     expect(await f.act('dismiss')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.current()?.phase).toBe('unconfirmed')
-    f.manager.listBundles.mockResolvedValue([installedBundle('@dsh-local/view-recover')])
-    expect(await f.act('dismiss')).toEqual(settled('installed', { slot: 'page', bundleName: '@dsh-local/view-recover' }))
-    expect(await f.act('undo')).toEqual(settled('removed', { slot: 'page', bundleName: '@dsh-local/view-recover', application: 'applied' }))
-    expect(f.manager.removeBundle).toHaveBeenCalledWith('@dsh-local/view-recover')
+    f.manager.listBundles.mockResolvedValue([installedBundle('@kmv-local/view-recover')])
+    expect(await f.act('dismiss')).toEqual(settled('installed', { slot: 'page', bundleName: '@kmv-local/view-recover' }))
+    expect(await f.act('undo')).toEqual(settled('removed', { slot: 'page', bundleName: '@kmv-local/view-recover', application: 'applied' }))
+    expect(f.manager.removeBundle).toHaveBeenCalledWith('@kmv-local/view-recover')
   })
 
   it('reconciles an interrupted receipt with the installed profile before retrying', async () => {
     const f = await fixture()
     await f.propose()
-    recordCard(f.agent.session, { cardId, phase: 'interrupted', slot: 'page', bundleName: '@dsh-local/recovered' })
-    f.bundles.push(installedBundle('@dsh-local/recovered'))
+    recordCard(f.agent.session, { cardId, phase: 'interrupted', slot: 'page', bundleName: '@kmv-local/recovered' })
+    f.bundles.push(installedBundle('@kmv-local/recovered'))
     expect((await f.act('create')).status).toBe('settled')
-    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: ['@dsh-local/recovered'] })
+    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: ['@kmv-local/recovered'] })
     expect(f.current()?.phase).toBe('installed')
     expect(f.current()?.application).toBeUndefined()
     expect(f.startActivation).not.toHaveBeenCalled()
   })
 
   it('recovers a lost creation as interrupted and retains installation errors', async () => {
-    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@dsh-local/recovered' })
+    const f = await fixture({ cardId, phase: 'creating', slot: 'page', bundleName: '@kmv-local/recovered' })
     expect(f.current()?.phase).toBe('interrupted')
-    f.bundles.push({ ...installedBundle('@dsh-local/recovered'), enabled: false })
+    f.bundles.push({ ...installedBundle('@kmv-local/recovered'), enabled: false })
     await f.fiber.dispose()
     await f.ctx.plugin(CreationRecommendations)
     expect(f.current()).toMatchObject({ phase: 'installed', application: 'failed' })
@@ -502,7 +502,7 @@ describe('interface creation', () => {
     expect((await run('install')).isError).toBe(true)
     expect((await run('list_bundles')).isError).toBe(false)
     expect((await run('install', f.agent)).isError).toBe(false)
-    const unrelated = await f.harness.create(brandString<SessionId>('other-root'))
+    const unrelated = await f.komova.create(brandString<SessionId>('other-root'))
     expect((await run('install', unrelated)).isError).toBe(false)
     const helper = await f.ctx.agents.create({ sessionId: brandString<SessionId>('creator-helper'),
       meta: { parentSession: child.id, origin: 'subagent' } })
@@ -565,7 +565,7 @@ describe('interface creation', () => {
 
   it('does not start after the owner stops or the root disappears during receipt recovery', async () => {
     for (const target of ['plugin', 'agent'] as const) {
-      const f = await fixture({ cardId, phase: 'failed', slot: 'page', bundleName: '@dsh-local/failed' })
+      const f = await fixture({ cardId, phase: 'failed', slot: 'page', bundleName: '@kmv-local/failed' })
       await f.propose()
       const entered = Promise.withResolvers<undefined>()
       const gate = Promise.withResolvers<ReturnType<typeof f.manager.listBundles> extends Promise<infer T> ? T : never>()
@@ -729,7 +729,7 @@ describe('interface creation', () => {
     await f.act('create')
     await f.complete()
     const bundleName = f.current()!.bundleName!
-    const directory = join(f.directory, 'created-plugins', bundleName.slice('@dsh-local/view-'.length))
+    const directory = join(f.directory, 'created-plugins', bundleName.slice('@kmv-local/view-'.length))
     expect(f.manager.installBundle).toHaveBeenCalledExactlyOnceWith(directory)
     await f.act('undo')
     expect(f.current()).toMatchObject({ phase: 'removed', application: 'applied' })

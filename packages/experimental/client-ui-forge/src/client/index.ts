@@ -3,8 +3,8 @@
  * section and Environment rows, the changes view, and their Remote.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import remote from '@deepseek-ai/dsh-experimental-client-ui-forge/remote'
+import type { Context } from '@komova/cordis'
+import remote from '@komova/kmv-experimental-client-ui-forge/remote'
 import { mountForgePanel } from './mount.ts'
 
 export { inject } from './mount.ts'

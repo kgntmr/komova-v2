@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
+import { brandString } from '@komova/kmv-brand'
+import TypertGateway from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import { Peer } from '@komova/kmv-client-connection'
 import type {
   ApprovalRequestId as ApprovalRequestIdType, CordisDynamicPluginId,
 } from '../src/types.ts'
@@ -18,7 +18,7 @@ import { AGENT_A, AGENT_B, CLIENT_CODE, setup, running } from './helpers.ts'
 
 /** A host half that registers one invoke handler and provides a service. */
 const HOST_CODE = `
-  harness.handle('double', async (args) => args.value * 2)
+  komova.handle('double', async (args) => args.value * 2)
   return {
     name: 'doubler',
     apply(ctx) {
@@ -38,8 +38,8 @@ it('routes source RPC inspect replies by agentId without resolving an Agent', as
     const resolve = vi.fn(() => { throw new Error('Client replies must not resolve an Agent') })
     ctx.typert.lookups.register('agent', {
       parameter: 'agent', wire: 'agentId', resource: 'session',
-      hostTypeSymbol: '@deepseek-ai/dsh-agent#Agent',
-      wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+      hostTypeSymbol: '@komova/kmv-agent#Agent',
+      wireTypeSymbol: '@komova/kmv-session/types#SessionId',
       resolve,
     })
     const peer = new Peer(ctx, { principal: { kind: 'owner' } })
@@ -439,7 +439,7 @@ describe('dynamic runner dispatch', () => {
       sessionId: AGENT_A.id,
       name: 'broken',
       purpose: 'p',
-      host: 'harness.handle(\'never\', async () => 1)\nthrow new Error(\'host half exploded\')',
+      host: 'komova.handle(\'never\', async () => 1)\nthrow new Error(\'host half exploded\')',
     })
 
     const receipt = await runner.run(AGENT_A, pluginId, packageId, 'run')
@@ -525,7 +525,7 @@ describe('dynamic runner teardown', () => {
     const receipt = await runner.undefine(AGENT_A, brandString<CordisDynamicPluginId>('dyn-404'))
 
     expect(receipt).toMatchObject({ ok: false, reason: 'plugin-missing' })
-    expect((receipt as { message: string }).message).toContain('lost on DSH restart')
+    expect((receipt as { message: string }).message).toContain('lost on Komova restart')
   })
 
   it('unwinds every host half when the runner itself is disposed', async () => {

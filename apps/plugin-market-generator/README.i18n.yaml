@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/plugin-market-generator/README.md
 /plugin-market-index-generator:
-  en: c9e04cfab5437bf2
-  zh: e475340194a3a0f8
+  en: 01c71e79ba2fc221
+  zh: dac0022cd116659d
 /plugin-market-index-generator/usage:
   en: b354d10e2463e99e
   zh: 1f83a96f164864fc
 /plugin-market-index-generator/what-gets-listed:
-  en: bcf7ee834276a804
-  zh: d6723321c0baeef7
+  en: c066125c0aa2b222
+  zh: 25eb4f070257578a
 /plugin-market-index-generator/caching-and-repeated-runs:
   en: 02a87e53b76a017c
   zh: 951a71238a073c44

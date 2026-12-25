@@ -7,30 +7,30 @@
  * stay out of the inherited prefix, and a subagent, a side conversation, or a
  * source without a started turn is refused.
  */
-import { Context, Service } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentOptions } from '@deepseek-ai/dsh-agent'
+import { Context, Service } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentOptions } from '@komova/kmv-agent'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness, prepareStoredSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { GoalId, goalProjectionDefinition } from '@deepseek-ai/dsh-goal'
-import { type ToolCallId, createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import PlanModeController, { planProjectionDefinition } from '@deepseek-ai/dsh-plan-mode'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import type { TodoItem } from '@deepseek-ai/dsh-tool-todo'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { Workspace, WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova, prepareStoredSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { brandString } from '@komova/kmv-brand'
+import { GoalId, goalProjectionDefinition } from '@komova/kmv-goal'
+import { type ToolCallId, createMessage, createUserMessage } from '@komova/kmv-llm'
+import PlanModeController, { planProjectionDefinition } from '@komova/kmv-plan-mode'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionQueryEngine from '@komova/kmv-session-query'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ToolTodo from '@komova/kmv-tool-todo'
+import type { TodoItem } from '@komova/kmv-tool-todo'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
+import type { Workspace, WorkspaceId } from '@komova/kmv-workspace'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createServiceBackedSession, createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
@@ -92,7 +92,7 @@ async function composed(workspaces: readonly ForkWorkspace[] = []): Promise<Cont
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
   // Sources and forked children are stored through the JSONL backend on a root the context's disposal removes.
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sidechat-fork-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-sidechat-fork-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'fork.host.spec composed()')
   await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
   await ctx.plugin(SessionProjectionRegistry)
@@ -412,7 +412,7 @@ describe('sidechat.fork', () => {
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
     await mountAgentLoopTestDependencies(ctx)
-    const harness = await mountAgentLoopTestHarness(ctx)
+    const komova = await mountAgentLoopTestKomova(ctx)
     await ctx.plugin(ToolTodo, { allowParallelInProgress: true })
     await ctx.plugin(PlanModeController, { section: 'Plan; do not edit.' })
     // The source's turn writes its plan through the real tool; the side child's turn answers in text.
@@ -429,7 +429,7 @@ describe('sidechat.fork', () => {
     ctx.provide('typertGateway', {} as never)
     await createSessionTestController(ctx, { cwd: tmpdir(), defaultModelSelection: () => ({ provider: 'mock', model: 'mock' }) })
     await ctx.plugin(SidechatController)
-    const source = await harness.create(sid('source-queued'), { provider: 'mock', model: 'mock' })
+    const source = await komova.create(sid('source-queued'), { provider: 'mock', model: 'mock' })
     source.followup(message('A'))
     await source.whenIdle()
     expect(ctx.sessionProjections.getProjections(source.session, ['todos']).values.todos).toEqual(PLAN)
@@ -566,7 +566,7 @@ describe('sidechat.fork', () => {
 
     // An unrelated conversation's side child or title never shifts this source's numbering.
     const unrelated = await liveAgent(ctx, 'session-other', 1)
-    unrelated.append('session/title', { title: '侧边对话', messageSeqs: [], source: { kind: 'user' } })
+    unrelated.append('session/title', { title: 'Side conversation', messageSeqs: [], source: { kind: 'user' } })
     await liveAgent(ctx, 'session-other-side', 1, 'none', { origin: 'side', parentSession: unrelated.id })
 
     const source = await liveAgent(ctx, 'session-titled', 1)
@@ -574,8 +574,8 @@ describe('sidechat.fork', () => {
 
     // Verify live agentOptions getters reflect dynamic default-model changes.
     const [first, second] = await Promise.all([
-      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: ' 侧边对话 ' }),
-      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' }),
+      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: ' Side conversation ' }),
+      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side conversation' }),
     ])
     const capturedOptions = lastAgentOptions.get(ctx)
     expect(capturedOptions).toMatchObject({
@@ -587,25 +587,25 @@ describe('sidechat.fork', () => {
     })
     expect(ctx.sessions.get(first.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话', messageSeqs: [], source: { kind: 'user' } },
+      data: { title: 'Side conversation', messageSeqs: [], source: { kind: 'user' } },
     })
     expect(ctx.sessions.get(second.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (1)', messageSeqs: [], source: { kind: 'user' } },
+      data: { title: 'Side conversation (1)', messageSeqs: [], source: { kind: 'user' } },
     })
 
     // Archiving an unused resident side conversation frees its title slot.
     archivedByCtx.get(ctx)!.push(second.sessionId)
-    const afterUnusedSecondClosed = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const afterUnusedSecondClosed = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side conversation' })
     expect(ctx.sessions.get(afterUnusedSecondClosed.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (1)', source: { kind: 'user' } },
+      data: { title: 'Side conversation (1)', source: { kind: 'user' } },
     })
     archivedByCtx.get(ctx)!.push(first.sessionId, afterUnusedSecondClosed.sessionId)
-    const reclaimedBase = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const reclaimedBase = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side conversation' })
     expect(ctx.sessions.get(reclaimedBase.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话', source: { kind: 'user' } },
+      data: { title: 'Side conversation', source: { kind: 'user' } },
     })
     archivedByCtx.get(ctx)!.length = 0
 
@@ -632,14 +632,14 @@ describe('sidechat.fork', () => {
         target.append('session/title', { title: raw.trim(), messageSeqs: [], source: { kind: 'user' } })
       },
     } as never)
-    const viaService = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
-    expect(renameCalls).toEqual(['侧边对话 (6)'])
+    const viaService = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side conversation' })
+    expect(renameCalls).toEqual(['Side conversation (6)'])
     expect(ctx.sessions.get(viaService.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (6)', source: { kind: 'user' } },
+      data: { title: 'Side conversation (6)', source: { kind: 'user' } },
     })
     rejectNextRename = true
-    const rejectedTitleChild = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const rejectedTitleChild = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side conversation' })
     expect(ctx.sessions.get(rejectedTitleChild.sessionId)).toBeDefined()
     expect(warnings.some(entry => entry.includes('initial title for') && entry.includes('empty normalized title'))).toBe(true)
   })

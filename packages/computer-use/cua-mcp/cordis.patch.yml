@@ -5,7 +5,7 @@
 # stdio connection owns one Agent whose cua_run_code programs retain state until
 # the client disconnects or calls cua_reset.
 #
-# Row ids match dsh-base where the plugin is the same, so a profile or home
+# Row ids match kmv-base where the plugin is the same, so a profile or home
 # cordis.patch.yml written for a base-backed profile addresses them unchanged.
 
 - insert:
@@ -13,38 +13,38 @@
     # and screenshots) and the projections that approval, sandbox policy, and the
     # Agent registry derive from it.
     - id: session
-      name: '@deepseek-ai/dsh-session-store'
+      name: '@komova/kmv-session-store'
 
     - id: session-persistence-jsonl
-      name: '@deepseek-ai/dsh-session-persistence-jsonl'
+      name: '@komova/kmv-session-persistence-jsonl'
       config:
-        root: !!js dshHomePath('sessions')
+        root: !!js kmvHomePath('sessions')
 
     # Session data for the Agent factory: in-memory Session logs stored through
     # the persistence backend above.
     - id: session-data-persisted
-      name: '@deepseek-ai/dsh-session-data-persisted'
+      name: '@komova/kmv-session-data-persisted'
 
     - id: session-projection
-      name: '@deepseek-ai/dsh-session-projection'
+      name: '@komova/kmv-session-projection'
 
     - id: attachment-local
-      name: '@deepseek-ai/dsh-attachment-local'
+      name: '@komova/kmv-attachment-local'
 
     - id: working-directory
-      name: '@deepseek-ai/dsh-working-directory'
+      name: '@komova/kmv-working-directory'
 
     # Durable KV storage for the provider's application grants.
     - id: storage
-      name: '@deepseek-ai/dsh-storage'
+      name: '@komova/kmv-storage'
 
     - id: storage-json
-      name: '@deepseek-ai/dsh-storage-json'
+      name: '@komova/kmv-storage-json'
       config:
-        root: !!js dshHomePath('storages')
+        root: !!js kmvHomePath('storages')
 
     - id: storage-domain
-      name: '@deepseek-ai/dsh-storage-domain'
+      name: '@komova/kmv-storage-domain'
       config:
         backend: json
 
@@ -53,73 +53,73 @@
     # root is its Agent's working directory, which the cua-mcp row sets to the
     # workspace below; this row's root covers calls without a Session.
     - id: subprocess
-      name: '@deepseek-ai/dsh-subprocess-local'
+      name: '@komova/kmv-subprocess-local'
 
     - id: sandbox
-      name: '@deepseek-ai/dsh-sandbox-local'
+      name: '@komova/kmv-sandbox-local'
 
     - id: sandbox-policy
-      name: '@deepseek-ai/dsh-sandbox-policy'
+      name: '@komova/kmv-sandbox-policy'
       config:
-        mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
-        workspaceRoot: !!js process.env.DSH_CUA_WORKSPACE ?? dshHomePath('cua-mcp', 'workspace')
+        mode: !!js process.env.KMV_PERMISSION_MODE ?? 'workspace-write'
+        workspaceRoot: !!js process.env.KMV_CUA_WORKSPACE ?? kmvHomePath('cua-mcp', 'workspace')
 
     - id: approval
-      name: '@deepseek-ai/dsh-user-approval'
+      name: '@komova/kmv-user-approval'
       config:
-        policy: !!js "(process.env.DSH_PERMISSION_MODE ?? 'workspace-write') === 'danger-full-access' ? 'never' : 'ask'"
+        policy: !!js "(process.env.KMV_PERMISSION_MODE ?? 'workspace-write') === 'danger-full-access' ? 'never' : 'ask'"
 
     - id: fs-sandbox
-      name: '@deepseek-ai/dsh-fs-sandbox'
+      name: '@komova/kmv-fs-sandbox'
 
     # Tool execution and the Agent that owns the connection.
     - id: tools
-      name: '@deepseek-ai/dsh-tools'
+      name: '@komova/kmv-tools'
 
     - id: tool-registry-native
-      name: '@deepseek-ai/dsh-tool-registry-native'
+      name: '@komova/kmv-tool-registry-native'
 
     - id: system-prompt
-      name: '@deepseek-ai/dsh-system-prompt'
+      name: '@komova/kmv-system-prompt'
       config:
         personaPrefix: ''
 
     - id: user-questions
-      name: '@deepseek-ai/dsh-user-questions'
+      name: '@komova/kmv-user-questions'
 
     # The Agent registry creates the connection Agent through the agent-loop
     # factory; no model adapter is mounted on the llm hub, so no turn can run.
     - id: llm
-      name: '@deepseek-ai/dsh-llm'
+      name: '@komova/kmv-llm'
 
     - id: agent
-      name: '@deepseek-ai/dsh-agent'
+      name: '@komova/kmv-agent'
 
     - id: agent-loop
-      name: '@deepseek-ai/dsh-agent-loop'
+      name: '@komova/kmv-agent-loop'
 
     # A composed preset selects cua_run_code for the connection's Agent; the
     # empty preset keeps every model-facing row out of this profile.
     - id: cua-mcp-presets
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@komova/kmv-agent-preset-registry'
       config:
         default: cua-mcp
 
     - id: cua-mcp-preset
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@komova/kmv-agent-preset'
       config:
         id: cua-mcp
         plugins: []
 
     - id: cua-mcp-computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@komova/kmv-computer-use'
 
     # One native provider per Host: macOS, and native Windows (not WSL). Both
     # are optional dependencies that an installation on another platform can
     # lack, so each row is disabled off its own Host.
     # Screenshots target a fixed request image because no model route exists here.
     - id: cua-mcp-provider
-      name: '@deepseek-ai/dsh-cua-macos'
+      name: '@komova/kmv-cua-macos'
       disabled: !!js process.platform !== 'darwin'
       config:
         agentPreset: ptc
@@ -128,7 +128,7 @@
           maxBytes: 2097152
 
     - id: cua-mcp-provider-windows
-      name: '@deepseek-ai/dsh-cua-windows'
+      name: '@komova/kmv-cua-windows'
       disabled: !!js process.platform !== 'win32'
       config:
         agentPreset: ptc
@@ -137,12 +137,12 @@
           maxBytes: 2097152
 
     # By default the client decides application and system input requests.
-    # DSH_CUA_CONSENT=allow approves both automatically for this connection.
-    # DSH_CUA_WORKSPACE is the directory programs start in and may write under
-    # workspace-write; the default stays inside the Harness home whatever
+    # KMV_CUA_CONSENT=allow approves both automatically for this connection.
+    # KMV_CUA_WORKSPACE is the directory programs start in and may write under
+    # workspace-write; the default stays inside the Komova home whatever
     # directory the client started the server in.
     - id: cua-mcp
-      name: '@deepseek-ai/dsh-cua-mcp'
+      name: '@komova/kmv-cua-mcp'
       config:
-        consent: !!js process.env.DSH_CUA_CONSENT ?? 'elicit'
-        workspace: !!js process.env.DSH_CUA_WORKSPACE ?? dshHomePath('cua-mcp', 'workspace')
+        consent: !!js process.env.KMV_CUA_CONSENT ?? 'elicit'
+        workspace: !!js process.env.KMV_CUA_WORKSPACE ?? kmvHomePath('cua-mcp', 'workspace')

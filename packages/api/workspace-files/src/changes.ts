@@ -4,10 +4,10 @@
  * target metadata for matching queued and live invalidations.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { Deque } from '@deepseek-ai/dsh-deque'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { FsObservation, FsTarget } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import { Deque } from '@komova/kmv-deque'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { FsObservation, FsTarget } from '@komova/kmv-fs'
 import { workspaceDescent } from './descent.ts'
 import type { WorkspaceFileWatchFrame } from './types.ts'
 

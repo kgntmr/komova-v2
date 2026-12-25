@@ -5,12 +5,12 @@
  */
 
 import { afterEach, describe, expect, vi } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { createClientTest, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment'
+import { SessionSeq, type SessionEvent } from '@komova/kmv-session/types'
+import type { SessionId } from '@komova/kmv-api-remotes/client'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { createClientTest, webApp } from '@komova/kmv-client-test-runtime/src/assembly/index.ts'
 import type { PendingSubmissionRetirement } from '../src/client/contract/session.ts'
 import type { SessionRequestId } from '../src/types.ts'
 import { ev, historyValue } from './event-script.client.ts'
@@ -20,7 +20,7 @@ import {
 } from './remote/session.client.ts'
 
 /** A Session talks through the Gateway client; its dependency cone is the Typert registry and the Connection. */
-const API_ROSTER = webApp.closure(['@deepseek-ai/dsh-api-gateway'])
+const API_ROSTER = webApp.closure(['@komova/kmv-api-gateway'])
 const it = createClientTest({ roster: API_ROSTER })
 const SID = 'fk-s1' as SessionId
 /** The first client boot pays the cold module transform of the api cone. */
@@ -186,13 +186,13 @@ describe('beginSubmission', () => {
 
   it('derives and captures the echo placement from running state and delivery mode', async ({ mock, start }) => {
     const session = await sessionBench(mock, start, SID)
-    await submitAccepted(session, { mode: 'queue', text: '空闲', attachments: [] })
+    await submitAccepted(session, { mode: 'queue', text: 'Idle', attachments: [] })
     session.handleRunning(true)
     await submitAccepted(session, { mode: 'queue', text: '排队', attachments: [] })
     await submitAccepted(session, { mode: 'steer', text: '纠偏', attachments: [] })
     session.handleRunning(false)
     expect(session.getSnapshot().pendingSubmissions.map(({ text, placement }) => ({ text, placement }))).toEqual([
-      { text: '空闲', placement: 'transcript' },
+      { text: 'Idle', placement: 'transcript' },
       { text: '排队', placement: 'queued' },
       { text: '纠偏', placement: 'steering' },
     ])
@@ -216,7 +216,7 @@ describe('beginSubmission', () => {
     const retirements: PendingSubmissionRetirement[] = []
     const handle = session.beginSubmission({
       mode: 'queue',
-      text: '放弃',
+      text: 'Discard',
       attachments: [],
       onRetire: retirement => retirements.push(retirement),
     })
@@ -234,11 +234,11 @@ describe('prompt-coupled retirement', () => {
     const retirements: PendingSubmissionRetirement[] = []
     const handle = session.beginSubmission({
       mode: 'queue',
-      text: '失败的',
+      text: 'Failed的',
       attachments: [],
       onRetire: retirement => retirements.push(retirement),
     })
-    const result = await session.prompt([{ type: 'text', text: '失败的' }], 'queue', undefined, handle.requestId)
+    const result = await session.prompt([{ type: 'text', text: 'Failed的' }], 'queue', undefined, handle.requestId)
     expect(result.ok).toBe(false)
     expect(session.getSnapshot().pendingSubmissions).toEqual([])
     expect(session.getSnapshot().promptError).toMatchObject({ op: 'send', error: { code: 'session/agent-busy' } })

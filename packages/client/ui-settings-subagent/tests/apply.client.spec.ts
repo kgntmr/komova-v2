@@ -1,12 +1,12 @@
 /** What the browser half registers, when, what refreshes the model catalogue, and that it all leaves with the fiber. */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/dsh-client-ui-settings/client'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { RemoteError, TestRemote } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { apply as settingsApply, inject as settingsInject } from '@komova/kmv-client-ui-settings/client'
 import { apply, inject, NS } from '../src/client/index.ts'
 import type { SubagentCardFace } from '../src/client/index.ts'
 import { SubagentModelSelectionCardController } from '../src/client/subagent-model-selection-card-controller.ts'
@@ -22,7 +22,7 @@ async function bench(served?: string[]) {
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
+  locale.setLocale('en')
   ctx.provide('locale', locale)
   const models = vi.fn(() => Promise.resolve({ ok: true as const, value: { groups: [], failures: [] } }))
   const describeSettings = vi.fn(() => Promise.resolve(served === undefined
@@ -62,7 +62,7 @@ describe('ui-settings-subagent apply', () => {
     await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(1) })
     const entry = slots.entries('plugins.item')[0]!
     expect(entry.options).toMatchObject({ id: 'subagent', order: 10 })
-    expect(resolveSlotLabel(entry.options.label)).toBe('子智能体')
+    expect(resolveSlotLabel(entry.options.label)).toBe('Subagent')
     expect(entry.locale).toBe(NS)
     const face = (entry.inject as () => Pick<SubagentCardFace, 'hooks'>)()
     expect(Object.keys(face.hooks).sort()).toEqual(['subagentLimitsCard', 'subagentModelSelectionCard'])

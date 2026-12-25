@@ -5,45 +5,45 @@
 /:
   en: 4009a4504cc3c5af
   zh: 3f87df2685b5f1bb
-/deepseek-ai-dsh-sdk-preset:
-  en: 6504f62d7a47511e
-  zh: 3683b818b35e0dc1
-/deepseek-ai-dsh-sdk-preset/summary:
-  en: 458a4f1c6445049f
-  zh: 957812e15d068210
-/deepseek-ai-dsh-sdk-preset/table-of-contents:
+/komova-kmv-sdk-preset:
+  en: 9a50d3d19733a738
+  zh: c85fac0912a50b1e
+/komova-kmv-sdk-preset/summary:
+  en: beed836572f6727f
+  zh: 6af81dd4876d1abb
+/komova-kmv-sdk-preset/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-sdk-preset/use-this-package:
-  en: 4382c1e821cbc9e0
-  zh: c1a6112bbc598e33
-/deepseek-ai-dsh-sdk-preset/understand-the-implementation:
-  en: 9553096604d9816c
-  zh: f539b73d5a0a755a
-/deepseek-ai-dsh-sdk-preset/understand-the-implementation/source-map:
+/komova-kmv-sdk-preset/use-this-package:
+  en: 80ebdb2f3d3bb002
+  zh: b28ad9dfe8f8d273
+/komova-kmv-sdk-preset/understand-the-implementation:
+  en: ea1d760f7861c757
+  zh: 9291485e261fe57e
+/komova-kmv-sdk-preset/understand-the-implementation/source-map:
   en: e57a2dbcc528d8fd
   zh: b566cd70dea275be
-/deepseek-ai-dsh-sdk-preset/further-exploration:
-  en: f1fd63af408bc513
-  zh: c18dcb3bdd1c3271
-/deepseek-ai-dsh-sdk-preset/model-experience:
+/komova-kmv-sdk-preset/further-exploration:
+  en: acccde01923edb8a
+  zh: a55ce8a404e4c841
+/komova-kmv-sdk-preset/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-sdk-preset/model-experience/preset-composed-sdk-agent:
+/komova-kmv-sdk-preset/model-experience/preset-composed-sdk-agent:
   en: 831f80a562416c68
   zh: d17747a6af683399
-/deepseek-ai-dsh-sdk-preset/model-experience/preset-composed-sdk-agent/what-the-model-sees:
-  en: 8e35523d8488e8d3
-  zh: 0229c1dcbf4fe1b0
-/deepseek-ai-dsh-sdk-preset/model-experience/preset-composed-sdk-agent/token-effect:
-  en: 3fb3645f296de2fe
-  zh: d75f50c67f91548f
-/deepseek-ai-dsh-sdk-preset/model-experience/preset-composed-sdk-agent/kv-cache-effect:
+/komova-kmv-sdk-preset/model-experience/preset-composed-sdk-agent/what-the-model-sees:
+  en: 241d04edc9b71160
+  zh: d0343aaa02efa118
+/komova-kmv-sdk-preset/model-experience/preset-composed-sdk-agent/token-effect:
+  en: e26eeb32872fcf8f
+  zh: bc5535154ad23e3a
+/komova-kmv-sdk-preset/model-experience/preset-composed-sdk-agent/kv-cache-effect:
   en: f88b412c3ab5755d
   zh: 83847f40dc99fa79
-/deepseek-ai-dsh-sdk-preset/known-limitations-and-deferred-work:
-  en: 0af3007034065de5
-  zh: 38eeb1c30ec8d780
-/deepseek-ai-dsh-sdk-preset/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-sdk-preset/known-limitations-and-deferred-work:
+  en: ab144a8b50aa8983
+  zh: 101e3e4a2cc3d2e3
+/komova-kmv-sdk-preset/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

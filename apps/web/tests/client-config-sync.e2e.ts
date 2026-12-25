@@ -3,11 +3,11 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FiberState } from '@deepseek-ai/cordis'
+import { FiberState } from '@komova/cordis'
 import { chromium } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { launchWebScaffold, watchConsole } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { APP_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-synced-config', import.meta.url))
 const SCHEMASTERY = fileURLToPath(new URL('../../../vendor/schemastery', import.meta.url))
@@ -36,11 +36,11 @@ function parseObservation(text: string): Observation {
 
 it('renders volatile Config without secrets or ordinary fields and updates it in place from a profile edit', async () => {
   // An installed package carries its own dependencies: the copy links the Schemastery its Host face imports.
-  const installed = await mkdtemp(join(tmpdir(), 'dsh-client-config-sync-'))
+  const installed = await mkdtemp(join(tmpdir(), 'kmv-client-config-sync-'))
   onTestFinished(() => rm(installed, { recursive: true, force: true }))
   await cp(FIXTURE, installed, { recursive: true })
-  await mkdir(join(installed, 'node_modules', '@deepseek-ai'), { recursive: true })
-  await symlink(SCHEMASTERY, join(installed, 'node_modules', '@deepseek-ai', 'schemastery'), 'junction')
+  await mkdir(join(installed, 'node_modules', '@komova'), { recursive: true })
+  await symlink(SCHEMASTERY, join(installed, 'node_modules', '@komova', 'schemastery'), 'junction')
   const scaffold = await launchWebScaffold({ profile: { packages: [{ dir: installed, enabled: true }] } })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
@@ -55,7 +55,7 @@ it('renders volatile Config without secrets or ordinary fields and updates it in
   expect(html).not.toContain('secret-token-r0')
   expect(html).not.toContain('host-only-cache-r0')
 
-  const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+  const page = await browser.newPage({ locale: APP_BROWSER_LOCALE })
   const console = watchConsole(page)
   onTestFailed(() => saveFailureShot(page, 'web-e2e-client-config-sync'))
   let navigations = 0
@@ -70,7 +70,7 @@ it('renders volatile Config without secrets or ordinary fields and updates it in
   page.on('framenavigated', () => { navigations++ })
   await expect.poll(async () => (await dataset()).applies, { timeout: 20_000 }).toBe('1')
   const bootRow = await page.evaluate((id) => {
-    const boot = Reflect.get(window, '__DSH_BOOT__') as { entries: { id: string; config?: unknown }[] }
+    const boot = Reflect.get(window, '__KMV_BOOT__') as { entries: { id: string; config?: unknown }[] }
     return boot.entries.find(row => row.id === id)
   }, PACKAGE)
   expect(bootRow?.config).toEqual({ greeting: 'hello-r0', account: { label: 'primary' } })
@@ -80,7 +80,7 @@ it('renders volatile Config without secrets or ordinary fields and updates it in
   })
 
   // A profile edit that changes only volatile values reaches the running activation through its references.
-  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+  const patchFile = join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml')
   const previous = await readFile(patchFile, 'utf8').catch(() => '')
   expect(previous.includes(ROW)).toBe(false)
   await writeFile(patchFile, [

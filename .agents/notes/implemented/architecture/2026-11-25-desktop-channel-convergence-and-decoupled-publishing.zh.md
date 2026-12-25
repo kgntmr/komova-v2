@@ -14,11 +14,11 @@ Status: implemented
 
 [Desktop 设置规则](../../../../apps/desktop/README.zh.md#local-desktop-settings)区分公开渠道 `stable`、`develop` 与需要主动启用的 `nightly`。旧文件无法证明用户主动选择过每日构建。迁移必须保留明确的选择，不能从安装包标记或版本后缀推断用户意愿。
 
-[打包流程](../../../../apps/desktop/packaging/README.zh.md)将 `DSH_DESKTOP_UPDATE_CHANNEL` 默认为 `stable`。发布方独立于签名安装包的标记选择更新源。回滚使用 `DESKTOP_PUBLISH_ROUTE.channel` 而非 `manifest.source.channel`，确保恢复实际收到该版本的发布路径。
+[打包流程](../../../../apps/desktop/packaging/README.zh.md)将 `KMV_DESKTOP_UPDATE_CHANNEL` 默认为 `stable`。发布方独立于签名安装包的标记选择更新源。回滚使用 `DESKTOP_PUBLISH_ROUTE.channel` 而非 `manifest.source.channel`，确保恢复实际收到该版本的发布路径。
 
 启动时给新设置写入 `"version": "1"` 并原地迁移有效的无版本设置。迁移移除无版本的 `updates.channelUnlocked`，将无版本的 `nightly` 选择重置为 `stable`。格式错误或不受支持的文档保持原样。版本 `"1"` 与 `updates.channelUnlocked: true` 同时存在才允许选择 `nightly`。选择公开渠道既不会授予也不会撤销该资格。
 
-`DesktopUpdateProvider` 继承 `electron-updater` 的 `GenericProvider`，仅在 `.yml` 更新清单请求上附带非机密来源请求头（`x-dsh-config-version`、`x-client-update-channel`、`x-client-channel-source`、`x-client-version`、`x-client-bundled-dsh-version`、`x-client-platform`、`x-client-arch`，以及复用 `<userData>/.updaterId` 的 `x-client-device-id`），而 `.zip`、`.exe` 与 `.blockmap` 二进制下载不携带这些请求头。
+`DesktopUpdateProvider` 继承 `electron-updater` 的 `GenericProvider`，仅在 `.yml` 更新清单请求上附带非机密来源请求头（`x-kmv-config-version`、`x-client-update-channel`、`x-client-channel-source`、`x-client-version`、`x-client-bundled-kmv-version`、`x-client-platform`、`x-client-arch`，以及复用 `<userData>/.updaterId` 的 `x-client-device-id`），而 `.zip`、`.exe` 与 `.blockmap` 二进制下载不携带这些请求头。
 
 ## 渠道术语与清单路由
 
@@ -27,14 +27,14 @@ Status: implemented
 | 公开更新查询入口 | 请求条件 | 返回内容 |
 |---|---|---|
 | `stable[-mac].yml` | 任意请求 | 当前 `stable` 渠道源元数据 |
-| `nightly[-mac].yml` | 缺少 `x-dsh-config-version: 1` 或缺少 `x-client-channel-source: explicit` | 当前 `stable` 渠道源元数据 |
-| `nightly[-mac].yml` | 同时携带 `x-dsh-config-version: 1` 与 `x-client-channel-source: explicit` | 当前 `nightly` 渠道源元数据 |
+| `nightly[-mac].yml` | 缺少 `x-kmv-config-version: 1` 或缺少 `x-client-channel-source: explicit` | 当前 `stable` 渠道源元数据 |
+| `nightly[-mac].yml` | 同时携带 `x-kmv-config-version: 1` 与 `x-client-channel-source: explicit` | 当前 `nightly` 渠道源元数据 |
 
 未满足解锁条件的 `nightly[-mac].yml` 请求直接返回同平台持续更新的当前 `stable` 源元数据，不另行维护冻结的第三份基线 YAML；`stable` 的发布、灰度放量与回滚会同步作用于 `stable[-mac].yml` 与未解锁的 `nightly[-mac].yml` 请求，网关与 CDN 缓存须隔离锁定与已解锁两类响应。
 
 ## 分发约束
 
-- **外部更新网关分流配置（#9204）**：在停止向 `nightly` 同步投递稳妥版本前，由网关或动态更新服务对 `/dsh-desk/feeds/<target>/<feed>.yml` 按上表规则启用请求头分流；客户端启动、迁移与渠道切换不依赖网关切换时机。
+- **外部更新网关分流配置（#9204）**：在停止向 `nightly` 同步投递稳妥版本前，由网关或动态更新服务对 `/kmv-desk/feeds/<target>/<feed>.yml` 按上表规则启用请求头分流；客户端启动、迁移与渠道切换不依赖网关切换时机。
 - **官网分发。** 官网安装包必须标记为 `stable`，与哪些更新源发布该安装包无关。
 - **登录账号维度灰度请求头（#9204）**：向清单请求补充已登录账号标识请求头的工作留待动态更新分发后端消费该字段时一并接入。
 
@@ -44,7 +44,7 @@ Status: implemented
 
 **给升级和全新安装使用不同的设置版本。** 移除有歧义的每日构建默认值后，两者采用相同的资格检查。额外的 schema 版本会引入没有行为差异的分支。
 
-**按目标渠道分别构建签名安装包。** 仅为改写 `dshDesktopUpdateChannel` 而对同一源码提交重复执行构建、macOS 公证与 Windows EV 签名会使构建成本翻倍，也无法直接将已验收产物晋升投递到另一渠道；解耦发布目标渠道与包内标记可消除重复构建。
+**按目标渠道分别构建签名安装包。** 仅为改写 `kmvDesktopUpdateChannel` 而对同一源码提交重复执行构建、macOS 公证与 Windows EV 签名会使构建成本翻倍，也无法直接将已验收产物晋升投递到另一渠道；解耦发布目标渠道与包内标记可消除重复构建。
 
 **向所有 updater HTTP 请求附加来源请求头。** 若将自定义请求头写入全局 `updater.requestHeaders`，COS/CDN 上的 `.zip`、`.exe` 与 `.blockmap` 分片下载也会携带这些头，可能破坏二进制缓存命中或触发跨域头拒绝；在 `DesktopUpdateProvider.httpRequest` 内仅对 `.yml` 请求加头可保持二进制分发不变。
 
@@ -55,5 +55,5 @@ Status: implemented
 - 用户可在 `stable` 和 `develop` 之间切换，无需接受每日构建。解锁 `nightly` 必须另行确认风险提示。
 - 存量设备随当前渠道出现更高版本后分批升级并迁移至 `"version": "1"`，无需启用自动降级；`DesktopSettingsFile.initialize()` 长期保留无版本迁移逻辑以覆盖跳过中间过渡版本的设备。
 - 更新源的发布和回滚遵循所选发布路径。官网下载仍需单独检查安装包标记。
-- 每次 `.yml` 检查均携带显式版本化来源标识（解锁后为 `x-dsh-config-version: 1` 与 `x-client-channel-source: explicit`），使外部网关可在不影响二进制下载缓存的前提下将 `nightly` 实验包与未解锁的 `nightly[-mac].yml` 请求隔离。
+- 每次 `.yml` 检查均携带显式版本化来源标识（解锁后为 `x-kmv-config-version: 1` 与 `x-client-channel-source: explicit`），使外部网关可在不影响二进制下载缓存的前提下将 `nightly` 实验包与未解锁的 `nightly[-mac].yml` 请求隔离。
 - `userData/desktop/settings.json` 遇到不支持的 `version` 值时显式报错暂停更新，绝不静默覆盖更高版本或已损坏的配置文件。

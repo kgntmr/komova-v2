@@ -2,8 +2,8 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { type SessionEvent } from '@deepseek-ai/dsh-session'
-import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { type SessionEvent } from '@komova/kmv-session'
+import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@komova/kmv-loader-smoke'
 
 const driver = fileURLToPath(new URL('./fixtures/driver.ts', import.meta.url))
 const configPath = fileURLToPath(new URL('./fixtures/latest-reminder.patch.yml', import.meta.url))
@@ -52,7 +52,7 @@ describe('latest-reminder through the production headless profile', () => {
       expect(reminder.seq).toBeGreaterThan(inputs[index]!.seq)
       expect(reminder.surfaceOp).toBe('append')
       const text = reminder.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
-      expect(text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},星期[一二三四五六日],,Web,中文\n<\/system-reminder>$/u)
+      expect(text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},Weekday[一二三四五六日],,Web,English\n<\/system-reminder>$/u)
       expect(reminder.data.source).toEqual({
         kind: 'latest-reminder',
         form: 'snapshot',
@@ -61,6 +61,6 @@ describe('latest-reminder through the production headless profile', () => {
     }
 
     const headers = events.filter(event => event.type === 'request/header')
-    expect(JSON.stringify(headers)).not.toContain(',Web,中文')
+    expect(JSON.stringify(headers)).not.toContain(',Web,English')
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 })

@@ -1,35 +1,35 @@
 /**
- * JSON-RPC methods and notifications for out-of-process harness SDKs.
+ * JSON-RPC methods and notifications for out-of-process komova SDKs.
  * The surrounding context owns plugins, persistence, and configured adapters.
  *
- * @module @deepseek-ai/dsh-sdk-jsonrpc-server/server
+ * @module @komova/kmv-sdk-jsonrpc-server/server
  */
 
-import type {} from '@deepseek-ai/dsh-fs'
-import { FiberState, type Context, type Fiber } from '@deepseek-ai/cordis'
+import type {} from '@komova/kmv-fs'
+import { FiberState, type Context, type Fiber } from '@komova/cordis'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolve } from 'node:path'
 import { QueryActivity } from './query-activity.ts'
 import { SdkUserQuestionBridge } from './user-questions.ts'
 import { queryCommand } from './query-input.ts'
 import { queryCommandImages, queryContent } from './query-content.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { WorkingDirectoryError } from '@deepseek-ai/dsh-working-directory'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
+import { brandString } from '@komova/kmv-brand'
+import type { Agent, AgentHandle } from '@komova/kmv-agent'
+import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@komova/kmv-attachment'
+import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@komova/kmv-llm'
+import type { SessionId, SessionLogOffset } from '@komova/kmv-session'
+import { canonicalClientTimeZone } from '@komova/kmv-util-time'
+import { WorkingDirectoryError } from '@komova/kmv-working-directory'
+import type { WorkingDirectoryService } from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-user-approval'
+import type {} from '@komova/kmv-permission-presets'
 
-import type {} from '@deepseek-ai/dsh-schedule'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type { SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import type {} from '@komova/kmv-schedule'
+import type {} from '@komova/kmv-mcp-manager'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type { SubagentRunEndInfo } from '@komova/kmv-subagent'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
 import type {
   ApprovalRequestParams,
   CommandExecution,
@@ -49,9 +49,9 @@ import type {
   SdkEncodedImageBlock,
   SubagentFinishedNotification,
   SubagentStartedNotification,
-} from '@deepseek-ai/dsh-sdk-protocol'
+} from '@komova/kmv-sdk-protocol'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     /** SDK prompt with its canonical user time zone, when one was reported or sampled. */
     'sdk-user': { kind: 'user'; clientTimeZone?: string }
@@ -122,7 +122,7 @@ function promptTimeZone(requested: string | undefined): string | undefined {
 }
 
 /** Deployment-specific status mapping for SDK turn and subagent outcomes. */
-export interface HarnessSdkJsonRpcServerOptions {
+export interface KomovaSdkJsonRpcServerOptions {
   /** Report max-token termination as an accepted result instead of an infrastructure error. */
   maxTokensAsSuccess?: boolean
   /** Runtime state that a liveness failure reports; without it the failure makes no statement about the runtime. */
@@ -131,17 +131,17 @@ export interface HarnessSdkJsonRpcServerOptions {
   startupWaitMs?: number
 }
 
-function successStatus(reason: string, options: HarnessSdkJsonRpcServerOptions): 'ok' | 'error' {
+function successStatus(reason: string, options: KomovaSdkJsonRpcServerOptions): 'ok' | 'error' {
   if (reason === 'completed') return 'ok'
   return reason === 'max-tokens' && options.maxTokensAsSuccess === true ? 'ok' : 'error'
 }
 
 /**
- * SDK server over one booted harness context and transport peer. Construction
+ * SDK server over one booted Komova context and transport peer. Construction
  * subscribes to session, agent, and subagent lifecycle events until shutdown;
  * reinitialization is unsupported.
  */
-export class HarnessSdkJsonRpcServer {
+export class KomovaSdkJsonRpcServer {
   private cwd = process.cwd()
   private provider = 'deepseek-official'
   private model = 'deepseek-official'
@@ -172,7 +172,7 @@ export class HarnessSdkJsonRpcServer {
   constructor(
     private readonly ctx: Context,
     private readonly transport: JsonRpcTransportPeer,
-    private readonly options: HarnessSdkJsonRpcServerOptions = {},
+    private readonly options: KomovaSdkJsonRpcServerOptions = {},
   ) {
     this.goalLifetime = ctx.inject(['goals'], (goalCtx) => {
       goalCtx.effect(() => () => {
@@ -306,7 +306,7 @@ export class HarnessSdkJsonRpcServer {
     if (!this.hasAdapterFor(provider)) {
       if (provider !== 'deepseek-official') throw new Error(`no adapter registered for provider "${provider}"`)
       // The route requires the DeepSeek authentication service; a composition without one gets it with the fallback route.
-      if (this.ctx.get('deepseekAuth') === undefined) this.authFiber = await this.ctx.plugin(DeepSeekAuth)
+      if (this.ctx.get('komovaAuth') === undefined) this.authFiber = await this.ctx.plugin(KomovaAuth)
       try {
         this.llmFiber = await this.ctx.plugin(LlmDeepSeek)
       } catch (error: unknown) {
@@ -335,7 +335,7 @@ export class HarnessSdkJsonRpcServer {
     this.userQuestions.enabled = params.capabilities?.userQuestions === true
     this.initialized = true
     this.initialization.resolve()
-    return { serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } }
+    return { serverInfo: { name: 'komova-sdk-runtime', version: '0.0.1' } }
   }
 
   /**
@@ -699,7 +699,7 @@ export class HarnessSdkJsonRpcServer {
       case 'shutdown':
         return this.shutdown()
       default:
-        throw new Error(`unknown DeepSeek Harness SDK runtime method: ${method}`)
+        throw new Error(`unknown Komova SDK runtime method: ${method}`)
     }
   }
 

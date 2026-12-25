@@ -1,9 +1,9 @@
-/** Unit tests for fitted output caps in {@link @deepseek-ai/dsh-llm}. */
+/** Unit tests for fitted output caps in {@link @komova/kmv-llm}. */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
 import LlmRuntime, { createMessage, createSystemMessage, createUserMessage, LlmAdapter } from '../src/index.ts'
 import type { FinishReason, GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '../src/index.ts'
 import { estimateRequestInputTokens, fitOutputCap, fittedRequestCap } from '../src/output-cap.ts'

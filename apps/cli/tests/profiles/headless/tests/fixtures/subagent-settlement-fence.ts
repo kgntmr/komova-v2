@@ -3,9 +3,9 @@
  * @module subagent-settlement-fence
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent-loop'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent-loop'
+import type {} from '@komova/kmv-subagent'
 
 /** Fixture plugin name. */
 export const name = 'subagent-settlement-fence'

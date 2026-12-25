@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
 import { BrowserController, createBrowserControllers } from '../src/client/browser/BrowserController.ts'
 import { createBrowserStore } from '../src/client/browser/store.ts'
 import { createIframePage } from '../src/client/pages.ts'
 import type { BrowserPageFactory, BrowserPageOptions } from '../src/client/browser/BrowserPage.ts'
 import { browserAddressCheckpoint } from '../src/client/browser/BrowserPersistence.ts'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { emptyBrowserFrame, type BrowserFrameState } from '../src/client/browser/BrowserFrame.ts'
 
 const TAB = 'tab' as TabId
-const APP = 'https://dsh.example'
+const APP = 'https://kmv.example'
 const lifetimes = new Set<AbortController>()
 const disposables: { dispose(): Promise<void> }[] = []
 const hosts: HTMLElement[] = []
@@ -22,7 +22,7 @@ function lifetime(): AbortController {
   return controller
 }
 
-function harness() {
+function komova() {
   const id = `browser-controller-test-${String(++sequence)}`
   const store = createBrowserStore().create(id)
   let open = true
@@ -55,7 +55,7 @@ afterEach(async () => {
 
 describe('BrowserController', () => {
   it('restores only on request and redirects saved checkpoints to a replacement binding', () => {
-    const h = harness()
+    const h = komova()
     const saved = browserAddressCheckpoint({ kind: 'https', url: 'https://saved.example/', title: 'Saved page' }, 2)
     h.store.actions.replace(TAB, saved)
     const tabLifetime = lifetime()
@@ -82,7 +82,7 @@ describe('BrowserController', () => {
   })
 
   it('refresh restores a saved page and ignores cancellation from a retired physical mount', () => {
-    const h = harness()
+    const h = komova()
     h.store.actions.replace(TAB, browserAddressCheckpoint({ kind: 'https', url: 'https://saved.example/', title: 'Saved' }, 1))
     const tabLifetime = lifetime()
     const oldMount = h.mount(tabLifetime.signal)
@@ -159,7 +159,7 @@ describe('BrowserController', () => {
   })
 
   it('owns the four navigation commands and frame load state', () => {
-    const { store, face, mount, iframe, close } = harness()
+    const { store, face, mount, iframe, close } = komova()
     const tabLifetime = lifetime()
     mount(tabLifetime.signal)
     const state = face.keyedHooks.browserState(TAB)!
@@ -204,7 +204,7 @@ describe('BrowserController', () => {
   })
 
   it('does not let an old occurrence delete a replacement controller', () => {
-    const { store, face, mount } = harness()
+    const { store, face, mount } = komova()
     const first = lifetime()
     const second = lifetime()
     mount(first.signal)
@@ -221,7 +221,7 @@ describe('BrowserController', () => {
   })
 
   it('loads loopback under sandbox and reloads it across sandbox changes', () => {
-    const { store, face, mount, iframe } = harness()
+    const { store, face, mount, iframe } = komova()
     const tabLifetime = lifetime()
     mount(tabLifetime.signal)
     const state = face.keyedHooks.browserState(TAB)!
@@ -247,7 +247,7 @@ describe('BrowserController', () => {
   })
 
   it('loads public HTTP without changing the sandbox policy', () => {
-    const { face, mount } = harness()
+    const { face, mount } = komova()
     const tabLifetime = lifetime()
     mount(tabLifetime.signal)
 

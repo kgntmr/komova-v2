@@ -5,23 +5,23 @@
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@komova/cordis'
 import {
-  createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentLayerInput,
-} from '@deepseek-ai/dsh-launch-environment'
+  createLaunchEnvironmentSnapshot, KMV_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentLayerInput,
+} from '@komova/kmv-launch-environment'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import Connectors from '../src/index.ts'
 import type { ImportItem, ImportPick, ImportResult } from '../src/types.ts'
 
 // No test reads the files of the user who runs it: the home directory is a path that does not exist, except while a
 // bench replaces it with a directory of its own.
-const home = vi.hoisted(() => ({ path: '/dsh-import-servers-no-home' }))
+const home = vi.hoisted(() => ({ path: '/kmv-import-servers-no-home' }))
 vi.mock('node:os', async importOriginal => ({
   ...await importOriginal<typeof import('node:os')>(), homedir: () => home.path,
 }))
 
 const NO_HOME = home.path
-const SERVER_ROW = '@deepseek-ai/dsh-mcp-manager/server'
+const SERVER_ROW = '@komova/kmv-mcp-manager/server'
 const DOCS_URL = 'https://docs.example/mcp'
 const WIKI_URL = 'https://wiki.example/mcp'
 const UNAVAILABLE = 'custom MCP servers need the profile configuration editor, the plugin manager, credentials, and the MCP manager'
@@ -85,7 +85,7 @@ function pickOf(items: Readonly<Record<string, ImportItem>>, name: string): Impo
 }
 
 async function bench(setup: Setup = {}) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-import-servers-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-import-servers-')))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   home.path = join(root, 'home')
   onTestFinished(() => { home.path = NO_HOME })
@@ -117,7 +117,7 @@ async function bench(setup: Setup = {}) {
         { source: 'process', values: {} },
         { source: 'user-env', path: join(root, '.env'), values: Object.fromEntries(Object.keys(named).map(name => [name, elsewhere])) },
       ]
-    ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot(layers))
+    ctx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot(layers))
   }
 
   const calls: string[] = []

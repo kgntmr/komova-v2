@@ -3,7 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml, stringifyEntryYaml } from '@komova/cordis-plugin-include'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import {
@@ -33,10 +33,10 @@ async function fixture(packages: { dir: string; enabled: boolean }[]) {
 
 it('shows shortcuts, a Plan outline, and Session review steps before restoring the built-in placeholder', async () => {
   // Install a private copy so the review bundle can resolve its Host schema dependency.
-  const installedReview = await mkdtemp(join(tmpdir(), 'dsh-composer-review-session-'))
+  const installedReview = await mkdtemp(join(tmpdir(), 'kmv-composer-review-session-'))
   onTestFinished(() => rm(installedReview, { recursive: true, force: true }))
   await cp(reviewBundle, installedReview, { recursive: true })
-  const scopeDir = join(installedReview, 'node_modules', '@deepseek-ai')
+  const scopeDir = join(installedReview, 'node_modules', '@komova')
   await mkdir(scopeDir, { recursive: true })
   await symlink(schemastery, join(scopeDir, 'schemastery'), 'junction')
   const { scaffold, browser, page, tripwire } = await fixture([
@@ -79,7 +79,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
 
   const session = await page.locator('[data-conversation-session]').getAttribute('data-conversation-session')
   if (session === null || session === '') throw new Error('The composer has no Session ID')
-  const patchFile = join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml')
+  const patchFile = join(scaffold.komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml')
   const parsed = parseEntryYaml(await readFile(patchFile, 'utf8'))
   if (!Array.isArray(parsed)) throw new Error('The scaffold profile patch is not a list')
   const profilePatches: readonly unknown[] = parsed

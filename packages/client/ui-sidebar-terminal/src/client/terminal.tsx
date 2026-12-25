@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import { Button, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { TerminalViewState, TerminalView } from '@deepseek-ai/dsh-api-terminal-controller/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import { Button, IconPlusOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type { TerminalViewState, TerminalView } from '@komova/kmv-api-terminal-controller/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type { ThemeSnapshot } from '@komova/kmv-client-ui-theme/client'
 import type { TerminalInjected } from './face.ts'
 import type {} from './locales.ts'
 import '@xterm/xterm/css/xterm.css'
@@ -126,7 +126,7 @@ function TerminalScreen({ state, model, visible, label, theme }: {
     const selectAll = (): void => { xterm.selectAll() }
     const inputElement = xterm.textarea
     inputElement?.setAttribute('data-terminal-input', '')
-    inputElement?.addEventListener('dsh-terminal-select-all', selectAll)
+    inputElement?.addEventListener('kmv-terminal-select-all', selectAll)
     terminal.current = xterm
     fit.current = addon
     lastRevision.current = 0
@@ -144,7 +144,7 @@ function TerminalScreen({ state, model, visible, label, theme }: {
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => {
-      inputElement?.removeEventListener('dsh-terminal-select-all', selectAll)
+      inputElement?.removeEventListener('kmv-terminal-select-all', selectAll)
       ime.dispose()
       observer.disconnect()
       for (const type of INPUT_GESTURES) node.removeEventListener(type, gesture, { capture: true })

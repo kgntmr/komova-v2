@@ -10,7 +10,7 @@ import { installViewerInputFixture } from './viewer-input-fixture.client.ts'
 import { installViewerRelay } from './viewer-relay.client.ts'
 
 /** The generated contribution is a build artifact; the mount boundary is what this face test covers. */
-vi.mock('@deepseek-ai/dsh-experimental-liveshare/remote', () => ({ default: { package: '@deepseek-ai/dsh-experimental-liveshare', methods: {} } }))
+vi.mock('@komova/kmv-experimental-liveshare/remote', () => ({ default: { package: '@komova/kmv-experimental-liveshare', methods: {} } }))
 
 
 class ResizeObserverStub {
@@ -43,8 +43,8 @@ describe('Assembled liveshare viewer page refusing a branch', () => {
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       window.setTimeout(() => { callback(0) }, 0))
     vi.stubGlobal('cancelAnimationFrame', (id: number) => { clearTimeout(id) })
-    Object.defineProperty(navigator, 'languages', { value: ['zh-CN'], configurable: true })
-    Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true })
+    Object.defineProperty(navigator, 'languages', { value: ['en'], configurable: true })
+    Object.defineProperty(navigator, 'language', { value: 'en', configurable: true })
     const owner = createFixtureFaces({ viewerSourceGrant: () => ({ sessionMode: 'fork-readonly' }),
       viewerFork: true, forkRefusal: 'fork-not-permitted' })
     owned.disposeOwner = () => { owner.dispose() }
@@ -72,7 +72,7 @@ describe('Assembled liveshare viewer page refusing a branch', () => {
       expect(document.querySelector('[data-sample="bash"]')).not.toBeNull()
     }, { timeout: 30_000 })
     const branches = await screen.findAllByRole(
-      'button', { name: '在新对话中分支' }, { timeout: 15_000 },
+      'button', { name: 'Branch into a new conversation' }, { timeout: 15_000 },
     )
     const branch = branches.at(-1)
     expect(branch).toBeDefined()
@@ -82,9 +82,9 @@ describe('Assembled liveshare viewer page refusing a branch', () => {
     // The shared Client conversation surface no longer states branch refusals through a notice;
     // settle the local RPC round trip and read the view the refusal left behind.
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 250)) })
-    expect(document.body.textContent).not.toContain('未能完成分支')
-    expect(screen.queryByText('分支')).toBeNull()
+    expect(document.body.textContent).not.toContain('未能DoneBranch')
+    expect(screen.queryByText('Branch')).toBeNull()
     expect(document.querySelector('[contenteditable="true"]')).toBeNull()
-    expect(document.body.textContent).toContain('仅可查看')
+    expect(document.body.textContent).toContain('Read only')
   }, 180_000)
 })

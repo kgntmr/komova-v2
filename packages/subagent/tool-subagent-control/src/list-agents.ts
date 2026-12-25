@@ -1,13 +1,13 @@
 /** Discover the caller's entire subagent tree; the control plugin owns registration. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { defineTool, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import { defineTool, ToolContextUnavailableError } from '@komova/kmv-tools'
+import type { ToolDefinition } from '@komova/kmv-tools'
 // Declares `ctx.agents`.
-import type {} from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { ROOT_AGENT_NAME } from '@deepseek-ai/dsh-subagent'
-import type { SubagentDescendantListEntry } from '@deepseek-ai/dsh-subagent'
+import type {} from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { ROOT_AGENT_NAME } from '@komova/kmv-subagent'
+import type { SubagentDescendantListEntry } from '@komova/kmv-subagent'
 
 
 type ListAgentsStatus = 'running' | 'inactive' | 'corrupt' | 'unsupported' | 'unavailable'

@@ -1,32 +1,32 @@
 import { MESSAGES_RESPONSE } from './messages-response.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
-import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
+import { Context } from '@komova/cordis'
+import { scopeTarget } from '@komova/kmv-scope'
 import { randomUUID } from 'node:crypto'
-import AgentRegistry, { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentHandle } from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import type { JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
-import { HarnessSdkJsonRpcServer } from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import { brandString } from '@komova/kmv-brand'
+import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@komova/kmv-subagent'
+import type { JsonRpcTransportPeer } from '@komova/kmv-sdk-protocol'
+import { KomovaSdkJsonRpcServer } from '../src/index.ts'
+import KomovaAuth from '@komova/kmv-komova-auth'
 
 class FakeTransport implements JsonRpcTransportPeer {
   notifications: { method: string; params?: Record<string, unknown> }[] = []
@@ -76,9 +76,9 @@ async function promptAgentFixture(ctx: Context, fields: Pick<Agent, 'id' | 'foll
 }
 
 /** Complete the handshake on a route that is already registered, so no adapter is mounted. */
-async function initializedServer(ctx: Context): Promise<HarnessSdkJsonRpcServer> {
+async function initializedServer(ctx: Context): Promise<KomovaSdkJsonRpcServer> {
   ctx.provide('llm', { listProviders: () => [{ id: 'fake' }], resolveCallConfig: () => Promise.resolve({}) })
-  const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+  const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
   await server.initialize({ cwd: process.cwd(), provider: 'fake', model: 'fake' })
   return server
 }
@@ -108,7 +108,7 @@ async function mockCompletionServer(): Promise<{ url: string; requests: unknown[
   return { url: `http://127.0.0.1:${address.port}`, requests, headers }
 }
 
-async function makeHarness(storageDir: string, workingDirectory = false) {
+async function makeKomova(storageDir: string, workingDirectory = false) {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx, { workingDirectory })
   await ctx.plugin(AgentLoop, {})
@@ -177,12 +177,12 @@ async function settleSubagent(
   }
 }
 
-describe('HarnessSdkJsonRpcServer', () => {
+describe('KomovaSdkJsonRpcServer', () => {
   it('reports a nested child creator after disposal when lifecycle dispatch belongs to the Team root', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-nested-creator-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-nested-creator-'))
+    const ctx = await makeKomova(storageDir)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new KomovaSdkJsonRpcServer(ctx, transport)
     try {
       const root = await ctx.agents.create({ sessionId: brandString<SessionId>('root'), meta: { cwd: storageDir } })
       const creator = await ctx.agents.create({
@@ -214,10 +214,10 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('waits only for an existing SDK-owned session and includes a child-triggered root turn', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-wait-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-wait-'))
+    const ctx = await makeKomova(storageDir)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new KomovaSdkJsonRpcServer(ctx, transport)
     class Adapter extends LlmAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         return Promise.resolve({ provider, id: model, name: model })
@@ -263,13 +263,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('changes effective directories through RPC while preserving Session origins and replayable context', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-directory-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-sdk-directory-'))
     const child = join(root, 'child')
     await mkdir(child)
-    const ctx = await makeHarness(join(root, 'sessions'), true)
+    const ctx = await makeKomova(join(root, 'sessions'), true)
     ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('directory observed')]))
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new KomovaSdkJsonRpcServer(ctx, transport)
     try {
       await expect(server.handleRequest('session/working-directory/get', { sessionId: 'a' }))
         .rejects.toThrow('SDK server is not initialized')
@@ -298,15 +298,15 @@ describe('HarnessSdkJsonRpcServer', () => {
       await rm(root, { recursive: true, force: true })
     }
   })
-  it('creates a harness agent and calls the configured OpenAI-compatible endpoint', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-'))
+  it('creates a komova agent and calls the configured OpenAI-compatible endpoint', { timeout: 15_000 }, async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-'))
     const llmServer = await mockCompletionServer()
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
-    const ctx = await makeHarness(storageDir)
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
 
       const init = await server.handleRequest('initialize', {
         cwd: storageDir,
@@ -315,7 +315,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         reasoningEffort: 'max',
         maxTokens: 321,
       }) as { serverInfo: { name: string } }
-      expect(init.serverInfo.name).toBe('deepseek-harness-sdk-runtime')
+      expect(init.serverInfo.name).toBe('komova-sdk-runtime')
 
       const receipt = await server.handleRequest('session/prompt', {
         sessionId: 'main',
@@ -388,7 +388,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const liveAgents = new Map<string, Agent>([['main', mainAgent], ['other', otherAgent]])
     const ctx = testContext()
     ctx.provide('agents', { create, get: (id: SessionId) => liveAgents.get(String(id)) })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
     const prompt = (sessionId: string, text: string) => server.prompt({
@@ -423,7 +423,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(async () => handle), get: () => agent })
     ctx.provide('attachments', { saveImages })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -450,7 +450,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const handle = { agent, dispose: vi.fn(() => Promise.resolve()) }
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(async () => handle), get: () => agent })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -480,7 +480,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       get: () => live ? agent : undefined,
     })
     ctx.provide('attachments', { saveImages })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -514,7 +514,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       create: vi.fn(async () => handle),
       get: (id: SessionId) => (live && String(id) === 'zombie' ? agent : undefined),
     })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
     const prompt = (text: string) => server.prompt({
@@ -611,7 +611,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new KomovaSdkJsonRpcServer(ctx, transport)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('message-outcome') })
     const agent = ({
       id: brandString<SessionId>('message-outcome'),
@@ -631,11 +631,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host only for subagent sessions with a direct creator', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
 
       await createLiveSession(ctx, {
         id: brandString<SessionId>('root-session'),
@@ -678,13 +678,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('creates an SDK session without an optional system prompt', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-no-system-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-no-system-'))
     const llmServer = await mockCompletionServer()
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
-    const ctx = await makeHarness(storageDir)
+    const ctx = await makeKomova(storageDir)
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
 
       await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'plain-model' })
       await server.prompt({
@@ -701,11 +701,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host when a subagent run settles', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-end-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-end-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
 
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('main'),
@@ -769,11 +769,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('ignores a remote run id that collides with a local child of the same parent', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-remote-collision-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-remote-collision-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('collision-parent'),
         meta: { cwd: storageDir },
@@ -807,11 +807,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('retains locality across continuation runs on one live child', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-continuation-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-continuation-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('continuation-parent'),
         meta: { cwd: storageDir },
@@ -852,11 +852,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('correlates reused local ids by parent scope when runs settle out of order', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-reuse-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-reuse-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
       const oldParent = await ctx.agents.create({
         sessionId: brandString<SessionId>('old-parent'),
         meta: { cwd: storageDir },
@@ -952,11 +952,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('keeps locality bound to the accepted run across provider re-registration', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-provider-reuse-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-provider-reuse-'))
+    const ctx = await makeKomova(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new KomovaSdkJsonRpcServer(ctx, transport)
       const parent = await ctx.agents.create({
         sessionId: brandString<SessionId>('provider-reuse-parent'),
         meta: { cwd: storageDir },
@@ -1048,8 +1048,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('uses the recorded local flag when start was missed and ignores remote runs', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-fallback-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-subagent-fallback-'))
+    const ctx = await makeKomova(storageDir)
     let parentHandle: AgentHandle | undefined
     let handle: AgentHandle | undefined
     let failedHandle: AgentHandle | undefined
@@ -1092,7 +1092,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         signal: new AbortController().signal,
       }, true)
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport, { maxTokensAsSuccess: true })
+      const server = new KomovaSdkJsonRpcServer(ctx, transport, { maxTokensAsSuccess: true })
 
       missedStartResult.resolve({ output: [], stopReason: 'max-tokens' })
       await missedStartRun.result
@@ -1160,13 +1160,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('does not re-register an LLM adapter whose provider already has an owner', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-existing-llm-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-existing-llm-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { models: [{ id: 'preinstalled-model' }] })
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       const inspect = server as unknown as { hasAdapterFor(provider: string): boolean }
 
       expect(inspect.hasAdapterFor('deepseek-official')).toBe(true)
@@ -1185,17 +1185,17 @@ describe('HarnessSdkJsonRpcServer', () => {
     ['a composition without DeepSeek authentication', false],
     ['a composition that mounts DeepSeek authentication', true],
   ] as const)('mounts the official route for %s and removes at shutdown only what it mounted', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-auth-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-fallback-auth-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
     vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
+    if (mounted) await ctx.plugin(KomovaAuth)
     const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'deepseek-official') ?? false
     // Reported as a boolean: a failed assertion must not print the service and its context.
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    const authentication = (): boolean => ctx.get('komovaAuth') !== undefined
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
       expect([officialRoute(), authentication()]).toEqual([true, true])
       await server.shutdown()
@@ -1210,15 +1210,15 @@ describe('HarnessSdkJsonRpcServer', () => {
     ['a composition without DeepSeek authentication', false],
     ['a composition that mounts DeepSeek authentication', true],
   ] as const)('leaves %s as it was when the fallback route does not mount', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-failed-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-fallback-failed-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     // The official route rejects a base URL that is no HTTP(S) root while it mounts.
     vi.stubEnv('DEEPSEEK_BASE_URL', 'ftp://deepseek.test/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    if (mounted) await ctx.plugin(KomovaAuth)
+    const authentication = (): boolean => ctx.get('komovaAuth') !== undefined
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' }))
         .rejects.toThrow('Messages baseURL must be an HTTP(S) root')
       expect(authentication()).toBe(mounted)
@@ -1231,12 +1231,12 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('removes the DeepSeek authentication it mounted when the fallback route fails to dispose', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-dispose-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-fallback-dispose-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
       const [route] = ctx.registry.get(LlmDeepSeek)?.fibers ?? []
       if (route === undefined) throw new Error('expected the fallback route fiber')
@@ -1247,7 +1247,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         throw failure
       })
       await expect(server.shutdown()).rejects.toBe(failure)
-      expect(ctx.get('deepseekAuth') !== undefined).toBe(false)
+      expect(ctx.get('komovaAuth') !== undefined).toBe(false)
     } finally {
       await ctx.fiber.dispose()
       await rm(storageDir, { recursive: true, force: true })
@@ -1255,13 +1255,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects a missing non-DeepSeek provider when an LLM service already exists', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-new-llm-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-new-llm-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek)
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
 
       await expect(server.initialize({ cwd: storageDir, provider: 'private', model: 'new-model' }))
         .rejects.toThrow('no adapter registered for provider "private"')
@@ -1279,10 +1279,10 @@ describe('HarnessSdkJsonRpcServer', () => {
   it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
     'rejects invalid initialize maxTokens %s at the wire boundary',
     async (maxTokens) => {
-      const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-max-tokens-'))
-      const ctx = await makeHarness(storageDir)
+      const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-invalid-max-tokens-'))
+      const ctx = await makeKomova(storageDir)
       try {
-        const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+        const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
         await expect(server.initialize({
           cwd: storageDir,
           provider: 'deepseek-official',
@@ -1299,7 +1299,7 @@ describe('HarnessSdkJsonRpcServer', () => {
 
   it('rejects malformed initialize reasoningEffort values at the wire boundary', async () => {
     const ctx = new Context()
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     try {
       for (const reasoningEffort of ['', 42]) {
         await expect(server.handleRequest('initialize', {
@@ -1316,8 +1316,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unavailable exact model during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-route-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-invalid-route-'))
+    const ctx = await makeKomova(storageDir)
     class RejectingAdapter extends LlmAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         return Promise.reject(new Error(`model unavailable: ${provider}/${model}`))
@@ -1329,7 +1329,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
     const disposeAdapter = ctx.llm.registerAdapter(['private'], new RejectingAdapter())
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.initialize({ cwd: storageDir, provider: 'private', model: 'missing' }))
         .rejects.toThrow('model unavailable: private/missing')
       await expect(server.prompt({
@@ -1346,8 +1346,8 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects prompts while exact-route initialization is pending', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-pending-route-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-pending-route-'))
+    const ctx = await makeKomova(storageDir)
     const resolution = Promise.withResolvers<LlmResolvedModelInfo>()
     const resolvedModel = { provider: 'private', id: 'selected', name: 'Selected' }
     let resolveModelCalled = false
@@ -1363,7 +1363,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
     const disposeAdapter = ctx.llm.registerAdapter(['private'], new PendingAdapter())
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       const initialization = server.initialize({ cwd: storageDir, provider: 'private', model: 'selected' })
       await vi.waitFor(() => { expect(resolveModelCalled).toBe(true) })
 
@@ -1385,13 +1385,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unsupported reasoning effort during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unsupported-reasoning-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-unsupported-reasoning-'))
+    const ctx = await makeKomova(storageDir)
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
     vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.handleRequest('initialize', {
         cwd: storageDir,
         provider: 'deepseek-official',
@@ -1409,7 +1409,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('reports no adapter when the LLM service is absent', async () => {
     const ctx = new Context()
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
         hasAdapterFor(model: string): boolean
         shutdown(): Promise<Record<string, never>>
       }
@@ -1422,14 +1422,14 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects unknown JSON-RPC runtime methods', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unknown-'))
-    const ctx = await makeHarness(storageDir)
+    const storageDir = await mkdtemp(join(tmpdir(), 'kmv-jsonrpc-unknown-'))
+    const ctx = await makeKomova(storageDir)
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
 
       await expect(server.handleRequest('does/not/exist', {}))
         .rejects
-        .toThrow('unknown DeepSeek Harness SDK runtime method: does/not/exist')
+        .toThrow('unknown Komova SDK runtime method: does/not/exist')
 
       await server.shutdown()
     } finally {
@@ -1449,7 +1449,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       .mockResolvedValueOnce(retryHandle)
     const ctx = testContext()
     ctx.provide('agents', { create, get: () => undefined })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
       getOrCreateSession(sessionId: string): Promise<{ handle: AgentHandle }>
       shutdown(): Promise<Record<string, never>>
     }
@@ -1480,7 +1480,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }))
     const create = vi.spyOn(ctx.agents, 'create')
     const resolveCallConfig = vi.spyOn(ctx.llm, 'resolveCallConfig')
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
     try {
       await server.initialize({ cwd: '.', provider: 'mock', model: 'model', reasoningEffort: brandString<ReasoningEffortId>('high'), maxTokens: 123 })
       await server.prompt({ sessionId: 'relative', contentBlocks: [{ type: 'text', text: 'test relative cwd' }] })
@@ -1512,7 +1512,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const secondDispose = vi.fn(() => Promise.reject(new Error('second teardown failed')))
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(), get: () => undefined })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
       sessions: Map<string, { handle: AgentHandle; lastTurnEnd: undefined; activePrompt: boolean }>
       shutdown(): Promise<Record<string, never>>
     }
@@ -1539,7 +1539,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(), get: () => undefined })
     vi.spyOn(ctx, 'on').mockImplementation(on)
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new KomovaSdkJsonRpcServer(ctx, new FakeTransport())
 
     await expect(server.shutdown()).rejects.toBe(listenerFailure)
     expect(disposed.toSorted((a, b) => a - b)).toEqual(Array.from({ length: subscription }, (_, index) => index + 1))

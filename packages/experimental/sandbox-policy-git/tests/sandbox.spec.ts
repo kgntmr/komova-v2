@@ -4,12 +4,12 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { SandboxUnavailableError } from '@komova/kmv-sandbox'
+import LocalSandbox from '@komova/kmv-sandbox-local'
 import * as sandboxPolicyGit from '../src/index.ts'
-import { announced, cleanup, compose, extraRoots, git, scratch, worktree } from './harness.ts'
+import { announced, cleanup, compose, extraRoots, git, scratch, worktree } from './komova.ts'
 
 const execute = promisify(execFile)
 const DENIED = /permission denied|operation not permitted|read-only file system/i

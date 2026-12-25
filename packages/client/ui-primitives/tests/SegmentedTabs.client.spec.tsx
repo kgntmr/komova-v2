@@ -33,11 +33,11 @@ describe('SegmentedTabs', () => {
 
   it.each(['sm', 'md'] as const)('%s moves focus and selection with arrows, Home, and End, and leaves Tab alone', (size) => {
     const onKeyDown = vi.fn()
-    function Harness() {
+    function Komova() {
       const [value, setValue] = useState<string>('details')
       return <div onKeyDown={onKeyDown}><SegmentedTabs size={size} items={items} value={value} onChange={setValue} label="Help" /></div>
     }
-    render(<Harness />)
+    render(<Komova />)
     const details = screen.getByRole('tab', { name: 'Details' })
     const examples = screen.getByRole('tab', { name: 'Examples' })
     const limits = screen.getByRole('tab', { name: 'Limits' })

@@ -579,13 +579,13 @@ describe('PartialArguments', () => {
       const chunkings = [[String.raw`{"file_path":"\u4e`, '2d"}'], ['{"file_path":"\\', 'u', '4', 'e2', 'd"}']]
       for (const chunks of chunkings) {
         const lazy = streamed(chunks)
-        expect(lazy.text('file_path')).toBe('中')
+        expect(lazy.text('file_path')).toBe('Medium')
         expect(lazy.stringLength('file_path')).toBe(1)
 
         const eager = new PartialArguments()
         expect(eager.text('file_path')).toBeUndefined()
         for (const chunk of chunks) appendAndRefresh(eager, chunk)
-        expect(eager.text('file_path')).toBe('中')
+        expect(eager.text('file_path')).toBe('Medium')
         expect(eager.stringLength('file_path')).toBe(1)
       }
     })
@@ -884,7 +884,7 @@ describe('PartialArguments', () => {
     })
 
     it('bounds decoded prefixes across JSON escapes and parsed objects', () => {
-      expect(PartialArguments.fromText('{"command":"\\u4e2d tail"}').textPrefix('command', 1)).toBe('中')
+      expect(PartialArguments.fromText('{"command":"\\u4e2d tail"}').textPrefix('command', 1)).toBe('Medium')
       expect(PartialArguments.EMPTY.textPrefix('missing', 4)).toBeUndefined()
       expect(PartialArguments.fromText(String.raw`{"command":"a\n\u4e2d😀z"}`).textPrefix('command', 4)).toBe('a\n中\ud83d')
       expect(PartialArguments.fromObject({ command: 'abcdef' }).textPrefix('command', 3)).toBe('abc')
@@ -906,8 +906,8 @@ describe('PartialArguments', () => {
         ['x"', '\ud83d', true, false],
         [',"command":"', '', false, true],
         [String.raw`\u4e`, '', false, false],
-        ['2d', '中', false, true],
-        ['x"', '中', true, true],
+        ['2d', 'Medium', false, true],
+        ['x"', 'Medium', true, true],
         [',"command":0}', undefined, false, true],
       ] as const) {
         view.append(fragment)
@@ -1062,7 +1062,7 @@ describe('PartialArguments', () => {
         'import { a } from "./a.ts"',
         '',
         'export const x = `${a}\\n`\t// "quoted" and C:\\path',
-        'bell \u0007 中文 😀',
+        'bell \u0007 English 😀',
         '',
       ].join('\n')
       const text = JSON.stringify({ file_path: 'src/a.ts', content, overwrite: true })

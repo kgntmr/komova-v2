@@ -5,30 +5,30 @@
 /:
   en: 43b5e4e8cad52456
   zh: 657b0fc9d4391135
-/dsh-cua-native-helper:
-  en: 8bc47bb820e08f33
-  zh: ca63c10f3cc62f73
-/dsh-cua-native-helper/summary:
+/kmv-cua-native-helper:
+  en: 09b1fb50d16c0f39
+  zh: 519119ae90b8fefb
+/kmv-cua-native-helper/summary:
   en: 77932e97f4675ccd
   zh: 7ea800f4f0b3a45d
-/dsh-cua-native-helper/table-of-contents:
+/kmv-cua-native-helper/table-of-contents:
   en: e8cbc43d38786c40
   zh: 52b3ba85d98011b9
-/dsh-cua-native-helper/build-and-service:
-  en: 7268785fcc3e6037
-  zh: 4e9df911ef4d72e0
-/dsh-cua-native-helper/request-protocol:
-  en: 4db711bb265cf8d8
-  zh: 0dfc60b8d9ddb6eb
-/dsh-cua-native-helper/observation-and-input:
+/kmv-cua-native-helper/build-and-service:
+  en: 8c942be18d9e6345
+  zh: c87b8e91a8e77a4b
+/kmv-cua-native-helper/request-protocol:
+  en: 0e153bf6fd460eaa
+  zh: 5149905d18649e84
+/kmv-cua-native-helper/observation-and-input:
   en: 984abe4087af3cbd
   zh: d6e32b274d7a95eb
-/dsh-cua-native-helper/verification:
-  en: eb85e199f437439b
-  zh: 5f4f007516f7c233
-/dsh-cua-native-helper/further-exploration:
-  en: e65af83fbe202a4a
-  zh: 0a06951c91c7b0b0
-/dsh-cua-native-helper/dev-note:
+/kmv-cua-native-helper/verification:
+  en: 0dbe09ef47a5418e
+  zh: 57cdfcf33e421b04
+/kmv-cua-native-helper/further-exploration:
+  en: 7dfca3af3af3e99a
+  zh: d06bbd8700820732
+/kmv-cua-native-helper/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

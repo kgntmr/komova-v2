@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-cua-mcp",
-  "description": "Computer Use as an MCP stdio server: a dsh profile bundle that exposes cua_run_code to external agent harnesses",
+  "name": "@komova/kmv-cua-mcp",
+  "description": "Computer Use as an MCP stdio server: a kmv profile bundle that exposes cua_run_code to external agent apps",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/computer-use/cua-mcp"
   },
   "type": "module",
@@ -35,61 +35,61 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-attachment": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-attachment-local": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-computer-use": "workspace:*",
-    "@deepseek-ai/dsh-cua": "workspace:*",
-    "@deepseek-ai/dsh-fs-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-storage": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/dsh-storage-json": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-agent-loop": "workspace:*",
+    "@komova/kmv-agent-preset": "workspace:*",
+    "@komova/kmv-agent-preset-registry": "workspace:*",
+    "@komova/kmv-attachment-local": "workspace:*",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-cmdline": "workspace:*",
+    "@komova/kmv-computer-use": "workspace:*",
+    "@komova/kmv-cua": "workspace:*",
+    "@komova/kmv-fs-sandbox": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sandbox-local": "workspace:*",
+    "@komova/kmv-sandbox-policy": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-storage": "workspace:*",
+    "@komova/kmv-storage-domain": "workspace:*",
+    "@komova/kmv-storage-json": "workspace:*",
+    "@komova/kmv-subprocess-local": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-tool-registry-native": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-user-approval": "workspace:*",
+    "@komova/kmv-user-questions": "workspace:*",
+    "@komova/kmv-working-directory": "workspace:*",
+    "@komova/schemastery": "workspace:~",
     "@modelcontextprotocol/server": "2.2.0",
     "commander": "^15.0.0"
   },
   "optionalDependencies": {
-    "@deepseek-ai/dsh-cua-macos": "workspace:*",
-    "@deepseek-ai/dsh-cua-windows": "workspace:*"
+    "@komova/kmv-cua-macos": "workspace:*",
+    "@komova/kmv-cua-windows": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-attachment": "workspace:*",
+    "@komova/kmv-fs-local": "workspace:*",
+    "@komova/kmv-ptc-runtime-node": "workspace:*",
     "@modelcontextprotocol/client": "2.2.0"
   }
 }

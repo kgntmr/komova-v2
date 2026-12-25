@@ -4,25 +4,25 @@ import { vi } from 'vitest'
 import type { Mock } from 'vitest'
 import type {
   SessionWorktree, SessionWorktreeCreation, SessionWorktreeFailure,
-} from '@deepseek-ai/dsh-experimental-worktree/types'
+} from '@komova/kmv-experimental-worktree/types'
 import type { WorktreeUiState, WorktreeUiWorktree } from '../src/types.ts'
 
 /** The checked-out branch and abbreviated commit of a ready checkout. */
 type ReadyCheckout = Extract<WorktreeUiState['checkout'], { state: 'ready' }>['checkout']
 
-/** Worktree a Session created at `/work/repo-dsh` from the checkout `/work/repo`, on a new branch started from `main`. */
+/** Worktree a Session created at `/work/repo-kmv` from the checkout `/work/repo`, on a new branch started from `main`. */
 export function created(overrides: Partial<SessionWorktree> = {}): SessionWorktree {
-  return { path: '/work/repo-dsh', branch: 'dsh/0a1b2c3d', from: 'main', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo', ...overrides }
+  return { path: '/work/repo-kmv', branch: 'kmv/0a1b2c3d', from: 'main', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo', ...overrides }
 }
 
-/** Running creation of the branch `dsh/0a1b2c3d` from `main`, in its preparation step, that a message waits for. */
+/** Running creation of the branch `kmv/0a1b2c3d` from `main`, in its preparation step, that a message waits for. */
 export function creation(overrides: Partial<SessionWorktreeCreation> = {}): SessionWorktreeCreation {
-  return { phase: 'prepare', branch: 'dsh/0a1b2c3d', from: 'main', fetch: false, held: true, ...overrides }
+  return { phase: 'prepare', branch: 'kmv/0a1b2c3d', from: 'main', fetch: false, held: true, ...overrides }
 }
 
-/** Failed attempt to create the branch `dsh/0a1b2c3d` from `main`, in its preparation step. */
+/** Failed attempt to create the branch `kmv/0a1b2c3d` from `main`, in its preparation step. */
 export function failure(overrides: Partial<SessionWorktreeFailure> = {}): SessionWorktreeFailure {
-  return { branch: 'dsh/0a1b2c3d', from: 'main', fetch: false, phase: 'prepare', message: 'fatal: invalid reference: main', exists: false, ...overrides }
+  return { branch: 'kmv/0a1b2c3d', from: 'main', fetch: false, phase: 'prepare', message: 'fatal: invalid reference: main', exists: false, ...overrides }
 }
 
 /**
@@ -31,7 +31,7 @@ export function failure(overrides: Partial<SessionWorktreeFailure> = {}): Sessio
  */
 export function worktree(overrides: Partial<WorktreeUiWorktree> = {}): WorktreeUiWorktree {
   return {
-    editable: false, blocker: null, namePrefix: 'dsh-', request: null, created: null, creation: null, failure: null, missing: null,
+    editable: false, blocker: null, namePrefix: 'kmv-', request: null, created: null, creation: null, failure: null, missing: null,
     restoration: null, waiting: null, ...overrides,
   }
 }
@@ -55,7 +55,7 @@ export function requested(from: string | null = 'main', overrides: Partial<Workt
 }
 
 /**
- * Worktree state of a Session that works in the worktree it created at `/work/repo-dsh` after that directory was removed.
+ * Worktree state of a Session that works in the worktree it created at `/work/repo-kmv` after that directory was removed.
  * @param branchExists - whether the worktree's branch remains.
  * @param waiting - whether a message waits for the worktree to be restored or left.
  * @param overrides - further worktree facts, such as a running restoration.
@@ -64,7 +64,7 @@ export function removed(
   branchExists: boolean | null = true, waiting = false, overrides: Partial<WorktreeUiWorktree> = {},
 ): WorktreeUiState {
   return ready({
-    directory: '/work/repo-dsh',
+    directory: '/work/repo-kmv',
     checkout: { state: 'pending' },
     worktree: worktree({ created: created(), missing: { branchExists }, waiting: waiting ? 'restoration' : null, ...overrides }),
   })

@@ -1,14 +1,14 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, expectTypeOf, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, HarnessError, type ContentBlock  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, KomovaError, type ContentBlock  } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -17,19 +17,19 @@ async function memoryFixtureContext(): Promise<Context> {
   await fixtureCtx.plugin(MemorySessionDataService)
   return fixtureCtx
 }
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
-import ToolRuntime, { ToolContextUnavailableError, defineTool, projectToolSchema, JsonSchemaError, parameterSchemaSpecToJsonSchema, validateArgs, ToolArgsError, ToolNotFoundError, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, type InferArgs, type ParameterSchemaSpec, type PreToolDecision, type PostToolDecision, type JsonSchemaNode, type ToolDefinition, type ToolDispatchExecution, type ToolExecutionResult, type ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@komova/kmv-user-approval'
+import ToolRuntime, { ToolContextUnavailableError, defineTool, projectToolSchema, JsonSchemaError, parameterSchemaSpecToJsonSchema, validateArgs, ToolArgsError, ToolNotFoundError, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, type InferArgs, type ParameterSchemaSpec, type PreToolDecision, type PostToolDecision, type JsonSchemaNode, type ToolDefinition, type ToolDispatchExecution, type ToolExecutionResult, type ToolExecutionToken } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
+import type { JsonValue } from '@komova/kmv-util-values'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'blocker': { kind: 'blocker' } & ContextFormed
     'child': { kind: 'child' } & ContextFormed
@@ -825,9 +825,9 @@ describe('ToolRuntime', () => {
   })
 
   it('ToolNotFoundError carries a stable message and code', async () => {
-    const { HarnessError } = await import('@deepseek-ai/dsh-llm')
+    const { KomovaError } = await import('@komova/kmv-llm')
     const err = new ToolNotFoundError('ghost')
-    expect(err).toBeInstanceOf(HarnessError)
+    expect(err).toBeInstanceOf(KomovaError)
     expect(err.name).toBe('ToolNotFoundError')
     expect(err.code).toBe('UNKNOWN_TOOL')
     expect(err.message).toBe('unknown tool "ghost"')
@@ -921,7 +921,7 @@ describe('ToolRuntime', () => {
         return Promise.resolve<ApprovalOutcome>('allowed-once')
       })
       ctx.on('tools/pre-execute', async (_exec, _next): Promise<PreToolDecision> =>
-        ({ kind: 'ask', reason: 'hook wants a human', displayReason: { en: 'Allow it?', zh: '允许吗？' } }))
+        ({ kind: 'ask', reason: 'hook wants a human', displayReason: { en: 'Allow it?' } }))
 
       const result = await executeToolFixture(ctx, {
         callId: brandString<ToolCallId>('c1'), name: 'echo', arguments: { text: 'hi' }, agent, signal: controller.signal,
@@ -930,7 +930,7 @@ describe('ToolRuntime', () => {
       expect(result).toMatchObject({ isError: false, content: [{ type: 'text', text: 'hi' }] })
       expect(seen).toHaveLength(1)
       expect(seen[0]).toMatchObject({
-        agent, toolName: 'echo', callId: 'c1', reason: 'hook wants a human', displayReason: { en: 'Allow it?', zh: '允许吗？' },
+        agent, toolName: 'echo', callId: 'c1', reason: 'hook wants a human', displayReason: { en: 'Allow it?' },
       })
       expect(seen[0]?.signal).toBe(controller.signal)
     })
@@ -1073,7 +1073,7 @@ describe('ToolRuntime', () => {
     }))
     ctx.on('tools/pre-execute', async () => {
       dispose()
-      throw new HarnessError('policy failed', 'POLICY_FAILED')
+      throw new KomovaError('policy failed', 'POLICY_FAILED')
     })
 
     const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('bounded'), name: 'bounded', arguments: {} })
@@ -1083,7 +1083,7 @@ describe('ToolRuntime', () => {
       isError: true,
       error: {
         message: 'policy failed',
-        info: { name: 'HarnessError', code: 'POLICY_FAILED' },
+        info: { name: 'KomovaError', code: 'POLICY_FAILED' },
       },
     })
   })
@@ -1603,7 +1603,7 @@ describe('ToolRuntime', () => {
     ctx.on('tools/execute', async () => {
       entered.resolve(undefined)
       await release.promise
-      throw new HarnessError('wrapper failed', 'WRAPPER_FAILURE')
+      throw new KomovaError('wrapper failed', 'WRAPPER_FAILURE')
     })
     const controller = new AbortController()
     const pending = executeToolFixture(ctx, {
@@ -1617,7 +1617,7 @@ describe('ToolRuntime', () => {
     await expect(pending).resolves.toMatchObject({
       content: [{ type: 'text', text: 'Error: wrapper failed' }],
       isError: true,
-      error: { info: { name: 'HarnessError', code: 'WRAPPER_FAILURE' } },
+      error: { info: { name: 'KomovaError', code: 'WRAPPER_FAILURE' } },
     })
     expect(dispatched).toBe(0)
   })
@@ -1632,7 +1632,7 @@ describe('ToolRuntime', () => {
         entered.resolve(undefined)
         return new Promise<never>((_resolve, reject) => {
           exec.signal.addEventListener('abort', () => {
-            reject(new HarnessError('tool failed', 'TOOL_FAILURE'))
+            reject(new KomovaError('tool failed', 'TOOL_FAILURE'))
           }, { once: true })
         })
       },
@@ -1648,7 +1648,7 @@ describe('ToolRuntime', () => {
     await expect(pending).resolves.toMatchObject({
       content: [{ type: 'text', text: 'Error: tool failed' }],
       isError: true,
-      error: { info: { name: 'HarnessError', code: 'TOOL_FAILURE' } },
+      error: { info: { name: 'KomovaError', code: 'TOOL_FAILURE' } },
     })
   })
 
@@ -1660,7 +1660,7 @@ describe('ToolRuntime', () => {
     ctx.on('tools/post-execute', async () => {
       entered.resolve(undefined)
       await release.promise
-      throw new HarnessError('post-policy failed', 'POST_FAILURE')
+      throw new KomovaError('post-policy failed', 'POST_FAILURE')
     })
     const controller = new AbortController()
     const pending = executeToolFixture(ctx, {
@@ -1674,7 +1674,7 @@ describe('ToolRuntime', () => {
     await expect(pending).resolves.toMatchObject({
       content: [{ type: 'text', text: 'Error: post-policy failed' }],
       isError: true,
-      error: { info: { name: 'HarnessError', code: 'POST_FAILURE' } },
+      error: { info: { name: 'KomovaError', code: 'POST_FAILURE' } },
     })
   })
 
@@ -1816,7 +1816,7 @@ describe('ToolRuntime', () => {
     })
   })
 
-  it('keeps a HarnessError thrown after cancellation', async () => {
+  it('keeps a KomovaError thrown after cancellation', async () => {
     const ctx = await setup()
     const entered = Promise.withResolvers<undefined>()
     ctx.tools.register({
@@ -1826,7 +1826,7 @@ describe('ToolRuntime', () => {
         entered.resolve(undefined)
         return new Promise<string>((_resolve, reject) => {
           exec.signal.addEventListener('abort', () => {
-            reject(new HarnessError('search cancelled', 'SEARCH_ABORTED'))
+            reject(new KomovaError('search cancelled', 'SEARCH_ABORTED'))
           }, { once: true })
         })
       },
@@ -1841,7 +1841,7 @@ describe('ToolRuntime', () => {
     await expect(pending).resolves.toMatchObject({
       content: [{ type: 'text', text: 'Error: search cancelled' }],
       isError: true,
-      error: { info: { name: 'HarnessError', code: 'SEARCH_ABORTED' } },
+      error: { info: { name: 'KomovaError', code: 'SEARCH_ABORTED' } },
     })
   })
 
@@ -2020,7 +2020,7 @@ describe('ToolRuntime', () => {
     ctx.tools.register({
       ...echoTool,
       name: 'boom',
-      async execute() { throw new HarnessError('kaboom', 'BOOM') },
+      async execute() { throw new KomovaError('kaboom', 'BOOM') },
     })
 
     let seen: { isError: boolean; error?: unknown } | undefined
@@ -2035,7 +2035,7 @@ describe('ToolRuntime', () => {
     const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c1'), name: 'boom', arguments: {} })
     expect(seen).toEqual({
       isError: true,
-      error: { message: 'kaboom', info: { name: 'HarnessError', code: 'BOOM' } },
+      error: { message: 'kaboom', info: { name: 'KomovaError', code: 'BOOM' } },
     })
     expect(result.isError).toBe(true)
     expect(result.content[0]).toMatchObject({ text: 'Error: kaboom' })
@@ -2220,7 +2220,7 @@ describe('ToolRuntime', () => {
     ['the caller reason after the body ran', true, (signal: AbortSignal): never => { throw signal.reason as Error }, { name: 'AbortError', code: TOOL_ABORTED }],
     ['the caller reason before the body ran', false, (signal: AbortSignal): never => { throw signal.reason as Error }, { name: 'AbortError', code: TOOL_ABORTED_BEFORE_DISPATCH }],
     ['an AbortError after the body ran', true, (): never => { throw new DOMException('wrapper stopped', 'AbortError') }, { name: 'AbortError', code: TOOL_ABORTED }],
-    ['a HarnessError after the body ran', true, (): never => { throw new HarnessError('wrapper failed', 'WRAPPER_FAILED') }, { name: 'HarnessError', code: 'WRAPPER_FAILED' }],
+    ['a KomovaError after the body ran', true, (): never => { throw new KomovaError('wrapper failed', 'WRAPPER_FAILED') }, { name: 'KomovaError', code: 'WRAPPER_FAILED' }],
     ['a plain failure after the body ran', true, (): never => { throw new Error('wrapper broke') }, undefined],
   ])('classifies %s thrown by a tools/execute listener after cancellation', async (_label, delegate, fail, info) => {
     const ctx = await setup()
@@ -2299,18 +2299,18 @@ describe('ToolRuntime', () => {
     })
   })
 
-  it('preserves structured error info when a tools/pre-execute listener throws HarnessError', async () => {
+  it('preserves structured error info when a tools/pre-execute listener throws KomovaError', async () => {
     const ctx = await setup()
     ctx.tools.register(echoTool)
     ctx.on('tools/pre-execute', async () => {
-      throw new HarnessError('denied', 'DENIED')
+      throw new KomovaError('denied', 'DENIED')
     })
 
     const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c1'), name: 'echo', arguments: { text: 'hi' } })
 
     expect(result).toMatchObject({
       isError: true,
-      error: { message: 'denied', info: { name: 'HarnessError', code: 'DENIED' } },
+      error: { message: 'denied', info: { name: 'KomovaError', code: 'DENIED' } },
     })
   })
 
@@ -3031,23 +3031,23 @@ describe('defineTool validation (the runtime-validation Agent Note, part 1)', ()
     })
   })
 
-  it('a tool throwing a HarnessError surfaces its name and code', async () => {
-    const { HarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('a tool throwing a KomovaError surfaces its name and code', async () => {
+    const { KomovaError } = await import('@komova/kmv-llm')
     const ctx = await setup()
     ctx.tools.register({
       ...echoTool,
       name: 'coded',
       async execute() {
-        throw new HarnessError('disk full', 'ENOSPC')
+        throw new KomovaError('disk full', 'ENOSPC')
       },
     })
     const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c1'), name: 'coded', arguments: {} })
     expect(result.isError).toBe(true)
-    expect(result.error).toEqual({ message: 'disk full', info: { name: 'HarnessError', code: 'ENOSPC' } })
+    expect(result.error).toEqual({ message: 'disk full', info: { name: 'KomovaError', code: 'ENOSPC' } })
     expect(result.content[0]).toMatchObject({ text: 'Error: disk full' })
   })
 
-  it('a non-HarnessError throw retains only its message', async () => {
+  it('a non-KomovaError throw retains only its message', async () => {
     const ctx = await setup()
     ctx.tools.register({
       ...echoTool,
@@ -3078,7 +3078,7 @@ describe('defineTool validation (the runtime-validation Agent Note, part 1)', ()
       },
     })
     // Missing the "required" path — but raw tools validate their own input, so
-    // this reaches execute rather than being rejected by the harness.
+    // this reaches execute rather than being rejected by Komova.
     const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('c1'), name: 'raw', arguments: {} })
     expect(result.isError).toBe(false)
   })

@@ -4,19 +4,19 @@
  * `ctx.workingDirectory.host()`.
  * @module
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ToolHostId, ToolHostTarget } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { Session } from '@komova/kmv-session'
+import { appendPluginRecord, pluginRecordOf } from '@komova/kmv-session-store'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-llm'
+import type { ToolHostId, ToolHostTarget } from '@komova/kmv-tools'
 import { z } from 'zod'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import type { WorkingDirectoryService } from '@komova/kmv-working-directory'
 
 /** One machine a Session's tool calls may run on. */
 export type AllowedHost =
-  /** The machine dsh runs on, where calls use the Session's working directory. */
+  /** The machine kmv runs on, where calls use the Session's working directory. */
   | { readonly kind: 'local' }
   /** An execution host, by its registry handle, and the directory there that relative paths resolve against. */
   | { readonly kind: 'exec-host'; readonly id: string; readonly cwd: string }
@@ -30,7 +30,7 @@ export interface AllowedHostsRecord {
 /** Plugin record type that carries a Session's allowed hosts. */
 export const ALLOWED_HOSTS_RECORD = 'plugin:exec-host-policy/allowed-hosts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface PluginRecordMap {
     /** The machines a Session's tool calls may run on; the last record of a log decides. */
     'plugin:exec-host-policy/allowed-hosts': AllowedHostsRecord
@@ -38,7 +38,7 @@ declare module '@deepseek-ai/dsh-session/types' {
 }
 
 /** A tool call or a directory move would use a machine its Session may not use. */
-export class HostNotAllowedError extends HarnessError {
+export class HostNotAllowedError extends KomovaError {
   /** @param message - the refused machine and the ones the Session may use. */
   constructor(message: string) {
     super(message, 'HOST_NOT_ALLOWED')

@@ -2,18 +2,18 @@ import { createHash } from 'node:crypto'
 import { mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import { Context } from '@komova/cordis'
+import { LocalFileSystem } from '@komova/kmv-fs-local'
+import SessionStore from '@komova/kmv-session-store'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session/types'
+import { sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { localDragResource } from '../src/file-drag.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-host-drag-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-host-drag-'))
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
   await ctx.plugin(LocalFileSystem, { cwd: root })
@@ -26,10 +26,10 @@ async function fixture() {
     scopeOf: (sessionId: SessionId) =>
       Promise.resolve(ctx.sessions.get(sessionId) === undefined ? undefined : { sessionId, workspaceRoot: root }),
   } as never)
-  const path = join(root, '报告.pdf')
-  const bytes = Buffer.from('%PDF-1.4\n原始内容\n%%EOF')
+  const path = join(root, 'Reports.pdf')
+  const bytes = Buffer.from('%PDF-1.4\nRaw\n%%EOF')
   await writeFile(path, bytes)
-  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, '报告.pdf') }
+  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, 'Reports.pdf') }
 }
 
 it('authorizes Session-relative file reads and returns their original digest privately to main', async () => {

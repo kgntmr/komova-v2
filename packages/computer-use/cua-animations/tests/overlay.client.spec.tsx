@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** The optional preview consumer mounts through the slot declaration and owns no capture. */
-import { Context } from '@deepseek-ai/cordis'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Context } from '@komova/cordis'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import * as client from '../src/client/index.ts'

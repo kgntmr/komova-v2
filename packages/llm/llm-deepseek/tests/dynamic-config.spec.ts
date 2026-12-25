@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import { access, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime, { createUserMessage, INVALID_CREDENTIAL_CODE } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
+import LlmRuntime, { createUserMessage, INVALID_CREDENTIAL_CODE } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import AttachmentStore from '@komova/kmv-attachment'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
 import type {
   ImageAttachmentLimits,
   ImageAttachmentRef,
@@ -14,17 +14,17 @@ import type {
   RequestImageAttachment,
   SaveImageAttachment,
   StoredImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { LocalCredentialProvider } from '@deepseek-ai/dsh-credentials-local'
+} from '@komova/kmv-attachment'
+import { credentialRef } from '@komova/kmv-credentials'
+import { LocalCredentialProvider } from '@komova/kmv-credentials-local'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import type { ContextFormed } from '@komova/kmv-llm'
 import { assemble } from './assemble.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -39,8 +39,8 @@ const IMAGE_REF: ImageAttachmentRef = {
   width: 1,
   height: 1,
 }
-const HOST_IMAGE_PATH = '/host/.dsh/attachments/objects/aa/object'
-const MODEL_IMAGE_PATH = '/model/.dsh/attachments/objects/aa/object'
+const HOST_IMAGE_PATH = '/host/.kmv/attachments/objects/aa/object'
+const MODEL_IMAGE_PATH = '/model/.kmv/attachments/objects/aa/object'
 
 class MappedFileSystem extends Service {
   constructor(ctx: Context) {
@@ -107,23 +107,23 @@ afterEach(async () => {
 })
 
 async function home(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-llm-dynamic-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-llm-dynamic-'))
   cleanups.push(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
 
-interface Harness {
+interface Komova {
   ctx: Context
 }
 
 /**
  * Real dynamic composition: llm + profile Config edits + credentials-local +
- * llm-deepseek over one temp harness home. `watch: false` keeps every change
+ * llm-deepseek over one temp Komova home. `watch: false` keeps every change
  * flowing through the in-process write path, which is deterministic; external
  * file watching is the providers' own covered concern.
  */
-async function boot(dir: string, config: object): Promise<Harness> {
-  vi.stubEnv('DSH_HOME', dir)
+async function boot(dir: string, config: object): Promise<Komova> {
+  vi.stubEnv('KMV_HOME', dir)
   const ctx = new Context()
   cleanups.push(async () => {
     await ctx.fiber.dispose()
@@ -131,7 +131,7 @@ async function boot(dir: string, config: object): Promise<Harness> {
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(StaticAttachmentStore)
   await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   configurations.set(ctx, await liveConfig(ctx, LlmDeepSeek, config))
   return { ctx }
 }
@@ -183,7 +183,7 @@ describe('request-level dynamic configuration', () => {
     const secret = 'sk-\u{1F600}supersecret'
 
     // The real credentials seam (the path the web Models page writes through),
-    // not a hand-built stub: this package's own dynamic-config harness already
+    // not a hand-built stub: this package's own dynamic-config Komova already
     // boots one, and round-tripping the value through its actual store/read
     // path is stronger evidence than a canned in-memory return would be.
     await ctx.credentials.set(KEY_REF, secret)

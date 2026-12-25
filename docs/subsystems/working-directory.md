@@ -2,7 +2,7 @@
 
 English | [中文](working-directory.zh.md)
 
-A Session's active directory is owned by [`dsh-working-directory`](../../packages/session/working-directory/README.md). The immutable header identifies the original project; `workspace-root/change` records each move of the directory used by later directory-based operations. The generated [persistence catalog](../persistence-catalog.md) owns the event declaration.
+A Session's active directory is owned by [`kmv-working-directory`](../../packages/session/working-directory/README.md). The immutable header identifies the original project; `workspace-root/change` records each move of the directory used by later directory-based operations. The generated [persistence catalog](../persistence-catalog.md) owns the event declaration.
 
 ## Directory selection
 
@@ -16,7 +16,7 @@ Changes are local to one Session. Relative filesystem operations, newly started 
 
 ## Model context
 
-[`dsh-working-directory-context`](../../packages/context/working-directory-context/README.md) validates the directory through `ensure` before each prompt assembly. By default, the model sees the directory in user-context snapshots even when optional runtime context is disabled. A preset can mark the directory optional to omit it when that context is disabled. While `ctx.execHostPolicy` reports that the model cannot switch hosts and the Session selected an execution host, the snapshot names that host's directory instead. A committed change of the directory attempts to queue a notice through the ordinary Agent inbox unless it leaves the Session's tool calls on an execution host, and a change of the selection alone queues none; cancellation or disposal can discard notices before request admission. The directory event survives even when the snapshot omits the directory. Directory context never enters the system prompt.
+[`kmv-working-directory-context`](../../packages/context/working-directory-context/README.md) validates the directory through `ensure` before each prompt assembly. By default, the model sees the directory in user-context snapshots even when optional runtime context is disabled. A preset can mark the directory optional to omit it when that context is disabled. While `ctx.execHostPolicy` reports that the model cannot switch hosts and the Session selected an execution host, the snapshot names that host's directory instead. A committed change of the directory attempts to queue a notice through the ordinary Agent inbox unless it leaves the Session's tool calls on an execution host, and a change of the selection alone queues none; cancellation or disposal can discard notices before request admission. The directory event survives even when the snapshot omits the directory. Directory context never enters the system prompt.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 

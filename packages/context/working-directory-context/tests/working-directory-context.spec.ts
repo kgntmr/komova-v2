@@ -1,21 +1,21 @@
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { renderContextSnapshot, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type { ExecHostPolicyService } from '@deepseek-ai/dsh-exec-host-policy'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as WorkingDirectoryContext from '@deepseek-ai/dsh-working-directory-context'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import type { SessionId } from '@komova/kmv-session'
+import { renderContextSnapshot, renderPrompt } from '@komova/kmv-system-prompt'
+import type { ExecHostPolicyService } from '@komova/kmv-exec-host-policy'
+import WorkingDirectory from '@komova/kmv-working-directory'
+import * as WorkingDirectoryContext from '@komova/kmv-working-directory-context'
 
 const line = (directory: string): string => `Current working directory: ${JSON.stringify(directory)}.`
 
 async function fixture(includeRuntimeContext = false) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-context-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-working-directory-context-')))
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx, { systemPrompt: { includeRuntimeContext } })
@@ -23,8 +23,8 @@ async function fixture(includeRuntimeContext = false) {
     await ctx.plugin(WorkingDirectory, {})
     const contextFiber = ctx.plugin(WorkingDirectoryContext)
     await contextFiber
-    const harness = await mountAgentLoopTestHarness(ctx)
-    const agent = await harness.create(brandString<SessionId>('directory-context'), {}, { cwd: root })
+    const komova = await mountAgentLoopTestKomova(ctx)
+    const agent = await komova.create(brandString<SessionId>('directory-context'), {}, { cwd: root })
     return {
       ctx, root, agent, contextFiber,
       assemble: () => ctx.systemPrompt.assemble({ agent, scope: agent }),

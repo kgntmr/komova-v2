@@ -1,8 +1,8 @@
 /** Wire messages for Gateway-owned Remote streams and event-result RPCs. */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import { isRemoteJsonValue } from '@deepseek-ai/dsh-typert-protocol'
-import { hasPlainPrototype } from '@deepseek-ai/dsh-util-values'
+import type { Branded } from '@komova/kmv-brand'
+import { isRemoteJsonValue } from '@komova/kmv-typert-protocol'
+import { hasPlainPrototype } from '@komova/kmv-util-values'
 
 /** Exact WebSocket route carrying every Typert Remote stream. */
 export const REMOTE_STREAM_MUX_PATH = '/api/remote.mux'

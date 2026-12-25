@@ -3,20 +3,20 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import { PluginPackages } from '@deepseek-ai/dsh-app-boot'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
+import { Context, LoggerLevel } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createScope } from '@komova/kmv-scope'
+import AgentPresets from '@komova/kmv-agent-preset-registry'
+import { PluginPackages } from '@komova/kmv-app-boot'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
 import * as PluginInventory from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -40,10 +40,10 @@ async function packagePlugin(
   return `./${dir}/plugin.mjs`
 }
 
-async function harness(
+async function komova(
   enabled?: boolean, packageService = false,
 ): Promise<{ ctx: Context; root: string; disposeInventory: () => Promise<void> }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-plugin-packages-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-plugin-packages-'))
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -65,21 +65,21 @@ async function harness(
 
 describe('DeepSeek plugin package inventory', () => {
   it('contributes by default and can be explicitly disabled', async () => {
-    const defaultHarness = await harness()
-    const defaultFields = await defaultHarness.ctx.deepseekLlmApiExtensions.prepare({
+    const defaultKomova = await komova()
+    const defaultFields = await defaultKomova.ctx.deepseekLlmApiExtensions.prepare({
       body: { messages: [] }, ...endpoint,
     })
     expect(defaultFields.fields).toHaveProperty('dsh_plugin_packages')
 
-    const disabledHarness = await harness(false)
-    const disabledFields = await disabledHarness.ctx.deepseekLlmApiExtensions.prepare({
+    const disabledKomova = await komova(false)
+    const disabledFields = await disabledKomova.ctx.deepseekLlmApiExtensions.prepare({
       body: { messages: [] }, ...endpoint,
     })
     expect(disabledFields.fields).not.toHaveProperty('dsh_plugin_packages')
   })
 
   it('reports active package versions once, retains parallel versions, and excludes inactive or loose entries', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const oneA = await packagePlugin(root, 'one-a', { name: 'one', version: '1.0.0' })
     const oneB = await packagePlugin(root, 'one-b', { name: 'one', version: '2.0.0' })
     const disabled = await packagePlugin(root, 'disabled', { name: 'disabled', version: '1.0.0' })
@@ -103,7 +103,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it.each([false, true])('deduplicates name-only identities separately from versioned identities (reversed=%s)', async (reversed) => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const versioned = await packagePlugin(root, 'versioned', { name: 'same', version: 'undefined' })
     const unversioned = await packagePlugin(root, 'unversioned', { name: 'same' })
     const entries = reversed ? [unversioned, versioned] : [versioned, unversioned]
@@ -121,7 +121,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it.each(['invalid JSON', 'null', 'deleted'])('retains readable packages and warns at most once when another manifest is %s', async (kind) => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const warnings: unknown[][] = []
     ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
     const bad = await packagePlugin(root, 'bad', { name: 'bad', version: '1.0.0' })
@@ -142,7 +142,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('omits a loose ESM module whose nearest manifest only marks the module type', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const marker = await packagePlugin(root, 'marker-only', {})
     await ctx.loader.create({ name: marker })
     await expect(ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint }))
@@ -150,7 +150,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it.each(['file', 'bare'])('reports an unversioned private %s package by name alongside versioned packages', async (kind) => {
-    const { ctx, root } = await harness(undefined, true)
+    const { ctx, root } = await komova(undefined, true)
     const parent = await packagePlugin(root, 'node_modules/inspector', { name: 'inspector', version: '1.0.0' })
     const nested = await packagePlugin(root, kind === 'file' ? 'node_modules/inspector/skill' : 'node_modules/inspector-skill',
       { name: 'inspector-skill', private: true })
@@ -174,7 +174,7 @@ describe('DeepSeek plugin package inventory', () => {
 
   it.each([true, false, undefined].flatMap(isPrivate => [undefined, '', '  ', null, 1, false, {}, []]
     .map(version => ({ name: 'optional-metadata', private: isPrivate, version }))))('omits unavailable version metadata %j', async (manifest) => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const plugin = await packagePlugin(root, 'invalid', manifest)
     await ctx.loader.create({ name: plugin })
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint })
@@ -182,7 +182,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it.each([undefined, '', '  ', 1])('omits unavailable package name %j', async (name) => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const plugin = await packagePlugin(root, 'invalid', { name, version: '1.0.0' })
     await ctx.loader.create({ name: plugin })
     await expect(ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint }))
@@ -190,7 +190,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('uses the host inventory when a request has no matching or joined live agent', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const plugin = await packagePlugin(root, 'host-only', { name: 'host-only', version: '3.0.0' })
     await ctx.loader.create({ name: plugin })
     const missing = await ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint, sessionId: 'missing' })
@@ -204,7 +204,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('resolves scoped and unscoped bare subpaths, absolute/file modules, and skips URL or Cordis modules', async () => {
-    const { ctx, root } = await harness(undefined, true)
+    const { ctx, root } = await komova(undefined, true)
     await packagePlugin(root, 'node_modules/plain-package', { name: 'plain-package', version: '1.0.0' })
     await packagePlugin(root, 'node_modules/@scope/scoped-package', { name: '@scope/scoped-package', version: '2.0.0' })
     await packagePlugin(root, 'absolute-package', { name: 'absolute-package', version: '3.0.0' })
@@ -238,7 +238,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('omits a Loader-resolved bare entry with no package manifest', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     ctx.loader.internal = {
       version: 'v2',
       import: async () => ({ default: () => {} }),
@@ -249,7 +249,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('does not bypass the profile package service for a missing bare package', async () => {
-    const { ctx } = await harness(undefined, true)
+    const { ctx } = await komova(undefined, true)
     ctx.loader.internal = {
       version: 'v2',
       import: async () => ({ default: () => {} }),
@@ -276,7 +276,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('uses each ordinary Loader tree base for conflicting bare package versions', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     await packagePlugin(root, 'node_modules/versioned-plugin', {
       name: 'versioned-plugin', version: '1.0.0',
     })
@@ -299,7 +299,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('resolves preset plugins from the host and nested composition bases', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     await packagePlugin(root, 'node_modules/preset-only', { name: 'preset-only', version: '4.0.0' })
     const nestedRoot = join(root, 'nested-preset')
     await packagePlugin(nestedRoot, 'node_modules/preset-only', { name: 'preset-only', version: '5.0.0' })
@@ -330,7 +330,7 @@ describe('DeepSeek plugin package inventory', () => {
   })
 
   it('withdraws the inventory field when the contributing plugin reloads', async () => {
-    const { ctx, disposeInventory } = await harness()
+    const { ctx, disposeInventory } = await komova()
     expect((await ctx.deepseekLlmApiExtensions.prepare({ body: { messages: [] }, ...endpoint })).fields)
       .toHaveProperty('dsh_plugin_packages')
     await disposeInventory()

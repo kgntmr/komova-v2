@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SESSION_FORMAT_VERSION, SessionId, SessionSeq, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionPersistenceCreateOptions } from '@deepseek-ai/dsh-session-persistence'
+import { SESSION_FORMAT_VERSION, SessionId, SessionSeq, SessionLogOffset } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import { SessionAlreadyOwnedError } from '@komova/kmv-session-persistence'
+import type { SessionPersistenceCreateOptions } from '@komova/kmv-session-persistence'
 import { SqliteStore } from '../src/sqlite.ts'
 import type { SqliteStoreOptions } from '../src/sqlite.ts'
 import { sqliteLogs, storedEvents, headSegment } from './fixtures/store.ts'
@@ -34,7 +34,7 @@ const forkOptions = (source: SessionId, prefix: readonly SessionEvent[]): Sessio
 })
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-normal-fork-concurrency-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-normal-fork-concurrency-'))
   const path = join(root, 'sessions.sqlite')
   const stores: SqliteStore[] = []
   const store = (ownOverrides: Partial<SqliteStoreOptions> = {}) => {
@@ -199,7 +199,7 @@ it('refuses a fork whose inherited count exceeds the prefix it shares with its p
       sessionId: parent.id, endSeq: SessionLogOffset(1), continuation: [interrupted, marker],
     },
   })).rejects.toMatchObject({
-    name: 'HarnessError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
+    name: 'KomovaError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
     message: 'session "child": fork inherits 2 events but shares 1 with its parent',
   })
   expect(await logs.stat(SessionId('child'))).toBeUndefined()
@@ -221,7 +221,7 @@ it('refuses a fork whose inherited count exceeds the prefix it shares with its p
         sessionId: openParent.id, endSeq: SessionLogOffset(1), continuation: [interrupted, marker],
       },
     })).rejects.toMatchObject({
-      name: 'HarnessError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
+      name: 'KomovaError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
     })
     expect(flush).not.toHaveBeenCalled()
     expect(await logs.stat(SessionId('bad-child'))).toBeUndefined()

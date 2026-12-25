@@ -3,12 +3,12 @@
  * order, outcome recording, own-outbound storage and restart re-dispatch.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createThreadChat, h, normalize } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Bot, InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { Context } from '@komova/cordis'
+import { createThreadChat, h, normalize } from '@komova/cordis-plugin-im-core'
+import type { Bot, InboundMessage } from '@komova/cordis-plugin-im-core'
+import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@komova/cordis-plugin-im-core/src/testing.ts'
+import Storage from '@komova/kmv-storage'
+import { DomainFacility } from '@komova/kmv-storage-domain'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImConfig, type ImDelivery, type ImMessage, type ImSourceConfig, type ImSourceInput,
@@ -27,7 +27,7 @@ afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
 })
 
-interface Harness {
+interface Komova {
   ctx: Context
   bot: FakeAdapter
   store: ImStore
@@ -41,7 +41,7 @@ interface Harness {
 /** A FakeAdapter bot plus a real store over an in-memory storage domain, wired like `ImService[Service.init]`. */
 async function boot(
   options: { config?: Partial<ImConfig>; source?: ImSourceInput; pool?: MemoryMediaPool; bot?: string } = {},
-): Promise<Harness> {
+): Promise<Komova> {
   const pool = options.pool ?? new MemoryMediaPool()
   const botId = options.bot ?? 'fake:bot'
   const { ctx, bot } = await mountFakeAdapter({ modes: { text: createTextMode() }, selfId: 'bot-user', id: botId })
@@ -62,14 +62,14 @@ async function boot(
     sources,
     event: (message, source) => {
       dispatched.push(message)
-      // The pump only hands the event to the waterfall; this harness publishes nothing through it.
+      // The pump only hands the event to the waterfall; this Komova publishes nothing through it.
       return {
         message,
         source,
         bot,
-        reply: async () => { throw new Error('intake harness: no reply') },
-        send: async () => { throw new Error('intake harness: no send') },
-        deliver: async () => { throw new Error('intake harness: no delivery') },
+        reply: async () => { throw new Error('intake komova: no reply') },
+        send: async () => { throw new Error('intake komova: no send') },
+        deliver: async () => { throw new Error('intake komova: no delivery') },
       }
     },
   })
@@ -167,7 +167,7 @@ describe('ImIntake admission', () => {
     // A card reaches an API client as the placeholder; a read with user_card_content returns the card itself.
     bot.getMessage = async () => ({
       ...inbound({ id: 'm-card' }),
-      content: h('message', h.text('balance-alerter 1 条 CRITICAL 用户的 C 余额低于阈值')),
+      content: h('message', h.text('balance-alerter 1 条 CRITICAL USER的 C 余额低于阈值')),
     })
     await deliver(bot, 'evt-card', inbound({
       id: 'm-card',
@@ -365,11 +365,11 @@ describe('ImIntake admission', () => {
     // An event hands the container alone; the platform answers a read of it with the entries.
     bot.getMessage = async () => ({
       ...inbound({ id: 'm-forward' }),
-      content: h('message', h('forward', { id: 'm-forward' }, h.text('user-1: 早上好'), h('br'), h.text('user-1: 400 是哪个接口'))),
+      content: h('message', h('forward', { id: 'm-forward' }, h.text('user-1: 早上好'), h('br'), h.text('user-1: 400 是哪个Interface'))),
     })
     await deliver(bot, 'evt-forward', inbound({ id: 'm-forward', content: h('message', h('forward', { id: 'm-forward' })) }))
     await intake.idle()
-    expect(store.get(ImMessageKey('fake:bot', 'm-forward'))?.text).toBe('user-1: 早上好\nuser-1: 400 是哪个接口')
+    expect(store.get(ImMessageKey('fake:bot', 'm-forward'))?.text).toBe('user-1: 早上好\nuser-1: 400 是哪个Interface')
   })
 
   it('keeps the reference when the entries would push the message past maxInputBytes', async () => {
@@ -641,14 +641,14 @@ describe('ImIntake admission', () => {
 
 describe('ImIntake pump', () => {
   /** Store a pending record without the pump, so one pass sees every message at once. */
-  async function record(harness: Harness, message: InboundMessage): Promise<ImMessage> {
-    const source = harness.sources.list()[0]!
-    return harness.store.put(draftOf(harness.bot, message, source, 'platform'), 'pending')
+  async function record(komova: Komova, message: InboundMessage): Promise<ImMessage> {
+    const source = komova.sources.list()[0]!
+    return komova.store.put(draftOf(komova.bot, message, source, 'platform'), 'pending')
   }
 
   it('serializes one chat while another chat dispatches in parallel', async () => {
-    const harness = await boot()
-    const { ctx, intake, dispatched } = harness
+    const komova = await boot()
+    const { ctx, intake, dispatched } = komova
     const gate = Promise.withResolvers<undefined>()
     const started = Promise.withResolvers<undefined>()
     const order: string[] = []
@@ -660,9 +660,9 @@ describe('ImIntake pump', () => {
       }
       return next()
     })
-    await record(harness, inbound({ id: 'a1', content: h('message', h.text('a1')) }))
-    await record(harness, inbound({ id: 'a2', content: h('message', h.text('a2')) }))
-    await record(harness, inbound({ id: 'b1', chat: { id: 'other', type: 'group' }, content: h('message', h.text('b1')) }))
+    await record(komova, inbound({ id: 'a1', content: h('message', h.text('a1')) }))
+    await record(komova, inbound({ id: 'a2', content: h('message', h.text('a2')) }))
+    await record(komova, inbound({ id: 'b1', chat: { id: 'other', type: 'group' }, content: h('message', h.text('b1')) }))
 
     intake.pump()
     await started.promise
@@ -717,16 +717,16 @@ describe('ImIntake pump', () => {
   })
 
   it('settles a message no delivery can fit and keeps the chat draining', async () => {
-    const harness = await boot()
-    const { ctx, intake, dispatched, store } = harness
+    const komova = await boot()
+    const { ctx, intake, dispatched, store } = komova
     ctx.on('im/message', async (event, next) => {
       if (event.message.text === 'huge') {
         throw new ImError('capacity', 'IM delivery exceeds the configured byte limit.', { permanent: true })
       }
       return next()
     })
-    await record(harness, inbound({ id: 'huge', content: h('message', h.text('huge')) }))
-    await record(harness, inbound({ id: 'small', content: h('message', h.text('small')) }))
+    await record(komova, inbound({ id: 'huge', content: h('message', h.text('huge')) }))
+    await record(komova, inbound({ id: 'small', content: h('message', h.text('small')) }))
 
     intake.pump()
     await intake.idle()
@@ -739,7 +739,7 @@ describe('ImIntake pump', () => {
     // If settling the dropped message itself fails, the chat stops and leaves it pending for retry.
     const logged = vi.spyOn(ctx.logger, 'error').mockImplementation(() => {})
     vi.spyOn(store, 'settle').mockRejectedValueOnce(new Error('storage offline'))
-    await record(harness, inbound({ id: 'huge-2', content: h('message', h.text('huge')) }))
+    await record(komova, inbound({ id: 'huge-2', content: h('message', h.text('huge')) }))
     intake.pump()
     await intake.idle()
     expect(store.state(ImMessageKey('fake:bot', 'huge-2'))?.dispatch).toBe('pending')
@@ -748,8 +748,8 @@ describe('ImIntake pump', () => {
   })
 
   it('keeps transient capacity errors pending instead of settling them as ignored', async () => {
-    const harness = await boot()
-    const { ctx, intake, dispatched, store } = harness
+    const komova = await boot()
+    const { ctx, intake, dispatched, store } = komova
     let fail = true
     ctx.on('im/message', async (_event, next) => {
       if (fail) {
@@ -758,7 +758,7 @@ describe('ImIntake pump', () => {
       }
       return next()
     })
-    await record(harness, inbound({ id: 'cmd-1', content: h('message', h.text('/help')) }))
+    await record(komova, inbound({ id: 'cmd-1', content: h('message', h.text('/help')) }))
 
     intake.pump()
     await intake.idle()
@@ -772,15 +772,15 @@ describe('ImIntake pump', () => {
   })
 
   it('stops draining a chat whose first message failed and resumes in order', async () => {
-    const harness = await boot()
-    const { ctx, intake, dispatched } = harness
+    const komova = await boot()
+    const { ctx, intake, dispatched } = komova
     let failing = true
     ctx.on('im/message', async (event, next) => {
       if (event.message.text === 'a1' && failing) throw new Error('transient')
       return next()
     })
-    await record(harness, inbound({ id: 'a1', content: h('message', h.text('a1')) }))
-    await record(harness, inbound({ id: 'a2', content: h('message', h.text('a2')) }))
+    await record(komova, inbound({ id: 'a1', content: h('message', h.text('a1')) }))
+    await record(komova, inbound({ id: 'a2', content: h('message', h.text('a2')) }))
 
     intake.pump()
     await intake.idle()
@@ -793,10 +793,10 @@ describe('ImIntake pump', () => {
     expect(dispatched.map(message => message.text)).toEqual(['a1', 'a1', 'a2'])
   })
 
-  /** Store one pending record admitted by a source id the harness does not configure. */
-  async function ghost(harness: Harness, source: string): Promise<ImMessageKey> {
-    const draft = draftOf(harness.bot, inbound({ id: 'ghost' }), harness.sources.list()[0]!, 'platform')
-    await harness.store.put({
+  /** Store one pending record admitted by a source id Komova does not configure. */
+  async function ghost(komova: Komova, source: string): Promise<ImMessageKey> {
+    const draft = draftOf(komova.bot, inbound({ id: 'ghost' }), komova.sources.list()[0]!, 'platform')
+    await komova.store.put({
       ...draft,
       chat: { ...draft.chat, key: ImChatKey('fake:bot', 'ghost'), ref: { id: 'ghost', type: 'group' }, source: ImSourceId(source) },
     }, 'pending')
@@ -804,42 +804,42 @@ describe('ImIntake pump', () => {
   }
 
   it('settles a pending record whose admitting source was removed once the start-up wait has passed', async () => {
-    const harness = await boot({
+    const komova = await boot({
       config: { sourceWaitMs: 0 },
       source: { id: 'team', bot: 'fake:bot', chats: ['chat'], writable: true },
     })
-    const key = await ghost(harness, 'gone')
-    harness.intake.pump()
-    await harness.intake.idle()
-    expect(harness.store.state(key)?.outcome).toEqual({ kind: 'ignored', reason: 'source gone removed' })
-    expect(harness.dispatched).toEqual([])
+    const key = await ghost(komova, 'gone')
+    komova.intake.pump()
+    await komova.intake.idle()
+    expect(komova.store.state(key)?.outcome).toEqual({ kind: 'ignored', reason: 'source gone removed' })
+    expect(komova.dispatched).toEqual([])
   })
 
   it('keeps a record of an unknown source pending during the start-up wait and dispatches it once provided', async () => {
-    const harness = await boot({
+    const komova = await boot({
       source: { id: 'team', bot: 'fake:bot', chats: ['chat'], writable: true },
     })
-    const key = await ghost(harness, 'late')
-    harness.intake.pump()
-    await harness.intake.idle()
-    expect(harness.store.state(key)?.dispatch).toBe('pending')
-    expect(harness.dispatched).toEqual([])
+    const key = await ghost(komova, 'late')
+    komova.intake.pump()
+    await komova.intake.idle()
+    expect(komova.store.state(key)?.dispatch).toBe('pending')
+    expect(komova.dispatched).toEqual([])
 
-    const withdraw = harness.sources.provide({ id: 'late', bot: 'fake:bot' })
-    await vi.waitFor(() => { expect(harness.store.state(key)?.dispatch).toBe('done') })
-    expect(harness.dispatched.map(message => message.chat.source)).toEqual(['late'])
+    const withdraw = komova.sources.provide({ id: 'late', bot: 'fake:bot' })
+    await vi.waitFor(() => { expect(komova.store.state(key)?.dispatch).toBe('done') })
+    expect(komova.dispatched.map(message => message.chat.source)).toEqual(['late'])
     withdraw()
   })
 
   it('dispatches a pending record under a migrated active source when its historical source id was replaced', async () => {
-    const harness = await boot({
+    const komova = await boot({
       source: { id: 'im-connector:bot-1', bot: 'fake:bot', chats: ['ghost'], writable: true },
     })
-    const key = await ghost(harness, 'old-team')
-    harness.intake.pump()
-    await harness.intake.idle()
-    expect(harness.store.state(key)?.dispatch).toBe('done')
-    expect(harness.dispatched.map(m => m.key)).toEqual([key])
+    const key = await ghost(komova, 'old-team')
+    komova.intake.pump()
+    await komova.intake.idle()
+    expect(komova.store.state(key)?.dispatch).toBe('done')
+    expect(komova.dispatched.map(m => m.key)).toEqual([key])
   })
 
   it('re-dispatches records left pending by an earlier process', async () => {
@@ -872,37 +872,37 @@ describe('ImIntake pump', () => {
   })
 
   it('stops pumping once disposed', async () => {
-    const harness = await boot()
-    await record(harness, inbound({ id: 'a1' }))
-    await harness.intake.dispose()
-    harness.intake.pump()
-    await harness.intake.idle()
-    expect(harness.dispatched).toEqual([])
-    expect(harness.store.pending()).toHaveLength(1)
-    await harness.intake.dispose()
+    const komova = await boot()
+    await record(komova, inbound({ id: 'a1' }))
+    await komova.intake.dispose()
+    komova.intake.pump()
+    await komova.intake.idle()
+    expect(komova.dispatched).toEqual([])
+    expect(komova.store.pending()).toHaveLength(1)
+    await komova.intake.dispose()
   })
 
   it('finishes the in-flight dispatch on dispose and leaves the rest pending', async () => {
-    const harness = await boot()
+    const komova = await boot()
     const gate = Promise.withResolvers<undefined>()
     const started = Promise.withResolvers<undefined>()
     let calls = 0
-    harness.ctx.on('im/message', async (_event, next) => {
+    komova.ctx.on('im/message', async (_event, next) => {
       calls += 1
       started.resolve(undefined)
       await gate.promise
       return next()
     })
-    await record(harness, inbound({ id: 'a1' }))
-    await record(harness, inbound({ id: 'a2' }))
-    harness.intake.pump()
+    await record(komova, inbound({ id: 'a1' }))
+    await record(komova, inbound({ id: 'a2' }))
+    komova.intake.pump()
     await started.promise
-    harness.intake.pump()
-    const disposing = harness.intake.dispose()
+    komova.intake.pump()
+    const disposing = komova.intake.dispose()
     gate.resolve(undefined)
     await disposing
     expect(calls).toBe(1)
-    expect(harness.store.pending().map(state => state.message.key)).toEqual([ImMessageKey('fake:bot', 'a2')])
+    expect(komova.store.pending().map(state => state.message.key)).toEqual([ImMessageKey('fake:bot', 'a2')])
   })
 })
 

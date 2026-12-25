@@ -3,11 +3,11 @@
  * envelope/directive/tail preservation, offline verification via `bot.render()`, and graceful fallback.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import {
   h, normalize, PlatformError, StreamLimitError, toText, type ContentDirectives, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, mountFakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
+} from '@komova/cordis-plugin-im-core'
+import { createTextMode, mountFakeAdapter } from '@komova/cordis-plugin-im-core/src/testing.ts'
 import { applyDirectives, fitElementTree, isUnpublishedLimitError, TRUNCATION_NOTICE } from '../src/fit.ts'
 
 const contexts: Context[] = []
@@ -137,7 +137,7 @@ describe('fitElementTree', () => {
     expect(toText(fittedAsym)).toContain(TRUNCATION_NOTICE)
 
     // Fallback with an atomic child that drops to empty under tight budget exercises empty-case and empty-container drops.
-    const tightBot = await mountLimitedBot(28)
+    const tightBot = await mountLimitedBot(48)
     const atomicFallback = normalize(h(
       'message',
       h('fallback', h('button-group', h('button', { type: 'action', id: 'x' }, 'TooLongButton'))),
@@ -151,7 +151,7 @@ describe('fitElementTree', () => {
   })
 
   it('trims <small>-only messages as body, drops tail when tail alone exceeds limits, and handles empty body', async () => {
-    const bot = await mountLimitedBot(40)
+    const bot = await mountLimitedBot(60)
     const smallOnly = normalize(h(
       'message',
       h('small', h.text('S'.repeat(100))),
@@ -161,7 +161,7 @@ describe('fitElementTree', () => {
     await expect(bot.render(TARGET, fittedSmall)).resolves.toBeDefined()
     expect(toText(fittedSmall)).toContain(TRUNCATION_NOTICE)
 
-    // Tail alone exceeds 40 chars so tail is dropped while body still fits.
+    // Tail alone exceeds 60 chars so tail is dropped while body still fits.
     const hugeTail = normalize(h(
       'message',
       h('p', h.text('short body')),

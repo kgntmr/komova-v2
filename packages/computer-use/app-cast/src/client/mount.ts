@@ -1,22 +1,22 @@
 /** Automatically show live previews of the on-screen Session's CUA windows in floating panels above the application. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-frame-forwarding/client'
+import type { Context } from '@komova/cordis'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import type { ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-frame-forwarding/client'
 import type { AppCastOverlayData, AppCastId, AppCastState } from '../types.ts'
 import { frameAttacher, type AttachDisplay } from './display.ts'
 import { FloatLayer } from './FloatLayer.tsx'
 import { CastFloats, type CastFloatsState } from './floats.ts'
 import type { FloatBounds, FloatRect } from './float-geometry.ts'
 import { AppCastClient } from './runtime.ts'
-import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 
 /** Latest overlay data, target size in native window units and configured frames per second. */
 export interface OverlayOwner {
@@ -26,7 +26,7 @@ export interface OverlayOwner {
   readonly frameRate: number
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotMap {
     /** A provider renders its latest snapshot in the preview, above video and below panel controls. */
     'app-cast.overlay': {
@@ -77,7 +77,7 @@ function viewportBounds(): FloatBounds {
   if (root.hasAttribute('data-windows-titlebar')) {
     // Desktop publishes the caption height in pixels on the root's inline style.
     const caption = root.hasAttribute('data-fullscreen')
-      ? 0 : Number.parseFloat(root.style.getPropertyValue('--dsh-windows-titlebar-height'))
+      ? 0 : Number.parseFloat(root.style.getPropertyValue('--kmv-windows-titlebar-height'))
     top = (Number.isNaN(caption) ? 0 : caption) + CAPTION_CLEARANCE
   }
   return { top, width: window.innerWidth, height: window.innerHeight }
@@ -95,7 +95,7 @@ function register(ctx: Context, reconnectDelay: () => number): void {
     window.addEventListener('resize', resized)
     return () => { window.removeEventListener('resize', resized) }
   })
-  ctx.effect(() => ctx.locale.register('appCast', { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register('appCast', { en }))
   const layer: CastLayerInjected = {
     hooks: { windows: runtime.windows, floats: floats.state },
     raise: (id) => { floats.raise(id) },

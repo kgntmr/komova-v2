@@ -3,17 +3,17 @@ import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import type { Readable, Writable } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { FsError, type FsTarget, type FsWriteIntent, type FsVersion } from '@deepseek-ai/dsh-fs'
-import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local'
-import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
-import { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { PersistedSessionDataService } from '@deepseek-ai/dsh-session-data-persisted'
-import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
-import type { SandboxExecutionPolicy, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { FsError, type FsTarget, type FsWriteIntent, type FsVersion } from '@komova/kmv-fs'
+import { SandboxedFileSystem } from '@komova/kmv-fs-sandbox'
+import type {} from '@komova/kmv-subprocess'
+import { LocalSubprocessRuntime } from '@komova/kmv-subprocess-local'
+import { LocalSandboxProvider } from '@komova/kmv-sandbox-local'
+import { SandboxPolicyService } from '@komova/kmv-sandbox-policy'
+import { PersistedSessionDataService } from '@komova/kmv-session-data-persisted'
+import { SessionProjectionRegistry } from '@komova/kmv-session-projection'
+import type { SandboxExecutionPolicy, SandboxPolicy } from '@komova/kmv-sandbox'
 import { z } from 'zod'
 import { SshRpcPeer, RemoteOperationError, SSH_MAX_PROCESS_HANDLES, SSH_MAX_TEXT_STREAMS, SSH_PROTOCOL_VERSION } from './protocol.ts'
 import { RemoteProcesses } from './helper-processes.ts'
@@ -60,7 +60,7 @@ export async function runSshHelper(transport: HelperTransport): Promise<void> {
   transport.signal.throwIfAborted()
   const runtime = await services()
   const { ctx } = runtime
-  const root = await mkdtemp('/tmp/dsh-ssh-')
+  const root = await mkdtemp('/tmp/kmv-ssh-')
   const processes = new RemoteProcesses(ctx, root, SSH_MAX_PROCESS_HANDLES, 30_000)
   const lifetime = new AbortController()
   const iterators = new Map<SshTextStreamId, { iterator: AsyncIterator<string>; controller: AbortController }>()

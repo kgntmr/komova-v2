@@ -1,8 +1,8 @@
 /** Browser conversation preferences. */
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@komova/kmv-settings'
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
 import type { ConversationConfig } from './types.ts'
 import { BUSY_ENTER_FIELD } from './submission-settings.ts'
 

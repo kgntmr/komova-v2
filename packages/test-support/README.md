@@ -1,5 +1,5 @@
 ---
-description: "The test-support group map: keyless test harnesses, LLM mock and replay servers, and Loader smoke helpers for developers writing and running repository tests."
+description: "The test-support group map: keyless test riges, LLM mock and replay servers, and Loader smoke helpers for developers writing and running repository tests."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The test-support group gives repository tests deterministic, keyless ways to exercise the real product. It includes Loader application harnesses, session-log snapshot adapters, a replay LLM plugin, and a scriptable OpenAI-compatible fault server. Each package is support-tier infrastructure; a package moves out of this group when it gains a product contract and product consumers.
+The test-support group gives repository tests deterministic, keyless ways to exercise the real product. It includes Loader application komovaes, session-log snapshot adapters, a replay LLM plugin, and a scriptable OpenAI-compatible fault server. Each package is support-tier infrastructure; a package moves out of this group when it gains a product contract and product consumers.
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ The test-support group gives repository tests deterministic, keyless ways to exe
 <a id="related-documentation"></a>
 ## Related documentation
 
-- [Testing policy](../../docs/testing.md) — the keyless snapshot tier these harnesses serve and when it is required.
+- [Testing policy](../../docs/testing.md) — the keyless snapshot tier these Komova instances serve and when it is required.
 - [Package groups](../README.md) — how support groups relate to the product groups.
 
 -----

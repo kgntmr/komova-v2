@@ -5,102 +5,102 @@
 /:
   en: 54dedea99ec5492c
   zh: 23b29cb5d738dadb
-/deepseek-ai-dsh-session-store:
-  en: 132cc3496f816988
-  zh: 4543500733af301b
-/deepseek-ai-dsh-session-store/summary:
-  en: 5f6d384bd5498705
-  zh: 3dc9178ad7bf8770
-/deepseek-ai-dsh-session-store/table-of-contents:
+/komova-kmv-session-store:
+  en: 7f211a5fe0fa94a1
+  zh: 77acc3e89036e827
+/komova-kmv-session-store/summary:
+  en: a188f72ca72ab854
+  zh: bd1066c899e2dab9
+/komova-kmv-session-store/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-session-store/use-this-package:
-  en: 01da5c2585a5d238
-  zh: 3aca6dbb9c01ad62
-/deepseek-ai-dsh-session-store/use-this-package/when-to-choose-it:
-  en: 1e15a47d11892a76
-  zh: a8032c57ec0a5758
-/deepseek-ai-dsh-session-store/use-this-package/minimal-configuration:
-  en: cb34484323b15a8d
-  zh: 2c71471a656acebb
-/deepseek-ai-dsh-session-store/use-this-package/exports:
-  en: ab0032513cef952f
-  zh: 75572de5b9c750be
-/deepseek-ai-dsh-session-store/use-this-package/create-and-inspect-sessions:
+/komova-kmv-session-store/use-this-package:
+  en: e2e55d32291662d3
+  zh: 3f394d69949c933f
+/komova-kmv-session-store/use-this-package/when-to-choose-it:
+  en: 5abb0daca61bcb40
+  zh: f2b5a7da01ccc2b3
+/komova-kmv-session-store/use-this-package/minimal-configuration:
+  en: 4a77dddeb642bb44
+  zh: 382b8b925b2d8446
+/komova-kmv-session-store/use-this-package/exports:
+  en: 69d310b1f6ae9df5
+  zh: 2441455e92eb759d
+/komova-kmv-session-store/use-this-package/create-and-inspect-sessions:
   en: 3154d51706eea404
   zh: f1f86c7f833cc021
-/deepseek-ai-dsh-session-store/use-this-package/interface-and-class-names:
-  en: 0916807c7bb58de0
-  zh: c888bc5ddc5a5492
-/deepseek-ai-dsh-session-store/use-this-package/validate-a-log:
-  en: 26016510ed0e75b4
-  zh: 76bd6be90a5f630f
-/deepseek-ai-dsh-session-store/use-this-package/append-and-derive:
-  en: 6d6ee31bef17c81a
-  zh: 9fca8aa09c369b5d
-/deepseek-ai-dsh-session-store/use-this-package/read-the-log:
-  en: 5d99dbe4918f12c7
-  zh: c2c0d2d74a729ec7
-/deepseek-ai-dsh-session-store/use-this-package/write-experimental-plugin-records:
-  en: 2f61f52f0e50bdca
-  zh: 2e6de2a84edb0c46
-/deepseek-ai-dsh-session-store/use-this-package/fork-a-session:
-  en: 8048dab5470ac3ed
-  zh: a52c4f40727319dc
-/deepseek-ai-dsh-session-store/use-this-package/flush-durable-state:
+/komova-kmv-session-store/use-this-package/interface-and-class-names:
+  en: 0111e04dbbc5f06e
+  zh: 1ee84140777a2416
+/komova-kmv-session-store/use-this-package/validate-a-log:
+  en: 46c099c20c9108a5
+  zh: b10d4a84be4ad4bc
+/komova-kmv-session-store/use-this-package/append-and-derive:
+  en: 297647e6593a764f
+  zh: 3b44ef111daeef0a
+/komova-kmv-session-store/use-this-package/read-the-log:
+  en: e71366f5b279c1a8
+  zh: 84de9ee8b09f4fcd
+/komova-kmv-session-store/use-this-package/write-experimental-plugin-records:
+  en: c376181f3b68aae1
+  zh: 69e542e9863bf2d4
+/komova-kmv-session-store/use-this-package/fork-a-session:
+  en: e75ba47c24713073
+  zh: 3535e24413141c43
+/komova-kmv-session-store/use-this-package/flush-durable-state:
   en: 70a7673145c851ad
   zh: 0dd1667d9518993d
-/deepseek-ai-dsh-session-store/understand-the-implementation:
+/komova-kmv-session-store/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: 59d2751743db7795
-/deepseek-ai-dsh-session-store/understand-the-implementation/design-concept:
+/komova-kmv-session-store/understand-the-implementation/design-concept:
   en: 45399e9efb4c51a7
   zh: 1a9b2dc3497c1e39
-/deepseek-ai-dsh-session-store/understand-the-implementation/source-map:
-  en: e64abfa237027f1b
-  zh: 74dc367754faf0bc
-/deepseek-ai-dsh-session-store/understand-the-implementation/append-validation:
+/komova-kmv-session-store/understand-the-implementation/source-map:
+  en: 712bb34d59f2e100
+  zh: b2abc9ee4d6fa1f6
+/komova-kmv-session-store/understand-the-implementation/append-validation:
   en: 6a3c112126fb8db7
   zh: 995e299f87426ceb
-/deepseek-ai-dsh-session-store/understand-the-implementation/derived-history:
-  en: c455b76a468a00a2
-  zh: 2120fc3741924eec
-/deepseek-ai-dsh-session-store/understand-the-implementation/the-request-header:
+/komova-kmv-session-store/understand-the-implementation/derived-history:
+  en: b472d01fdbf56248
+  zh: ee1896743e6b031e
+/komova-kmv-session-store/understand-the-implementation/the-request-header:
   en: 62056d72ff5c78be
   zh: 2024bc62bc381bc1
-/deepseek-ai-dsh-session-store/further-exploration:
-  en: 23bbe2a7b1853cb4
-  zh: 2bb9c86a8df57922
-/deepseek-ai-dsh-session-store/model-experience:
+/komova-kmv-session-store/further-exploration:
+  en: df0182e8b40ad816
+  zh: 5a8b4f9647ac714a
+/komova-kmv-session-store/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-session-store/model-experience/derived-message-history:
+/komova-kmv-session-store/model-experience/derived-message-history:
   en: 3005f28ded3b28ea
   zh: daaddc6df470b396
-/deepseek-ai-dsh-session-store/model-experience/derived-message-history/what-the-model-sees:
+/komova-kmv-session-store/model-experience/derived-message-history/what-the-model-sees:
   en: 30ccd8296306b132
   zh: 19efa5a43745585c
-/deepseek-ai-dsh-session-store/model-experience/derived-message-history/token-effect:
+/komova-kmv-session-store/model-experience/derived-message-history/token-effect:
   en: 05e088199dac7f98
   zh: 35868b5fb768e240
-/deepseek-ai-dsh-session-store/model-experience/derived-message-history/kv-cache-effect:
+/komova-kmv-session-store/model-experience/derived-message-history/kv-cache-effect:
   en: 6c8079c7de029ed4
   zh: 634d6f93ce6373c4
-/deepseek-ai-dsh-session-store/model-experience/logged-request-header:
+/komova-kmv-session-store/model-experience/logged-request-header:
   en: 5397f067293a55cd
   zh: 1dcc30d0c214f175
-/deepseek-ai-dsh-session-store/model-experience/logged-request-header/what-the-model-sees:
+/komova-kmv-session-store/model-experience/logged-request-header/what-the-model-sees:
   en: a12dc8e1bf74f244
   zh: 7f4a3d4ef8379925
-/deepseek-ai-dsh-session-store/model-experience/logged-request-header/token-effect:
+/komova-kmv-session-store/model-experience/logged-request-header/token-effect:
   en: 310b8f36a86443e5
   zh: 906c4da8d03c5966
-/deepseek-ai-dsh-session-store/model-experience/logged-request-header/kv-cache-effect:
+/komova-kmv-session-store/model-experience/logged-request-header/kv-cache-effect:
   en: 5eb30cfb410d52c0
   zh: da56365b8ab896da
-/deepseek-ai-dsh-session-store/known-limitations-and-deferred-work:
+/komova-kmv-session-store/known-limitations-and-deferred-work:
   en: e8b2f9f1899b827e
   zh: 0d4d0656a4ee8de3
-/deepseek-ai-dsh-session-store/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-session-store/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

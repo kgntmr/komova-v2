@@ -17,9 +17,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { EnvironmentId } from '@deepseek-ai/dsh-workspace'
+import { stringifyEntryYaml, type PatchOptions } from '@komova/cordis-plugin-include'
+import { ToolCallId } from '@komova/kmv-llm'
+import type { EnvironmentId } from '@komova/kmv-workspace'
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, saveFailureShot } from './support.ts'
 
@@ -56,9 +56,9 @@ const ENGLISH: Copy = {
   hostBrowser: host => `Select a folder on ${host}`,
 }
 const CHINESE: Copy = {
-  add: '添加工作区', browser: '选择文件夹', cancel: '取消',
-  hosts: '添加其他机器上的文件夹',
-  hostBrowser: host => `选择 ${host} 上的文件夹`,
+  add: 'Add workspace', browser: 'Select folder', cancel: 'Cancel',
+  hosts: 'Add a folder on another machine',
+  hostBrowser: host => `Select a folder on ${host}`,
 }
 
 /** A folder whose name is wider than the workspace control above the composer may be. */
@@ -213,20 +213,20 @@ async function sshDestination(cwd: string) {
 async function execHostRows(cwd: string): Promise<PatchOptions[]> {
   const rows: PatchOptions[] = [{
     insert: [
-      { id: 'exec-host', name: '@deepseek-ai/dsh-exec-host' },
-      { id: 'exec-host-local', name: '@deepseek-ai/dsh-exec-host-local', config: { handle: 'build', displayName: EXEC_HOST, cwd } },
-      { id: 'exec-host-policy', name: '@deepseek-ai/dsh-exec-host-policy' },
-      { id: 'client-ui-exec-host', name: '@deepseek-ai/dsh-client-ui-exec-host', config: { workspaces: join(cwd, 'workspaces') } },
+      { id: 'exec-host', name: '@komova/kmv-exec-host' },
+      { id: 'exec-host-local', name: '@komova/kmv-exec-host-local', config: { handle: 'build', displayName: EXEC_HOST, cwd } },
+      { id: 'exec-host-policy', name: '@komova/kmv-exec-host-policy' },
+      { id: 'client-ui-exec-host', name: '@komova/kmv-client-ui-exec-host', config: { workspaces: join(cwd, 'workspaces') } },
     ],
   }]
   if (process.platform === 'win32') return rows
   const ssh = await sshDestination(cwd)
   rows.push({
     insert: [
-      { id: 'exec-host-ssh', name: '@deepseek-ai/dsh-exec-host-ssh', config: {
+      { id: 'exec-host-ssh', name: '@komova/kmv-exec-host-ssh', config: {
         ...ssh, displayName: SSH_EXEC_HOST, node: join(cwd, 'missing-node'),
       } },
-      { id: 'exec-host-ssh-managed', name: '@deepseek-ai/dsh-exec-host-ssh', config: {
+      { id: 'exec-host-ssh-managed', name: '@komova/kmv-exec-host-ssh', config: {
         ...ssh, handle: 'ssh-managed', displayName: MANAGED_SSH_EXEC_HOST, bootstrap: { node: { version: '1.0.0' } },
       } },
     ],
@@ -246,7 +246,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
   let page: Page
 
   beforeAll(async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-e2e-exec-host-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-web-e2e-exec-host-')))
     world = root
     stagedHome = join(root, 'home')
     await mkdir(join(stagedHome, 'home-project'), { recursive: true })
@@ -272,13 +272,13 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     onTestFailed(() => saveFailureShot(page, 'web-e2e-exec-host-directory-browser'))
     const mounted = [...scaffold.ctx.loader.entries()].filter(entry => entry.fiber !== undefined).map(entry => entry.options.name)
     expect(mounted).toEqual(expect.arrayContaining([
-      '@deepseek-ai/dsh-host-directory-picker-auto',
-      '@deepseek-ai/dsh-host-directory-picker-browse',
-      '@deepseek-ai/dsh-client-ui-directory-picker-browse',
-      '@deepseek-ai/dsh-client-ui-directory-picker-native',
-      '@deepseek-ai/dsh-client-ui-exec-host',
+      '@komova/kmv-host-directory-picker-auto',
+      '@komova/kmv-host-directory-picker-browse',
+      '@komova/kmv-client-ui-directory-picker-browse',
+      '@komova/kmv-client-ui-directory-picker-native',
+      '@komova/kmv-client-ui-exec-host',
     ]))
-    expect(mounted).not.toContain('@deepseek-ai/dsh-host-directory-picker-native')
+    expect(mounted).not.toContain('@komova/kmv-host-directory-picker-native')
 
     const tripwire = watchConsole(page)
     // The browser's boot audit reports an entry that did not activate, such as a bundle whose import missed the module
@@ -396,7 +396,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     expect(await control.locator(':scope > span').last().textContent()).toBe('workspace')
     expect(await control.locator('button, [tabindex]').count()).toBe(0)
     const supplier = await control.locator('[data-slot="conversation.hero.workspace.mark"] > [data-slot-item]').getAttribute('data-plugin')
-    expect(supplier).toBe('@deepseek-ai/dsh-client-ui-exec-host')
+    expect(supplier).toBe('@komova/kmv-client-ui-exec-host')
     expect(await page.locator(`[data-slot="conversation.hero.options"] [data-plugin="${supplier}"]`).count()).toBe(0)
     // At every width the row keeps its controls inside it, and the host's name gives way before the title and the
     // mode control.
@@ -462,7 +462,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
 
   // The fake OpenSSH runs the remote command in /bin/sh.
   it.skipIf(process.platform === 'win32')('shows Chinese recovery instructions and the log when Node.js is missing from the SSH destination, and returns to the hosts', async () => {
-    const chinesePage = await browser.newPage({ locale: 'zh-CN' })
+    const chinesePage = await browser.newPage({ locale: 'en' })
     onTestFinished(() => chinesePage.close())
     onTestFailed(() => saveFailureShot(chinesePage, 'web-e2e-exec-host-missing-node'))
     const tripwire = watchConsole(chinesePage)
@@ -471,15 +471,15 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     const hosts = chinesePage.getByRole('dialog', { name: CHINESE.hosts, exact: true })
     await hosts.getByRole('button', { name: SSH_EXEC_HOST, exact: true }).click()
     // The host cannot be opened, so its connection dialog says why instead of its folders.
-    const failed = chinesePage.getByRole('dialog', { name: `无法连接到 ${SSH_EXEC_HOST}`, exact: true })
+    const failed = chinesePage.getByRole('dialog', { name: `Couldn’t connect to ${SSH_EXEC_HOST}`, exact: true })
     const notice = failed.getByRole('alert')
-    await notice.getByText(/未找到 Node\.js/u).waitFor({ timeout: 15_000 })
+    await notice.getByText(/Not found Node\.js/u).waitFor({ timeout: 15_000 })
     await compareOrRefreshGolden(FAILURE_EXPECTED, await notice.ariaSnapshot(), webSnapshotMode())
     // The failure replaces the stage and its bar; the diagnostic log stays, in the shared code card.
     expect(await failed.getByRole('progressbar').count()).toBe(0)
-    expect(await failed.textContent()).toContain('连接日志')
+    expect(await failed.textContent()).toContain('Connection log')
     expect(await failed.locator('pre').textContent()).toContain('missing-node')
-    expect(await failed.getByRole('button', { name: '复制', exact: true }).isVisible()).toBe(true)
+    expect(await failed.getByRole('button', { name: 'Copy', exact: true }).isVisible()).toBe(true)
     expect(await chinesePage.getByRole('dialog', { name: CHINESE.hostBrowser(SSH_EXEC_HOST), exact: true }).count()).toBe(0)
     // Cancel returns to the hosts, with the focus on the host that was left and no reason above the list.
     await failed.getByRole('button', { name: CHINESE.cancel, exact: true }).click()
@@ -524,17 +524,17 @@ describe.skipIf(process.platform === 'win32')('web e2e: a folder on the only exe
   let browser: Browser
 
   beforeAll(async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-e2e-exec-host-one-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-web-e2e-exec-host-one-')))
     world = root
     // The destination's Node.js, which is missing until the case installs it.
     node = join(root, 'node')
     const overlay = join(root, 'exec-host.overlay.yml')
     await writeFile(overlay, stringifyEntryYaml([{
       insert: [
-        { id: 'exec-host', name: '@deepseek-ai/dsh-exec-host' },
-        { id: 'exec-host-ssh', name: '@deepseek-ai/dsh-exec-host-ssh', config: { ...await sshDestination(root), displayName: SSH_EXEC_HOST, node } },
-        { id: 'exec-host-policy', name: '@deepseek-ai/dsh-exec-host-policy' },
-        { id: 'client-ui-exec-host', name: '@deepseek-ai/dsh-client-ui-exec-host', config: { workspaces: join(root, 'workspaces') } },
+        { id: 'exec-host', name: '@komova/kmv-exec-host' },
+        { id: 'exec-host-ssh', name: '@komova/kmv-exec-host-ssh', config: { ...await sshDestination(root), displayName: SSH_EXEC_HOST, node } },
+        { id: 'exec-host-policy', name: '@komova/kmv-exec-host-policy' },
+        { id: 'client-ui-exec-host', name: '@komova/kmv-client-ui-exec-host', config: { workspaces: join(root, 'workspaces') } },
       ],
     }]))
     scaffold = await launchWebScaffold({ extraOverlayPath: overlay, extraInstallAnchors: INSTALL_ANCHORS })

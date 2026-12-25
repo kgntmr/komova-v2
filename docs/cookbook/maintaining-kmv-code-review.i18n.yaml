@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for maintaining-kmv-code-review.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cookbook/maintaining-kmv-code-review.md
+/maintaining-the-kmv-code-review-skill:
+  en: ce0353997aa4ff3e
+  zh: 94d869837366e288
+/maintaining-the-kmv-code-review-skill/what-the-maintainer-receives:
+  en: 8b78351b618f5202
+  zh: 5d2bdaaf9f5ab80e
+/maintaining-the-kmv-code-review-skill/what-the-operator-does-with-a-candidate-diff:
+  en: 0ab674d0bea8d45c
+  zh: 0c549c17b9720a56
+/maintaining-the-kmv-code-review-skill/when-a-run-produces-no-candidate:
+  en: feb6d261939d6c19
+  zh: 044d8238cd6537d3
+/maintaining-the-kmv-code-review-skill/interruptions-and-handoff:
+  en: 4ed6a6ed8cf24a89
+  zh: 1f54fbcb75fe6571
+/maintaining-the-kmv-code-review-skill/where-the-operator-s-private-setup-lives:
+  en: ae06145764738c16
+  zh: d527b944db8c52be

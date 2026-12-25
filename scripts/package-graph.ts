@@ -8,11 +8,11 @@
 import { globSync, readFileSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 
-const SCOPE = '@deepseek-ai/dsh-'
+const SCOPE = '@komova/kmv-'
 
-/** One harness package and its in-repo peer-dependency edges. */
+/** One komova package and its in-repo peer-dependency edges. */
 export interface PackageGraphNode {
-  /** Package name with the `@deepseek-ai/dsh-` prefix removed. */
+  /** Package name with the `@komova/kmv-` prefix removed. */
   short: string
   /** Full npm package name. */
   name: string
@@ -25,7 +25,7 @@ export interface PackageGraphNode {
 }
 
 /**
- * Read every harness package manifest and return dependency-first graph nodes.
+ * Read every Komova package manifest and return dependency-first graph nodes.
  * @param root - absolute repository root.
  * @param groupOrder - caller-specific tiebreak order for packages in the same dependency layer.
  * @param gate - command name used in structural error messages.

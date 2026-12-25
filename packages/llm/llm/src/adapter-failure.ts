@@ -1,10 +1,10 @@
 /**
  * Normalization for values thrown by a final LLM adapter boundary.
  *
- * @module @deepseek-ai/dsh-llm/adapter-failure
+ * @module @komova/kmv-llm/adapter-failure
  */
 
-import { HarnessError } from './error.ts'
+import { KomovaError } from './error.ts'
 import type { BuiltinLlmFailureCode } from './error.ts'
 import type { LlmFailure } from './types.ts'
 
@@ -17,14 +17,14 @@ import type { LlmFailure } from './types.ts'
 export function normalizeLlmFailure(value: unknown): LlmFailure {
   const error = value instanceof Error
     ? value
-    : new HarnessError(thrownMessage(value), 'UNKNOWN' satisfies BuiltinLlmFailureCode, { cause: value })
+    : new KomovaError(thrownMessage(value), 'UNKNOWN' satisfies BuiltinLlmFailureCode, { cause: value })
   // Cross-package copies preserve own data but not class identity. Trust the
   // carried facts only when both own properties agree after validation.
   const carried = ownFailureSnapshot(error)
   if (carried !== undefined && carried.code === ownErrorCode(error)) return carried
   return Object.freeze({
     message: errorMessage(error),
-    code: harnessErrorCode(error),
+    code: komovaErrorCode(error),
   })
 }
 
@@ -106,7 +106,7 @@ function errorMessage(error: Error): string {
   return 'LLM adapter failed'
 }
 
-/** Trust only Harness-owned codes; third-party SDK codes are not our taxonomy. */
-function harnessErrorCode(error: Error): string {
-  return error instanceof HarnessError ? error.code : 'UNKNOWN' satisfies BuiltinLlmFailureCode
+/** Trust only Komova-owned codes; third-party SDK codes are not our taxonomy. */
+function komovaErrorCode(error: Error): string {
+  return error instanceof KomovaError ? error.code : 'UNKNOWN' satisfies BuiltinLlmFailureCode
 }

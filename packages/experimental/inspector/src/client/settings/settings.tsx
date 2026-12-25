@@ -1,22 +1,22 @@
 /** Plugins-page configuration of the Inspector fields that the Host applies without restarting the Worker. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { useCallback, useId } from 'react'
 import type { ReactNode } from 'react'
-import { SettingsForm, SettingsValueField, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SettingsFieldState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+import { SettingsForm, SettingsValueField, Switch } from '@komova/kmv-client-ui-primitives/client'
+import type { SettingsFieldState } from '@komova/kmv-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-locale/client'
 // Type-only: the `ctx.configForms` Context merge.
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
 // Type-only: the Plugins page's `plugins.row.config` slot declaration.
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
 import { MAX_STALL_PROFILES } from '../../shared/stalls.ts'
 import {
   InspectorSettingsForm,
   type InspectorNumberField, type InspectorSettings, type InspectorSettingsFace, type InspectorSwitchField,
 } from './form.ts'
-import { zh, en, ja, es, fr, de, ru, pt, formLabels } from './locales.ts'
+import { en, formLabels } from './locales.ts'
 import css from './settings.module.css'
 
 const NS = 'inspectorSettings'
@@ -120,12 +120,12 @@ function InspectorSettingsPage(props: PropsRuntime<'plugins.row.config'> & Local
  * @param ctx - Client context whose slots, locale, and configuration forms own the page.
  */
 export function registerInspectorSettings(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register(NS, { en }))
   const form = new InspectorSettingsForm(ctx.configForms.get<InspectorSettings>(ENTRY_ID))
   ctx.effect(() => () => { form.dispose() })
   // The key names the only bundle that declares this row: the Developer tools bundle, under the row id `experimental-inspector`.
   ctx.effect(() => ctx.configForms.whileServed([ENTRY_ID], () => ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
-    name: 'plugins.row.config', key: '@deepseek-ai/dsh-experimental-inspector-profile#experimental-inspector', locale: NS,
+    name: 'plugins.row.config', key: '@komova/kmv-experimental-inspector-profile#experimental-inspector', locale: NS,
     inject: () => form.inject(),
   }, InspectorSettingsPage))))
 }

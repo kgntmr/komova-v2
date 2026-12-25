@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { runInNewContext } from 'node:vm'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import AgentRegistry from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 
 function agent(id: string): Agent {
   return { id: brandString<SessionId>(id) } as Agent
 }
 
-async function harness(): Promise<{
+async function komova(): Promise<{
   ctx: Context
   service: AgentRegistry
   dispose: () => Promise<void>
@@ -41,14 +41,14 @@ async function promptly<T>(task: Promise<T>): Promise<T> {
 
 describe('AgentRegistry initiator scope', () => {
   it('reports an absent initiator and requires an active boundary', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     expect(service.currentInitiator()).toBeUndefined()
     expect(() => service.requireInitiator()).toThrow('no initiating agent is active')
     await dispose()
   })
 
   it('preserves exact synchronous and Promise return identities across await', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const initiator = agent('identity')
     const value = { result: true }
     expect(service.withInitiator(initiator, () => {
@@ -69,7 +69,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('tracks a branded Promise without calling its overridable then property', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const initiator = agent('overridden-then')
     const release = Promise.withResolvers<boolean>()
     void Object.defineProperty(release.promise, 'then', {
@@ -93,7 +93,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('preserves a settled branded Promise when its species blocks observer construction', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const initiator = agent('invalid-species')
     const promise = Promise.resolve()
     const constructor = {}
@@ -107,7 +107,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('isolates overlapping initiators', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const a = agent('a')
     const b = agent('b')
     const bothStarted = Promise.withResolvers<boolean>()
@@ -130,7 +130,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('restores nested and explicitly cleared boundaries', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const parent = agent('parent')
     const child = agent('child')
 
@@ -149,7 +149,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('restores the parent after synchronous throws and rejected operations', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const parent = agent('parent')
     const child = agent('child')
     const syncError = new Error('sync failure')
@@ -168,7 +168,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('stops new boundaries, drains active Promises, and invalidates retained references', async () => {
-    const { ctx, service, dispose } = await harness()
+    const { ctx, service, dispose } = await komova()
     const initiator = agent('draining')
     const release = Promise.withResolvers<boolean>()
     const pending = service.withInitiator(initiator, async () => {
@@ -191,7 +191,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('drains cross-realm Promise boundaries before disposal', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const initiator = agent('cross-realm')
     const release = Promise.withResolvers<boolean>()
     const operation = runInNewContext(
@@ -216,7 +216,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('does not self-deadlock when a boundary returns service disposal', async () => {
-    const { service, dispose } = await harness()
+    const { service, dispose } = await komova()
     const initiator = agent('service-disposer')
 
     const returned = service.withInitiator(initiator, dispose)
@@ -226,7 +226,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('does not self-deadlock when nested boundaries return ancestor disposal', async () => {
-    const { ctx, service } = await harness()
+    const { ctx, service } = await komova()
     const parent = agent('parent-disposer')
     const child = agent('child-disposer')
     let disposal: Promise<void> | undefined
@@ -242,7 +242,7 @@ describe('AgentRegistry initiator scope', () => {
   })
 
   it('excludes an asynchronous teardown initiator while draining unrelated boundaries', async () => {
-    const { ctx, service } = await harness()
+    const { ctx, service } = await komova()
     const initiator = agent('async-disposer')
     const unrelated = agent('unrelated')
     const release = Promise.withResolvers<boolean>()

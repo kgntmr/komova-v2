@@ -5,30 +5,30 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
 import {
   checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId } from '@komova/kmv-goal/types'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed, MessageSource } from '@komova/kmv-llm'
 import {
   SESSION_FORMAT_VERSION,
   type SessionEvent,
   type SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { goalToolTurnProjectionDefinition } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
-import type { GoalToolTurnState } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
+} from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
+import { goalToolTurnProjectionDefinition } from '@komova/kmv-tool-goal/src/projection.ts'
+import type { GoalToolTurnState } from '@komova/kmv-tool-goal/src/projection.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

@@ -1,15 +1,15 @@
 /** Agent-scoped raw CUA and persistent program tool registrations. */
 import { extname } from 'node:path'
-import type { Context, Fiber } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import NodePtcRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { PromptSection } from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context, Fiber } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { createScope, type Scope } from '@komova/kmv-scope'
+import NodePtcRuntime from '@komova/kmv-ptc-runtime-node'
+import { PtcToolRegistry } from '@komova/kmv-tool-registry-ptc'
+import type { ToolDefinition } from '@komova/kmv-tools'
+import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@komova/kmv-attachment'
+import type { PromptSection } from '@komova/kmv-system-prompt'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-working-directory'
 import type { CuaConfig } from './index.ts'
 import type { CuaScreenshotTargetConfig } from './config.ts'
 import { CUA_PROMPT_SECTION_NAME } from './guidance.ts'
@@ -50,7 +50,7 @@ export interface CuaPrograms {
   screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Present while the CUA provider owns a dedicated program runtime. */
     cuaPrograms: CuaPrograms

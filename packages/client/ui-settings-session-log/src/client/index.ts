@@ -1,14 +1,14 @@
 /** General settings companion for the Host Session-log upload configuration. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
 import { UploadPreference, type UploadSettings } from './upload-preference.ts'
 import { UploadRow, UploadToast, type UploadInjected } from './UploadRow.tsx'
-import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
+import { en } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** API Session-log preference copy. */
     'settings.sessionLog': keyof typeof en
@@ -25,7 +25,7 @@ export const inject = ['slots', 'locale', 'configForms']
 export function apply(ctx: Context): void {
   const locale = 'settings.sessionLog'
   const namespace = 'session-log-deepseek'
-  ctx.effect(() => ctx.locale.register(locale, { en, zh, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register(locale, { en }))
   const form = ctx.configForms.get<UploadSettings>(namespace)
   const preference = new UploadPreference(form)
   const face = (): UploadInjected => ({

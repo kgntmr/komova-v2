@@ -3,8 +3,8 @@
  * and restoration card, the archive cleanup switch and notices, and their Remote.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import remote from '@deepseek-ai/dsh-client-ui-worktree/remote'
+import type { Context } from '@komova/cordis'
+import remote from '@komova/kmv-client-ui-worktree/remote'
 import { mountWorktreeUi } from './mount.ts'
 
 export { inject } from './mount.ts'

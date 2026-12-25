@@ -2,22 +2,22 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import GoalService, { GoalId } from '@deepseek-ai/dsh-goal'
-import * as GoalRoundDriver from '@deepseek-ai/dsh-goal-round-driver'
-import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import { ApprovalService } from '@deepseek-ai/dsh-user-approval'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type { JsonRpcTransportPeer, SessionEventNotification } from '@deepseek-ai/dsh-sdk-protocol'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import GoalService, { GoalId } from '@komova/kmv-goal'
+import * as GoalRoundDriver from '@komova/kmv-goal-round-driver'
+import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@komova/kmv-llm'
+import PermissionPresetService from '@komova/kmv-permission-presets'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import ShellExecutor from '@komova/kmv-shell'
+import { ApprovalService } from '@komova/kmv-user-approval'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import type { JsonRpcTransportPeer, SessionEventNotification } from '@komova/kmv-sdk-protocol'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/index.ts'
+import { KomovaSdkJsonRpcServer } from '../src/index.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -45,7 +45,7 @@ async function runtime(root: string, persistence = true, reasoning?: LlmModelRea
       if (method === 'session.event') events.push(params as SessionEventNotification)
     },
   }
-  const server = new HarnessSdkJsonRpcServer(ctx, transport)
+  const server = new KomovaSdkJsonRpcServer(ctx, transport)
   cleanups.push(() => server.shutdown().then(() => {}))
   return { ctx, server, adapter, events }
 }

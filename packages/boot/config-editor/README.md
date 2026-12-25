@@ -3,13 +3,13 @@ description: "Save active profile configuration and apply it through Loader."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-config-editor
+# @komova/kmv-config-editor
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Save plugin configuration in the active profile patch. If the Harness home patch overrides the config of an entry declared by a bundle or the profile patch, the editor saves it to the home patch instead. Callers can also add a row, remove a row that the profile patch added, and replace the config of a row that is switched off or failed.
+Save plugin configuration in the active profile patch. If the Komova home patch overrides the config of an entry declared by a bundle or the profile patch, the editor saves it to the home patch instead. Callers can also add a row, remove a row that the profile patch added, and replace the config of a row that is switched off or failed.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ Mount this service in a profile application with Loader and `profileContext`. It
 
 ```yaml
 - id: config-editor
-  name: '@deepseek-ai/dsh-config-editor'
+  name: '@komova/kmv-config-editor'
 ```
 
 Use [settings](../../settings/settings/README.md) for forms restricted to live fields. Callers that edit complete configuration can use `ctx.configEditor.edit()`; ordinary fields retain Loader’s normal lifecycle.

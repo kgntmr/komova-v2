@@ -1,6 +1,6 @@
 /** Machine-routable Cua Driver SDK failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Every {@link CuaDriverError} code:
@@ -17,7 +17,7 @@ export const CUA_DRIVER_ERROR_CODES = [
 export type CuaDriverErrorCode = typeof CUA_DRIVER_ERROR_CODES[number]
 
 /** Cua Driver native SDK failure carrying a stable {@link CuaDriverErrorCode}; the SDK's error is its `cause`. */
-export class CuaDriverError extends HarnessError {
+export class CuaDriverError extends KomovaError {
   override readonly code: CuaDriverErrorCode
 
   /**

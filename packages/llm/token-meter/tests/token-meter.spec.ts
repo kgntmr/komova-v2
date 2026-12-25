@@ -1,18 +1,18 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { AssistantStreamAccumulator, createAssistantMessage, createUserMessage, createSystemMessage, type ToolCallId, createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, Message, TokenUsage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session, canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import type { EpochHeader, SessionEvent, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { TokenMeasurement, TokenMeterConfig } from '@deepseek-ai/dsh-token-meter'
-import { checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { AssistantStreamAccumulator, createAssistantMessage, createUserMessage, createSystemMessage, type ToolCallId, createMessage } from '@komova/kmv-llm'
+import type { ContentBlock, Message, TokenUsage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionStore, { type Session, canonicalHeader } from '@komova/kmv-session-store'
+import type { EpochHeader, SessionEvent, SessionSeq as SessionSeqType } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { TokenMeasurement, TokenMeterConfig } from '@komova/kmv-token-meter'
+import { checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

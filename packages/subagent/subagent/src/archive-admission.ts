@@ -4,13 +4,13 @@
  * stop when the Session is archived with its work. Archived ancestors also
  * block later model steps, including when their Sessions have been released.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @komova/kmv-subagent
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionActivity, SessionActivityItem } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { Session, SessionId } from '@komova/kmv-session'
+import type { SessionActivity, SessionActivityItem } from '@komova/kmv-workspace'
 import type { SubagentIdentityProjection } from './projection-types.ts'
 
 /**

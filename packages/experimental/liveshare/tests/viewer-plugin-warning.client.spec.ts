@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ConnectionHandle, ConnectionRpcResult } from '@deepseek-ai/dsh-client-connection/client'
+import type { ConnectionHandle, ConnectionRpcResult } from '@komova/kmv-client-connection/client'
 import { installViewerPluginWarnings, installViewerRpcWarnings } from '../src/client/viewer-plugin-warning.ts'
 
 const t = ((key: string, values?: { plugin?: string }) => key === 'viewer.pluginUnsupported'
@@ -63,7 +63,7 @@ describe('viewer plugin warning', () => {
     const connection: Pick<ConnectionHandle, 'rpc'> = { rpc: { call } }
     const dispose = installViewerRpcWarnings(connection, document, t)
     try {
-      await connection.rpc.call('/timeline', 'locale', 'zh-CN')
+      await connection.rpc.call('/timeline', 'locale', 'en')
       const notices = document.querySelectorAll('[data-liveshare-plugin-warning]')
       expect(notices).toHaveLength(1)
       expect(notices[0]?.textContent).toContain('timeline')
@@ -82,7 +82,7 @@ describe('viewer plugin warning', () => {
       const connection: Pick<ConnectionHandle, 'rpc'> = { rpc: { call } }
       const dispose = installViewerRpcWarnings(connection, document, t)
       try {
-        await connection.rpc.call('/timeline', 'locale', 'zh-CN')
+        await connection.rpc.call('/timeline', 'locale', 'en')
         expect(document.querySelectorAll('[data-liveshare-plugin-warning]')).toHaveLength(0)
       } finally {
         dispose()
@@ -97,7 +97,7 @@ describe('viewer plugin warning', () => {
     const connection: Pick<ConnectionHandle, 'rpc'> = { rpc: { call } }
     const dispose = installViewerRpcWarnings(connection, document, t)
     try {
-      await expect(connection.rpc.call('/timeline', 'locale', 'zh-CN')).rejects.toBeDefined()
+      await expect(connection.rpc.call('/timeline', 'locale', 'en')).rejects.toBeDefined()
       const notices = document.querySelectorAll('[data-liveshare-plugin-warning]')
       expect(notices).toHaveLength(1)
       expect(notices[0]?.textContent).toContain('timeline')

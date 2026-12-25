@@ -2,22 +2,22 @@
  * Host half of the worktree surfaces: the `worktreeUi` Remote that streams a Session's worktree state, records and
  * withdraws its worktree request, drives the creation and restoration the worktree service runs, lists base
  * branches, and reads the archive cleanup of a Session's checkout.
- * @module @deepseek-ai/dsh-client-ui-worktree
+ * @module @komova/kmv-client-ui-worktree
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { WorktreeError } from '@deepseek-ai/dsh-experimental-worktree'
-import type { WorktreeBases, WorktreeCleanup, WorktreeErrorCode } from '@deepseek-ai/dsh-experimental-worktree'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { RemoteErrorCode } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { WorktreeError } from '@komova/kmv-experimental-worktree'
+import type { WorktreeBases, WorktreeCleanup, WorktreeErrorCode } from '@komova/kmv-experimental-worktree'
+import type { Session, SessionEvent, SessionId } from '@komova/kmv-session'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import type { RemoteErrorCode } from '@komova/kmv-typert-protocol'
 import type { WorktreeUiState } from './types.ts'
 import { SessionWatch } from './watch.ts'
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Remote that serves the worktree surfaces of the GUI; present while the worktree service is mounted. */
     worktreeUi: WorktreeUiController

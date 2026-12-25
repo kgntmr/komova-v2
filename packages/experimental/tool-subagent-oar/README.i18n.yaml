@@ -5,48 +5,48 @@
 /:
   en: 85780a9fcc4720e5
   zh: ff5b2d870cf3b73f
-/deepseek-ai-dsh-experimental-tool-subagent-oar:
-  en: 520d9dc51e2b0142
-  zh: 8f332776243107a9
-/deepseek-ai-dsh-experimental-tool-subagent-oar/summary:
+/komova-kmv-experimental-tool-subagent-oar:
+  en: a48c3c668f13d2e4
+  zh: c7441720747f3d9f
+/komova-kmv-experimental-tool-subagent-oar/summary:
   en: eeb535e580132e01
   zh: 918fc55ce2be9581
-/deepseek-ai-dsh-experimental-tool-subagent-oar/table-of-contents:
+/komova-kmv-experimental-tool-subagent-oar/table-of-contents:
   en: d152484eb41ac6b4
   zh: 8d1e20b826450ffe
-/deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package:
-  en: 045000a545e143bb
-  zh: db19a60804c8d561
-/deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package/when-to-choose-it:
-  en: 368805e5bcffeb0a
-  zh: 9340ff5074ada9e1
-/deepseek-ai-dsh-experimental-tool-subagent-oar/use-this-package/minimal-configuration:
-  en: d04b8a922269c27f
-  zh: 9b941735442a85c5
-/deepseek-ai-dsh-experimental-tool-subagent-oar/understand-the-implementation:
+/komova-kmv-experimental-tool-subagent-oar/use-this-package:
+  en: 0bfe60ed5e6bf369
+  zh: 73ef0e922bb368b4
+/komova-kmv-experimental-tool-subagent-oar/use-this-package/when-to-choose-it:
+  en: 15f2b3a645272f9f
+  zh: 37fa1c8bbfb273ad
+/komova-kmv-experimental-tool-subagent-oar/use-this-package/minimal-configuration:
+  en: fc0a03121b86bdd1
+  zh: ccea57af4dbfbd3b
+/komova-kmv-experimental-tool-subagent-oar/understand-the-implementation:
   en: 41555a0244acb746
   zh: 3e7fd7ba1a9c6964
-/deepseek-ai-dsh-experimental-tool-subagent-oar/further-exploration:
-  en: a796236202b695f5
-  zh: 8e76361f31517714
-/deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience:
+/komova-kmv-experimental-tool-subagent-oar/further-exploration:
+  en: fadc582fb934e237
+  zh: 53b81d6fe952f2d5
+/komova-kmv-experimental-tool-subagent-oar/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool:
+/komova-kmv-experimental-tool-subagent-oar/model-experience/external-delegation-tool:
   en: 8febbb031aa0452d
   zh: da3f9011631652da
-/deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/what-the-model-sees:
-  en: 7ec989dffbc0f65e
-  zh: fc734ea0a8801bab
-/deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/token-effect:
+/komova-kmv-experimental-tool-subagent-oar/model-experience/external-delegation-tool/what-the-model-sees:
+  en: 397f15e3eba35b75
+  zh: f252b22f4ee09395
+/komova-kmv-experimental-tool-subagent-oar/model-experience/external-delegation-tool/token-effect:
   en: 33d073eb994d2969
   zh: 320f4a82aa665a46
-/deepseek-ai-dsh-experimental-tool-subagent-oar/model-experience/external-delegation-tool/kv-cache-effect:
+/komova-kmv-experimental-tool-subagent-oar/model-experience/external-delegation-tool/kv-cache-effect:
   en: 7c1ac0b007b2f0ce
   zh: 2332a07c6f8bcbdc
-/deepseek-ai-dsh-experimental-tool-subagent-oar/known-limitations-and-deferred-work:
+/komova-kmv-experimental-tool-subagent-oar/known-limitations-and-deferred-work:
   en: 091f87f15a728f07
   zh: 38911f0af2bb4db0
-/deepseek-ai-dsh-experimental-tool-subagent-oar/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-experimental-tool-subagent-oar/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

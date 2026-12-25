@@ -4,15 +4,15 @@ import { memoryContext } from './context.ts'
 import { fixtureSession } from './fixtures.ts'
 import { Session } from '../src/index.ts'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { EpochHeader, RequestContext, SessionEvent } from '@deepseek-ai/dsh-session'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import type { EpochHeader, RequestContext, SessionEvent } from '@komova/kmv-session'
 import {
   canonicalHeader, headerEquals, requestContextStateDefinition, requestHeaderStateDefinition,
 } from '../src/request-header.ts'
 import { toolHistoryStateDefinition } from '../src/tool-history.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ReasoningEffortId } from '@komova/kmv-llm'
+import type { ToolSchema } from '@komova/kmv-llm'
 
 const CONFIG = { provider: 'mock', model: 'm' }
 

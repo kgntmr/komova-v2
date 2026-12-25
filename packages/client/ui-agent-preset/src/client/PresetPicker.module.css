@@ -10,12 +10,12 @@
 .itemName {
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .itemDesc {
   font-size: 12px;
   line-height: 16px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
   white-space: normal;
 }

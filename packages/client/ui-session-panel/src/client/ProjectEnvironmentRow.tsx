@@ -4,11 +4,11 @@
  * opens its Edit workspace dialog for a reader who may rename the Workspace.
  */
 import { useCallback, type ReactNode } from 'react'
-import { IconCubeOutlineRegular, IconSettingsOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
+import { IconCubeOutlineRegular, IconSettingsOutlineRegular, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { WorkspaceId } from '@komova/kmv-api-workspace-controller/client'
+import { workspaceDisplayTitle } from '@komova/kmv-api-workspace-controller/default-workspace'
 // Type-only: pulls the `useWorkspaces` and `useWorkspaceAccess` standard-hook merges.
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
 import type { ProjectEnvironmentRowProps } from './slots.ts'
 import css from './ProjectEnvironmentRow.module.css'
 

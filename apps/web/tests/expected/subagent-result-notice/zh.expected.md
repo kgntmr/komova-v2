@@ -1,41 +1,41 @@
-- button "子智能体已完成任务 {{clock}}" [expanded]:
-  - text: 子智能体已完成任务
+- button "Subagent run completed {{clock}}" [expanded]:
+  - text: Subagent run completed
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 finished and will do no further work unless you send it more.Its closing message:## Research result The original child reply stays available.
 
-- button "子智能体任务已停止 {{clock}}" [expanded]:
-  - text: 子智能体任务已停止
+- button "Subagent run stopped {{clock}}" [expanded]:
+  - text: Subagent run stopped
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 was stopped before it finished.Its closing message:## Research result The original child reply stays available.
 
-- button "子智能体执行失败 {{clock}}" [expanded]:
-  - text: 子智能体执行失败
+- button "Subagent run failed {{clock}}" [expanded]:
+  - text: Subagent run failed
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 failed before it finished.Its closing message:## Research result The original child reply stays available.
 
-- button "子智能体已达 token 上限 {{clock}}" [expanded]:
-  - text: 子智能体已达 token 上限
+- button "Subagent reached the token limit {{clock}}" [expanded]:
+  - text: Subagent reached the token limit
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 ran out of room before it finished.Its closing message:## Research result The original child reply stays available.
 
-- button "子智能体拒绝执行 {{clock}}" [expanded]:
-  - text: 子智能体拒绝执行
+- button "Subagent declined the task {{clock}}" [expanded]:
+  - text: Subagent declined the task
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 declined the task.Its closing message:## Research result The original child reply stays available.
 
-- button "子智能体已完成任务 {{clock}}" [expanded]:
-  - text: 子智能体已完成任务
+- button "Subagent run completed {{clock}}" [expanded]:
+  - text: Subagent run completed
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent agent-1 finished and will do no further work unless you send it more.It left no closing message.
 
-- button "子任务状态更新 {{clock}}" [expanded]:
-  - text: 子任务状态更新
+- button "Subtask status updated {{clock}}" [expanded]:
+  - text: Subtask status updated
   - time: {{clock}}
-- paragraph: 这条通知触发了本轮回复。
+- paragraph: This notification triggered this response.
 - text: Background subagent finished.

@@ -1,20 +1,20 @@
 import { access, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@deepseek-ai/dsh-experimental-forge'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import WorktreeService, { WorktreeError } from '@deepseek-ai/dsh-experimental-worktree'
-import type { SessionWorktree } from '@deepseek-ai/dsh-experimental-worktree'
+import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@komova/kmv-experimental-forge'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import type { Session, SessionId } from '@komova/kmv-session'
+import WorktreeService, { WorktreeError } from '@komova/kmv-experimental-worktree'
+import type { SessionWorktree } from '@komova/kmv-experimental-worktree'
 import ForgePanelController from '../src/index.ts'
 import type { Config, ForgeLocalDiff, ForgeLocalWriteFile, ForgePanelState } from '../src/index.ts'
 import { GitOutputTooLarge } from '../src/git.ts'
 import {
   bench, commitAt, demo, follow, git, hold, pullUrl, rejectionOf, repository, scratch, sendPrompt, shellTurn, snapshot, startTurn,
-} from './harness.ts'
-import type { Bench, BenchOptions, Follower } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from './komova.ts'
+import type { Bench, BenchOptions, Follower } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -25,7 +25,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 async function project(): Promise<{ root: string; repo: string }> {
-  const { path, remove } = await scratch('dsh-forge-panel-')
+  const { path, remove } = await scratch('kmv-forge-panel-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')
@@ -39,7 +39,7 @@ async function withDefaultBranch(repo: string): Promise<void> {
 }
 
 async function plain(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-plain-')
+  const { path, remove } = await scratch('kmv-forge-plain-')
   cleanups.push(remove)
   return path
 }
@@ -62,7 +62,7 @@ const ready = (state: ForgePanelState): boolean => state.checkout.state === 'rea
 const NO_WORKTREE = { created: null, missing: null, restoration: null }
 
 /** Matches a generated branch name with the worktree service's default prefix. */
-const GENERATED_BRANCH: unknown = expect.stringMatching(/^dsh-[0-9a-f]{8}$/)
+const GENERATED_BRANCH: unknown = expect.stringMatching(/^kmv-[0-9a-f]{8}$/)
 /** Abbreviated commit object name Git prints for HEAD. */
 const COMMIT: unknown = expect.stringMatching(/^[0-9a-f]{7,}$/)
 
@@ -1656,8 +1656,8 @@ describe('forgePanel configuration', () => {
     const opened = await open(await plain())
     await opened.panel.dispose()
     const warning = vi.spyOn(opened.ctx.logger, 'warn').mockImplementation(() => {})
-    const released: Config & { worktreePrefix: string } = { worktreePrefix: 'dsh-' }
-    const custom: Config & { worktreePrefix: string } = { worktreePrefix: 'team/dsh-' }
+    const released: Config & { worktreePrefix: string } = { worktreePrefix: 'kmv-' }
+    const custom: Config & { worktreePrefix: string } = { worktreePrefix: 'team/kmv-' }
 
     const first = opened.ctx.plugin(ForgePanelController, released)
     await first

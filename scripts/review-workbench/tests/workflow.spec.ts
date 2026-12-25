@@ -91,17 +91,17 @@ test('only the isolated path lookup can mint a token, limited to policy contents
   const mint = reviewers.steps.find(s => s.id === 'policy-token')
   expect(mint?.uses).toMatch(/^actions\/create-github-app-token@[0-9a-f]{40}$/)
   expect(mint?.with).toEqual({
-    'client-id': '${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}',
-    'private-key': '${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}',
-    owner: 'deepseek-harness',
-    repositories: 'deepseek-harness-check',
+    'client-id': '${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}',
+    'private-key': '${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}',
+    owner: 'komova',
+    repositories: 'komova-check',
     'permission-contents': 'read',
   })
-  expect(yaml.match(/secrets\.\w+/g)).toEqual(['secrets.DSH_APPROVAL_APP_PRIVATE_KEY'])
+  expect(yaml.match(/secrets\.\w+/g)).toEqual(['secrets.KMV_APPROVAL_APP_PRIVATE_KEY'])
   const checkouts = reviewers.steps.filter(s => s.uses?.startsWith('actions/checkout@'))
   expect(checkouts.map(s => s.with?.ref)).toEqual(['${{ env.CONTROL_REF }}', 'master'])
   expect(checkouts[1]?.with).toMatchObject({
-    repository: 'deepseek-harness/deepseek-harness-check',
+    repository: 'komova/komova-check',
     token: '${{ steps.policy-token.outputs.token }}',
   })
   expect(reviewers.steps.find(s => s.uses?.startsWith('actions/upload-artifact@'))?.with)

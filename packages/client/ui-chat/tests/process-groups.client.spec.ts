@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { ConversationTimelineSnapshot, TurnLocation } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import { SessionSeq } from '@komova/kmv-session/types'
+import type { MessageId } from '@komova/kmv-llm/types'
+import type { ConversationTimelineSnapshot, TurnLocation } from '@komova/kmv-client-ui-conversation/client'
+import { PartialArguments } from '@komova/kmv-util-values'
 import type { ChatConversationViewNode, ChatNode } from '../src/client/contract/chat-nodes.ts'
 import { ChatSnapshotBuilder } from '../src/client/conversation-nodes/chat-snapshot-builder.ts'
 import { ProcessState } from '../src/client/conversation-nodes/process-groups.ts'
@@ -52,7 +52,7 @@ function separator(seq: number, inTurn: boolean): ChatNode<'user'> | ChatNode<'s
   return inTurn ? { ...user, kind: 'steering', data: { ...user.data, kind: 'steering', messageId: 'steer' as MessageId } } : user
 }
 
-function harness(nodes: readonly ChatConversationViewNode[], currentTimeline = timeline) {
+function komova(nodes: readonly ChatConversationViewNode[], currentTimeline = timeline) {
   const builder = new ChatSnapshotBuilder()
   const state = new ProcessState()
   const store = new ConversationGroupStore<ProcessGroupData>()
@@ -196,7 +196,7 @@ describe('Definition-owned Chat process groups', () => {
       ...tool('call', 2, 'write'),
       data: { root: { phase: 'preparing', args: PartialArguments.EMPTY, callId: 'call', name: 'write', turn: 1, step: 1, time: 2, subCalls: [] } },
     }
-    const h = harness([preparing])
+    const h = komova([preparing])
     const group = h.store.entries[0]!
     if (group.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(group.key)
@@ -221,7 +221,7 @@ describe('Definition-owned Chat process groups', () => {
       ...started,
       data: { root: { phase: 'preparing', args, callId: 'call', name, turn: 1, step: 1, time: 2, subCalls: [] } },
     }
-    const h = harness([preparing])
+    const h = komova([preparing])
     const group = h.store.entries[0]!
     if (group.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(group.key)
@@ -249,13 +249,13 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it.each(['process', 'turn', 'input'] as const)('ends the group at a Node declared at %s, whatever its kind', (position) => {
-    const h = harness([tool('before', 4), { ...tool('standalone', 5), groupTree: position }, tool('after', 8)])
+    const h = komova([tool('before', 4), { ...tool('standalone', 5), groupTree: position }, tool('after', 8)])
     expect(h.store.entries.map(entry => entry.kind === 'group' ? 'group' : entry.key)).toEqual(['group', 'standalone', 'group'])
   })
 
   it('regroups when a Node changes its position without changing its kind', () => {
     const middle = tool('middle', 5)
-    const h = harness([tool('before', 4), middle, tool('after', 8)])
+    const h = komova([tool('before', 4), middle, tool('after', 8)])
     expect(h.store.entries.map(entry => entry.kind)).toEqual(['group'])
     h.builder.apply({ upserts: [{ ...middle, groupTree: 'process' }], timeline })
     h.commit()
@@ -271,7 +271,7 @@ describe('Definition-owned Chat process groups', () => {
         answerStep: null, inlineReasoning: false, messageCount: 0, toolCallCount: 1, subagentCount: 0,
       },
     }
-    const h = harness([control, tool('first', 6), tool('after', 8)])
+    const h = komova([control, tool('first', 6), tool('after', 8)])
     expect(h.store.entries.map(entry => entry.kind)).toEqual(['node', 'group'])
     expect(h.store.entries[0]).toEqual({ kind: 'node', key: control.key })
   })
@@ -286,7 +286,7 @@ describe('Definition-owned Chat process groups', () => {
         answerStep: null, inlineReasoning: false, messageCount: 0, toolCallCount: 1, subagentCount: 0,
       },
     }
-    const h = harness([tool('reply', 6), control, tool('after', 8)])
+    const h = komova([tool('reply', 6), control, tool('after', 8)])
     expect(h.snapshot.order).toEqual(['control', 'reply', 'after'])
     expect(h.store.entries.map(entry => entry.kind)).toEqual(['node', 'group'])
     expect(h.store.entries[0]).toEqual({ kind: 'node', key: control.key })
@@ -298,7 +298,7 @@ describe('Definition-owned Chat process groups', () => {
   it('retains a group through repeated prepends and a later append', () => {
     const b = tool('b', 4)
     const c = tool('c', 6)
-    const h = harness([b, c])
+    const h = komova([b, c])
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)
@@ -320,7 +320,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it.each(['reply', 'steering'] as const)('keeps a %s boundary between newly loaded work and an existing group', (boundary) => {
-    const h = harness([tool('retained', 4)])
+    const h = komova([tool('retained', 4)])
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)
@@ -335,7 +335,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('splits an extended group without reusing one identity for two groups', () => {
-    const h = harness([tool('b', 4), tool('c', 6)])
+    const h = komova([tool('b', 4), tool('c', 6)])
     h.builder.apply({ upserts: [tool('a', 2)], timeline })
     h.commit()
     h.builder.apply({ upserts: [separator(5, true)], timeline })
@@ -348,7 +348,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('resegments only the changed Turn without notifying historical Node or Group sources', () => {
-    const h = harness([tool('history', 2), tool('live', 12, 'read', secondTurn)], twoTurns)
+    const h = komova([tool('history', 2), tool('live', 12, 'read', secondTurn)], twoTurns)
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)
@@ -380,7 +380,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('closes only the ended Turn without reading another Turn or rebuilding roots', () => {
-    const h = harness([tool('history', 2), tool('live', 12, 'bash', secondTurn)], twoTurns)
+    const h = komova([tool('history', 2), tool('live', 12, 'bash', secondTurn)], twoTurns)
     const roots = h.store.entries
     const ended: TurnLocation = {
       ...secondTurn, status: 'closed',
@@ -404,7 +404,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('splits and rejoins one Turn when an unscoped separator enters and leaves its order', () => {
-    const h = harness([tool('a', 2), tool('b', 4)])
+    const h = komova([tool('a', 2), tool('b', 4)])
     const boundary = separator(3, false)
     h.builder.apply({ upserts: [boundary], timeline })
     const split = h.builder.groupInput()
@@ -421,7 +421,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('moves a group head between Turns in one atomic group update', () => {
-    const h = harness([tool('moving', 2), tool('second', 12, 'bash', secondTurn)], twoTurns)
+    const h = komova([tool('moving', 2), tool('second', 12, 'bash', secondTurn)], twoTurns)
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     h.builder.apply({ upserts: [tool('moving', 2, 'bash', secondTurn)], timeline: twoTurns })
@@ -432,7 +432,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('rereads only the changed group on a content update', () => {
-    const h = harness([tool('history', 2, 'read'), separator(3, true), tool('live', 4)])
+    const h = komova([tool('history', 2, 'read'), separator(3, true), tool('live', 4)])
     const history = h.store.entries[0]!
     if (history.kind !== 'group') throw new Error('expected group')
     const previous = h.store.groupSource(history.key).getSnapshot()
@@ -458,7 +458,7 @@ describe('Definition-owned Chat process groups', () => {
     const a = tool('a', 2, 'read')
     const b = tool('b', 3)
     const c = tool('c', 4)
-    const h = harness([a, b, c, separator(5, true), tool('later', 6)])
+    const h = komova([a, b, c, separator(5, true), tool('later', 6)])
     const first = h.store.entries[0]!
     const last = h.store.entries[2]!
     if (first.kind !== 'group' || last.kind !== 'group') throw new Error('expected groups')
@@ -476,7 +476,7 @@ describe('Definition-owned Chat process groups', () => {
 
   it('restores live detail when replacement removes a closing separator', () => {
     const a = tool('a', 2)
-    const h = harness([a, separator(3, false)])
+    const h = komova([a, separator(3, false)])
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)
@@ -490,7 +490,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('splits reasoning from replies and starts later groups after tools and steering in one Step', () => {
-    const { store } = harness([separator(0, true), assistant('think', 'progress'), tool('a', 3), separator(4, true), tool('b', 5)])
+    const { store } = komova([separator(0, true), assistant('think', 'progress'), tool('a', 3), separator(4, true), tool('b', 5)])
     expect(store.entries.map(entry => entry.kind)).toEqual(['node', 'group', 'node', 'group', 'node', 'group'])
     const groups = store.entries.filter(entry => entry.kind === 'group')
     expect(groups).toHaveLength(3)
@@ -503,7 +503,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('updates live detail without replacing roots or members and closes on the first reply', () => {
-    const h = harness([assistant('first thought')])
+    const h = komova([assistant('first thought')])
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)
@@ -529,7 +529,7 @@ describe('Definition-owned Chat process groups', () => {
   it('keeps a no-Turn row between groups and repairs membership on replacement', () => {
     const a = tool('a', 2)
     const b = tool('b', 4)
-    const h = harness([a, separator(3, false), b])
+    const h = komova([a, separator(3, false), b])
     expect(h.store.entries.map(entry => entry.kind)).toEqual(['group', 'node', 'group'])
     const removed = h.store.entries[2]!
     if (removed.kind !== 'group') throw new Error('expected group')
@@ -549,7 +549,7 @@ describe('Definition-owned Chat process groups', () => {
   })
 
   it('closes an active group on a lifecycle-only update', () => {
-    const h = harness([tool('a', 2)])
+    const h = komova([tool('a', 2)])
     const first = h.store.entries[0]!
     if (first.kind !== 'group') throw new Error('expected group')
     const source = h.store.groupSource(first.key)

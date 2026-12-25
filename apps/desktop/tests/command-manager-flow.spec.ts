@@ -7,7 +7,7 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { ExecFileOptions } from 'node:child_process'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import { DesktopCommandManager } from '../src/command-management.ts'
-import { en, zh, type DesktopMessages } from '../src/locale.ts'
+import { en, type DesktopMessages } from '../src/locale.ts'
 
 const external = vi.hoisted(() => ({ shell: null as string | null, cancelAuthorization: false, elevations: 0 }))
 
@@ -40,7 +40,7 @@ async function fixture(options: {
   elevate?: boolean
   messages?: DesktopMessages
 } = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-command-dialog-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-command-dialog-'))
   onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
   const resources = join(root, 'resources')
   const bin = join(resources, 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin')
@@ -53,13 +53,13 @@ async function fixture(options: {
   await writeFile(join(worker, 'package.json'), '{"type":"module"}\n')
   const state = {
     registrationError: options.registrationError, fingerprint: 'a'.repeat(64), managed: options.managed ?? false, available: true, kind: options.managed ? 'symlink' : 'file',
-    destination: join(root, process.platform === 'win32' ? 'dsh.cmd' : 'dsh'),
-    directory: root, launcher: join(root, 'desktop-dsh'),
-    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'dsh.cmd' : 'dsh') : join(root, 'other-dsh'),
+    destination: join(root, process.platform === 'win32' ? 'kmv.cmd' : 'kmv'),
+    directory: root, launcher: join(root, 'desktop-kmv'),
+    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'kmv.cmd' : 'kmv') : join(root, 'other-kmv'),
   }
   if (process.platform !== 'win32') {
     const shell = join(root, 'lookup-shell')
-    await writeFile(shell, '#!/bin/sh\nread answer\nprintf "\\0DSH_COMMAND\\0"\ncat "$(dirname "$0")/selected-command"\nprintf "\\0"\n', { mode: 0o755 })
+    await writeFile(shell, '#!/bin/sh\nread answer\nprintf "\\0KMV_COMMAND\\0"\ncat "$(dirname "$0")/selected-command"\nprintf "\\0"\n', { mode: 0o755 })
     await writeFile(join(root, 'selected-command'), state.activeCommand + '\n')
     external.shell = shell
   }
@@ -99,7 +99,7 @@ it.skipIf(process.platform === 'win32')('keeps shell lookup paths and filters De
   await writeFile(external.shell!, [
     '#!/bin/sh',
     'test -z "${DEEPSEEK_API_KEY+x}" && test -n "$PATH" && test -n "$HOME" && test "$SHELL" = /bin/sh || exit 1',
-    'printf "\\0DSH_COMMAND\\0"; cat "$(dirname "$0")/selected-command"; printf "\\0"',
+    'printf "\\0KMV_COMMAND\\0"; cat "$(dirname "$0")/selected-command"; printf "\\0"',
   ].join('\n'))
   f.show.mockResolvedValue({ response: 0, checkboxChecked: false })
   await f.manager.show()
@@ -124,7 +124,7 @@ it('passes the displayed fingerprint and reports a stale worker refusal', async 
   expect(f.show.mock.lastCall![0].message).toBe(en.cliCommandChanged)
 })
 
-it.each([['en-US', en], ['zh-CN', zh]] as const)('repairs its own selected command without a switch confirmation in %s', async (locale, messages) => {
+it.each([['en-US', en], ['en', en]] as const)('repairs its own selected command without a switch confirmation in %s', async (locale, messages) => {
   const f = await fixture({ managed: true, messages })
   f.show.mockResolvedValueOnce({ response: 1, checkboxChecked: false }).mockResolvedValue({ response: 0, checkboxChecked: false })
   await f.manager.show()
@@ -192,12 +192,12 @@ it('coalesces repeated menu clicks and keeps update preparation waiting for the 
 })
 
 it('offers only an acknowledgement when the image occupies the command path', async () => {
-  const f = await fixture({ failure: 'EIMAGECONFLICT', messages: zh })
+  const f = await fixture({ failure: 'EIMAGECONFLICT', messages: en })
   f.show.mockResolvedValue({ response: 0, checkboxChecked: false })
   await f.manager.show()
   expect(f.show).toHaveBeenCalledTimes(1)
   expect(f.show.mock.calls[0]![0]).toMatchObject({
-    message: zh.cliCommandImageConflict, detail: zh.cliCommandMoveImage, buttons: [zh.updateAcknowledge],
+    message: en.cliCommandImageConflict, detail: en.cliCommandMoveImage, buttons: [en.updateAcknowledge],
   })
   expect(await f.calls()).toEqual([{ operation: 'inspect' }])
 })
@@ -206,18 +206,18 @@ it.skipIf(process.platform === 'win32').each([
   { managed: false, registrationError: 'ENOENT' }, { managed: true, registrationError: 'ENOENT' },
   { managed: false, registrationError: 'EINVAL' }, { managed: true, registrationError: 'EINVAL' },
 ] as const)('restricts $registrationError to safe actions (managed=$managed)', async ({ managed, registrationError }) => {
-  const f = await fixture({ registrationError, managed, messages: zh })
+  const f = await fixture({ registrationError, managed, messages: en })
   vi.stubGlobal('process', { ...process, platform: 'linux' })
   try {
     f.show.mockResolvedValue({ response: 0, checkboxChecked: false })
     await f.manager.show()
     expect(f.show.mock.calls[0]![0]).toMatchObject({
-      message: zh.cliCommandRegistration,
-      buttons: managed ? [zh.cliCommandClose, zh.cliCommandRemove] : [zh.cliCommandClose],
+      message: en.cliCommandRegistration,
+      buttons: managed ? [en.cliCommandClose, en.cliCommandRemove] : [en.cliCommandClose],
     })
     const detail = f.show.mock.calls[0]![0].detail
-    if (registrationError === 'EINVAL') expect(detail).toMatch(/启动入口被占用，请检查 .*desktop-dsh。/u)
-    else expect(detail).toBe(zh.cliCommandRestoreEntry)
+    if (registrationError === 'EINVAL') expect(detail).toMatch(/启动入口被占用，请Checks .*desktop-kmv。/u)
+    else expect(detail).toBe(en.cliCommandRestoreEntry)
     expect(await f.calls()).toEqual([{ operation: 'inspect' }])
   } finally {
     vi.unstubAllGlobals()

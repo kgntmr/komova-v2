@@ -3,7 +3,7 @@ description: "由技能激活的 Office 工具，用于查看文档页面、转�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-document
+# @komova/kmv-tool-document
 
 [English](README.md) | 中文
 
@@ -25,15 +25,15 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)在 Desktop、普通 `dsh web` 和 SDK 中随 `office-kit` 挂载此插件；Web bundle 中由 `standard` 和 `ptc` Agent 预设包含它，`minimal` 预设不包含。加载任一配置的 [Office 技能](../../skill/skill-office/README.zh.md)后，三个工具从模型的下一步起全部激活，无论技能由模型调用 `skill`、PTC 嵌套调用，还是用户以 `/office` 等方式直接调用。加载失败或加载其他技能不会激活工具。激活前调用返回 `UNKNOWN_TOOL`。
+[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)在 Desktop、普通 `kmv web` 和 SDK 中随 `office-kit` 挂载此插件；Web bundle 中由 `standard` 和 `ptc` Agent 预设包含它，`minimal` 预设不包含。加载任一配置的 [Office 技能](../../skill/skill-office/README.zh.md)后，三个工具从模型的下一步起全部激活，无论技能由模型调用 `skill`、PTC 嵌套调用，还是用户以 `/office` 等方式直接调用。加载失败或加载其他技能不会激活工具。激活前调用返回 `UNKNOWN_TOOL`。
 
-激活只匹配 `activationSkills` 中列出的技能名，因此须同时挂载 [`@deepseek-ai/dsh-skill-office`](../../skill/skill-office/README.zh.md)，或其他注册了同名技能的 provider；否则三个工具永远不会出现。
+激活只匹配 `activationSkills` 中列出的技能名，因此须同时挂载 [`@komova/kmv-skill-office`](../../skill/skill-office/README.zh.md)，或其他注册了同名技能的 provider；否则三个工具永远不会出现。
 
 工具在每次调用时读取 Office 套件服务。Kit 缺失时，调用以该服务的 `unavailable` 消息失败；服务不存在时，调用以 `The document converter is unavailable.` 失败。每个 `unavailable` 失败都提示模型告知用户，或在原因可能是暂时的（例如输出存储已满或服务正在卸载）时稍后重试，并且不改用系统 soffice、npx 或其他转换工具。调用指定了 `renderer: poppler` 时，提示改为 `Omit renderer, or choose libreoffice.`
 
 ```yaml
-- name: '@deepseek-ai/dsh-office-kit'
-- name: '@deepseek-ai/dsh-tool-document'
+- name: '@komova/kmv-office-kit'
+- name: '@komova/kmv-tool-document'
   config:
     maxImages: 20
 ```
@@ -50,7 +50,7 @@ kind: "package-reference"
 
 输入相对 Session 工作目录解析，并沿用文件系统后端的读取权限，与 `read` 和 Office 预览一致，因此可以读取工作区外的文件。输入扩展名决定文档类别。`document_convert` 接受 Word、Excel 和 PowerPoint 文档：Word 可导出 pdf、docx、odt 或 txt；Excel 可导出 pdf、xlsx、ods 或 csv；PowerPoint 可导出 pdf、pptx 或 odp。多工作表工作簿导出 CSV 时必须指定工作表名。`document_recalculate` 接受 xls、xlsx 和 ods 工作簿，输出必须为 xlsx 或 ods。`document_render` 还接受 PDF。其可选参数 `renderer` 指定只使用 `libreoffice` 或 `poppler`；`poppler` 只渲染 PDF，因此工具对其他输入在访问文件系统前即以 `INVALID_ARGS` 拒绝。未指定 `renderer` 时，Office 套件按其 [`renderers`](../office-kit/README.zh.md#use-this-package) 中该输入类型的顺序使用第一个可用的后端，PDF 默认先用 Poppler，再用 LibreOffice。结果记录实际使用的后端。
 
-转换和重算结果给出 Office 套件私有[输出存储](../office-kit/README.zh.md#use-this-package)中位于 Harness 主目录下的一个文件；模型用 shell 复制它，因此文件落在哪里由 shell 的沙箱和审批决定。文件系统后端无法读取 Host 文件时（例如 SSH 工作区），这两个工具在转换前即失败；渲染不受影响。
+转换和重算结果给出 Office 套件私有[输出存储](../office-kit/README.zh.md#use-this-package)中位于 Komova 主目录下的一个文件；模型用 shell 复制它，因此文件落在哪里由 shell 的沙箱和审批决定。文件系统后端无法读取 Host 文件时（例如 SSH 工作区），这两个工具在转换前即失败；渲染不受影响。
 
 失败的调用在 `tool/result` 上记录结构化的 `name` 和 `code`。Office 套件的失败转为带对应 `OfficeToolErrorCode` 的 `OfficeToolError`，并把 `OfficeKitError` 保留为 `cause`：`OFFICE_UNAVAILABLE`（Office 服务不存在时也是它）、`OFFICE_BUSY`、`OFFICE_INPUT_TOO_LARGE`、`OFFICE_OUTPUT_TOO_LARGE`、`OFFICE_INVALID_DOCUMENT`、`OFFICE_UNSUPPORTED_FORMAT`、`OFFICE_INVALID_REQUEST`、`OFFICE_INVALID_OUTPUT`、`OFFICE_TIMEOUT`、`OFFICE_SOURCE_CHANGED`，套件代码 `failed` 对应 `OFFICE_CONVERSION_FAILED`。工具自身也抛出 `OfficeToolError`：渲染出的图片超过存储的单图字节上限时为 `OFFICE_OUTPUT_TOO_LARGE`，执行环境读不到转换输出时为 `OFFICE_UNSUPPORTED_REMOTE_WORKSPACE`，模型路由未声明图片输入时为 `MODEL_DOES_NOT_SUPPORT_IMAGES`。schema 无法表达的参数检查（包括操作不接受的输入扩展名）抛出 `ToolArgsError`（`INVALID_ARGS`），消息带 `invalid arguments: ` 前缀。不在 Agent step 中调用、没有附件存储或无法解析模型路由时抛出 `ToolContextUnavailableError`（`TOOL_CONTEXT_UNAVAILABLE`）。输入不存在时抛出 `FsError` `FS_NOT_FOUND`，输入不是普通文件时为 `FS_NOT_REGULAR_FILE`，其他文件系统失败保留各自的 `FsError` 代码。附件存储的拒绝保留其 `AttachmentError` 代码，并在消息前加上操作和路径。其他失败（包括取消）原样传递。
 

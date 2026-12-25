@@ -1,5 +1,5 @@
 /**
- * `node:events`: a minimal EventEmitter with the members harness code uses.
+ * `node:events`: a minimal EventEmitter with the members Komova code uses.
  * Emission order and listener identity follow Node; anything beyond the basic
  * on/once/off/emit set throws.
  */
@@ -13,7 +13,7 @@ type Listener = (...args: unknown[]) => void
  */
 type OnceWrapper = Listener & { listener: Listener }
 
-/** The `node:events` subset the harness registers on: add, remove, and emit. */
+/** The `node:events` subset Komova registers on: add, remove, and emit. */
 export class EventEmitter {
   private readonly registry = new Map<string, Listener[]>()
 

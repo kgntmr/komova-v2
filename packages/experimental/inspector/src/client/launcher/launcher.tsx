@@ -1,16 +1,16 @@
 /** Floating launcher at the window's right edge that lists retained Host CPU captures and counts the unviewed ones. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { IconGaugeOutlineRegular, IconInspectOutlineRegular, IconRefreshOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { IconGaugeOutlineRegular, IconInspectOutlineRegular, IconRefreshOutlineRegular, Menu, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { MenuEntry } from '@komova/kmv-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-locale/client'
 import type { StallProfileSummary } from '../../shared/stalls.ts'
-import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 import css from './launcher.module.css'
 
 const NS = 'inspectorLauncher'
@@ -21,10 +21,10 @@ const OPEN_PANEL_ID = 'open-inspector'
 /** Badge above this value reads as `99+`. */
 const BADGE_CAP = 99
 /** Viewed capture keys survive reloads of this tab; keys carry the capture time, so a Worker restart reusing ids starts unviewed. */
-const VIEWED_STORAGE_KEY = 'dsh.experimental-inspector.viewed-captures.v0'
+const VIEWED_STORAGE_KEY = 'kmv.experimental-inspector.viewed-captures.v0'
 
 /** The dragged launcher position survives reloads and is shared by the tabs of one browser profile. */
-const POSITION_STORAGE_KEY = 'dsh.experimental-inspector.launcher-position.v0'
+const POSITION_STORAGE_KEY = 'kmv.experimental-inspector.launcher-position.v0'
 /** Vertical pointer travel, in CSS pixels, that turns a press into a drag. */
 const DRAG_THRESHOLD = 4
 /** The same travel for a finger, which moves during a tap; browsers still click after a touch that travelled this far. */
@@ -314,7 +314,7 @@ function InspectorLauncher({ t, listCaptures, markViewed, openPanel, useUnread, 
  * @param openPanel - Entry-owned request that shows the bottom panel and, given a capture, loads it in Performance.
  */
 export function registerInspectorLauncher(ctx: Context, openPanel: (capture?: StallProfileSummary) => void): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register(NS, { en }))
   ctx.slots.inject('shell.overlay', () => {
     const unread = createSnapshotStore(0)
     let latest: readonly StallProfileSummary[] = []

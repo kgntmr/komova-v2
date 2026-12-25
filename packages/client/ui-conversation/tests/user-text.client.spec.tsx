@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import type { ComponentProps } from 'react'
 import { UserText } from '../src/client/user-text/UserText.tsx'
 import { UserTextRegistry } from '../src/client/conversation/user-text-registry.ts'
@@ -73,9 +73,9 @@ describe('UserText projection', () => {
   })
 
   it('keeps decorated text inline and preserves whitespace between references', () => {
-    const host = project('反反复复 /dsh-acp-test @执行几个命令测试', ['执行几个命令测试'], ['dsh-acp-test'])
+    const host = project('反反复复 /kmv-acp-test @执行几个命令Tests', ['执行几个命令Tests'], ['kmv-acp-test'])
     expect(host.querySelectorAll('div').length).toBe(0)
-    expect(host.textContent).toBe('反反复复 /dsh-acp-test 执行几个命令测试')
+    expect(host.textContent).toBe('反反复复 /kmv-acp-test 执行几个命令Tests')
     const chips = host.querySelectorAll('[data-ref-chip]')
     expect([...chips].map(c => c.getAttribute('data-ref-chip'))).toEqual(['skill', 'session'])
     // The whitespace between tokens survives as its own inline run.
@@ -85,26 +85,26 @@ describe('UserText projection', () => {
   })
 
   it('folds the wire session form to its label with the session glyph', () => {
-    const host = project('看看 @[查看并分析图片](dsh-session:InNlc3Npb24tNDM0) 的结论')
+    const host = project('看看 @[Inspect and 分析Image](kmv-session:InNlc3Npb24tNDM0) 的结论')
     const chip = host.querySelector('[data-ref-chip="session"]')!
-    expect(chip.textContent).toBe('查看并分析图片')
-    expect(chip.getAttribute('title')).toBe('@[查看并分析图片](dsh-session:InNlc3Npb24tNDM0)')
+    expect(chip.textContent).toBe('Inspect and 分析Image')
+    expect(chip.getAttribute('title')).toBe('@[Inspect and 分析Image](kmv-session:InNlc3Npb24tNDM0)')
     expect(chip.querySelector('svg')).not.toBeNull()
-    expect(host.textContent).toBe('看看 查看并分析图片 的结论')
+    expect(host.textContent).toBe('看看 Inspect and 分析Image 的结论')
   })
 
   it('prefers the wire fold over the bare-token scan on the same range', () => {
-    const host = project('@[a](dsh-session:x)', [])
+    const host = project('@[a](kmv-session:x)', [])
     expect(host.querySelectorAll('[data-ref-chip]').length).toBe(1)
     expect(host.querySelector('[data-ref-chip="session"]')!.textContent).toBe('a')
   })
 
   it('decorates recall-associated labels, files, folders, and quoted paths', () => {
-    const host = project('@会话一 说 @src/deep/file.txt 与 @dir/ 与 @"a b.md"', ['会话一'])
+    const host = project('@Session一 说 @src/deep/file.txt 与 @dir/ 与 @"a b.md"', ['Session一'])
     const kinds = [...host.querySelectorAll('[data-ref-chip]')].map(c =>
       [c.getAttribute('data-ref-chip'), c.textContent])
     expect(kinds).toEqual([
-      ['session', '会话一'],
+      ['session', 'Session一'],
       ['file', 'file.txt'],
       ['folder', 'dir'],
       ['file', 'a b.md'],
@@ -143,17 +143,17 @@ describe('UserText projection', () => {
   })
 
   it('leaves slash paths undecorated even for a resolved name: a /name token ends at whitespace', () => {
-    const text = '测试一下ui，不用管我：\n/nfs-hg/xxx/yyy 与 /root-dir/ 和 /plan.md'
+    const text = 'Tests一下ui，不用管我：\n/nfs-hg/xxx/yyy 与 /root-dir/ and /plan.md'
     const host = project(text, [], ['nfs-hg', 'root-dir', 'plan'])
     expect(host.querySelectorAll('[data-ref-chip]').length).toBe(0)
     expect(host.textContent).toBe(text)
   })
 
   it('prefers the longer recall label when one nests inside another', () => {
-    const host = project('@会话一 收尾', ['会话', '会话一'])
+    const host = project('@Session一 收尾', ['Session', 'Session一'])
     const chips = [...host.querySelectorAll('[data-ref-chip="session"]')]
-    expect(chips.map(c => c.textContent)).toEqual(['会话一'])
-    expect(host.textContent).toBe('会话一 收尾')
+    expect(chips.map(c => c.textContent)).toEqual(['Session一'])
+    expect(host.textContent).toBe('Session一 收尾')
   })
 
   it('falls back to the raw quoted label when the path has no basename', () => {
@@ -198,9 +198,9 @@ describe('UserText projection', () => {
   })
 
   it('renders undecorated text as one inline run', () => {
-    const host = project('纯文本，无引用')
+    const host = project('Plain text，无引用')
     expect(host.querySelectorAll('div').length).toBe(0)
     expect(host.querySelectorAll('[data-ref-chip]').length).toBe(0)
-    expect(host.textContent).toBe('纯文本，无引用')
+    expect(host.textContent).toBe('Plain text，无引用')
   })
 })

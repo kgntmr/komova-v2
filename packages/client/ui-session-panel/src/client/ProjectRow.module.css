@@ -15,7 +15,7 @@
 }
 
 .folder:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 1px;
 }
 
@@ -31,7 +31,7 @@
   flex: 1 1 0;
   min-width: 5em;
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-overflow: ellipsis;
 }
 
@@ -66,7 +66,7 @@
   inset-inline-start: -7px;
   top: 0;
   bottom: 0;
-  border-inline-start: 1px solid var(--dsw-alias-border-l3);
+  border-inline-start: 1px solid var(--kmw-alias-border-l3);
   pointer-events: none;
   content: '';
 }
@@ -77,12 +77,12 @@
   box-sizing: border-box;
   width: 7px;
   height: 14.5px;
-  border-block-end: 1px solid var(--dsw-alias-border-l3);
-  border-end-start-radius: var(--dsw-radius-xs);
+  border-block-end: 1px solid var(--kmw-alias-border-l3);
+  border-end-start-radius: var(--kmw-radius-xs);
 }
 
 /* A folder the Host does not have now: its icon turns to the warning triangle
    in the warning color of the section's unavailable worktree row. */
 .gone [data-row-part='icon'] {
-  color: var(--dsw-alias-state-warn-primary);
+  color: var(--kmw-alias-state-warn-primary);
 }

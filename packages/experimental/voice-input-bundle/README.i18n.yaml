@@ -5,33 +5,33 @@
 /:
   en: a610a36da32c92ad
   zh: 19434bfe1701828d
-/deepseek-ai-dsh-experimental-voice-input-bundle:
-  en: 338585d3575a8f90
-  zh: 22a493cbeefec8f0
-/deepseek-ai-dsh-experimental-voice-input-bundle/summary:
+/komova-kmv-experimental-voice-input-bundle:
+  en: 03315c5f450a117a
+  zh: 1818d21ead0bf62b
+/komova-kmv-experimental-voice-input-bundle/summary:
   en: 1c29181a3fd5793f
   zh: 7cf08ce00f2f6f59
-/deepseek-ai-dsh-experimental-voice-input-bundle/table-of-contents:
+/komova-kmv-experimental-voice-input-bundle/table-of-contents:
   en: d152484eb41ac6b4
   zh: 364c80ee00a374ff
-/deepseek-ai-dsh-experimental-voice-input-bundle/use-this-package:
-  en: ff9c90b51963948a
-  zh: 3d55ec437ac874f0
-/deepseek-ai-dsh-experimental-voice-input-bundle/understand-the-implementation:
-  en: 5bfdbed7273d1c6d
-  zh: ae98b1fe3945147e
-/deepseek-ai-dsh-experimental-voice-input-bundle/further-exploration:
-  en: 5c64426add9d79d6
-  zh: 4e06aa2ead8d2ccd
-/deepseek-ai-dsh-experimental-voice-input-bundle/model-experience:
+/komova-kmv-experimental-voice-input-bundle/use-this-package:
+  en: 6937b4994bf1ae5c
+  zh: 2ca2ad7ec10c14ef
+/komova-kmv-experimental-voice-input-bundle/understand-the-implementation:
+  en: 497601bf4eeb0ad1
+  zh: 102a4e3610b90325
+/komova-kmv-experimental-voice-input-bundle/further-exploration:
+  en: 42bbcb5e5f8026da
+  zh: 40de0216667d2f5d
+/komova-kmv-experimental-voice-input-bundle/model-experience:
   en: 3c5a85f8b7129ce8
   zh: d5f491ca88d9a810
-/deepseek-ai-dsh-experimental-voice-input-bundle/model-experience/kv-cache-effect:
+/komova-kmv-experimental-voice-input-bundle/model-experience/kv-cache-effect:
   en: b5ec79db2e1d0dbc
   zh: e5aff567ae5ee6fc
-/deepseek-ai-dsh-experimental-voice-input-bundle/known-limitations-and-deferred-work:
-  en: 5902690fdf87d30f
-  zh: 2c25dd18bd5859a5
-/deepseek-ai-dsh-experimental-voice-input-bundle/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-experimental-voice-input-bundle/known-limitations-and-deferred-work:
+  en: 36107428b07b669a
+  zh: 7b8b9417c5c64259
+/komova-kmv-experimental-voice-input-bundle/known-limitations-and-deferred-work/dev-note:
   en: 0225ba087c5266f3
   zh: 4e706f1b2b984e63

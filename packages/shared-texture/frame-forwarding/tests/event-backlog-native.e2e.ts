@@ -9,20 +9,20 @@
  * Each case stalls the JavaScript thread with `Atomics.wait` inside a receiver callback, so native threads queue events
  * that nothing dispatches, and ends the stall on a producer's signal file rather than after a fixed time.
  *
- * Prerequisites: build the addon with `pnpm --filter @deepseek-ai/dsh-desktop run build:native`, on Windows
+ * Prerequisites: build the addon with `pnpm --filter @komova/kmv-desktop run build:native`, on Windows
  * from a Visual Studio x64 developer environment (vcvarsall); on macOS the Xcode command line tools provide clang++.
  * The suite compiles its producer with the same toolchain and skips itself when the addon is missing.
  */
-import type { SharedTextureNativeSink, SharedTextureService } from '@deepseek-ai/dsh-shared-texture'
+import type { SharedTextureNativeSink, SharedTextureService } from '@komova/kmv-shared-texture'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { FrameForwarder } from '../src/host/forwarder.ts'
 import type { FrameForwardingReceiver } from '../src/host/native.ts'
 import type { FrameChannelState, FrameConnectionId, FrameForwardingEvent } from '../src/types.ts'
 import {
   blockUntil, corruptTx, createChannel, killProducers, nativeSupported, ofConnection, pendingLimit, pendingLimitText, sequence,
-  setupHarness, signalled, signalPrefix, startProducer, teardownHarness, within,
-  type Channel, type ChannelOptions, type Event, type Harness, type Producer,
-} from './backlog-harness.ts'
+  setupKomova, signalled, signalPrefix, startProducer, teardownKomova, within,
+  type Channel, type ChannelOptions, type Event, type Komova, type Producer,
+} from './backlog-komova.ts'
 
 const connection = (value: number) => value as FrameConnectionId
 const range = (length: number) => Array.from({ length }, (_, index) => index)
@@ -31,17 +31,17 @@ const indexOf = (events: readonly Event[], type: Event['type'], connectionId: nu
   events.findIndex(event => event.type === type && 'connectionId' in event && event.connectionId === connectionId)
 
 describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwarding receiver', () => {
-  let harness: Harness | undefined
+  let komova: Komova | undefined
   const receivers: FrameForwardingReceiver[] = []
-  beforeAll(async () => { harness = await setupHarness() }, 180_000)
+  beforeAll(async () => { komova = await setupKomova() }, 180_000)
   afterEach(async () => {
     await Promise.all(receivers.splice(0).map(async receiver => within(receiver.close(), 10_000)))
-    if (harness) await killProducers(harness)
+    if (komova) await killProducers(komova)
   }, 30_000)
-  afterAll(async () => { await teardownHarness(harness) }, 30_000)
+  afterAll(async () => { await teardownKomova(komova) }, 30_000)
 
   function open(hook?: (event: Event, receiver: FrameForwardingReceiver) => void, options?: ChannelOptions): Channel {
-    const channel = createChannel(harness!, hook, options)
+    const channel = createChannel(komova!, hook, options)
     receivers.push(channel.receiver)
     return channel
   }
@@ -52,7 +52,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
    * receiver ended and drained the first one. The successor then sends three messages and leaves when asked.
    */
   async function stalledFlood(messages: number, after: 'goodbye' | 'hold') {
-    const h = harness!
+    const h = komova!
     const successorSignal = signalPrefix(h)
     let successor: Producer | undefined
     let stalled: boolean | undefined
@@ -115,7 +115,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
   })
 
   it('sends drained for a connection ended at the limit only after JavaScript releases its frame', async () => {
-    const h = harness!
+    const h = komova!
     const signal = signalPrefix(h)
     let held: Extract<Event, { type: 'frame' }> | undefined
     let stalled: boolean | undefined
@@ -141,7 +141,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
   })
 
   it('closes a FrameForwarder channel as failed after its producer exceeds the limit', async () => {
-    const h = harness!
+    const h = komova!
     const signal = signalPrefix(h)
     const states: FrameChannelState[] = []
     const warnings: string[] = []
@@ -186,7 +186,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
   })
 
   it('coalesces credential refusals made while JavaScript is blocked into one rejected event, then admits a producer', async () => {
-    const h = harness!
+    const h = komova!
     const channel = open()
     const bad = corruptTx(channel.receiver.tx)
     const signals = [signalPrefix(h), signalPrefix(h)]
@@ -210,7 +210,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
   })
 
   it('delivers between one and N rejected events for N refusals while JavaScript keeps dispatching', async () => {
-    const h = harness!
+    const h = komova!
     const channel = open()
     const refuser = startProducer(h, corruptTx(channel.receiver.tx), 'refuse', { count: 20, 'max-ms': 30_000 })
     await refuser.exited
@@ -229,7 +229,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
     { messages: 2000, barrier: 'closed' },
     { messages: 200, barrier: 'sent' },
   ])('closes promptly while JavaScript has not dispatched the events of $messages messages', async ({ messages, barrier }) => {
-    const h = harness!
+    const h = komova!
     const signal = signalPrefix(h)
     let stalled: boolean | undefined
     let closing: Promise<void> | undefined
@@ -252,7 +252,7 @@ describe.skipIf(!nativeSupported)('pending-event limit of the built frame-forwar
   })
 
   it.runIf(process.platform === 'win32')('connects valid producers, or refuses them as busy, while other processes keep presenting a wrong credential', async () => {
-    const h = harness!
+    const h = komova!
     const channel = open()
     const bad = corruptTx(channel.receiver.tx)
     const refusers = [0, 1].map(() => startProducer(h, bad, 'refuse', { count: 0, 'max-ms': 150_000 }))

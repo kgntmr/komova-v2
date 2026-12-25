@@ -4,10 +4,10 @@
  * TEMP before spawning because an explicit environment block fails through koffi. Mirror the child exit
  * code or report runner failures with the windows-acl-run prefix and exit 127.
  * @see [The confinement runner](../README.md#the-confinement-runner)
- * @module @deepseek-ai/dsh-sandbox-windows-acl/runner
+ * @module @komova/kmv-sandbox-windows-acl/runner
  */
 
-import { SUBPROCESS_CONTROL_ENV, SUBPROCESS_CONTROL_FD } from '@deepseek-ai/dsh-subprocess/control'
+import { SUBPROCESS_CONTROL_ENV, SUBPROCESS_CONTROL_FD } from '@komova/kmv-subprocess/control'
 import { closeSync, existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -117,7 +117,7 @@ async function main(): Promise<number> {
         privateTempSid = tempWriteSid(privateTempDir)
         if (parsed.tempWriteSid !== privateTempSid) fail('--temp-write-sid does not match --temp')
       } else {
-        ownedTempDir = mkdtempSync(join(parsed.temp, 'dsh-'))
+        ownedTempDir = mkdtempSync(join(parsed.temp, 'kmv-'))
         privateTempDir = ownedTempDir
         privateTempSid = tempWriteSid(privateTempDir)
       }

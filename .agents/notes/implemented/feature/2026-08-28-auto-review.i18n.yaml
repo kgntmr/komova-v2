@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-28-auto-review.md
 /agent-note-experimental-auto-review-before-each-tool-call:
-  en: 66cfb9da0816f4f2
-  zh: 79f66b9713964a5e
+  en: d4e367656c095a8c
+  zh: 52e27be67906a772
 /agent-note-experimental-auto-review-before-each-tool-call/problem:
   en: 492ba2355360d81a
   zh: 825c0e7ab1cf4beb
 /agent-note-experimental-auto-review-before-each-tool-call/decision:
-  en: d31f010f9c22c452
-  zh: 5c3966a953227998
+  en: 01397a5145df3882
+  zh: 3a85ab6b535f5e1e
 /agent-note-experimental-auto-review-before-each-tool-call/decision/effects-and-authority:
-  en: a232db39c4ba21c9
-  zh: 4b6d63bbe2fb02cd
+  en: 54d474a6d374d421
+  zh: 34a805941156c916
 /agent-note-experimental-auto-review-before-each-tool-call/decision/one-complete-reviewer-request:
-  en: 18e9b5cd14ee7e9f
-  zh: d915e32e25806294
+  en: 9db907ae2fee9cbd
+  zh: 1b28379eb2cab6ed
 /agent-note-experimental-auto-review-before-each-tool-call/decision/result-and-cancellation:
-  en: 647fe68c52b907e0
-  zh: 267a739bad44ad65
+  en: 32433f71ed0a8567
+  zh: 96cfa8d3246a736b
 /agent-note-experimental-auto-review-before-each-tool-call/decision/process-catalog-and-children:
-  en: 0042c645360c8361
-  zh: 5dba39466d376559
+  en: 3058d7d29abb6eae
+  zh: c5cfeb69483a4143
 /agent-note-experimental-auto-review-before-each-tool-call/alternatives-considered:
   en: a7e7f25cf98215bc
   zh: 1ddcabec2bba3539

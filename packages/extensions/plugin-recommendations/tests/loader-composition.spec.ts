@@ -4,29 +4,29 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import { listedInPlugins } from '@deepseek-ai/dsh-plugin-manager/catalog'
-import { CONNECTOR_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import Agents from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import Llm, { LlmAdapter, createUserMessage, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import Skills from '@deepseek-ai/dsh-skill'
-import Access from '@deepseek-ai/dsh-api-remote-access'
-import * as ActionCards from '@deepseek-ai/dsh-action-cards'
+import type { Context } from '@komova/cordis'
+import Timer from '@komova/cordis-plugin-timer'
+import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@komova/kmv-app-boot'
+import Hmr from '@komova/kmv-hmr'
+import PluginManager from '@komova/kmv-plugin-manager'
+import { listedInPlugins } from '@komova/kmv-plugin-manager/catalog'
+import { CONNECTOR_BUNDLES } from '@komova/kmv-official-bundles'
+import { type SessionId } from '@komova/kmv-session'
+import Sessions from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import Projections from '@komova/kmv-session-projection'
+import Agents from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import Llm, { LlmAdapter, createUserMessage, type GenerateOptions, type StreamChunk } from '@komova/kmv-llm'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import Tools from '@komova/kmv-tools'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import Skills from '@komova/kmv-skill'
+import Access from '@komova/kmv-api-remote-access'
+import * as ActionCards from '@komova/kmv-action-cards'
 import * as Recommendations from '../src/index.ts'
 import { ACTION, logProposal } from './fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 class Model extends LlmAdapter {
   readonly requests: GenerateOptions[] = []
@@ -40,8 +40,8 @@ class Model extends LlmAdapter {
 }
 
 /** A shipped optional plugin that Plugins lists, so the cards enable it; the installation provides it switched off. */
-const VOICE_INPUT = '@deepseek-ai/dsh-experimental-voice-input-bundle'
-/** The manifest of the installation that `dsh` ships, whose dependencies hold every optional plugin. */
+const VOICE_INPUT = '@komova/kmv-experimental-voice-input-bundle'
+/** The manifest of the installation that `kmv` ships, whose dependencies hold every optional plugin. */
 const SHIPPED = fileURLToPath(new URL('../../../../apps/cli/package.json', import.meta.url))
 
 /**
@@ -53,7 +53,7 @@ async function bootProfile({ connector, installAnchor, profileName = 'test' }: {
   installAnchor?: string
   profileName?: string
 } = {}) {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-recommendations-'))
+  const home = await mkdtemp(join(tmpdir(), 'kmv-recommendations-'))
   let owner: Context | undefined
   onTestFinished(async () => { await owner?.fiber.dispose(); await rm(home, { recursive: true, force: true }) })
   const dir = join(home, 'profiles', profileName)
@@ -66,7 +66,7 @@ async function bootProfile({ connector, installAnchor, profileName = 'test' }: {
     await mkdir(path, { recursive: true })
     await writeFile(join(path, 'package.json'), JSON.stringify({
       name, version: '1.0.0', description: 'Dictate messages',
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      kmv: { bundle: { patch: './cordis.patch.yml' } },
     }))
     await writeFile(join(path, 'cordis.patch.yml'), patch)
     return path
@@ -117,7 +117,7 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
   const agent = await ctx.agentLoop.create(brandString<SessionId>('recommendation-live'), { provider: 'mock', model: 'test' })
   const cardId = logProposal(ctx, agent, 'card-live', { title: 'Voice input', brief: 'Dictate a message', details: { name } })
   expect((await ctx.skills.list()).map(skill => skill.name)).toContain('official-plugins')
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain(name)
+  expect(readProfileManifest('test', dir).kmv?.profile?.bundles).not.toContain(name)
   if (scenario === 'consumer-unload') {
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
@@ -140,14 +140,14 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
     expect(ctx.get('pluginRecommendations')).toBeUndefined()
     expect(await ctx.skills.list()).toEqual([])
     await ctx.hmr.runExclusive(async () => {})
-    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+    expect(readProfileManifest('test', dir).kmv?.profile?.bundles).toContain(name)
     expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
     expect(model.requests).toHaveLength(0)
     return
   }
   const enabled = { cardId, action: ACTION, phase: 'enabled' }
   expect(await ctx.actionCards.act(agent, cardId, 'enable')).toEqual({ status: 'settled', decision: enabled })
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+  expect(readProfileManifest('test', dir).kmv?.profile?.bundles).toContain(name)
   expect([...ctx.loader.entries()].find(entry => entry.options.id === 'recommendation-probe')?.fiber).toBeDefined()
   expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
   // The outcome reaches the model with the next request; enabling starts no turn by itself.
@@ -161,7 +161,7 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
 })
 
 it('composes the skill\'s catalog entry from the real profile, and again after a Plugin Manager change', async () => {
-  const linear = '@deepseek-ai/dsh-linear'
+  const linear = '@komova/kmv-linear'
   const { ctx } = await bootProfile({ connector: linear })
   const entry = async () => (await ctx.skills.list()).find(skill => skill.name === 'official-plugins')?.description
   // Linear is installed and switched off, so a card could still offer it beside the six connectors the profile lacks.

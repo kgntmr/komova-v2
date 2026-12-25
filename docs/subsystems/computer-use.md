@@ -2,7 +2,7 @@
 
 English | [中文](computer-use.zh.md)
 
-Computer use lets a model observe and operate the local desktop through a configured provider. The shared DSH capability is called **computer use**; **Cua Driver** names the upstream implementation.
+Computer use lets a model observe and operate the local desktop through a configured provider. The shared Komova capability is called **computer use**; **Cua Driver** names the upstream implementation.
 
 [Computer Use](../../packages/computer-use/cua/README.md) is available on macOS and Windows and on by default. Turn it on or off with the **Computer use** switch under **Plugins → Built-in plugin settings**.
 
@@ -22,13 +22,13 @@ Host plugins observe CUA operations through the [`cua/*` events](#cua-events). `
 
 The [shared object API](../../packages/computer-use/cua/README.md) uses `connectCua` to select an application, then `app.getWindows()` and `app.getWindow(windowId)` to select a window for screenshots and pointer input. Accessibility operations use element IDs from the latest tree for that application handle. Providers declare keyboard scopes and application-level accessibility in `getCapabilities()`. `CuaCoordinateOptions.normalized` selects window thousandths for positions. `CuaMouseMoveOptions.moveBy` selects motion with signed 32-bit integer components. `useSystemInput` selects the delivery route independently.
 
-## Serve Computer Use to another harness
+## Serve Computer Use to another komova
 
-[Computer use MCP server](../../packages/computer-use/cua-mcp/README.md) composes the shipped standalone `cua-mcp` profile, which the launcher initializes from its template on first use. `dsh --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client such as Codex or Claude Code; each connection owns one Agent whose programs retain application and window objects, and consent is granted unattended or forwarded to the client as an elicitation. The profile runs no model turn and records no root tool calls in its Session.
+[Computer use MCP server](../../packages/computer-use/cua-mcp/README.md) composes the shipped standalone `cua-mcp` profile, which the launcher initializes from its template on first use. `kmv --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client such as Codex or Claude Code; each connection owns one Agent whose programs retain application and window objects, and consent is granted unattended or forwarded to the client as an elicitation. The profile runs no model turn and records no root tool calls in its Session.
 
 ## Choose a provider
 
-Mount [`dsh-computer-use`](../../packages/computer-use/computer-use/README.md) and one provider in the same composition. The Web composition selects the native provider for the host platform. Custom compositions can also mount a provider directly.
+Mount [`kmv-computer-use`](../../packages/computer-use/computer-use/README.md) and one provider in the same composition. The Web composition selects the native provider for the host platform. Custom compositions can also mount a provider directly.
 
 | Provider | Runtime |
 |---|---|
@@ -43,7 +43,7 @@ The two Cua Driver providers are public experimental npm packages. Mount one exp
 
 A provider retains its registration while it shuts down its tools and owned resources. Startup failure releases the attempted registration. The MCP provider keeps its registration during reconnects.
 
-One registered provider does not reserve a desktop for a Session. Callers coordinate complete observe, act, and verify workflows across Sessions and separate DSH processes. A cancelled call cannot undo input that the desktop already received.
+One registered provider does not reserve a desktop for a Session. Callers coordinate complete observe, act, and verify workflows across Sessions and separate Komova processes. A cancelled call cannot undo input that the desktop already received.
 
 ## Results and platform requirements
 

@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-voice-input-bundle",
-  "description": "Experimental voice input with DeepSeek cloud recognition through a DeepSeek account or API key, and optional local SenseVoice",
+  "name": "@komova/kmv-experimental-voice-input-bundle",
+  "description": "Experimental voice input with DeepSeek cloud recognition through a Komova account or API key, and optional local SenseVoice",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/voice-input-bundle"
   },
   "type": "module",
@@ -37,22 +37,22 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-experimental-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice": "workspace:*",
-    "@deepseek-ai/dsh-speech-to-text-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-experimental-api-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-experimental-client-ui-voice-input": "workspace:*"
+    "@komova/kmv-experimental-speech-to-text": "workspace:*",
+    "@komova/kmv-experimental-speech-to-text-sensevoice": "workspace:*",
+    "@komova/kmv-speech-to-text-deepseek": "workspace:*",
+    "@komova/kmv-experimental-api-speech-to-text": "workspace:*",
+    "@komova/kmv-experimental-client-ui-voice-input": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
     "js-yaml": "^4.3.2"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

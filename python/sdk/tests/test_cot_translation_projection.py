@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from komova import Komova
 
 
 EXPECTED_ROOT = Path(__file__).parent / "expected"
@@ -59,11 +59,11 @@ for line in sys.stdin:
     print(json.dumps({"jsonrpc": "2.0", "id": message["id"], "result": result}), flush=True)
 """.strip(), encoding="utf-8",
     )
-    with DeepSeekHarness(
+    with Komova(
         _launch_args=(sys.executable, str(script)), cwd=str(tmp_path),
         env={"MAIN_RESPONSE": expected["finalResponse"], "AUDIT_EVENTS": json.dumps(expected["auditEvents"])},
-    ) as harness:
-        result = harness.run([{"type": "text", "text": "Keep the original response."}], session_id="sdk-audit")
+    ) as komova:
+        result = komova.run([{"type": "text", "text": "Keep the original response."}], session_id="sdk-audit")
     audit_notifications = [notification for notification in result.notifications
                            if notification.method == "session.event"
                            and notification.payload["event"]["type"] in event_types]

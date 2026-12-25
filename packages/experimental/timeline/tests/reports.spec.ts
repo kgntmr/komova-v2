@@ -1,16 +1,16 @@
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import * as ModelSlot from '@deepseek-ai/dsh-auxiliary-model/slot'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import * as ModelSlot from '@komova/kmv-auxiliary-model/slot'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import { bindScopeParent, createScope } from '@deepseek-ai/dsh-scope'
-import { createUserMessage, type GenerateOptions, isAgentLoopRequest, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
+import { Context } from '@komova/cordis'
+import { SessionId, SessionLogOffset } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import { agentEvents } from '@komova/kmv-agent'
+import { bindScopeParent, createScope } from '@komova/kmv-scope'
+import { createUserMessage, type GenerateOptions, isAgentLoopRequest, ReasoningEffortId, ToolCallId } from '@komova/kmv-llm'
+import { updateVolatile } from '@komova/cosmokit'
 import { textOutput } from './fixture.ts'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import { defineTool } from '@komova/kmv-tools'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import { Config } from '../src/config.ts'
 import * as Timeline from '../src/index.ts'
@@ -18,14 +18,14 @@ import type { PluginConfig } from '../src/config.ts'
 import { Adapter, setup, summary, settle, untilReleased } from './fixture.ts'
 import { reportSchema, requestRecordSchema, treeSchema } from '../src/records.ts'
 import { languageText, outputLanguages } from '../src/policy.ts'
-import * as Cordis from '@deepseek-ai/cordis'
-import * as DshError from '@deepseek-ai/dsh-error'
-import * as Llm from '@deepseek-ai/dsh-llm'
-import * as Scope from '@deepseek-ai/dsh-scope'
-import * as SessionPackage from '@deepseek-ai/dsh-session-store'
-import * as Tools from '@deepseek-ai/dsh-tools'
-import * as UtilCrypto from '@deepseek-ai/dsh-util-crypto'
-import * as Schemastery from '@deepseek-ai/schemastery'
+import * as Cordis from '@komova/cordis'
+import * as KmvError from '@komova/kmv-error'
+import * as Llm from '@komova/kmv-llm'
+import * as Scope from '@komova/kmv-scope'
+import * as SessionPackage from '@komova/kmv-session-store'
+import * as Tools from '@komova/kmv-tools'
+import * as UtilCrypto from '@komova/kmv-util-crypto'
+import * as Schemastery from '@komova/schemastery'
 import * as Zod from 'zod'
 
 const reportModel = { ...ModelSlot, name: 'auxiliary-model-timeline-report' }
@@ -78,7 +78,7 @@ describe('background summaries through a real agent loop', () => {
       f.start()
       await adapter.ready.promise
       for (const id of ['second', 'third']) {
-        const agent = await f.harness.create(SessionId(id), { provider: 'fixture', model: 'timeline' })
+        const agent = await f.komova.create(SessionId(id), { provider: 'fixture', model: 'timeline' })
         handles.push(await f.ctx.sessionPersistence.open(agent.session.id, 'read'))
         agent.followup(createUserMessage({
           source: { kind: 'user' }, content: [{ type: 'text', text: 'Run work.' }],
@@ -354,10 +354,10 @@ describe('background summaries through a real agent loop', () => {
     const adapter = new Adapter()
     adapter.calls = 0
     const f = await running({ language: 'chat' }, adapter)
-    f.ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference: 'ja' } }] } as never)
+    f.ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference: 'en' } }] } as never)
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report')
-    expect(f.reports()[0]?.summary.progress).toEqual([languageText.ja.noActivity])
+    expect(f.reports()[0]?.summary.progress).toEqual([languageText.en.noActivity])
     expect(adapter.checks).toHaveLength(0)
   })
   it.each([true, false])(
@@ -365,9 +365,9 @@ describe('background summaries through a real agent loop', () => {
     async (main) => {
       const f = await running()
       const namespace: unknown = await import(
-        /* @vite-ignore */ `${import.meta.resolve('@deepseek-ai/dsh-llm/src/call-config.ts')}?timeline-independent-runtime`,
+        /* @vite-ignore */ `${import.meta.resolve('@komova/kmv-llm/src/call-config.ts')}?timeline-independent-runtime`,
       )
-      const independent = namespace as typeof import('@deepseek-ai/dsh-llm/src/call-config.ts')
+      const independent = namespace as typeof import('@komova/kmv-llm/src/call-config.ts')
       const previous = f.adapter.main.at(-1)
       if (previous?.signal === undefined) throw new Error('The main request signal is missing')
       const request = independent.markAgentLoopRequest({
@@ -511,10 +511,10 @@ describe('background summaries through a real agent loop', () => {
   it('uses the synced app language in the task prompt and zero-activity summaries', async () => {
     const adapter = new Adapter()
     adapter.calls = 0
-    const f = await running({ language: 'zh-CN' }, adapter)
+    const f = await running({ language: 'en' }, adapter)
     const prompt = await f.ctx.systemPrompt.assemble({ scope: f.agent })
     expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain(
-      "discussion replies in 简体中文. Follow the user's language instructions for all other work and conversation.",
+      'discussion replies in 简体English. Follow the user\'s language instructions for all other work and conversation.',
     )
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report')
@@ -761,20 +761,20 @@ describe('background summaries through a real agent loop', () => {
     const f = await running({ rollupFactors: [2], levelPrompts: ['', 'Combine the child results.'] })
     const original = structuredClone(f.adapter.main.at(-1)?.messages)
     const references = f.plugin.effectiveConfig as PluginConfig
-    updateVolatile(references.language, Config({ language: 'zh-CN' }).language)
+    updateVolatile(references.language, Config({ language: 'en' }).language)
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report')
     const base = f.adapter.checks[0]
     expect(JSON.stringify(base?.messages)).toContain('Fix session recovery.')
     expect(JSON.stringify(base?.messages.at(-1))).toContain(
-      'All titles, descriptions, user-facing texts must be written in 简体中文.',
+      'All titles, descriptions, user-facing texts must be written in 简体English.',
     )
     expect(base?.messages.slice(0, -1)).toEqual(original)
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report', 3)
     expect(f.reports()[1]?.summary.progress).toEqual(['无活动。'])
     const rollup = f.adapter.checks.at(-1)
-    expect(rollup?.system).toContain('written in 简体中文.')
+    expect(rollup?.system).toContain('written in 简体English.')
     expect(rollup?.messages).toHaveLength(1)
     const recorded = f.records.findLast(event => event.type === 'plugin:timeline/request')
     expect(recorded?.data).toMatchObject({ prefixLength: 0, request: { messages: rollup?.messages } })
@@ -1290,7 +1290,7 @@ describe('background summaries through a real agent loop', () => {
     const f = await running({ maxConcurrent: 1 }, adapter)
     const others = await Promise.all(
       ['second', 'third'].map(async (id) => {
-        const agent = await f.harness.create(SessionId(id), { provider: 'fixture', model: 'timeline' })
+        const agent = await f.komova.create(SessionId(id), { provider: 'fixture', model: 'timeline' })
         const handle = await f.ctx.sessionPersistence.open(agent.session.id, 'read')
         agent.followup(
           createUserMessage({
@@ -1324,9 +1324,9 @@ describe('background summaries through a real agent loop', () => {
  */
 async function secondTimelineCopy(): Promise<typeof Timeline> {
   const shared = new Map<string, object>([
-    ['@deepseek-ai/cordis', Cordis], ['@deepseek-ai/dsh-error', DshError], ['@deepseek-ai/dsh-llm', Llm],
-    ['@deepseek-ai/dsh-scope', Scope], ['@deepseek-ai/dsh-session-store', SessionPackage], ['@deepseek-ai/dsh-tools', Tools],
-    ['@deepseek-ai/dsh-util-crypto', UtilCrypto], ['@deepseek-ai/schemastery', Schemastery], ['zod', Zod],
+    ['@komova/cordis', Cordis], ['@komova/kmv-error', KmvError], ['@komova/kmv-llm', Llm],
+    ['@komova/kmv-scope', Scope], ['@komova/kmv-session-store', SessionPackage], ['@komova/kmv-tools', Tools],
+    ['@komova/kmv-util-crypto', UtilCrypto], ['@komova/schemastery', Schemastery], ['zod', Zod],
   ])
   for (const [id, namespace] of shared) vi.doMock(id, () => namespace)
   vi.resetModules()

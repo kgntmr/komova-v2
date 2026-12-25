@@ -4,7 +4,7 @@ English | [中文](persistence.zh.md)
 
 The **durability seam** for the event log. [session.md](session.md) describes the in-memory `Session` — the append-only `SessionEvent` log that is the source of truth. This page describes how that log is made durable: the abstract `SessionPersistence` service, its provider model and shipped JSONL backend, the flush checkpoint, crash recovery, and the metadata header that travels alongside the log. The event vocabulary the log carries is enumerated, member by member, in the generated [persistence log event catalog](../persistence-catalog.md).
 
-The seam is a [capability seam](../glossary.md#capability-seam): one abstract service ([dsh-session-persistence](../../packages/session/session-persistence), `ctx.sessionPersistence`) exposing `create`/`open`/`stat`/`list` over the existing `SessionEvent` — **no parallel persisted event type** — where `create` and `open` return a per-session `SessionHandle` (`read`/`append`/`flush`/`close`) that carries all log access and single-writer ownership. The repository ships [dsh-session-persistence-jsonl](../../packages/session/session-persistence-jsonl) as its provider; out-of-tree providers may implement the same service contract. See the [session-persistence reference](../../packages/session/session-persistence/README.md).
+The seam is a [capability seam](../glossary.md#capability-seam): one abstract service ([kmv-session-persistence](../../packages/session/session-persistence), `ctx.sessionPersistence`) exposing `create`/`open`/`stat`/`list` over the existing `SessionEvent` — **no parallel persisted event type** — where `create` and `open` return a per-session `SessionHandle` (`read`/`append`/`flush`/`close`) that carries all log access and single-writer ownership. The repository ships [kmv-session-persistence-jsonl](../../packages/session/session-persistence-jsonl) as its provider; out-of-tree providers may implement the same service contract. See the [session-persistence reference](../../packages/session/session-persistence/README.md).
 
 ## `SessionHandle` — one open channel onto a stored session
 
@@ -322,7 +322,7 @@ The optional `eventCount`/`sizeBytes` fields remain cheap backend observations f
 
 ## Session deletion
 
-Deletion is an optional backend capability that `capabilities().delete` reports. `reserveDeletion(id)` takes and keeps the session's cross-process write lock without waiting and returns a `SessionDeletionReservation`. It rejects with `SessionAlreadyOwnedError` while a writer in this process or another process holds the session, and with a `HarnessError` coded `SESSION_DELETE_UNSUPPORTED` when the backend cannot delete. A session that does not exist still yields a reservation, which holds only this process's write claim.
+Deletion is an optional backend capability that `capabilities().delete` reports. `reserveDeletion(id)` takes and keeps the session's cross-process write lock without waiting and returns a `SessionDeletionReservation`. It rejects with `SessionAlreadyOwnedError` while a writer in this process or another process holds the session, and with a `KomovaError` coded `SESSION_DELETE_UNSUPPORTED` when the backend cannot delete. A session that does not exist still yields a reservation, which holds only this process's write claim.
 - While the reservation is held, a stored session's `create` and write open are refused in every process; an id with no stored history is refused only within the holding process. `open(id, 'read')`, `stat`, and `list` keep working, so owners can still read the log before it goes. `reservation.delete()` removes the stored history; afterwards `stat` returns `undefined`, `list` omits the session, and `open` throws `SessionPersistenceNotFoundError`. `reservation.release()` and disposal end the reservation without deleting. The reservation lasts only while its process lives.
 
 Deleting a session never changes another stored session: forks created from it with a copied `parentSource` prefix keep their history. The JSONL backend renames the session directory to residue before removing it; the SQLite backend reports `delete: false` because forks share stored Segments.
@@ -331,8 +331,8 @@ Deleting a session never changes another stored session: forks created from it w
 
 The shipped providers implement the abstract `SessionPersistence` contract (`create`/`open`/`stat`/`list`, with per-session `SessionHandle`s carrying `read`/`append`/`flush`/`close` and optional cancellation throughout) and pass the shared persistence contract suite:
 
-- **[dsh-session-persistence-jsonl](../../packages/session/session-persistence-jsonl)** — an append-only logical JSONL log per session, stored as checksummed concatenated Zstandard frames by default or raw lines by configuration, with crash-safe atomic materialization, per-batch `fsync` appends, and torn-tail truncation before the first new append. `stat`/`list` carry `sizeBytes` and a best-effort `fs.stat`-derived revision.
-- **[dsh-session-persistence-sqlite](../../packages/session/session-persistence-sqlite)** — logical JSON event storage with indexed metadata and predecessor-linked Segments, one row per event with its sequence, type and time as columns and large payloads Zstandard-compressed by default, plus derived tables for SQL over model calls, tool calls and compactions. The optional provider imports existing JSONL on first open and coordinates concurrent readers with a single writer per Session; `stat`/`list` do not import history.
+- **[kmv-session-persistence-jsonl](../../packages/session/session-persistence-jsonl)** — an append-only logical JSONL log per session, stored as checksummed concatenated Zstandard frames by default or raw lines by configuration, with crash-safe atomic materialization, per-batch `fsync` appends, and torn-tail truncation before the first new append. `stat`/`list` carry `sizeBytes` and a best-effort `fs.stat`-derived revision.
+- **[kmv-session-persistence-sqlite](../../packages/session/session-persistence-sqlite)** — logical JSON event storage with indexed metadata and predecessor-linked Segments, one row per event with its sequence, type and time as columns and large payloads Zstandard-compressed by default, plus derived tables for SQL over model calls, tool calls and compactions. The optional provider imports existing JSONL on first open and coordinates concurrent readers with a single writer per Session; `stat`/`list` do not import history.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -354,7 +354,7 @@ Serves the owner-only upload and account import routes and the limits the browse
  * may import, so every other principal is refused.
  * @param signal - Client cancellation or Remote withdrawal.
  * @returns the largest accepted archive size, the most Sessions one import writes, and whether the Host can import
- * from the DeepSeek account.
+ * from the Komova account.
  * @throws {RemoteError} `deepseekChatImport/owner-only` for a caller that is not the owner.
  */
 @Remote limits(signal: AbortSignal): DeepseekChatImportLimits
@@ -387,8 +387,8 @@ Freshness: once an `append` or `flush` resolves, reads started afterwards on thi
  * @returns a `write` handle owned by the caller; close it to release ownership.
  * @throws {SessionAlreadyExistsError} when the id already exists.
  * @throws {SessionPersistenceNotFoundError} when the fork parent does not exist.
- * @throws {HarnessError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
- * @throws {HarnessError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
+ * @throws {KomovaError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
+ * @throws {KomovaError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
  *   header's inherited count differs from `endSeq`.
  */
 abstract create(header: SessionHeader, options?: SessionPersistenceCreateOptions): Promise<SessionHandle>
@@ -461,7 +461,7 @@ abstract capabilities(): SessionPersistenceCapabilities
  * @returns the held reservation; the caller must delete or release it.
  * @throws {SessionAlreadyOwnedError} when this process has an active writer
  *   for the session or another process holds its write lock.
- * @throws {HarnessError} with `SESSION_DELETE_UNSUPPORTED` when
+ * @throws {KomovaError} with `SESSION_DELETE_UNSUPPORTED` when
  *   {@link capabilities} reports `delete: false`.
  */
 abstract reserveDeletion( id: SessionId, options?: SessionPersistenceReserveDeletionOptions, ): Promise<SessionDeletionReservation>

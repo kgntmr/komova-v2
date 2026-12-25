@@ -3,13 +3,13 @@ description: "记录 Session 跟随的已保存环境，让它的其余目录与
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-environment
+# @komova/kmv-session-environment
 
 [English](README.md) | 中文
 
 ## 概述
 
-记录并应用 Session 跟随的已保存环境。Session 的日志用 `environment/change` 写明它跟随哪个环境，这个 Session 事件由本包声明；环境的目录存放在工作区注册表里。每轮开始时，本插件为日志里没有记环境的 Session 记下环境，并列出环境的目录；它让 `workspace-write` 可以修改其中可用目录下的文件，并在模型上下文中列出同样的目录。`dsh-base` bundle 会挂载它。
+记录并应用 Session 跟随的已保存环境。Session 的日志用 `environment/change` 写明它跟随哪个环境，这个 Session 事件由本包声明；环境的目录存放在工作区注册表里。每轮开始时，本插件为日志里没有记环境的 Session 记下环境，并列出环境的目录；它让 `workspace-write` 可以修改其中可用目录下的文件，并在模型上下文中列出同样的目录。`kmv-base` bundle 会挂载它。
 
 ## 目录
 
@@ -25,10 +25,10 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-基于 `dsh-base` 的 profile 已经带有本插件。其他组合把它与 `agents`、`fs`、`sandboxPolicy`、`sessionProjections`、`systemPrompt` 的提供方一起挂载；它没有配置。
+基于 `kmv-base` 的 profile 已经带有本插件。其他组合把它与 `agents`、`fs`、`sandboxPolicy`、`sessionProjections`、`systemPrompt` 的提供方一起挂载；它没有配置。
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-environment'
+- name: '@komova/kmv-session-environment'
 ```
 
 [工作区注册表](../../workspace/workspace/README.zh.md)是可选的，目录存放在它那里。挂载了它的组合里，本插件跟随它保存的环境；其他组合里，例如恢复已存 Session 的 headless 运行，Session 的日志保留这条记录，但没有其余目录。
@@ -126,7 +126,7 @@ Session 至少有一个已注册目录时，运行时上下文快照里有一条
 - **环境被删除，或组合里没有工作区注册表**——日志保存的是环境的 id，不是它的目录。工作区已被删除的 Session，以及由没有挂载注册表的 profile 打开的 Session，没有其余目录。
 - **远端执行主机**——环境的目录是本机路径，只对在本机执行的调用生效。
 - **一个 Session 一个环境**——日志记下环境之后，没有任何操作能让 Session 改为跟随另一个环境。
-- **进程外的子 Agent**——通过 SDK 在另一个 DSH 进程中运行的子 Agent 只得到工作目录，得不到父 Session 的环境记录。
+- **进程外的子 Agent**——通过 SDK 在另一个 Komova 进程中运行的子 Agent 只得到工作目录，得不到父 Session 的环境记录。
 - **创建者不存活的子 Agent**——子 Agent 的第一轮开始时，如果创建者没有存活的 Agent，这个子 Agent 不记录环境，也没有其余目录。
 - **没有 Agent 的 Session**——只有活跃 Agent 的 Session 会获得注册。
 

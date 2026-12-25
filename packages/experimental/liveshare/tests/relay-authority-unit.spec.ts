@@ -1,8 +1,8 @@
 /** The Relay's access statements: adoption, fencing, and what a narrowed snapshot ends. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ShareAccessStateFrame } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import { identityKeyOf } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareAccessStateFrame } from '@komova/kmv-experimental-liveshare-protocol'
+import { identityKeyOf } from '@komova/kmv-experimental-liveshare-protocol'
 import { createRelayAuthority, identityForGrantedSubject, requesterStillAdmitted } from '../src/host/relay-authority.ts'
 import type { OwnerShare } from '../src/host/owner-types.ts'
 
@@ -31,7 +31,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function harness(options: { readonly ownerIdentity?: typeof OWNER | undefined } = {}) {
+function komova(options: { readonly ownerIdentity?: typeof OWNER | undefined } = {}) {
   const ownerIdentity = 'ownerIdentity' in options ? options.ownerIdentity : OWNER
   const ownerShares = new Map<string, OwnerShare>()
   const state = { disposed: false }
@@ -84,14 +84,14 @@ describe('admission and granted subject identities', () => {
 
 describe('relay access adoption', () => {
   it('does not adopt a frame after disposal', () => {
-    const h = harness()
+    const h = komova()
     h.state.disposed = true
     h.authority.applyRelayAccess('share-1', frame())
     expect(h.accessChanged).not.toHaveBeenCalled()
   })
 
   it('keeps the newest version and ignores equal or older frames', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ version: 3, sessionMode: 'write' }))
     h.authority.applyRelayAccess('share-1', frame({ version: 3, sessionMode: 'view' }))
@@ -101,14 +101,14 @@ describe('relay access adoption', () => {
   })
 
   it('holds a frame for a share this host no longer publishes', () => {
-    const h = harness()
+    const h = komova()
     h.authority.applyRelayAccess('share-1', frame({ version: 1, allowedSubjectIds: ['alice'] }))
     expect(h.authority.viewerAdmitted('share-1', VIEWER)).toBe(true)
     expect(h.ownerShares.size).toBe(0)
   })
 
   it('merges the stated tier, fork switch, ACL, and expiry into the stored record', () => {
-    const h = harness()
+    const h = komova()
     const key = identityKeyOf(VIEWER)
     h.ownerShares.set('share-1', storedShare({
       expiresAt: '2030-01-01T00:00:00Z', allowsFork: false, sessionMode: 'write',
@@ -135,21 +135,21 @@ describe('relay access adoption', () => {
   })
 
   it('omits an identity it cannot read from a bare subject when the host has no owner identity', () => {
-    const h = harness({ ownerIdentity: undefined })
+    const h = komova({ ownerIdentity: undefined })
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ version: 2, allowedSubjectIds: ['bob'] }))
     expect(h.ownerShares.get('share-1')?.access?.selected).toEqual([])
   })
 
   it('takes the Relay fork switch and expiry when it states them', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ version: 2, allowsFork: true, expiresAt: '2030-01-01T00:00:00Z' }))
     expect(h.ownerShares.get('share-1')).toMatchObject({ allowsFork: true, expiresAt: '2030-01-01T00:00:00Z' })
   })
 
   it('ends work admitted against a narrower snapshot', () => {
-    const h = harness()
+    const h = komova()
     const admitted = { providerId: 'p', tenantId: 't', subjectId: 'alice' }
     const revoked = { providerId: 'p', tenantId: 't', subjectId: 'bob' }
     h.ownerShares.set('share-1', storedShare({ sessionMode: 'write', allowsFork: true }))
@@ -176,7 +176,7 @@ describe('relay access adoption', () => {
   })
 
   it('stops no running turn when the adopted snapshot only widens access', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ version: 1, allowedSubjectIds: ['alice'] }))
     h.authority.applyRelayAccess('share-1', frame({ version: 2, allowedSubjectIds: ['alice', 'bob'] }))
@@ -186,7 +186,7 @@ describe('relay access adoption', () => {
   })
 
   it('keeps a child whose creator is admitted while the fork switch stays on', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ allowsFork: true }))
     h.authority.applyRelayAccess('share-1', frame({ version: 1, allowsFork: true, allowedSubjectIds: ['alice'] }))
     h.forks.listForShare.mockReturnValue([{ childSessionId: 'child', creator: VIEWER }] as never)
@@ -196,7 +196,7 @@ describe('relay access adoption', () => {
   })
 
   it('re-checks when only the ACL changed, by length or by value', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ version: 1, allowsFork: false, allowedSubjectIds: ['alice'] }))
     h.authority.applyRelayAccess('share-1', frame({ version: 2, allowsFork: false, allowedSubjectIds: ['alice', 'bob'] }))
@@ -205,7 +205,7 @@ describe('relay access adoption', () => {
   })
 
   it('does not re-check anything when the snapshot states the same access', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionMode: 'write' }))
     h.authority.applyRelayAccess('share-1', frame({ version: 1, sessionMode: 'write', allowsFork: false, allowedSubjectIds: ['alice'] }))
     h.authority.applyRelayAccess('share-1', frame({ version: 2, sessionMode: 'write', allowsFork: false, allowedSubjectIds: ['alice'] }))
@@ -217,7 +217,7 @@ describe('relay authority reads', () => {
   const share = (): OwnerShare => storedShare()
 
   it('adopts the state one Relay answers with', async () => {
-    const h = harness()
+    const h = komova()
     const record = { ...share(), sessionMode: 'write' as const }
     h.ownerShares.set(record.shareId, record)
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({
@@ -232,7 +232,7 @@ describe('relay authority reads', () => {
   })
 
   it('adopts a state whose answer states no media type', async () => {
-    const h = harness()
+    const h = komova()
     const record = share()
     h.ownerShares.set(record.shareId, record)
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new TextEncoder().encode(JSON.stringify({
@@ -242,7 +242,7 @@ describe('relay authority reads', () => {
   })
 
   it('invalidates authority held for a share that is gone or already offline', () => {
-    const h = harness()
+    const h = komova()
     h.authority.invalidateRelayAccess('absent')
     expect(h.viewerRead.closeShare).toHaveBeenCalledWith('absent')
     expect(h.cancelShareTurn).not.toHaveBeenCalled()
@@ -253,7 +253,7 @@ describe('relay authority reads', () => {
   })
 
   it('keeps held authority for an answer whose JSON cannot be read', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     vi.stubGlobal('fetch', vi.fn(async () => new Response('not json', { status: 200 })))
     await expect(h.authority.readRelayAuthority(share())).resolves.toEqual({ ok: false, failure: 'unavailable' })
@@ -268,7 +268,7 @@ describe('relay authority reads', () => {
       () => Promise.resolve(Response.json({ version: 1 })),
       () => Promise.reject(new Error('offline')),
     ]) {
-      const h = harness()
+      const h = komova()
       h.ownerShares.set('share-1', storedShare({ online: true }))
       vi.stubGlobal('fetch', vi.fn(answer))
       await expect(h.authority.readRelayAuthority(share())).resolves.toEqual({ ok: false, failure: 'unavailable' })
@@ -280,7 +280,7 @@ describe('relay authority reads', () => {
 
   it('ends admission but not the owner turn when the Relay refuses this host', async () => {
     for (const status of [401, 403]) {
-      const h = harness()
+      const h = komova()
       h.ownerShares.set('share-1', storedShare({ online: true }))
       h.authority.applyRelayAccess('share-1', frame())
       // A fork a viewer started stays listed here, so its streams are released with the admission.
@@ -301,7 +301,7 @@ describe('relay authority reads', () => {
 
   it('ends held authority when the Relay states the share is gone', async () => {
     for (const status of [404, 410]) {
-      const h = harness()
+      const h = komova()
       h.ownerShares.set('share-1', storedShare({ online: true }))
       vi.stubGlobal('fetch', vi.fn(async () => new Response('gone', { status })))
       await expect(h.authority.readRelayAuthority(share())).resolves.toEqual({ ok: false, failure: 'missing' })
@@ -312,7 +312,7 @@ describe('relay authority reads', () => {
   })
 
   it('refuses a read that was cancelled before or during the request', async () => {
-    const h = harness()
+    const h = komova()
     const controller = new AbortController()
     controller.abort(new Error('cancelled'))
     await expect(h.authority.readRelayAuthority(share(), controller.signal)).rejects.toThrow('cancelled')
@@ -326,7 +326,7 @@ describe('relay authority reads', () => {
   })
 
   it('fences a read whose share was invalidated or replaced while it ran', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     vi.stubGlobal('fetch', vi.fn(async () => {
       h.authority.invalidateRelayAccess('share-1')
@@ -342,7 +342,7 @@ describe('relay authority reads', () => {
       { gatewayToken: 'new-token' },
       { relay: 'https://other.example.test/liveshare' },
     ]) {
-      const h = harness()
+      const h = komova()
       h.ownerShares.set('share-1', storedShare())
       vi.stubGlobal('fetch', vi.fn(async () => {
         h.ownerShares.set('share-1', storedShare(change))
@@ -353,7 +353,7 @@ describe('relay authority reads', () => {
   })
 
   it('fences a read that finishes after this host was disposed', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     vi.stubGlobal('fetch', vi.fn(async () => {
       h.state.disposed = true
@@ -365,7 +365,7 @@ describe('relay authority reads', () => {
 
 describe('relay authority refresh and drivability', () => {
   it('refuses a refresh for a missing or disposed share', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.authority.refreshRelayAccess('absent')).rejects.toThrow('share-not-found')
     h.ownerShares.set('share-1', storedShare())
     h.state.disposed = true
@@ -373,7 +373,7 @@ describe('relay authority refresh and drivability', () => {
   })
 
   it('resolves a refresh whose read established authority', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({
       version: 1, accessMode: 'open', allowedSubjectIds: [], sessionMode: 'view',
@@ -382,14 +382,14 @@ describe('relay authority refresh and drivability', () => {
   })
 
   it('refuses a refresh whose read could not establish authority', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 500 })))
     await expect(h.authority.refreshRelayAccess('share-1')).rejects.toThrow('Relay access state is unavailable')
   })
 
   it('reports admission only while this host holds unexpired authority for the viewer', () => {
-    const h = harness()
+    const h = komova()
     expect(h.authority.viewerAdmitted('share-1', VIEWER)).toBe(false)
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ allowedSubjectIds: ['alice'] }))
@@ -402,7 +402,7 @@ describe('relay authority refresh and drivability', () => {
   })
 
   it('forgets held authority when the worker reconnects a share', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.authority.applyRelayAccess('share-1', frame({ allowedSubjectIds: ['alice'] }))
     h.authority.forgetRelayAccess('share-1')
@@ -411,7 +411,7 @@ describe('relay authority refresh and drivability', () => {
   })
 
   it('reports the narrower of the stored and Relay tiers, and nothing without authority', () => {
-    const h = harness()
+    const h = komova()
     expect(h.authority.drivableModeOf('share-1')).toBeUndefined()
     h.ownerShares.set('share-1', storedShare({ sessionMode: 'write' }))
     expect(h.authority.drivableModeOf('share-1')).toBeUndefined()

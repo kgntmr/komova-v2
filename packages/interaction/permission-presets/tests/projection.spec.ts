@@ -9,20 +9,20 @@
  * registry, and removes the projection key on unload (HMR safety).
  */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session'
+import type { Agent } from '@komova/kmv-agent'
+import { createScope } from '@komova/kmv-scope'
+import CommandRuntime from '@komova/kmv-commands'
+import PermissionPresetService from '@komova/kmv-permission-presets'
+import { AUTO_PRESET } from '@komova/kmv-permission-presets'
+import ApprovalService from '@komova/kmv-user-approval'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-async function harness(options: {
+async function komova(options: {
   withPermission?: boolean
   config?: NonNullable<Parameters<typeof PermissionPresetService.Config>[0]>
   ctx?: Context
@@ -30,7 +30,7 @@ async function harness(options: {
   const ctx = options.ctx ?? new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(CommandRuntime)
   ctx.provide('shell', {
     sandboxMode: 'workspace-write',
@@ -60,14 +60,14 @@ async function mountAuto(ctx: Context) {
 
 describe('permissions projection unit', () => {
   it('serves only the pinned new-session current value', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const value = ctx.sessionProjections.getProjections(session).values.permissions
     expect(value).toEqual({ currentValue: 'workspace-write' })
     expect(value).not.toHaveProperty('options')
   })
 
   it('folds the knob events and notifies the change feed per knob append', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const changes: { key: string; value: unknown; seq: number }[] = []
     ctx.sessionProjections.onChanged((_session, key, value, seq) => {
       changes.push({ key, value, seq })
@@ -81,14 +81,14 @@ describe('permissions projection unit', () => {
   })
 
   it('projects custom as a current value when the knobs match no preset', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     session.append('sandbox/mode', { mode: 'read-only' })
     const value = ctx.sessionProjections.getProjections(session).values.permissions
     expect(value).toEqual({ currentValue: 'custom' })
   })
 
   it('publishes Auto only through the process catalog and never changes Session seq or projection', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const beforeSeq = session.seq
     const beforeProjection = ctx.sessionProjections.getProjections(session)
     const notifications: number[] = []
@@ -117,7 +117,7 @@ describe('permissions projection unit', () => {
   })
 
   it('contains synchronous and asynchronous catalog notification failures', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const warned = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => undefined)
     ctx.on('permission-presets/catalog-changed', () => { throw new Error('sync observer failed') })
     ctx.on('permission-presets/catalog-changed', () => { throw 'sync non-error failed' })
@@ -135,7 +135,7 @@ describe('permissions projection unit', () => {
   })
 
   it('has no permissions key without the service, and drops it on unload (HMR safety)', async () => {
-    const { ctx, session } = await harness({ withPermission: false })
+    const { ctx, session } = await komova({ withPermission: false })
     expect('permissions' in ctx.sessionProjections.getProjections(session).values).toBe(false)
     const fiber = await ctx.plugin(PermissionPresetService, {})
     expect(ctx.sessionProjections.getProjections(session).values.permissions)
@@ -147,7 +147,7 @@ describe('permissions projection unit', () => {
 
 describe('/permission command', () => {
   it('lists and switches a contributed current-session preset', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await mountAuto(ctx)
     const { agent } = await agentFor(ctx, session)
     const listed = await ctx.commands.execute(agent, '/permission', [], new AbortController().signal)
@@ -161,7 +161,7 @@ describe('/permission command', () => {
   })
 
   it('switches through permission.set and logs the lifecycle pair', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const { agent, inject } = await agentFor(ctx, session)
     const execution = await ctx.commands.execute(agent, '/permission danger-full-access', [], new AbortController().signal)
     expect(execution?.result).toEqual({ kind: 'success', text: 'preset danger-full-access' })
@@ -177,7 +177,7 @@ describe('/permission command', () => {
   })
 
   it('reports the current preset and the table on bare invocation', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const { agent } = await agentFor(ctx, session)
     const execution = await ctx.commands.execute(agent, '/permission', [], new AbortController().signal)
     expect(execution?.result).toEqual({
@@ -188,7 +188,7 @@ describe('/permission command', () => {
   })
 
   it('rejects an unknown preset without touching the log', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const { agent } = await agentFor(ctx, session)
     const before = session.snapshotEvents().filter(event =>
       event.type !== 'command/run' && event.type !== 'command/done')
@@ -205,7 +205,7 @@ describe('/permission command', () => {
   })
 
   it('surfaces a listener veto during the switch with its own message', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const { agent } = await agentFor(ctx, session)
     ctx.on('internal/dispatch', (_mode, name, args) => {
       if (name !== 'session/event') return
@@ -217,6 +217,6 @@ describe('/permission command', () => {
 })
 
 it('keeps its own instance off the generated Settings pages', () => omitsGeneratedPage(async (ctx) => {
-  await harness({ ctx, withPermission: false })
+  await komova({ ctx, withPermission: false })
   return ctx.plugin(PermissionPresetService, {})
 }))

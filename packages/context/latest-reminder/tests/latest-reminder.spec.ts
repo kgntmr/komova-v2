@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as latestReminder from '@deepseek-ai/dsh-latest-reminder'
-import type { Config } from '@deepseek-ai/dsh-latest-reminder'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk, UserMessage } from '@komova/kmv-llm'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import * as latestReminder from '@komova/kmv-latest-reminder'
+import type { Config } from '@komova/kmv-latest-reminder'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'latest-reminder-test': { kind: 'latest-reminder-test' }
   }
@@ -31,7 +31,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-async function harness(config: Config, script: ConstructorParameters<typeof MockAdapter>[0]) {
+async function komova(config: Config, script: ConstructorParameters<typeof MockAdapter>[0]) {
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose() })
   await mountAgentLoopTestDependencies(ctx)
@@ -73,23 +73,23 @@ function userTexts(request: GenerateOptions | undefined): string[] {
 
 describe('latest-reminder', () => {
   it('appends one framed line behind the user input and records it under its own source', async () => {
-    const { adapter, agent } = await harness({ language: 'zh', timeZone: 'UTC' }, [textResponse('ok')])
+    const { adapter, agent } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
 
     await send(agent, userInput('今天几号？'))
 
     expect(userTexts(adapter.requests[0])).toEqual([
       '今天几号？',
-      '<system-reminder>\n2026-07-14,星期二,,Web,中文\n</system-reminder>',
+      '<system-reminder>\n2026-07-14,Tuesday,,Web,English\n</system-reminder>',
     ])
     const events = agent.session.snapshotEvents().filter(event => event.type === 'user/message')
     expect(events.map(event => event.data.source)).toEqual([
       { kind: 'user' },
-      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,星期二,,Web,中文' }] },
+      { kind: 'latest-reminder', form: 'snapshot', sections: [{ name: 'latest-reminder', text: '2026-07-14,Tuesday,,Web,English' }] },
     ])
   })
 
   it('reports the calendar date of the browser zone the input carries', async () => {
-    const { agent } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
+    const { agent } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
 
     await send(agent, userInput('what day is it?', 'Asia/Shanghai'))
 
@@ -97,7 +97,7 @@ describe('latest-reminder', () => {
   })
 
   it('follows the zone of the latest input when one step admits several', async () => {
-    const { ctx, agent } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
+    const { ctx, agent } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
     ctx.on('agent/pre-step', async (_payload, next) => {
       const decision = await next()
       if (decision.kind === 'reject') return decision
@@ -111,7 +111,7 @@ describe('latest-reminder', () => {
 
   it('adds a line for every turn and none for a tool-result step', async () => {
     const script: StreamChunk[][] = [toolCallResponse('call-1', 'echo', { text: 'hi' }), textResponse('done'), textResponse('again')]
-    const { ctx, adapter, agent } = await harness({ language: 'de', timeZone: 'Europe/Berlin' }, script)
+    const { ctx, adapter, agent } = await komova({ language: 'en', timeZone: 'Europe/Berlin' }, script)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: 'echo',
@@ -124,11 +124,11 @@ describe('latest-reminder', () => {
     await send(agent, userInput('second'))
 
     expect(adapter.requests).toHaveLength(3)
-    expect(recorded(agent)).toEqual(['2026-07-15,Mittwoch,,Web,Deutsch', '2026-07-16,Donnerstag,,Web,Deutsch'])
+    expect(recorded(agent)).toEqual(['2026-07-15,Wednesday,,Web,English', '2026-07-16,Thursday,,Web,English'])
   })
 
   it('adds nothing when no entering message comes from a person', async () => {
-    const { adapter, agent } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
+    const { adapter, agent } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
 
     await send(agent, createUserMessage({ content: [{ type: 'text', text: 'wake' }], source: { kind: 'latest-reminder-test' } }))
 
@@ -137,7 +137,7 @@ describe('latest-reminder', () => {
   })
 
   it('leaves a rejected step and a cancelled step unchanged', async () => {
-    const { ctx, adapter, agent } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
+    const { ctx, adapter, agent } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('ok')])
     const stop = ctx.on('agent/pre-step', () => Promise.resolve({ kind: 'reject' as const }))
     await send(agent, userInput('blocked'))
     stop()
@@ -153,14 +153,14 @@ describe('latest-reminder', () => {
     expect(recorded(agent)).toEqual([])
   })
 
-  it('uses the Host process language and zone when the row configures neither', async () => {
+  it('uses English and the Host process zone when the row configures neither', async () => {
     const host = new Intl.DateTimeFormat().resolvedOptions()
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...host, locale: 'ja-JP', timeZone: 'Asia/Tokyo' })
-    const { agent } = await harness({}, [textResponse('ok')])
+    const { agent } = await komova({}, [textResponse('ok')])
 
     await send(agent, userInput('こんにちは'))
 
-    expect(recorded(agent)).toEqual(['2026-07-15,水曜日,,Web,日本語'])
+    expect(recorded(agent)).toEqual(['2026-07-15,Wednesday,,Web,English'])
   })
 
   it('rejects a zone the platform does not know and a language without an entry at load', async () => {
@@ -169,7 +169,7 @@ describe('latest-reminder', () => {
     await mountAgentLoopTestDependencies(ctx)
 
     await expect(Promise.resolve(ctx.plugin(latestReminder, { timeZone: 'Mars/Olympus' }))).rejects.toMatchObject({
-      name: 'HarnessError',
+      name: 'KomovaError',
       code: 'LATEST_REMINDER_INVALID_CONFIG',
       message: 'latest-reminder: invalid IANA timeZone "Mars/Olympus"',
       cause: expect.any(RangeError) as RangeError,
@@ -178,7 +178,7 @@ describe('latest-reminder', () => {
   })
 
   it('stops adding lines once the plugin is disposed', async () => {
-    const { adapter, agent, fiber } = await harness({ language: 'en', timeZone: 'UTC' }, [textResponse('one'), textResponse('two')])
+    const { adapter, agent, fiber } = await komova({ language: 'en', timeZone: 'UTC' }, [textResponse('one'), textResponse('two')])
 
     await send(agent, userInput('first'))
     await fiber.dispose()

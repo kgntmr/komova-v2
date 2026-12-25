@@ -1,9 +1,9 @@
 /** Framework-hook projection into the desktop introduction's pure view. */
 import { useEffect, useLayoutEffect, useState } from 'react'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
 // Type-only: the `useMediaQuery` standard prop merge.
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+import type {} from '@komova/kmv-client-ui-responsive/client'
 import type { AccountSnapshot } from './AccountSection.tsx'
 import type { DesktopOnboardingProps, DesktopOnboardingState } from './onboarding-contract.ts'
 import { OnboardingSurface } from './OnboardingSurface.tsx'
@@ -11,7 +11,7 @@ import { DesktopOnboarding } from './DesktopOnboarding.tsx'
 
 /** Observable sources and actions supplied by the account plugin's apply closure. */
 export interface DesktopOnboardingInjected
-  extends Omit<DesktopOnboardingProps, 'state' | 'account' | 't' | 'exiting' | 'locale' | 'colorScheme' | 'reducedMotion'> {
+  extends Omit<DesktopOnboardingProps, 'state' | 'account' | 't' | 'exiting' | 'colorScheme' | 'reducedMotion'> {
   /** Publish whether onboarding covers the workspace. @param visible - includes loading, saving, and exit animation. */
   setVisible: (visible: boolean) => void
   hooks: {
@@ -28,7 +28,6 @@ export interface DesktopOnboardingInjected
 export function DesktopOnboardingEntry({ useOnboarding, useAccount, useMediaQuery, useTheme, useDocumentPortal, setVisible, ...props }:
   PropsRuntime<'shell.overlay'> & PropsLocale<'settings.account'> & InjectFace<DesktopOnboardingInjected>) {
   const Portal = useDocumentPortal()
-  const locale = props.t('onboardingArtworkLocale')
   const colorScheme = useTheme(snapshot => snapshot.active.colorScheme)
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const state = useOnboarding(value => value)
@@ -36,8 +35,8 @@ export function DesktopOnboardingEntry({ useOnboarding, useAccount, useMediaQuer
   useLayoutEffect(() => {
     if (!state.visible) return
     const bridge = (globalThis as typeof globalThis & {
-      dshOnboarding?: { setActive(active: boolean): void }
-    }).dshOnboarding
+      kmvOnboarding?: { setActive(active: boolean): void }
+    }).kmvOnboarding
     bridge?.setActive(true)
     return () => { bridge?.setActive(false) }
   }, [state.visible])
@@ -65,6 +64,6 @@ export function DesktopOnboardingEntry({ useOnboarding, useAccount, useMediaQuer
   if (!visible) return null
   return <Portal>{displayed === null
     ? <OnboardingSurface><div role="status">{props.t('onboardingLoading')}</div></OnboardingSurface>
-    : <DesktopOnboarding {...props} locale={locale} colorScheme={colorScheme} state={pendingCompletion ? { ...displayed, status: 'saving' } : displayed}
+    : <DesktopOnboarding {...props} colorScheme={colorScheme} state={pendingCompletion ? { ...displayed, status: 'saving' } : displayed}
       account={account} exiting={exiting} reducedMotion={reducedMotion} />}</Portal>
 }

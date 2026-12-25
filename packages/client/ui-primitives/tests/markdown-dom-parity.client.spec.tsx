@@ -171,7 +171,7 @@ const CORPUS: Record<string, string> = {
     '',
     '<https://deepseek.com> and bare autolink https://autolink.example.com literal.',
     '',
-    '中文 https://autolink.example.com/a。后文 ends before CJK punctuation.',
+    'English https://autolink.example.com/a。后文 ends before CJK punctuation.',
     '',
     '[spaces encoded](https://example.com/a b)',
     '',
@@ -251,7 +251,7 @@ const CORPUS: Record<string, string> = {
   ].join('\n'),
   'gfm-strikethrough-and-literals': 'Mixed ~~gone~~ text with www.example.com literal and user@example.com email.',
   'cjk-strong-and-inline-code-url': [
-    '**注意：**内容在标点后直接闭合。',
+    '**注意：**Content在标点后直接闭合。',
     '',
     '**Notice:**text keeps upstream parsing.',
     '',

@@ -1,19 +1,19 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
+import { Context } from '@komova/cordis'
+import { credentialKey } from '@komova/kmv-credentials'
 import AuthorizationService, {
   AuthorizationDeclinedError,
   type AuthorizationFlow,
   type AuthorizationInteraction,
   type AuthorizationSession,
-} from '@deepseek-ai/dsh-authorization'
+} from '@komova/kmv-authorization'
 import { MemoryCredentials } from './memory.ts'
 
 const KEY = credentialKey('llm-pi-ai', 'openai-codex')
 const OTHER = credentialKey('llm-pi-ai', 'anthropic')
 
 /** A context with the record store the seam confirms commits against. */
-async function harness(): Promise<Context> {
+async function komova(): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(MemoryCredentials)
   await ctx.plugin(AuthorizationService)
@@ -58,7 +58,7 @@ function committingFlow(
 
 describe('AuthorizationService registry', () => {
   it('lists a registered flow and drops it when the registration is disposed', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     const dispose = ctx.authorization.registerFlow(committingFlow(ctx))
 
@@ -78,7 +78,7 @@ describe('AuthorizationService registry', () => {
   })
 
   it('refuses a second flow for the same key', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
 
     expect(() => ctx.authorization.registerFlow(committingFlow(ctx)))
@@ -86,7 +86,7 @@ describe('AuthorizationService registry', () => {
   })
 
   it('withdraws an attempt still running when its flow leaves', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let started: (() => void) | undefined
     const running = new Promise<void>((resolve) => {
       started = resolve
@@ -107,7 +107,7 @@ describe('AuthorizationService registry', () => {
 
 describe('AuthorizationService.begin', () => {
   it('runs the flow, confirms the committed record, and reports the settlement', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
     const settled = vi.fn()
     ctx.on('authorization/settled', settled)
@@ -120,7 +120,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('runs the flow first method when the caller names none, and the named one when it does', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen: string[] = []
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, (session) => {
       seen.push(session.method)
@@ -134,7 +134,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('carries notices and prompts between the flow and the calling surface', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const answers: string[] = []
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, async (session) => {
       session.notify({ message: 'Continue in your browser', url: 'https://auth.example/start' })
@@ -150,14 +150,14 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('refuses a key no flow claims', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     await expect(ctx.authorization.begin({ key: KEY, interaction: surface() }))
       .rejects.toThrow(/no authorization flow is registered/)
   })
 
   it('refuses a method the flow does not offer', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
 
     await expect(ctx.authorization.begin({ key: KEY, method: 'device', interaction: surface() }))
@@ -165,7 +165,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('refuses a second attempt while one is running, and admits one after it settles', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     // Only the first attempt blocks; the later ones must be free to complete,
     // which is what shows the key was released rather than merely idle-looking.
     const held = Promise.withResolvers<undefined>()
@@ -192,7 +192,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('never starts a flow whose caller withdrew before begin', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const ran = vi.fn()
     const settled = vi.fn()
     ctx.on('authorization/settled', settled)
@@ -214,7 +214,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('still reports an unknown method to a caller that already withdrew', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
 
     await expect(ctx.authorization.begin({
@@ -226,7 +226,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('reports a caller that withdraws mid-flight as cancelled', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const controller = new AbortController()
     const reason = new Error('caller withdrew')
     let received: unknown
@@ -242,7 +242,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('withdraws a running attempt through cancel(), and ignores cancel() for an idle key', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const started = Promise.withResolvers<undefined>()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, session =>
       new Promise((_resolve, reject) => {
@@ -259,7 +259,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('settles a withdrawn attempt even when its flow never reacts to the signal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const orphan = Promise.withResolvers<undefined>()
     const started = Promise.withResolvers<undefined>()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, () => {
@@ -282,7 +282,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('propagates a flow failure to its caller and settles the key as failed', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, () =>
       Promise.reject(new Error('the token endpoint said no'))))
     const settled = vi.fn()
@@ -296,7 +296,7 @@ describe('AuthorizationService.begin', () => {
   })
 
   it('refuses a flow that resolves without committing its record', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow({
       key: KEY,
       label: 'Forgetful',
@@ -311,7 +311,7 @@ describe('AuthorizationService.begin', () => {
 
 describe('commit confirmation', () => {
   it('refuses a re-auth that left only the record of an earlier attempt', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     await ctx.credentials.modifyRecord(KEY, () =>
       Promise.resolve({ kind: 'grant', payload: { token: 'stale' } }))
     ctx.authorization.registerFlow({
@@ -332,7 +332,7 @@ describe('commit confirmation', () => {
   })
 
   it('refuses a flow that deleted its record instead of committing one', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     await ctx.credentials.modifyRecord(KEY, () =>
       Promise.resolve({ kind: 'grant', payload: { token: 'stale' } }))
     ctx.authorization.registerFlow({
@@ -349,7 +349,7 @@ describe('commit confirmation', () => {
 
 describe('declined prompts', () => {
   it('reports an attempt whose prompt the human declined as cancelled, not failed', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, async (session) => {
       await session.prompt({ kind: 'text', message: 'Paste the code' })
     }))
@@ -367,7 +367,7 @@ describe('declined prompts', () => {
   })
 
   it('reads a decline through a flow that rewraps the rejection on its way out', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, session =>
       session.prompt({ kind: 'text', message: 'Paste the code' }).then(
         () => undefined,
@@ -384,7 +384,7 @@ describe('declined prompts', () => {
   })
 
   it('keeps a prompt failure that is not a decline a flow failure', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, async (session) => {
       await session.prompt({ kind: 'text', message: 'Paste the code' })
     }))
@@ -404,7 +404,7 @@ describe('declined prompts', () => {
 
 describe('notice containment', () => {
   it('loses the notice, never the attempt, when the surface cannot render it', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx, KEY, (session) => {
       session.notify({ message: 'Continue in your browser' })
       return Promise.resolve()
@@ -423,7 +423,7 @@ describe('notice containment', () => {
 
 describe('the settled fan-out', () => {
   it('keeps a throwing listener from changing a finished attempt, and later listeners still run', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
     ctx.on('authorization/settled', () => {
       throw new Error('watcher boom')
@@ -438,7 +438,7 @@ describe('the settled fan-out', () => {
   })
 
   it('contains an async listener rejection', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.authorization.registerFlow(committingFlow(ctx))
     // An unknown-returning function keeps the typed surface legal while the
     // runtime value is still the rejected promise the containment must handle.
@@ -453,7 +453,7 @@ describe('the settled fan-out', () => {
 })
 
 it('rejects a commit attempted after local cancellation', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   const ready = Promise.withResolvers<AuthorizationSession>()
   const finish = Promise.withResolvers<undefined>()
   ctx.authorization.registerFlow({
@@ -471,7 +471,7 @@ it('rejects a commit attempted after local cancellation', async () => {
 })
 
 it.each(['local', 'caller'] as const)('finishes an admitted commit during %s cancellation', async (source) => {
-  const ctx = await harness()
+  const ctx = await komova()
   const admitted = Promise.withResolvers<undefined>()
   const release = Promise.withResolvers<undefined>()
   const modify = ctx.credentials.modifyRecord.bind(ctx.credentials)
@@ -497,7 +497,7 @@ it.each(['local', 'caller'] as const)('finishes an admitted commit during %s can
 })
 
 it('rejects a settled session commit before and during the next attempt', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   const first = Promise.withResolvers<AuthorizationSession>()
   const second = Promise.withResolvers<AuthorizationSession>()
   const release = Promise.withResolvers<undefined>()

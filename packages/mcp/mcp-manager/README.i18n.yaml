@@ -5,66 +5,66 @@
 /:
   en: 706845526cca8ee3
   zh: 8807cb31259da85a
-/deepseek-ai-dsh-mcp-manager:
-  en: 4aaba88431d337f0
-  zh: dbeb71a252aa7748
-/deepseek-ai-dsh-mcp-manager/summary:
-  en: 09c5be14ae731fc2
-  zh: 95a61d34358aca5d
-/deepseek-ai-dsh-mcp-manager/table-of-contents:
+/komova-kmv-mcp-manager:
+  en: 4e729b41debfd989
+  zh: 973b385f99936ec5
+/komova-kmv-mcp-manager/summary:
+  en: 9200206d69873ad8
+  zh: 0c8d299e8bddb96e
+/komova-kmv-mcp-manager/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
-/deepseek-ai-dsh-mcp-manager/use-this-package:
-  en: d998aca6983c190e
-  zh: 4f2eac0bbd7ebecc
-/deepseek-ai-dsh-mcp-manager/use-this-package/when-to-choose-it:
-  en: c6a69efec6b5bd8c
-  zh: 63e39cf97578e09c
-/deepseek-ai-dsh-mcp-manager/use-this-package/minimal-configuration:
-  en: 1c7de82eda539390
-  zh: 73bfdffac41e5ae9
-/deepseek-ai-dsh-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
-  en: 83b461b78fcfe43a
-  zh: 9f8c48fe15c1a944
-/deepseek-ai-dsh-mcp-manager/use-this-package/managing-configured-servers:
-  en: 765209b5639c4be2
-  zh: 48211813d2d25afc
-/deepseek-ai-dsh-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
+/komova-kmv-mcp-manager/use-this-package:
+  en: 02f90f4ce06bd5e0
+  zh: ddcad4a04b0f72e3
+/komova-kmv-mcp-manager/use-this-package/when-to-choose-it:
+  en: 8b37183969659731
+  zh: 2143cb830deb3f2e
+/komova-kmv-mcp-manager/use-this-package/minimal-configuration:
+  en: 428ba3e71452e159
+  zh: 0a56a7cf4ffb6da6
+/komova-kmv-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
+  en: 952ffaa626191ffe
+  zh: 0fec85767a3f6e24
+/komova-kmv-mcp-manager/use-this-package/managing-configured-servers:
+  en: 34c6aca18c041c87
+  zh: ede54ca07a3735ce
+/komova-kmv-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
   en: f39381880e3be29b
   zh: bbf72968e33cac3b
-/deepseek-ai-dsh-mcp-manager/use-this-package/observing-and-recovering:
-  en: f51406fd29ec0f3e
-  zh: 95eef8e608d1857a
-/deepseek-ai-dsh-mcp-manager/use-this-package/oauth-authorization:
-  en: 86ad23ffe9337ec1
-  zh: 33671e9bacf7eb6e
-/deepseek-ai-dsh-mcp-manager/use-this-package/remote-operations:
-  en: 3a513b9b5fe24e7b
-  zh: fbf8f1ce992cec46
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation:
+/komova-kmv-mcp-manager/use-this-package/observing-and-recovering:
+  en: 926b85ababac79a0
+  zh: 136189b8656322b2
+/komova-kmv-mcp-manager/use-this-package/oauth-authorization:
+  en: 8ff3ed4cf2e37ad7
+  zh: 682c1f3f03524069
+/komova-kmv-mcp-manager/use-this-package/remote-operations:
+  en: e70d0fd91f935adf
+  zh: 0032eb89d7b1dfb9
+/komova-kmv-mcp-manager/understand-the-implementation:
   en: 8a74186fa5bfe79d
   zh: c7c952876ca2992b
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/design-philosophy:
+/komova-kmv-mcp-manager/understand-the-implementation/design-philosophy:
   en: 11d1977fbb442b49
   zh: e11948571f3a1266
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/source-map:
+/komova-kmv-mcp-manager/understand-the-implementation/source-map:
   en: a3853c09381759f1
   zh: f1674ac80026d90f
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/lifecycle-notes:
+/komova-kmv-mcp-manager/understand-the-implementation/lifecycle-notes:
   en: ca31d0c252cc42ac
   zh: e9c4c537a6b10426
-/deepseek-ai-dsh-mcp-manager/further-exploration:
-  en: 0fc8f5c5ed866749
-  zh: ef4bdc7dd8d90a10
-/deepseek-ai-dsh-mcp-manager/model-experience:
-  en: 622033747c4c0066
-  zh: 821213fd61a98105
-/deepseek-ai-dsh-mcp-manager/model-experience/kv-cache-effect:
+/komova-kmv-mcp-manager/further-exploration:
+  en: 34dec665ed31a180
+  zh: 7eaa1b37a3526344
+/komova-kmv-mcp-manager/model-experience:
+  en: a9360a93d5690e28
+  zh: 8752e860411f8b17
+/komova-kmv-mcp-manager/model-experience/kv-cache-effect:
   en: 7a8d0bf11425040b
   zh: b39181f89ba4fbe8
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work:
-  en: 723fd17f70901f57
-  zh: a37ff8411e461520
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-mcp-manager/known-limitations-and-deferred-work:
+  en: 5d22080640b9ffa1
+  zh: 64294375ea84f733
+/komova-kmv-mcp-manager/known-limitations-and-deferred-work/dev-note:
   en: 2272617af014e5fd
   zh: 76830af7fb3b1fbc

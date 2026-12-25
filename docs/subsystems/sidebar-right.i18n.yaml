@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/sidebar-right.md
 /right-sidebar:
-  en: d033429956668917
-  zh: 49711d80d3b129a2
+  en: c9f5a2cdb2525c6d
+  zh: ebb1e9012fa8b229
 /right-sidebar/position-and-ownership:
-  en: 35e347438a6ea22f
-  zh: a33a57edd698a6ec
+  en: 9ebe76f95c88db3e
+  zh: 9a3dfafd2ff75db5
 /right-sidebar/addresses:
-  en: a10f9069c5fbbf3a
-  zh: 15541153ce38c8df
+  en: 79ecbd7db0f5232c
+  zh: 20bb6f2bc0d5b81a
 /right-sidebar/tab-type-registration:
-  en: b7b8a7b411aee94d
-  zh: 7298c20000945d97
+  en: dd4718001753a523
+  zh: 290e3f860ef9c2da
 /right-sidebar/navigation-ctx-sidebarright:
-  en: 9e0e6f2e02690098
-  zh: be153b5d069eb696
+  en: 2cf9e218b7b643a5
+  zh: 4b520eaa7489c82c
 /right-sidebar/slots-and-owner-props:
-  en: 6b5faaed58ab5fb1
-  zh: 2118439d3403a735
+  en: 63a1d4b1bdc6a73e
+  zh: 5d19d94585e2133b
 /right-sidebar/document-renderers:
-  en: 64992fd00bb1e122
-  zh: fa1fcd4154dc55b0
+  en: 6077d6722217cf94
+  zh: 0bae9f43d832b0cc
 /right-sidebar/resource-model:
-  en: 2916306e6cb9282c
-  zh: cdec047989860202
+  en: f16f40744fa7dfdc
+  zh: 5900a68834ff1e7c
 /right-sidebar/workspace-files:
-  en: 4478ec11bf1e87f6
-  zh: 297be8c6d3b16659
+  en: 0a2fffd6708e88ec
+  zh: f9d894e66e1184ca
 /right-sidebar/shipped-types:
-  en: f8f0e368701f6669
-  zh: de364aaf3345d70c
+  en: 7a7e51bbe182f053
+  zh: a92a74cb416d793f
 /right-sidebar/not-built:
-  en: 6bbc12ef711b63d9
-  zh: d57ed5d179872778
+  en: b25893c65e95600e
+  zh: d8b9493b75e8e7a3

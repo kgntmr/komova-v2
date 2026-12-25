@@ -1,19 +1,19 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError, TestRemote } from '@komova/kmv-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { TeamModePane, TeamModeToggle, type TeamModePaneInjected } from '../src/client/TeamModeToggle.tsx'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionPanelActivities } from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SessionPanelActivities } from '@komova/kmv-client-ui-session-panel/client'
 import { TeamTaskContent } from '../src/client/TeamBoard.tsx'
 import { TeamCommandRow } from '../src/client/TeamCommandRow.tsx'
 import { TeamDisableConfirmation, type TeamDisableConfirmationInjected } from '../src/client/TeamDisableConfirmation.tsx'
 import { TeamModelIcon } from '../src/client/TeamModelIcon.tsx'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as nodeApply } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 async function bench() {
   const ctx = new Context()
@@ -85,9 +85,9 @@ describe('task-board browser plugin', () => {
     expect(initial).toHaveLength(1)
     expect(initial[0]).toMatchObject({ id: 'task-1', status: 'running', text: 'Build', action: { kind: 'expand' } })
     expect(snapshot.getSnapshot()).toBe(initial)
-    b.ctx.locale.setLocale('zh')
+    b.ctx.locale.setLocale('en')
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(activity.title()).toBe('共享任务')
+    expect(activity.title()).toBe('Shared tasks')
     off()
 
     await b.fiber.dispose()

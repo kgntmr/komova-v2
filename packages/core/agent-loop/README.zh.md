@@ -3,13 +3,13 @@ description: "面向用户与维护者的默认 agent（智能体）驱动器说
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-agent-loop
+# @komova/kmv-agent-loop
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-agent-loop` 通过 `ctx.agents` 创建全新 agent 或恢复持久化会话，随后通过模型请求、流式响应、工具执行和持久会话历史驱动每个轮次。标准 agent 组合应挂载本包。Agent 所选的根注册表负责分发、并发、取消和工具日志。取消会保留已经流式交付给用户的文本。只有标准的「调用模型、运行工具、重复」生命周期无法满足需求时，才应选择自定义 `Agent` 实现。
+`kmv-agent-loop` 通过 `ctx.agents` 创建全新 agent 或恢复持久化会话，随后通过模型请求、流式响应、工具执行和持久会话历史驱动每个轮次。标准 agent 组合应挂载本包。Agent 所选的根注册表负责分发、并发、取消和工具日志。取消会保留已经流式交付给用户的文本。只有标准的「调用模型、运行工具、重复」生命周期无法满足需求时，才应选择自定义 `Agent` 实现。
 
 ## 目录
 
@@ -25,9 +25,9 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在任何应运行 agent 的组合中挂载 `dsh-agent-loop`。它注册 `ctx.agents` 背后的创建工厂；[`dsh-base`](../../bundle/base/README.zh.md) 与 [`dsh-sdk-minimal`](../../bundle/sdk-minimal/README.zh.md) 都将它作为显式配置行挂载。循环还需要 `ctx.sessionData` 提供方；两个 bundle 都为此挂载 `dsh-session-data-persisted`。
+在任何应运行 agent 的组合中挂载 `kmv-agent-loop`。它注册 `ctx.agents` 背后的创建工厂；[`kmv-base`](../../bundle/base/README.zh.md) 与 [`kmv-sdk-minimal`](../../bundle/sdk-minimal/README.zh.md) 都将它作为显式配置行挂载。循环还需要 `ctx.sessionData` 提供方；两个 bundle 都为此挂载 `kmv-session-data-persisted`。
 
-`maxParallelToolCalls` 是 volatile 正整数 Config 字段，默认值为 `10`；`1` 表示串行执行。循环在每个批次调用 `execute()` 时传入当前值，其优先级高于根注册表自身的上限。实时修改从下一个批次生效。生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-agent-loop) 列出所有接受的字段。
+`maxParallelToolCalls` 是 volatile 正整数 Config 字段，默认值为 `10`；`1` 表示串行执行。循环在每个批次调用 `execute()` 时传入当前值，其优先级高于根注册表自身的上限。实时修改从下一个批次生效。生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-agent-loop) 列出所有接受的字段。
 
 循环会忽略旧版 `agents` 设置。省略该字段、传入空数组或传入假值（如 `null`、`false`、`0` 或 `""`）时，循环会静默启动。其他值会在每次加载插件时产生一条警告。请通过 `ctx.agents` 创建和恢复 Agent。
 
@@ -203,7 +203,7 @@ loop 在发布工厂前等待必需的注册完成。它对模型选择和 inbox
 
 #### 模型看到什么
 
-每个尚无结果的工具调用都会在后续历史中获得错误结果。对于已有记录的调用，结果说明 `Its outcome is unknown.`，且仅允许重试只读或幂等操作；可能存在副作用时，必须先核验外部状态或询问用户。没有启动记录的调用说明 `The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.`。
+每个尚无结果的工具调用都会在后续历史中获得错误结果。对于已有记录的调用，结果说明 `Its outcome is unknown.`，且仅允许重试只读或幂等操作；可能存在副作用时，必须先核验外部状态或询问用户。没有启动记录的调用说明 `The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.`。
 
 #### Token 影响
 

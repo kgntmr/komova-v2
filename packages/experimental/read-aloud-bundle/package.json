@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-read-aloud-bundle",
+  "name": "@komova/kmv-read-aloud-bundle",
   "description": "Experimental read-aloud of assistant replies with DeepSeek cloud speech synthesis",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/read-aloud-bundle"
   },
   "type": "module",
@@ -37,20 +37,20 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-text-to-speech": "workspace:*",
-    "@deepseek-ai/dsh-text-to-speech-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-read-aloud": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-read-aloud": "workspace:*"
+    "@komova/kmv-text-to-speech": "workspace:*",
+    "@komova/kmv-text-to-speech-deepseek": "workspace:*",
+    "@komova/kmv-read-aloud": "workspace:*",
+    "@komova/kmv-client-ui-read-aloud": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
     "js-yaml": "^4.3.2"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

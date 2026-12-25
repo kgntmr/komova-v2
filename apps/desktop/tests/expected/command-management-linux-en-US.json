@@ -2,9 +2,9 @@
   "dialogs": [
     {
       "type": "info",
-      "title": "Manage dsh Command",
-      "message": "Add the dsh command to your terminal.",
-      "detail": "Install location: /home/user/.local/bin/dsh\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
+      "title": "Manage kmv Command",
+      "message": "Add the kmv command to your terminal.",
+      "detail": "Install location: /home/user/.local/bin/kmv\n\nAppImage: /home/Tests/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
       "buttons": [
         "Install",
         "Cancel"
@@ -14,9 +14,9 @@
     },
     {
       "type": "info",
-      "title": "Manage dsh Command",
-      "message": "The dsh command is installed.",
-      "detail": "Install location: /home/user/.local/bin/dsh\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent dsh command: /home/user/.local/bin/dsh",
+      "title": "Manage kmv Command",
+      "message": "The kmv command is installed.",
+      "detail": "Install location: /home/user/.local/bin/kmv\n\nAppImage: /home/Tests/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent kmv command: /home/user/.local/bin/kmv",
       "buttons": [
         "Close",
         "Repair",
@@ -27,9 +27,9 @@
     },
     {
       "type": "info",
-      "title": "Manage dsh Command",
-      "message": "The dsh command needs repair.",
-      "detail": "Install location: /home/user/.local/bin/dsh\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
+      "title": "Manage kmv Command",
+      "message": "The kmv command needs repair.",
+      "detail": "Install location: /home/user/.local/bin/kmv\n\nAppImage: /home/Tests/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.",
       "buttons": [
         "Close",
         "Repair",
@@ -40,9 +40,9 @@
     },
     {
       "type": "warning",
-      "title": "Manage dsh Command",
-      "message": "The dsh command is installed.",
-      "detail": "Install location: /home/user/.local/bin/dsh\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent dsh command: /opt/homebrew/bin/dsh\n\nAnother dsh takes precedence. Adjust your PATH or use the full installation path shown above.",
+      "title": "Manage kmv Command",
+      "message": "The kmv command is installed.",
+      "detail": "Install location: /home/user/.local/bin/kmv\n\nAppImage: /home/Tests/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nCurrent kmv command: /opt/homebrew/bin/kmv\n\nAnother kmv takes precedence. Adjust your PATH or use the full installation path shown above.",
       "buttons": [
         "Close",
         "Repair",
@@ -53,9 +53,9 @@
     },
     {
       "type": "info",
-      "title": "Manage dsh Command",
-      "message": "Add the dsh command to your terminal.",
-      "detail": "Install location: /home/user/.local/bin/dsh\n\nAppImage: /home/测试/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nYour shell command could not be verified. An alias or another dsh installation may take precedence.",
+      "title": "Manage kmv Command",
+      "message": "Add the kmv command to your terminal.",
+      "detail": "Install location: /home/user/.local/bin/kmv\n\nAppImage: /home/Tests/Downloads/$& beta.AppImage\n\nIf you move or rename the AppImage, launch it once from its new location.\n\nYour shell command could not be verified. An alias or another kmv installation may take precedence.",
       "buttons": [
         "Install",
         "Cancel"

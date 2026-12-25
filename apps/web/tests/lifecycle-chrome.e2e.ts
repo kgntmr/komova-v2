@@ -16,15 +16,15 @@ import { join } from 'node:path'
 import type { Browser, Page, WebSocketRoute } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria,
   captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import {
-  connectFreshWorkspace, connectFreshWorkspaceZh, expandOwningTurnProcess, newEnglishPage, saveFailureShot,
-  writeComposerDraft, ZH_BROWSER_LOCALE,
+  connectFreshWorkspace, connectFreshWorkspaceEn, expandOwningTurnProcess, newEnglishPage, saveFailureShot, writeComposerDraft,
+  APP_BROWSER_LOCALE,
 } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/lifecycle-chrome', import.meta.url))
@@ -115,15 +115,15 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
   })
 
   it.skipIf(MODE === 'record')('localizes slash-command descriptions from the browser language', async () => {
-    const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: APP_BROWSER_LOCALE })
     const zhTripwire = watchConsole(zhPage)
     onTestFailed(() => saveFailureShot(zhPage, 'web-e2e-command-menu-zh'))
     try {
       await zhPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await zhPage.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      const launcher = zhPage.getByRole('button', { name: '添加文件或调用指令' })
+      const launcher = zhPage.getByRole('button', { name: 'Add files or run commands' })
       await launcher.click()
-      const menu = zhPage.getByRole('listbox', { name: '触发候选建议' })
+      const menu = zhPage.getByRole('listbox', { name: 'Trigger suggestions' })
       await menu.getByRole('option').first().waitFor({ timeout: 10_000 })
       await menu.getByRole('status').waitFor({ state: 'hidden', timeout: 10_000 })
       const snapshot = await captureStableAria(zhPage, '[role="listbox"]', scaffold.workspaceCwd)
@@ -138,8 +138,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
   it.skipIf(MODE === 'record').each([
     { locale: 'en-US', token: '/goal', row: 'Goal Set or view the goal for a long-running task', hint: 'describe the objective for a long-running task' },
     { locale: 'en-US', token: '/plan', row: 'Plan Enter or leave plan mode', hint: 'describe your task to generate plan' },
-    { locale: ZH_BROWSER_LOCALE, token: '/目标', row: '目标 goal 设置或查看长期任务目标', hint: '输入目标，智能体将持续执行' },
-    { locale: ZH_BROWSER_LOCALE, token: '/计划', row: '计划 plan 进入或退出计划模式', hint: '描述你的任务以生成计划' },
+    { locale: APP_BROWSER_LOCALE, token: '/Goal', row: 'Goal goal Set or view the goal for a long-running task', hint: 'describe the objective for a long-running task' },
+    { locale: APP_BROWSER_LOCALE, token: '/Plan', row: 'Plan plan Enter or leave plan mode', hint: 'describe your task to generate plan' },
   ])('keeps $token claimed across separator edits and hides hints during IME composition', async ({ locale, token, row, hint }) => {
     const inputPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale })
     const inputTripwire = watchConsole(inputPage)
@@ -154,8 +154,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       const inputHeight = () => input.evaluate(element => element.getBoundingClientRect().height)
       const claimedHeight = await inputHeight()
       await input.press('End')
-      await inputPage.keyboard.insertText('这是任务')
-      await expect.poll(() => input.textContent()).toBe(`${token} 这是任务`)
+      await inputPage.keyboard.insertText('这是To-dos')
+      await expect.poll(() => input.textContent()).toBe(`${token} 这是To-dos`)
       for (let i = 0; i < 5; i++) await input.press('Backspace')
       const tokenText = () => input.locator('[data-composer-command]').textContent()
       await expect.poll(() => input.textContent()).toBe(token)
@@ -172,7 +172,7 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       const cdp = await inputPage.context().newCDPSession(inputPage)
       await cdp.send('Input.imeSetComposition', { text: 'z', selectionStart: 1, selectionEnd: 1 })
       await expect.poll(shownHint).toBe('none')
-      await cdp.send('Input.imeSetComposition', { text: 'zh', selectionStart: 2, selectionEnd: 2 })
+      await cdp.send('Input.imeSetComposition', { text: 'en', selectionStart: 2, selectionEnd: 2 })
       await expect.poll(shownHint).toBe('none')
       await cdp.send('Input.insertText', { text: '这' })
       await expect.poll(() => input.textContent()).toBe(`${token} 这`)
@@ -231,8 +231,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       await compareOrRefreshGolden(PLAN_ACTIVE_EXPECTED, planSnapshot, MODE)
       const planStyle = await planButton.evaluate((element) => {
         const probe = document.createElement('span')
-        probe.style.color = 'var(--dsw-alias-state-business-primary)'
-        probe.style.backgroundColor = 'var(--dsw-alias-state-business-tertiary)'
+        probe.style.color = 'var(--kmw-alias-state-business-primary)'
+        probe.style.backgroundColor = 'var(--kmw-alias-state-business-tertiary)'
         document.body.append(probe)
         const actual = getComputedStyle(element)
         const reference = getComputedStyle(probe)
@@ -277,20 +277,20 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
 
   it.skipIf(MODE === 'record')('shows the active Plan chip with the Chinese copy', async () => {
     const zhScaffold = await launchWebScaffold()
-    const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+    const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: APP_BROWSER_LOCALE })
     const zhTripwire = watchConsole(zhPage)
     try {
       await zhPage.goto(zhScaffold.authenticatedUrl, { waitUntil: 'load' })
       await zhPage.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      await connectFreshWorkspaceZh(zhPage, zhScaffold.workspaceCwd)
+      await connectFreshWorkspaceEn(zhPage, zhScaffold.workspaceCwd)
       const input = zhPage.locator('[data-composer-input]').first()
-      await zhPage.getByRole('button', { name: '添加文件或调用指令' }).click()
-      const menu = zhPage.getByRole('listbox', { name: '触发候选建议' })
+      await zhPage.getByRole('button', { name: 'Add files or run commands' }).click()
+      const menu = zhPage.getByRole('listbox', { name: 'Trigger suggestions' })
       await menu.waitFor({ timeout: 10_000 })
-      await menu.getByRole('option', { name: '计划 plan 进入或退出计划模式', exact: true }).click()
-      await expect.poll(() => input.textContent()).toBe('/计划 ')
+      await menu.getByRole('option', { name: 'Plan plan Enter or leave plan mode', exact: true }).click()
+      await expect.poll(() => input.textContent()).toBe('/Plan ')
       await input.press('Enter')
-      const planButton = zhPage.getByRole('button', { name: '计划模式已开启，按下关闭' })
+      const planButton = zhPage.getByRole('button', { name: 'Plan mode on, press to turn off' })
       await planButton.waitFor({ timeout: 10_000 })
       await expect.poll(() => input.textContent(), { timeout: 10_000 }).toBe('')
       const planSnapshot = await captureStableAria(zhPage, '[class*="frame"]', zhScaffold.workspaceCwd)
@@ -315,11 +315,11 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
     }
     // The blank frame renders the hero, not the resident composer: the
     // headline plus the guidance placeholder are the empty state's anchors.
-    await expect.poll(() => page.getByText('Into the Unknown', { exact: false }).count(), { timeout: 15_000 }).toBe(1)
+    await expect.poll(() => page.getByText('What shall we work on today?', { exact: false }).count(), { timeout: 15_000 }).toBe(1)
     const input = page.locator('[data-composer-input]').first()
     await input.waitFor({ timeout: 10_000 })
     if (MODE !== 'record') {
-      await page.getByText('Into the Unknown', { exact: false }).hover()
+      await page.getByText('What shall we work on today?', { exact: false }).hover()
       await expect.poll(() => page.getByRole('tooltip').count()).toBe(0)
       // Golden of the hero's stable waiting state (captured before any send;
       // the conversation-region goldens belong to the other scenarios).
@@ -438,7 +438,7 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
     await page.reload({ waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    // Selection persisted (dsh.sessions.current) and history replayed: the
+    // Selection persisted (kmv.sessions.current) and history replayed: the
     // recorded turn re-renders from a Session Controller page with zero model calls —
     // the replay cursor was fully consumed before the reload, so any stray
     // request would fail the scenario loudly at close().
@@ -468,7 +468,7 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       await page.evaluate(() => {
         const sidebar = document.querySelector('[class*="sidebar"], [class*="rail"]') ?? document.body
         return {
-          token: getComputedStyle(document.body).getPropertyValue('--dsw-alias-bg-base').trim(),
+          token: getComputedStyle(document.body).getPropertyValue('--kmw-alias-bg-base').trim(),
           sidebarBg: getComputedStyle(sidebar).backgroundColor,
           bodyBg: getComputedStyle(document.body).backgroundColor,
         }
@@ -549,8 +549,8 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
       await compareOrRefreshGolden(CONNECTION_ERROR_EXPECTED, snapshot, MODE)
       const expectedColors = await recoveryPage.evaluate(() => {
         const probe = document.createElement('span')
-        probe.style.color = 'var(--dsw-alias-state-warn-label)'
-        probe.style.backgroundColor = 'var(--dsw-alias-state-warn-tertiary)'
+        probe.style.color = 'var(--kmw-alias-state-warn-label)'
+        probe.style.backgroundColor = 'var(--kmw-alias-state-warn-tertiary)'
         document.body.append(probe)
         const reference = getComputedStyle(probe)
         const result = {

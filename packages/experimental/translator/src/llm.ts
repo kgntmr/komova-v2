@@ -1,19 +1,19 @@
 /** Independent, durably audited translation through the shared auxiliary route. */
 import { addAbortListener } from 'node:events'
-import type { Context } from '@deepseek-ai/cordis'
-import type { AuxiliarySelection, AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
+import type { Context } from '@komova/cordis'
+import type { AuxiliarySelection, AuxiliarySlot } from '@komova/kmv-auxiliary-model'
 import {
-  BlockAssembler, HarnessError,
+  BlockAssembler, KomovaError,
   type FinishReason, type GenerateOptions, type RequestUserInput,
-} from '@deepseek-ai/dsh-llm'
-import { deadline, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-llm'
+import { deadline, timeoutOf } from '@komova/kmv-timeout'
+import { deepFreeze } from '@komova/kmv-util-values'
 import type { Config } from './index.ts'
 import type { LlmTranslationSpec, TranslationIdentity } from './types.ts'
 import type { TranslationLog, TranslationStorage } from './storage.ts'
 import { TranslationError } from './error.ts'
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@komova/kmv-llm/types' {
   interface LlmRequestPurposeMap { translation: true }
 }
 
@@ -30,7 +30,7 @@ async function awaitMetadata<T>(start: () => Promise<T>, signal: AbortSignal, tr
 
 /** Provider messages, stacks and nested causes can contain submitted fragments or credentials. */
 function modelCause(error: unknown): ErrorOptions {
-  return error instanceof HarnessError ? { cause: { name: error.name, code: error.code } } : {}
+  return error instanceof KomovaError ? { cause: { name: error.name, code: error.code } } : {}
 }
 
 function failure(error: unknown, signal: AbortSignal, caller: AbortSignal): never {

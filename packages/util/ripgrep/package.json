@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-util-ripgrep",
+  "name": "@komova/kmv-util-ripgrep",
   "description": "Packaged ripgrep resolution and subprocess streaming helpers",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/util/ripgrep"
   },
   "type": "module",
@@ -33,11 +33,11 @@
     "@vscode/ripgrep": "^1.18.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-subprocess": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-subprocess": "workspace:*"
   }
 }

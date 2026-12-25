@@ -61,9 +61,9 @@ describe('WorkspaceBrowser.module.css list', () => {
     expect(expandedListArea?.get('scrollbar-gutter')).toBe('stable')
     expect(expandedListArea?.get('margin-left')).toBe('-4px')
     expect(expandedListArea?.get('padding-left')).toBe('4px')
-    expect(expandedListArea?.get('margin-right')).toBe('calc(2px - var(--dsh-sidebar-inline-padding))')
+    expect(expandedListArea?.get('margin-right')).toBe('calc(2px - var(--kmv-sidebar-inline-padding))')
     expect(expandedListArea?.get('padding-right'))
-      .toBe('calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px)')
+      .toBe('calc(var(--kmv-sidebar-inline-padding) - var(--kmv-scrollbar-width) - 2px)')
     expect(root?.get('padding-right')).toBeUndefined()
     expect(declarations('.rail .listArea')).toBeUndefined()
     expect(declarations('.list::-webkit-scrollbar')).toBeUndefined()
@@ -105,8 +105,8 @@ describe('WorkspaceBrowser.module.css list', () => {
     expect(listTopMarker?.get('left')).toBe('0')
     expect(listTopMarker?.get('right')).toBe('0')
     expect(workspaceMarker?.get('left')).toBe('0')
-    expect(sessionMarker?.get('left')).toBe('calc(-1 * var(--dsh-sidebar-paint-inset))')
-    expect(sessionMarker?.get('right')).toBe('calc(4px - var(--dsh-sidebar-paint-inset))')
+    expect(sessionMarker?.get('left')).toBe('calc(-1 * var(--kmv-sidebar-paint-inset))')
+    expect(sessionMarker?.get('right')).toBe('calc(4px - var(--kmv-sidebar-paint-inset))')
     for (const marker of [listTopMarker, workspaceMarker, sessionMarker]) {
       expect(marker?.get('height')).toBe('12px')
       expect(marker?.get('background')).not.toContain('radial-gradient')
@@ -129,24 +129,24 @@ describe('WorkspaceBrowser.module.css list', () => {
     // own box, so the title's one shared margin below needs no per-view override.
     expect(rowDeclarations('.slot')?.get('width')).toBe('16px')
     expect(rowDeclarations('.slot')?.get('height')).toBe('20px')
-    expect(rowDeclarations('.sessionRow .title')?.get('margin')).toBe('0 12px 0 var(--dsh-sidebar-label-gap)')
+    expect(rowDeclarations('.sessionRow .title')?.get('margin')).toBe('0 12px 0 var(--kmv-sidebar-label-gap)')
     expect(rowDeclarations('.searchResultRow')?.get('min-height')).toBe('48px')
-    expect(rowDeclarations('.searchResultTitle')?.get('margin')).toBe('0 var(--dsh-sidebar-label-gap)')
+    expect(rowDeclarations('.searchResultTitle')?.get('margin')).toBe('0 var(--kmv-sidebar-label-gap)')
     expect(rowDeclarations('.sessionRow.selected')?.get('background-color'))
-      .toBe('var(--dsw-alias-interactive-bg-hover)')
+      .toBe('var(--kmw-alias-interactive-bg-hover)')
   })
 
   it('shares action spacing and inset backgrounds without moving the title column', () => {
     for (const selector of ['.projectRow', '.sessionRow']) {
       expect(rowDeclarations(selector)?.get('padding')).toBe('0 8px')
       expect(rowDeclarations(selector)?.get('background-clip')).toBe('padding-box')
-      expect(rowDeclarations(selector)?.get('border-inline')).toBe('var(--dsh-sidebar-paint-inset) solid transparent')
+      expect(rowDeclarations(selector)?.get('border-inline')).toBe('var(--kmv-sidebar-paint-inset) solid transparent')
     }
     expect(rowDeclarations('.rowActions')?.get('gap')).toBe('12px')
     expect(rowDeclarations('.iconButton')?.get('width')).toBe('24px')
     expect(rowDeclarations('.time')?.get('margin-inline-end')).toBe('-1px')
     expect(declarations('.sectionLabel')?.get('left')).toBe('-1px')
-    expect(declarations('.sectionHeader')?.get('padding-left')).toBe('var(--dsh-sidebar-row-padding)')
+    expect(declarations('.sectionHeader')?.get('padding-left')).toBe('var(--kmv-sidebar-row-padding)')
   })
 
   it('extends native row action targets while retaining the compact layout footprint', () => {
@@ -171,7 +171,7 @@ describe('WorkspaceBrowser.module.css list', () => {
   it('aligns the expanded search field without changing list scroll ownership', () => {
     const header = declarations('.root:not(.rail) .sectionHeader:has(.searchExpanded)')
     expect(header?.get('margin-right')).toBe('0')
-    expect(header?.get('padding-inline')).toBe('calc(var(--dsh-sidebar-paint-inset) + 1px)')
+    expect(header?.get('padding-inline')).toBe('calc(var(--kmv-sidebar-paint-inset) + 1px)')
     expect(header?.get('gap')).toBe('0')
     expect(declarations('.root:not(.rail) .sectionHeader:not(:has(.searchExpanded))')?.get('padding-right')).toBe('1px')
     expect(declarations('.root:not(.rail) .sectionHeader:not(:has(.searchExpanded))')?.get('margin-right')).toBe('-4px')
@@ -226,7 +226,7 @@ describe('WorkspaceBrowser.module.css list', () => {
     expect(declarations('.headerActionList button')).toEqual(own)
     expect(declarations('.headerActionList button:focus-visible')).toEqual(declarations('.iconButton:focus-visible'))
     expect(declarations('.headerActionList button:focus-visible')?.get('outline-offset')).toBe('-2px')
-    expect(declarations('.headerActionList button:hover:not(:disabled)')?.get('background')).toBe('var(--dsw-alias-interactive-bg-hover)')
+    expect(declarations('.headerActionList button:hover:not(:disabled)')?.get('background')).toBe('var(--kmw-alias-interactive-bg-hover)')
   })
 
   it('pins both rail controls to the shared left anchor during the column slide', () => {

@@ -1,3 +1,3 @@
-- button "本地变更 · 1 个文件，新增 1 行，删除 0 行": 本地变更 · 1 个文件
+- button "Local changes · 1 个File，Added 1 行，Delete 0 行": Local changes · 1 个File
 - text: +1 −0
-- button "本地变更操作"
+- button "Local changes actions"

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-read-aloud",
+  "name": "@komova/kmv-read-aloud",
   "description": "Experimental paced read-aloud of assistant replies for browser clients",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/read-aloud"
   },
   "type": "module",
@@ -50,24 +50,24 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-text-to-speech": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*",
+    "@komova/kmv-text-to-speech": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-text-to-speech": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*",
+    "@komova/kmv-text-to-speech": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
     "@types/mdast": "^4.0.4",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",

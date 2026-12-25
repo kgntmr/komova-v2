@@ -20,7 +20,7 @@ const ANTIGRAVITY_FILE = join('.gemini', 'config', 'mcp_config.json')
 
 /** A directory of the running test's own, removed when the test ends. */
 async function scratch(): Promise<string> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-import-files-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-import-files-')))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   return root
 }

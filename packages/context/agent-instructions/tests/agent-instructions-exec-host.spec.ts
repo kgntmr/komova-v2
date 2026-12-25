@@ -11,14 +11,14 @@ import * as nodePath from 'node:path'
 import { join, sep } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import { inspectProjectInstructions, snapshotFileSystem } from '@deepseek-ai/dsh-agent-instructions/src/snapshot.ts'
+import { Context } from '@komova/cordis'
+import * as AgentInstructions from '@komova/kmv-agent-instructions'
+import { inspectProjectInstructions, snapshotFileSystem } from '@komova/kmv-agent-instructions/src/snapshot.ts'
 import {
   executionHostHomeFiles,
   scopeInstructionFile,
   type InstructionFileSystem,
-} from '@deepseek-ai/dsh-agent-instructions/src/files.ts'
+} from '@komova/kmv-agent-instructions/src/files.ts'
 import {
   decodeScopeKey,
   escapeProjectDisplayPath,
@@ -28,20 +28,20 @@ import {
   renderAgentInstructionSet,
   renderInstructionChanges,
   scopeForDisplayPath,
-} from '@deepseek-ai/dsh-agent-instructions/src/render.ts'
-import { resolveConfig } from '@deepseek-ai/dsh-agent-instructions/src/config.ts'
-import { instructionContentSha1 } from '@deepseek-ai/dsh-agent-instructions/src/digest.ts'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry, { type ExecHostTransport } from '@deepseek-ai/dsh-exec-host'
-import { serveConnection } from '@deepseek-ai/dsh-exec-host/src/daemon.ts'
-import { FsError, FsVersion } from '@deepseek-ai/dsh-fs'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { createAssistantMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ExecHostPolicyService } from '@deepseek-ai/dsh-exec-host-policy'
-import type { ToolHostId, ToolExecution, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+} from '@komova/kmv-agent-instructions/src/render.ts'
+import { resolveConfig } from '@komova/kmv-agent-instructions/src/config.ts'
+import { instructionContentSha1 } from '@komova/kmv-agent-instructions/src/digest.ts'
+import { agentEvents, type Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry, { type ExecHostTransport } from '@komova/kmv-exec-host'
+import { serveConnection } from '@komova/kmv-exec-host/src/daemon.ts'
+import { FsError, FsVersion } from '@komova/kmv-fs'
+import { LocalFileSystem } from '@komova/kmv-fs-local'
+import { createAssistantMessage, createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import type { SessionId, UserMessage } from '@komova/kmv-session'
+import type { ExecHostPolicyService } from '@komova/kmv-exec-host-policy'
+import type { ToolHostId, ToolExecution, ToolExecutionToken } from '@komova/kmv-tools'
 
 /** Every temp dir created by this file, removed after each test. */
 const tempDirs: string[] = []
@@ -56,19 +56,19 @@ async function write(path: string, content: string): Promise<void> {
 }
 
 /**
- * A harness home, two checkouts whose instruction chains differ, and the empty home directory that the in-process
+ * A komova home, two checkouts whose instruction chains differ, and the empty home directory that the in-process
  * daemon reports for the execution host.
  */
 async function checkouts(): Promise<{ local: string; remote: string; hostHome: string }> {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-exec-host-')))
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'kmv-instructions-exec-host-')))
   tempDirs.push(dir)
   const home = join(dir, 'home')
   const local = join(dir, 'local')
   const remote = join(dir, 'remote')
   const hostHome = join(dir, 'host-home')
   await write(join(home, 'AGENTS.md'), 'user-global rule')
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DSH_AGENTS_HOME', join(dir, 'agents-home'))
+  vi.stubEnv('KMV_HOME', home)
+  vi.stubEnv('KMV_AGENTS_HOME', join(dir, 'agents-home'))
   // The daemon serves this process, so its home directory is `os.homedir()` of this process.
   await mkdir(hostHome, { recursive: true })
   vi.stubEnv('HOME', hostHome)
@@ -83,17 +83,17 @@ async function checkouts(): Promise<{ local: string; remote: string; hostHome: s
 }
 
 /** The user-global instruction files in a home directory of the execution host, as headings show them. */
-function homeFilesOf(hostHome: string): { dsh: string; agents: string } {
-  return { dsh: join(hostHome, '.dsh', 'AGENTS.md'), agents: join(hostHome, '.agents', 'AGENTS.md') }
+function homeFilesOf(hostHome: string): { kmv: string; agents: string } {
+  return { kmv: join(hostHome, '.kmv', 'AGENTS.md'), agents: join(hostHome, '.agents', 'AGENTS.md') }
 }
 
 /**
  * Give this machine the default user-global roots of the execution host's home directory, as when both machines give
- * the user one home path; this machine's files then show as `~/.dsh/AGENTS.md` and `~/.agents/AGENTS.md`.
+ * the user one home path; this machine's files then show as `~/.kmv/AGENTS.md` and `~/.agents/AGENTS.md`.
  */
 function shareHomePath(hostHome: string): void {
-  vi.stubEnv('DSH_HOME', join(hostHome, '.dsh'))
-  vi.stubEnv('DSH_AGENTS_HOME', join(hostHome, '.agents'))
+  vi.stubEnv('KMV_HOME', join(hostHome, '.kmv'))
+  vi.stubEnv('KMV_AGENTS_HOME', join(hostHome, '.agents'))
 }
 
 /**
@@ -171,8 +171,8 @@ async function setup(
     maxBytes: options?.maxBytes ?? 65536,
     ...options?.maxSourceBytes === undefined ? {} : { maxSourceBytes: options.maxSourceBytes },
   })
-  const harness = await mountAgentLoopTestHarness(ctx)
-  const agent = await harness.create(brandString<SessionId>('instructions-exec-host'), {}, { cwd: local })
+  const komova = await mountAgentLoopTestKomova(ctx)
+  const agent = await komova.create(brandString<SessionId>('instructions-exec-host'), {}, { cwd: local })
   return { ctx, agent, rpcCalls, ...disposeHost === undefined ? {} : { disposeHost } }
 }
 
@@ -325,13 +325,13 @@ describe('workspace instructions of the selected checkout', () => {
     const { ctx, agent, rpcCalls } = await setup(local, inProcess, { hostSwitch: named(), countRpcs: true })
     try {
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: $DSH_HOME/AGENTS.md on host "local"\n\nuser-global rule')
+      expect(first).toContain('Instructions from: $KMV_HOME/AGENTS.md on host "local"\n\nuser-global rule')
       expect(first).toContain('Instructions from: AGENTS.md on host "local"\n\nlocal checkout rule')
 
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: join(remote, 'sub') } })
       const switched = text(await step(ctx, agent))
       expect(switched).toContain('This complete workspace instruction baseline replaces all earlier workspace instruction baselines.')
-      expect(switched).toContain('Instructions from: $DSH_HOME/AGENTS.md on host "local"\n\nuser-global rule')
+      expect(switched).toContain('Instructions from: $KMV_HOME/AGENTS.md on host "local"\n\nuser-global rule')
       expect(switched).toContain('Instructions from: AGENTS.md on host "build"\n\nremote checkout rule')
       expect(switched).toContain(`Instructions from: ${join('sub', 'AGENTS.md')} on host "build"\n\nremote sub rule`)
       // An unchanged file is not read again.
@@ -340,11 +340,11 @@ describe('workspace instructions of the selected checkout', () => {
 
       // Later files name their host too, beside unchanged files in their directories; a removal names none, since
       // the file may have been on the host left behind.
-      await write(join(process.env.DSH_AGENTS_HOME!, 'AGENTS.md'), 'shared rule')
+      await write(join(process.env.KMV_AGENTS_HOME!, 'AGENTS.md'), 'shared rule')
       await write(join(remote, 'CLAUDE.md'), 'remote claude rule')
       await rm(join(remote, 'sub/AGENTS.md'))
       const changed = text(await step(ctx, agent))
-      expect(changed).toContain('Additional instructions from: $DSH_AGENTS_HOME/AGENTS.md on host "local"')
+      expect(changed).toContain('Additional instructions from: $KMV_AGENTS_HOME/AGENTS.md on host "local"')
       expect(changed).toContain('Additional instructions from: CLAUDE.md on host "build"')
       expect(changed).toContain(`Instructions removed: ${join('sub', 'AGENTS.md')}\n`)
 
@@ -378,7 +378,7 @@ describe('workspace instructions of the selected checkout', () => {
   it('adds the execution host\'s home files when host switching is turned off and removes them when it is turned on', async () => {
     const { local, remote, hostHome } = await checkouts()
     const home = homeFilesOf(hostHome)
-    await write(home.dsh, 'host home rule')
+    await write(home.kmv, 'host home rule')
     const hostSwitch = named()
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch })
     try {
@@ -391,16 +391,16 @@ describe('workspace instructions of the selected checkout', () => {
       expect(joined[0]?.source).not.toMatchObject({ baseline: true })
       expect(text(joined)).not.toContain('Updated instructions from:')
       expect(text(joined)).toContain(
-        `Additional instructions from: ${home.dsh}\n\nThese user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}\n\nhost home rule`,
+        `Additional instructions from: ${home.kmv}\n\nThese user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}\n\nhost home rule`,
       )
       const source = joined[0]?.source
       expect(source?.kind === 'agent-instructions' ? source.changes : []).toContainEqual({
-        action: 'set', scope: `${join(hostHome, '.dsh')}\u0000AGENTS.md`, path: home.dsh, digest: instructionContentSha1('host home rule'),
+        action: 'set', scope: `${join(hostHome, '.kmv')}\u0000AGENTS.md`, path: home.kmv, digest: instructionContentSha1('host home rule'),
       })
 
       hostSwitch.canSwitch = true
       const switched = text(await step(ctx, agent))
-      expect(switched).toContain(`Instructions removed: ${home.dsh}\n`)
+      expect(switched).toContain(`Instructions removed: ${home.kmv}\n`)
       expect(switched).not.toContain('host home rule')
     } finally {
       await ctx.fiber.dispose()
@@ -411,12 +411,12 @@ describe('workspace instructions of the selected checkout', () => {
     const { local, remote, hostHome } = await checkouts()
     const home = homeFilesOf(hostHome)
     // The two home files hold the same content after trimming, which renders once.
-    await write(home.dsh, 'host home rule')
+    await write(home.kmv, 'host home rule')
     await write(home.agents, '\nhost home rule\n')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     try {
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: $DSH_HOME/AGENTS.md\n\nuser-global rule')
+      expect(first).toContain('Instructions from: $KMV_HOME/AGENTS.md\n\nuser-global rule')
       expect(first).not.toContain('host home rule')
 
       // The baseline stays: the home file joins the user-global chain, and the checkout's file replaces this machine's.
@@ -424,7 +424,7 @@ describe('workspace instructions of the selected checkout', () => {
       const replaced = 'This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.'
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        `Additional instructions from: ${home.dsh}`, '', `These user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}`, '', 'host home rule', '',
+        `Additional instructions from: ${home.kmv}`, '', `These user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}`, '', 'host home rule', '',
         'Updated instructions from: AGENTS.md', '', replaced, '', 'remote checkout rule',
         '</system-reminder>',
       ].join('\n'))
@@ -434,9 +434,9 @@ describe('workspace instructions of the selected checkout', () => {
       const back = await step(ctx, agent)
       const source = back[0]?.source
       expect(source?.kind === 'agent-instructions' ? source.changes : []).toContainEqual({
-        action: 'remove', scope: `${join(hostHome, '.dsh')}\u0000AGENTS.md`, path: home.dsh,
+        action: 'remove', scope: `${join(hostHome, '.kmv')}\u0000AGENTS.md`, path: home.kmv,
       })
-      expect(text(back)).toContain(`Instructions removed: ${home.dsh}\n`)
+      expect(text(back)).toContain(`Instructions removed: ${home.kmv}\n`)
       expect(text(back)).toContain('Updated instructions from: AGENTS.md\n')
       expect(text(back)).toContain('local checkout rule')
       expect(text(back)).not.toContain('host home rule')
@@ -450,41 +450,41 @@ describe('workspace instructions of the selected checkout', () => {
   it('reconciles the execution host\'s home files in the 1 snapshot RPC of each request over one connection', async () => {
     const { local, remote, hostHome } = await checkouts()
     const home = homeFilesOf(hostHome)
-    await write(home.dsh, 'host home rule')
+    await write(home.kmv, 'host home rule')
     let opens = 0
     const counted: ExecHostTransport = { open: (options) => { opens += 1; return inProcess.open(options) } }
     const { ctx, agent, rpcCalls } = await setup(local, counted, { countRpcs: true, hostSwitch: single() })
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
-      expect(text(await step(ctx, agent))).toContain(`Instructions from: ${home.dsh}\n\nhost home rule`)
+      expect(text(await step(ctx, agent))).toContain(`Instructions from: ${home.kmv}\n\nhost home rule`)
       expect(rpcCalls).toHaveLength(1)
-      expect(rpcCalls[0]).toMatchObject({ homeFiles: [home.dsh, home.agents] })
+      expect(rpcCalls[0]).toMatchObject({ homeFiles: [home.kmv, home.agents] })
 
       // An unchanged home file is neither streamed nor sent to the model again.
       expect(await step(ctx, agent)).toEqual([])
       expect(rpcCalls).toHaveLength(2)
-      expect((rpcCalls[1] as { expectedVersions: Record<string, string> }).expectedVersions).toHaveProperty([home.dsh])
+      expect((rpcCalls[1] as { expectedVersions: Record<string, string> }).expectedVersions).toHaveProperty([home.kmv])
 
       await write(home.agents, 'shared host rule')
       expect(text(await step(ctx, agent))).toContain(
         `Additional instructions from: ${home.agents}\n\nThese user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}\n\nshared host rule`,
       )
 
-      await write(home.dsh, 'edited host home rule')
+      await write(home.kmv, 'edited host home rule')
       const updated = text(await step(ctx, agent))
-      expect(updated).toContain(`Updated instructions from: ${home.dsh}\n\n`)
+      expect(updated).toContain(`Updated instructions from: ${home.kmv}\n\n`)
       expect(updated).toContain('edited host home rule')
       expect(updated).not.toContain('shared host rule')
 
       // An oversized file is unavailable, which keeps the visible files of its group.
-      await write(home.dsh, 'x'.repeat(2_000_000))
+      await write(home.kmv, 'x'.repeat(2_000_000))
       expect(await step(ctx, agent)).toEqual([])
 
-      await write(home.dsh, 'edited host home rule')
+      await write(home.kmv, 'edited host home rule')
       await rm(home.agents)
       const removed = text(await step(ctx, agent))
       expect(removed).toContain(`Instructions removed: ${home.agents}\n\nThe previously loaded instructions from this file no longer apply.`)
-      expect(removed).not.toContain(home.dsh)
+      expect(removed).not.toContain(home.kmv)
       expect(rpcCalls).toHaveLength(6)
       expect(opens).toBe(1)
     } finally {
@@ -497,34 +497,34 @@ describe('workspace instructions of the selected checkout', () => {
     const home = homeFilesOf(hostHome)
     const thisMachine = join(hostHome, '..', 'this-machine')
     shareHomePath(hostHome)
-    await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'this machine home rule')
-    await write(home.dsh, 'host home rule')
+    await write(join(thisMachine, '.kmv', 'AGENTS.md'), 'this machine home rule')
+    await write(home.kmv, 'host home rule')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     separateMachines(ctx, hostHome, thisMachine)
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       expect(text(await step(ctx, agent))).toContain([
-        'Instructions from: ~/.dsh/AGENTS.md', '', 'this machine home rule', '',
-        `Instructions from: ${home.dsh}`, '', 'host home rule', '',
+        'Instructions from: ~/.kmv/AGENTS.md', '', 'this machine home rule', '',
+        `Instructions from: ${home.kmv}`, '', 'host home rule', '',
         'Instructions from: AGENTS.md', '', 'remote checkout rule',
       ].join('\n'))
       expect(await step(ctx, agent)).toEqual([])
 
       // One request updates both files.
-      await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'edited this machine home rule')
-      await write(home.dsh, 'edited host home rule')
+      await write(join(thisMachine, '.kmv', 'AGENTS.md'), 'edited this machine home rule')
+      await write(home.kmv, 'edited host home rule')
       const replaced = 'This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.'
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        'Updated instructions from: ~/.dsh/AGENTS.md', '', replaced, '', 'edited this machine home rule', '',
-        `Updated instructions from: ${home.dsh}`, '', replaced, '', 'edited host home rule',
+        'Updated instructions from: ~/.kmv/AGENTS.md', '', replaced, '', 'edited this machine home rule', '',
+        `Updated instructions from: ${home.kmv}`, '', replaced, '', 'edited host home rule',
         '</system-reminder>',
       ].join('\n'))
 
-      await write(home.dsh, 'host home rule edited again')
+      await write(home.kmv, 'host home rule edited again')
       const again = text(await step(ctx, agent))
-      expect(again).toContain(`Updated instructions from: ${home.dsh}\n\n`)
-      expect(again).not.toContain('~/.dsh/AGENTS.md')
+      expect(again).toContain(`Updated instructions from: ${home.kmv}\n\n`)
+      expect(again).not.toContain('~/.kmv/AGENTS.md')
       expect(await step(ctx, agent)).toEqual([])
     } finally {
       await ctx.fiber.dispose()
@@ -535,19 +535,19 @@ describe('workspace instructions of the selected checkout', () => {
     const { local, remote, hostHome } = await checkouts()
     const home = homeFilesOf(hostHome)
     shareHomePath(hostHome)
-    await write(home.dsh, 'shared home rule')
+    await write(home.kmv, 'shared home rule')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: ~/.dsh/AGENTS.md\n\nshared home rule')
+      expect(first).toContain('Instructions from: ~/.kmv/AGENTS.md\n\nshared home rule')
       expect(first.split('shared home rule')).toHaveLength(2)
       expect(await step(ctx, agent)).toEqual([])
 
-      await write(home.dsh, 'edited shared home rule')
+      await write(home.kmv, 'edited shared home rule')
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        'Updated instructions from: ~/.dsh/AGENTS.md',
+        'Updated instructions from: ~/.kmv/AGENTS.md',
         '',
         'This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.',
         '',
@@ -565,22 +565,22 @@ describe('workspace instructions of the selected checkout', () => {
     const home = homeFilesOf(hostHome)
     const thisMachine = join(hostHome, '..', 'this-machine')
     shareHomePath(hostHome)
-    await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'synced home rule')
-    await write(home.dsh, '\nsynced home rule\n')
+    await write(join(thisMachine, '.kmv', 'AGENTS.md'), 'synced home rule')
+    await write(home.kmv, '\nsynced home rule\n')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     separateMachines(ctx, hostHome, thisMachine)
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: ~/.dsh/AGENTS.md\n\nsynced home rule')
-      expect(first).not.toContain(home.dsh)
+      expect(first).toContain('Instructions from: ~/.kmv/AGENTS.md\n\nsynced home rule')
+      expect(first).not.toContain(home.kmv)
       expect(await step(ctx, agent)).toEqual([])
 
       // The hidden copy stays reconciled, so it appears once its content differs.
-      await write(home.dsh, 'diverged host home rule')
+      await write(home.kmv, 'diverged host home rule')
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        `Additional instructions from: ${home.dsh}`,
+        `Additional instructions from: ${home.kmv}`,
         '',
         `These user-global instructions apply to all work. ${ADDITIONAL_GUIDANCE}`,
         '',
@@ -594,7 +594,7 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('reads no home file of the execution host without the exec-host-policy service', async () => {
     const { local, remote, hostHome } = await checkouts()
-    await write(homeFilesOf(hostHome).dsh, 'host home rule')
+    await write(homeFilesOf(hostHome).kmv, 'host home rule')
     const { ctx, agent, rpcCalls } = await setup(local, inProcess, { countRpcs: true })
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
@@ -607,8 +607,8 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('removes a home file with its execution host, although this machine\'s checkout holds a file at that path', async () => {
     const { remote, hostHome } = await checkouts()
-    // This machine works in the directory that is the `.dsh` home root of the execution host.
-    const local = join(hostHome, '.dsh')
+    // This machine works in the directory that is the `.kmv` home root of the execution host.
+    const local = join(hostHome, '.kmv')
     await write(join(local, 'AGENTS.md'), 'host home rule')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     try {
@@ -630,13 +630,13 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('names hosts in the budget marker of a baseline', () => {
     const files = [
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'user rule' },
+      { absolutePath: '/home/u/.kmv/AGENTS.md', displayPath: '~/.kmv/AGENTS.md', content: 'user rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'r'.repeat(400) },
       { absolutePath: '/repo/sub/AGENTS.md', displayPath: 'sub/AGENTS.md', content: 's'.repeat(900) },
     ]
     const { rendered } = renderAgentInstructionSet(files, { maxBytes: 700, hosts: { userGlobal: 'local', project: 'build' } })
     expect(rendered.text).toContain('budget 700 bytes: omitted AGENTS.md on host "build"; truncated sub/AGENTS.md on host "build" from 900 to ')
-    expect(rendered.text).toContain('Instructions from: ~/.dsh/AGENTS.md on host "local"\n\nuser rule')
+    expect(rendered.text).toContain('Instructions from: ~/.kmv/AGENTS.md on host "local"\n\nuser rule')
   })
 
   it('names hosts in the budget marker of a change batch', () => {
@@ -781,7 +781,7 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('detects newly created and restored ancestor project instructions on subsequent turns in 1 RPC', async () => {
     const { local } = await checkouts()
-    const repo = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-ancestor-add-')))
+    const repo = await realpath(await mkdtemp(join(tmpdir(), 'kmv-instructions-ancestor-add-')))
     tempDirs.push(repo)
     await mkdir(join(repo, '.git'), { recursive: true })
     await mkdir(join(repo, 'sub/deep'), { recursive: true })
@@ -825,7 +825,7 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('reconciles host user-global edits alongside 1 snapshot RPC on an empty checkout and handles unavailable registry on Turn 2', async () => {
     const { local, remote } = await checkouts()
-    const emptyCheckout = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-empty-')))
+    const emptyCheckout = await realpath(await mkdtemp(join(tmpdir(), 'kmv-instructions-empty-')))
     tempDirs.push(emptyCheckout)
     await mkdir(join(emptyCheckout, '.git'), { recursive: true })
     const { ctx, agent, rpcCalls, disposeHost } = await setup(local, inProcess, { countRpcs: true })
@@ -834,9 +834,9 @@ describe('workspace instructions of the selected checkout', () => {
       expect(text(await step(ctx, agent))).toContain('user-global rule')
       expect(rpcCalls).toHaveLength(1)
 
-      await write(join(process.env.DSH_HOME!, 'AGENTS.md'), 'updated host user-global rule')
+      await write(join(process.env.KMV_HOME!, 'AGENTS.md'), 'updated host user-global rule')
       const updated = text(await step(ctx, agent))
-      expect(updated).toContain('Updated instructions from: $DSH_HOME/AGENTS.md')
+      expect(updated).toContain('Updated instructions from: $KMV_HOME/AGENTS.md')
       expect(updated).toContain('updated host user-global rule')
       expect(rpcCalls).toHaveLength(2)
 
@@ -859,7 +859,7 @@ describe('workspace instructions of the selected checkout', () => {
     const { ctx, agent, rpcCalls } = await setup(local, inProcess, { countRpcs: true })
     try {
       expect(text(await step(ctx, agent))).toContain('local checkout rule')
-      const sharedGlobal = join(process.env.DSH_AGENTS_HOME!, 'AGENTS.md')
+      const sharedGlobal = join(process.env.KMV_AGENTS_HOME!, 'AGENTS.md')
       await write(sharedGlobal, 'transient shared rule')
       expect(text(await step(ctx, agent))).toContain('transient shared rule')
 
@@ -1003,7 +1003,7 @@ describe('workspace instructions of the selected checkout', () => {
     await write(join(remote, 'AGENTS.local.md'), 'exec-host local overlay')
     await write(join(remote, 'CLAUDE.local.md'), 'exec-host claude local')
     await write(join(remote, 'sub/CLAUDE.md'), 'x'.repeat(200))
-    const noGit = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-nogit-')))
+    const noGit = await realpath(await mkdtemp(join(tmpdir(), 'kmv-instructions-nogit-')))
     tempDirs.push(noGit)
     await write(join(noGit, 'AGENTS.md'), 'standalone exec-host rule')
 
@@ -1130,7 +1130,7 @@ describe('workspace instructions of the selected checkout', () => {
       const files = ctx.get('fs')!
       const resolve = files.resolve.bind(files)
       const controller = new AbortController()
-      const userGlobal = join(process.env.DSH_HOME!, 'AGENTS.md')
+      const userGlobal = join(process.env.KMV_HOME!, 'AGENTS.md')
       const streamText = files.streamText.bind(files)
       let loaded = false
       const readSpy = vi.spyOn(files, 'streamText').mockImplementation((target, signal) => {
@@ -1189,7 +1189,7 @@ describe('workspace instructions of the selected checkout', () => {
 
 describe('inspectProjectInstructions', () => {
   it('captures ancestor, extra, and touched directories while classifying loaded, unchanged, oversized, and unavailable files', async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-snapshot-inspect-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-snapshot-inspect-')))
     tempDirs.push(root)
     await mkdir(join(root, '.git'), { recursive: true })
     const rootAgents = join(root, 'AGENTS.md')
@@ -1272,14 +1272,14 @@ describe('inspectProjectInstructions', () => {
   })
 
   it('keys home files by absolute path, skips streaming an unchanged one, and probes them after every project candidate', async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-snapshot-home-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-snapshot-home-')))
     tempDirs.push(root)
     const repo = join(root, 'repo')
     const projectFile = join(repo, 'AGENTS.md')
     const home = homeFilesOf(join(root, 'home'))
     await mkdir(join(repo, '.git'), { recursive: true })
     await write(projectFile, 'project rule')
-    await write(home.dsh, 'home rule')
+    await write(home.kmv, 'home rule')
     await write(home.agents, 'shared home rule')
     const { files, dispose } = await localFiles(root)
     try {
@@ -1291,14 +1291,14 @@ describe('inspectProjectInstructions', () => {
         localInstructionFileCandidates: [],
         extraDirectories: [],
         touchedPaths: [],
-        homeFiles: [home.dsh, home.agents, join(root, 'home', '.missing', 'AGENTS.md')],
-        expectedVersions: { [home.dsh]: await versionOf(home.dsh) },
+        homeFiles: [home.kmv, home.agents, join(root, 'home', '.missing', 'AGENTS.md')],
+        expectedVersions: { [home.kmv]: await versionOf(home.kmv) },
         expectedRelativeRoot: JSON.stringify(''),
         maxSourceBytes: 1024,
       }
       const snapshot = await inspectProjectInstructions(request, { files, path: nodePath })
       expect(snapshot.entries).toEqual({
-        [home.dsh]: { status: 'unchanged', version: await versionOf(home.dsh), size: 9 },
+        [home.kmv]: { status: 'unchanged', version: await versionOf(home.kmv), size: 9 },
         [home.agents]: { status: 'loaded', version: await versionOf(home.agents), size: 16, content: 'shared home rule' },
         [projectFile]: { status: 'loaded', version: await versionOf(projectFile), size: 12, content: 'project rule' },
       })
@@ -1310,14 +1310,14 @@ describe('inspectProjectInstructions', () => {
       })
       expect(bounded.entries[projectFile]).toMatchObject({ status: 'loaded', content: 'project rule' })
       expect(bounded.entries[home.agents]).toEqual({ status: 'unavailable' })
-      expect(bounded.entries[home.dsh]).toEqual({ status: 'unavailable' })
+      expect(bounded.entries[home.kmv]).toEqual({ status: 'unavailable' })
     } finally {
       await dispose()
     }
   })
 
   it('falls back to cwd when no root marker exists, skips missing markers, and rethrows non-missing marker errors', async () => {
-    const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-snapshot-nomarker-')))
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'kmv-snapshot-nomarker-')))
     tempDirs.push(dir)
     await write(join(dir, 'AGENTS.md'), 'only here')
 
@@ -1380,7 +1380,7 @@ describe('inspectProjectInstructions', () => {
   })
 
   it('handles candidate stat errors, growing files, read failures, message limits, and cancellation', async () => {
-    const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-snapshot-races-')))
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'kmv-snapshot-races-')))
     tempDirs.push(dir)
     await mkdir(join(dir, '.git'), { recursive: true })
     const growingPath = join(dir, 'GROW.md')
@@ -1496,7 +1496,7 @@ describe('snapshotFileSystem', () => {
   })
 
   it('exercises standalone provider baseline APIs for missing markers, errors, omitted size, and streaming cap', async () => {
-    const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-standalone-provider-')))
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'kmv-standalone-provider-')))
     tempDirs.push(dir)
     const agentsPath = join(dir, 'AGENTS.md')
     await write(agentsPath, '0123456789ABCDEF')
@@ -1515,7 +1515,7 @@ describe('snapshotFileSystem', () => {
       }
       const loaded = await AgentInstructions.loadBaselineInstructions({
         cwd: dir,
-        dshHome: join(dir, 'unused-home'),
+        kmvHome: join(dir, 'unused-home'),
         agentsHome: join(dir, 'unused-agents'),
         projectRootMarkers: ['.missing'],
         maxBytes: 65536,
@@ -1525,7 +1525,7 @@ describe('snapshotFileSystem', () => {
 
       const capped = await AgentInstructions.loadBaselineInstructions({
         cwd: dir,
-        dshHome: join(dir, 'unused-home'),
+        kmvHome: join(dir, 'unused-home'),
         agentsHome: join(dir, 'unused-agents'),
         projectRootMarkers: ['.missing'],
         maxBytes: 65536,
@@ -1541,7 +1541,7 @@ describe('snapshotFileSystem', () => {
       }
       await expect(AgentInstructions.loadBaselineInstructions({
         cwd: dir,
-        dshHome: join(dir, 'unused-home'),
+        kmvHome: join(dir, 'unused-home'),
         agentsHome: join(dir, 'unused-agents'),
         projectRootMarkers: ['.git'],
         maxBytes: 65536,
@@ -1591,8 +1591,8 @@ describe('snapshotFileSystem', () => {
 
 describe('execution-host home scopes', () => {
   it('lists the home files of an execution host in the path form of its platform', () => {
-    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.dsh/AGENTS.md', '/home/u/.agents/AGENTS.md'])
-    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.dsh\\AGENTS.md', 'C:\\Users\\u\\.agents\\AGENTS.md'])
+    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.kmv/AGENTS.md', '/home/u/.agents/AGENTS.md'])
+    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.kmv\\AGENTS.md', 'C:\\Users\\u\\.agents\\AGENTS.md'])
   })
 
   it.each([
@@ -1614,8 +1614,8 @@ describe('execution-host home scopes', () => {
 
   it('renders files that share an absolute path on two machines as separate sections when the chains are budgeted apart', () => {
     const files = [
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'this machine rule' },
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '/home/u/.dsh/AGENTS.md', content: 'host home rule' },
+      { absolutePath: '/home/u/.kmv/AGENTS.md', displayPath: '~/.kmv/AGENTS.md', content: 'this machine rule' },
+      { absolutePath: '/home/u/.kmv/AGENTS.md', displayPath: '/home/u/.kmv/AGENTS.md', content: 'host home rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'project rule' },
     ]
     // The user-global chain fits alone and the whole set does not, so each chain renders under its own budget.
@@ -1623,8 +1623,8 @@ describe('execution-host home scopes', () => {
     const { rendered, included } = renderAgentInstructionSet(files, { maxBytes })
     expect(Buffer.byteLength(renderAgentInstructionSet(files, { maxBytes: 65536 }).rendered.text)).toBeGreaterThan(maxBytes)
     expect(rendered.text).toContain([
-      'Instructions from: ~/.dsh/AGENTS.md', '', 'this machine rule', '',
-      'Instructions from: /home/u/.dsh/AGENTS.md', '', 'host home rule', '',
+      'Instructions from: ~/.kmv/AGENTS.md', '', 'this machine rule', '',
+      'Instructions from: /home/u/.kmv/AGENTS.md', '', 'host home rule', '',
       'Instructions from: AGENTS.md', '', 'project rule',
     ].join('\n'))
     expect(included.map(file => file.displayPath)).toEqual(files.map(file => file.displayPath))
@@ -1632,15 +1632,15 @@ describe('execution-host home scopes', () => {
 
   it('budgets a home file of the execution host with the user-global chain', () => {
     const files = [
-      { absolutePath: '/this/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'l'.repeat(100) },
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '/home/u/.dsh/AGENTS.md', content: 'h'.repeat(500) },
+      { absolutePath: '/this/.kmv/AGENTS.md', displayPath: '~/.kmv/AGENTS.md', content: 'l'.repeat(100) },
+      { absolutePath: '/home/u/.kmv/AGENTS.md', displayPath: '/home/u/.kmv/AGENTS.md', content: 'h'.repeat(500) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'p'.repeat(300) },
     ]
     // One byte short of the two user-global files: their chain drops its broadest file, and the project chain fits.
     const maxBytes = Buffer.byteLength(renderAgentInstructionSet(files.slice(0, 2), { maxBytes: 65536 }).rendered.text) - 1
     const { rendered } = renderAgentInstructionSet(files, { maxBytes })
-    expect(rendered.omitted.map(file => file.displayPath)).toEqual(['~/.dsh/AGENTS.md'])
-    expect(rendered.text).toContain(`Instructions from: /home/u/.dsh/AGENTS.md\n\n${'h'.repeat(500)}`)
+    expect(rendered.omitted.map(file => file.displayPath)).toEqual(['~/.kmv/AGENTS.md'])
+    expect(rendered.text).toContain(`Instructions from: /home/u/.kmv/AGENTS.md\n\n${'h'.repeat(500)}`)
     expect(rendered.text).toContain(`Instructions from: AGENTS.md\n\n${'p'.repeat(300)}`)
   })
 
@@ -1656,7 +1656,7 @@ describe('execution-host home scopes', () => {
 
   it.skipIf(process.platform === 'win32')('keeps a POSIX project directory named like a drive in its own project scope', async () => {
     const { local } = await checkouts()
-    const repo = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-drive-name-')))
+    const repo = await realpath(await mkdtemp(join(tmpdir(), 'kmv-instructions-drive-name-')))
     tempDirs.push(repo)
     await mkdir(join(repo, '.git'), { recursive: true })
     await write(join(repo, 'C:/sub/AGENTS.md'), 'drive-named directory rule')

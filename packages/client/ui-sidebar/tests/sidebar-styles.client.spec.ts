@@ -63,7 +63,7 @@ describe('SidebarRoot.module.css', () => {
   it('fits expanded navigation into 32px rows while retaining 36px rail controls', () => {
     const row = declarations('.panelRow')
     expect(row?.get('min-height')).toBe('32px')
-    expect(row?.get('padding')).toBe('5px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset))')
+    expect(row?.get('padding')).toBe('5px calc(var(--kmv-sidebar-row-padding) - var(--kmv-sidebar-paint-inset))')
     expect(row?.get('line-height')).toBe('22px')
     expect(row?.get('box-sizing')).toBe('border-box')
     expect(row?.get('border')).toBe('none')
@@ -75,23 +75,23 @@ describe('SidebarRoot.module.css', () => {
   it('owns a shared scrollport whose gaps scroll away', () => {
     const root = declarations('.root')
     const scrollport = declarations('.scrollArea')
-    expect(root?.get('--dsh-sidebar-inline-padding')).toBe('8px')
-    expect(root?.get('--dsh-sidebar-row-padding')).toBe('12px')
-    expect(root?.get('--dsh-sidebar-label-gap')).toBe('6px')
-    expect(root?.get('--dsh-sidebar-paint-inset')).toBe('3px')
-    expect(root?.get('padding')).toBe('6px var(--dsh-sidebar-inline-padding)')
+    expect(root?.get('--kmv-sidebar-inline-padding')).toBe('8px')
+    expect(root?.get('--kmv-sidebar-row-padding')).toBe('12px')
+    expect(root?.get('--kmv-sidebar-label-gap')).toBe('6px')
+    expect(root?.get('--kmv-sidebar-paint-inset')).toBe('3px')
+    expect(root?.get('padding')).toBe('6px var(--kmv-sidebar-inline-padding)')
     expect(declarations('.scrollRegion')?.get('min-height')).toBe('0')
     expect(declarations('.root:not(.collapsed) .scrollRegion')?.get('container-type')).toBe('size')
     expect(declarations('.scrollRegion')?.get('container-type')).toBeUndefined()
     expect(scrollport?.get('display')).toBe('grid')
     expect(scrollport?.get('overflow-y')).toBe('auto')
     expect(scrollport?.get('overflow-x')).toBe('hidden')
-    expect(scrollport?.get('grid-template-columns')).toBe('4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px)')
+    expect(scrollport?.get('grid-template-columns')).toBe('4px minmax(0, 1fr) calc(var(--kmv-sidebar-inline-padding) - 2px)')
     expect(scrollport?.get('grid-template-rows')).toBe('8px max-content 2px max-content')
     expect(declarations('.scrollRegion')?.get('margin-top')).toBe('4px')
     expect(declarations('.collapsed .scrollRegion')?.get('margin-top')).toBe('0')
     expect(scrollport?.get('margin-left')).toBe('-4px')
-    expect(scrollport?.get('margin-right')).toBe('calc(2px - var(--dsh-sidebar-inline-padding))')
+    expect(scrollport?.get('margin-right')).toBe('calc(2px - var(--kmv-sidebar-inline-padding))')
     expect(scrollport?.get('scroll-padding-block')).toBeUndefined()
     expect(declarations('.panelList')?.get('grid-row')).toBe('2')
     expect(declarations('.regionArea')?.get('grid-row')).toBe('4')
@@ -117,7 +117,7 @@ describe('SidebarRoot.module.css', () => {
   it('keeps the reviewed expanded spacing separate from rail and caption controls', () => {
     expect(declarations('.logoRow')?.get('padding')).toBe('8px 0 8px 8px')
     expect(declarations('.logoRow')?.get('margin-bottom')).toBe('0')
-    expect(declarations('.newSessionRow')?.get('margin')).toBe('0 calc(var(--dsh-sidebar-paint-inset) + 1px) 6px')
+    expect(declarations('.newSessionRow')?.get('margin')).toBe('0 calc(var(--kmv-sidebar-paint-inset) + 1px) 6px')
     expect(declarations('.newSession')?.get('margin')).toBe('0')
     expect(declarations('.newSessionContent')?.get('justify-content')).toBe('center')
     expect(declarations(":global(html[data-platform='darwin']:not([data-fullscreen])) .root:not(.collapsed) > .topStrip > .toggle")?.get('transform')).toBe('translateX(4px)')
@@ -132,8 +132,8 @@ describe('SidebarRoot.module.css', () => {
     const darwin = ":global([data-platform='darwin'])"
     const windowed = ":global([data-platform='darwin']:not([data-fullscreen]))"
     const root = ":where(.root:not([role='dialog']))"
-    expect(declarations(`${windowed} ${root} .newSession`)?.get('background')).toBe('var(--dsw-specific-sidebar-glass-fill)')
-    expect(declarations(`${windowed} ${root}.collapsed .newSession`)?.get('background')).toBe('var(--dsw-specific-sidebar-glass-collapsed-fill)')
+    expect(declarations(`${windowed} ${root} .newSession`)?.get('background')).toBe('var(--kmw-specific-sidebar-glass-fill)')
+    expect(declarations(`${windowed} ${root}.collapsed .newSession`)?.get('background')).toBe('var(--kmw-specific-sidebar-glass-collapsed-fill)')
     expect(declarations(`${darwin} ${root} .newSession`)?.get('transition')).toBe(
       'background-color var(--ds-transition-duration) var(--ds-ease-in-out)',
     )
@@ -199,12 +199,12 @@ describe('SidebarRoot.module.css', () => {
   })
 
   it('keeps full-size brand artwork with a compact mark-to-name gap', () => {
-    expect(declarations('.brandIdentity')?.get('gap')).toBe('5px')
+    expect(declarations('.brandIdentity')?.get('gap')).toBe('8px')
     expect(declarations('.brandIdentity')?.get('height')).toBe('24px')
     expect(declarations('.brandName')?.get('height')).toBe('24px')
     expect(declarations('.brandName')?.get('line-height')).toBe('24px')
     expect(declarations('.brandName')?.get('font-size')).toBe('18px')
-    expect(declarations('.fallbackBrandName')?.get('font-size')).toBe('17px')
+    expect(declarations('.fallbackBrandName')?.get('font-size')).toBe('22px')
     expect(declarations('.fallbackBrandName')?.get('white-space')).toBe('nowrap')
   })
 

@@ -5,21 +5,21 @@
  * @see [Understand the implementation](../../README.md#understand-the-implementation)
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-connection/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ScheduleId, ScheduleCatalogEntry, ScheduleDeleteResult } from '@deepseek-ai/dsh-schedule/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import type {} from '@komova/kmv-client-ui-sidebar/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type {} from '@komova/kmv-client-ui-tool/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type { MainPanelId } from '@komova/kmv-client-ui-layout/client'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-connection/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { ScheduleId, ScheduleCatalogEntry, ScheduleDeleteResult } from '@komova/kmv-schedule/client'
 import { createCatalogSource, type CatalogDeleteOutcome } from './catalog-source.ts'
 import { createClearEnded } from './clear-ended.ts'
 import { createDeleteToastSource, ScheduleDeleteToast } from './DeleteToast.tsx'
@@ -37,13 +37,13 @@ import { TaskManagerPage, type TaskManagerInjected } from './TaskManagerPage.tsx
 import type { TaskDetailInjected } from './TaskDetail.tsx'
 import { TaskManagerIcon } from './TaskManagerIcon.tsx'
 import { sessionLinkState } from './session-link.ts'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type ScheduleCatalogKey } from './locales.ts'
-import { en as managerEn, ja as managerJa, es as managerEs, fr as managerFr, de as managerDe, ru as managerRu, pt as managerPt, zh as managerZh, type TaskManagerKey } from './task-manager-locales.ts'
+import { en, NS, type ScheduleCatalogKey } from './locales.ts'
+import { en as managerEn, type TaskManagerKey } from './task-manager-locales.ts'
 
 const MANAGER_NS = 'schedule.manager'
 const PANEL_ID = 'schedules' as MainPanelId
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Active Schedule catalog copy. */
     'schedule.catalog': ScheduleCatalogKey
@@ -81,16 +81,9 @@ function inputCorrection(error: RemoteFailure): 'host.notFuture' | 'host.invalid
  * @param ctx - browser services used by these contributions.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-schedule: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-schedule: dictionaries')
   const managerDictionaries = {
-    zh: managerZh,
     en: managerEn,
-    ja: managerJa,
-    es: managerEs,
-    fr: managerFr,
-    de: managerDe,
-    ru: managerRu,
-    pt: managerPt,
   }
   ctx.effect(() => ctx.locale.register(MANAGER_NS, managerDictionaries), 'ui-schedule: manager dictionaries')
   const t = ctx.locale.bind(MANAGER_NS)

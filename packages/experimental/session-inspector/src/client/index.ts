@@ -1,9 +1,9 @@
 /** Browser plugin contributing the Session Inspector Log sidebar tab. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { en, ja, es, fr, de, ru, pt, NS, zh } from './locales.ts'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import { en, NS } from './locales.ts'
 import { registerInspectorTab } from './views/index.ts'
 
 /** Services required to register the localized Session-bound sidebar tab; `uiResponsive` owns the view's `useMediaQuery` prop. */
@@ -14,6 +14,6 @@ export const inject = ['slots', 'locale', 'sessions', 'uiSession', 'uiConversati
  * @param ctx - Client plugin context owning the dictionaries and registrations.
  */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }), 'session-inspector: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'session-inspector: dictionaries')
   registerInspectorTab(ctx)
 }

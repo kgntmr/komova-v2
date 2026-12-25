@@ -1,6 +1,6 @@
 /** The `cua-app-icon` provider reads one application's icon and reads it again when asked to refresh. */
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { RemoteError, type RemoteResult } from '@komova/kmv-typert-protocol'
+import type { SessionId } from '@komova/kmv-session/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { CuaApplicationId } from '../src/access-types.ts'
 import { appIconAddress, appIconResource } from '../src/client/app-icon-resource.ts'
@@ -21,7 +21,7 @@ function stream(address = appIconAddress(SESSION, NOTES)) {
 }
 
 it('names one application of one Session and reads its icon from the Host', async () => {
-  expect(appIconAddress(SESSION, NOTES)).toBe(`dsh-resource://cua-app-icon/session%2Fone/${NOTES}`)
+  expect(appIconAddress(SESSION, NOTES)).toBe(`kmv-resource://cua-app-icon/session%2Fone/${NOTES}`)
   const f = stream()
   expect(await f.frames.next()).toEqual({ done: false, value: { ok: true, value: ICON } })
   expect(f.sessionAppIcon).toHaveBeenCalledExactlyOnceWith(SESSION, NOTES)
@@ -83,11 +83,11 @@ it.each([
 })
 
 it.each([
-  'dsh-resource://cua-app-icon/session',
-  `dsh-resource://cua-app-icon/session/${NOTES}/extra`,
-  `dsh-resource://cua-app-icon//${NOTES}`,
-  `dsh-resource://other/session/${NOTES}`,
-  `dsh-resource://cua-app-icon/%E0%A4%A/${NOTES}`,
+  'kmv-resource://cua-app-icon/session',
+  `kmv-resource://cua-app-icon/session/${NOTES}/extra`,
+  `kmv-resource://cua-app-icon//${NOTES}`,
+  `kmv-resource://other/session/${NOTES}`,
+  `kmv-resource://cua-app-icon/%E0%A4%A/${NOTES}`,
 ])('refuses the malformed address %s', async (address) => {
   const f = stream(address)
   expect(await f.frames.next()).toMatchObject({ value: { ok: false, error: { code: 'gateway/bad-request' } } })

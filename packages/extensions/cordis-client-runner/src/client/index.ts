@@ -4,15 +4,15 @@
  * @see [Lifecycle boundaries](../../README.md#lifecycle-boundaries)
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { TimerService } from '@deepseek-ai/cordis-plugin-timer'
+import type { Context } from '@komova/cordis'
+import { TimerService } from '@komova/cordis-plugin-timer'
 import type {
   ApprovalRequestId, CordisDynamicPluginId, DynamicCordisInvokeResult,
   DynamicCordisInventoryRow,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { ClientModuleSystem } from '@deepseek-ai/dsh-client-modules/client'
-import type { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-api-remotes/client'
+import type { ClientModuleSystem } from '@komova/kmv-client-modules/client'
+import type { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { JsonValue } from '@komova/kmv-util-values'
 // The Client Remote assembly is the one place the two planes meet: it mounts the
 // `dynamicCordisRunner` namespace and re-exports its payload vocabulary, so this
 // package names what it sends without importing a Host package.
@@ -48,7 +48,7 @@ export type { DynamicCordisGuardEnv, DynamicCordisSlotLedgerRow } from './guard.
 export type {
   ApprovalRequestId, CordisDynamicPackageId, CordisDynamicPluginId, CordisDynamicPluginRunId,
   DynamicCordisPackage,
-} from '@deepseek-ai/dsh-api-remotes/client'
+} from '@komova/kmv-api-remotes/client'
 
 
 /**
@@ -116,7 +116,7 @@ export interface CordisRunnerFace {
   isLoaded(pluginId: CordisDynamicPluginId): boolean
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Run orchestration and page-local load state: what run surfaces read and call. */
     dynamicCordisRunner: CordisRunnerFace
@@ -133,7 +133,7 @@ function invokeFailure(pluginId: CordisDynamicPluginId, method: string, result: 
     return `${where} belongs to an activation that has already been replaced.`
   }
   if (result.code === 'method-not-found') {
-    return `${where} is not registered: the host half must declare it with harness.handle("${method}", fn).`
+    return `${where} is not registered: the host half must declare it with komova.handle("${method}", fn).`
   }
   return `${where} failed inside the host handler: ${result.message}`
 }
@@ -160,7 +160,7 @@ function wireFailure(id: CordisDynamicPluginId, method: string, error: unknown):
   const message = error instanceof Error ? error.message : String(error)
   return `host.call("${method}") on ${id} did not complete: ${message}\n`
     + 'Both directions carry JSON only: pass plain JSON data as the argument — or omit it, and the handler receives '
-    + `null — and answer from harness.handle("${method}", fn) with JSON (\`return null\` when there is nothing to report).`
+    + `null — and answer from komova.handle("${method}", fn) with JSON (\`return null\` when there is nothing to report).`
 }
 
 /** Stable Cordis plugin name. */

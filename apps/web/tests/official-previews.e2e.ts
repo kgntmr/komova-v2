@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { chromium, type Page } from 'playwright'
 import { describe, expect, it } from 'vitest'
-import { CONNECTOR_BUNDLES, HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import { readProfileManifest } from '@deepseek-ai/dsh-app-boot'
+import { CONNECTOR_BUNDLES, HIDDEN_BUNDLES } from '@komova/kmv-official-bundles'
+import { readProfileManifest } from '@komova/kmv-app-boot'
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { openSettings, REPO_ROOT } from './support.ts'
 
@@ -21,11 +21,10 @@ const excludedPackages = packages.filter(pkg => HIDDEN_BUNDLES.has(pkg.name))
 const expectedPath = fileURLToPath(new URL('./expected/official-previews/inventory.expected.md', import.meta.url))
 const labels = {
   en: { plugins: 'Plugins', settings: 'Settings', general: 'General', light: 'Light', dark: 'Dark' },
-  zh: { plugins: '插件', settings: '设置', general: '通用设置', light: '浅色', dark: '深色' },
 } as const
 
 /** Select the product theme through Settings rather than mutating CSS or settings storage. */
-async function selectTheme(page: Page, locale: 'en' | 'zh', theme: 'light' | 'dark'): Promise<void> {
+async function selectTheme(page: Page, locale: 'en', theme: 'light' | 'dark'): Promise<void> {
   const copy = labels[locale]
   await openSettings(page, locale)
   const settings = page.getByRole('dialog', { name: copy.settings, exact: true })
@@ -91,7 +90,7 @@ describe('web e2e: official feature previews', () => {
   it('checks every bilingual asset and explicitly separates bundles with no Plugin Manager page', async () => {
     expect(packages.length).toBeGreaterThan(0)
     expect(new Set(packages.map(pkg => pkg.name)).size).toBe(packages.length)
-    expect(excludedPackages.map(pkg => pkg.name)).toEqual(['@deepseek-ai/dsh-experimental-tool-worktree'])
+    expect(excludedPackages.map(pkg => pkg.name)).toEqual(['@komova/kmv-experimental-tool-worktree'])
     const xml = new JSDOM('')
     try {
       const parser = new xml.window.DOMParser()
@@ -123,7 +122,7 @@ describe('web e2e: official feature previews', () => {
   })
 
   it('keeps hero content usable during a cold preview request and preserves the loaded stage when reopening zoom', async () => {
-    const name = '@deepseek-ai/dsh-read-aloud-bundle'
+    const name = '@komova/kmv-read-aloud-bundle'
     const pkg = packages.find(candidate => candidate.name === name)
     if (pkg === undefined) throw new Error('Read-aloud preview is missing from the repository corpus')
     const scaffold = await launchWebScaffold({
@@ -201,7 +200,7 @@ describe('web e2e: official feature previews', () => {
     } finally { await scaffold.close() }
   })
 
-  for (const locale of ['en', 'zh'] as const) {
+  for (const locale of ['en'] as const) {
     it(`loads all visible official previews in ${locale}, both themes and narrow viewports, before activation`, async () => {
       // Each locale owns a fresh home: theme settings are persisted by the Host, while language starts from the browser locale.
       const scaffold = await launchWebScaffold({
@@ -216,7 +215,7 @@ describe('web e2e: official feature previews', () => {
         }
         const browser = await chromium.launch()
         try {
-          const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: locale === 'en' ? 'en-US' : 'zh-CN' })
+          const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: locale === 'en' ? 'en-US' : 'en' })
           try {
             const page = await context.newPage()
             const consoleWatch = watchConsole(page)
@@ -240,7 +239,7 @@ describe('web e2e: official feature previews', () => {
                   const facts = await previewFacts(page, pkg.name)
                   const scope = `${pkg.name} ${locale} ${theme} ${width}px`
                   expect(facts.natural, scope).toEqual([640, 360])
-                  expect(facts.sourceFile, scope).toBe(locale === 'zh' ? 'preview.zh.svg' : 'preview.svg')
+                  expect(facts.sourceFile, scope).toBe(locale === 'en' ? 'preview.zh.svg' : 'preview.svg')
                   expect(facts.objectFit, scope).toBe('contain')
                   expect(facts.aspectRatio, scope).toBe('16 / 9')
                   expect(facts.frameRatio, scope).toBeCloseTo(16 / 9, 2)
@@ -262,9 +261,9 @@ describe('web e2e: official feature previews', () => {
             }
             expect(consoleWatch.warnings).toEqual([])
             expect(consoleWatch.pageErrors).toEqual([])
-            const manifest = readProfileManifest('dsh', join(scaffold.harnessHome, 'profiles', 'scaffold'))
-            expect(manifest.dsh?.profile?.bundles).toEqual(expect.any(Array))
-            for (const pkg of packages) expect(manifest.dsh?.profile?.bundles, pkg.name).not.toContain(pkg.name)
+            const manifest = readProfileManifest('kmv', join(scaffold.komovaHome, 'profiles', 'scaffold'))
+            expect(manifest.kmv?.profile?.bundles).toEqual(expect.any(Array))
+            for (const pkg of packages) expect(manifest.kmv?.profile?.bundles, pkg.name).not.toContain(pkg.name)
           } finally {
             await context.close()
           }

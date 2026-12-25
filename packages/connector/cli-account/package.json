@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-cli-account",
+  "name": "@komova/kmv-cli-account",
   "description": "Host Service of CLI app plugins: each plugin registers its third-party CLI and account, and the Service gives the model the CLI's absolute path, runs one account operation at a time, and shows the account on the Plugins page",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/connector/cli-account"
   },
   "type": "module",
@@ -35,24 +35,24 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-timeout": "workspace:*",
+    "@komova/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-exec-host-policy": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-client-ui-connector-account": "workspace:*",
+    "@komova/kmv-package-manifest": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*",
+    "@komova/kmv-exec-host-policy": "workspace:*",
+    "@komova/kmv-working-directory": "workspace:*"
   }
 }

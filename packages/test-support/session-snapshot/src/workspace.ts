@@ -51,7 +51,7 @@ export type WorkspaceSnapshotEntry =
   | WorkspaceSymlinkSnapshot
   | WorkspaceEmptyDirectorySnapshot
 
-/** Options for excluding harness-owned root entries from a runtime workspace. */
+/** Options for excluding komova-owned root entries from a runtime workspace. */
 export interface CaptureWorkspaceSnapshotOptions {
   /** Exact immediate children of the workspace root to omit. */
   readonly ignoredRootEntries?: readonly string[]
@@ -66,7 +66,7 @@ function textContent(bytes: Buffer): string | undefined {
 /**
  * Capture one workspace without resolving links or depending on host path separators.
  * @param root - Absolute directory whose user-visible state is captured.
- * @param options - Harness-owned immediate children to omit.
+ * @param options - Komova-owned immediate children to omit.
  * @returns Stable entries sorted by relative path.
  */
 export async function captureWorkspaceSnapshot(

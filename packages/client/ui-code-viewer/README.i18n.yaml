@@ -5,36 +5,36 @@
 /:
   en: 6a4033c6948b9a8d
   zh: b072d303348afd11
-/deepseek-ai-dsh-client-ui-code-viewer:
-  en: 1655c6dfe7a55e27
-  zh: dec919295d54e742
-/deepseek-ai-dsh-client-ui-code-viewer/summary:
+/komova-kmv-client-ui-code-viewer:
+  en: 5508b6dfed8e0f60
+  zh: e4c2ab02c09e6fe3
+/komova-kmv-client-ui-code-viewer/summary:
   en: a89d4e249144448e
   zh: f4aaa8f76e8a4092
-/deepseek-ai-dsh-client-ui-code-viewer/table-of-contents:
+/komova-kmv-client-ui-code-viewer/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-code-viewer/use-this-package:
-  en: 0c632b0d9fe77589
-  zh: d8e7234da65492c2
-/deepseek-ai-dsh-client-ui-code-viewer/use-this-package/syntax-highlighting-diff-lines-search-and-copy:
-  en: 103f4e3be0c77243
-  zh: d4cf783f7506e95c
-/deepseek-ai-dsh-client-ui-code-viewer/understand-the-implementation:
-  en: 6ac85f56eb1ff500
-  zh: eedf4d6e886288e8
-/deepseek-ai-dsh-client-ui-code-viewer/further-exploration:
-  en: cbf2ee7364cef00c
-  zh: 48ac99741ac8945e
-/deepseek-ai-dsh-client-ui-code-viewer/model-experience:
+/komova-kmv-client-ui-code-viewer/use-this-package:
+  en: 4bccac1286e20a60
+  zh: 3bf19ef71ce4d95d
+/komova-kmv-client-ui-code-viewer/use-this-package/syntax-highlighting-diff-lines-search-and-copy:
+  en: 35dc8e1d5f3412c8
+  zh: 7a08d493da89812a
+/komova-kmv-client-ui-code-viewer/understand-the-implementation:
+  en: 287c9f684fb4ef51
+  zh: 28bd8e477c54442b
+/komova-kmv-client-ui-code-viewer/further-exploration:
+  en: d4bf7baca5d3cbb6
+  zh: e1e80b3484b80b6c
+/komova-kmv-client-ui-code-viewer/model-experience:
   en: ca80097c41f2e7cd
   zh: faa690ab3167d5f2
-/deepseek-ai-dsh-client-ui-code-viewer/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-code-viewer/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: f57cc48a1b5cbfa9
-/deepseek-ai-dsh-client-ui-code-viewer/known-limitations-and-deferred-work:
-  en: 45597a91189e1e95
-  zh: 5b064d1915950d85
-/deepseek-ai-dsh-client-ui-code-viewer/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-code-viewer/known-limitations-and-deferred-work:
+  en: 3ff7406b4919b974
+  zh: c9dd3f827c3e0b7c
+/komova-kmv-client-ui-code-viewer/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

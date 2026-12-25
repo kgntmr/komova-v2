@@ -1,7 +1,7 @@
 /** Shell facts and lookup failures retain remote execution semantics. */
-import { Context } from '@deepseek-ai/cordis'
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
-import { RemoteOperationError } from '@deepseek-ai/dsh-ssh/protocol'
+import { Context } from '@komova/cordis'
+import { SubprocessExecutableNotFoundError } from '@komova/kmv-subprocess'
+import { RemoteOperationError } from '@komova/kmv-ssh/protocol'
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { SshSubprocessRuntime } from '../src/index.ts'
@@ -35,8 +35,8 @@ it('validates remote shell facts and distinguishes a lookup miss from transport 
 })
 
 it.skipIf(process.platform === 'win32')('queries the real helper and resizes its PTY without replacing the shell', async () => {
-  const { createHelperHarness } = await import('../../ssh/tests/fixtures/helper.ts')
-  const helper = await createHelperHarness()
+  const { createHelperKomova } = await import('../../ssh/tests/fixtures/helper.ts')
+  const helper = await createHelperKomova()
   const ctx = new Context()
   ctx.provide('ssh', helper.connection as never)
   const runtime = new SshSubprocessRuntime(ctx)

@@ -5,13 +5,13 @@
  */
 
 import { useEffect, useState } from 'react'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconAgentPresetOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import { IconAgentPresetOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
 // Type-only: pulls the ui-conversation SlotMap merge (the header actions).
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { PresetDisplaySource } from '@deepseek-ai/dsh-agent-preset-registry/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type { PresetDisplaySource } from '@komova/kmv-agent-preset-registry/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { AgentPresetSettingsState } from './settings-store.ts'
 import { presetDisplayText } from './locales.ts'
 import css from './AgentPresetLabel.module.css'

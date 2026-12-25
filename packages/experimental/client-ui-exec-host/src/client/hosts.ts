@@ -1,8 +1,8 @@
 /** The execution hosts the Host lists, followed through the generated `execHostOption` Remote's stream. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { RemoteStream } from '@deepseek-ai/dsh-api-gateway/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { Context as ClientContext } from '@komova/cordis'
+import type { RemoteStream } from '@komova/kmv-api-gateway/client'
+import { createSnapshotStore, type SnapshotStore } from '@komova/kmv-client-store'
+import { KomovaError } from '@komova/kmv-error'
 import type { ExecHostOptionHost } from '../types.ts'
 
 /** Whether the Host's list of execution hosts is known. */
@@ -44,7 +44,7 @@ export class ExecHostList {
     this.stream = ctx.remote.$stream<readonly ExecHostOptionHost[]>({
       name: 'Execution hosts',
       open: signal => ctx.remote.execHostOption.watchHosts(signal),
-      ended: () => new HarnessError('the execution hosts stream ended', 'EXEC_HOST_LIST_ENDED'),
+      ended: () => new KomovaError('the execution hosts stream ended', 'EXEC_HOST_LIST_ENDED'),
     })
     this.following = this.follow()
   }

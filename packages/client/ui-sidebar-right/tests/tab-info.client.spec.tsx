@@ -2,17 +2,17 @@
 /** Tab information refuses readers whose committed record and navigation binding disagree. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
-import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
-import { keyedObservableHook } from '@deepseek-ai/dsh-client-ui-renderer/src/client/bindings.tsx'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { findTabPane, type TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { bindSnapshotSelector } from '@komova/kmv-client-test-runtime'
+import { keyedObservableHook } from '@komova/kmv-client-ui-renderer/src/client/bindings.tsx'
+import type { SessionId } from '@komova/kmv-session/types'
+import { findTabPane, type TabId } from '@komova/kmv-client-ui-dockkit/client'
 import type { UseSidebarRightTabInfo } from '../src/client/contract/slots.ts'
 import { createSidebarRightStore } from '../src/client/stores.ts'
 import { TabDomain, type TabOccurrence } from '../src/client/tab-domain.ts'
 import { tabInfoFactory, type TabHookContext } from '../src/client/tab-info.ts'
 
 const SESSION = 's-info' as SessionId
-const ADDRESS = 'dsh-resource://file/session/s-info/a.txt'
+const ADDRESS = 'kmv-resource://file/session/s-info/a.txt'
 const domains: TabDomain[] = []
 
 afterEach(() => {
@@ -20,7 +20,7 @@ afterEach(() => {
   for (const domain of domains.splice(0)) domain.dispose()
 })
 
-function harness() {
+function komova() {
   const instance = createSidebarRightStore(() => ({ kind: 'guide', title: 'Start' })).create()
   const domain = new TabDomain({ openResourceIn: vi.fn(), openTabIn: vi.fn(), closeIn: vi.fn() }, vi.fn())
   domains.push(domain)
@@ -75,7 +75,7 @@ function expectUncommitted(useTabInfo: UseSidebarRightTabInfo, tabId: TabId): vo
 
 describe('tabInfoFactory committed-record relation', () => {
   it('rejects a navigation before the first layout commit and reads the same record after commit', () => {
-    const h = harness()
+    const h = komova()
     const tabId = h.open((opened) => {
       expect(h.layout()).toBeUndefined()
       expectUncommitted(h.bind(opened), opened)
@@ -87,7 +87,7 @@ describe('tabInfoFactory committed-record relation', () => {
   })
 
   it('rejects a retained reader after its record closes, even while its navigation snapshot is held', () => {
-    const h = harness()
+    const h = komova()
     const tabId = h.open()
     const useTabInfo = h.bind(tabId)
     const view = renderHook(useTabInfo)
@@ -104,7 +104,7 @@ describe('tabInfoFactory committed-record relation', () => {
   })
 
   it('rejects a retained record after its keyed navigation binding is released', () => {
-    const h = harness()
+    const h = komova()
     const tabId = h.open()
     const useTabInfo = h.bind(tabId)
     const view = renderHook(useTabInfo)
@@ -121,7 +121,7 @@ describe('tabInfoFactory committed-record relation', () => {
   })
 
   it('keeps the tab identity while its panel follows docking and floating', () => {
-    const h = harness()
+    const h = komova()
     const tabId = h.open()
     const view = renderHook(h.bind(tabId))
     const docked = findTabPane(h.layout()!, tabId).id
@@ -142,9 +142,9 @@ describe('tabInfoFactory committed-record relation', () => {
   })
 
   it('keeps floating panel ids and host changes independent across tabs', () => {
-    const h = harness()
+    const h = komova()
     const firstId = h.open()
-    const secondId = h.open(undefined, 'dsh-resource://file/session/s-info/b.txt')
+    const secondId = h.open(undefined, 'kmv-resource://file/session/s-info/b.txt')
     const first = renderHook(h.bind(firstId))
     const second = renderHook(h.bind(secondId))
     const docked = first.result.current.panel.id

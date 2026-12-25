@@ -2,17 +2,17 @@
 /** Refresh glyph, changes tab title, and action toast rendering. */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import toastCss from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.module.css'
-import type { PaneId, SidebarRightTabInfo, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { bindSnapshotSelector, makeTranslate } from '@komova/kmv-client-test-runtime'
+import toastCss from '@komova/kmv-client-ui-primitives/src/client/Toast.module.css'
+import type { PaneId, SidebarRightTabInfo, TabId } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { ActionToast } from '../src/client/ActionToast.tsx'
 import { changesAddress } from '../src/client/changes-address.ts'
 import { ChangesTabTitle } from '../src/client/ChangesTabTitle.tsx'
 import { en } from '../src/client/locales.ts'
 import { RefreshGlyph } from '../src/client/RefreshGlyph.tsx'
 import { createNoticeSource } from '../src/client/source.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 afterEach(() => {
   cleanup()
@@ -69,7 +69,7 @@ describe('ChangesTabTitle', () => {
   })
 
   it('keeps the captured title of an address it did not mint', () => {
-    expect(title('dsh-resource://forge-changes/s1/remote').container.textContent).toBe('Captured')
+    expect(title('kmv-resource://forge-changes/s1/remote').container.textContent).toBe('Captured')
   })
 })
 

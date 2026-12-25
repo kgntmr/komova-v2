@@ -2,19 +2,19 @@
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { expect, onTestFinished, TestRunner, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import ActionCards, { type ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { BundleInfo, ChangeResult, ListBundlesOptions } from '@deepseek-ai/dsh-plugin-manager/types'
-import type { SubagentActivationSpec, SubagentResult } from '@deepseek-ai/dsh-subagent'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import Skills from '@komova/kmv-skill'
+import * as SkillTool from '@komova/kmv-tool-skill'
+import RemoteAccess from '@komova/kmv-api-remote-access'
+import ActionCards, { type ActionCardId } from '@komova/kmv-action-cards'
+import type { Agent } from '@komova/kmv-agent'
+import type { BundleInfo, ChangeResult, ListBundlesOptions } from '@komova/kmv-plugin-manager/types'
+import type { SubagentActivationSpec, SubagentResult } from '@komova/kmv-subagent'
 import * as CreationRecommendations from '../src/index.ts'
 import type { PageData } from '../src/types.ts'
 
@@ -38,7 +38,7 @@ export function installedBundle(name: string): BundleInfo {
 
 export async function writeBundle(directory: string, name: string): Promise<void> {
   await writeFile(join(directory, 'package.json'), JSON.stringify({ name, version: '1.0.0', type: 'module',
-    main: './index.js', exports: { '.': './index.js', './client': './index.js' }, dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+    main: './index.js', exports: { '.': './index.js', './client': './index.js' }, kmv: { bundle: { patch: './cordis.patch.yml' } } }))
   await writeFile(join(directory, 'cordis.patch.yml'), JSON.stringify([{ insert: [{ id: name + ':counter', name }] }]))
   await writeFile(join(directory, 'index.js'), 'export function apply(ctx) { ctx.provide("createdCounter", true) }\n')
 }
@@ -62,11 +62,11 @@ export async function deliverBundle(cwd: string, name: string): Promise<string> 
  * @returns the context, the root agent, the service mocks and the card helpers.
  */
 export async function fixture(initial?: PageCardState, profile = 'web') {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-creation-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-creation-'))
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose(); await rm(directory, { recursive: true, force: true }) })
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(RemoteAccess)
   await ctx.plugin(Skills)
   await ctx.plugin(SkillTool)
@@ -132,6 +132,6 @@ export async function fixture(initial?: PageCardState, profile = 'web') {
     await vi.waitFor(() => { expect(current()?.phase).toBe('installed') }, { timeout: TestRunner.getCurrentTest()!.timeout })
     return spec
   }
-  return { ctx, agent, agentHandle, harness, directory, manager, bundles, startActivation, dispose, result, entered,
+  return { ctx, agent, agentHandle, komova, directory, manager, bundles, startActivation, dispose, result, entered,
     fiber, propose, act, current, cardOf, complete, events }
 }

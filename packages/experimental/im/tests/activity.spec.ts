@@ -1,31 +1,31 @@
 /** Agent activity model: a hosted session's turns, segments, statuses and `im/activity` emissions. */
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { AttachmentId } from '@deepseek-ai/dsh-attachment'
-import type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import { createToolResultMessage, LlmAttemptId, ToolCallId, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
+import { AttachmentId } from '@komova/kmv-attachment'
+import type { AssistantStreamFrame } from '@komova/kmv-agent'
+import { createToolResultMessage, LlmAttemptId, ToolCallId, type StreamChunk } from '@komova/kmv-llm'
+import { SessionSeq } from '@komova/kmv-session'
 import { ACTIVITY_PREVIEW_CHARS } from '../src/activity.ts'
 import {
   BareActivity, blocked, bootActivity, call, failing, finish, hostedRecord, parts, script, text,
-  type ActivityHarness,
-} from './support/activity-harness.ts'
-import { cleanRoots } from './support/sessions-harness.ts'
+  type ActivityKomova,
+} from './support/activity-komova.ts'
+import { cleanRoots } from './support/sessions-komova.ts'
 
-const open: ActivityHarness[] = []
+const open: ActivityKomova[] = []
 
 afterEach(async () => {
-  for (const harness of open.splice(0)) await harness.close()
+  for (const komova of open.splice(0)) await komova.close()
 })
 
 afterAll(async () => {
   await cleanRoots()
 })
 
-/** Boot one activity harness and remember it for teardown. */
-async function booted(spec: Parameters<typeof bootActivity>[0] = {}): Promise<ActivityHarness> {
-  const harness = await bootActivity(spec)
-  open.push(harness)
-  return harness
+/** Boot one activity Komova and remember it for teardown. */
+async function booted(spec: Parameters<typeof bootActivity>[0] = {}): Promise<ActivityKomova> {
+  const komova = await bootActivity(spec)
+  open.push(komova)
+  return komova
 }
 
 /** One `assistant/assistant-stream` chunk frame of the first attempt. */
@@ -35,8 +35,8 @@ function chunk(index: number, value: StreamChunk, time = index + 1): AssistantSt
 
 describe('ImActivity segments', () => {
   it('turns a reasoning step with two tool calls and the answer into segments', async () => {
-    const harness = await booted({ spec: { output: 'probe' } })
-    script(harness, [
+    const komova = await booted({ spec: { output: 'probe' } })
+    script(komova, [
       [
         ...parts(0, 'reasoning', ['thinking ', 'it over']),
         ...call(1, 'c1', 'echo', '{"text":"one"}'),
@@ -46,37 +46,37 @@ describe('ImActivity segments', () => {
       [...parts(0, 'text', ['all ', 'done']), finish('stop')],
     ])
 
-    await harness.turn('please look')
+    await komova.turn('please look')
 
-    const activity = harness.tracker.current(harness.record.sessionId)!
+    const activity = komova.tracker.current(komova.record.sessionId)!
     expect(activity.turn).toBe(1)
     expect(activity.status).toBe('done')
-    expect(activity.session.sessionId).toBe(harness.record.sessionId)
-    expect(activity.trigger).toBe(harness.trigger)
+    expect(activity.session.sessionId).toBe(komova.record.sessionId)
+    expect(activity.trigger).toBe(komova.trigger)
     expect(activity.segments).toEqual([
       { kind: 'reasoning', text: 'thinking it over' },
       { kind: 'tool', callId: 'c1', name: 'echo', args: '{"text":"one"}', status: 'done', result: 'one' },
       { kind: 'tool', callId: 'c2', name: 'echo', args: '{"text":"two"}', status: 'done', result: 'two' },
       { kind: 'text', text: 'all done' },
     ])
-    expect(harness.tracker.running(harness.record.sessionId)).toBe(false)
+    expect(komova.tracker.running(komova.record.sessionId)).toBe(false)
     // One announcement per turn, then its changes, closing with exactly one `end`.
-    expect(harness.emitted.filter(entry => entry.change === 'start')).toHaveLength(1)
-    expect(harness.emitted.filter(entry => entry.change === 'end')).toHaveLength(1)
-    expect(harness.emitted.at(-1)?.activity.status).toBe('done')
+    expect(komova.emitted.filter(entry => entry.change === 'start')).toHaveLength(1)
+    expect(komova.emitted.filter(entry => entry.change === 'end')).toHaveLength(1)
+    expect(komova.emitted.at(-1)?.activity.status).toBe('done')
   })
 
   it('settles a failing tool as error and bounds its preview text', async () => {
-    const harness = await booted()
+    const komova = await booted()
     const long = 'x'.repeat(ACTIVITY_PREVIEW_CHARS + 50)
-    script(harness, [
+    script(komova, [
       [...call(0, 'c1', 'boom', `{"text":"${long}"}`), ...call(1, 'c2', 'echo', `{"text":"${long}"}`), finish('tool-calls')],
       [...text(0, 'sorry'), finish('stop')],
     ])
 
-    await harness.turn()
+    await komova.turn()
 
-    const segments = harness.tracker.current(harness.record.sessionId)!.segments
+    const segments = komova.tracker.current(komova.record.sessionId)!.segments
     expect(segments).toHaveLength(3)
     const [failed, truncated] = segments as [Extract<typeof segments[number], { kind: 'tool' }>,
       Extract<typeof segments[number], { kind: 'tool' }>]

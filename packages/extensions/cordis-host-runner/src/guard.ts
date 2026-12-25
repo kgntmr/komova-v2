@@ -2,17 +2,17 @@
  * Limits Host plugin access to allowed operations and declared services. Reject context-valued returns,
  * rebuild VM values in the Host realm and validate schemas and presentation data before registration.
  * @see [Trust stance](../README.md#trust-stance)
- * @module @deepseek-ai/dsh-cordis-host-runner/guard
+ * @module @komova/kmv-cordis-host-runner/guard
  */
 
-import { Context, normalizeServiceName } from '@deepseek-ai/cordis'
-import type { Plugin } from '@deepseek-ai/cordis'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import { assertSupportedJsonSchema, defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolExecution } from '@deepseek-ai/dsh-tools'
-import { errorMessage, HarnessError } from '@deepseek-ai/dsh-error'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { Context, normalizeServiceName } from '@komova/cordis'
+import type { Plugin } from '@komova/cordis'
+import { scopeOf } from '@komova/kmv-scope'
+import { assertSupportedJsonSchema, defineTool, projectToolSchema } from '@komova/kmv-tools'
+import type { ToolDefinition, ToolExecution } from '@komova/kmv-tools'
+import { errorMessage, KomovaError } from '@komova/kmv-error'
+import type { ContentBlock } from '@komova/kmv-llm'
+import type { JsonValue } from '@komova/kmv-util-values'
 
 const DYNAMIC_TOOL = Symbol('cordis-host-runner.dynamic-tool')
 const SCHEMA_TYPES = new Set<unknown>(['string', 'number', 'integer', 'boolean', 'null', 'object', 'array', 'json'])
@@ -72,7 +72,7 @@ function isDensePlainArray(value: unknown): value is unknown[] {
 /** Reject schema records whose declarations would disappear from object enumeration. */
 function assertSchemaContainerKeys(value: Record<string, unknown>, path: string): void {
   if (Reflect.ownKeys(value).some(key => typeof key !== 'string' || !Object.prototype.propertyIsEnumerable.call(value, key))) {
-    throw new Error(`harness.defineTool ${path} must contain only own enumerable string keys`)
+    throw new Error(`komova.defineTool ${path} must contain only own enumerable string keys`)
   }
 }
 
@@ -186,15 +186,15 @@ function cloneJson(value: unknown, path: string): unknown {
 function copyAnnotations(value: Record<string, unknown>, output: Record<string, unknown>, path: string): void {
   if (Object.hasOwn(value, 'description')) output.description = value.description
   if (Object.hasOwn(value, 'title')) output.title = value.title
-  if (Object.hasOwn(value, 'default')) output.default = cloneJson(value.default, `harness.defineTool ${path}.default`)
-  if (Object.hasOwn(value, 'examples')) output.examples = cloneJson(value.examples, `harness.defineTool ${path}.examples`)
+  if (Object.hasOwn(value, 'default')) output.default = cloneJson(value.default, `komova.defineTool ${path}.default`)
+  if (Object.hasOwn(value, 'examples')) output.examples = cloneJson(value.examples, `komova.defineTool ${path}.examples`)
 }
 
 /** Reject sandbox schema keys that the unified DSL would otherwise ignore. */
 function assertSchemaKeys(value: Record<string, unknown>, path: string, allowed: readonly string[]): void {
   assertSchemaContainerKeys(value, path)
   for (const key of Object.keys(value)) {
-    if (!allowed.includes(key)) throw new Error(`harness.defineTool ${path}.${key} is not supported by the unified schema DSL`)
+    if (!allowed.includes(key)) throw new Error(`komova.defineTool ${path}.${key} is not supported by the unified schema DSL`)
   }
 }
 
@@ -208,18 +208,18 @@ function normalizeParameterSchemaSpec(value: unknown, path = 'parameters'): {
   rootAnnotations?: Record<string, unknown>
 } {
   if (!isPlainRecord(value)) {
-    throw new Error(`harness.defineTool ${path} must be a ParameterSchemaSpec object`)
+    throw new Error(`komova.defineTool ${path} must be a ParameterSchemaSpec object`)
   }
   if (value.type === 'object') {
     assertSchemaKeys(value, path, ['type', 'properties', 'required', 'additionalProperties', ...ANNOTATION_KEYS])
     if (!isPlainRecord(value.properties)) {
-      throw new Error(`harness.defineTool ${path}.properties must be an object of schemas`)
+      throw new Error(`komova.defineTool ${path}.properties must be an object of schemas`)
     }
     if (Object.hasOwn(value, 'additionalProperties') && value.additionalProperties !== true) {
-      throw new Error(`harness.defineTool ${path}.additionalProperties must be true or omitted because the implicit parameter root is open`)
+      throw new Error(`komova.defineTool ${path}.additionalProperties must be true or omitted because the implicit parameter root is open`)
     }
     if (Object.hasOwn(value, 'required') && value.required === undefined) {
-      throw new Error(`harness.defineTool ${path}.required must be an array of declared property names`)
+      throw new Error(`komova.defineTool ${path}.required must be an array of declared property names`)
     }
     const required = normalizeRequiredNames(value.required, value.properties, `${path}.required`)
     const rootAnnotations: Record<string, unknown> = {}
@@ -236,16 +236,16 @@ function normalizeParameterSchemaSpec(value: unknown, path = 'parameters'): {
 function normalizeRequiredNames(value: unknown, properties: Record<string, unknown>, path: string): Set<string> {
   if (value === undefined) return new Set()
   if (!isDensePlainArray(value)) {
-    throw new Error(`harness.defineTool ${path} must be an array of declared property names`)
+    throw new Error(`komova.defineTool ${path} must be an array of declared property names`)
   }
   const names = new Set<string>()
   for (let index = 0; index < value.length; index++) {
     const name = value[index]
     if (typeof name !== 'string') {
-      throw new Error(`harness.defineTool ${path} must be an array of declared property names`)
+      throw new Error(`komova.defineTool ${path} must be an array of declared property names`)
     }
     names.add(name)
-    if (!Object.hasOwn(properties, name)) throw new Error(`harness.defineTool ${path} names undeclared property ${JSON.stringify(name)}`)
+    if (!Object.hasOwn(properties, name)) throw new Error(`komova.defineTool ${path} names undeclared property ${JSON.stringify(name)}`)
   }
   return names
 }
@@ -332,7 +332,7 @@ function normalizePropertyMap(
       continue
     }
     if (task.kind === 'map') {
-      if (ancestors.has(task.entries)) throw new Error(`harness.defineTool ${task.path} is circular`)
+      if (ancestors.has(task.entries)) throw new Error(`komova.defineTool ${task.path} is circular`)
       assertSchemaContainerKeys(task.entries, task.path)
       ancestors.add(task.entries)
       const spec: Record<string, unknown> = {}
@@ -358,17 +358,17 @@ function normalizePropertyMap(
 
     const { value, path } = task
     if (!isPlainRecord(value)) {
-      throw new Error(`harness.defineTool ${path} must be a ParameterSchemaSpec property object`)
+      throw new Error(`komova.defineTool ${path} must be a ParameterSchemaSpec property object`)
     }
     assertSchemaContainerKeys(value, path)
-    if (ancestors.has(value)) throw new Error(`harness.defineTool ${path} is circular`)
+    if (ancestors.has(value)) throw new Error(`komova.defineTool ${path} is circular`)
     ancestors.add(value)
     const requiredKey = task.parameterProperty && !task.raw ? ['required'] : []
     if (task.parameterProperty && task.raw && Object.hasOwn(value, 'required') && value.type !== 'object') {
-      throw new Error(`harness.defineTool ${path}.required belongs to the containing raw object schema`)
+      throw new Error(`komova.defineTool ${path}.required belongs to the containing raw object schema`)
     }
     if (task.parameterProperty && !task.raw && Object.hasOwn(value, 'required') && value.required !== true) {
-      throw new Error(`harness.defineTool ${path}.required must be true when present`)
+      throw new Error(`komova.defineTool ${path}.required must be true when present`)
     }
     const prop: Record<string, unknown> = {}
     assignNormalizedValue(task.destination, prop)
@@ -379,7 +379,7 @@ function normalizePropertyMap(
     if (Object.hasOwn(value, 'oneOf')) {
       assertSchemaKeys(value, path, ['oneOf', ...requiredKey, ...ANNOTATION_KEYS])
       if (!isDensePlainArray(value.oneOf) || value.oneOf.length < 2) {
-        throw new Error(`harness.defineTool ${path}.oneOf must contain at least two schemas`)
+        throw new Error(`komova.defineTool ${path}.oneOf must contain at least two schemas`)
       }
       const oneOf: Record<string, unknown>[] = []
       prop.oneOf = oneOf
@@ -403,7 +403,7 @@ function normalizePropertyMap(
       continue
     }
     if (!SCHEMA_TYPES.has(value.type) || task.raw && value.type === 'json') {
-      throw new Error(`harness.defineTool ${path} must declare a valid type: ${VALID_TYPES} (got ${JSON.stringify(value.type)})`)
+      throw new Error(`komova.defineTool ${path} must declare a valid type: ${VALID_TYPES} (got ${JSON.stringify(value.type)})`)
     }
     const type = value.type
     prop.type = type
@@ -412,18 +412,18 @@ function normalizePropertyMap(
       case 'object': {
         assertSchemaKeys(value, path, ['type', 'properties', 'additionalProperties', ...requiredKey, ...(task.raw ? ['required'] : []), ...ANNOTATION_KEYS])
         if (!task.raw && (!Object.hasOwn(value, 'additionalProperties') || typeof value.additionalProperties !== 'boolean')) {
-          throw new Error(`harness.defineTool ${path}.additionalProperties must be explicitly true or false`)
+          throw new Error(`komova.defineTool ${path}.additionalProperties must be explicitly true or false`)
         }
         if (task.raw && Object.hasOwn(value, 'additionalProperties') && typeof value.additionalProperties !== 'boolean') {
-          throw new Error(`harness.defineTool ${path}.additionalProperties must be a boolean`)
+          throw new Error(`komova.defineTool ${path}.additionalProperties must be a boolean`)
         }
         if (task.raw && Object.hasOwn(value, 'required') && value.required === undefined) {
-          throw new Error(`harness.defineTool ${path}.required must be an array of declared property names`)
+          throw new Error(`komova.defineTool ${path}.required must be an array of declared property names`)
         }
         prop.additionalProperties = task.raw ? value.additionalProperties ?? true : value.additionalProperties
         if (Object.hasOwn(value, 'properties')) {
           const properties = value.properties
-          if (!isPlainRecord(properties)) throw new Error(`harness.defineTool ${path}.properties must be an object of schemas`)
+          if (!isPlainRecord(properties)) throw new Error(`komova.defineTool ${path}.properties must be an object of schemas`)
           const nestedRequired = task.raw
             ? normalizeRequiredNames(value.required, properties, `${path}.required`)
             : new Set<string>()
@@ -462,18 +462,18 @@ function normalizePropertyMap(
         assertSchemaKeys(value, path, ['type', 'enum', 'const', ...requiredKey, ...ANNOTATION_KEYS])
         if (Object.hasOwn(value, 'enum')) {
           if (!isDensePlainArray(value.enum) || value.enum.length === 0) {
-            throw new Error(`harness.defineTool ${path}.enum must be a non-empty array`)
+            throw new Error(`komova.defineTool ${path}.enum must be a non-empty array`)
           }
-          prop.enum = cloneJson(value.enum, `harness.defineTool ${path}.enum`)
+          prop.enum = cloneJson(value.enum, `komova.defineTool ${path}.enum`)
         }
-        if (Object.hasOwn(value, 'const')) prop.const = cloneJson(value.const, `harness.defineTool ${path}.const`)
+        if (Object.hasOwn(value, 'const')) prop.const = cloneJson(value.const, `komova.defineTool ${path}.const`)
         break
       case 'json':
         assertSchemaKeys(value, path, ['type', ...requiredKey, ...ANNOTATION_KEYS])
         break
       /* v8 ignore next 2 -- SCHEMA_TYPES narrows this closed switch before dispatch. */
       default:
-        throw new Error(`harness.defineTool ${path} must declare a valid type: ${VALID_TYPES}`)
+        throw new Error(`komova.defineTool ${path} must declare a valid type: ${VALID_TYPES}`)
     }
   }
   /* v8 ignore next -- the root map task assigns before scheduling descendants. */
@@ -487,7 +487,7 @@ function markDynamicTool(tool: ToolDefinition): DynamicToolDefinition {
 
 function assertDynamicTool(tool: unknown): asserts tool is DynamicToolDefinition {
   if (!isPlainRecord(tool) || (tool as DynamicToolMarker)[DYNAMIC_TOOL] !== true) {
-    throw new Error('dynamic tool registration must use a tool returned by harness.defineTool(...)')
+    throw new Error('dynamic tool registration must use a tool returned by komova.defineTool(...)')
   }
 }
 
@@ -535,7 +535,7 @@ function assertRenderedContent(value: JsonValue): ContentBlock[] {
 /**
  * Every {@link PluginToolError} code:
  * - `PLUGIN_TOOL_FAILED`: a dynamic tool's `execute` threw or rejected with a value other than a
- *   `HarnessError`; `message` keeps the thrown message and any string `code` it carried, and `cause`
+ *   `KomovaError`; `message` keeps the thrown message and any string `code` it carried, and `cause`
  *   is the thrown value.
  * - `PLUGIN_TOOL_INVALID_RESULT`: `execute` resolved with a value that is not lossless JSON data.
  */
@@ -545,7 +545,7 @@ export const PLUGIN_TOOL_ERROR_CODES = ['PLUGIN_TOOL_FAILED', 'PLUGIN_TOOL_INVAL
 export type PluginToolErrorCode = typeof PLUGIN_TOOL_ERROR_CODES[number]
 
 /** Failure of a tool a dynamic plugin defined; `code` is one of {@link PLUGIN_TOOL_ERROR_CODES}. */
-export class PluginToolError extends HarnessError {
+export class PluginToolError extends KomovaError {
   override readonly code: PluginToolErrorCode
 
   constructor(message: string, code: PluginToolErrorCode, options?: ErrorOptions) {
@@ -556,12 +556,12 @@ export class PluginToolError extends HarnessError {
 }
 
 /**
- * Whether a value thrown by sandbox `execute` code is a `HarnessError` or the
+ * Whether a value thrown by sandbox `execute` code is a `KomovaError` or the
  * caller's cancellation. A Proxy whose traps throw is neither.
  */
 function keepsIdentity(error: unknown, signal: AbortSignal): boolean {
   try {
-    return error instanceof HarnessError
+    return error instanceof KomovaError
       || (signal.aborted && (error === signal.reason || (error instanceof Error && error.name === 'AbortError')))
   } catch {
     // A trapped prototype or `name` read identifies neither a coded failure nor a cancellation.
@@ -585,36 +585,36 @@ function pluginToolFailure(error: unknown): PluginToolError {
 }
 
 /**
- * The `harness.defineTool` handed into the sandbox: the real DSL, with `parameters` normalized
+ * The `komova.defineTool` handed into the sandbox: the real DSL, with `parameters` normalized
  * into a fresh host-realm ParameterSchemaSpec (raw object wrappers unwrapped,
  * required arrays mapped, and explicit DSL object openness enforced) and the tool's `execute` return normalized into the host realm
  * via a JSON round-trip. Non-JSON or wrong-shape output fails that call with
  * {@link PluginToolError} `PLUGIN_TOOL_INVALID_RESULT` instead of poisoning the session log, and a
- * value thrown by `execute` fails it with `PLUGIN_TOOL_FAILED` unless it is a `HarnessError` or
+ * value thrown by `execute` fails it with `PLUGIN_TOOL_FAILED` unless it is a `KomovaError` or
  * the caller's cancellation.
  * @param options - the standard `defineTool` options without `guidance` or `host`; `parameters` may be the
  *   ParameterSchemaSpec DSL or a JSON-Schema-style wrapper.
- * @returns the marker-tagged definition `harness.registerTool` (and the guarded `ctx.tools.register`) accepts.
+ * @returns the marker-tagged definition `komova.registerTool` (and the guarded `ctx.tools.register`) accepts.
  */
 export function sandboxDefineTool(options: unknown): ToolDefinition {
-  if (!isPlainRecord(options)) throw new Error('harness.defineTool options must be an object')
+  if (!isPlainRecord(options)) throw new Error('komova.defineTool options must be an object')
   if (options.guidance !== undefined) {
-    throw new Error('harness.defineTool does not accept guidance; describe the tool in its description and parameter descriptions')
+    throw new Error('komova.defineTool does not accept guidance; describe the tool in its description and parameter descriptions')
   }
   if (options.host !== undefined) {
-    throw new Error('harness.defineTool does not accept host; a runtime-written tool runs only on this host')
+    throw new Error('komova.defineTool does not accept host; a runtime-written tool runs only on this host')
   }
   const normalized = normalizeParameterSchemaSpec(options.parameters)
   if (!isPlainRecord(options.output)) {
-    throw new Error('harness.defineTool output must declare { schema, render, presentationMeta? }')
+    throw new Error('komova.defineTool output must declare { schema, render, presentationMeta? }')
   }
   const output = options.output
-  if (typeof output.render !== 'function') throw new Error('harness.defineTool output.render must be a function')
+  if (typeof output.render !== 'function') throw new Error('komova.defineTool output.render must be a function')
   if (output.presentationMeta !== undefined && typeof output.presentationMeta !== 'function') {
-    throw new Error('harness.defineTool output.presentationMeta must be a function when present')
+    throw new Error('komova.defineTool output.presentationMeta must be a function when present')
   }
-  if (typeof options.execute !== 'function') throw new Error('harness.defineTool execute must be a function')
-  const schema = cloneJson(output.schema, 'harness.defineTool output.schema')
+  if (typeof options.execute !== 'function') throw new Error('komova.defineTool execute must be a function')
+  const schema = cloneJson(output.schema, 'komova.defineTool output.schema')
   const rawExecute = options.execute as (args: unknown, exec: unknown) => Promise<unknown>
   const rawRender = output.render as (args: unknown, value: unknown) => unknown
   const rawPresentationMeta = output.presentationMeta as ((args: unknown, value: unknown) => unknown) | undefined
@@ -625,11 +625,11 @@ export function sandboxDefineTool(options: unknown): ToolDefinition {
     output: {
       schema,
       render(args: unknown, value: unknown): ContentBlock[] {
-        return assertRenderedContent(cloneJson(rawRender(args, value), 'harness.defineTool output.render result') as JsonValue)
+        return assertRenderedContent(cloneJson(rawRender(args, value), 'komova.defineTool output.render result') as JsonValue)
       },
       ...rawPresentationMeta !== undefined ? {
         presentationMeta(args: unknown, value: unknown): JsonValue {
-          return cloneJson(rawPresentationMeta(args, value), 'harness.defineTool output.presentationMeta result') as JsonValue
+          return cloneJson(rawPresentationMeta(args, value), 'komova.defineTool output.presentationMeta result') as JsonValue
         },
       } : {},
     },
@@ -643,7 +643,7 @@ export function sandboxDefineTool(options: unknown): ToolDefinition {
         throw pluginToolFailure(error)
       }
       try {
-        return cloneJson(result, 'harness.defineTool execute result') as JsonValue
+        return cloneJson(result, 'komova.defineTool execute result') as JsonValue
       } catch (error) {
         // Getters and Proxy traps on the returned value run during the clone and may throw any value.
         throw new PluginToolError(errorMessage(error), 'PLUGIN_TOOL_INVALID_RESULT', { cause: error })
@@ -659,7 +659,7 @@ export function sandboxDefineTool(options: unknown): ToolDefinition {
 }
 
 /**
- * Normalize one `harness.handle` registration at the sandbox boundary: the
+ * Normalize one `komova.handle` registration at the sandbox boundary: the
  * method name must be a non-empty string and the handler a function whose
  * result is host-materialized through the same cross-realm JSON clone as tool
  * `execute` returns (a VM-realm object would otherwise escape the wire's
@@ -670,21 +670,21 @@ export function sandboxDefineTool(options: unknown): ToolDefinition {
  */
 export function normalizeHandler(method: unknown, fn: unknown): { method: string; handler: (args: unknown) => Promise<unknown> } {
   if (typeof method !== 'string' || method.length === 0) {
-    throw new Error('harness.handle(method, fn) needs a non-empty string method name')
+    throw new Error('komova.handle(method, fn) needs a non-empty string method name')
   }
   if (typeof fn !== 'function') {
-    throw new Error(`harness.handle("${method}") needs a handler function as its second argument`)
+    throw new Error(`komova.handle("${method}") needs a handler function as its second argument`)
   }
   const rawHandler = fn as (args: unknown) => unknown
   return {
     method,
     handler: async (args: unknown): Promise<unknown> =>
-      cloneJson(await rawHandler(args), `harness.handle("${method}") result`),
+      cloneJson(await rawHandler(args), `komova.handle("${method}") result`),
   }
 }
 
 /**
- * The `harness.registerTool` handed into the sandbox: registers a
+ * The `komova.registerTool` handed into the sandbox: registers a
  * marker-verified dynamic tool on the given context's registry.
  * @param ctx - the (guarded) context whose `tools` service receives the tool.
  * @param tool - a definition produced by {@link sandboxDefineTool}; anything else is rejected.
@@ -725,7 +725,7 @@ function sandboxTools(ctx: Context): Record<string, unknown> {
 }
 
 /**
- * Reject any injected-service return that is a cordis `Context`. Harness
+ * Reject any injected-service return that is a cordis `Context`. Komova
  * services return data, never a context; a value that is one would be a
  * fresh, unguarded handle back into the runtime — the exact escape the façade
  * exists to close — so it fails loud instead of reaching sandbox code.
@@ -815,7 +815,7 @@ function sandboxContext(ctx: Context, reportFailure: (error: Error) => void): Co
   }
   const get = (name: string): unknown => readService(name, false)
   // The browser half builds the same façade over its own Context
-  // (`@deepseek-ai/dsh-cordis-client-runner`, whose CTX_VERBS names this one its
+  // (`@komova/kmv-cordis-client-runner`, whose CTX_VERBS names this one its
   // twin), and the sameness is the point: a package author meets ONE contract on
   // both halves. Folding them together is not available — the two halves compile
   // in separate programs where `Context` merges different service keys — so the

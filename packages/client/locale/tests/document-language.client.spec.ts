@@ -9,12 +9,12 @@
  * document language rather than merely looking untidy.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/dsh-client-ui-settings/client'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply, inject } from '@deepseek-ai/dsh-client-locale/client'
-import type { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
+import { Context } from '@komova/cordis'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { apply as settingsApply, inject as settingsInject } from '@komova/kmv-client-ui-settings/client'
+import { TestRemote } from '@komova/kmv-client-test-runtime'
+import { apply, inject } from '@komova/kmv-client-locale/client'
+import type { LocaleRuntime } from '@komova/kmv-client-locale/client'
 import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '../src/locale-settings.ts'
 
 /** Boot the plugin over a stub Host settings document. */
@@ -44,7 +44,10 @@ async function bench(preference?: string) {
   new TestRemote(ctx, { settings: { describe: describeRpc, mutate } })
   await ctx.plugin({ inject: [...settingsInject], apply: settingsApply }).await()
   await ctx.plugin({ inject: [...inject], apply }).await()
-  return { ctx, locale: ctx.get('locale') as LocaleRuntime }
+  const locale = ctx.get('locale') as LocaleRuntime
+  // The app ships English only, so the tests add their own second language.
+  locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' })
+  return { ctx, locale }
 }
 
 const langOf = (): string => document.documentElement.lang
@@ -54,8 +57,8 @@ describe('document language', () => {
     // The served markup declares the product default; the plugin must not
     // depend on that value already being correct.
     document.documentElement.lang = 'en'
-    Object.defineProperty(navigator, 'languages', { value: ['zh-CN'], configurable: true })
-    Object.defineProperty(navigator, 'language', { value: 'zh-CN', configurable: true })
+    Object.defineProperty(navigator, 'languages', { value: ['ja'], configurable: true })
+    Object.defineProperty(navigator, 'language', { value: 'ja', configurable: true })
   })
 
   afterEach(() => {
@@ -67,25 +70,23 @@ describe('document language', () => {
   })
 
   it('states the resolved locale at activation, not the value the markup shipped', async () => {
-    // A Chinese browser resolves zh even though the markup said en.
+    // A Japanese browser resolves ja, once registered, even though the markup said en.
     const { locale } = await bench()
-    expect(locale.getLocale().active).toBe('zh')
-    expect(langOf()).toBe('zh-CN')
+    expect(locale.getLocale().active).toBe('ja')
+    expect(langOf()).toBe('ja')
   })
 
   it('follows a locale switch in both directions with BCP 47 tags', async () => {
     const { locale } = await bench()
-    expect(langOf()).toBe('zh-CN')
+    expect(langOf()).toBe('ja')
     locale.setLocale('en')
-    // `en` needs no region; `zh` names its script variant, which bare `zh`
-    // leaves ambiguous for pronunciation and font selection.
     expect(langOf()).toBe('en')
-    locale.setLocale('zh')
-    expect(langOf()).toBe('zh-CN')
+    locale.setLocale('ja')
+    expect(langOf()).toBe('ja')
   })
 
   it('follows an explicit Host preference that overrides browser detection', async () => {
-    // Stored preference wins over the zh browser pinned above.
+    // Stored preference wins over the ja browser pinned above.
     const { locale } = await bench('en')
     await vi.waitFor(() => { expect(locale.getLocale().active).toBe('en') })
     await vi.waitFor(() => { expect(langOf()).toBe('en') })

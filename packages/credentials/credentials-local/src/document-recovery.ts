@@ -4,13 +4,13 @@
  * The module imports neither Cordis nor the provider, so an application's
  * launcher process can identify the failure and move the document aside
  * without loading the plugin that raised it.
- * @module @deepseek-ai/dsh-credentials-local/document-recovery
+ * @module @komova/kmv-credentials-local/document-recovery
  */
 
 import { existsSync } from 'node:fs'
 import { rename } from 'node:fs/promises'
-import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import { errorMessage, HarnessError } from '@deepseek-ai/dsh-error'
+import { withFileLock } from '@komova/kmv-atomic-write'
+import { errorMessage, KomovaError } from '@komova/kmv-error'
 
 /**
  * Every machine-routable credentials document failure.
@@ -66,7 +66,7 @@ export const MAX_FAILURE_KEY_CHARS = 128
 
 /**
  * What an entry name must match to be shown after a process boundary. The patterns repeat the reference
- * and record-key grammars of `@deepseek-ai/dsh-credentials`, which this module cannot import without
+ * and record-key grammars of `@komova/kmv-credentials`, which this module cannot import without
  * loading Cordis; a string outside them may be a secret written where a name belongs.
  */
 const ENTRY_NAME_PATTERNS = {
@@ -78,7 +78,7 @@ const ENTRY_NAME_PATTERNS = {
 const MAX_FAILURE_PATH_CHARS = 4096
 
 /** Typed credentials document failure; `code` is one of {@link CREDENTIALS_DOCUMENT_ERROR_CODES}. */
-export class CredentialsDocumentError extends HarnessError {
+export class CredentialsDocumentError extends KomovaError {
   override readonly code: CredentialsDocumentErrorCode
   /** Absolute path of the document. */
   readonly path: string

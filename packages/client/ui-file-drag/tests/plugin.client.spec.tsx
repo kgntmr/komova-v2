@@ -3,10 +3,10 @@
 import { File as NodeFile } from 'node:buffer'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { DraggableImage } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { FILE_DRAG_TOKEN_TYPE, type DesktopFileDrag, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { DraggableImage } from '@komova/kmv-client-ui-primitives/client'
+import { FILE_DRAG_TOKEN_TYPE, type DesktopFileDrag, type FileDragHandle } from '@komova/kmv-util-file-drag'
 import * as plugin from '../src/client/index.ts'
 import { apply as applyHost } from '../src/index.ts'
 
@@ -22,7 +22,7 @@ function transfer(token = ''): DataTransfer {
   })
 }
 
-async function bench(language: 'zh' | 'en' | 'ja' = 'zh') {
+async function bench(language: 'en' | 'ja' = 'en') {
   revokeUrl.mockReset()
   vi.stubGlobal('File', NodeFile)
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:transfer'), revokeObjectURL: revokeUrl }))
@@ -44,7 +44,7 @@ it('keeps the Host entry empty', () => { applyHost() })
 
 it('retains bytes after source unmount and releases on the detached node dragend', async () => {
   const { service, owner, runtime } = await bench()
-  const file = new File(['pdf-original'], '报告.pdf', { type: 'application/pdf' })
+  const file = new File(['pdf-original'], 'Reports.pdf', { type: 'application/pdf' })
   const source = render(<DraggableImage fileDrag={service.actions} src="blob:original" name={file.name} original={file} alt="original" />)
   const node = source.getByRole('img')
   const data = transfer()
@@ -55,7 +55,7 @@ it('retains bytes after source unmount and releases on the detached node dragend
   const received = service.read(data)!
   expect(received.name).toBe(file.name)
   expect(await received.text()).toBe('pdf-original')
-  expect(data.getData('DownloadURL')).toBe('application/pdf:报告.pdf:blob:transfer')
+  expect(data.getData('DownloadURL')).toBe('application/pdf:Reports.pdf:blob:transfer')
   expect(service.read(transfer('foreign'))).toBeUndefined()
   node.dispatchEvent(new Event('dragend'))
   expect(service.read(data)).toBeUndefined()
@@ -66,7 +66,7 @@ it('retains bytes after source unmount and releases on the detached node dragend
 })
 
 it.each([
-  ['zh', '拖放失败，请重试'],
+  ['en', 'Drag failed. Try again.'],
   ['en', 'Drag failed. Try again.'],
   ['ja', 'ドラッグ＆ドロップに失敗しました。もう一度お試しください。'],
 ] as const)('reports a late native failure after source unmount in %s', async (language, message) => {
@@ -75,9 +75,9 @@ it.each([
   const desktop: DesktopFileDrag = {
     prepare: vi.fn(async () => handle), cancel: vi.fn(), start: vi.fn(() => pending.promise), release: vi.fn(),
   }
-  vi.stubGlobal('dshDesktop', { protocolVersion: 1, fileDrag: desktop })
+  vi.stubGlobal('kmvDesktop', { protocolVersion: 1, fileDrag: desktop })
   const { service } = await bench(language)
-  vi.stubGlobal('dshDesktop', { protocolVersion: 2 })
+  vi.stubGlobal('kmvDesktop', { protocolVersion: 2 })
   const file = new File(['image'], 'image.png', { type: 'image/png' })
   const source = render(<DraggableImage fileDrag={service.actions} src="blob:original" name={file.name} original={file} alt="original" />)
   await act(async () => { fireEvent.pointerEnter(source.getByRole('img')) })
@@ -93,7 +93,7 @@ it.each([
 })
 
 it('ignores an unsupported desktop protocol and removes feedback with the plugin', async () => {
-  vi.stubGlobal('dshDesktop', { protocolVersion: 2, fileDrag: {} })
+  vi.stubGlobal('kmvDesktop', { protocolVersion: 2, fileDrag: {} })
   const { service, owner } = await bench()
   act(() => { service.actions.reportFailure() })
   expect(screen.getByRole('alert')).toBeTruthy()

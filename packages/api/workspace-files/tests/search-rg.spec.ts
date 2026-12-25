@@ -3,23 +3,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chmod, mkdir, realpath, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
-import { mountSearchSubprocess } from './search-harness.ts'
-import type { SubprocessHandle, SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
+import { mountSearchSubprocess } from './search-komova.ts'
+import type { SubprocessHandle, SubprocessOutcome } from '@komova/kmv-subprocess'
 import { WorkspaceFiles, type Config, type WorkspaceFileSearchRequest } from '../src/index.ts'
-import { failureOf, openWorkspace, signal, type Caps, type Harness } from './harness.ts'
+import { failureOf, openWorkspace, signal, type Caps, type Komova } from './komova.ts'
 
-let harness: Harness
+let komova: Komova
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-search-rg-')
+  komova = await openWorkspace('kmv-workspace-search-rg-')
 })
 afterEach(async () => {
   vi.restoreAllMocks()
-  await harness.ctx.fiber.dispose()
-  await harness.dispose()
+  await komova.ctx.fiber.dispose()
+  await komova.dispose()
 })
 async function files(...paths: string[]): Promise<void> {
   for (const path of paths) {
-    const absolute = join(harness.workspace, path)
+    const absolute = join(komova.workspace, path)
     await mkdir(dirname(absolute), { recursive: true })
     await writeFile(absolute, '')
   }
@@ -28,11 +28,11 @@ const request = (query: string, options: Partial<WorkspaceFileSearchRequest> = {
   query, includeHidden: true, respectGitignore: false, excludedPaths: [], ...options,
 })
 const search = (query: string, caps?: Caps, options?: Partial<WorkspaceFileSearchRequest>, abort = signal()) =>
-  harness.endpoint(caps).search(harness.scope, request(query, options), abort)
+  komova.endpoint(caps).search(komova.scope, request(query, options), abort)
 const listings = [{ listing: 'unsorted', sorted: false }, { listing: 'path-sorted', sorted: true }]
 
 describe('ripgrep-backed workspace discovery', () => {
-  beforeEach(async () => { await mountSearchSubprocess(harness) })
+  beforeEach(async () => { await mountSearchSubprocess(komova) })
 
   it('sorts shallow matches before path-sorted deep files and truncates only matching results', async () => {
     await files('a-match/deep-match/file-match', 'z-match', 'b-match')
@@ -53,10 +53,10 @@ describe('ripgrep-backed workspace discovery', () => {
 
   it.each([2, 3])('relists with path sorting only when %s files exceed the two-file cap', async (total) => {
     await files(...Array.from({ length: total }, (_, i) => i < 2 ? `a${i}` : `z-a/a${i}`))
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
     const terminate = vi.fn()
     const waitForExit = vi.fn()
-    const spawn = vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+    const spawn = vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
       // Reverse path order makes the unsorted listing reach deep files first, as a parallel traversal may.
       const handle = original(spec.argv.includes('--sort=path') ? spec : { ...spec, argv: [...spec.argv, '--sortr=path'] })
       return { ...handle,
@@ -77,8 +77,8 @@ describe('ripgrep-backed workspace discovery', () => {
     [3, undefined],
   ] as const)('classifies exit code %i of a path-sorted relisting that ends within the cap', async (exitCode, result) => {
     await files('a0', 'a1', 'z-a/a2')
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
-    vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
+    vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
       if (!spec.argv.includes('--sort=path')) return original(spec)
       // Excluding z-a simulates the workspace shrinking below the cap before the relisting.
       const handle = original({ ...spec, argv: [...spec.argv, '--glob=!z-a'] })
@@ -89,10 +89,10 @@ describe('ripgrep-backed workspace discovery', () => {
   })
 
   it('lists unsorted with native hidden/ignore switches, lossless separators and no ambient config', async () => {
-    const spawn = vi.spyOn(harness.ctx.subprocess, 'spawn')
+    const spawn = vi.spyOn(komova.ctx.subprocess, 'spawn')
     await search('absent')
     expect(spawn).toHaveBeenCalledOnce()
-    expect(spawn.mock.calls[0]?.[0]).toMatchObject({ cwd: await realpath(harness.workspace), graceMs: 3000 })
+    expect(spawn.mock.calls[0]?.[0]).toMatchObject({ cwd: await realpath(komova.workspace), graceMs: 3000 })
     expect(spawn.mock.calls[0]?.[0].argv).toEqual(expect.arrayContaining([
       '--no-config', '--files', '--null', '--path-separator=/', '--hidden', '--no-ignore',
     ]))
@@ -120,10 +120,10 @@ describe('ripgrep-backed workspace discovery', () => {
 
   it('does not return empty directories or directory links inside/outside the root', async () => {
     await files('real/target')
-    await mkdir(join(harness.workspace, 'empty'))
-    await writeFile(join(harness.outside, 'outside-target'), '')
-    await symlink(join(harness.workspace, 'real'), join(harness.workspace, 'linked'), 'junction')
-    await symlink(harness.outside, join(harness.workspace, 'outside-link'), 'junction')
+    await mkdir(join(komova.workspace, 'empty'))
+    await writeFile(join(komova.outside, 'outside-target'), '')
+    await symlink(join(komova.workspace, 'real'), join(komova.workspace, 'linked'), 'junction')
+    await symlink(komova.outside, join(komova.workspace, 'outside-link'), 'junction')
     expect((await search('link')).matches).toEqual([])
     expect((await search('empty')).matches).toEqual([])
     expect((await search('target')).matches).toEqual([{ path: 'real/target', type: 'file' }])
@@ -132,18 +132,18 @@ describe('ripgrep-backed workspace discovery', () => {
   it.skipIf(process.platform === 'win32')('omits regular and broken file symlinks', async () => {
     // File symlinks on Windows require privileges absent from some test hosts.
     await files('target')
-    await symlink(join(harness.workspace, 'target'), join(harness.workspace, 'file-link'))
-    await symlink(join(harness.workspace, 'missing'), join(harness.workspace, 'broken-link'))
+    await symlink(join(komova.workspace, 'target'), join(komova.workspace, 'file-link'))
+    await symlink(join(komova.workspace, 'missing'), join(komova.workspace, 'broken-link'))
     expect((await search('link')).matches).toEqual([])
   })
 
   it('finishes over directory links that form cycles, and returns nothing below a link', async () => {
     const kind = process.platform === 'win32' ? 'junction' : 'dir'
     await files('needle.txt', 'src/needle.ts')
-    await writeFile(join(harness.outside, 'needle-outside.txt'), '')
-    await symlink(harness.workspace, join(harness.workspace, 'src', 'loop'), kind)
-    await symlink(harness.outside, join(harness.workspace, 'escape'), kind)
-    await symlink(harness.outside, join(harness.outside, 'again'), kind)
+    await writeFile(join(komova.outside, 'needle-outside.txt'), '')
+    await symlink(komova.workspace, join(komova.workspace, 'src', 'loop'), kind)
+    await symlink(komova.outside, join(komova.workspace, 'escape'), kind)
+    await symlink(komova.outside, join(komova.outside, 'again'), kind)
     expect(await search('needle')).toEqual({ matches: [
       { path: 'needle.txt', type: 'file' }, { path: 'src/needle.ts', type: 'file' },
     ], truncated: false, incomplete: false })
@@ -151,18 +151,18 @@ describe('ripgrep-backed workspace discovery', () => {
 
   it('keeps git ignore repository detection and does not interpret core.ignorecase', async () => {
     await files('SECRET.txt')
-    await writeFile(join(harness.workspace, '.gitignore'), 'SECRET.txt\n')
+    await writeFile(join(komova.workspace, '.gitignore'), 'SECRET.txt\n')
     expect((await search('secret', undefined, { respectGitignore: true })).matches).toHaveLength(1)
-    await mkdir(join(harness.workspace, '.git'))
+    await mkdir(join(komova.workspace, '.git'))
     expect((await search('secret', undefined, { respectGitignore: true })).matches).toEqual([])
-    await writeFile(join(harness.workspace, '.gitignore'), 'secret.txt\n')
-    await writeFile(join(harness.workspace, '.git', 'config'), '[core]\nignorecase = true\n')
+    await writeFile(join(komova.workspace, '.gitignore'), 'secret.txt\n')
+    await writeFile(join(komova.workspace, '.git', 'config'), '[core]\nignorecase = true\n')
     expect((await search('secret', undefined, { respectGitignore: true })).matches).toHaveLength(1)
   })
 
   it('honors the private home global Git exclude file', async () => {
-    const home = join(harness.outside, 'home')
-    await mkdir(join(harness.workspace, '.git'))
+    const home = join(komova.outside, 'home')
+    await mkdir(join(komova.workspace, '.git'))
     await writeFile(join(home, '.gitconfig'), '[core]\nexcludesFile = ~/.global-ignore\n')
     await writeFile(join(home, '.global-ignore'), 'global.txt\n')
     await files('global.txt', 'keep.txt')
@@ -171,9 +171,9 @@ describe('ripgrep-backed workspace discovery', () => {
   })
 
   it('honors parent .gitignore and .ignore without disabling native defaults', async () => {
-    await mkdir(join(dirname(harness.workspace), '.git'))
-    await writeFile(join(dirname(harness.workspace), '.gitignore'), 'parent.txt\n')
-    await writeFile(join(harness.workspace, '.ignore'), 'dot.txt\n')
+    await mkdir(join(dirname(komova.workspace), '.git'))
+    await writeFile(join(dirname(komova.workspace), '.gitignore'), 'parent.txt\n')
+    await writeFile(join(komova.workspace, '.ignore'), 'dot.txt\n')
     await files('parent.txt', 'dot.txt', 'keep.txt')
     expect((await search('.txt', undefined, { respectGitignore: true })).matches).toEqual([{ path: 'keep.txt', type: 'file' }])
   })
@@ -181,7 +181,7 @@ describe('ripgrep-backed workspace discovery', () => {
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('returns actual rg exit-2 partial results for an unreadable directory', async () => {
     // POSIX permissions cannot deny reads to root and have no Windows equivalent.
     await files('a.txt', 'blocked/a.txt')
-    const blocked = join(harness.workspace, 'blocked')
+    const blocked = join(komova.workspace, 'blocked')
     await chmod(blocked, 0)
     try {
       expect(await search('a.txt')).toEqual({ matches: [{ path: 'a.txt', type: 'file' }], truncated: false, incomplete: true })
@@ -191,14 +191,14 @@ describe('ripgrep-backed workspace discovery', () => {
   })
 
   it('reports synchronous and asynchronous launch failures with a stable Remote code', async () => {
-    const spawn = vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation(() => { throw new Error('remote executable missing') })
+    const spawn = vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation(() => { throw new Error('remote executable missing') })
     await expect(search('a')).rejects.toMatchObject({
       code: 'workspace-file/search-failed',
       message: expect.stringContaining('workspace file search: Error: remote executable missing;') as string,
     })
     spawn.mockRestore()
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
-    vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation(spec => original({ ...spec, argv: [join(harness.workspace, 'missing-rg')] }))
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
+    vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation(spec => original({ ...spec, argv: [join(komova.workspace, 'missing-rg')] }))
     expect((await failureOf(search('a'))).code).toBe('workspace-file/search-failed')
   })
 
@@ -206,8 +206,8 @@ describe('ripgrep-backed workspace discovery', () => {
     { exitCode: 2, signal: null }, { exitCode: 3, signal: null }, { exitCode: null, signal: 'SIGTERM' }, { exitCode: null, signal: null },
   ] satisfies SubprocessOutcome[])('classifies exit facts %j independently from retained paths', async (outcome) => {
     await files('a.txt')
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
-    vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
+    vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
       const handle = original(spec)
       return { ...handle, done: handle.done.then(() => outcome) }
     })
@@ -216,8 +216,8 @@ describe('ripgrep-backed workspace discovery', () => {
   })
 
   it('includes the configured bounded stderr excerpt in execution failures', async () => {
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
-    vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
+    vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
       const handle = original({ ...spec, argv: [...spec.argv, '--unknown-search-flag'] })
       return { ...handle, done: handle.done.then(() => ({ exitCode: 3, signal: null })) }
     })
@@ -237,8 +237,8 @@ describe('ripgrep-backed workspace discovery', () => {
     await files('a0', 'a1', 'z-a/a2')
     const active = new AbortController()
     const reason = new Error('cancel search')
-    const original = harness.ctx.subprocess.spawn.bind(harness.ctx.subprocess)
-    const spawn = vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+    const original = komova.ctx.subprocess.spawn.bind(komova.ctx.subprocess)
+    const spawn = vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
       const handle = original(spec)
       if (spec.argv.includes('--sort=path') === sorted) handle.stdout!.once('data', () => { active.abort(reason) })
       return handle
@@ -252,7 +252,7 @@ describe('ripgrep-backed workspace discovery', () => {
     try {
       const exited = vi.fn(async () => true)
       const hung = Promise.withResolvers<undefined>()
-      const spawn = vi.spyOn(harness.ctx.subprocess, 'spawn').mockImplementation((spec) => {
+      const spawn = vi.spyOn(komova.ctx.subprocess, 'spawn').mockImplementation((spec) => {
         const stdout = new PassThrough()
         let finish!: (outcome: SubprocessOutcome) => void
         const done = new Promise<SubprocessOutcome>((resolve) => { finish = resolve })
@@ -279,8 +279,8 @@ describe('ripgrep-backed workspace discovery', () => {
 it('fails only search when subprocess is absent; reads and listings remain usable', async () => {
   await files('a.txt')
   expect((await failureOf(search('a'))).code).toBe('workspace-file/search-failed')
-  expect((await harness.endpoint().list(harness.scope, '.', signal())).entries).toHaveLength(1)
-  expect((await harness.endpoint().read(harness.scope, 'a.txt', {}, signal())).text).toBe('')
+  expect((await komova.endpoint().list(komova.scope, '.', signal())).entries).toHaveLength(1)
+  expect((await komova.endpoint().read(komova.scope, 'a.txt', {}, signal())).text).toBe('')
 })
 
 /** Parse loader input, which may omit any defaulted field, including the whole `search` group. */

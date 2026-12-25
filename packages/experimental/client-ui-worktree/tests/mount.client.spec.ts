@@ -4,16 +4,16 @@
  * notices, the worktree row settings, archive cleanup notices, and unload.
  */
 import assert from 'node:assert/strict'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { WorktreeBases, WorktreeCleanup } from '@deepseek-ai/dsh-experimental-worktree/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context, Service } from '@komova/cordis'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { stubConfigForm } from '@komova/kmv-client-test-runtime'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { WorktreeBases, WorktreeCleanup } from '@komova/kmv-experimental-worktree/types'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import { brandString } from '@komova/kmv-brand'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { de, en, NS } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { inject, mountWorktreeUi } from '../src/client/mount.ts'
 import type { WorktreeNotices } from '../src/client/notices.ts'
 import { SessionHoverWorktree } from '../src/client/SessionListWorktree.tsx'
@@ -30,7 +30,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const REMOTE: TypertRemoteContribution = { package: '@deepseek-ai/dsh-client-ui-worktree', descriptors: [] }
+const REMOTE: TypertRemoteContribution = { package: '@komova/kmv-client-ui-worktree', descriptors: [] }
 const S1 = brandString<SessionId>('s1')
 const S2 = brandString<SessionId>('s2')
 const BASES: WorktreeBases = { current: { ref: 'refs/heads/main', name: 'main' }, defaults: [], local: [], remotes: [] }
@@ -42,7 +42,7 @@ type Cleanup = RemoteResult<WorktreeCleanup | null>
 const REFUSED = {
   started: { ok: false, error: new RemoteError('worktreeUi/session-started', 'started', {}) },
   busy: { ok: false, error: new RemoteError('worktreeUi/session-busy', 'busy', {}) },
-  restore: { ok: false, error: new RemoteError('worktreeUi/restore-failed', 'fatal: \'/work/repo-dsh\' already exists', {}) },
+  restore: { ok: false, error: new RemoteError('worktreeUi/restore-failed', 'fatal: \'/work/repo-kmv\' already exists', {}) },
   failed: { ok: false, error: new RemoteError('gateway/bad-request', 'failed', {}) },
   exists: { ok: false, error: new RemoteError('worktreeUi/branch-exists', 'taken', {}) },
   invalidName: { ok: false, error: new RemoteError('worktreeUi/invalid-name', 'invalid', {}) },
@@ -190,7 +190,7 @@ describe('mountWorktreeUi registration', () => {
     expect(f.entry('conversation.input.dock', WorktreeProgress)).toMatchObject({ options: { id: 'worktree-ui.progress', order: 5 }, locale: NS })
     expect(f.entry('shell.overlay', WorktreeToast)).toMatchObject({ options: { id: 'worktree-ui.toast' }, locale: NS })
     expect(f.entry('plugins.row.config', WorktreeSettings))
-      .toMatchObject({ options: { key: '@deepseek-ai/dsh-experimental-forge-bundle#worktree' }, locale: NS })
+      .toMatchObject({ options: { key: '@komova/kmv-experimental-forge-bundle#worktree' }, locale: NS })
     expect(f.formNames).toEqual(['worktree'])
     expect(f.notice()).toBeNull()
     expect(f.worktreeUi.follow).not.toHaveBeenCalled()
@@ -215,10 +215,7 @@ describe('mountWorktreeUi registration', () => {
     const f = await fixture()
     const t = f.ctx.locale.bind(NS)
     expect(t('worktree.label')).toBe(en['worktree.label'])
-    f.ctx.locale.addLanguage({ id: 'de', label: 'Deutsch', fallback: 'en' })
-    f.ctx.locale.setLocale('de')
-    expect(t('worktree.label')).toBe(de['worktree.label'])
-    expect(t('worktree.base', { branch: 'main' })).toBe(de['worktree.base'].replace('{branch}', 'main'))
+    expect(t('worktree.base', { branch: 'main' })).toBe(en['worktree.base'].replace('{branch}', 'main'))
     await f.dispose()
   })
 
@@ -489,7 +486,7 @@ describe('mountWorktreeUi option actions', () => {
   })
 
   it('starts with the prefix when browser storage holds anything but false', async () => {
-    localStorage.setItem('dsh.forge.worktreeNamePrefixed', '"false"')
+    localStorage.setItem('kmv.forge.worktreeNamePrefixed', '"false"')
     const f = await fixture()
     expect(f.toggle(S1).prefixChoice.get()).toBe(true)
     await f.dispose()
@@ -534,7 +531,7 @@ describe('mountWorktreeUi card actions', () => {
   it('returns why a restore failed for the card to show, without a notice', async () => {
     const f = await fixture()
     f.worktreeUi.restoreWorktree.mockResolvedValueOnce(REFUSED.restore)
-    expect(await f.progress(S1).restore()).toBe('fatal: \'/work/repo-dsh\' already exists')
+    expect(await f.progress(S1).restore()).toBe('fatal: \'/work/repo-kmv\' already exists')
     expect(f.notice()).toBeNull()
     await f.dispose()
   })

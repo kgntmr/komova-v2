@@ -5,8 +5,8 @@
 
 import { readFile, rm } from 'node:fs/promises'
 import { finished } from 'node:stream/promises'
-import type SubprocessRuntime from '@deepseek-ai/dsh-subprocess'
-import { expandHomePath } from '@deepseek-ai/dsh-home-paths'
+import type SubprocessRuntime from '@komova/kmv-subprocess'
+import { expandHomePath } from '@komova/kmv-home-paths'
 import { SshExecHostError } from './errors.ts'
 
 /** Effective OpenSSH settings of one destination, from `ssh -G`. */
@@ -264,7 +264,7 @@ if ($nodePath -notmatch '[/\\]') {
   $name = [System.Management.Automation.WildcardPattern]::Escape($nodePath)
   $nodePath = (Get-Command -Name $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Path
 } else { $nodePath = [IO.Path]::GetFullPath($nodePath) }
-if (-not [IO.File]::Exists($nodePath)) { [Console]::Error.WriteLine('DSH_NODE_NOT_FOUND'); exit 127 }
+if (-not [IO.File]::Exists($nodePath)) { [Console]::Error.WriteLine('KMV_NODE_NOT_FOUND'); exit 127 }
 $start = [Diagnostics.ProcessStartInfo]::new()
 $start.FileName = $nodePath
 $start.Arguments = ${argumentsLiteral}

@@ -3,20 +3,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as CommandFeedback from '@deepseek-ai/dsh-command-feedback'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentStatus } from '@komova/kmv-agent'
+import CommandRuntime from '@komova/kmv-commands'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as CommandFeedback from '@komova/kmv-command-feedback'
+import { getOrCreateAnonymousUserId } from '@komova/kmv-anonymous-user-id'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 let root: string | undefined
 let context: Context | undefined
@@ -58,17 +58,17 @@ async function agent(ctx: Context): Promise<Agent> {
 
 describe('/feedback real Loader composition through cordis.yml', () => {
   it('boots cordis.yml and records feedback without model-visible output', async () => {
-    root = await mkdtemp(join(tmpdir(), 'dsh-command-feedback-loader-'))
-    vi.stubEnv('DSH_HOME', root)
+    root = await mkdtemp(join(tmpdir(), 'kmv-command-feedback-loader-'))
+    vi.stubEnv('KMV_HOME', root)
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
-      "- name: '@deepseek-ai/dsh-session-data-persisted'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-agent'",
-      "- name: '@deepseek-ai/dsh-session-projection'",
-      "- name: '@deepseek-ai/dsh-session-store'",
-      "- name: '@deepseek-ai/dsh-commands'",
-      "- name: '@deepseek-ai/dsh-command-feedback'",
+      "- name: '@komova/kmv-session-data-persisted'",
+      "- name: '@komova/kmv-session-projection'",
+      "- name: '@komova/kmv-agent'",
+      "- name: '@komova/kmv-session-projection'",
+      "- name: '@komova/kmv-session-store'",
+      "- name: '@komova/kmv-commands'",
+      "- name: '@komova/kmv-command-feedback'",
       '',
     ].join('\n'))
 
@@ -77,13 +77,13 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     await context.plugin(Loader)
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-session-store', SessionStore],
-      ['@deepseek-ai/dsh-commands', CommandRuntime],
-      ['@deepseek-ai/dsh-command-feedback', CommandFeedback],
+      ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+      ['@komova/kmv-session-projection', SessionProjectionRegistry],
+      ['@komova/kmv-agent', AgentRegistry],
+      ['@komova/kmv-session-projection', SessionProjectionRegistry],
+      ['@komova/kmv-session-store', SessionStore],
+      ['@komova/kmv-commands', CommandRuntime],
+      ['@komova/kmv-command-feedback', CommandFeedback],
     ])
     context.loader.internal = {
       version: 'v2',
@@ -102,7 +102,7 @@ describe('/feedback real Loader composition through cordis.yml', () => {
     expect(context.commands.list(owner).map(command => command.name)).toContain('feedback')
 
     const accepted = await context.commands.execute(owner, '/feedback the diff view is unreadable', [], signal)
-    const userId = getOrCreateAnonymousUserId({ env: { DSH_HOME: root } })
+    const userId = getOrCreateAnonymousUserId({ env: { KMV_HOME: root } })
     expect(accepted?.result).toEqual({
       kind: 'success',
       text: `Feedback recorded for session feedback-loader-agent\nAnonymous user: ${userId}.`,

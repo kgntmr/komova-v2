@@ -1,29 +1,29 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { createUserMessage } from '@komova/kmv-llm'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LlmRuntime from '@komova/kmv-llm'
+import type { MessageSource } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'p': { kind: 'p' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
   }
 }
 
-async function harness(adapter: MockAdapter): Promise<Context> {
+async function komova(adapter: MockAdapter): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -45,7 +45,7 @@ function send(agent: Agent, text: string): void {
 describe('Agent', () => {
   it('idle inject() durably stages context without opening a turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     agent.inject(createUserMessage({ content: [{ type: 'text', text: 'context' }], source: { kind: 'p' } }))
@@ -57,7 +57,7 @@ describe('Agent', () => {
   })
 
   it('inject() preserves an unknown producer source', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const source = { kind: 'unknown-producer' } as unknown as MessageSource
@@ -69,7 +69,7 @@ describe('Agent', () => {
   })
 
   it('emits exact inserted, claimed, and discarded inbox messages', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('inbox-events'), { provider: 'mock', model: 'mock' })
     const inserted: unknown[] = []
     const claimed: unknown[] = []
@@ -107,7 +107,7 @@ describe('Agent', () => {
   })
 
   it('idle inject() rejects invalid input before enqueue', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     expect(() => {
@@ -118,7 +118,7 @@ describe('Agent', () => {
 
   it('steer() while idle becomes a woken prompt turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     agent.steer(createUserMessage({ content: [{ type: 'text', text: 'steer idle' }], source: { kind: 'test' } }))
@@ -129,7 +129,7 @@ describe('Agent', () => {
   })
 
   it('emits one running and idle transition for one completed turn', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     const statuses: string[] = []
     ctx.on('agent/status', ({ agent: subject, status }) => {
@@ -143,7 +143,7 @@ describe('Agent', () => {
   })
 
   it('whenIdle() resolves immediately without active work', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     await agent.whenIdle()
@@ -152,7 +152,7 @@ describe('Agent', () => {
   })
 
   it('whenIdle() waits for active work until explicit cancellation', async () => {
-    const ctx = await harness(new MockAdapter(['hang']))
+    const ctx = await komova(new MockAdapter(['hang']))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'queued')
@@ -167,7 +167,7 @@ describe('Agent', () => {
   })
 
   it('contains a throwing status listener on both transitions', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('ok')]))
+    const ctx = await komova(new MockAdapter([textResponse('ok')]))
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => undefined)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/status', ({ status }) => {

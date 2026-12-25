@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-exec-host-ssh-config",
+  "name": "@komova/kmv-exec-host-ssh-config",
   "description": "Execution hosts contributed from OpenSSH configuration aliases",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/exec-host-ssh-config"
   },
   "type": "module",
@@ -32,28 +32,28 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-exec-host": "workspace:*",
-    "@deepseek-ai/dsh-exec-host-ssh": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-exec-host": "workspace:*",
+    "@komova/kmv-exec-host-ssh": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/schemastery": "workspace:~",
     "zod": "4.6.6",
     "ssh-config": "5.3.0",
-    "@deepseek-ai/dsh-home-paths": "workspace:*"
+    "@komova/kmv-home-paths": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-exec-host": "workspace:*",
-    "@deepseek-ai/dsh-exec-host-local": "workspace:*",
-    "@deepseek-ai/dsh-exec-host-ssh": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-exec-host": "workspace:*",
+    "@komova/kmv-exec-host-local": "workspace:*",
+    "@komova/kmv-exec-host-ssh": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sandbox": "workspace:*",
+    "@komova/kmv-sandbox-local": "workspace:*",
+    "@komova/kmv-sandbox-policy": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/kmv-subprocess-local": "workspace:*"
   }
 }

@@ -5,30 +5,30 @@
 /:
   en: 3685af81d8cbfba4
   zh: 2ec4eeb51778e2c8
-/deepseek-ai-dsh-client-ui-plugin-market:
-  en: 62972eb0dff8c145
-  zh: 682cc03b492cd730
-/deepseek-ai-dsh-client-ui-plugin-market/summary:
-  en: ee0bd00afa1e0887
-  zh: b54e1bdd523437dd
-/deepseek-ai-dsh-client-ui-plugin-market/table-of-contents:
+/komova-kmv-client-ui-plugin-market:
+  en: a35cb019613da7a6
+  zh: a8824e5daef00a81
+/komova-kmv-client-ui-plugin-market/summary:
+  en: 2b9c456eb0028ef2
+  zh: 1c2c69483d8c7327
+/komova-kmv-client-ui-plugin-market/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-client-ui-plugin-market/use-this-package:
-  en: c25225dfc87cc5be
-  zh: 7d2dec2511dea01b
-/deepseek-ai-dsh-client-ui-plugin-market/understand-the-implementation:
-  en: 66cef49ded72a290
-  zh: c89a13fa5e5fb965
-/deepseek-ai-dsh-client-ui-plugin-market/model-experience:
+/komova-kmv-client-ui-plugin-market/use-this-package:
+  en: 02912f801e741d43
+  zh: baef06d71230bdd3
+/komova-kmv-client-ui-plugin-market/understand-the-implementation:
+  en: dc018872cd46f30e
+  zh: 601f9bcc34bc67bf
+/komova-kmv-client-ui-plugin-market/model-experience:
   en: 08d25ab9cbdd7567
   zh: 26e6e75c123951ee
-/deepseek-ai-dsh-client-ui-plugin-market/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-plugin-market/model-experience/kv-cache-effect:
   en: 4f0eadf94828e66e
   zh: 4f8a6ec170ebbfb6
-/deepseek-ai-dsh-client-ui-plugin-market/known-limitations-and-deferred-work:
+/komova-kmv-client-ui-plugin-market/known-limitations-and-deferred-work:
   en: 1a06b23ccce41074
   zh: 8c4f5d607b342ef9
-/deepseek-ai-dsh-client-ui-plugin-market/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-plugin-market/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

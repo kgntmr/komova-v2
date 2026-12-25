@@ -377,7 +377,7 @@ Review: flag decisions in infrastructure that branch on a business source or nam
 
 ### Reason
 
-An external system can change its fields, status values, or defaults without changing what DeepSeek Harness does. Translate these differences where the systems interact so domain code applies the same rules to every source.
+An external system can change its fields, status values, or defaults without changing what Komova does. Translate these differences where the systems interact so domain code applies the same rules to every source.
 
 ### Example, bad
 
@@ -457,7 +457,7 @@ Review: flag types that admit invalid combinations, parsers that return a type t
 ### Example, bad
 
 ```ts
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
 export interface Config {
   target: string
@@ -479,7 +479,7 @@ An earlier release of this plugin sent a message to each `notify` address after 
 ### Example
 
 ```ts
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
 export interface Config {
   target: string
@@ -514,7 +514,7 @@ export function lostEffects(config: Config): string[] {
 
 - A value that no released version accepted is not an old value, for example a missing referent, a wrong type, or a number out of range. It fails as misconfiguration ([AGENTS.md](../../AGENTS.md)).
 - Session logs and other released Session data follow the [version and status rules](../session-format-status.md).
-- Output is outside this rule. A change that stops producing a value that released readers still use is a breaking change. Record it in an [upgrade guide](../../.agents/skills/dsh-create-upgrade-guide/SKILL.md).
+- Output is outside this rule. A change that stops producing a value that released readers still use is a breaking change. Record it in an [upgrade guide](../../.agents/skills/kmv-create-upgrade-guide/SKILL.md).
 
 ### Note
 
@@ -532,7 +532,7 @@ Classify by effect, not by form. `false`, `0`, and an empty string have an effec
 
 A tier fixes the outcome, not the mechanism. The author chooses how the writer learns of a lost-effect value or a value that must not be ignored, and, for a value that must not be ignored, what the response stops: one call, one entry, one plugin, or startup. The change description states the tier of each kind of old value and the mechanism chosen. When a response stops more than the affected call or entry, the description also states why a narrower response is not enough.
 
-A lost-effect value, or a value that must not be ignored, is an externally perceptible breaking change. Record it in an [upgrade guide](../../.agents/skills/dsh-create-upgrade-guide/SKILL.md).
+A lost-effect value, or a value that must not be ignored, is an externally perceptible breaking change. Record it in an [upgrade guide](../../.agents/skills/kmv-create-upgrade-guide/SKILL.md).
 
 ### Enforcement
 

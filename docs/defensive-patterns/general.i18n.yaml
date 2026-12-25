@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/general.md
 /defensive-patterns:
-  en: 324de84cf5239e89
-  zh: b3bdfb17d01e5a6c
+  en: 1866092a3ebf7f7f
+  zh: c79443383c9a0801
 /defensive-patterns/report-orthogonal-outcomes-independently:
   en: c16f636f8f522db4
   zh: 94c523b536df786d
@@ -21,8 +21,8 @@
   en: 243e275fee74f54e
   zh: a58e04b6e3ac0e7a
 /defensive-patterns/one-value-states-one-fact:
-  en: 598d9041ccfaba7c
-  zh: 2ac9f98c97015f66
+  en: 3dcb4b1e196b0fcc
+  zh: 538f5591b040d19d
 /defensive-patterns/a-new-active-current-singleton-is-refused:
   en: 8bf36acf96fa4c33
   zh: bb6db31a63bcf383
@@ -33,8 +33,8 @@
   en: 056bde792dd407b7
   zh: 7f06c08e8652e336
 /defensive-patterns/a-business-capability-owns-itself:
-  en: f74f2467e507455f
-  zh: fe1bae04be5ad63a
+  en: b93a3e3a99f8714f
+  zh: 0cb055a9e8387551
 /defensive-patterns/changes-carry-performance-evidence:
   en: ed9da54674e60a52
   zh: e7d155cd17651ff9
@@ -45,11 +45,11 @@
   en: d487ad57fdb16472
   zh: eb5efe8b079b9521
 /defensive-patterns/contain-callback-exceptions-in-the-dispatcher:
-  en: ae2332afa54cb253
-  zh: db51fedb070d9a83
+  en: 11a4b49312aa6352
+  zh: ab27e24ba7f25cac
 /defensive-patterns/never-hand-untrusted-output-the-ambient-environment-or-predictable-paths:
-  en: 6fb7938f5197f520
-  zh: 01eb670a852f24e6
+  en: 588d4c01f9ed2803
+  zh: c54a0fb864843655
 /defensive-patterns/unlink-link-shaped-paths:
   en: 35944dc084b41ded
   zh: 0e59beebd9fb6d22

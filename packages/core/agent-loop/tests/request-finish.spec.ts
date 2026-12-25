@@ -1,20 +1,20 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime, { createUserMessage, LlmError  } from '@deepseek-ai/dsh-llm'
-import type { FinishReason, LlmFailure, ResolvedRetryPolicy } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LlmRuntime, { createUserMessage, LlmError  } from '@komova/kmv-llm'
+import type { FinishReason, LlmFailure, ResolvedRetryPolicy } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
 import { MockAdapter, maxTokensResponse, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-async function harness(adapter: MockAdapter): Promise<Context> {
+async function komova(adapter: MockAdapter): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -43,7 +43,7 @@ function assistantEvents(events: readonly { type: string }[]): string[] {
 describe('agent/request-finish', () => {
   it('does not offer middleware failures to request-finish listeners', async () => {
     const adapter = new MockAdapter([textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-narrow'), { provider: 'mock', model: 'mock' })
     let recoveries = 0
     ctx.on('agent/request', () => {
@@ -66,7 +66,7 @@ describe('agent/request-finish', () => {
       fail('unavailable', 'SERVICE_UNAVAILABLE'),
       textResponse('ok'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-retry'), { provider: 'mock', model: 'mock' })
     const seen: {
       turn: number
@@ -119,7 +119,7 @@ describe('agent/request-finish', () => {
 
   it('lets cancellation win over a retry action', async () => {
     const adapter = new MockAdapter([fail('busy', 'RATE_LIMIT'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-cancel'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject }) => {
       subject.cancel({ kind: 'user' })
@@ -139,7 +139,7 @@ describe('agent/request-finish', () => {
 
   it('does not retry when a listener fails before returning its action for a failed request', async () => {
     const adapter = new MockAdapter([fail('busy', 'RATE_LIMIT'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-listener-failed'), {
       provider: 'mock',
       model: 'mock',
@@ -161,7 +161,7 @@ describe('agent/request-finish', () => {
 
   it('offers stop and max-tokens finishes and keeps each reply by default', async () => {
     const adapter = new MockAdapter([textResponse('done'), maxTokensResponse('cut')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-kinds'), { provider: 'mock', model: 'mock' })
     const seen: { reason: FinishReason; logged: string[] }[] = []
     ctx.on('agent/request-finish', ({ agent: subject, reason }, next) => {
@@ -186,7 +186,7 @@ describe('agent/request-finish', () => {
 
   it("gives listeners each attempt's stream id, config, usage and times", async () => {
     const adapter = new MockAdapter([fail('busy', 'RATE_LIMIT'), textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-payload'), { provider: 'mock', model: 'mock' })
     const streamIds: string[] = []
     ctx.on('agent/assistant-stream', ({ frame }) => {
@@ -226,7 +226,7 @@ describe('agent/request-finish', () => {
 
   it('logs a failed request as an attempt before its listeners run', async () => {
     const adapter = new MockAdapter([fail('busy', 'RATE_LIMIT')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-failed-order'), { provider: 'mock', model: 'mock' })
     const logged: string[][] = []
     ctx.on('agent/request-finish', ({ agent: subject }, next) => {
@@ -242,7 +242,7 @@ describe('agent/request-finish', () => {
 
   it('discards a reply as an attempt and resends when a listener retries a finish that is not a failure', async () => {
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('whole')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-retry-cut'), { provider: 'mock', model: 'mock' })
     const ends: unknown[] = []
     ctx.on('agent/assistant-stream', ({ frame }) => {
@@ -271,7 +271,7 @@ describe('agent/request-finish', () => {
 
   it('runs beforeResend after the discarded reply is logged and before the request is sent again', async () => {
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('whole')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-before-resend'), { provider: 'mock', model: 'mock' })
     const seen: { logged: string[]; requests: number }[] = []
     ctx.on('agent/request-finish', async ({ agent: subject, reason }, next) => {
@@ -294,7 +294,7 @@ describe('agent/request-finish', () => {
 
   it('fails the turn without resending when beforeResend rejects', async () => {
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-before-resend-rejects'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async () => ({
       kind: 'retry' as const,
@@ -317,7 +317,7 @@ describe('agent/request-finish', () => {
 
   it('does not resend when the turn is cancelled during beforeResend', async () => {
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-before-resend-cancel'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject }) => ({
       kind: 'retry' as const,
@@ -340,7 +340,7 @@ describe('agent/request-finish', () => {
 
   it('does not run beforeResend when the turn is cancelled while the discarded reply is logged', async () => {
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-cancel-at-attempt'), { provider: 'mock', model: 'mock' })
     let ran = false
     ctx.on('session/event', (_session, event) => {
@@ -368,7 +368,7 @@ describe('agent/request-finish', () => {
 
   it('keeps the received text as an interrupted message when cancellation lands during a listener', async () => {
     const adapter = new MockAdapter([textResponse('whole'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-cancel-reply'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject }) => {
       subject.cancel({ kind: 'user' })
@@ -392,7 +392,7 @@ describe('agent/request-finish', () => {
 
   it('records the reply as an attempt when a listener throws for a finish that is not a failure', async () => {
     const adapter = new MockAdapter([textResponse('whole'), textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('request-finish-listener-throws'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async () => {
       throw new Error('listener failed')

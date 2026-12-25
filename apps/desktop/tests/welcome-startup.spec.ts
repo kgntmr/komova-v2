@@ -6,7 +6,7 @@ vi.mock('../src/web-document.ts', () => ({
 import { afterEach, expect, it, vi } from 'vitest'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import type { DesktopLocale } from '../src/locale.ts'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountView } from '@komova/kmv-komova-account/types'
 import type { WelcomeOperations } from '../src/welcome-api.ts'
 import { DESKTOP_IPC } from '../src/ipc.ts'
 
@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
     status: 'signed-out', attempt: null, links: { usageUrl: '', topUpUrl: '' },
   }),
   quit: vi.fn(),
-  startHost: vi.fn().mockResolvedValue({ url: 'http://127.0.0.1:3080/', injections: [], authenticationCookie: 'dsh-desktop-session=fixture' }),
+  startHost: vi.fn().mockResolvedValue({ url: 'http://127.0.0.1:3080/', injections: [], authenticationCookie: 'kmv-desktop-session=fixture' }),
   stopHost: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   loadWorkspace: vi.fn<(url: string) => Promise<void>>().mockResolvedValue(undefined),
   showWorkspace: vi.fn(),
@@ -36,7 +36,7 @@ const state = vi.hoisted(() => ({
   welcomeContents: { mainFrame: {}, send: vi.fn() },
   minimizeWelcome: vi.fn(),
   welcomeLocale: undefined as DesktopLocale | undefined,
-  preference: 'zh',
+  preference: 'en',
   themePreference: 'system',
   hasApiKey: false,
   handlers: new Map<string, (...args: unknown[]) => unknown>(),
@@ -57,7 +57,7 @@ vi.mock('electron', () => ({
   clipboard: { writeText: state.copy },
   app: {
     isPackaged: false,
-    name: 'Harness',
+    name: 'Komova',
     requestSingleInstanceLock: () => true,
     setAsDefaultProtocolClient: vi.fn(),
     commandLine: { getSwitchValue: () => '' },
@@ -77,7 +77,7 @@ vi.mock('electron', () => ({
   BrowserWindow: class {
     constructor(options: BrowserWindowConstructorOptions) { state.windowOptions = options }
     private ready: (() => void) | undefined
-    webContents = { mainFrame: { url: 'dsh-app://app/' }, setWindowOpenHandler: vi.fn(),
+    webContents = { mainFrame: { url: 'kmv-app://app/' }, setWindowOpenHandler: vi.fn(),
       on: vi.fn(), once: vi.fn(), send: vi.fn(), openDevTools: state.openDevTools }
     static getAllWindows() { return [] }
     once(name: string, callback: () => void) { if (name === 'ready-to-show') this.ready = callback; return this }
@@ -191,23 +191,23 @@ afterEach(() => {
 it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts welcome onboarding without carrying update focus into login or skip (%s, updated=%s)', async (platform, updated) => {
   vi.resetModules()
   vi.clearAllMocks()
-  state.preference = 'zh'
+  state.preference = 'en'
   state.themePreference = updated ? 'dark' : 'light'
   state.hasApiKey = false
   state.operations = undefined
   state.accountState.mockResolvedValue({ status: 'signed-out', attempt: null, links: { usageUrl: '', topUpUrl: '' } })
   vi.stubGlobal('process', { ...process, platform, argv: updated ? ['desktop', '--updated'] : ['desktop'] })
   vi.useFakeTimers()
-  vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
-  vi.stubEnv('DSH_DESKTOP_DEV_PROJECT_DIR', '/development-profile')
-  vi.stubEnv('DSH_DESKTOP_NODE_BINARY', '/runtime/node')
-  vi.stubEnv('DSH_DESKTOP_PNPM_ENTRY', '/runtime/pnpm')
-  vi.stubEnv('DSH_DESKTOP_DSH_DIR', '/runtime/dsh')
-  vi.stubEnv('DSH_DESKTOP_PRIMARY_RUNTIME_DIR', '/runtime/primary-runtime')
-  vi.stubEnv('DSH_DESKTOP_HOST_INSPECT_PORT', undefined)
-  vi.stubEnv('DSH_DESKTOP_OPEN_DEVTOOLS', '0')
-  vi.stubEnv('DSH_DESKTOP_MANDATORY_UPDATE_CONFIG', undefined)
-  vi.stubEnv('DSH_DESKTOP_UPDATE_JOURNAL_DIR', undefined)
+  vi.stubEnv('KMV_CLIENT_VERSION', '1.2.3')
+  vi.stubEnv('KMV_DESKTOP_DEV_PROJECT_DIR', '/development-profile')
+  vi.stubEnv('KMV_DESKTOP_NODE_BINARY', '/runtime/node')
+  vi.stubEnv('KMV_DESKTOP_PNPM_ENTRY', '/runtime/pnpm')
+  vi.stubEnv('KMV_DESKTOP_KMV_DIR', '/runtime/kmv')
+  vi.stubEnv('KMV_DESKTOP_PRIMARY_RUNTIME_DIR', '/runtime/primary-runtime')
+  vi.stubEnv('KMV_DESKTOP_HOST_INSPECT_PORT', undefined)
+  vi.stubEnv('KMV_DESKTOP_OPEN_DEVTOOLS', '0')
+  vi.stubEnv('KMV_DESKTOP_MANDATORY_UPDATE_CONFIG', undefined)
+  vi.stubEnv('KMV_DESKTOP_UPDATE_JOURNAL_DIR', undefined)
   const reading = Promise.withResolvers<undefined>()
   const loading = Promise.withResolvers<undefined>()
   state.beforeRead.mockReturnValueOnce(reading.promise)
@@ -217,7 +217,7 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   })
   const activate = () => {
     state.appListeners.get('second-instance')!()
-    state.appListeners.get('open-url')!({ preventDefault: vi.fn() }, 'dsh://open')
+    state.appListeners.get('open-url')!({ preventDefault: vi.fn() }, 'kmv://open')
   }
   await import('../src/main.ts')
   await vi.waitFor(() => { expect(state.beforeRead).toHaveBeenCalledOnce() })
@@ -234,12 +234,12 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   }
   await vi.waitFor(() => { expect(state.operations).toBeDefined() })
   expect(state.startHost).toHaveBeenCalledOnce()
-  expect(state.loadWorkspace).toHaveBeenCalledExactlyOnceWith('dsh-app://app/')
+  expect(state.loadWorkspace).toHaveBeenCalledExactlyOnceWith('kmv-app://app/')
   expect(state.showWorkspace).not.toHaveBeenCalled()
   state.loadWorkspace.mockClear()
-  expect(state.welcomeLocale).toMatchObject({ id: 'zh-CN' })
+  expect(state.welcomeLocale).toMatchObject({ id: 'en' })
   expect(await state.operations!.takeNotice()).toBeUndefined()
-  expect(state.dialogLocale!().id).toBe('zh-CN')
+  expect(state.dialogLocale!().id).toBe('en')
   const attemptId = 'login' as NonNullable<AccountView['attempt']>['id']
   const account: AccountView = { status: 'signed-out', links: { usageUrl: '', topUpUrl: '' },
     attempt: { id: attemptId, phase: 'waiting-browser', authorizeUrl: 'https://example.test/login' } }
@@ -296,7 +296,7 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   expect(contents.send).toHaveBeenCalledWith(DESKTOP_IPC.enterWorkspace)
   const event = { sender: contents, senderFrame: contents.mainFrame }
   const bootstrap = state.handlers.get(DESKTOP_IPC.localeBootstrap)!
-  expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'zh' })
+  expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'en' })
   state.preference = 'en'
   expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'en' })
   const changed = state.listeners.get(DESKTOP_IPC.localeChanged)!
@@ -332,14 +332,14 @@ it.each([['darwin', false], ['linux', false], ['win32', true]] as const)('starts
   expect(await state.operations!.takeNotice()).toBeUndefined()
   state.showWorkspace.mockClear()
   state.focusWorkspace.mockClear()
-  vi.stubEnv('DSH_DESKTOP_OPEN_DEVTOOLS', '1')
+  vi.stubEnv('KMV_DESKTOP_OPEN_DEVTOOLS', '1')
   state.accountListener!({ ...account, status: 'credential-stored', attempt: { id: attemptId, phase: 'succeeded' } })
   await vi.waitFor(() => { expect(state.showInactiveWorkspace).toHaveBeenCalledOnce() })
   expect(state.showWorkspace).not.toHaveBeenCalled()
   expect(state.focusWorkspace).not.toHaveBeenCalled()
   expect(state.moveTopWorkspace).not.toHaveBeenCalled()
   expect(state.openDevTools).not.toHaveBeenCalled()
-  state.appListeners.get('open-url')!({ preventDefault: vi.fn() }, 'dsh://open')
+  state.appListeners.get('open-url')!({ preventDefault: vi.fn() }, 'kmv://open')
   expect(state.showWorkspace).toHaveBeenCalledOnce()
   expect(state.focusWorkspace).toHaveBeenCalledOnce()
 

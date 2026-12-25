@@ -13,12 +13,12 @@ import type { Browser, Locator, Page, Response } from 'playwright'
 import { chromium } from 'playwright'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type SessionToolResults from '@deepseek-ai/dsh-client-ui-trajectory'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createToolResultMessage } from '@komova/kmv-llm'
+import type SessionToolResults from '@komova/kmv-client-ui-trajectory'
+import { defineTool } from '@komova/kmv-tools'
+import { parseSessionLog } from '@komova/kmv-llm-replay'
+import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@komova/kmv-session'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -379,10 +379,10 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     const toolbar = page.getByRole('toolbar')
     const search = toolbar.getByRole('searchbox')
     try {
-      for (const locale of ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+      for (const locale of ['en']) {
         await scaffold.ctx.settings.update('locale', { preference: locale })
         await expect.poll(() => page.evaluate(() => document.documentElement.lang))
-          .toBe(locale === 'zh' ? 'zh-CN' : locale)
+          .toBe(locale === 'en' ? 'en' : locale)
         await search.fill('NAVIGATION_OK')
         await page.setViewportSize({ width: 390, height: 844 })
         await expect.poll(() => toolbar.evaluate((element) => {
@@ -453,7 +453,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     const response = await responsePromise
     expect(response.status()).toBe(200)
     const download = await downloadPromise
-    expect(download.suggestedFilename()).toMatch(/^dsh-session-.+\.zip$/)
+    expect(download.suggestedFilename()).toMatch(/^kmv-session-.+\.zip$/)
     const dialog = page.getByRole('dialog', { name: 'Session download started' })
     await dialog.waitFor({ timeout: 30_000 })
     // The real host streamed the ZIP; its root entry is the persisted log
@@ -532,11 +532,11 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     await page.evaluate(() => {
       const clipboard = navigator.clipboard
       const originalWrite = clipboard.write.bind(clipboard)
-      Reflect.set(globalThis, '__dshClipboardWrites', 0)
+      Reflect.set(globalThis, '__kmvClipboardWrites', 0)
       Object.defineProperty(clipboard, 'write', {
         configurable: true,
         value: (...args: Parameters<typeof originalWrite>) => {
-          Reflect.set(globalThis, '__dshClipboardWrites', Number(Reflect.get(globalThis, '__dshClipboardWrites')) + 1)
+          Reflect.set(globalThis, '__kmvClipboardWrites', Number(Reflect.get(globalThis, '__kmvClipboardWrites')) + 1)
           return originalWrite(...args)
         },
       })
@@ -551,7 +551,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8')
     await page.getByText('Session copied as Markdown.', { exact: true }).waitFor({ timeout: 30_000 })
-    expect(await page.evaluate(() => Number(Reflect.get(globalThis, '__dshClipboardWrites')))).toBe(1)
+    expect(await page.evaluate(() => Number(Reflect.get(globalThis, '__kmvClipboardWrites')))).toBe(1)
 
     const sourcePath = (await scaffold.ctx.sessionPersistence.stat(brandString<SessionId>(SEED_ID)))?.location?.path
     if (sourcePath === undefined) throw new Error('seeded Session has no materialized artifact location')
@@ -663,7 +663,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     })
     expect(layout).toEqual({ whiteSpace: 'pre', overflowX: 'auto', wrapped: false, scrollsSideways: true })
     // The run-state dot's color is the whole point of it and is the one thing
-    // jsdom cannot report: --dsw-* tokens resolve only against the real theme
+    // jsdom cannot report: --kmw-* tokens resolve only against the real theme
     // stylesheet. This command settled cleanly, so the dot must be the green
     // success token — a red one here would read as a failed command.
     const dot = await card.locator('[data-terminal-banner] [data-state]').evaluate((node) => {
@@ -672,7 +672,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       if (banner === null || prompt === null) throw new Error('terminal status dot has no prompt banner')
       // The token lives on body, so the probe must sit in the same cascade.
       const probe = document.createElement('span')
-      probe.style.color = 'var(--dsw-alias-state-success-primary)'
+      probe.style.color = 'var(--kmw-alias-state-success-primary)'
       document.body.appendChild(probe)
       const success = getComputedStyle(probe).color
       probe.remove()

@@ -1,10 +1,10 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-plugin-manager/types'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import type { BundleInfo, ChangeResult } from '@komova/kmv-plugin-manager/types'
+import type { ActionCardId } from '@komova/kmv-action-cards'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as PluginRecommendations from '../src/index.ts'
 import { ACTION, bundle, cardAnswer, cardId, fixture, logProposal, proposal } from './fixture.ts'
@@ -26,7 +26,7 @@ describe('official recommendations', () => {
     const noMeta = { ...bundle }
     delete noMeta.meta
     f.manager.listBundles.mockResolvedValue([
-      { ...bundle, meta: { title: { en: 'Search', zh: '搜索' }, description: { en: 'Search past conversations.', zh: '搜索过往对话。' } } },
+      { ...bundle, meta: { title: { en: 'Search' }, description: { en: 'Search past conversations.' } } },
       { ...bundle, name: 'enabled', enabled: true },
       { ...noMeta, name: 'described', description: 'History search' }, { ...noMeta, name: 'bare' },
       { ...bundle, name: 'custom', official: false }, { ...bundle, name: 'missing', availability: 'missing' },
@@ -61,7 +61,7 @@ describe('official recommendations', () => {
     ])
     f.ctx.llm.registerAdapter(['mock'], adapter)
     const agent = await f.ctx.agentLoop.create(brandString<SessionId>('answer-card'), { provider: 'mock', model: 'mock' })
-    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Can DSH search my old conversations?' }], source: { kind: 'user' } }))
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Can Komova search my old conversations?' }], source: { kind: 'user' } }))
     await agent.whenIdle()
     const answer = agent.session.snapshotEvents().findLast(event => event.type === 'assistant/message')
     if (answer?.type !== 'assistant/message') throw new Error('the model gave no answer')
@@ -77,7 +77,7 @@ describe('official recommendations', () => {
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual({ status: 'refused', reason: 'unknown' })
     f.propose()
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual({
-      status: 'available', title: { en: 'Search', zh: '搜索' }, description: 'Search past conversations.', enabled: false,
+      status: 'available', title: { en: 'Search' }, description: 'Search past conversations.', enabled: false,
     })
     expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: [bundle.name] })
     const noMeta = { ...bundle }

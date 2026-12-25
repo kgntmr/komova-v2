@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 07-into-the-komova.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cordis-tutorial/07-into-the-komova.md
+/7-into-komova:
+  en: 16c1a05d688c2aa7
+  zh: f7268a192a0b6e69
+/7-into-komova/a-tool-plugin:
+  en: 2e0af180b0abb273
+  zh: c14ae1114a124051
+/7-into-komova/an-observer-plugin:
+  en: 31f2e881be0e8b7a
+  zh: 3709bf078bb4ba28
+/7-into-komova/compose-and-run:
+  en: 4e2c675817624d47
+  zh: 7e822d48dc6c2712
+/7-into-komova/from-here-to-a-full-agent:
+  en: 97be493d51f2bd18
+  zh: cd3f0409cd4c65e1

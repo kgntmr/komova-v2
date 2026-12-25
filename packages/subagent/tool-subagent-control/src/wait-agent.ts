@@ -1,13 +1,13 @@
 /** Input waiting owned by the subagent control plugin. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { MessageId, ToolCallId } from '@komova/kmv-llm'
+import { KomovaError } from '@komova/kmv-llm'
+import { defineTool } from '@komova/kmv-tools'
 
 /** Wait failures retain a stable machine-readable reason through tool execution. */
-class AgentWaitError extends HarnessError {
+class AgentWaitError extends KomovaError {
   constructor(message: string, code: 'WAIT_INVALID_TIMEOUT' | 'WAIT_UNAVAILABLE') {
     super(message, code)
     this.name = 'AgentWaitError'

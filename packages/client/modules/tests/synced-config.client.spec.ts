@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Entry } from '@deepseek-ai/cordis-plugin-loader'
-import z from '@deepseek-ai/schemastery'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import type { Entry } from '@komova/cordis-plugin-loader'
+import z from '@komova/schemastery'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ClientModuleRegistry } from '../src/index.ts'
 import type { WebBootGraph } from '../src/client/manifest.ts'
@@ -56,17 +56,17 @@ it('reads intersection members, tolerates non-object values, and rejects lossy J
 
 /** A resolvable built browser package under a temporary node_modules. */
 function writePackage(name: string): void {
-  dir ??= realpathSync(mkdtempSync(join(tmpdir(), 'dsh-synced-config-')))
+  dir ??= realpathSync(mkdtempSync(join(tmpdir(), 'kmv-synced-config-')))
   const root = join(dir, 'node_modules', ...name.split('/'))
   mkdirSync(join(root, 'lib'), { recursive: true })
   writeFileSync(join(root, 'package.json'), JSON.stringify({
-    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, dsh: { client: { platform: 'web' } },
+    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, kmv: { client: { platform: 'web' } },
   }))
   writeFileSync(join(root, 'lib', 'client.js'), 'module.exports = {}\n')
 }
 
 /** A real Loader whose rows import the given plugins, and the graph service over it. */
-async function harness(plugins: Record<string, object>, configs: Record<string, object> = {}, disabled: string[] = []) {
+async function komova(plugins: Record<string, object>, configs: Record<string, object> = {}, disabled: string[] = []) {
   for (const name of Object.keys(plugins)) writePackage(name)
   const ctx = new Context()
   roots.push(ctx)
@@ -92,7 +92,7 @@ async function harness(plugins: Record<string, object>, configs: Record<string, 
 const initial = { size: 3, office: { maxBytes: 8 }, tokens: [], headers: {}, choice: 'plain' }
 
 it('publishes volatile updates once, skips equal values, and keeps unsynced rows without config', async () => {
-  const h = await harness({
+  const h = await komova({
     '@fixture/pkg': { Config: Schema, apply: () => {} },
     '@fixture/plain': { apply: () => {} },
     '@fixture/off': { Config: Schema, apply: () => {} },
@@ -110,7 +110,7 @@ it('publishes volatile updates once, skips equal values, and keeps unsynced rows
 })
 
 it('republishes after an ordinary change restarts the plugin and drops values of a removed row', async () => {
-  const h = await harness({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
+  const h = await komova({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
   await h.entries['@fixture/pkg']!.update({ config: { size: 5, cacheDir: 'other' } })
   await h.ctx.loader.await()
   await vi.waitFor(() => { expect(h.config('@fixture/pkg')).toEqual({ ...initial, size: 5 }) })
@@ -121,7 +121,7 @@ it('republishes after an ordinary change restarts the plugin and drops values of
 })
 
 it('publishes values its own schema resolves for a plugin that has not activated yet', async () => {
-  const h = await harness({ '@fixture/waiting': { inject: ['absent'], Config: Schema, apply: () => {} } }, {
+  const h = await komova({ '@fixture/waiting': { inject: ['absent'], Config: Schema, apply: () => {} } }, {
     '@fixture/waiting': { size: 3 },
   })
   expect(h.entries['@fixture/waiting']!.fiber!.ctx.fiber.effectiveConfig).toBeUndefined()
@@ -130,7 +130,7 @@ it('publishes values its own schema resolves for a plugin that has not activated
 
 it('publishes no values while a pending plugin\'s config expression reads an injection it awaits, then the activated values', async () => {
   const Waiting = z.object({ size: z.natural().default(1).volatile(), hosts: z.array(String).default([]) })
-  const h = await harness({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
+  const h = await komova({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
   const errors = vi.spyOn(h.ctx.logger, 'error')
   writePackage('@fixture/waiting')
   h.plugins['@fixture/waiting'] = { inject: ['absent'], Config: Waiting, apply: () => {} }
@@ -144,7 +144,7 @@ it('publishes no values while a pending plugin\'s config expression reads an inj
 })
 
 it('publishes values for an entry created after startup that has not activated yet', async () => {
-  const h = await harness({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
+  const h = await komova({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
   writePackage('@fixture/late')
   h.plugins['@fixture/late'] = { inject: ['absent'], Config: Schema, apply: () => {} }
   await h.ctx.loader.create({ name: '@fixture/late', config: { size: 7 } })
@@ -154,12 +154,12 @@ it('publishes values for an entry created after startup that has not activated y
 const bootConfigOf = (ctx: Context, id: string) => (principal: { kind: string }): unknown => {
   const table: { kind: string; name?: string; value?: unknown }[] = []
   ctx.emit('webserver/index-inject', table as never, { principal } as never)
-  const graph = table.find(row => row.name === '__DSH_BOOT__')!.value as { entries: { id: string; config?: unknown }[] }
+  const graph = table.find(row => row.name === '__KMV_BOOT__')!.value as { entries: { id: string; config?: unknown }[] }
   return graph.entries.find(row => row.id === id)!.config
 }
 
 it('serves configured values to the owner and schema defaults to every other Peer, at first render and through graphFor', async () => {
-  const h = await harness({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
+  const h = await komova({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
   const bootConfig = bootConfigOf(h.ctx, '@fixture/pkg')
   const defaults = { ...initial, size: 1 }
   const rowOf = (graph: WebBootGraph) => graph.entries.find(row => row.id === '@fixture/pkg')!.config
@@ -175,7 +175,7 @@ it('serves configured values to the owner and schema defaults to every other Pee
 
 it('serves no values to a non-owner Peer when the schema rejects an empty Config', async () => {
   const Required = z.object({ size: z.natural().required().volatile() })
-  const h = await harness({ '@fixture/required': { Config: Required, apply: () => {} } }, { '@fixture/required': { size: 3 } })
+  const h = await komova({ '@fixture/required': { Config: Required, apply: () => {} } }, { '@fixture/required': { size: 3 } })
   const debug = vi.spyOn(h.ctx.logger, 'debug').mockImplementation(() => {})
   await h.entries['@fixture/required']!.update({ config: { size: 4 } })
   const bootConfig = bootConfigOf(h.ctx, '@fixture/required')
@@ -185,7 +185,7 @@ it('serves no values to a non-owner Peer when the schema rejects an empty Config
 })
 
 it('keeps the batch artifacts and the prior batch generation when only synced values change', async () => {
-  const h = await harness({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
+  const h = await komova({ '@fixture/pkg': { Config: Schema, apply: () => {} } }, { '@fixture/pkg': { size: 3 } })
   const status = async (url: string) => (await h.service.fetchBundle(new Request(new URL(url, 'http://localhost/').href))).status
   const first = h.service.graph().batches[0]!.url
   writeFileSync(join(dir!, 'node_modules', '@fixture', 'pkg', 'lib', 'client.js'), 'module.exports = { generation: 2000 }\n')
@@ -199,7 +199,7 @@ it('keeps the batch artifacts and the prior batch generation when only synced va
 })
 
 it('falls back to a live entry of the same name when the selected instance is removed', async () => {
-  const h = await harness({ '@fixture/other': { apply: () => {} }, '@fixture/pkg': { Config: Schema, apply: () => {} } }, {
+  const h = await komova({ '@fixture/other': { apply: () => {} }, '@fixture/pkg': { Config: Schema, apply: () => {} } }, {
     '@fixture/pkg': { size: 1 },
   })
   // A disabled entry of the same name has no instance to fall back to.
@@ -218,7 +218,7 @@ it('falls back to a live entry of the same name when the selected instance is re
 })
 
 it('keeps the last values of a row whose value cannot be synced', async () => {
-  const h = await harness({ '@fixture/lossy': { Config: z.object({ n: z.any().volatile() }), apply: () => {} } }, { '@fixture/lossy': { n: 1 } })
+  const h = await komova({ '@fixture/lossy': { Config: z.object({ n: z.any().volatile() }), apply: () => {} } }, { '@fixture/lossy': { n: 1 } })
   const errors = vi.spyOn(h.ctx.logger, 'error').mockImplementation(() => {})
   expect(h.config('@fixture/lossy')).toEqual({ n: 1 })
   await h.entries['@fixture/lossy']!.update({ config: { n: Number.POSITIVE_INFINITY } })
@@ -262,7 +262,7 @@ it('compares field values as JSON, so an empty array and an empty object differ 
 
 it('queues the new graph before the plugin\'s own volatile-update listeners run', async () => {
   const order: string[] = []
-  const h = await harness({
+  const h = await komova({
     '@fixture/ordered': { Config: Schema, apply: (ctx: Context) => { ctx.on('loader/volatile-update', () => { order.push('plugin') }) } },
   }, { '@fixture/ordered': { size: 1 } })
   h.service.onGraphChanged(() => { order.push('graph') })

@@ -2,13 +2,13 @@
  * Vocabulary for the web capability seam (`ctx.web`). Search and fetch deliberately share one
  * seam so provider selection, cancellation, errors, and product configuration have one owner,
  * while retaining separate request and result types.
- * @module @deepseek-ai/dsh-web/types
+ * @module @komova/kmv-web/types
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+import { KomovaError } from '@komova/kmv-error'
+import type { LocalizedText } from '@komova/kmv-package-manifest'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Events {
     /**
      * The set of registered search or fetch providers changed: one provider
@@ -25,14 +25,14 @@ declare module '@deepseek-ai/cordis' {
 /**
  * What one search-capable backend is asked to search. Each request carries one
  * query; a consumer may issue several requests. `maxResults` is a
- * `dsh-tool-web`-layer bound passed through unchanged and enforced on the way
+ * `kmv-tool-web`-layer bound passed through unchanged and enforced on the way
  * back by the seam (see {@link WebSearchResult}).
  */
 export interface WebSearchRequest {
   readonly query: string
   /**
    * Upper bound on returned sources; the seam truncates to it. Omitted = no
-   * bound. `dsh-tool-web` always sets it. A provider whose API supports a
+   * bound. `kmv-tool-web` always sets it. A provider whose API supports a
    * result-count control (the DeepSeek Search API's `count`) should apply it
    * at the request layer as a cost/latency optimization; the seam enforces the
    * bound regardless.
@@ -66,7 +66,7 @@ export interface WebSearchResult {
  * One citeable source. A source always has a URL; `title`, `snippet`, `summary`,
  * and `publishedAt` are optional because not every provider returns them — forcing
  * adapters to invent them would make the seam lie (some providers return
- * URL-only citations). `dsh-tool-web` renders `title ?? hostname(url)` for display.
+ * URL-only citations). `kmv-tool-web` renders `title ?? hostname(url)` for display.
  */
 export interface WebSearchSource {
   readonly url: string
@@ -108,7 +108,7 @@ export interface WebFetchResult {
 
 /**
  * The decoded body of a fetched resource. A CLOSED discriminated union owned by
- * `dsh-web`: the provider decodes the kind and `dsh-tool-web` renders it, so a
+ * `kmv-web`: the provider decodes the kind and `kmv-tool-web` renders it, so a
  * new kind is a coordinated change across known packages, not a plugin
  * extension. Consumers `switch` on `kind` ending in `default: assertNever(...)`
  * so adding a kind breaks compilation at every consumer until handled. Each arm
@@ -205,4 +205,4 @@ export interface WebProviderList {
  * size and timeout limits, and unsupported content types. Tool execution exposes the code in
  * structured error metadata.
  */
-export class WebError extends HarnessError {}
+export class WebError extends KomovaError {}

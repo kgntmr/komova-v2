@@ -1,24 +1,24 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, LlmError } from '@komova/kmv-llm'
+import { buildForkSeed, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
 function message(text: string) {
   return createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
 }
 
-async function harness(adapter = new MockAdapter([textResponse('done')])) {
+async function komova(adapter = new MockAdapter([textResponse('done')])) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(LlmRuntime)
@@ -37,7 +37,7 @@ async function harness(adapter = new MockAdapter([textResponse('done')])) {
 
 describe('inbox settlement over the loop', () => {
   it('keeps a claim recoverable when Stop interrupts pre-step', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const claimed = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
@@ -58,7 +58,7 @@ describe('inbox settlement over the loop', () => {
   })
 
   it('discards the claim when Stop clears the queue during pre-step', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const claimed = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
@@ -80,7 +80,7 @@ describe('inbox settlement over the loop', () => {
   })
 
   it('forks a crashed parent without restoring the claim its interrupted turn left', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const claimed = message('claimed by the parent')
     const queued = message('still queued in the parent')
     const parent = await createDetachedSession(ctx, { id: brandString<SessionId>('fork-parent') })
@@ -104,12 +104,12 @@ describe('inbox settlement over the loop', () => {
   })
 
   it('creates a fresh Agent without recording an inbox return', async () => {
-    const { agent } = await harness()
+    const { agent } = await komova()
     expect(agent.session.snapshotEvents().some(event => event.type === 'agent/inbox/spliced')).toBe(false)
   })
 
   it('returns the entire claim without another wake when pre-step throws after filtering', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const omitted = message('omitted')
     const kept = message('kept')
     agent.inject(omitted)
@@ -128,7 +128,7 @@ describe('inbox settlement over the loop', () => {
   })
 
   it('settles the claim at step start even if request preparation fails', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     ctx.on('agent/request', () => { throw new LlmError('route refused', 'AUTH') })
     agent.followup(message('claimed'))
     await agent.whenIdle()
@@ -141,7 +141,7 @@ describe('inbox settlement over the loop', () => {
 
   it('returns a prompt on every failure so it runs once the cause is fixed', async () => {
     const adapter = new MockAdapter([textResponse('first'), textResponse('second'), textResponse('third')])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     let broken = true
     ctx.on('agent/pre-step', (_event, next) => {
       if (broken) throw new Error('environment broken')
@@ -167,7 +167,7 @@ describe('inbox settlement over the loop', () => {
   })
 
   it('reports a refused return and still closes the turn with the original failure', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const errors: unknown[] = []
     ctx.on('agent/error', ({ error }) => { errors.push(error) })
     ctx.on('agent/pre-step', () => { throw new Error('pre-step failed') })

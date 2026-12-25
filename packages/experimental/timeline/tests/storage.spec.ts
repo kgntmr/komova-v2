@@ -1,12 +1,12 @@
 import { executeTool } from './execute-tool.ts'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Peer, type ConnectionRpcHandler } from '@deepseek-ai/dsh-client-connection'
+import { Context } from '@komova/cordis'
+import { SessionId } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import { pluginRecordOf } from '@komova/kmv-session-store'
+import { ToolCallId } from '@komova/kmv-llm'
+import { Peer, type ConnectionRpcHandler } from '@komova/kmv-client-connection'
 import { reportId, taskId, treeId, treeSchema } from '../src/records.ts'
 import { patchTasks } from '../src/tasks.ts'
 import { MAX_ANNOTATIONS } from '../src/policy.ts'
@@ -123,11 +123,11 @@ describe('public Timeline storage', () => {
       const { signal } = new AbortController()
       const planning = async () => (await f.ctx.systemPrompt.assemble({ scope: f.agent }))
         .sections.find(section => section.name === 'timeline:planning')?.text
-      expect(await rpc(TIMELINE_LOCALE, 'zh-CN', signal, owner)).toEqual({ ok: true, value: null })
-      expect(await planning()).toContain('discussion replies in 简体中文')
+      expect(await rpc(TIMELINE_LOCALE, 'en', signal, owner)).toEqual({ ok: true, value: null })
+      expect(await planning()).toContain('discussion replies in 简体English')
       expect(await rpc(TIMELINE_LOCALE, 'fr', signal, viewer)).toMatchObject({ ok: false, error: { code: 'timeline/forbidden' } })
       expect(await rpc(TIMELINE_LOCALE, 'invalid', signal, owner)).toMatchObject({ ok: false, error: { code: 'timeline/request-failed' } })
-      expect(await planning()).toContain('discussion replies in 简体中文')
+      expect(await planning()).toContain('discussion replies in 简体English')
       f.ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference: 'fr' } }] } as never)
       expect(await planning()).toContain('discussion replies in Français')
       expect(await rpc(TIMELINE_EDIT, input, signal, owner)).toMatchObject({ ok: true, value: { removed: false } })

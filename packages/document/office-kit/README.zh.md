@@ -3,7 +3,7 @@ description: "通过独立发布的 kit 在 Host 渲染、转换 Office 文档�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-office-kit
+# @komova/kmv-office-kit
 
 [English](README.md) | 中文
 
@@ -25,9 +25,9 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)以 `office-kit` 条目挂载此提供方；[Office 工具](../tool-document/README.zh.md)是其面向模型的消费方。独立组合通过 `cordis.yml` 条目挂载 `@deepseek-ai/dsh-office-kit`。
+[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)以 `office-kit` 条目挂载此提供方；[Office 工具](../tool-document/README.zh.md)是其面向模型的消费方。独立组合通过 `cordis.yml` 条目挂载 `@komova/kmv-office-kit`。
 
-调用方提交已授权源的标识、版本、可选字节数、延迟的有界读取、输入扩展名；PDF 转换还指定调度优先级，图片渲染、格式转换和重算以前台优先级运行。源版本变化会拒绝操作。取消以原因为拒绝值，失败使用 `OfficeKitError`，其小写 `code` 也是 `document-render/failed` 的原因；[`dsh-tool-document`](../tool-document/README.zh.md#use-this-package) 在工具结果中把它映射为 `OfficeToolError` 的代码。每个结果都携带缺失字体；PDF 结果还携带转换 generation（配置替换后随之改变）。
+调用方提交已授权源的标识、版本、可选字节数、延迟的有界读取、输入扩展名；PDF 转换还指定调度优先级，图片渲染、格式转换和重算以前台优先级运行。源版本变化会拒绝操作。取消以原因为拒绝值，失败使用 `OfficeKitError`，其小写 `code` 也是 `document-render/failed` 的原因；[`kmv-tool-document`](../tool-document/README.zh.md#use-this-package) 在工具结果中把它映射为 `OfficeToolError` 的代码。每个结果都携带缺失字体；PDF 结果还携带转换 generation（配置替换后随之改变）。
 
 | 方法 | 操作 | 结果 |
 |---|---|---|
@@ -56,7 +56,7 @@ Kit 缺失时提供方照常注册，例如未下载 Office sidecar 就启动的
 | `timeoutMs` | `60000` | 获取转换器后的转换期限；对 Poppler 是一次渲染全部进程的期限。 |
 | `maxInputBytes` | `52428800` | 最大源字节数。 |
 | `maxOutputBytes` | `104857600` | 最大完整 PDF、转换或重算文件字节数。 |
-| `outputDirectory` | `$DSH_HOME/office-kit/outputs` | 转换和重算文件的绝对目录。 |
+| `outputDirectory` | `$KMV_HOME/office-kit/outputs` | 转换和重算文件的绝对目录。 |
 | `outputRetentionMs` | `86400000` | 输出保留的毫秒数。 |
 | `maxOutputStoreBytes` | `536870912` | 保留输出的最大总字节数。 |
 | `maxImageResolution` | `192` | PDF 导出中图像的 DPI；覆盖 kit 的默认值 `144`。`renderImages()` 改用每个请求的 `dpi`。 |
@@ -64,7 +64,7 @@ Kit 缺失时提供方照常注册，例如未下载 Office sidecar 就启动的
 | `renderers` | `{ office: [libreoffice], pdf: [poppler, libreoffice] }` | 未指定 `renderer` 的请求按输入类型尝试的后端顺序；每个列表非空、不重复，`office` 不含 `poppler`。其他值在加载时被拒绝。 |
 | `poppler` | `{ pdftoppm: pdftoppm, pdfinfo: pdfinfo }` | Poppler 可执行文件，可以是在 subprocess 提供方的 `PATH` 上查找的名称，也可以是其执行环境中的绝对路径。 |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-office-kit)定义全部字体、归档和图像设置。`fontDirectories` 接受绝对目录；省略时使用 kit 的平台默认值。显式 `fontFallbacks` 替换 kit 的默认分组。已安装的请求字体仍优先使用，缺失字形仍可由其他系统字体提供。原生引擎可能在应用这些优先规则前选中已安装的度量兼容字体。
+[配置目录](../../../docs/config-catalog.zh.md#komovakmv-office-kit)定义全部字体、归档和图像设置。`fontDirectories` 接受绝对目录；省略时使用 kit 的平台默认值。显式 `fontFallbacks` 替换 kit 的默认分组。已安装的请求字体仍优先使用，缺失字形仍可由其他系统字体提供。原生引擎可能在应用这些优先规则前选中已安装的度量兼容字体。
 
 四个方法共用一个准入队列，因此工具操作与预览竞争同一组转换器、预留容量和缓存。提供方按转换 generation、输入扩展名、操作及其参数和精确源字节的 SHA-256 保留成功输出。有界的源版本索引在授权 stat 后避免重读已知内容；内容标识也会在不同源路径之间共享转换。达到任一保留上限时，最近最少使用的输出及其别名一同移除。不保留失败或超过缓存上限的结果。每个结果具有独立的字节与字体缓冲区。已就绪别名命中不占用读取方名额；同一源的最后一个读取方离开时，立即释放其在途定位信息。源的最后一个读取方取消后，再次打开该源会重新读取字节，再按内容摘要共享转换，即使其他源仍保持该转换运行或其 PDF 已就绪。
 
@@ -127,7 +127,7 @@ Poppler 进程通过 `subprocess` 服务以 argv 启动，从不经过 shell 命
 - 提供方只定位自身解析到的 Kit 安装；不搜索其他位置，也不安装 Kit 或引擎。
 - 渲染的图片以字节返回。转换和重算后的文件存放在提供方的输出目录中，不写入工作区；由调用方把每个文件复制到目标位置。
 - 映射原生路径时不验证解包副本是否存在。Kit 会拒绝缺失的清单或资源，而不会将其视为原生包缺失。
-- Poppler 作为 subprocess 提供方的普通进程运行，不受 DSH 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
+- Poppler 作为 subprocess 提供方的普通进程运行，不受 Komova 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
 - 每个 Poppler 进程都从 stdin 接收完整的 PDF，因此一次渲染会把源文件发给一个 `pdfinfo` 进程，并为每段连续页码发给一个 `pdftoppm` 进程；使用 SSH 提供方时，每份副本都经过 SSH 连接。
 - 页面尺寸上限在 `pdftoppm` 渲染之后才检查，因此超限的页面会先被栅格化再被拒绝，期间短暂占用 `pdftoppm` 和提供方 PNG 缓冲区的内存。
 - Poppler 与 LibreOffice 光栅化 PDF 页面的方式不同，同一页由不同后端渲染的图片可能有差异。

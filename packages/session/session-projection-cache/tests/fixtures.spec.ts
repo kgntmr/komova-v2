@@ -18,35 +18,35 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { z } from 'zod'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import Storage from '@deepseek-ai/dsh-storage'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import type { SessionHeader } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import Storage from '@komova/kmv-storage'
 import {
   apply as storageJsonApply, Config as storageJsonConfig, inject as storageJsonInject, name as storageJsonName,
-} from '@deepseek-ai/dsh-storage-json'
+} from '@komova/kmv-storage-json'
 import {
   apply as storageDomainApply, Config as storageDomainConfig, inject as storageDomainInject, name as storageDomainName,
-} from '@deepseek-ai/dsh-storage-domain'
+} from '@komova/kmv-storage-domain'
 import SessionProjectionCache from '../src/index.ts'
 import { checkpointRecord, projectionCacheDomainSpec } from '../src/spec.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 // Declarations must match the shipped title unit's exactly (the repo-wide
 // compile face sees both).
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     title: string | null
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     'fixtures-test/set-title': { title: string }
   }
@@ -97,7 +97,7 @@ function headerFor(id: SessionId, identity: FixtureDoc['record']['identity']): S
 const contexts: Context[] = []
 const roots: string[] = []
 
-async function storageHarness(root: string) {
+async function storageKomova(root: string) {
   if (!roots.includes(root)) roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -107,8 +107,8 @@ async function storageHarness(root: string) {
   return ctx
 }
 
-async function harness(root: string): Promise<Context> {
-  const ctx = await storageHarness(root)
+async function komova(root: string): Promise<Context> {
+  const ctx = await storageKomova(root)
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
@@ -156,11 +156,11 @@ afterEach(async () => {
 
 describe('checkpoint JSON preservation', () => {
   it('preserves opaque keys through StorageDomain read, put, and reopen', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-opaque-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-opaque-'))
     const id = brandString<SessionId>('opaque-fixture')
     const archived = await placeDoc(root, id, 'v7-opaque-session-doc.json')
     expect(archived.version).toBe(7)
-    const ctx = await storageHarness(root)
+    const ctx = await storageKomova(root)
     const domain = await ctx.storageDomain.open(projectionCacheDomainSpec)
     const record = domain.table('sessions').get(id)!
     expect(JSON.stringify(record.rows)).toBe(JSON.stringify(archived.record.rows))
@@ -169,7 +169,7 @@ describe('checkpoint JSON preservation', () => {
     await ctx.fiber.dispose()
     contexts.splice(contexts.indexOf(ctx), 1)
 
-    const reopenedCtx = await storageHarness(root)
+    const reopenedCtx = await storageKomova(root)
     const reopened = await reopenedCtx.storageDomain.open(projectionCacheDomainSpec)
     const restored = reopened.table('sessions').get(id)!
     expect(JSON.stringify(restored)).toBe(JSON.stringify(rewritten))
@@ -207,7 +207,7 @@ describe('checkpoint JSON preservation', () => {
 
 describe('archived version recovery', () => {
   it('recovers the v3 whole-unit archive through the legacy bootstrap', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-fx-'))
     await cp(join(FIXTURES, 'v3-single-unit.json'), join(root, `${projectionCacheDomainSpec.name}.json`))
     type SingleUnit = {
       unit: { version: number }
@@ -217,7 +217,7 @@ describe('archived version recovery', () => {
     expect(archive.unit.version).toBe(3) // the fixture IS the old format
     const [sid, record] = Object.entries(archive.tables.sessions)[0]!
 
-    const ctx = await harness(root)
+    const ctx = await komova(root)
     expect(cachedSnapshot(ctx,
       headerFor(brandString<SessionId>(sid), record.identity),
       ['title'],
@@ -247,12 +247,12 @@ describe('archived version recovery', () => {
     ['v5-lineageless-doc.json', 5],
   ] as const) {
     it(`opens ${fixture} without serving its unbound fold, then rewrites it current`, async () => {
-      const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+      const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-fx-'))
       const id = brandString<SessionId>('fixture-session')
       const doc = await placeDoc(root, id, fixture)
       expect(doc.version).toBe(storedVersion)
 
-      const ctx = await harness(root)
+      const ctx = await komova(root)
       expect(cachedSnapshot(ctx,
         headerFor(id, doc.record.identity),
         ['title'],
@@ -272,7 +272,7 @@ describe('archived version recovery', () => {
   }
 
   it('serves a lower or current format title but never a higher one with acceptLowerFormatVersion', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-fx-'))
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })
     const write = async (id: string, formatVersion: number, rowVersion = 1): Promise<void> => {
@@ -295,7 +295,7 @@ describe('archived version recovery', () => {
     await write('newer', SESSION_FORMAT_VERSION + 1)
     await write('stale-title', SESSION_FORMAT_VERSION - 1, 2)
 
-    const ctx = await harness(root)
+    const ctx = await komova(root)
     const listed = (id: string): SessionHeader => ({
       version: SESSION_FORMAT_VERSION,
       id: brandString<SessionId>(id),
@@ -320,18 +320,18 @@ describe('archived version recovery', () => {
   })
 
   it('refuses a lineage-less archive for a seeded caller (lifecycle mismatch, cold rebuild)', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-fx-'))
     const id = brandString<SessionId>('fixture-seeded')
     const doc = await placeDoc(root, id, 'v5-lineageless-doc.json')
 
-    const ctx = await harness(root)
+    const ctx = await komova(root)
     const seeded = { ...headerFor(id, doc.record.identity), isSeeded: true }
     expect(cachedSnapshot(ctx, seeded, ['title'])).toBeUndefined()
     expect(cachedSnapshot(ctx, seeded, ['title'], { acceptLowerFormatVersion: true })).toBeUndefined()
   })
 
   it('backs up and skips a record that fails schema validation instead of failing the boot', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-fx-'))
     roots.push(root)
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })

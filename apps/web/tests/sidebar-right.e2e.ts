@@ -23,10 +23,10 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, ConsoleMessage, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createMessage, createUserMessage } from '@komova/kmv-llm'
 import { acknowledgeReloadConnectionLoss, launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import {
-  connectFreshWorkspace, fullscreenBox, newEnglishPage, saveFailureShot, ZH_BROWSER_LOCALE,
+  connectFreshWorkspace, fullscreenBox, newEnglishPage, saveFailureShot, APP_BROWSER_LOCALE,
 } from './support.ts'
 
 /** The produced file the seeded turn writes, and what the preview should show. */
@@ -137,7 +137,7 @@ async function ensureExpanded(page: Page, column: Locator): Promise<void> {
 async function resetSidebar(page: Page): Promise<Locator> {
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('dsh.sidebar-right.v1.') || key === 'dsh.layout.widths') localStorage.removeItem(key)
+      if (key.startsWith('kmv.sidebar-right.v1.') || key === 'kmv.layout.widths') localStorage.removeItem(key)
     }
   })
   await page.reload({ waitUntil: 'load' })
@@ -299,8 +299,8 @@ async function readStrip(root: Locator): Promise<StripReading> {
       clientWidth: box.clientWidth,
       leftGap: chip.left - bounds.left,
       rightGap: bounds.right - chip.right,
-      fadeStart: depth('--dsh-dockkit-strip-fade-start'),
-      fadeEnd: depth('--dsh-dockkit-strip-fade-end'),
+      fadeStart: depth('--kmv-dockkit-strip-fade-start'),
+      fadeEnd: depth('--kmv-dockkit-strip-fade-end'),
       mask: style.maskImage,
     }
   })
@@ -1287,7 +1287,7 @@ describe('web e2e: shipped right Sidebar', () => {
       // draws inside it.
       const clamped = await panel.evaluate((node) => {
         const element = node as HTMLElement
-        for (const name of ['x', 'y', 'width', 'height']) element.style.setProperty(`--dsh-dockkit-float-${name}`, '5000px')
+        for (const name of ['x', 'y', 'width', 'height']) element.style.setProperty(`--kmv-dockkit-float-${name}`, '5000px')
         const box = element.getBoundingClientRect()
         return { left: box.left, top: box.top, right: box.right, bottom: box.bottom }
       })
@@ -1574,7 +1574,7 @@ describe('web e2e: shipped right Sidebar', () => {
         box.scrollTo({ left: 12, behavior: 'instant' })
         await new Promise<void>((resolve) => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) }) })
         const style = getComputedStyle(box)
-        return [box.scrollLeft, Number.parseFloat(style.getPropertyValue('--dsh-dockkit-strip-fade-start'))]
+        return [box.scrollLeft, Number.parseFloat(style.getPropertyValue('--kmv-dockkit-strip-fade-start'))]
       })
       expect(ramp[0]).toBe(12)
       expect(ramp[1]).toBeGreaterThanOrEqual(11)
@@ -1683,7 +1683,7 @@ describe('web e2e: shipped right Sidebar', () => {
     // this block because a settled session is its precondition too — a case that
     // depends on a sibling block's setup passes only in the right order.
     it('renders the shipped Chinese copy on a Chinese page', async () => {
-      const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+      const zhPage = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: APP_BROWSER_LOCALE })
       await zhPage.addInitScript(() => { Object.defineProperty(navigator, 'platform', { configurable: true, value: 'MacIntel' }) })
       const zhTripwire = watchConsole(zhPage)
       onTestFailed(() => saveFailureShot(zhPage, 'web-e2e-sidebar-right-zh'))
@@ -1697,9 +1697,9 @@ describe('web e2e: shipped right Sidebar', () => {
         const column = zhPage.locator('[data-rightbar-col]')
         await expandOf(zhPage).waitFor({ timeout: 20_000 })
         await expandOf(zhPage).click()
-        await expect.poll(async () => await tabTitles(column)).toEqual(['开始'])
+        await expect.poll(async () => await tabTitles(column)).toEqual(['Start'])
         await column.locator('[data-sidebar-right-guide-entry="files"]').click()
-        await expect.poll(async () => await tabTitles(column)).toEqual(['文件'])
+        await expect.poll(async () => await tabTitles(column)).toEqual(['File'])
         await column.locator('[data-dockkit-add-tab]').click()
 
         const guide = column.locator('[data-sidebar-right-guide]')
@@ -1708,9 +1708,9 @@ describe('web e2e: shipped right Sidebar', () => {
         // the column has the width, and a screenshot taken mid-transition reads
         // as a layout defect that is not there.
         expect(await width(column)).toBeGreaterThan(300)
-        await expect.poll(async () => await tabTitles(column)).toEqual(['文件', '开始'])
+        await expect.poll(async () => await tabTitles(column)).toEqual(['File', 'Start'])
         await expect.poll(async () => await guide.locator('[data-sidebar-right-guide-entry="files"]').innerText())
-          .toBe('工作区文件\n浏览会话工作区的文件\n⌥\n⌘\nP')
+          .toBe('Workspace files\nBrowse files in this session\'s workspace\n⌥\n⌘\nP')
         const fileEntry = guide.locator('[data-sidebar-right-guide-entry="files"]')
         const terminalEntry = guide.locator('[data-sidebar-right-guide-entry="terminal"]')
         for (const entry of [fileEntry, terminalEntry]) {

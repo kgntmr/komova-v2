@@ -4,12 +4,12 @@ import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import './fonts-dom.client.ts'
-import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate, responsiveHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { fileAddressFor } from '@deepseek-ai/dsh-util-workspace-path'
+import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo, TabId } from '@komova/kmv-client-ui-sidebar-right/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { bindSnapshotSelector, makeTranslate, responsiveHooks } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError, type RemoteResult } from '@komova/kmv-typert-protocol'
+import { fileAddressFor } from '@komova/kmv-util-workspace-path'
 import { CHANGES_KIND, changesAddress, type ChangesParams, type ChangesSource } from '../src/client/changes-address.ts'
 import * as DiffFileModule from '../src/client/DiffFile.tsx'
 import type { ReviewActions } from '../src/client/ReviewComposer.tsx'
@@ -17,7 +17,7 @@ import { ReviewQueue } from '../src/client/review-queue.ts'
 import { ViewedFiles } from '../src/client/viewed-files.ts'
 import { createChangesStore } from '../src/client/changes-store.ts'
 import { ChangesTab, type ChangesTabInjected, type ChangesTabProps } from '../src/client/ChangesTab.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { HostStream, PanelSnapshot, StreamSnapshot } from '../src/client/source.ts'
 import type { ForgeLensDescription } from '../src/client/changes-service.ts'
 import type { ViewAnnotations } from '../src/client/annotations.ts'
@@ -35,10 +35,10 @@ import type {
 import type {
   ChangeRequestKey, ForgeCheckId, ForgeCommitList, ForgeReviewData, ForgeReviewId, ForgeReviewThread, ForgeReviewWriteResult,
   ForgeThreadId,
-} from '@deepseek-ai/dsh-experimental-forge/types'
+} from '@komova/kmv-experimental-forge/types'
 import { check, entry, hostCopy, ready, snapshot } from './client-fixtures.client.ts'
 import { reviewComment, reviewThread } from './thread-fixtures.client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const english = makeTranslate(en)
 /** Copy of a view of a GitHub pull request, which names the code host and the noun. */
@@ -585,9 +585,9 @@ describe('ChangesTab tooltips', () => {
     Object.defineProperty(name, 'scrollWidth', { value: 240, configurable: true })
     Object.defineProperty(name, 'clientWidth', { value: 120, configurable: true })
     fireEvent.pointerEnter(row)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([true, '120px'])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--kmv-marquee-range')]).toEqual([true, '120px'])
     fireEvent.pointerLeave(row)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([false, ''])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--kmv-marquee-range')]).toEqual([false, ''])
   })
 
   it('repeats a badge in a tooltip only where its words are cut, on hover or pinned by a press', async () => {
@@ -718,7 +718,7 @@ describe('ChangesTab local reads', () => {
     expect(m.view.getByRole('button', { name: 'All 0 files' }).hasAttribute('disabled')).toBe(true)
   })
 
-  it.each([['en', en], ['zh', zh]] as const)('explains a filter configuration failure in %s and retries the comparison', async (_locale, dictionary) => {
+  it.each([['en', en], ['en', en]] as const)('explains a filter configuration failure in %s and retries the comparison', async (_locale, dictionary) => {
     const m = mount({
       translate: makeTranslate(dictionary),
       setup: (faces) => { faces.localDiff.mockResolvedValueOnce(REFUSED.filterConfig) },
@@ -898,7 +898,7 @@ describe('ChangesTab local reads', () => {
     m.view.unmount()
 
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => mount({ contentId: 'dsh-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
+    expect(() => mount({ contentId: 'kmv-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
   })
 })
 

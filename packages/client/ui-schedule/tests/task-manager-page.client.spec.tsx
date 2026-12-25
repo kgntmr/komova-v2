@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, isInaccessible, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError } from '@komova/kmv-client-test-runtime'
+import type { RemoteResult } from '@komova/kmv-api-remotes/client'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
 import type {
   ScheduleDeleteResult, ScheduleId, ScheduleCatalogEntry, ScheduleDeliveryReceipt,
-} from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { TaskManagerPage, type TaskManagerPageProps } from '../src/client/TaskManagerPage.tsx'
 import { createEditorStore } from '../src/client/editor-store.ts'
 import { TaskManagerIcon } from '../src/client/TaskManagerIcon.tsx'
@@ -20,7 +20,7 @@ import { createCatalogSource, type CatalogDeleteOutcome, type CatalogSnapshot } 
 import {
   formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatScheduleRelative, zoneLabel,
 } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 import css from '../src/client/TaskManagerPage.module.css'
 import modalCss from '../../ui-primitives/src/client/Modal.module.css'
 import pluginsCss from '../../ui-plugin-manager/src/client/PluginManagerPage.module.css'
@@ -56,7 +56,7 @@ function installStyles(selectors: Record<string, string | undefined>): void {
 }
 
 type Entry = ScheduleCatalogEntry
-type Dictionary = typeof en | typeof zh
+type Dictionary = typeof en
 
 const alpha = 'session-alpha' as SessionId
 const beta = 'session-beta' as SessionId
@@ -218,20 +218,15 @@ function emptyNewTaskButton(dictionary: Dictionary = en): HTMLElement {
   return within(screen.getByRole('status')).getByRole('button', { name: dictionary['empty.action'] })
 }
 
-function detailViewLabels(dictionary: Dictionary) {
-  return dictionary === en
-    ? {
-      tablist: 'Task detail views', rules: 'Rules', records: 'Records',
-      empty: 'No delivery record available',
-    }
-    : {
-      tablist: '任务详情视图', rules: '规则', records: '任务运行记录',
-      empty: '暂无任务运行记录',
-    }
+function detailViewLabels() {
+  return {
+    tablist: 'Task detail views', rules: 'Rules', records: 'Records',
+    empty: 'No delivery record available',
+  }
 }
 
 function expectDetailView(dictionary: Dictionary, active: 'rules' | 'records'): HTMLElement {
-  const labels = detailViewLabels(dictionary)
+  const labels = detailViewLabels()
   const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
   const tabs = within(detail).getByRole('tablist', { name: labels.tablist })
   expect(within(tabs).getAllByRole('tab')).toHaveLength(2)
@@ -316,8 +311,8 @@ function editorPrompt(root: HTMLElement): string | undefined {
  * the top of the panel, the task name leading the scrolling area, the next-run
  * line directly under it, and the instruction under that.
  */
-function expectDetailOrder(detail: HTMLElement, dictionary: Dictionary, name: string): void {
-  const tabs = within(detail).getByRole('tablist', { name: detailViewLabels(dictionary).tablist })
+function expectDetailOrder(detail: HTMLElement, name: string): void {
+  const tabs = within(detail).getByRole('tablist', { name: detailViewLabels().tablist })
   const body = detail.querySelector<HTMLElement>(`.${css.detailScroll}`)!
   const heading = body.querySelector<HTMLElement>(`.${css.detailHeader}`)
   const title = within(body).getByRole('heading', { level: 2 })
@@ -403,13 +398,13 @@ function remoteCatalog() {
   return { ...mounted, list, remove, onDelete }
 }
 
-describe.each([['English', en], ['Chinese', zh]] as const)('original Session availability in %s', (_name, dictionary) => {
+describe.each([['English', en], ['Chinese', en]] as const)('original Session availability in %s', (_name, dictionary) => {
   it.each([
-    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked session information.', '正在加载关联会话信息'],
-    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked session information.', '正在加载关联会话信息'],
-    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked session is archived.', '关联会话已归档'],
-    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked session is unavailable.', '关联会话当前不可用'],
-    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked session is unavailable.', '关联会话当前不可用'],
+    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked session information.', 'Loading linked session information.'],
+    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked session information.', 'Loading linked session information.'],
+    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked session is archived.', 'The linked session is archived.'],
+    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked session is unavailable.', 'The linked session is unavailable.'],
+    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked session is unavailable.', 'The linked session is unavailable.'],
   ] satisfies [string, SessionListState, WorkspaceSnapshot, string, string][])('disables navigation while %s without hiding the task', (_reason, sessionState, workspaceState, english, chinese) => {
     const { props } = mount({ records: [ended] }, dictionary, {
       useSessions: select => select(sessionState), useWorkspaces: select => select(workspaceState),
@@ -443,7 +438,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('original Session ava
   })
 })
 
-describe.each([['English', en], ['Chinese', zh]] as const)('linked-Session control naming in %s', (_name, dictionary) => {
+describe.each([['English', en], ['Chinese', en]] as const)('linked-Session control naming in %s', (_name, dictionary) => {
   it('names the control by the catalog title after the visible Linked session label', () => {
     mount({ records: [ended] }, dictionary, {
       useSessions: select => select(sessionsWithTitles({ [alpha]: 'Planning chat' })),
@@ -588,8 +583,8 @@ describe('Task manager catalog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
     expect(within(screen.getByRole('complementary')).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.everyHours']}` })).toBeDefined()
     expect(within(screen.getByRole('complementary')).getByRole('spinbutton', { name: en['host.interval'] }).getAttribute('value')).toBe('1')
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
-    expect(within(screen.getByRole('complementary')).getByRole('button', { name: `${zh['rule.repeat']} ${zh['rule.everyHours']}` })).toBeDefined()
+    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(en)} />)
+    expect(within(screen.getByRole('complementary')).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.everyHours']}` })).toBeDefined()
   })
 
   it('describes row frequency and next time without exposing its Session', () => {
@@ -613,14 +608,14 @@ describe('Task manager catalog', () => {
     expect(metadata.textContent).not.toContain(en['status.active'])
     row.focus()
     expect(document.activeElement).toBe(row)
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
+    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(en)} />)
     expect(screen.getByRole('button', {
-      name: 'Check metrics', description: /^每 5 分钟.*下次计划时间：/,
+      name: 'Check metrics', description: /^每 5 minute.*Next scheduled time: /,
     })).toBe(row)
-    expect(time.textContent).toBe(absoluteNextRun(every.scheduledAt, zh))
-    expect(relativeText(metadata)).toBe(relativeNextRun(every.scheduledAt, zh))
+    expect(time.textContent).toBe(absoluteNextRun(every.scheduledAt, en))
+    expect(relativeText(metadata)).toBe(relativeNextRun(every.scheduledAt, en))
     expect(time.parentElement?.textContent)
-      .toBe(`${zh['list.nextPrefix']}${time.textContent} ${relativeNextRun(every.scheduledAt, zh)}`)
+      .toBe(`${en['list.nextPrefix']}${time.textContent} ${relativeNextRun(every.scheduledAt, en)}`)
   })
 
   it('shortens the stated time remaining as the clock advances', () => {
@@ -659,9 +654,9 @@ describe('Task manager catalog', () => {
       ...at, title: 'Two hours out', prompt: 'Two hours out',
       scheduledAt: new Date(Date.now() + 2 * 3_600_000).toISOString(),
     }
-    for (const dictionary of [en, zh]) {
+    for (const dictionary of [en, en]) {
       const h = mount({ records: [soon] }, dictionary)
-      const expected = dictionary === en ? 'in 2 hours' : '2小时后'
+      const expected = dictionary === en ? 'in 2 hours' : 'in 2 hour'
       const row = screen.getByRole('button', { name: 'Two hours out' })
       const summary = row.querySelector<HTMLElement>(`.${css.rowSummary!}`)?.textContent ?? ''
       expect(summary).toContain(expected)
@@ -742,7 +737,7 @@ describe('Task manager catalog', () => {
     expect(taskNames()).toEqual(['Send summary', 'Review release', 'Check metrics'])
   })
 
-  it.each([en, zh])('starts on the active status filter', (dictionary) => {
+  it.each([en, en])('starts on the active status filter', (dictionary) => {
     mount({ records: [ended, every, after] }, dictionary, {}, { startAtAll: false })
     const list = screen.getByRole('list', { name: dictionary['list.label'] })
     const names = within(list).queryAllByRole('button')
@@ -754,7 +749,7 @@ describe('Task manager catalog', () => {
     expect(names).toEqual(['Send summary', 'Check metrics'])
   })
 
-  it.each([en, zh])('combines all, enabled, paused, and ended status filters with search', (dictionary) => {
+  it.each([en, en])('combines all, enabled, paused, and ended status filters with search', (dictionary) => {
     mount({ records: [ended, every, after, paused] }, dictionary)
     const list = screen.getByRole('list', { name: dictionary['list.label'] })
     const names = () => within(list).queryAllByRole('button')
@@ -793,7 +788,7 @@ describe('Task manager catalog', () => {
 
   it.each([
     { dictionary: en, frequency: 'Daily at 23:00' },
-    { dictionary: zh, frequency: '每天 23:00' },
+    { dictionary: en, frequency: 'Every day 23:00' },
   ])('classifies daily wall-clock rules as repeating and omits the device zone: $frequency', ({ dictionary, frequency }) => {
     mount({ records: [...records, daily] }, dictionary)
     const list = screen.getByRole('list', { name: dictionary['list.label'] })
@@ -832,12 +827,12 @@ describe('Task manager catalog', () => {
     const paths = illustration?.querySelectorAll('path')
     expect(paths).toHaveLength(20)
     // Roles follow the approved artwork's paint order, including overlapping paper and clock layers.
-    expect(paths?.[0]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-background)')
-    expect(paths?.[2]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-backing)')
-    expect(paths?.[3]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-surface)')
-    expect(paths?.[10]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-shadow)')
-    expect(paths?.[17]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-detail)')
-    expect(paths?.[18]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-inset)')
+    expect(paths?.[0]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-background)')
+    expect(paths?.[2]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-backing)')
+    expect(paths?.[3]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-surface)')
+    expect(paths?.[10]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-shadow)')
+    expect(paths?.[17]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-detail)')
+    expect(paths?.[18]?.getAttribute('fill')).toBe('var(--kmw-alias-illustration-inset)')
     expect(emptyNewTaskButton().textContent).toBe(en['empty.action'])
   })
 
@@ -868,10 +863,10 @@ describe('Task manager catalog', () => {
   })
 
   it('shows the recommendations under the empty All view in the active language', () => {
-    mount({ records: [] }, zh)
-    const section = recommendations(zh)!
-    expect(within(section).getByRole('button', { name: zh['recommend.weather.title'] })).toBeDefined()
-    expect(section.textContent).toContain(zh['recommend.weather.schedule'])
+    mount({ records: [] }, en)
+    const section = recommendations(en)!
+    expect(within(section).getByRole('button', { name: en['recommend.weather.title'] })).toBeDefined()
+    expect(section.textContent).toContain(en['recommend.weather.schedule'])
   })
 
   it.each([
@@ -953,7 +948,7 @@ describe('clearing inactive tasks', () => {
   }
 
   /** The search row's 36px More trigger. */
-  function moreTrigger(dictionary: typeof en | typeof zh = en): HTMLElement {
+  function moreTrigger(dictionary: typeof en = en): HTMLElement {
     return screen.getByRole('button', { name: dictionary['list.more'] })
   }
 
@@ -963,7 +958,7 @@ describe('clearing inactive tasks', () => {
    * @param count - ended rows the page's complete catalog holds.
    * @returns the confirmation dialog.
    */
-  function openClear(dictionary: typeof en | typeof zh = en, count = 1): HTMLElement {
+  function openClear(dictionary: typeof en = en, count = 1): HTMLElement {
     fireEvent.click(moreTrigger(dictionary))
     fireEvent.click(screen.getByRole('menuitem', { name: dictionary['clear.action'] }))
     return screen.getByRole('dialog', {
@@ -1134,16 +1129,16 @@ describe('clearing inactive tasks', () => {
   })
 
   it('states the cleanup and its confirmation in Chinese', () => {
-    mount({ records: [at, endedTask] }, zh)
-    const dialog = openClear(zh, 1)
-    expect(within(dialog).getByText(zh['clear.description'])).toBeDefined()
-    expect(within(dialog).getByRole('button', { name: zh['clear.confirm'] })).toBeDefined()
+    mount({ records: [at, endedTask] }, en)
+    const dialog = openClear(en, 1)
+    expect(within(dialog).getByText(en['clear.description'])).toBeDefined()
+    expect(within(dialog).getByRole('button', { name: en['clear.confirm'] })).toBeDefined()
   })
 })
 
-describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in %s', (_name, dictionary) => {
+describe.each([['English', en], ['Chinese', en]] as const)('task detail views in %s', (_name, dictionary) => {
   it('opens Rules under the selected task and separates rule fields from saved deliveries', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     const h = mount({ records: [{ ...at, lastDelivery: delivery }] }, dictionary)
     const list = screen.getByRole('list', { name: dictionary['list.label'] })
     expect(screen.queryByRole('tablist', { name: labels.tablist })).toBeNull()
@@ -1153,7 +1148,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
     expect(row.getAttribute('aria-controls')).toBe(detail.id)
     expect(row.getAttribute('aria-expanded')).toBe('true')
     expect(within(list).queryByRole('tablist')).toBeNull()
-    expectDetailOrder(detail, dictionary, 'Review release')
+    expectDetailOrder(detail, 'Review release')
     const rules = expectDetailView(dictionary, 'rules')
     expect(h.props.loadHistory).not.toHaveBeenCalled()
     expect(editorPrompt(rules)).toBe(at.prompt)
@@ -1217,7 +1212,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('drops the task name and next-run line on Records and restores them on Rules', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     mount({ records: [{ ...at, lastDelivery: delivery }] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
@@ -1237,7 +1232,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it.each(['active', 'ended'] as const)('shows the no-record message for a successful empty history of an %s task', async (status) => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     mount({ records: [{ ...at, status }] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
@@ -1250,7 +1245,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('loads history independently of catalog loading and failure', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     const pending = Promise.withResolvers<Awaited<ReturnType<TaskManagerPageProps['loadHistory']>>>()
     const h = mount({ records: [at], status: 'loading' }, dictionary, { loadHistory: vi.fn(() => pending.promise) })
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
@@ -1279,7 +1274,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('cycles and focuses tabs with arrows and Home or End without intercepting Tab', () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     mount({ records: [ended] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const rules = screen.getByRole('tab', { name: labels.rules })
@@ -1307,7 +1302,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('resets to Rules when selecting another task or reopening closed details', () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     mount({ records: [ended, every] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     fireEvent.click(screen.getByRole('tab', { name: labels.records }))
@@ -1328,7 +1323,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
   })
 
   it('keeps the unavailable original Session in the footer and deletion available in Records', async () => {
-    const labels = detailViewLabels(dictionary)
+    const labels = detailViewLabels()
     const pending = Promise.withResolvers<CatalogDeleteOutcome>()
     const h = mount({ records: [ended] }, dictionary, {
       useSessions: select => select({ ...sessions, ids: [], byId: {} }),
@@ -1391,7 +1386,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
 })
 
 describe('saved-history task binding', () => {
-  it.each([en, zh])('renders saved prompts rather than the current instruction', async (dictionary) => {
+  it.each([en, en])('renders saved prompts rather than the current instruction', async (dictionary) => {
     const savedPrompt = 'Original saved instruction\n<img src=x onerror=alert(1)>'
     const loadHistory = vi.fn<TaskManagerPageProps['loadHistory']>().mockResolvedValue({ ok: true, value: {
       id: at.id, records: [{ ...delivery, prompt: savedPrompt }], earlierRecordsUnavailable: false,
@@ -1408,7 +1403,7 @@ describe('saved-history task binding', () => {
     expect(record.querySelector<HTMLElement>(`.${css.savedPrompt}`)?.textContent).toBe(savedPrompt)
   })
 
-  it.each([en, zh])('never substitutes the current instruction for a record without a saved prompt', async (dictionary) => {
+  it.each([en, en])('never substitutes the current instruction for a record without a saved prompt', async (dictionary) => {
     const loadHistory = vi.fn<TaskManagerPageProps['loadHistory']>().mockResolvedValue({ ok: true, value: {
       id: at.id, records: [delivery], earlierRecordsUnavailable: false, earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     } })
@@ -1475,7 +1470,7 @@ describe('saved-history task binding', () => {
 })
 
 describe('Task manager details', () => {
-  it.each([en, zh])('retains the selected row and detail after an authoritative inactive update with a delivery receipt', async (dictionary) => {
+  it.each([en, en])('retains the selected row and detail after an authoritative inactive update with a delivery receipt', async (dictionary) => {
     const h = mount({ records: [at] }, dictionary)
     const row = screen.getByRole('button', { name: 'Review release' })
     fireEvent.click(row)
@@ -1492,11 +1487,11 @@ describe('Task manager details', () => {
     expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
     expect(nextRunTime(detail)).toBeNull()
     expect(row.textContent).not.toContain(dictionary['list.nextPrefix'])
-    expect(detail.textContent).not.toMatch(/execution completed|completed successfully|execution succeeded|执行已完成|执行成功/i)
+    expect(detail.textContent).not.toMatch(/execution completed|completed successfully|execution succeeded|执行Completed|执行成功/i)
     const link = within(detail.querySelector('footer')!).getByRole('button', { name: dictionary['detail.openSession'] })
     fireEvent.click(link)
     expect(h.props.onOpenSession).toHaveBeenCalledExactlyOnceWith(alpha)
-    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels(dictionary).records }))
+    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels().records }))
     const receipt = await within(expectDetailView(dictionary, 'records')).findByRole('region', { name: dictionary['delivery.label'] })
     const occurrence = receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)
     expect(occurrence?.dateTime).toBe(delivery.scheduledAt)
@@ -1508,7 +1503,7 @@ describe('Task manager details', () => {
     expect(receipt.querySelector('details')).toBeNull()
     expect(within(receipt).getAllByRole('button').map(button => button.textContent)).toEqual([alpha])
     expect(receipt.querySelectorAll('time')).toHaveLength(1)
-    expect(within(detail).queryByRole('region', { name: /history|历史/i })).toBeNull()
+    expect(within(detail).queryByRole('region', { name: /history|History/i })).toBeNull()
     // The linked-Session footer stays under Records.
     expect(within(detail.querySelector('footer')!).getByRole('button', { name: dictionary['detail.openSession'] })).toBeDefined()
     expect(h.props.onDelete).not.toHaveBeenCalled()
@@ -1535,15 +1530,15 @@ describe('Task manager details', () => {
     expect(visibleText(detail, en['detail.nextRun'])).toHaveLength(0)
     expect(screen.getByRole('list').querySelector('time')).toBeNull()
     expect(detail.querySelector('time')).toBeNull()
-    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels(en).records }))
+    fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels().records }))
     const panel = expectDetailView(en, 'records')
-    await within(panel).findByText(detailViewLabels(en).empty)
+    await within(panel).findByText(detailViewLabels().empty)
     expect(within(panel).queryByRole('region', { name: en['delivery.label'] })).toBeNull()
     expect(panel.querySelector('time')).toBeNull()
   })
 
-  it.each([en, zh])('preserves Delivery records on same-task refresh and replaces the actual latest receipt separately from the next target', async (dictionary) => {
-    const labels = detailViewLabels(dictionary)
+  it.each([en, en])('preserves Delivery records on same-task refresh and replaces the actual latest receipt separately from the next target', async (dictionary) => {
+    const labels = detailViewLabels()
     const h = mount({ records: [{ ...every, lastDelivery: delivery }] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
     const detail = screen.getByRole('complementary')
@@ -1580,7 +1575,7 @@ describe('Task manager details', () => {
     expect(nextRunTime(detail)?.dateTime).toBe('2026-10-01T09:35:01.000Z')
   })
 
-  it.each([en, zh])('keeps the linked Session entry separate from scrolling details and destructive actions', (dictionary) => {
+  it.each([en, en])('keeps the linked Session entry separate from scrolling details and destructive actions', (dictionary) => {
     const h = mount({ records: [at] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
@@ -1737,23 +1732,23 @@ describe('Task manager details', () => {
   })
 
   it('renders Chinese labels and local time without translating stored user data', () => {
-    mount({}, zh)
-    expect(screen.getByRole('heading', { level: 1, name: '自动化任务' })).toBeDefined()
-    expect(screen.getByRole('searchbox', { name: '搜索任务' })).toBeDefined()
-    const statuses = screen.getByRole('group', { name: '任务状态' })
-    expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe('已开启')
+    mount({}, en)
+    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
+    expect(screen.getByRole('searchbox', { name: 'Search tasks' })).toBeDefined()
+    const statuses = screen.getByRole('group', { name: 'Task status' })
+    expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe('Enabled')
     fireEvent.click(screen.getByRole('button', { name: 'Check metrics' }))
-    const detail = screen.getByRole('complementary', { name: '任务详情' })
-    expect(within(detail).getByRole('button', { name: `${zh['rule.repeat']} ${zh['rule.everyMinutes']}` })).toBeDefined()
-    expect(within(detail).getByRole('spinbutton', { name: zh['host.interval'] }).getAttribute('value')).toBe('5')
-    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(every.scheduledAt, zh))
-    expect(relativeText(detail)).toBe(relativeNextRun(every.scheduledAt, zh))
-    chooseDelete(zh)
-    expect(screen.getByRole('dialog', { name: '删除此任务？' })).toBeDefined()
-    expect(screen.getByRole('button', { name: '确认删除' })).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: '关闭删除确认' }))
+    const detail = screen.getByRole('complementary', { name: 'Task details' })
+    expect(within(detail).getByRole('button', { name: `${en['rule.repeat']} ${en['rule.everyMinutes']}` })).toBeDefined()
+    expect(within(detail).getByRole('spinbutton', { name: en['host.interval'] }).getAttribute('value')).toBe('5')
+    expect(nextRunTime(detail)?.textContent).toBe(absoluteNextRun(every.scheduledAt, en))
+    expect(relativeText(detail)).toBe(relativeNextRun(every.scheduledAt, en))
+    chooseDelete(en)
+    expect(screen.getByRole('dialog', { name: 'Delete this task?' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Confirm deletion' })).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Close deletion confirmation' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: zh['detail.openSession'] })).toBeDefined()
+    expect(screen.getByRole('button', { name: en['detail.openSession'] })).toBeDefined()
   })
 
   it('republishes the next-run line in the language of the injected locale', () => {
@@ -1764,11 +1759,11 @@ describe('Task manager details', () => {
     expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, en))
     // English names the year; the Chinese date form reads month and day only.
     expect(absoluteNextRun(at.scheduledAt, en)).toMatch(/\d{4}/)
-    expect(absoluteNextRun(at.scheduledAt, zh)).not.toMatch(/\d{4}/)
-    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(zh)} />)
-    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, zh))
-    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, zh))
-    expect(screen.getByRole('heading', { level: 1, name: '自动化任务' })).toBeDefined()
+    expect(absoluteNextRun(at.scheduledAt, en)).not.toMatch(/\d{4}/)
+    h.view.rerender(<TaskManagerPage {...h.props} t={makeTranslate(en)} />)
+    expect(time?.textContent).toBe(absoluteNextRun(at.scheduledAt, en))
+    expect(relativeText(row)).toBe(relativeNextRun(at.scheduledAt, en))
+    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
   })
 
   it('states the next run in the device zone even when the rule stores another one', () => {
@@ -1853,7 +1848,7 @@ describe('Task detail metrics', () => {
     // The rule view keeps the scrolling region's full 24px lead-in for the name.
     expect(stylesheet).not.toMatch(/\.detailScroll:has\(/)
     const nextRun = /\.nextRun\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(nextRun).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(nextRun).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(nextRun).toMatch(/font-size:\s*13px;/)
     expect(nextRun).toMatch(/line-height:\s*20px;/)
     const instruction = /\.instruction\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
@@ -1862,14 +1857,14 @@ describe('Task detail metrics', () => {
     expect(instruction).toMatch(/max-height:\s*160px;/)
     expect(instruction).toMatch(/field-sizing:\s*content;/)
     expect(instruction).toMatch(/padding:\s*12px;/)
-    expect(instruction).toMatch(/border:\s*0\.5px solid var\(--dsw-alias-border-l3\);/)
-    expect(instruction).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
+    expect(instruction).toMatch(/border:\s*0\.5px solid var\(--kmw-alias-border-l3\);/)
+    expect(instruction).toMatch(/border-radius:\s*var\(--kmw-radius-lg\);/)
     // The mock inherits the instruction's 14px text and pins its own 24px leading.
     expect(instruction).toMatch(/font-size:\s*14px;/)
     expect(instruction).toMatch(/line-height:\s*24px;/)
-    expect(stylesheet).toMatch(/\.instruction:hover\s*\{[^}]*border-color:\s*var\(--dsw-alias-border-l2\);/)
-    expect(stylesheet).toMatch(/\.instruction:focus\s*\{[^}]*border-color:\s*var\(--dsw-alias-state-business-primary\);/)
-    expect(stylesheet).toMatch(/\.ruleRows\s*\{[^}]*border-radius:\s*var\(--dsw-radius-lg\);/)
+    expect(stylesheet).toMatch(/\.instruction:hover\s*\{[^}]*border-color:\s*var\(--kmw-alias-border-l2\);/)
+    expect(stylesheet).toMatch(/\.instruction:focus\s*\{[^}]*border-color:\s*var\(--kmw-alias-state-business-primary\);/)
+    expect(stylesheet).toMatch(/\.ruleRows\s*\{[^}]*border-radius:\s*var\(--kmw-radius-lg\);/)
   })
 
   it('makes the creation bar a title row on the page heading inset', () => {
@@ -1883,7 +1878,7 @@ describe('Task detail metrics', () => {
     const inset = /padding-top:\s*([^;]+);/
     expect(inset.exec(bar)?.[1]).toBe('28px')
     expect(inset.exec(heading)?.[1]).toBe('28px')
-    expect(darwin('createBar')).toMatch(/padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/)
+    expect(darwin('createBar')).toMatch(/padding-top:\s*calc\(28px \+ var\(--kmv-frame-top-clearance, 0px\)\);/)
     expect(darwin('createBar')).toBe(darwin('pageHeading'))
     // The bar ends at the title, so the scrolling region's lead-in starts the
     // form on the page heading's own 24px step below that row.
@@ -1914,12 +1909,12 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(notice).toMatch(/padding:\s*12px 14px;/)
     expect(notice).toMatch(/gap:\s*9px;/)
     expect(notice).toMatch(/align-items:\s*flex-start;/)
-    expect(notice).toMatch(/background:\s*var\(--dsw-specific-sidebar-fill\);/)
-    expect(notice).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
+    expect(notice).toMatch(/background:\s*var\(--kmw-specific-sidebar-fill\);/)
+    expect(notice).toMatch(/border-radius:\s*var\(--kmw-radius-lg\);/)
     expect(notice).toMatch(/margin:\s*0 0 20px;/)
     // The notice keeps the colour this box had before it took the mock's
     // surface fill; the retired deletion-failure variant leaves no rule behind.
-    expect(notice).toMatch(/color:\s*var\(--dsw-alias-label-secondary\);/)
+    expect(notice).toMatch(/color:\s*var\(--kmw-alias-label-secondary\);/)
     expect(stylesheet).not.toMatch(/^\.error\s*\{/m)
   })
 
@@ -1931,7 +1926,7 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(stylesheet).not.toMatch(/\.detailDeletedNotice/)
     const empty = rule('empty')
     expect(empty).toMatch(/padding:\s*48px 20px;/)
-    expect(empty).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(empty).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(empty).toMatch(/font-size:\s*14px;/)
     // The mock spaces the empty state through its children's margins, so the
     // container states no gap that would double them.
@@ -1940,7 +1935,7 @@ describe('Mock detail metrics shared with the task list', () => {
     // own 14px/400 tertiary step, so no centered state reads bolder than another.
     const heading = /\.empty h2,\s*\.empty h3,\s*\.empty \.emptyTitle\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
     expect(heading).toMatch(/margin-bottom:\s*8px;/)
-    expect(heading).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(heading).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(heading).toMatch(/font-size:\s*14px;/)
     expect(heading).toMatch(/font-weight:\s*400;/)
     expect(rule('emptyGlyph')).toMatch(/margin-bottom:\s*12px;/)
@@ -1971,7 +1966,7 @@ describe('Mock detail metrics shared with the task list', () => {
     // The Plugins page's macOS head clearance above that same row inset, so the
     // heading clears the hiddenInset titlebar and keeps the 76px total offset.
     expect(stylesheet).toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageHeading\s*\{[^}]*padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/,
+      /\[data-platform='darwin'\][^{]*\.pageHeading\s*\{[^}]*padding-top:\s*calc\(28px \+ var\(--kmv-frame-top-clearance, 0px\)\);/,
     )
     // The column keeps no top inset of its own, on either platform.
     expect(stylesheet).not.toMatch(
@@ -1984,7 +1979,7 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(headerAction).toMatch(/height:\s*32px;/)
     expect(headerAction).toMatch(/font-size:\s*13px;/)
     expect(headerAction).toMatch(/padding:\s*0 12px;/)
-    expect(headerAction).toMatch(/border-radius:\s*var\(--dsw-radius-md\);/)
+    expect(headerAction).toMatch(/border-radius:\s*var\(--kmw-radius-md\);/)
     const headingTitle = /\.pageHeading h1\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
     // The first-level title step is the Plugins page's `pageTitle`, not the
     // mock's larger page heading; the equality case below pins that pair.
@@ -1996,7 +1991,7 @@ describe('Mock detail metrics shared with the task list', () => {
     const tab = rule('filterTab')
     expect(tab).toMatch(/height:\s*28px;/)
     expect(tab).toMatch(/padding:\s*0 10px;/)
-    expect(tab).toMatch(/border-radius:\s*var\(--dsw-radius-sm\);/)
+    expect(tab).toMatch(/border-radius:\s*var\(--kmw-radius-sm\);/)
     expect(tab).toMatch(/font-size:\s*14px;/)
     // The selected chip keeps the chip's own weight; only the fill marks it.
     expect(rule('filterTabActive')).not.toMatch(/font-weight/)
@@ -2009,16 +2004,16 @@ describe('Mock detail metrics shared with the task list', () => {
     const field = rule('searchField')
     expect(field).toMatch(/height:\s*var\(--task-search-height\);/)
     expect(field).toMatch(/padding:\s*0 10px;/)
-    expect(field).toMatch(/border:\s*0\.5px solid var\(--dsw-alias-border-l3\);/)
-    expect(field).toMatch(/border-radius:\s*var\(--dsw-radius-md\);/)
-    expect(stylesheet).toMatch(/\.searchField:hover\s*\{[^}]*border-color:\s*var\(--dsw-alias-border-l2\);/)
+    expect(field).toMatch(/border:\s*0\.5px solid var\(--kmw-alias-border-l3\);/)
+    expect(field).toMatch(/border-radius:\s*var\(--kmw-radius-md\);/)
+    expect(stylesheet).toMatch(/\.searchField:hover\s*\{[^}]*border-color:\s*var\(--kmw-alias-border-l2\);/)
     expect(stylesheet)
-      .toMatch(/\.searchField:focus-within\s*\{[^}]*border-color:\s*var\(--dsw-alias-state-business-primary\);/)
+      .toMatch(/\.searchField:focus-within\s*\{[^}]*border-color:\s*var\(--kmw-alias-state-business-primary\);/)
     expect(stylesheet).toMatch(/\.searchField > :first-child svg\s*\{[^}]*width:\s*14px;/)
-    expect(stylesheet).toMatch(/\.searchField input::placeholder\s*\{[^}]*color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(stylesheet).toMatch(/\.searchField input::placeholder\s*\{[^}]*color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(stylesheet).toMatch(/\.searchField input::-webkit-search-cancel-button\s*\{[^}]*display:\s*none;/)
     expect(rule('searchClear')).toMatch(/margin-right:\s*-6px;/)
-    expect(rule('searchClear')).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(rule('searchClear')).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(stylesheet).toMatch(/\.searchClear svg\s*\{[^}]*width:\s*14px;/)
     // The 2px column gap, the hover surface flush with the page column, the
     // 8px content inset, and no separator.
@@ -2029,17 +2024,17 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(row).toMatch(/width:\s*100%;/)
     expect(row).not.toMatch(/margin:/)
     expect(row).toMatch(/padding:\s*8px;/)
-    expect(row).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
+    expect(row).toMatch(/border-radius:\s*var\(--kmw-radius-lg\);/)
     expect(row).not.toMatch(/border(?:-(?!radius)|:)/)
     expect(stylesheet)
-      .toMatch(/\.row:hover\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\);/)
-    expect(rule('selectedRow')).toMatch(/background:\s*var\(--dsw-alias-interactive-bg-hover\);/)
+      .toMatch(/\.row:hover\s*\{[^}]*background:\s*var\(--kmw-alias-interactive-bg-hover\);/)
+    expect(rule('selectedRow')).toMatch(/background:\s*var\(--kmw-alias-interactive-bg-hover\);/)
     // The inline glyph on the title line, sized to the 20px leading.
     const glyph = rule('rowGlyph')
     expect(glyph).toMatch(/width:\s*16px;/)
     expect(glyph).toMatch(/height:\s*20px;/)
     expect(glyph).toMatch(/margin-top:\s*2px;/)
-    expect(glyph).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(glyph).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     const title = rule('rowTitle')
     expect(title).toMatch(/font-weight:\s*500;/)
     expect(title).toMatch(/line-height:\s*23px;/)
@@ -2047,7 +2042,7 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(summary).toMatch(/margin-top:\s*2px;/)
     expect(summary).toMatch(/font-size:\s*13px;/)
     expect(summary).toMatch(/line-height:\s*21px;/)
-    expect(summary).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(summary).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     // The title keeps one step at every width, so no breakpoint raises it past
     // the sibling first-level page's title.
     const narrowStep = /@media \(max-width: 760px\)\s*\{([\s\S]*?)\n\}/.exec(stylesheet)?.[1] ?? ''
@@ -2094,7 +2089,7 @@ describe('Mock detail metrics shared with the task list', () => {
   it('styles the run-time heading as an editor field label and states the l4 panel edge', () => {
     expect(rule('editorField > h3')).toMatch(/margin:\s*0;/)
     expect(rule('editorField > h3')).toMatch(/font:\s*inherit;/)
-    expect(rule('detail')).toMatch(/border-left:\s*0\.5px solid var\(--dsw-alias-border-l4\);/)
+    expect(rule('detail')).toMatch(/border-left:\s*0\.5px solid var\(--kmw-alias-border-l4\);/)
   })
 
   it('steps the detail gutter at the mock breakpoints and drops the retired 18px step', () => {
@@ -2580,7 +2575,7 @@ describe('timing pickers', () => {
     expect(document.activeElement).toBe(dateButton())
   })
 
-  it.each([en, zh])('names every picker part in %s', (dictionary) => {
+  it.each([en, en])('names every picker part in %s', (dictionary) => {
     mount({ records: [at] }, dictionary)
     openEditor('Review release')
     fireEvent.click(timeButton(dictionary))

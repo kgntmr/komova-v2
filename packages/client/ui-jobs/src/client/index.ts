@@ -6,20 +6,20 @@
  * state of its own.
  */
 import { createElement, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { JobView } from '@deepseek-ai/dsh-api-job-controller/client'
-import { IconTerminalOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type { JobView } from '@komova/kmv-api-job-controller/client'
+import { IconTerminalOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type { SessionPanelActivityItem } from '@komova/kmv-client-ui-session-panel/client'
 import {
   jobActivities, JobHoverCommand, JobOutputPanel,
   type JobHoverCommandInjected, type JobOutputPanelInjected,
 } from './JobActivityViews.tsx'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type JobKey } from './locales.ts'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import { en, NS, type JobKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Background-job list copy. */
     'job': JobKey
@@ -43,7 +43,7 @@ function JobsActivityIcon(): ReactNode {
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-jobs: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-jobs: dictionaries')
   const t = ctx.locale.bind(NS)
   const jobs = ctx.jobs
   // The Session panel and Session shell provide these services; slot registrations below do not wait for them.

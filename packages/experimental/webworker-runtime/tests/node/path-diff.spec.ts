@@ -9,34 +9,34 @@
  * specifiers, `.bin` entries) plus edge forms that stress lexical handling
  * (repeated slashes, trailing dots, `..` past the root).
  *
- * Imports go through the package name so the harness and the shim resolve to one
+ * Imports go through the package name so Komova and the shim resolve to one
  * module instance (see `../polyfill/als-shim.spec.ts` for why that matters).
  */
 import { expect, test } from 'vitest'
 import { posix as nodePosix, win32 as nodeWin32 } from 'node:path'
-import * as shim from '@deepseek-ai/dsh-experimental-webworker-runtime/src/node/builtin_modules/implemented/path.ts'
+import * as shim from '@komova/kmv-experimental-webworker-runtime/src/node/builtin_modules/implemented/path.ts'
 
 const CASES = [
   '', '.', '..', '/', '//', '///', 'a', '/a', 'a/', '/a/', 'a/b', '/a/b/c', 'a//b', '/a//b/',
   './a', '../a', 'a/./b', 'a/../b', '/a/../..', '/../a', 'a/b/../../c', '.hidden', 'a.b.c',
   '/a/b/c.txt', 'c.txt', '.txt', 'a/.txt', 'a/b.', '/a/b/.', '/a/b/..', 'foo/bar/../baz/./qux',
-  '/dsh/node_modules/@deepseek-ai/dsh-session/lib/index.js', 'node_modules/.bin/x',
+  '/kmv/node_modules/@komova/kmv-session/lib/index.js', 'node_modules/.bin/x',
 ]
 
 const JOINS: string[][] = [
   ['a', 'b'], ['/a', 'b'], ['a', '/b'], ['a', '..'], ['a', '../..'], ['', 'b'], ['a', ''],
-  ['/dsh', 'config', 'cordis.yml'], ['/dsh/node_modules', '@scope/pkg', 'lib/index.js'],
+  ['/kmv', 'config', 'cordis.yml'], ['/kmv/node_modules', '@scope/pkg', 'lib/index.js'],
   ['a/', '/b'], ['.', 'a'], ['..', 'a'], ['/', 'a'], [],
 ]
 
 const RESOLVES: string[][] = [
-  ['a'], ['/a', 'b'], ['/a', '/b'], ['a', '..'], ['/dsh', './config/../config/cordis.yml'],
-  ['/a/b', '../c'], ['/'], ['', 'a'], ['/dsh/node_modules/pkg', './lib/../lib/index.js'],
+  ['a'], ['/a', 'b'], ['/a', '/b'], ['a', '..'], ['/kmv', './config/../config/cordis.yml'],
+  ['/a/b', '../c'], ['/'], ['', 'a'], ['/kmv/node_modules/pkg', './lib/../lib/index.js'],
 ]
 
 const RELATIVES: [string, string][] = [
   ['/a/b', '/a/b/c'], ['/a/b/c', '/a/b'], ['/a', '/b'], ['/a/b', '/a/b'], ['/', '/a'],
-  ['/dsh/node_modules/a', '/dsh/node_modules/b/lib/x.js'],
+  ['/kmv/node_modules/a', '/kmv/node_modules/b/lib/x.js'],
 ]
 
 const compare = (label: string, actual: unknown, expected: unknown): void => {

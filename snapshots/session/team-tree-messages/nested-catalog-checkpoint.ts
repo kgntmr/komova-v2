@@ -1,7 +1,7 @@
 /** Persist the nested reviewer's catalog entry before its parent detaches. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-session-projection-cache'
-import type {} from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-session-projection-cache'
+import type {} from '@komova/kmv-tools'
 
 export const name = 'nested-catalog-checkpoint'
 export const inject = ['sessionProjectionCache', 'tools']

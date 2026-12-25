@@ -8,8 +8,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -89,7 +89,7 @@ describe('web e2e: side conversations in the Session panel', () => {
     await page.setViewportSize({ width: 1600, height: 900 })
     tripwire = watchConsole(page)
     await page.addInitScript((sessionId) => {
-      localStorage.setItem('dsh.sessions.current', JSON.stringify({ sessionId }))
+      localStorage.setItem('kmv.sessions.current', JSON.stringify({ sessionId }))
     }, id)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   })
@@ -180,7 +180,7 @@ describe('web e2e: side conversations in the Session panel', () => {
     adapter.release()
     await firstSideAgent.whenIdle()
     await page.getByRole('button', { name: 'Session panel', exact: true }).waitFor()
-    await sideTab.locator('svg[data-icon="dsw-icon-queue-outline-regular"]').waitFor()
+    await sideTab.locator('svg[data-icon="kmw-icon-queue-outline-regular"]').waitFor()
 
     reusedSecondAgent.model.select({ provider: HOLD_PROVIDER, model: HOLD_MODEL })
     reusedSecondAgent.followup(createUserMessage({

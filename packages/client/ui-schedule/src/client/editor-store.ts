@@ -1,7 +1,7 @@
 /** Unsaved task forms survive navigation without persisting business records. */
-import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-store'
-import type { PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule/client'
+import { defineStore, type EngineStoreHandle } from '@komova/kmv-client-store'
+import type { PropsStore } from '@komova/kmv-client-ui-slots/client'
+import type { ScheduleCatalogEntry } from '@komova/kmv-schedule/client'
 import type { TaskEditorDraft } from './TaskEditorFields.tsx'
 import type { HostEditFailure, TaskCreateOutcome } from './TaskDetail.tsx'
 

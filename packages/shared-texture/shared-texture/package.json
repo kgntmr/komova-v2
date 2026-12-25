@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-shared-texture",
+  "name": "@komova/kmv-shared-texture",
   "description": "Host and Client shared-texture Cordis services (ctx.sharedTexture) and renderer bridge types",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/shared-texture/shared-texture"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "platform": "web"
     }
@@ -49,9 +49,9 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   }
 }

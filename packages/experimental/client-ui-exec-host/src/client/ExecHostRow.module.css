@@ -14,7 +14,7 @@
 }
 
 .place:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 1px;
 }
 
@@ -30,7 +30,7 @@
   flex: 1 1 0;
   min-width: 5em;
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-overflow: ellipsis;
 }
 

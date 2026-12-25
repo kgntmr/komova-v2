@@ -16,7 +16,7 @@ import type { DeepseekChatImportLine, DeepseekChatImportResult } from '../src/ty
 
 /** One staging directory for the file; every staged file in it is unnamed, so imports never meet. */
 let STAGING = ''
-beforeAll(async () => { STAGING = await mkdtemp(join(tmpdir(), 'dsh-chat-import-staging-')) })
+beforeAll(async () => { STAGING = await mkdtemp(join(tmpdir(), 'kmv-chat-import-staging-')) })
 afterAll(async () => { await rm(STAGING, { recursive: true, force: true }) })
 
 const WORKSPACE: DeepseekChatImportWorkspace = { id: 'w1', path: '/work', attachSession: () => Promise.resolve() }
@@ -318,7 +318,7 @@ describe('createAccountRoute', () => {
       .toEqual(failure('workspace-not-found', 'workspace missing does not exist'))
     const unmounted = accountRoute(undefined)
     expect(await lines(await unmounted.fetch(accountRequest(VALID))))
-      .toEqual(failure('signed-out', 'the DeepSeek account service is not mounted'))
+      .toEqual(failure('signed-out', 'the Komova account service is not mounted'))
     expect([busy(), unmounted.busy(), account.calls]).toEqual([false, false, []])
     const running = await fetch(accountRequest(VALID))
     expect(await lines(await fetch(accountRequest(VALID)))).toEqual(failure('busy', 'another import is running'))

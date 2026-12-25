@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
 import type { DeepSeekFileId } from '../src/file-id.ts'
 import { deepSeekFileScope, DeepSeekUploadIndex } from '../src/upload-index.ts'
 
@@ -23,7 +23,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('isolates API-key namespaces and reuses only records above the refresh margin', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const first = deepSeekFileScope('https://api.deepseek.com', 'first-key')
@@ -45,7 +45,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('keeps a reusable cross-process winner and removes only an exact generation', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const scope = deepSeekFileScope('https://api.deepseek.com', 'key')
@@ -64,7 +64,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('removes several exact generations in one update and keeps unlisted mappings', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const scope = deepSeekFileScope('https://api.deepseek.com', 'key')
@@ -88,7 +88,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('treats a corrupt upload cache as empty and repairs it on the next commit', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const path = join(dir, 'index.json')
     await writeFile(path, '{bad', 'utf8')
@@ -161,7 +161,7 @@ describe('DeepSeekUploadIndex', () => {
       fileId: 'file-api-one', bytes: 3, createdAt: 1, expiresAt: 1.5,
     })}]}`,
   ])('treats an invalid persisted index as empty %#', async (text) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const path = join(dir, 'index.json')
     await writeFile(path, text, 'utf8')
@@ -172,7 +172,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('rejects duplicate persisted mappings as a corrupt cache', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const path = join(dir, 'index.json')
     const scope = deepSeekFileScope('https://api.deepseek.com', 'key')
@@ -186,7 +186,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('drops expired records on commit and clears only the selected namespace', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const first = deepSeekFileScope('https://api.deepseek.com', 'first')
@@ -207,7 +207,7 @@ describe('DeepSeekUploadIndex', () => {
   })
 
   it('propagates non-cache filesystem read failures', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-upload-index-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-upload-index-'))
     roots.push(dir)
     const path = join(dir, 'directory')
     await mkdir(path)

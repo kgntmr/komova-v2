@@ -4,14 +4,14 @@
  * registration follows the slot declaration, resolves the per-session controller from the slot's
  * sessionId, and unregisters on fiber teardown.
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it } from 'vitest'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createScope, scopeOf } from '@deepseek-ai/dsh-api-session-controller/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { apply, inject, InputTriggerService } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import type { MenuViewInjected } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createScope, scopeOf } from '@komova/kmv-api-session-controller/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { apply, inject, InputTriggerService } from '@komova/kmv-client-ui-input-trigger/client'
+import type { MenuViewInjected } from '@komova/kmv-client-ui-input-trigger/client'
 
 const sid = (k: string): SessionId => k as SessionId
 
@@ -40,7 +40,7 @@ async function bench() {
   // These specs assert the shipped Chinese copy. There is no jsdom `window`
   // in this lane, so browser-language detection never runs and the locale
   // comes from FALLBACK_LOCALE (en): state the asserted locale explicitly.
-  locale.setLocale('zh')
+  locale.setLocale('en')
   ctx.provide('locale', locale)
   return { ctx, slots, locale }
 }
@@ -54,7 +54,7 @@ describe('apply', () => {
     const { ctx, locale } = await bench()
     await ctx.plugin({ inject: [...inject], apply }).await()
     const t = locale.bind('slash.menu')
-    expect(t('command')).toBe('指令')
+    expect(t('command')).toBe('Commands')
     locale.setLocale('en')
     expect(t('skill')).toBe('Skills')
     expect(t('subagent')).toBe('Subagents')

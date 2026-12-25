@@ -1,9 +1,9 @@
 /** Map system snapshots, tool changes, and conversation turns to Messages using the configured route capability. */
 
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { LlmError, requestImageHandleText } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, GenerateOptions, ImageAttachmentAccessResolver, Message, RequestMessage } from '@deepseek-ai/dsh-llm'
-import type { ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import { LlmError, requestImageHandleText } from '@komova/kmv-llm'
+import type { ContentBlock, GenerateOptions, ImageAttachmentAccessResolver, Message, RequestMessage } from '@komova/kmv-llm'
+import type { ImageAttachmentRef, RequestImageAttachment } from '@komova/kmv-attachment'
 import type { DeepSeekConnectionOptions as Connection } from './types.ts'
 import type { DeepSeekFileId } from './file-id.ts'
 import { readReplay } from './replay.ts'
@@ -81,7 +81,7 @@ export function serialize(
   const messages: WireMessage[] = []
   let historySystem: string | undefined
   const systemUpdates: WireMessage[] = []
-  // Harness admits system updates before user input. Messages places the same
+  // Komova admits system updates before user input. Messages places the same
   // update after that user/tool-result turn and before the next assistant.
   const flushSystemUpdates = () => {
     if (systemUpdates.length === 0) return

@@ -2,18 +2,18 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { link, mkdir, open, readFile, readdir, rm } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import type { Config } from './index.ts'
 import pLimit, { type LimitFunction } from 'p-limit'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { SessionPersistence, SessionAlreadyExistsError, SessionPersistenceNotFoundError, materializeCreateHeader } from '@deepseek-ai/dsh-session-persistence'
+import { KomovaError } from '@komova/kmv-llm'
+import { assertNever } from '@komova/kmv-util-values'
+import { SessionPersistence, SessionAlreadyExistsError, SessionPersistenceNotFoundError, materializeCreateHeader } from '@komova/kmv-session-persistence'
 import type { SessionAccess, SessionPersistenceCreateOptions, SessionPersistenceOpenOptions,
   SessionPersistenceStatOptions, SessionPersistenceListOptions, SessionPersistenceSnapshot,
-  SessionDeletionReservation, SessionPersistenceCapabilities } from '@deepseek-ai/dsh-session-persistence'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
+  SessionDeletionReservation, SessionPersistenceCapabilities } from '@komova/kmv-session-persistence'
+import { SessionId } from '@komova/kmv-session'
+import type { SessionHeader } from '@komova/kmv-session'
 import { publishNewFileWin32, ensureDurableDirectoryWin32 } from './win32.ts'
 import { SqliteStore, isAbsent } from './sqlite.ts'
 import type { SessionStorageCompaction } from './vacuum.ts'
@@ -124,10 +124,10 @@ export class SqliteSessionPersistence extends SessionPersistence {
     let stored: z.infer<typeof marker>
     try { stored = marker.parse(JSON.parse(text)) }
     catch (error: unknown) {
-      throw new HarnessError(`Stored Segment routing record is invalid: ${path}`, 'SESSION_STORAGE_CORRUPT', { cause: error })
+      throw new KomovaError(`Stored Segment routing record is invalid: ${path}`, 'SESSION_STORAGE_CORRUPT', { cause: error })
     }
     if (stored.id !== id || stored.database !== this.sqlite.path) {
-      throw new HarnessError('Recorded Segment storage differs from the configured database; restore the original configuration', 'SESSION_STORAGE_IDENTITY')
+      throw new KomovaError('Recorded Segment storage differs from the configured database; restore the original configuration', 'SESSION_STORAGE_IDENTITY')
     }
   }
 
@@ -144,7 +144,7 @@ export class SqliteSessionPersistence extends SessionPersistence {
     const snapshot = await this.sqlite.stat(id, signal)
     if (snapshot === undefined) {
       if (!await this.sqlite.hasDatabase()) {
-        throw new HarnessError('Recorded Segment database is missing; restore it before opening the Session', 'SESSION_STORAGE_MISSING')
+        throw new KomovaError('Recorded Segment database is missing; restore it before opening the Session', 'SESSION_STORAGE_MISSING')
       }
       throw new SessionPersistenceNotFoundError(id)
     }
@@ -238,7 +238,7 @@ export class SqliteSessionPersistence extends SessionPersistence {
     try { names = await readdir(this.directory) } catch { names = [] }
     for (const name of names) {
       if (name.endsWith('.json') && !routed.has(name)) {
-        throw new HarnessError('Recorded Segment Session is missing; restore its database before listing Sessions', 'SESSION_STORAGE_MISSING')
+        throw new KomovaError('Recorded Segment Session is missing; restore its database before listing Sessions', 'SESSION_STORAGE_MISSING')
       }
     }
     options?.signal?.throwIfAborted()
@@ -259,10 +259,10 @@ export class SqliteSessionPersistence extends SessionPersistence {
    * Refuse deletion: shared fork Segments make a single Session's rows undeletable here.
    * @param id - the Session the caller asked to reserve.
    * @returns never; always rejects.
-   * @throws {HarnessError} with `SESSION_DELETE_UNSUPPORTED`.
+   * @throws {KomovaError} with `SESSION_DELETE_UNSUPPORTED`.
    */
   reserveDeletion(id: SessionId): Promise<SessionDeletionReservation> {
-    return Promise.reject(new HarnessError(`Session "${id}" cannot be deleted: SQLite Session persistence does not support deletion`, 'SESSION_DELETE_UNSUPPORTED'))
+    return Promise.reject(new KomovaError(`Session "${id}" cannot be deleted: SQLite Session persistence does not support deletion`, 'SESSION_DELETE_UNSUPPORTED'))
   }
 
   /**

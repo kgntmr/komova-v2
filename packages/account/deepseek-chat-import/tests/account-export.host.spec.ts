@@ -9,7 +9,7 @@ import { CLIENT, fileHost, finishedTask, scriptedAccount } from './helpers/accou
 import { fileBytes } from './helpers/staged.ts'
 
 let STAGING = ''
-beforeAll(async () => { STAGING = await mkdtemp(join(tmpdir(), 'dsh-chat-import-staging-')) })
+beforeAll(async () => { STAGING = await mkdtemp(join(tmpdir(), 'kmv-chat-import-staging-')) })
 afterAll(async () => { await rm(STAGING, { recursive: true, force: true }) })
 
 const closers: Array<() => Promise<void>> = []

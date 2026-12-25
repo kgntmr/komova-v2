@@ -3,13 +3,13 @@ description: "Serve Computer Use to Codex, Claude Code, and other MCP clients fr
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-cua-mcp
+# @komova/kmv-cua-mcp
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for Computer Use. Every DSH installation ships the profile as a template, so `dsh --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client without a setup step. The profile is this bundle alone: no model adapter, prompt-side tool, or telemetry row loads. One connection owns one Agent whose programs keep application and window objects in memory between calls. By default, the client handles requests for app access and system mouse and keyboard control. The connected harness owns the model.
+This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for Computer Use. Every Komova installation ships the profile as a template, so `kmv --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client without a setup step. The profile is this bundle alone: no model adapter, prompt-side tool, or telemetry row loads. One connection owns one Agent whose programs keep application and window objects in memory between calls. By default, the client handles requests for app access and system mouse and keyboard control. The connected Komova owns the model.
 
 ## Table of Contents
 
@@ -28,52 +28,52 @@ This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for C
 
 ### Start the server
 
-`dsh --profile cua-mcp` is the stdio command; a source checkout runs it through `pnpm dsh` after `pnpm run build`. `cua-mcp` is a shipped profile: the first start creates it under the Harness home (`$DSH_HOME`, by default `~/.dsh`) from its template, with this bundle as the only layer. The bundle is a runtime dependency of the `dsh` installation, so no pnpm, registry, or network access is involved. A `cua-mcp` profile that already exists in the home is loaded as it is. Do not add the bundle to a profile that composes `dsh-base`: both compositions declare the same row ids, which is also why the plugin page hides this bundle.
+`kmv --profile cua-mcp` is the stdio command; a source checkout runs it through `pnpm kmv` after `pnpm run build`. `cua-mcp` is a shipped profile: the first start creates it under the Komova home (`$KMV_HOME`, by default `~/.kmv`) from its template, with this bundle as the only layer. The bundle is a runtime dependency of the `kmv` installation, so no pnpm, registry, or network access is involved. A `cua-mcp` profile that already exists in the home is loaded as it is. Do not add the bundle to a profile that composes `kmv-base`: both compositions declare the same row ids, which is also why the plugin page hides this bundle.
 
-The Python runtime wheel ships the same installation: use its executable as the stdio command, with the home the harness passes as `DSH_HOME`:
+The Python runtime wheel ships the same installation: use its executable as the stdio command, with the home Komova passes as `KMV_HOME`:
 
 ```python
-from deepseek_harness_runtime import resolve_bundled_launch_args
+from komova_runtime import resolve_bundled_launch_args
 
 command = [*resolve_bundled_launch_args(), "--profile", "cua-mcp"]  # the MCP stdio command
 ```
 
 ### Connect a client
 
-`dsh --profile cua-mcp` is the stdio command, and `--help` prints its own help. A client entry names the installation's `dsh` executable by absolute path, passes `--profile cua-mcp`, sets `DSH_HOME` when the server should use a Harness home other than the default, `DSH_CUA_CONSENT` for the consent mode, and `DSH_CUA_WORKSPACE` when programs should work in a directory other than the default workspace; from a source checkout the command is `node` with `<checkout>/apps/cli/lib/bin.js` as its first argument, after `pnpm run build`. For Codex, add to `~/.codex/config.toml`:
+`kmv --profile cua-mcp` is the stdio command, and `--help` prints its own help. A client entry names the installation's `kmv` executable by absolute path, passes `--profile cua-mcp`, sets `KMV_HOME` when the server should use a Komova home other than the default, `KMV_CUA_CONSENT` for the consent mode, and `KMV_CUA_WORKSPACE` when programs should work in a directory other than the default workspace; from a source checkout the command is `node` with `<checkout>/apps/cli/lib/bin.js` as its first argument, after `pnpm run build`. For Codex, add to `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.dsh_cua]
-command = "/absolute/path/to/dsh"
+[mcp_servers.kmv_cua]
+command = "/absolute/path/to/kmv"
 args = ["--profile", "cua-mcp"]
-env = { DSH_HOME = "/absolute/path/to/dsh-home", DSH_CUA_CONSENT = "elicit" }
+env = { KMV_HOME = "/absolute/path/to/kmv-home", KMV_CUA_CONSENT = "elicit" }
 required = true
 startup_timeout_sec = 120
 tool_timeout_sec = 600
 enabled_tools = ["cua_get_api_reference", "cua_run_code", "cua_reset"]
 omit_tools_from = ["code_mode", "deferred"]
 
-[mcp_servers.dsh_cua.tools.cua_run_code]
+[mcp_servers.kmv_cua.tools.cua_run_code]
 output_token_limit = 25000
 ```
 
 `required = true` makes Codex wait for the server before its first model request and end the session when the server does not start; without it Codex waits `mcp_optional_startup_grace_ms`, one second by default, and the first request can go out without the three tools. `startup_timeout_sec = 120` bounds that wait and covers first-run helper preparation, `tool_timeout_sec = 600` matches the default program maximum, `enabled_tools` with `omit_tools_from` exposes the three tools directly instead of through tool search, and `output_token_limit` raises the `cua_run_code` output budget to 25,000 tokens.
 
-`codex exec` runs with the approval policy `never`, under which Codex refuses `cua_run_code`, the one tool this server annotates as destructive and open-world, with `MCP tool call requires approval, but approval policy is never` (observed on codex-cli 0.153.2). An unattended run therefore adds `approval_mode = "approve"` to the `cua_run_code` table and sets `DSH_CUA_CONSENT = "allow"`.
+`codex exec` runs with the approval policy `never`, under which Codex refuses `cua_run_code`, the one tool this server annotates as destructive and open-world, with `MCP tool call requires approval, but approval policy is never` (observed on codex-cli 0.153.2). An unattended run therefore adds `approval_mode = "approve"` to the `cua_run_code` table and sets `KMV_CUA_CONSENT = "allow"`.
 
 For Claude Code, register the same entry with a ten-minute tool timeout:
 
 ```sh
-claude mcp add-json dsh_cua '{"type":"stdio","command":"/absolute/path/to/dsh","args":["--profile","cua-mcp"],"env":{"DSH_HOME":"/absolute/path/to/dsh-home","DSH_CUA_CONSENT":"elicit"},"timeout":600000,"alwaysLoad":true}'
+claude mcp add-json kmv_cua '{"type":"stdio","command":"/absolute/path/to/kmv","args":["--profile","cua-mcp"],"env":{"KMV_HOME":"/absolute/path/to/kmv-home","KMV_CUA_CONSENT":"elicit"},"timeout":600000,"alwaysLoad":true}'
 ```
 
-Other clients take the same `command`, `args`, and `env` under `mcpServers`. The Claude Code, `dsh-mcp-client`, and Codex entries were exercised against a real macOS desktop, Codex through `codex exec` on codex-cli 0.153.2 and 0.166.0-alpha.5.1 with `DSH_CUA_CONSENT=allow`; no client has driven a Windows desktop through this profile. Codex's interactive approval prompts and its elicitation forwarding were not exercised here; per the Codex configuration reference as of 2026-11-11, Codex forwards elicitations only with `approval_policy.granular.mcp_elicitations = true`. DSH's own `dsh-mcp-client` declares no elicitation capability, and Claude Code 2.1 print mode declines elicitations, so unattended runs through those clients need `DSH_CUA_CONSENT=allow`.
+Other clients take the same `command`, `args`, and `env` under `mcpServers`. The Claude Code, `kmv-mcp-client`, and Codex entries were exercised against a real macOS desktop, Codex through `codex exec` on codex-cli 0.153.2 and 0.166.0-alpha.5.1 with `KMV_CUA_CONSENT=allow`; no client has driven a Windows desktop through this profile. Codex's interactive approval prompts and its elicitation forwarding were not exercised here; per the Codex configuration reference as of 2026-11-11, Codex forwards elicitations only with `approval_policy.granular.mcp_elicitations = true`. Komova's own `kmv-mcp-client` declares no elicitation capability, and Claude Code 2.1 print mode declines elicitations, so unattended runs through those clients need `KMV_CUA_CONSENT=allow`.
 
-A client that allows tools by name must allow all three: without `cua_get_api_reference` its model has no `cua` API reference. Give the server a Harness home that no profile with uncompressed Session logs shares: this profile writes zstd-compressed logs under `sessions`, and a profile that sets `compression: none`, such as `sdk-minimal`, fails Session queries on a directory that holds them.
+A client that allows tools by name must allow all three: without `cua_get_api_reference` its model has no `cua` API reference. Give the server a Komova home that no profile with uncompressed Session logs shares: this profile writes zstd-compressed logs under `sessions`, and a profile that sets `compression: none`, such as `sdk-minimal`, fails Session queries on a directory that holds them.
 
-On macOS the profile prepares the signed Computer Use helper on first start and needs Accessibility and Screen Recording permissions for it; the [macOS provider](../cua-macos/README.md) owns that setup. This profile has no permission page, so grant both in System Settings → Privacy & Security by adding the helper application: a source checkout prepares `DSH Computer Use Dev.app` under the macOS provider package's `native/.build/prepared/<arch>/<build>/` directory, where `current.json` names the selected build; an installed package ships `DSH Computer Use.app`. Until both are granted, `await cua.getCapabilities()` reports the missing flags and application operations fail; a locked desktop fails them with `SESSION_LOCKED`.
+On macOS the profile prepares the signed Computer Use helper on first start and needs Accessibility and Screen Recording permissions for it; the [macOS provider](../cua-macos/README.md) owns that setup. This profile has no permission page, so grant both in System Settings → Privacy & Security by adding the helper application: a source checkout prepares `Komova Computer Use Dev.app` under the macOS provider package's `native/.build/prepared/<arch>/<build>/` directory, where `current.json` names the selected build; an installed package ships `Komova Computer Use.app`. Until both are granted, `await cua.getCapabilities()` reports the missing flags and application operations fail; a locked desktop fails them with `SESSION_LOCKED`.
 
-On native Windows the profile mounts the [Windows provider](../cua-windows/README.md), which owns helper setup: a source checkout builds the helper with the .NET 10 SDK on PATH, and the npm package includes the win-x64 helper. On Windows ARM64, set `helperPath` on the `cua-mcp-provider-windows` row in the profile's `cordis.patch.yml` to the absolute path of an ARM64 build of `dsh-cua-windows.exe`. A patch replaces the row's whole config, so restate the bundle's fields:
+On native Windows the profile mounts the [Windows provider](../cua-windows/README.md), which owns helper setup: a source checkout builds the helper with the .NET 10 SDK on PATH, and the npm package includes the win-x64 helper. On Windows ARM64, set `helperPath` on the `cua-mcp-provider-windows` row in the profile's `cordis.patch.yml` to the absolute path of an ARM64 build of `kmv-cua-windows.exe`. A patch replaces the row's whole config, so restate the bundle's fields:
 
 ```yaml
 - id: cua-mcp-provider-windows
@@ -82,7 +82,7 @@ On native Windows the profile mounts the [Windows provider](../cua-windows/READM
     screenshotTarget:
       longEdge: 2048
       maxBytes: 2097152
-    helperPath: 'C:\absolute\path\to\dsh-cua-windows.exe'
+    helperPath: 'C:\absolute\path\to\kmv-cua-windows.exe'
 ```
 
 In `elicit` mode, choosing `Always allow` or `Always deny` for a Windows application saves the decision for subsequent connections in this profile. Choosing `Allow for this session` covers the current connection, and choosing `Deny` refuses only that request.
@@ -91,25 +91,25 @@ On other Hosts the profile starts without a provider: the listing carries `cua_g
 
 ### What you get
 
-`cua_get_api_reference` returns the `cua` API reference: the guidance the provider registers for the connection's Agent, with every method signature and operating rule, which a DSH model receives in its system prompt. It takes no arguments, runs no program, and touches neither the desktop nor the program environment, so it also answers while a program is running. The server instructions ask the model to call it at the start of every conversation, and its description asks for another call when the reference has left the model's context or a program fails on an unknown `cua` method.
+`cua_get_api_reference` returns the `cua` API reference: the guidance the provider registers for the connection's Agent, with every method signature and operating rule, which a Komova model receives in its system prompt. It takes no arguments, runs no program, and touches neither the desktop nor the program environment, so it also answers while a program is running. The server instructions ask the model to call it at the start of every conversation, and its description asks for another call when the reference has left the model's context or a program fails on an unknown `cua` method.
 
-`cua_run_code` is the Agent's DSH registration served as an MCP tool: every `tools/list` reads its name, description, and parameter schema from the tool registry, so the provider's definition is the only source, `description` is required as that definition declares, and `timeoutMs` bounds one program. The projection omits the registration's sandbox-escalation fields, `sandbox_permissions` and `justification`, and a call naming them is refused before execution; every other argument passes unchanged to DSH tool execution through `ctx.tools.execute()`, which validates them and answers unknown names, so an invalid call returns DSH's error result. The program runs as TypeScript REPL statements against the global `cua` object in the provider's retained Node environment. The result carries what the program passes to `inspect(...)`: text as text blocks and each inspected screenshot as an inline image in the exact version the program observed, so pixel coordinates in the text match the image; a program that inspects nothing returns a completion notice. The tool description carries the execution rules. Programs start in the workspace and run one at a time per connection in arrival order; a cancelled call cancels its program. A failed call returns DSH's failure message with `isError` set and without DSH's `Error:` prefix.
+`cua_run_code` is the Agent's Komova registration served as an MCP tool: every `tools/list` reads its name, description, and parameter schema from the tool registry, so the provider's definition is the only source, `description` is required as that definition declares, and `timeoutMs` bounds one program. The projection omits the registration's sandbox-escalation fields, `sandbox_permissions` and `justification`, and a call naming them is refused before execution; every other argument passes unchanged to Komova tool execution through `ctx.tools.execute()`, which validates them and answers unknown names, so an invalid call returns Komova's error result. The program runs as TypeScript REPL statements against the global `cua` object in the provider's retained Node environment. The result carries what the program passes to `inspect(...)`: text as text blocks and each inspected screenshot as an inline image in the exact version the program observed, so pixel coordinates in the text match the image; a program that inspects nothing returns a completion notice. The tool description carries the execution rules. Programs start in the workspace and run one at a time per connection in arrival order; a cancelled call cancels its program. A failed call returns Komova's failure message with `isError` set and without Komova's `Error:` prefix.
 
 `cua_reset` discards the program environment and nothing else. The program process ends, so its variables, imports, and application and window objects are gone; a `cua_run_code` program that is still running is cancelled, and the reset answers after that program has. The connection's Agent stays with its native connection and its consent decisions: an application granted for the session is not asked again, a one-time refusal asks again on the next selection, and saved permissions and the helper's system permissions are untouched. The next program starts a fresh process with a new `cua` object and selects applications again with `cua.getApp`; a program that arrives during a reset runs after it. A reset whose process cleanup fails returns an error, and programs fail until a later `cua_reset` succeeds. Use it after an unusable environment, or to keep retained state out of the next task.
 
-The connection's Agent is created in the workspace before the stdio transport opens, so the first listing already carries its registration, and disposed when the client closes stdin, which also exits the process. The workspace is `DSH_CUA_WORKSPACE`, or `cua-mcp/workspace` under the Harness home when the variable is unset; the profile creates it, programs start there, and it is the directory the default `workspace-write` sandbox lets them write, whatever directory the client launched the server from. The default `elicit` mode forwards [CUA approval requests](../cua/README.md#permission-controls) to the client as forms. Declining an application request denies that attempt. Declining system input blocks further system input for the session. Clients that support only URL elicitation or no elicitation receive an error before input. A legacy `elicitation: {}` declaration enables forms.
+The connection's Agent is created in the workspace before the stdio transport opens, so the first listing already carries its registration, and disposed when the client closes stdin, which also exits the process. The workspace is `KMV_CUA_WORKSPACE`, or `cua-mcp/workspace` under the Komova home when the variable is unset; the profile creates it, programs start there, and it is the directory the default `workspace-write` sandbox lets them write, whatever directory the client launched the server from. The default `elicit` mode forwards [CUA approval requests](../cua/README.md#permission-controls) to the client as forms. Declining an application request denies that attempt. Declining system input blocks further system input for the session. Clients that support only URL elicitation or no elicitation receive an error before input. A legacy `elicitation: {}` declaration enables forms.
 
 -----
 
 <a id="configuration"></a>
 ## Configuration
 
-Configure the `cua-mcp` row in the profile's `cordis.patch.yml`; the bundle patch maps `DSH_CUA_CONSENT` and `DSH_CUA_WORKSPACE` onto it.
+Configure the `cua-mcp` row in the profile's `cordis.patch.yml`; the bundle patch maps `KMV_CUA_CONSENT` and `KMV_CUA_WORKSPACE` onto it.
 
 | Field | Default | Meaning |
 |---|---|---|
 | `consent` | `elicit` | `elicit` forwards requests for application access and system mouse or keyboard control to the MCP client. `allow` automatically approves both for this connection. |
-| `workspace` | `cua-mcp/workspace` under the Harness home | Absolute directory the connection's Agent works in. Programs start there and it is their `workspace-write` root. Startup creates it when missing; a relative path or a directory that cannot be created is reported on stderr and ends the process with exit code 1. |
+| `workspace` | `cua-mcp/workspace` under the Komova home | Absolute directory the connection's Agent works in. Programs start there and it is their `workspace-write` root. Startup creates it when missing; a relative path or a directory that cannot be created is reported on stderr and ends the process with exit code 1. |
 
 The patch also mounts the Host's native provider, row `cua-mcp-provider` on macOS and row `cua-mcp-provider-windows` on native Windows, with `screenshotTarget: { longEdge: 2048, maxBytes: 2097152 }` because no model route selects a request image here, and `agentPreset: ptc` with an empty `cua-mcp` preset so the connection's Agent receives `cua_run_code` and no other model-facing rows. Both providers allow system input requests by default. To block them even in `allow` mode, set `blockSystemInput: true` on the provider row in the profile patch. A patch replaces the entire `config`, so keep `agentPreset`, `screenshotTarget` and any custom settings. The `sandbox-policy` row's `workspaceRoot` resolves the same directory as `workspace`; a program's root is its Agent's working directory, so that field covers only calls without a Session.
 
@@ -143,15 +143,15 @@ The [patch](cordis.patch.yml) composes the whole profile over the empty root: se
 <a id="model-experience"></a>
 ## Model Experience
 
-### External harness model
+### External komova model
 
 #### What the model sees
 
-The connected harness's model sees `cua_get_api_reference`, the Agent's `cua_run_code` definition, `cua_reset`, and the server instructions from `tools/list` and `initialize`. The `cua` API reference the provider registered enters its context as the result of a `cua_get_api_reference` call, which the instructions request at the start of every conversation; `cua_run_code` results carry only program output and inspected screenshots. A successful `cua_reset` returns recovery instructions to the connected harness in its tool result. This profile has no DSH model request.
+The connected komova's model sees `cua_get_api_reference`, the Agent's `cua_run_code` definition, `cua_reset`, and the server instructions from `tools/list` and `initialize`. The `cua` API reference the provider registered enters its context as the result of a `cua_get_api_reference` call, which the instructions request at the start of every conversation; `cua_run_code` results carry only program output and inspected screenshots. A successful `cua_reset` returns recovery instructions to the connected komova in its tool result. This profile has no Komova model request.
 
 #### Token effect
 
-Each `cua_get_api_reference` call returns the full reference. On macOS it contains about 18,800 characters by default (roughly 4,700 tokens at four characters per token) or 16,700 characters when system input requests are blocked. Screenshots are inline images at the provider's `screenshotTarget` size. Clients cap tool output; the documented Codex configuration raises the `cua_run_code` budget to 25,000 tokens. Clients also cap tool descriptions and server instructions: Claude Code 2.1.309 forwards the first 4,096 characters of either and appends `… [truncated]`; DSH's `dsh-mcp-client` forwards a 20,000-character description intact. The `cua_run_code` description and server instructions each fit within 4,096 characters. The longer API reference travels as a tool result.
+Each `cua_get_api_reference` call returns the full reference. On macOS it contains about 18,800 characters by default (roughly 4,700 tokens at four characters per token) or 16,700 characters when system input requests are blocked. Screenshots are inline images at the provider's `screenshotTarget` size. Clients cap tool output; the documented Codex configuration raises the `cua_run_code` budget to 25,000 tokens. Clients also cap tool descriptions and server instructions: Claude Code 2.1.309 forwards the first 4,096 characters of either and appends `… [truncated]`; Komova's `kmv-mcp-client` forwards a 20,000-character description intact. The `cua_run_code` description and server instructions each fit within 4,096 characters. The longer API reference travels as a tool result.
 
 #### KV Cache effect
 
@@ -163,13 +163,13 @@ The tool catalog and instructions are stable for one installation. The reference
 
 - Successful programs retain held keys and mouse buttons across calls and report them in a system reminder. Program failure, a received cancellation of an active cua_run_code request, reset and connection closure release owned input. If a call sends down and returns, and the client pauses while its model is thinking, this server receives no cancellation: that input can remain pressed until explicit up or later cleanup.
 - macOS and native Windows Hosts have a provider. Other Hosts, WSL included, list `cua_get_api_reference` and `cua_reset`, which both name the missing provider; a `cua_run_code` call fails as `unknown tool`.
-- Elicitation uses the 2025 MCP request model; a client that negotiates the 2026-07-28 revision receives an error for consent requests. Use `DSH_CUA_CONSENT=allow` only if you want to approve both application access and system input automatically.
-- Program sandbox escalation and the raw `cua` tool are not exposed; `DSH_PERMISSION_MODE` selects the launch-time file sandbox of program processes, and the workspace is its `workspace-write` root.
+- Elicitation uses the 2025 MCP request model; a client that negotiates the 2026-07-28 revision receives an error for consent requests. Use `KMV_CUA_CONSENT=allow` only if you want to approve both application access and system input automatically.
+- Program sandbox escalation and the raw `cua` tool are not exposed; `KMV_PERMISSION_MODE` selects the launch-time file sandbox of program processes, and the workspace is its `workspace-write` root.
 - The `cua` API reference reaches a model only when it calls `cua_get_api_reference`. The server cannot observe a new conversation on an existing connection or a compacted context, so the instructions and the tool description carry that request; a client that withholds the tool leaves its model with the execution rules alone.
 - The server does not bound result text. A program that inspects a large value returns all of it, up to the program runtime's 64 MiB output limit, and only the client's own output limit protects its context.
-- The registration's description still carries the PTC sandbox-escalation guidance ("A sandbox escalation approves this complete program …"); a program that follows it is refused before execution and told that `DSH_PERMISSION_MODE` selects the sandbox.
+- The registration's description still carries the PTC sandbox-escalation guidance ("A sandbox escalation approves this complete program …"); a program that follows it is refused before execution and told that `KMV_PERMISSION_MODE` selects the sandbox.
 - A provider description longer than 4,096 characters reaches Claude Code 2.1.309 models cut; the projection does not shorten it.
-- Root tool calls are not Session events; the connected harness's transcript is the record of calls and results.
+- Root tool calls are not Session events; the connected komova's transcript is the record of calls and results.
 - The patch lists the profile's dependency closure explicitly; a new service injection in the CUA or PTC packages leaves the provider row inactive, reported on stderr, and `cua_run_code` out of the listing until the patch adds the row.
 
 <a id="dev-note"></a>

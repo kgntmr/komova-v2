@@ -19,7 +19,7 @@
 
 .rowDescription {
   margin-top: 4px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -35,9 +35,9 @@
   min-width: 58px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
-  color: var(--dsw-alias-label-primary);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-module-platform);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -47,12 +47,12 @@
 
 @media (hover: hover) {
   .rowAction:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .rowAction:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
@@ -83,10 +83,10 @@
   width: 100%;
   min-height: 108px;
   padding: 12px 16px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-lg);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* The empty drop zone, the account card, and the sign-in prompt stack a glyph
@@ -102,27 +102,27 @@
 }
 
 .drop {
-  border: 1px dashed var(--dsw-alias-border-l3);
+  border: 1px dashed var(--kmw-alias-border-l3);
   font: inherit;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .drop:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .drop:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
 .source.dragging {
-  border: 1px dashed var(--dsw-alias-brand-primary-new-colorprimary-new-color);
+  border: 1px dashed var(--kmw-alias-brand-primary-new-colorprimary-new-color);
   background:
-    linear-gradient(color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color) 8%, transparent)),
-    color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+    linear-gradient(color-mix(in srgb, var(--kmw-alias-brand-primary-new-colorprimary-new-color) 8%, transparent)),
+    color-mix(in srgb, var(--kmw-alias-bg-base) 72%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -167,11 +167,11 @@
 .stackIcon {
   flex: none;
   margin-bottom: 4px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .dragging .stackIcon {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 .stackTitle {
@@ -180,7 +180,7 @@
 }
 
 .stackHint {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
   overflow-wrap: anywhere;
@@ -207,7 +207,7 @@
 }
 
 .fileSize {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -230,7 +230,7 @@
 }
 
 .label {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
 }
@@ -243,10 +243,10 @@
   width: 100%;
   height: 36px;
   padding: 0 12px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-button-elevated-fill);
-  color: var(--dsw-alias-label-primary);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-button-elevated-fill);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -260,12 +260,12 @@
 
 @media (hover: hover) {
   .workspaceButton:hover {
-    background: var(--dsw-alias-button-floating-hover);
+    background: var(--kmw-alias-button-floating-hover);
   }
 }
 
 .workspaceButton:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -278,7 +278,7 @@
 }
 
 .workspaceChevron {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* States before the import starts that it copies the export once and does not follow the website, and that
@@ -288,7 +288,7 @@
   align-items: flex-start;
   gap: 4px;
   margin: 0;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -313,7 +313,7 @@
 }
 
 .progressText {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
@@ -328,7 +328,7 @@
   height: 4px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-border-l3);
+  background: var(--kmw-alias-border-l3);
 }
 
 .progressFill {
@@ -336,7 +336,7 @@
   height: 100%;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--kmw-alias-state-business-primary);
   transition: inline-size 0.2s ease-out;
 }
 
@@ -346,16 +346,16 @@
   position: absolute;
   inset: 0;
   transform-origin: left;
-  background: var(--dsw-alias-state-business-primary);
-  animation: dsh-chat-import-run 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  background: var(--kmw-alias-state-business-primary);
+  animation: kmv-chat-import-run 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
 }
 
 .progressRunLate {
-  animation: dsh-chat-import-run-late 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite both;
+  animation: kmv-chat-import-run-late 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite both;
 }
 
 /* The first run enters short and leaves long. */
-@keyframes dsh-chat-import-run {
+@keyframes kmv-chat-import-run {
   from {
     transform: translateX(-35%) scaleX(0.35);
   }
@@ -367,7 +367,7 @@
 }
 
 /* The second run enters long and leaves short, after the first has passed the middle. */
-@keyframes dsh-chat-import-run-late {
+@keyframes kmv-chat-import-run-late {
   from {
     transform: translateX(-200%) scaleX(2);
   }
@@ -404,7 +404,7 @@
 .doneIcon {
   flex: none;
   margin-top: 2px;
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 /* The result line in body text; under it the conversations that failed, then the explanatory notes, both small. */
@@ -415,7 +415,7 @@
   min-width: 0;
   font-size: 14px;
   line-height: 22px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   overflow-wrap: anywhere;
 }
 
@@ -427,7 +427,7 @@
 .summaryFailed {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* When the export was written and what the limit left out, in the form's note style. `pretty` keeps a wrapped note
@@ -435,7 +435,7 @@
 .summaryNote {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-wrap: pretty;
 }
 
@@ -468,8 +468,8 @@
   margin-block: -4px 0;
   border-radius: 50%;
   corner-shape: round;
-  background: var(--dsw-alias-bg-skeleton);
-  color: var(--dsw-alias-label-tertiary);
+  background: var(--kmw-alias-bg-skeleton);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .portraitImage {
@@ -484,9 +484,9 @@
 /* Profile text while it loads: each bar occupies its line's box (name 22px, contact 18px) so the card keeps its
    height, pulsing through opacity like the menu's pending rows. */
 .skeletonBar {
-  border-radius: var(--dsw-radius-xs);
-  background: var(--dsw-alias-bg-skeleton);
-  animation: dsh-account-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+  border-radius: var(--kmw-radius-xs);
+  background: var(--kmw-alias-bg-skeleton);
+  animation: kmv-account-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
 }
 
 .skeletonName {
@@ -501,7 +501,7 @@
   margin-block: 3px;
 }
 
-@keyframes dsh-account-skeleton {
+@keyframes kmv-account-skeleton {
   0% { opacity: 1; }
   40% { opacity: 0.6; }
   80%, 100% { opacity: 1; }
@@ -510,7 +510,7 @@
 /* What the user can do while the server writes the export. */
 .progressHint {
   margin: 0;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
 }

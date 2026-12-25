@@ -1,13 +1,13 @@
 /** Shared projection of the live LLM registry into the browser model catalog. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-auxiliary-model'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-settings'
-import type { Context } from '@deepseek-ai/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { ReasoningEffortId } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-auxiliary-model'
+import type {} from '@komova/kmv-agent-default-model'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import { credentialRef } from '@komova/kmv-credentials'
+import type {} from '@komova/kmv-settings'
+import type { Context } from '@komova/cordis'
 import type {
   ModelCatalog,
   ModelReasoning,
@@ -92,7 +92,7 @@ async function hasProviderApiKey(ctx: Context): Promise<boolean> {
   }
   const namespaces = settings.describe({ redactSecrets: true })
   for (const provider of ctx.llm.listConfigurableProviders()) {
-    if (provider.provider === 'deepseek-account') continue
+    if (provider.provider === 'komova-account') continue
     let profile = namespaces.find(namespace => namespace.ns === provider.settingsNs)?.value
     for (const key of provider.settingsPath) {
       profile = typeof profile === 'object' && profile !== null ? Reflect.get(profile, key) : undefined
@@ -105,7 +105,7 @@ async function hasProviderApiKey(ctx: Context): Promise<boolean> {
   return false
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Host model catalog and default-selection commands. */
     modelController: ModelController
@@ -128,7 +128,7 @@ export class ModelController extends TypertRemoteService {
    */
   @Remote
   async initializeDefaultModel(): Promise<void> {
-    const provider = 'deepseek-account'
+    const provider = 'komova-account'
     if (await hasProviderApiKey(this.ctx)) return
     const catalog = await buildModelCatalog(this.ctx)
     const models = catalog.groups.find(group => group.id === provider)?.models ?? []

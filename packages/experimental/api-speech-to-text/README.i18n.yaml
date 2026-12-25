@@ -5,33 +5,33 @@
 /:
   en: 492c18403fe67bc0
   zh: 547cb261324c7691
-/deepseek-ai-dsh-experimental-api-speech-to-text:
-  en: 9273fdafb9804346
-  zh: 4fec3a81b4d29fc6
-/deepseek-ai-dsh-experimental-api-speech-to-text/summary:
+/komova-kmv-experimental-api-speech-to-text:
+  en: e9569dc82908914a
+  zh: 2eda4a07f9208004
+/komova-kmv-experimental-api-speech-to-text/summary:
   en: 81978b4b6c035754
   zh: f1a08200eb31c020
-/deepseek-ai-dsh-experimental-api-speech-to-text/table-of-contents:
+/komova-kmv-experimental-api-speech-to-text/table-of-contents:
   en: d152484eb41ac6b4
   zh: 364c80ee00a374ff
-/deepseek-ai-dsh-experimental-api-speech-to-text/use-this-package:
+/komova-kmv-experimental-api-speech-to-text/use-this-package:
   en: c39c59465285c1a7
   zh: 915d4af67ed956e3
-/deepseek-ai-dsh-experimental-api-speech-to-text/understand-the-implementation:
+/komova-kmv-experimental-api-speech-to-text/understand-the-implementation:
   en: cffe2ab0b7cd0b8b
   zh: 5fd4f71cb083de80
-/deepseek-ai-dsh-experimental-api-speech-to-text/further-exploration:
-  en: 5c64426add9d79d6
-  zh: 4e06aa2ead8d2ccd
-/deepseek-ai-dsh-experimental-api-speech-to-text/model-experience:
+/komova-kmv-experimental-api-speech-to-text/further-exploration:
+  en: 42bbcb5e5f8026da
+  zh: 40de0216667d2f5d
+/komova-kmv-experimental-api-speech-to-text/model-experience:
   en: 3c5a85f8b7129ce8
   zh: d5f491ca88d9a810
-/deepseek-ai-dsh-experimental-api-speech-to-text/model-experience/kv-cache-effect:
+/komova-kmv-experimental-api-speech-to-text/model-experience/kv-cache-effect:
   en: b5ec79db2e1d0dbc
   zh: e5aff567ae5ee6fc
-/deepseek-ai-dsh-experimental-api-speech-to-text/known-limitations-and-deferred-work:
+/komova-kmv-experimental-api-speech-to-text/known-limitations-and-deferred-work:
   en: 067a5c6a1772f2eb
   zh: 6973c5a4a950c5cf
-/deepseek-ai-dsh-experimental-api-speech-to-text/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-experimental-api-speech-to-text/known-limitations-and-deferred-work/dev-note:
   en: 0225ba087c5266f3
   zh: 4e706f1b2b984e63

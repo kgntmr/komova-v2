@@ -5,30 +5,30 @@
  */
 import { useCallback, useEffect, useId, useRef, type MouseEvent } from 'react'
 import clsx from 'clsx'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
 import {
   HoverCard, IconArchiveOutlineRegular, MarqueeText,
   IconFolderCloseRegular, IconFolderOpenRegular,
   IconNewChatOutlineRegular, IconPinFillRegular,
   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { ShortcutCatalogEntry } from '@komova/kmv-client-shortcuts/client'
+import type { StateDotState } from '@komova/kmv-client-ui-primitives/client'
+import { abbreviateHomePath } from '@komova/kmv-util-workspace-path'
+import type { WorkspaceId } from '@komova/kmv-api-workspace-controller/client'
 import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
 import css from './Rows.module.css'
 
 /** Sidebar-owned layout values needed by row copies mounted outside the sidebar. */
 const DRAG_PREVIEW_PROPERTIES = [
-  '--dsh-sidebar-row-padding',
-  '--dsh-sidebar-label-gap',
-  '--dsh-sidebar-paint-inset',
+  '--kmv-sidebar-row-padding',
+  '--kmv-sidebar-label-gap',
+  '--kmv-sidebar-paint-inset',
 ] as const
 
 /** Drag data type carrying a dragged Session row's id. */
-const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
+const SESSION_DRAG_TYPE: SessionDragType = 'application/x-kmv-session'
 
 /** The standard locale seat, prop-passed from the browser root. */
 type RowTranslate = WorkspaceBrowserProps['t']
@@ -52,7 +52,7 @@ function displayTitle(node: SessionNode, t: RowTranslate): string {
   return node.blank ? t('session.new') : (node.title || t('session.untitled'))
 }
 
-/** Localized compact relative time ("刚刚"/"5分钟" in zh, "now"/"5min" in en). */
+/** Localized compact relative time ("now"/"5min" in en). */
 function timeLabel(updatedAt: number, now: number, t: RowTranslate): string {
   const { unit, n } = relativeTime(updatedAt, now)
   return unit === 'now' ? t('time.now') : t(`time.${unit}`, { n })

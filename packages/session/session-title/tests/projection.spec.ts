@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { createUserMessage } from '@komova/kmv-llm'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionSeq as SessionSeqType } from '@komova/kmv-session'
+import AgentRegistry from '@komova/kmv-agent'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionTitleService from '@komova/kmv-session-title'
+import { brandString } from '@komova/kmv-brand'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import type { DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 
 const CONFIG = { fallbackMaxWords: 8, fallbackMaxBytes: 64, maxTitleBytes: 256 }
 
-async function harness(withTitleService: boolean): Promise<{ ctx: Context; session: Session }> {
+async function komova(withTitleService: boolean): Promise<{ ctx: Context; session: Session }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
@@ -47,14 +47,14 @@ function appendTitle(session: Session, title: string): SessionSeqType {
 
 describe('title projection unit', () => {
   it('serves null before the first title event', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const snapshot = ctx.sessionProjections.getProjections(session)
     expect(snapshot.values.title).toBeNull()
     expect(checkpointRowsOf(ctx, session).title).toEqual({ ver: 1, seq: -1, val: null })
   })
 
   it('serves the latest title last-wins and notifies the change feed with the causing seq', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const changes: { key: string; value: unknown; seq: SessionSeqType }[] = []
     ctx.sessionProjections.onChanged((_session, key, value, seq) => {
       changes.push({ key, value, seq })
@@ -74,7 +74,7 @@ describe('title projection unit', () => {
   })
 
   it('reads the version-1 string checkpoint format used by existing title caches', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const logged = appendTitle(session, 'Logged title')
 
     // A row at the log end is served as stored: the logged title stays unseen.
@@ -85,14 +85,14 @@ describe('title projection unit', () => {
   })
 
   it('folds titles already in the log when the service mounts late (lazy cell build)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     appendTitle(session, 'Pre-mount title')
     await ctx.plugin(SessionTitleService, CONFIG)
     expect(ctx.sessionProjections.getProjections(session).values.title).toBe('Pre-mount title')
   })
 
   it('has no title key without the title service, and drops it when the service unloads (HMR safety)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     expect('title' in ctx.sessionProjections.getProjections(session).values).toBe(false)
     const fiber = await ctx.plugin(SessionTitleService, CONFIG)
     appendTitle(session, 'Ephemeral')
@@ -102,7 +102,7 @@ describe('title projection unit', () => {
   })
 
   it('keeps thousands of title inputs as a bounded aggregate and checkpoints it', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     session.append('turn/start', { turn: 1 })
     for (let index = 0; index < 5_000; index++) {
       session.append('user/message', createUserMessage({
@@ -118,7 +118,7 @@ describe('title projection unit', () => {
   })
 
   it('rejects a version-matching checkpoint with inconsistent title input counters', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const checkpoint = checkpointRowsOf(ctx, session)
     const row = checkpoint.titleInput
     expect(row).toBeDefined()

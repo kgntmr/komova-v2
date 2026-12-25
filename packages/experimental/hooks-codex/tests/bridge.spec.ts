@@ -1,20 +1,20 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { createLiveSession, provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import { createLiveSession, provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as HooksCodex from '@deepseek-ai/dsh-hooks-codex'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { LocalBashExecutor } from '@komova/kmv-bash-local'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as HooksCodex from '@komova/kmv-hooks-codex'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
 /**
@@ -31,7 +31,7 @@ afterEach(async () => {
 })
 
 function configDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-hooks-codex-'))
+  const dir = mkdtempSync(join(tmpdir(), 'kmv-hooks-codex-'))
   dirs.push(dir)
   return dir
 }
@@ -45,7 +45,7 @@ function writeHooks(dir: string, hooks: unknown): void {
   writeFileSync(join(dir, 'hooks.json'), JSON.stringify({ hooks }))
 }
 
-async function harness(dir: string, adapter: MockAdapter, beforeHooks?: (ctx: Context) => void): Promise<Context> {
+async function komova(dir: string, adapter: MockAdapter, beforeHooks?: (ctx: Context) => void): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   provideWorkingDirectoryFixture(ctx)
@@ -81,7 +81,7 @@ describe('unmatched hooks and directory recovery', () => {
   ])('does not validate a missing directory when no hook command will run', async (hooks) => {
     const dir = configDir()
     writeHooks(dir, hooks)
-    const ctx = await harness(dir, new MockAdapter([]))
+    const ctx = await komova(dir, new MockAdapter([]))
     const ensure = vi.spyOn(ctx.get('workingDirectory')!, 'ensure')
       .mockRejectedValue(new Error('original directory is missing'))
     try {
@@ -109,7 +109,7 @@ describe('hooks-codex bridge', () => {
     const dir = configDir()
     const capture = script(dir, 'resume.sh', '#!/usr/bin/env bash\necho "resumed context"\n')
     writeHooks(dir, { SessionStart: [{ matcher: 'resume', hooks: [{ type: 'command', command: capture }] }] })
-    const ctx = await harness(dir, new MockAdapter([]))
+    const ctx = await komova(dir, new MockAdapter([]))
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('registry-resume') })
     const inject = vi.fn()
     const agent = { id: session.id, session, ctx, inject } as unknown as Agent
@@ -129,7 +129,7 @@ describe('hooks-codex bridge', () => {
     writeHooks(dir, { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: deny }] }] })
 
     const adapter = new MockAdapter([toolCallResponse('c1', 'Bash', { command: 'ls' }), textResponse('done')])
-    const ctx = await harness(dir, adapter)
+    const ctx = await komova(dir, adapter)
     let ran = false
     ctx.tools.register(defineContentToolFixture({ name: 'Bash', description: 'b', parameters: { command: { type: 'string' } }, async execute() { ran = true; return [{ type: 'text', text: 'no' }] } }))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -152,7 +152,7 @@ describe('hooks-codex bridge', () => {
     writeHooks(dir, { Stop: [{ matcher: '[', hooks: [{ type: 'command', command: cont }] }] })
 
     const adapter = new MockAdapter([textResponse('first answer'), textResponse('second answer after goal')])
-    const ctx = await harness(dir, adapter)
+    const ctx = await komova(dir, adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -169,7 +169,7 @@ describe('hooks-codex bridge', () => {
     writeHooks(dir, { UserPromptSubmit: [{ hooks: [{ type: 'command', command: slow }] }] })
 
     const adapter = new MockAdapter([textResponse('must not run')])
-    const ctx = await harness(dir, adapter)
+    const ctx = await komova(dir, adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('cancel-prompt-hook'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'cancel the hook' }], source: { kind: 'user' } }))
     await waitFor(() => existsSync(marker))
@@ -192,7 +192,7 @@ describe('hooks-codex bridge', () => {
     writeHooks(dir, { SubagentStop: [{ hooks: [{ type: 'command', command: s }] }] })
 
     const adapter = new MockAdapter([textResponse('fine')])
-    const ctx = await harness(dir, adapter)
+    const ctx = await komova(dir, adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -202,7 +202,7 @@ describe('hooks-codex bridge', () => {
   it('a missing config registers no hooks and does not crash', async () => {
     const dir = configDir() // no hooks.json written
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(dir, adapter)
+    const ctx = await komova(dir, adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)
@@ -217,7 +217,7 @@ describe('hooks-codex bridge', () => {
     })
     const adapter = new MockAdapter([textResponse('ok')])
     const warn = vi.fn()
-    const ctx = await harness(dir, adapter, (ctx) => { ctx.logger.warn = warn as never })
+    const ctx = await komova(dir, adapter, (ctx) => { ctx.logger.warn = warn as never })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('invalid-codex-matcher'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
     await waitForIdle(ctx, agent)

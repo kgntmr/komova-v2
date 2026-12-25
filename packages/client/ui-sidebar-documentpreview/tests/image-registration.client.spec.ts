@@ -1,12 +1,12 @@
 /** Image metadata, keyed slot, dictionary, and disposal registration. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
 import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { ImageBody } from '../src/client/image/ImageBody.tsx'
 import { apply, BINARY_IMAGE_EXTENSIONS, IMAGE_BODY_ID, IMAGE_EXTENSIONS, imageBodyDefinition } from '../src/client/image/index.ts'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/image/locales.ts'
+import { en } from '../src/client/image/locales.ts'
 import type { ImageBodyInjected } from '../src/client/image/ImageBody.tsx'
 import type { ZoomStore } from '../src/client/zoom/store.ts'
 
@@ -66,7 +66,7 @@ describe('image registration', () => {
       expect(registry.candidates(`ASSET.${extension}`).map(entry => entry.id)).toEqual([IMAGE_BODY_ID])
     }
     expect(registry.getSnapshot()[0]?.title()).toBe(en.title)
-    expect(dictionaries.get('sidebarImage')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+    expect(dictionaries.get('sidebarImage')).toEqual({ en })
     expect(register).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       name: 'sidebar.right.tab.document', key: IMAGE_BODY_ID, locale: 'sidebarImage',
     }), ImageBody)

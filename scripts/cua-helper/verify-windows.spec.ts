@@ -17,7 +17,7 @@ vi.mock('../release/process.ts', async importOriginal => ({
 
 const commit = capture('git', ['rev-parse', 'HEAD'], { cwd: import.meta.dirname })
 const prefix = 'package/native/bin/win-x64/'
-const exe = 'dsh-cua-windows.exe'
+const exe = 'kmv-cua-windows.exe'
 const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex')
 
 // Encode entries directly so the host filesystem cannot collapse duplicate or case-variant paths.
@@ -32,7 +32,7 @@ function archive(change = '') {
     new Header({ path, type: linkpath ? 'SymbolicLink' : type, linkpath, size }).encode(header)
     chunks.push(header, Buffer.from(text), Buffer.alloc((512 - size % 512) % 512))
   }
-  add('package/package.json', JSON.stringify({ name: '@deepseek-ai/dsh-cua-windows', version: '1.0.0' }))
+  add('package/package.json', JSON.stringify({ name: '@komova/kmv-cua-windows', version: '1.0.0' }))
   const receipt = JSON.stringify({
     schemaVersion: 1, platform: 'windows', architecture: 'x64', executable: exe,
     commit: change === 'commit' ? '0'.repeat(40) : commit, signing: change === 'unsigned' ? 'unsigned' : 'authenticode',
@@ -73,11 +73,11 @@ it.each([
 
 it('rejects a changed provider in publish-order.txt even with a valid filename match beside it', async () => {
   const { root } = archive('executable')
-  const decoy = join(root, 'deepseek-ai-dsh-cua-windows-1.0.0.tgz')
+  const decoy = join(root, 'komova-kmv-cua-windows-1.0.0.tgz')
   copyFileSync(archive().file, decoy)
   verifyWindowsHelperTarball(decoy, { commit })
   writeFileSync(join(root, 'publish-order.txt'), 'provider.tgz\n')
-  await expect(publishRelease('dsh', root)).rejects.toThrow('Windows CUA executable or file list differs')
+  await expect(publishRelease('kmv', root)).rejects.toThrow('Windows CUA executable or file list differs')
   expect(attempt).not.toHaveBeenCalled()
   expect(attemptEchoed).not.toHaveBeenCalled()
 })

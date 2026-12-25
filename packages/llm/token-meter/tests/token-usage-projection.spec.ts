@@ -1,21 +1,21 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { TokenUsage } from '@deepseek-ai/dsh-llm'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ContextPressureProjection, TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RetryId } from '@deepseek-ai/dsh-llm-retry/types'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { createMessage, createUserMessage } from '@komova/kmv-llm'
+import type { TokenUsage } from '@komova/kmv-llm'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { ContextPressureProjection, TokenUsageProjection } from '@komova/kmv-token-meter/client'
+import { brandString } from '@komova/kmv-brand'
+import type { RetryId } from '@komova/kmv-llm-retry/types'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -28,7 +28,7 @@ const ZERO: TokenUsageProjection = {
   cacheWriteTokens: 0,
 }
 
-async function harness(): Promise<{
+async function komova(): Promise<{
   ctx: Context
   session: Session
   meterFiber: Awaited<ReturnType<Context['plugin']>>
@@ -38,7 +38,7 @@ async function harness(): Promise<{
   await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   const meterFiber = await ctx.plugin(TokenMeter)
-  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('token-usage-harness') }), meterFiber }
+  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('token-usage-komova') }), meterFiber }
 }
 
 /** A checkpoint replay runs through a Memory provider owned by the calling test, with the token meter registered alone. */
@@ -127,7 +127,7 @@ function appendSummaryMeter(ctx: Context, session: Session, start: SessionSeq, e
 
 describe('tokenUsage session projection', () => {
   it('serves zero buckets without usage samples', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     expect(projected(ctx, session)).toEqual(ZERO)
     session.append('llm/retry-started', {
       retryId: brandString<RetryId>('token-meter-no-usage-retry'),
@@ -139,7 +139,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('does not count a usage chunk and identical final usage twice', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const changes: unknown[] = []
     ctx.sessionProjections.onChanged((_session, key, value) => {
       if (key === 'tokenUsage') changes.push(value)
@@ -169,7 +169,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('replaces an earlier same-step chunk sample with the final usage', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, {
       inputTokens: 10,
@@ -192,7 +192,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('accumulates retried attempts while replacing samples within each attempt', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const retryId = brandString<RetryId>('token-meter-retry')
     session.append('turn/start', { turn: 1 })
     startStep(session, 1, 1)
@@ -248,7 +248,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('adds the step\'s next attempt after an attempt that reached its finish chunk', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     session.append('turn/start', { turn: 1 })
     startStep(session, 1, 1)
     // A streamed sample of the attempt that the finished attempt record repeats.
@@ -281,7 +281,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('accumulates disjoint buckets across steps without adding reasoning twice', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, {
       inputTokens: 10,
@@ -318,7 +318,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('retains a usage chunk when the request produces no final assistant message', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, { inputTokens: 9, outputTokens: 1 }, 1, 1)
     session.append('step/end', { turn: 1, step: 1 })
@@ -331,7 +331,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('does not erase historical billing when the visible surface is replaced', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, { inputTokens: 12, outputTokens: 3 }, 1, 1)
     finalUsage(session, { inputTokens: 12, outputTokens: 3 }, 1, 1)
@@ -357,7 +357,7 @@ describe('tokenUsage session projection', () => {
   })
 
   it('unregisters with the token-meter fiber and restores from a JSON checkpoint', async () => {
-    const { ctx, session, meterFiber } = await harness()
+    const { ctx, session, meterFiber } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, { inputTokens: 8, outputTokens: 2, cacheReadTokens: 5 }, 1, 1)
     const checkpoint = JSON.parse(JSON.stringify(checkpointRowsOf(ctx, session))) as CheckpointRows
@@ -425,19 +425,19 @@ function appendAssistant(
 
 describe('contextPressure session projection', () => {
   it('serves no pressure or capacity for an empty log', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     expect(ctx.tokenMeter.contextPressure(session)).toEqual({})
   })
 
   it('does not synthesize zero pressure before a provider usage sample', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     recordContext(session, 'small', 64_000)
     expect(ctx.tokenMeter.contextPressure(session)).toEqual({ contextWindow: 64_000 })
   })
 
   it('sums prompt-side buckets and excludes response output', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, {
       inputTokens: 100,
@@ -452,7 +452,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('replaces pressure with the newest request rather than accumulating', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     usageChunk(session, { inputTokens: 100, outputTokens: 10 }, 1, 1)
     finalUsage(session, { inputTokens: 100, outputTokens: 10 }, 1, 1)
@@ -462,7 +462,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('carries the newest recorded capacity and replaces it on a model switch', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     recordContext(session, 'small', 64_000)
     usageChunk(session, { inputTokens: 100, outputTokens: 10 }, 1, 1)
@@ -476,7 +476,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('removes an older capacity when the newest route advertises none', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     recordContext(session, 'small', 64_000)
     usageChunk(session, { inputTokens: 100, outputTokens: 10 }, 1, 1)
@@ -487,7 +487,7 @@ describe('contextPressure session projection', () => {
   it('pushes no change for unrelated events or a restated capacity', async () => {
     // The registry gates its change feed on Object.is, so a unit that rebuilt
     // state for an event it does not care about would push phantom updates.
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     startStep(session, 1, 1)
     recordContext(session, 'small', 64_000)
     usageChunk(session, { inputTokens: 100, outputTokens: 10 }, 1, 1)
@@ -505,7 +505,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('restores from a JSON checkpoint and unregisters with the token-meter fiber', async () => {
-    const { ctx, session, meterFiber } = await harness()
+    const { ctx, session, meterFiber } = await komova()
     startStep(session, 1, 1)
     recordContext(session, 'small', 64_000)
     usageChunk(session, { inputTokens: 42, outputTokens: 2 }, 1, 1)
@@ -526,7 +526,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('carries the sample forward over surface growth and a compaction', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     recordContext(session, 'large', 128_000)
     const question = appendUser(session, 'a first question worth a few tokens')
     startStep(session, 1, 1)
@@ -560,7 +560,7 @@ describe('contextPressure session projection', () => {
   })
 
   it.each(['start', 'end'] as const)('rejects a shadow claim with a mismatched %s endpoint', async (endpoint) => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     try {
       const first = appendUser(session, 'first')
       const last = appendUser(session, 'last')
@@ -576,7 +576,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('folds a replacement without a claim at zero', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const question = appendUser(session, 'a question from an unmetered log')
     startStep(session, 1, 1)
     usageChunk(session, { inputTokens: 100, outputTokens: 1 }, 1, 1)
@@ -595,7 +595,7 @@ describe('contextPressure session projection', () => {
   })
 
   it('clamps a projection that heuristic error drove below zero', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     recordContext(session, 'large', 128_000)
     const question = appendUser(session, 'a question long enough to outprice the sample'.repeat(4))
     startStep(session, 1, 1)

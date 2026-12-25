@@ -2,7 +2,7 @@
  * Parses untrusted time text into results. Callers must validate zones and calendar fields before
  * resolveLocalInstant, which throws RangeError on invalid inputs. Temporal handles offset transitions.
  * @see [Entry point](../README.md#entry-point)
- * @module @deepseek-ai/dsh-util-time
+ * @module @komova/kmv-util-time
  */
 
 import { Temporal } from '@js-temporal/polyfill'

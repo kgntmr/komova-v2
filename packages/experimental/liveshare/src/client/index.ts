@@ -3,27 +3,27 @@
  *
  * The served viewer page is the owner's own Web shell with every owner plugin, so this one face
  * decides which half it mounts from the page global the Relay's carrier installs
- * (`__DSH_LIVESHARE_VIEWER__`): absent on the owner's page, present on a viewer page.
+ * (`__KMV_LIVESHARE_VIEWER__`): absent on the owner's page, present on a viewer page.
  *
  * The owner half mounts the generated `liveshareShares` Remote before it contributes the header
  * action, because that action and its dialogs address every share-management call through it.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import liveshareSharesRemote from '@deepseek-ai/dsh-experimental-liveshare/remote'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session/types'
+import liveshareSharesRemote from '@komova/kmv-experimental-liveshare/remote'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
 import { LIVESHARE_VIEWER_GLOBAL } from '../viewer-channel.ts'
 import { LiveshareShareAction } from './ShareAction.tsx'
 import type { OwnerShares } from './owner-shares.ts'
 import { forgetOwnerDisplay, rememberOwnerIdentity } from './owner-display.ts'
 import { setManagedShareOpener } from './share-navigation.ts'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type LiveshareKey } from './locales.ts'
+import { en, NS, type LiveshareKey } from './locales.ts'
 import { SharedSessionOrigin, shareViewerAuthor } from './user-origin.tsx'
 import * as viewerBrand from './viewer-brand.tsx'
 import * as viewerImages from './viewer-images.ts'
@@ -32,7 +32,7 @@ import * as viewerPermission from './viewer-permission.tsx'
 import * as viewerSession from './viewer-session-plugin.ts'
 import * as viewerSessionRow from './viewer-session-row.tsx'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     liveshare: LiveshareKey
   }
@@ -65,7 +65,7 @@ function isViewerPage(): boolean {
  */
 export async function apply(ctx: ClientContext): Promise<() => Promise<void>> {
   // The viewer plugins are children of this face, so this one registration outlives every one of them.
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'liveshare: browser dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'liveshare: browser dictionaries')
   // The shared Session's attributed messages reach both pages through the same durable source, so
   // one registration supplies Chat's origin seat on either face. Declaration-aware injection makes
   // this independent of whether Chat's user renderer is already registered.

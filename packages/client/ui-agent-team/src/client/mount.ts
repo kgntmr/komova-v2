@@ -1,23 +1,23 @@
 /** Source-safe task-board browser registration. */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-model-selection/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context as ClientContext } from '@komova/cordis'
+import type {} from '@komova/kmv-api-session-controller/client'
+import type { SessionPanelActivityItem } from '@komova/kmv-client-ui-session-panel/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-ui-model-selection/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { SessionId } from '@komova/kmv-session/types'
 import { TeamDisableConfirmation, type TeamDisableConfirmationInjected, type TeamDisableRequest } from './TeamDisableConfirmation.tsx'
 import { TeamModePane, TeamModeToggle, type TeamModePaneInjected } from './TeamModeToggle.tsx'
 import { TeamModelIcon } from './TeamModelIcon.tsx'
 import { teamActivities, TeamTaskContent } from './TeamBoard.tsx'
 import { TeamCommandRow } from './TeamCommandRow.tsx'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type TeamKey } from './locales.ts'
+import { en, NS, type TeamKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Shared task-board copy. */
     'agent-team': TeamKey
@@ -33,7 +33,7 @@ export const inject = ['slots', 'locale']
  * @param ctx - Client Context carrying the injected locale and slot services.
  */
 export function registerAgentTeamUi(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'client-ui-agent-team: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'client-ui-agent-team: dictionaries')
   const t = ctx.locale.bind(NS)
   ctx.slots.inject('conversation.chat.commandview', () => ctx.slots.register({
     name: 'conversation.chat.commandview', key: 'team', locale: NS,

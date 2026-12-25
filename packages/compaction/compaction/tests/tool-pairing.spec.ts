@@ -1,16 +1,16 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { compactCheckpointSource, toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionEvent, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { compactCheckpointSource, toolPairingBalancedAfter, toolPairingBalancedBefore } from '@komova/kmv-compaction'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session-store'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { SessionEvent, SessionSeq as SessionSeqType } from '@komova/kmv-session'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

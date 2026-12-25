@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { type JobId, JobRegistry } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { JobEvents, JobOutputRead, JobRead, JobSpec, JobStatus, JobView } from '@deepseek-ai/dsh-jobs'
-import type { SessionActivity } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
+import { type JobId, JobRegistry } from '@komova/kmv-jobs'
+import { brandString } from '@komova/kmv-brand'
+import type { JobEvents, JobOutputRead, JobRead, JobSpec, JobStatus, JobView } from '@komova/kmv-jobs'
+import type { SessionActivity } from '@komova/kmv-workspace'
 
 interface Row {
   readonly id: string
@@ -81,7 +81,7 @@ class ScriptedJobRegistry extends JobRegistry {
   }
 }
 
-async function harness(): Promise<{ ctx: Context; jobs: ScriptedJobRegistry }> {
+async function komova(): Promise<{ ctx: Context; jobs: ScriptedJobRegistry }> {
   const ctx = new Context()
   await ctx.plugin(ScriptedJobRegistry)
   return { ctx, jobs: ctx.jobs as ScriptedJobRegistry }
@@ -100,7 +100,7 @@ const other = brandString<SessionId>('other')
 
 describe('Job archive admission', () => {
   it('reports the running or stopping jobs the session owns, never unowned, foreign, or settled ones', async () => {
-    const { ctx, jobs } = await harness()
+    const { ctx, jobs } = await komova()
     jobs.rows.push(
       { id: 'bash-1', label: 'pnpm run build', owner, status: 'running' },
       { id: 'bash-2', label: 'pnpm test', owner, status: 'stopping' },
@@ -117,7 +117,7 @@ describe('Job archive admission', () => {
   })
 
   it('kills each owned live job with the archive reason and keeps going when one producer refuses', async () => {
-    const { ctx, jobs } = await harness()
+    const { ctx, jobs } = await komova()
     jobs.rows.push(
       { id: 'bash-1', label: 'stubborn', owner, status: 'running' },
       { id: 'bash-2', label: 'quiet', owner, status: 'running' },

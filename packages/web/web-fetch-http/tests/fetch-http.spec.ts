@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { AddressInfo, createServer as createNetServer } from 'node:net'
-import { Context } from '@deepseek-ai/cordis'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import { HttpFetchProvider, LOCAL_FETCH_PROVIDER_ID } from '@deepseek-ai/dsh-web-fetch-http'
-import type { HttpFetchLimits } from '@deepseek-ai/dsh-web-fetch-http'
-import * as fetchPlugin from '@deepseek-ai/dsh-web-fetch-http'
+import { Context } from '@komova/cordis'
+import WebRuntime from '@komova/kmv-web'
+import { HttpFetchProvider, LOCAL_FETCH_PROVIDER_ID } from '@komova/kmv-web-fetch-http'
+import type { HttpFetchLimits } from '@komova/kmv-web-fetch-http'
+import * as fetchPlugin from '@komova/kmv-web-fetch-http'
 import {
   classifyContentType,
   decoderForCharset,
@@ -239,7 +239,7 @@ describe('HttpFetchProvider charset recovery', () => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk' })
       res.end(Buffer.from([0xD6, 0xD0, 0xCE, 0xC4]))
     }
-    expect((await provider().fetch({ url: base })).body.content).toBe('中文')
+    expect((await provider().fetch({ url: base })).body.content).toBe('English')
   })
 
   it('keeps replacement decoding for a single declared charset', async () => {
@@ -251,16 +251,16 @@ describe('HttpFetchProvider charset recovery', () => {
   })
 
   it.each([
-    ['中文', 5, true],
-    ['中文', 3, true],
-    ['中', 3, false],
+    ['English', 5, true],
+    ['English', 3, true],
+    ['Medium', 3, false],
   ] as const)('returns complete UTF-8 characters for %j with byte cap %i (truncated: %s)', async (body, maxResponseBytes, truncated) => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk,utf-8' })
       res.end(body)
     }
     const result = await provider({ maxResponseBytes }).fetch({ url: base })
-    expect(result.body.content).toBe('中')
+    expect(result.body.content).toBe('Medium')
     expect(result.truncated).toBe(truncated)
   })
 

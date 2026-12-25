@@ -27,7 +27,7 @@ export interface RuntimeTarget {
   readonly node?: { readonly path: string; readonly version: string }
 }
 
-const posixWithoutUname = 'DSH_POSIX_UNAME_UNAVAILABLE'
+const posixWithoutUname = 'KMV_POSIX_UNAME_UNAVAILABLE'
 const posixProbe = `system=$(uname -s) && machine=$(uname -m) || { printf '%s\\n' '${posixWithoutUname}'; exit 1; }
 printf '%s\\n' "$system" "$machine"
 if [ "$system" = Linux ]; then
@@ -175,7 +175,7 @@ function installerArguments(target: RuntimeTarget, operation: RuntimeOperation):
  */
 export function runtimeCommand(target: RuntimeTarget, operation: RuntimeOperation): string {
   const args = installerArguments(target, operation)
-  if (target.platform !== 'win32') return ['sh', '-c', POSIX_NODE_INSTALLER, 'dsh-node-installer', ...args].map(shellQuote).join(' ')
+  if (target.platform !== 'win32') return ['sh', '-c', POSIX_NODE_INSTALLER, 'kmv-node-installer', ...args].map(shellQuote).join(' ')
   // The command carries the installer deflated: in plain text it exceeds the cmd.exe line once encoded for -EncodedCommand.
   // Deflating per command keeps module evaluation free of zlib, which browser-worker deployments of this module lack.
   const installer = deflateRawSync(WINDOWS_NODE_INSTALLER, { level: 9 }).toString('base64')

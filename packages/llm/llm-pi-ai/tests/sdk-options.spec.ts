@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { StreamChunk } from '@komova/kmv-llm'
 
 const streamSimple = vi.hoisted(() => vi.fn())
 
@@ -51,7 +51,7 @@ describe('pi-ai SDK retry boundary', () => {
     expect(streamSimple).toHaveBeenCalledOnce()
     expect(streamSimple.mock.calls[0]?.[2]).toMatchObject({ maxRetries: 0, apiKey: 'test-key' })
     // pi-ai reports a setup failure as a terminal in-stream error rather than
-    // throwing, which the converter turns into the harness error finish.
+    // throwing, which the converter turns into Komova error finish.
     expect(chunks.at(-1)).toMatchObject({
       type: 'finish',
       reason: { kind: 'error', failure: { message: 'mock SDK boundary' } },

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook } from '@komova/kmv-client-test-runtime'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MarkdownDelegateProvider } from '../src/client/index.ts'
@@ -47,7 +47,7 @@ describe('Markdown file links', () => {
     ['../docs/My%20Notes.md#L24-L30', '../docs/My Notes.md', { line: 24 }],
     ['C:/work/file.ts#L2', 'C:/work/file.ts', { line: 2 }],
     ['C:%5Cwork%5Cfile.ts', 'C:\\work\\file.ts', undefined],
-    ['docs/%E4%B8%AD%E6%96%87.md', 'docs/中文.md', undefined],
+    ['docs/%E4%B8%AD%E6%96%87.md', 'docs/English.md', undefined],
     ['file%23name%3F.txt', 'file#name?.txt', undefined],
   ])('opens %s through the preview callback', (target, path, options) => {
     const openFile = vi.fn()
@@ -64,7 +64,7 @@ describe('Markdown file links', () => {
   })
 
   it.each([
-    ['D:\\dsh\\toc-agent\\.deploy\\notes.md', 'D:\\dsh\\toc-agent\\.deploy\\notes.md', undefined],
+    ['D:\\kmv\\toc-agent\\.deploy\\notes.md', 'D:\\kmv\\toc-agent\\.deploy\\notes.md', undefined],
     ['<D:\\My Files\\.config\\a_b.md>', 'D:\\My Files\\.config\\a_b.md', undefined],
     ['D:\\.deploy\\notes.md#L4', 'D:\\.deploy\\notes.md', { line: 4 }],
     ['D:/repo\\.github\\ci.yml', 'D:/repo\\.github\\ci.yml', undefined],

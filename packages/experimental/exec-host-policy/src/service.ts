@@ -7,22 +7,22 @@
  * @module
  */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { WorkingDirectoryHost, WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import { Service, type Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { KomovaError } from '@komova/kmv-llm'
+import type { Session } from '@komova/kmv-session'
+import type { WorkingDirectoryHost, WorkingDirectoryService } from '@komova/kmv-working-directory'
 import type { ExecHostAliases } from './aliases.ts'
 import { sameMachine, type AllowedHost, type ExecHostSelection } from './selection.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     execHostPolicy: ExecHostPolicyService
   }
 }
 
 /** A caller named a list or a host a Session's tool calls cannot use. */
-export class ExecHostSelectionError extends HarnessError {
+export class ExecHostSelectionError extends KomovaError {
   /** @param message - the refused list or host and what is wrong with it. */
   constructor(message: string) {
     super(message, 'EXEC_HOST_SELECTION_INVALID')

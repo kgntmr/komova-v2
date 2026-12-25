@@ -9,7 +9,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { NativeCommandRunner } from '@deepseek-ai/dsh-native-command'
+import type { NativeCommandRunner } from '@komova/kmv-native-command'
 import { OPEN_IN_APP_CATALOG, type OpenInAppApp } from '../src/catalog.ts'
 import {
   execCommand, launchDetachedApp, launchResolved, parseDesktopEntry, parseRegistryDump, resolveInternals,
@@ -26,7 +26,7 @@ afterEach(async () => {
 })
 
 async function tempRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-open-in-app-spec-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-open-in-app-spec-'))
   roots.push(root)
   return root
 }
@@ -469,7 +469,7 @@ describe('registry and desktop parsing', () => {
     const dump = [
       'ignored preamble',
       'HKEY_CURRENT_USER\\...\\App Paths\\Code.exe',
-      '    (默认)    REG_SZ    C:\\Code.exe',
+      '    (Default)    REG_SZ    C:\\Code.exe',
       '    Path    REG_EXPAND_SZ    %LOCALAPPDATA%\\Code',
       '    Flags    REG_DWORD    0x1',
       '',
@@ -660,7 +660,7 @@ describe('launchDetachedApp', () => {
   })
 
   it('rejects a spawn failure, carrying the ENOENT code', async () => {
-    await expect(launchDetachedApp('dsh-definitely-missing-launcher', [], { watchMs: TIMEOUT_MS }))
+    await expect(launchDetachedApp('kmv-definitely-missing-launcher', [], { watchMs: TIMEOUT_MS }))
       .rejects.toMatchObject({ code: 'ENOENT' })
   })
 

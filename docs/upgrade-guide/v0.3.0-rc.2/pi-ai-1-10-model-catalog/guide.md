@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-Upgrading pi-ai from 1.9.0 to 1.10.0 removes the following entries from the built-in chat catalog. DSH reports missing entries in stored `modelOverrides` and rejects new overrides for these IDs.
+Upgrading pi-ai from 1.9.0 to 1.10.0 removes the following entries from the built-in chat catalog. Komova reports missing entries in stored `modelOverrides` and rejects new overrides for these IDs.
 
 | Provider | Removed model IDs |
 |---|---|
@@ -20,7 +20,7 @@ Upgrading pi-ai from 1.9.0 to 1.10.0 removes the following entries from the buil
 | `radius` | `balanced`, `cheap`, `claude-opus-4-5`, `gemini-4-argon`, `precise` |
 | `vercel-ai-gateway` | `openai/gpt-5-batch`, `openai/gpt-5-fast`, `openai/gpt-5-mini-batch`, `openai/gpt-5-mini-fast`, `openai/gpt-5-nano-batch`, `openai/gpt-5-pro`, `openai/gpt-5-pro-batch`, `openai/o3`, `openai/o3-fast`, `openai/o3-pro` |
 
-An explicit `models` entry containing only a removed ID loses its catalog defaults. Without route overrides, DSH cannot infer the protocol on `github-copilot`, `opencode` or `openrouter`, and lacks a `baseURL` on `radius`. On `huggingface` and `vercel-ai-gateway`, the entry still resolves with route defaults and no declared reasoning support. Catalog removal alone does not establish whether the endpoint still serves the model.
+An explicit `models` entry containing only a removed ID loses its catalog defaults. Without route overrides, Komova cannot infer the protocol on `github-copilot`, `opencode` or `openrouter`, and lacks a `baseURL` on `radius`. On `huggingface` and `vercel-ai-gateway`, the entry still resolves with route defaults and no declared reasoning support. Catalog removal alone does not establish whether the endpoint still serves the model.
 
 On `openrouter`, `maxTokens` decreases for `google/gemini-4-argon:batch`, `stepfun/step-5`, `tencent/hy4`, `z-ai/glm-5.3-flash`, `qwen/qwen3-next-80b-a3b-instruct`, `qwen/qwen3.5-397b-a17b`. The `contextWindow` of `stepfun/step-5` also decreases from 1,048,576 to 1,000,000 tokens.
 
@@ -28,6 +28,6 @@ On `baseten`, `deepseek-ai/DeepSeek-V4.1-Flash-1017` and `deepseek-ai/DeepSeek-V
 
 ## Migration
 
-1. In Settings → Models, check each affected provider. Replace removed IDs in your default model, presets and affected Sessions. DSH does not substitute another model automatically.
+1. In Settings → Models, check each affected provider. Replace removed IDs in your default model, presets and affected Sessions. Komova does not substitute another model automatically.
 2. In `cordis.patch.yml` and other profile patches, remove stale `providers.<provider>.modelOverrides.<id>` entries and update `providers.<provider>.models`. To keep a model the endpoint still serves, confirm its protocol and capabilities and [configure a custom route](../../../../packages/llm/llm-pi-ai/README.md) if necessary.
 3. Check explicit `maxTokens`, `contextWindow` and `reasoning` settings against the selected model. Restart the profile, check for model diagnostics and send a short prompt on each affected route.

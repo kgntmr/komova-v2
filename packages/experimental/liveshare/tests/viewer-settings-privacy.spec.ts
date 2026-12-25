@@ -5,14 +5,14 @@
  * non-owner Peer only to the actions this package's `share-viewer` policy binds, so the Owner's
  * configuration services never run for it.
  */
-import { Context } from '@deepseek-ai/cordis'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import SettingsController from '@deepseek-ai/dsh-api-settings-controller'
-import { Peer, type ConnectionRpcResult } from '@deepseek-ai/dsh-client-connection'
-import type { SettingsDescriptor } from '@deepseek-ai/dsh-settings'
-import { Remote, TypertRemoteService, type PeerScope, type Principal } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import TypertGateway from '@komova/kmv-api-gateway'
+import SettingsController from '@komova/kmv-api-settings-controller'
+import { Peer, type ConnectionRpcResult } from '@komova/kmv-client-connection'
+import type { SettingsDescriptor } from '@komova/kmv-settings'
+import { Remote, TypertRemoteService, type PeerScope, type Principal } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createViewerAccessPolicy } from '../src/host/viewer-access-policy.ts'
 import type { ForkShareState } from '../src/host/fork-policy.ts'
@@ -41,7 +41,7 @@ class CommandsFixture extends TypertRemoteService {
   }
 }
 
-async function harness(mode: 'view' | 'write' = 'view') {
+async function komova(mode: 'view' | 'write' = 'view') {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(TypertRegistry)
@@ -110,7 +110,7 @@ async function harness(mode: 'view' | 'write' = 'view') {
 
 describe('shared reader configuration privacy', () => {
   it.each(['view', 'write'] as const)('refuses global reads in %s without running the Owner\u2019s configuration services', async (mode) => {
-    const { read, describeSettings } = await harness(mode)
+    const { read, describeSettings } = await komova(mode)
     for (const method of ['settings/describe', 'credentials/describe']) {
       const answer = await read(method)
       expect(answer).toMatchObject({ status: 200, body: { result: {
@@ -122,13 +122,13 @@ describe('shared reader configuration privacy', () => {
   })
 
   it('keeps an allowed page read available to the same reader', async () => {
-    const { read, commands } = await harness()
+    const { read, commands } = await komova()
     expect(await read('commands/list')).toMatchObject({ status: 200, body: { result: { ok: true, value: [] } } })
     expect(commands.callers).toEqual([{ kind: 'share-viewer', shareId: 'share', actor }])
   })
 
   it('leaves the normal Owner settings endpoint unchanged', async () => {
-    const { ctx, rpc } = await harness()
+    const { ctx, rpc } = await komova()
     const owner = new Peer(ctx, { principal: { kind: 'owner' } })
     expect(await rpc('settings/describe', { args: {} }, AbortSignal.timeout(10_000), owner)).toMatchObject({
       ok: true,

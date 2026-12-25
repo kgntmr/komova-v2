@@ -2,12 +2,12 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
+import type { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
+import { JsonStorageBackend } from '@komova/kmv-storage-json'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { harness, storedUnit } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { komova, storedUnit } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -22,9 +22,9 @@ afterEach(async () => {
 })
 
 it('reopens Host tasks of every target kind byte-identical without activating a Session', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-targets-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-schedule-targets-'))
   roots.push(root)
-  const setup = () => harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const setup = () => komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   const first = await setup()
   const owner = brandString<SessionId>('restart-owner')
   const created = [

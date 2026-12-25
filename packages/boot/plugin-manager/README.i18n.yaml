@@ -5,66 +5,66 @@
 /:
   en: 65283627208ef4c9
   zh: aa3f833ec24bb65a
-/deepseek-ai-dsh-plugin-manager:
-  en: e6cbfe169f5fb57b
-  zh: be378036d645a242
-/deepseek-ai-dsh-plugin-manager/summary:
+/komova-kmv-plugin-manager:
+  en: 366b4478b09fc0ea
+  zh: 39d1a50f7248a058
+/komova-kmv-plugin-manager/summary:
   en: d6afcaa1594efcdb
   zh: 459cb6ac0dcb2d46
-/deepseek-ai-dsh-plugin-manager/table-of-contents:
+/komova-kmv-plugin-manager/table-of-contents:
   en: 87679c51aa3693f5
   zh: 11684a48a5806afb
-/deepseek-ai-dsh-plugin-manager/use-this-package:
-  en: 9f6e50817bde5653
-  zh: b8493b9c452a0fa0
-/deepseek-ai-dsh-plugin-manager/use-this-package/version-compatibility-and-exemptions:
-  en: 483285658e267dd5
-  zh: 846bec2daac59a96
-/deepseek-ai-dsh-plugin-manager/use-this-package/configuration:
-  en: ccec56c785b3ca28
-  zh: b945f933888fc7cb
-/deepseek-ai-dsh-plugin-manager/use-this-package/bundle-detail-documents:
-  en: 306c297e011f0992
-  zh: c6e7da99c5827296
-/deepseek-ai-dsh-plugin-manager/understand-the-implementation:
-  en: 57c59ce9346b38a4
-  zh: 43187b17db33ab64
-/deepseek-ai-dsh-plugin-manager/further-exploration:
-  en: b151a14acbf93f00
-  zh: f304e2ea5c7c7d0f
-/deepseek-ai-dsh-plugin-manager/model-experience:
+/komova-kmv-plugin-manager/use-this-package:
+  en: 61f3a13e239ecbda
+  zh: 20b41a00d1e68d2b
+/komova-kmv-plugin-manager/use-this-package/version-compatibility-and-exemptions:
+  en: 0565b29c1a71e695
+  zh: c8859a172c528fe8
+/komova-kmv-plugin-manager/use-this-package/configuration:
+  en: 0e0c8f407476f74c
+  zh: 2779fc47fcaced54
+/komova-kmv-plugin-manager/use-this-package/bundle-detail-documents:
+  en: c4806acb3ba28196
+  zh: 8f3a6149e9e39015
+/komova-kmv-plugin-manager/understand-the-implementation:
+  en: a81e3f57424c50db
+  zh: 37a9c6d16efa3646
+/komova-kmv-plugin-manager/further-exploration:
+  en: 78d8d8c3c87b84ce
+  zh: a18a1939652488b4
+/komova-kmv-plugin-manager/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-plugin-manager/model-experience/management-tool:
+/komova-kmv-plugin-manager/model-experience/management-tool:
   en: 1815ec6ce56c80d4
   zh: 2d7ac75d3b25eb6b
-/deepseek-ai-dsh-plugin-manager/model-experience/management-tool/what-the-model-sees:
-  en: 9bb316cf4b47ba60
-  zh: 1c719feedf36e2f3
-/deepseek-ai-dsh-plugin-manager/model-experience/management-tool/token-effect:
+/komova-kmv-plugin-manager/model-experience/management-tool/what-the-model-sees:
+  en: 19188e5abd4bca49
+  zh: bd770fb2da80e8e5
+/komova-kmv-plugin-manager/model-experience/management-tool/token-effect:
   en: bc70208bd361dbcd
   zh: bb651d6066066c6c
-/deepseek-ai-dsh-plugin-manager/model-experience/management-tool/kv-cache-effect:
+/komova-kmv-plugin-manager/model-experience/management-tool/kv-cache-effect:
   en: c29f60be7f3edc1a
   zh: d9b9388b96ef95cc
-/deepseek-ai-dsh-plugin-manager/model-experience/plugin-references:
+/komova-kmv-plugin-manager/model-experience/plugin-references:
   en: 4df89f1fd74b0103
   zh: 5d44e686e7250bf8
-/deepseek-ai-dsh-plugin-manager/model-experience/plugin-references/what-the-model-sees:
-  en: d6127a74592911cd
-  zh: c70ace1450a90dd9
-/deepseek-ai-dsh-plugin-manager/model-experience/plugin-references/token-effect:
+/komova-kmv-plugin-manager/model-experience/plugin-references/what-the-model-sees:
+  en: 84818f09b7ed2ceb
+  zh: f2e9c778a488cafa
+/komova-kmv-plugin-manager/model-experience/plugin-references/token-effect:
   en: 545a4c0b0964cbf7
   zh: dd0f53e1e439369a
-/deepseek-ai-dsh-plugin-manager/model-experience/plugin-references/kv-cache-effect:
+/komova-kmv-plugin-manager/model-experience/plugin-references/kv-cache-effect:
   en: 749f36747c9e0f91
   zh: d8f3920a3da2947d
-/deepseek-ai-dsh-plugin-manager/known-limitations-and-deferred-work:
-  en: 6ac5376855f976b2
-  zh: e8cc45b78ff0c577
-/deepseek-ai-dsh-plugin-manager/known-limitations-and-deferred-work/failure-behavior:
-  en: 3fde425e82bbd0f4
-  zh: 531e2365e7d67480
-/deepseek-ai-dsh-plugin-manager/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-plugin-manager/known-limitations-and-deferred-work:
+  en: 1d4aa5cb55c80413
+  zh: 02bf1172febb0a34
+/komova-kmv-plugin-manager/known-limitations-and-deferred-work/failure-behavior:
+  en: 5d8636c4e94305c2
+  zh: 1f91c12bf82de19a
+/komova-kmv-plugin-manager/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

@@ -1,10 +1,10 @@
 /** Sequential commits retain known effects and distinguish unchanged from uncertain failures. */
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
+import { FsError } from '@komova/kmv-fs'
+import { LocalFileSystem } from '@komova/kmv-fs-local'
 import { expect, it, vi } from 'vitest'
-import { add, move, patch, remove, setup, update } from './harness.ts'
+import { add, move, patch, remove, setup, update } from './komova.ts'
 
 class LostReplyFileSystem extends LocalFileSystem {
   override async patchText(...args: Parameters<LocalFileSystem['patchText']>): ReturnType<LocalFileSystem['patchText']> {

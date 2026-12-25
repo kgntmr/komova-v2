@@ -24,13 +24,13 @@ description: "执行主机 bundle 用主机上文件夹对应的工作区取代�
 ## 迁移
 
 1. 要在主机上的文件夹中工作，在侧边栏**工作区**分区的头部选择**添加其他机器上的文件夹**，即**添加工作区**之后的那个按钮，再选择主机（注册了多台时）和文件夹。然后在出现的工作区中启动 Session。
-2. 在不通过 bundle 的 patch 挂载 `@deepseek-ai/dsh-client-ui-exec-host` 的 profile 中，为它的行添加该设置：
+2. 在不通过 bundle 的 patch 挂载 `@komova/kmv-client-ui-exec-host` 的 profile 中，为它的行添加该设置：
 
    ```yaml
    - id: client-ui-exec-host
-     name: '@deepseek-ai/dsh-client-ui-exec-host'
+     name: '@komova/kmv-client-ui-exec-host'
      config:
-       workspaces: !!js dshPath('data', 'client-ui-exec-host', 'workspaces')
+       workspaces: !!js kmvPath('data', 'client-ui-exec-host', 'workspaces')
    ```
 
 3. 在 Client 插件中，把 `setSelection(session, handle, cwd)` 替换为 `createWorkspace(handle, cwd)`，并在它返回的 `path` 中启动 Session。`clearSelection` 没有替代。把 `state(session)` 替换为 `watchHosts()` 的流给出的列表和 Session 的 `workingDirectoryHost` 投影，该投影在 `id` 中指明主机。

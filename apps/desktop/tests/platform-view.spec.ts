@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { AccountUserId } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountUserId } from '@komova/kmv-komova-account/types'
 import { DesktopPlatformView, platformBounds } from '../src/platform-view.ts'
 
 const state = vi.hoisted(() => ({
@@ -40,7 +40,7 @@ vi.mock('electron', () => ({
   },
 }))
 
-beforeEach(() => { vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3') })
+beforeEach(() => { vi.stubEnv('KMV_CLIENT_VERSION', '1.2.3') })
 afterEach(() => {
   state.views.length = 0; state.sessions.length = 0; state.loadFailure = undefined; state.loadBarrier = undefined
   vi.clearAllMocks(); vi.unstubAllEnvs()
@@ -137,11 +137,11 @@ it('blocks cross-origin navigation and redirects', async () => {
 it.each([['darwin', 'desktop-mac'], ['win32', 'desktop-win'], ['linux', 'desktop-linux']] as const)('injects %s client identity headers only at the Platform origin', async (platform, header) => {
   const { manager, owner } = setup(platform)
   manager.setSession({ origin: 'https://platform.deepseek.com', userId: null, token: 'fixture-secret',
-    requestHeaders: { cookie: 'gate=synthetic', 'x-deployment': 'harness' } })
+    requestHeaders: { cookie: 'gate=synthetic', 'x-deployment': 'komova' } })
   await manager.open(owner, 'usage', bounds)
   const request = { Cookie: 'route=user', 'x-client-platform': 'stale', 'x-deployment': 'stale' }
   expect(interceptHeaders(1, 'https://platform.deepseek.com/api/v0/users/current', request)).toEqual({
-    'x-deployment': 'harness', cookie: 'route=user; gate=synthetic', 'x-client-bundle-id': '',
+    'x-deployment': 'komova', cookie: 'route=user; gate=synthetic', 'x-client-bundle-id': '',
     'x-client-platform': header, 'x-client-version': '1.2.3', 'x-client-locale': 'en_US',
     'x-client-timezone-offset': String(-new Date().getTimezoneOffset() * 60),
   })
@@ -151,7 +151,7 @@ it.each([['darwin', 'desktop-mac'], ['win32', 'desktop-win'], ['linux', 'desktop
 })
 
 it('samples the language and UTC offset on every Platform request', async () => {
-  let locale: 'en_US' | 'zh_CN' = 'en_US'
+  let locale   = 'en_US' as const
   const owner = Object.assign(new EventEmitter(), {
     webContents: new EventEmitter(), contentView: { addChildView: vi.fn(), removeChildView: vi.fn() }, isDestroyed: () => false,
   })
@@ -162,10 +162,10 @@ it('samples the language and UTC offset on every Platform request', async () => 
   expect(interceptHeaders(1, 'https://platform.deepseek.com/usage', {})).toMatchObject({
     'x-client-locale': 'en_US', 'x-client-timezone-offset': '-28800',
   })
-  locale = 'zh_CN'
+  locale = 'en_US'
   offset.mockReturnValue(-300)
   expect(interceptHeaders(1, 'https://platform.deepseek.com/usage', {})).toMatchObject({
-    'x-client-locale': 'zh_CN', 'x-client-timezone-offset': '18000',
+    'x-client-locale': 'en_US', 'x-client-timezone-offset': '18000',
   })
   offset.mockRestore()
   manager.close()
@@ -265,7 +265,7 @@ it('removes the native view when its application document reloads, without rende
   const { manager, owner, removeChildView } = setup()
   await manager.open(owner, 'usage', bounds)
   const child = view()
-  owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/', false, true)
+  owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/', false, true)
   expect(removeChildView).toHaveBeenCalledWith(child)
   expect(child.webContents.close).toHaveBeenCalledOnce()
   expect(owner.webContents.listenerCount('did-start-navigation')).toBe(0)
@@ -275,7 +275,7 @@ it('removes the native view when its application document reloads, without rende
 it('retains the view on same-document and subframe navigation', async () => {
   const { manager, owner } = setup()
   await manager.open(owner, 'usage', bounds)
-  owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/#account', true, true)
+  owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/#account', true, true)
   owner.webContents.emit('did-start-navigation', {}, 'about:blank', false, false)
   expect(view().webContents.close).not.toHaveBeenCalled()
   manager.close()
@@ -298,7 +298,7 @@ it('does not reveal a pending view after the owner reloads or remove a replaceme
   const loading = manager.open(owner, 'usage', bounds)
   await vi.waitFor(() => { expect(state.views).toHaveLength(1) })
   const previous = view()
-  owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/', false, true)
+  owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/', false, true)
   state.loadBarrier = undefined
   await manager.open(owner, 'top-up', bounds)
   const current = view()
@@ -314,16 +314,16 @@ it('does not reveal a pending view after the owner reloads or remove a replaceme
 
 it('bootstraps the current language and updates an open view without reloading', async () => {
   const { owner } = setup()
-  let locale: 'en_US' | 'zh_CN' = 'zh_CN'
+  let locale   = 'en_US' as const
   const manager = new DesktopPlatformView('/bundled/preload.cjs', () => locale, 'win32', () => false)
   manager.setSession({ origin: 'https://platform.deepseek.com', userId: 'fixture-user' as AccountUserId, token: 'fixture-secret' })
   manager.notifyLocaleChanged()
   await manager.open(owner, 'usage', bounds)
   const sender = view().webContents
-  expect(manager.bootstrap({ sender, senderFrame: sender.mainFrame }).locale).toBe('zh_CN')
+  expect(manager.bootstrap({ sender, senderFrame: sender.mainFrame }).locale).toBe('en_US')
   locale = 'en_US'
   manager.notifyLocaleChanged()
-  expect(sender.send).toHaveBeenCalledWith('dsh-platform:locale-changed', 'en_US')
+  expect(sender.send).toHaveBeenCalledWith('kmv-platform:locale-changed', 'en_US')
   expect(sender.loadURL).toHaveBeenCalledOnce()
   manager.close()
   sender.send.mockClear()
@@ -354,7 +354,7 @@ it('reuses persistent storage across closes, token replacement, and manager recr
   const { manager, owner } = setup()
   await manager.open(owner, 'usage', bounds)
   const first = browserSession()
-  expect(first.partition).toMatch(/^persist:dsh-platform-[a-f0-9]{64}$/)
+  expect(first.partition).toMatch(/^persist:kmv-platform-[a-f0-9]{64}$/)
   expect(first.partition).not.toContain('fixture-user')
   expect(first.partition).not.toContain('fixture-secret')
   manager.close()
@@ -447,7 +447,7 @@ it.each(['did-start-navigation', 'closed', 'destroyed'])('cancels allocation whe
   browserSession().clearStorageData.mockReturnValueOnce(cleared.promise)
   const opening = manager.open(owner, 'usage', bounds)
   if (event === 'closed') owner.emit(event)
-  else owner.webContents.emit(event, {}, 'dsh-app://app/', false, true)
+  else owner.webContents.emit(event, {}, 'kmv-app://app/', false, true)
   cleared.resolve(undefined)
   await opening
   expect(state.views).toHaveLength(1)

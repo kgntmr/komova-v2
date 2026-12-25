@@ -4,17 +4,17 @@ import { cp, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { isPluginStopping } from '@deepseek-ai/dsh-action-cards'
-import type { ActionCardFields, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@deepseek-ai/dsh-action-cards'
-import type {} from '@deepseek-ai/dsh-plugin-manager'
-import type {} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-app-boot'
-import type {} from '@deepseek-ai/dsh-skill'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-tools'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { Agent } from '@komova/kmv-agent'
+import { isPluginStopping } from '@komova/kmv-action-cards'
+import type { ActionCardFields, ActionCardId, ActionCardProposalOf, ActionCardResult } from '@komova/kmv-action-cards'
+import type {} from '@komova/kmv-plugin-manager'
+import type {} from '@komova/kmv-subagent'
+import type {} from '@komova/kmv-app-boot'
+import type {} from '@komova/kmv-skill'
 import { registerCreationSkill } from './skill.ts'
 import { CreationRecommendationError, validateGeneratedBundle } from './generated-bundle.ts'
 import type { PageData, PageDetails } from './types.ts'
@@ -30,7 +30,7 @@ export const inject = ['tools', 'pluginManager', 'agents', 'subagents', 'profile
 const ACTION = 'create_personalized_page'
 
 /** Generated page packages take this name prefix; the remainder names their copy in the profile's `created-plugins` directory. */
-const RESERVED_PREFIX = '@dsh-local/view-'
+const RESERVED_PREFIX = '@kmv-local/view-'
 
 /** The Creator publishes a checked package here as its final step. */
 const DELIVERY_DIRECTORY = 'bundle'
@@ -248,7 +248,7 @@ class PersonalizedPages {
     const id = randomUUID()
     const directory = join(this.ctx.profileContext.dir, 'created-plugins', id)
     // The child's start directory is its workspace, so its workspace-write boundary is this source directory.
-    const sourceDirectory = join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, '.dsh-created-plugins', id)
+    const sourceDirectory = join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, '.kmv-created-plugins', id)
     const bundleName = RESERVED_PREFIX + id
     const card: NamedPageCard = { cardId: proposal.cardId, phase: 'creating', bundleName, ...location.data }
     this.record(agent, card)
@@ -274,7 +274,7 @@ class PersonalizedPages {
         provider: 'spawn', label: proposal.title, delivery: 'caller', signal, childId,
         parent: agent, agentPreset: 'cordis', cwd: sourceDirectory,
         prompt: [{ type: 'text', text: JSON.stringify({
-          task: 'Create one new independently removable DSH interface plugin. Implement the accepted behavior and data scope in brief. Complete all development, testing, and UI/UX review yourself without delegating. Research APIs and choose the technical details needed to make it work. Do not add independent operations, data sources, automation or wider access beyond that scope. If unresolved business meaning prevents faithful implementation, stop without delivering a plugin. Load the dsh-doc skill and read references/plugin-development.md from its reported base directory. Do not install plugins, modify existing plugins or edit profile configuration.',
+          task: 'Create one new independently removable Komova interface plugin. Implement the accepted behavior and data scope in brief. Complete all development, testing, and UI/UX review yourself without delegating. Research APIs and choose the technical details needed to make it work. Do not add independent operations, data sources, automation or wider access beyond that scope. If unresolved business meaning prevents faithful implementation, stop without delivering a plugin. Load the kmv-doc skill and read references/plugin-development.md from its reported base directory. Do not install plugins, modify existing plugins or edit profile configuration.',
           title: proposal.title, brief: proposal.brief,
           ...(initialContent === undefined ? {} : {
             initialContent,
@@ -282,16 +282,16 @@ class PersonalizedPages {
           }),
           location: card.customLocation === undefined ? card.slot : { request: card.customLocation },
           directory: sourceDirectory, packageName: bundleName,
-          packaging: 'Write a package.json with the exact reserved name, version, and dsh.bundle.patch="./cordis.patch.yml". Write cordis.patch.yml as a plain YAML or JSON array containing only {insert:[...]} operations. Do not use groups, aliases, custom tags or includes. Every inserted id must start with the package name plus a colon, and each module name must be this package or one of its exports. Use existing DSH slots and theme tokens. Build and export all runtime entry points. Symlinks must be relative and remain inside this package. The installed copy must work without the source directory.',
+          packaging: 'Write a package.json with the exact reserved name, version, and kmv.bundle.patch="./cordis.patch.yml". Write cordis.patch.yml as a plain YAML or JSON array containing only {insert:[...]} operations. Do not use groups, aliases, custom tags or includes. Every inserted id must start with the package name plus a colon, and each module name must be this package or one of its exports. Use existing Komova slots and theme tokens. Build and export all runtime entry points. Symlinks must be relative and remain inside this package. The installed copy must work without the source directory.',
           ...(card.customLocation === undefined ? {
-            uiReference: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/'
+            uiReference: fileURLToPath(import.meta.resolve('@komova/kmv-creation-recommendations/references/'
               + { 'sidebar-right': 'sidebar-right.md', page: 'session-tab.md', 'sidebar-left': 'sidebar-entry.md' }[card.slot])),
             locationPolicy: 'location and uiReference are the user’s final choice in the card. They override any earlier location described in brief; preserve the requested behavior and data scope while adapting the interface to this chosen location.',
           } : {
-            uiReferences: ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file => fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-creation-recommendations/references/' + file))),
-            locationPolicy: 'location.request is the user’s final placement instruction, overriding earlier placement in brief. Resolve it using existing documented DSH extension points. The references describe common placements. Preserve the requested behavior and data scope. Do not change the application shell or install anything outside this removable plugin. If the placement cannot be implemented, stop without delivering a plugin. Never substitute another location.',
+            uiReferences: ['sidebar-right.md', 'session-tab.md', 'sidebar-entry.md'].map(file => fileURLToPath(import.meta.resolve('@komova/kmv-creation-recommendations/references/' + file))),
+            locationPolicy: 'location.request is the user’s final placement instruction, overriding earlier placement in brief. Resolve it using existing documented Komova extension points. The references describe common placements. Preserve the requested behavior and data scope. Do not change the application shell or install anything outside this removable plugin. If the placement cannot be implemented, stop without delivering a plugin. Never substitute another location.',
           }),
-          lifecycle: 'Read the relevant absolute uiReference or uiReferences bundled with this plugin before implementation. They supplement the dsh-doc plugin-development guide. Follow their registration, persistence and teardown guidance. Unloading must remove only this plugin’s UI and tabs, preserving unrelated content.',
+          lifecycle: 'Read the relevant absolute uiReference or uiReferences bundled with this plugin before implementation. They supplement the kmv-doc plugin-development guide. Follow their registration, persistence and teardown guidance. Unloading must remove only this plugin’s UI and tabs, preserving unrelated content.',
           completion: `Develop, build and run the required checks in this task directory, outside ${DELIVERY_DIRECTORY}/. Prepare an independently installable plugin package with package.json at its root. Only after all checks pass, rename the package directory to ${DELIVERY_DIRECTORY}/ as your final step. Do not link it. Do not use send_message to contact the parent agent. The host validates and installs only that directory and reports the result on the card. If you cannot complete the task, leave ${DELIVERY_DIRECTORY}/ absent.`,
         }) }],
       })

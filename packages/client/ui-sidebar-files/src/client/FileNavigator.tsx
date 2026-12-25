@@ -10,16 +10,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react'
 import clsx from 'clsx'
-import type { RemoteFailure } from '@deepseek-ai/dsh-api-remotes/client'
-import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type { RemoteFailure } from '@komova/kmv-api-remotes/client'
+import type { UseSidebarRightTabInfo } from '@komova/kmv-client-ui-sidebar-right/client'
 import type { FileTreeInput, TreeEntry } from './FileTree.tsx'
-import type { FactoryComponentPropsOf, RenderFactorySlot, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { FactoryComponentPropsOf, RenderFactorySlot, TranslateNS } from '@komova/kmv-client-ui-slots/client'
 import {
   Button, IconCloseOutlineRegular, IconEyeOffOutlineRegular, IconEyeOutlineRegular, IconInfoOutlineRegular, IconSearchOutlineRegular,
   StateDot, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { fileAddressFor, relativeDirectoryUnder, resolveWorkingDirectory, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@komova/kmv-client-ui-primitives/client'
+import { fileAddressFor, relativeDirectoryUnder, resolveWorkingDirectory, resolveWorkspacePath } from '@komova/kmv-util-workspace-path'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { FilesInjected } from './face.ts'
 import type { SidebarFilesKey } from './locales.ts'
 import { SearchSettings } from './SearchSettings.tsx'
@@ -42,7 +42,7 @@ export interface FileNavigatorInput {
   readonly onOpen: (address: string) => void
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotFactoryMap {
     /**
      * One pane's workspace tree with its width and show/hide state. The host renders it as a direct child of

@@ -5,10 +5,10 @@ import {
   createLiveSession,
   createUnpublishedSession,
   replaySessionFixture,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import { buildSessionHeader } from '@deepseek-ai/dsh-session'
+} from '@komova/kmv-agent-loop-testkit'
+import { FiberState } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import { buildSessionHeader } from '@komova/kmv-session'
 import type {
   SessionEvent,
   SessionHeader,
@@ -17,10 +17,10 @@ import type {
   SessionLogOffset,
   SessionMessageProjection,
   SessionSeedEventState,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import type { Session } from '@deepseek-ai/dsh-session-store'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import type { SessionData } from '@komova/kmv-session-data'
+import type { Session } from '@komova/kmv-session-store'
 
 /** Borrowed or adopted Session construction inputs. */
 export type FixtureLiveOptions =

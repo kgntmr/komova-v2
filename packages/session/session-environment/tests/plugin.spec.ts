@@ -2,18 +2,18 @@
 import { mkdir, rm, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { checkpointRowsOf, createLiveSession, registerTestAgent, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import { checkpointRowsOf, createLiveSession, registerTestAgent, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import { SessionLogOffset } from '@komova/kmv-session'
+import type { SessionId } from '@komova/kmv-session'
+import { renderContextSnapshot } from '@komova/kmv-system-prompt'
 import * as sessionEnvironment from '../src/index.ts'
 import {
   announced, cleanup, compose, contextOf, directories, extraRoots, mountEnvironments, mountRegistry, proposeStep, recordsOf, scratch,
-} from './harness.ts'
-import type { SavedEnvironments } from './harness.ts'
+} from './komova.ts'
+import type { SavedEnvironments } from './komova.ts'
 
 afterEach(cleanup)
 afterEach(() => { vi.restoreAllMocks() })
@@ -69,12 +69,12 @@ describe('a Session that follows an environment with other directories', () => {
     })
     const context = await contextOf(ctx, agent)
     // Its own paragraph, directly before the file policy.
-    expect(context).toContain(`Other directories of this session: ${JSON.stringify([api, wiki])}.\n\nCurrent DSH file policy:`)
+    expect(context).toContain(`Other directories of this session: ${JSON.stringify([api, wiki])}.\n\nCurrent Komova file policy:`)
     expect(context).toContain(`Additional writable directories: ${JSON.stringify([api, wiki])}.`)
     expect(extraRoots(ctx, single.agent)).toBeUndefined()
     expect(await otherDirectories(ctx, single.agent)).toBeUndefined()
     // A Session without other directories receives the context it had without this plugin.
-    expect(await contextOf(ctx, single.agent)).toMatch(/^Current DSH file policy:/m)
+    expect(await contextOf(ctx, single.agent)).toMatch(/^Current Komova file policy:/m)
     expect(ctx.sandboxPolicy.resolve().additionalWritableRoots).toBeUndefined()
     expect(renderContextSnapshot(await ctx.systemPrompt.assemble())).not.toContain('Other directories')
   })
@@ -85,7 +85,7 @@ describe('a Session that follows an environment with other directories', () => {
     setSandboxMode(agent.session, 'read-only')
     const context = await contextOf(f.ctx, agent)
     expect(context).toContain(`Other directories of this session: ${JSON.stringify([f.api])}.`)
-    expect(context).toContain('Current DSH file policy: read-only.')
+    expect(context).toContain('Current Komova file policy: read-only.')
     expect(context).not.toContain('Additional writable directories')
   })
 

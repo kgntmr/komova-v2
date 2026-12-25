@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { FactoryComponentPropsOf } from '@komova/kmv-client-ui-slots/client'
 import { PluginDetailShell } from '../src/client/PluginDetailShell.tsx'
 import { en, type PluginManagerLocaleKey } from '../src/client/locales.ts'
 import type { PluginDetailShellProps } from '../src/client/slot-contract.ts'
@@ -37,7 +37,7 @@ it('renders the hero, status tag, install action, 16:9 preview, notice, and fact
     facts: {
       title: 'Version information',
       items: [
-        { label: 'Package name', value: '@deepseek-ai/dsh-linear', mono: true, packageName: true },
+        { label: 'Package name', value: '@komova/kmv-linear', mono: true, packageName: true },
         { label: 'Channel', value: 'Official' },
         { label: 'Spec', value: 'npm', mono: true },
       ],
@@ -53,7 +53,7 @@ it('renders the hero, status tag, install action, 16:9 preview, notice, and fact
   expect(screen.getByText('Track issues.')).toBeTruthy()
 
   const installButton = screen.getByRole('button', { name: 'Install Linear' })
-  expect(installButton.querySelector('[data-icon="dsw-icon-package-add-outline-regular"]')).not.toBeNull()
+  expect(installButton.querySelector('[data-icon="kmw-icon-package-add-outline-regular"]')).not.toBeNull()
   fireEvent.click(installButton)
   expect(onClick).toHaveBeenCalledOnce()
 
@@ -64,7 +64,7 @@ it('renders the hero, status tag, install action, 16:9 preview, notice, and fact
   expect(preview.closest('[data-preview-loading]')).toBeNull()
 
   const region = screen.getByRole('region', { name: 'Version information' })
-  expect(within(region).getByText('@deepseek-ai/dsh-linear').hasAttribute('data-plugin-name')).toBe(true)
+  expect(within(region).getByText('@komova/kmv-linear').hasAttribute('data-plugin-name')).toBe(true)
   expect(within(region).getByText('Official').closest('code')).toBeNull()
   expect(within(region).getByText('npm').hasAttribute('data-plugin-name')).toBe(false)
 })
@@ -84,7 +84,7 @@ it('renders minimal shell without optional sections and handles preview fallback
   fireEvent.error(preview)
   const placeholder = screen.getByRole('status', { name: en.unifiedPreviewMissing })
   expect(placeholder.textContent).toBe('')
-  expect(placeholder.querySelector('[data-icon="dsw-icon-warning-outline-regular"]')).not.toBeNull()
+  expect(placeholder.querySelector('[data-icon="kmw-icon-warning-outline-regular"]')).not.toBeNull()
   expect(screen.queryByRole('region')).toBeNull()
 })
 

@@ -12,28 +12,28 @@
   max-width: min(440px, calc(100vw - 24px));
   padding: 16px;
   border: 0;
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-specific-menu);
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-specific-menu);
+  backdrop-filter: var(--kmw-menu-backdrop-filter);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l1);
+  box-shadow: var(--kmw-elevation-prominent);
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: default;
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - max(12px, var(--kmv-frame-overlay-top, 12px)));
   overflow-x: hidden;
   overflow-y: auto;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   position-area: none;
   /* Anchor insets stay linear because scroll compensation runs after layout;
      a clamp would drift from a sticky trigger while the transcript grows. */
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: calc(anchor(top) + 8px);
   left: anchor(left);
   right: 12px;
-  position-try-fallbacks: --dsh-stat-window, --dsh-stat-opposite, --dsh-stat-wide-opposite, --dsh-stat-tall, --dsh-stat-viewport;
+  position-try-fallbacks: --kmv-stat-window, --kmv-stat-opposite, --kmv-stat-wide-opposite, --kmv-stat-tall, --kmv-stat-viewport;
   align-self: end;
   justify-self: start;
   height: fit-content;
@@ -48,14 +48,14 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 8px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-weight: 500;
 }
 
 /* Rule under each section heading, above its rows. */
 .titleRule {
   margin-bottom: 10px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 .titleValue {
@@ -81,7 +81,7 @@
   grid-template-columns: minmax(76px, auto) minmax(0, 1fr);
   gap: 6px 16px;
   margin: 0;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .details dt,
@@ -91,7 +91,7 @@
 }
 
 .details dd {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -101,13 +101,13 @@
 }
 
 .reasoning {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   white-space: nowrap;
 }
 
-@position-try --dsh-stat-window {
+@position-try --kmv-stat-window {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: calc(anchor(top) + 8px);
   left: 12px;
   right: 12px;
@@ -116,13 +116,13 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-stat-opposite {
+@position-try --kmv-stat-opposite {
   top: calc(anchor(bottom) + 8px);
   bottom: 12px;
   align-self: start;
 }
 
-@position-try --dsh-stat-wide-opposite {
+@position-try --kmv-stat-wide-opposite {
   top: calc(anchor(bottom) + 8px);
   bottom: 12px;
   left: 12px;
@@ -131,9 +131,9 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-stat-tall {
+@position-try --kmv-stat-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: 12px;
   left: anchor(left);
   right: 12px;
@@ -142,9 +142,9 @@
   justify-self: start;
 }
 
-@position-try --dsh-stat-viewport {
+@position-try --kmv-stat-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

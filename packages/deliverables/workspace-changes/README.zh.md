@@ -3,7 +3,7 @@ description: "用 git 工作树快照和文件工具编辑前后的整文件捕�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-workspace-changes
+# @komova/kmv-workspace-changes
 
 [English](README.md) | 中文
 
@@ -28,7 +28,7 @@ kind: "package-reference"
 正式提供的 Web bundle 挂载本插件。任何具备 `subprocess` 能力且 Host 上有 git 可执行文件的组合都可以挂载它：
 
 ```yaml
-- name: '@deepseek-ai/dsh-workspace-changes'
+- name: '@komova/kmv-workspace-changes'
   config:
     maxFiles: 500
 ```
@@ -92,7 +92,7 @@ git 通过 `subprocess` 能力运行，使用净化后的环境、`GIT_CONFIG_CO
 - `rev-parse --absolute-git-dir` 需要 Git 2.13 或更高版本。Git 2.26 之前的版本不支持 `--show-scope`，仓库本地配置中有过滤器或 `extensions.worktreeConfig` 时，插件只汇总文件工具的改动。如果仓库格式不受支持或 Git 出现其他错误，插件会发出警告并放弃本轮记录。
 - Session 的首次快照会把工作树里所有未跟踪且未被忽略的文件写进 Session 的临时目录；没有 `.gitignore` 却带着大体积构建产物的仓库，在 Session 释放前会占用同等的临时空间。
 - 用户在轮次进行中自己做的编辑会被算到该轮。
-- 不在任何 git 仓库内的工作目录只列文件工具的编辑，卡片里因此没有 shell 改动；Harness home 下的影子仓库暂缓，直到其排除规则能可靠地代替缺失的 `.gitignore`。
+- 不在任何 git 仓库内的工作目录只列文件工具的编辑，卡片里因此没有 shell 改动；Komova home 下的影子仓库暂缓，直到其排除规则能可靠地代替缺失的 `.gitignore`。
 - 快照覆盖范围之外只捕获文件工具点名的路径：那里只被 shell 命令改动的文件不会出现，在首次文件工具调用之前被两者都改过的文件从该调用起开始对比。
 - 每次文件工具编辑都会把整个文件复制一次，每轮每个路径一次，上限 `maxFileBytes`，即使快照也覆盖该路径；副本随 Session 的临时目录一起删除。
 - 对比会把所列文件的完整文本送到客户端，包括被忽略的文件、工作目录之上的仓库文件和工作区外的文件；摘要路由只送路径、行数和该轮开始时所在的目录。必须把这类内容留在 Host 上的部署应把本插件组合出去。

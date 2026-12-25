@@ -5,90 +5,90 @@
 /:
   en: 3b12a77945c0d1e9
   zh: e9af32047e4f658b
-/deepseek-ai-dsh-tools:
-  en: bb2af1250bfefe4b
-  zh: 893e3ab2e563a8a5
-/deepseek-ai-dsh-tools/summary:
-  en: 2c4896f9323d5bbc
-  zh: 72f10818fbc52c6d
-/deepseek-ai-dsh-tools/table-of-contents:
+/komova-kmv-tools:
+  en: 21a4bfdf77e396da
+  zh: e765335479b999c5
+/komova-kmv-tools/summary:
+  en: 445c0f69903e5790
+  zh: e8d8c802e4afd95e
+/komova-kmv-tools/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-tools/use-this-package:
-  en: 042e90cfd6014572
-  zh: 5f430cf031629b7e
-/deepseek-ai-dsh-tools/use-this-package/register-a-tool:
-  en: f17aa73d5dbceab8
-  zh: ba46049a1776daa2
-/deepseek-ai-dsh-tools/use-this-package/compose-registries:
-  en: 85aaf905b0f27b95
-  zh: e0aaeb7bf14c668f
-/deepseek-ai-dsh-tools/use-this-package/offer-tools-to-individual-agents:
-  en: 01c0298c034009a5
-  zh: 106c1d20d4312177
-/deepseek-ai-dsh-tools/use-this-package/restrict-tools-per-agent:
+/komova-kmv-tools/use-this-package:
+  en: 4944543c733ef75c
+  zh: 44f903920bc1d9a4
+/komova-kmv-tools/use-this-package/register-a-tool:
+  en: ca1c724345af63ce
+  zh: 4bc13ac9e3504e82
+/komova-kmv-tools/use-this-package/compose-registries:
+  en: c1cdf5b5eb44ad96
+  zh: 22c640d5429c4bec
+/komova-kmv-tools/use-this-package/offer-tools-to-individual-agents:
+  en: b90531e1ee32f7a0
+  zh: 347aa8cc593b3888
+/komova-kmv-tools/use-this-package/restrict-tools-per-agent:
   en: 90fbb9e40d131f3f
   zh: ea492758b97874b5
-/deepseek-ai-dsh-tools/use-this-package/enforce-policy-on-calls:
+/komova-kmv-tools/use-this-package/enforce-policy-on-calls:
   en: cbfe8317565ac62d
   zh: 1e71c66941e50881
-/deepseek-ai-dsh-tools/use-this-package/run-tools-on-execution-hosts:
-  en: a5356c2eed2ce2c9
-  zh: e27c87a159616a38
-/deepseek-ai-dsh-tools/use-this-package/host-presentation-descriptors:
-  en: 07869d7d5c998b29
-  zh: 037e59193b2c63c9
-/deepseek-ai-dsh-tools/understand-the-implementation:
+/komova-kmv-tools/use-this-package/run-tools-on-execution-hosts:
+  en: e112b65ab09b5479
+  zh: 2cf621f532b7d70f
+/komova-kmv-tools/use-this-package/host-presentation-descriptors:
+  en: 24d25e1fa3ff189f
+  zh: 8c4335237fec5d9d
+/komova-kmv-tools/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: 59d2751743db7795
-/deepseek-ai-dsh-tools/understand-the-implementation/design-concept:
+/komova-kmv-tools/understand-the-implementation/design-concept:
   en: 0ded145ec0ea6ecd
   zh: 5645a1a384d460ab
-/deepseek-ai-dsh-tools/understand-the-implementation/source-map:
+/komova-kmv-tools/understand-the-implementation/source-map:
   en: c84248c82891c490
   zh: c354880f522f9f3d
-/deepseek-ai-dsh-tools/understand-the-implementation/execution-and-cancellation:
-  en: 8933eb4cef11327c
-  zh: ce90fd731d32bbb6
-/deepseek-ai-dsh-tools/understand-the-implementation/ptc-mode:
-  en: 91db4ed08e6a08f9
-  zh: dc491eb5262a4fb8
-/deepseek-ai-dsh-tools/understand-the-implementation/extension-points:
+/komova-kmv-tools/understand-the-implementation/execution-and-cancellation:
+  en: d744fb69de274f1c
+  zh: 26cde1c12c1bd0a8
+/komova-kmv-tools/understand-the-implementation/ptc-mode:
+  en: 471ecbcae02d42cd
+  zh: af8b7d6b6611032c
+/komova-kmv-tools/understand-the-implementation/extension-points:
   en: 55b9c04939a49b6c
   zh: 10541c35cd4d7e5d
-/deepseek-ai-dsh-tools/further-exploration:
-  en: a8d0c0a16112cbfe
-  zh: 2241f091661b48a9
-/deepseek-ai-dsh-tools/model-experience:
+/komova-kmv-tools/further-exploration:
+  en: f8b90743e4937135
+  zh: 9e8603d308490c08
+/komova-kmv-tools/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-tools/model-experience/normal-tool-schemas:
+/komova-kmv-tools/model-experience/normal-tool-schemas:
   en: 483b01d9bb2cb49a
   zh: 1d95095e76fb0996
-/deepseek-ai-dsh-tools/model-experience/normal-tool-schemas/what-the-model-sees:
-  en: 2a65cc383bc35c77
-  zh: 85c4ce749a010474
-/deepseek-ai-dsh-tools/model-experience/normal-tool-schemas/token-effect:
+/komova-kmv-tools/model-experience/normal-tool-schemas/what-the-model-sees:
+  en: 404e2ac671ceb393
+  zh: 5fc99157611ea9b0
+/komova-kmv-tools/model-experience/normal-tool-schemas/token-effect:
   en: d594b71ff5e4cc87
   zh: dcec1ea0dd2a0fa6
-/deepseek-ai-dsh-tools/model-experience/normal-tool-schemas/kv-cache-effect:
+/komova-kmv-tools/model-experience/normal-tool-schemas/kv-cache-effect:
   en: 7c5e75964e020b2c
   zh: d50d0402d15232d9
-/deepseek-ai-dsh-tools/model-experience/tool-call-history-and-results:
+/komova-kmv-tools/model-experience/tool-call-history-and-results:
   en: a8503137ad03720c
   zh: 611a2dadf7c0c706
-/deepseek-ai-dsh-tools/model-experience/tool-call-history-and-results/what-the-model-sees:
+/komova-kmv-tools/model-experience/tool-call-history-and-results/what-the-model-sees:
   en: 7c568da5a45e99ab
   zh: 7e78f04448fc5450
-/deepseek-ai-dsh-tools/model-experience/tool-call-history-and-results/token-effect:
+/komova-kmv-tools/model-experience/tool-call-history-and-results/token-effect:
   en: 8fe3f024f364ed9f
   zh: 89c1d5d24c5f950b
-/deepseek-ai-dsh-tools/model-experience/tool-call-history-and-results/kv-cache-effect:
+/komova-kmv-tools/model-experience/tool-call-history-and-results/kv-cache-effect:
   en: 2fbf2175168e8244
   zh: ad59a120b54a0996
-/deepseek-ai-dsh-tools/known-limitations-and-deferred-work:
-  en: b1d00a863a431a3a
-  zh: 6e14a9f53eaee476
-/deepseek-ai-dsh-tools/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-tools/known-limitations-and-deferred-work:
+  en: c99909983974df84
+  zh: c1bf62656ae07c23
+/komova-kmv-tools/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

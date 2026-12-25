@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/bwrap/README.md
 /:
-  en: 43955a4c1c40554e
-  zh: dc1557527007750f
-/deepseek-ai-dsh-util-bwrap:
-  en: be905acecfdb5a12
-  zh: 95a700feba6c1cfc
-/deepseek-ai-dsh-util-bwrap/summary:
-  en: 97e5547b01f32f05
-  zh: 8c91c719798245e6
-/deepseek-ai-dsh-util-bwrap/table-of-contents:
+  en: 7c48d8db58946c9c
+  zh: e065d2e115cd95a0
+/komova-kmv-util-bwrap:
+  en: 35048c3f993314fb
+  zh: c77b24c24ddcaac4
+/komova-kmv-util-bwrap/summary:
+  en: e96deef32d4666ae
+  zh: 1729ce33d4eb9a62
+/komova-kmv-util-bwrap/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-util-bwrap/use-this-package:
-  en: 808c3fc5c8c544bf
-  zh: 815c1e2a139bb45b
-/deepseek-ai-dsh-util-bwrap/use-this-package/when-to-use-it:
-  en: fed43f69d0cdaa81
-  zh: ab4390f3d622f414
-/deepseek-ai-dsh-util-bwrap/use-this-package/entry-point:
+/komova-kmv-util-bwrap/use-this-package:
+  en: 469016f4f5a91945
+  zh: 6be85bc6b44d12e6
+/komova-kmv-util-bwrap/use-this-package/when-to-use-it:
+  en: 058cdc665fd56d6c
+  zh: 38ee157583406de9
+/komova-kmv-util-bwrap/use-this-package/entry-point:
   en: fa1a11036528c5d8
   zh: d560944127bba6bd
-/deepseek-ai-dsh-util-bwrap/use-this-package/failures:
+/komova-kmv-util-bwrap/use-this-package/failures:
   en: f784cbfe172d7fa4
   zh: 140386a3dad2380d
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation:
+/komova-kmv-util-bwrap/understand-the-implementation:
   en: 446aee39841723d2
   zh: da01f0b7a2506afe
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/profile-arguments:
-  en: d986b534f1ef213a
-  zh: ab476c33e20e7fb3
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/diagnostics:
-  en: 9e9fc5e8ff816a15
-  zh: cfa923752cd365ce
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/source-map:
+/komova-kmv-util-bwrap/understand-the-implementation/profile-arguments:
+  en: 905957f5708b2dcf
+  zh: a13c12dc30f71c2e
+/komova-kmv-util-bwrap/understand-the-implementation/diagnostics:
+  en: 8236d18563daa9db
+  zh: 177843da2856458d
+/komova-kmv-util-bwrap/understand-the-implementation/source-map:
   en: fd174d7e3289cced
   zh: 3a0d7e47ee61e25a
-/deepseek-ai-dsh-util-bwrap/further-exploration:
-  en: f9dc36d9d3c93dde
-  zh: 783c93c0f637569b
-/deepseek-ai-dsh-util-bwrap/model-experience:
-  en: 0142a78ebbd22ab9
-  zh: a4bbd7317d175785
-/deepseek-ai-dsh-util-bwrap/model-experience/kv-cache-effect:
+/komova-kmv-util-bwrap/further-exploration:
+  en: 0a8b910eb90f1854
+  zh: b5de040962634e24
+/komova-kmv-util-bwrap/model-experience:
+  en: f76d3f8c86f9a301
+  zh: 0a9b306a5c94b8d3
+/komova-kmv-util-bwrap/model-experience/kv-cache-effect:
   en: e290ccc9b3c92c08
   zh: 9aa1a0ebe51d9773
-/deepseek-ai-dsh-util-bwrap/known-limitations-and-deferred-work:
-  en: c45e4a979557f8c8
-  zh: 031b432c6f6cde09
-/deepseek-ai-dsh-util-bwrap/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-util-bwrap/known-limitations-and-deferred-work:
+  en: 84d24a18f619a498
+  zh: 76cdb176f0849f17
+/komova-kmv-util-bwrap/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

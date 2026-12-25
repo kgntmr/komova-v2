@@ -2,16 +2,16 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 /** Host completion races around idle local children with preserved input. */
 import { setImmediate } from 'node:timers/promises'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentActivation } from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { managerState } from './manager-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 function message(text: string) {
   return createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
@@ -97,11 +97,11 @@ async function setup() {
 
 describe('completion around parked child inboxes', () => {
   it('rechecks a revived sibling after another parked child finishes maintenance', async () => {
-    const harness = await setup()
-    const { ctx, parent, gate, track } = harness
+    const komova = await setup()
+    const { ctx, parent, gate, track } = komova
     try {
-      const { child: first } = await harness.park()
-      const { child: second } = await harness.park()
+      const { child: first } = await komova.park()
+      const { child: second } = await komova.park()
       const finishMaintenance = gate()
       const maintenance = track(second.runMaintenance(async () => { await finishMaintenance.promise }))
       let settled = false
@@ -133,15 +133,15 @@ describe('completion around parked child inboxes', () => {
       expect(first.status).toBe('idle')
       expect(second.inbox.nextStep).toHaveLength(1)
     } finally {
-      await harness.dispose()
+      await komova.dispose()
     }
   })
 
   it.each(['publish', 'rollback'] as const)('waits for a parked owner\'s unpublished grandchild to %s', async (outcome) => {
-    const harness = await setup()
-    const { ctx, parent, gate, track } = harness
+    const komova = await setup()
+    const { ctx, parent, gate, track } = komova
     try {
-      const { child: owner } = await harness.park()
+      const { child: owner } = await komova.park()
       const resolving = gate()
       const releaseDirectory = gate()
       const ensure = ctx.workingDirectory.ensure.bind(ctx.workingDirectory)
@@ -160,7 +160,7 @@ describe('completion around parked child inboxes', () => {
         }
         return next()
       })
-      const started = harness.start(owner)
+      const started = komova.start(owner)
       const rejected = outcome === 'rollback' ? expect(started).rejects.toThrow('directory rejected') : undefined
       await resolving.promise
       let settled = false
@@ -183,13 +183,13 @@ describe('completion around parked child inboxes', () => {
       expect(owner.inbox.nextStep).toHaveLength(1)
       expect(ctx.agents.get(owner.id)).toBe(owner)
     } finally {
-      await harness.dispose()
+      await komova.dispose()
     }
   })
 
   it('releases a final-result wait when direct injection parks the idle child during flush', async () => {
-    const harness = await setup()
-    const { ctx, parent, gate, track } = harness
+    const komova = await setup()
+    const { ctx, parent, gate, track } = komova
     try {
       const flushing = gate()
       const releaseFlush = gate()
@@ -198,7 +198,7 @@ describe('completion around parked child inboxes', () => {
         flushing.resolve(undefined)
         await releaseFlush.promise
       })
-      const started = await harness.start()
+      const started = await komova.start()
       await flushing.promise
       const child = ctx.agents.get(started.childId)!
       const activation = managerState(ctx).resident.get(started.childId)!
@@ -220,15 +220,15 @@ describe('completion around parked child inboxes', () => {
       catchSpy.mockRestore()
       releaseFlush.resolve(undefined)
     } finally {
-      await harness.dispose()
+      await komova.dispose()
     }
   })
 
   it.each(['published', 'materializing'] as const)('discovers a %s child created during an earlier idle observation', async (phase) => {
-    const harness = await setup()
-    const { ctx, parent, gate, track } = harness
+    const komova = await setup()
+    const { ctx, parent, gate, track } = komova
     try {
-      const { child: parked } = await harness.park()
+      const { child: parked } = await komova.park()
       const finishMaintenance = gate()
       const maintenance = track(parked.runMaintenance(async () => { await finishMaintenance.promise }))
       let settled = false
@@ -253,7 +253,7 @@ describe('completion around parked child inboxes', () => {
         }
         return next()
       })
-      const started = harness.start()
+      const started = komova.start()
       await creating.promise
       if (phase === 'published') await entered.promise
       finishMaintenance.resolve(undefined)
@@ -271,7 +271,7 @@ describe('completion around parked child inboxes', () => {
       expect(parked.inbox.nextStep).toHaveLength(1)
       createSpy.mockRestore()
     } finally {
-      await harness.dispose()
+      await komova.dispose()
     }
   })
 })

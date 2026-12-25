@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/process/2026-06-11-api-extractor-reports.md
 /agent-note-api-extractor-reports:
-  en: 14960e817d974119
-  zh: 0aa8cbf684987722
+  en: 260dd41cb173f232
+  zh: 6c78814c1c32da93
 /agent-note-api-extractor-reports/problem:
   en: 1155ed0bd1964b95
   zh: 4d00955e7602b8b4
@@ -21,5 +21,5 @@
   en: 21838e31d29b87fb
   zh: c72c81ef53b090e0
 /agent-note-api-extractor-reports/why-deferred:
-  en: 7e8a1bd17832ec5c
-  zh: 3ea8dea04965f676
+  en: dd0630f0c54e1301
+  zh: ad0475a6f46c858a

@@ -3,17 +3,17 @@
  * Accepted sequence watermarks live in the canonical log, so restart recovery
  * can conservatively resend uncertain tails without maintaining another store.
  * Subagent attribution headers are registered independently of log upload.
- * @module @deepseek-ai/dsh-session-log-deepseek
+ * @module @komova/kmv-session-log-deepseek
  */
 
 import { Buffer } from 'node:buffer'
 import { environmentOf, executionEnvironmentOf, type HostFactsOptions } from './environment.ts'
-import { Service, type Context, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { DeepSeekLlmApiHeaderRequest } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { Service, type Context, type Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { brandString } from '@komova/kmv-brand'
+import type { DeepSeekLlmApiHeaderRequest } from '@komova/kmv-deepseek-llm-api-extensions'
+import { launchEnvironmentOf } from '@komova/kmv-launch-environment'
+import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
 import type {
   Session,
   SessionEvent,
@@ -23,8 +23,8 @@ import type {
   SessionSeq as SessionSeqType,
   SessionSeqCursor,
   SurfaceOp,
-} from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-session'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { CUSTOM_ENDPOINTS_ENV, parseCustomEndpoints } from './custom-endpoints.ts'
 import type { DeepSeekSessionLogWireEnvironment } from './types.ts'
 import type {
@@ -38,7 +38,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     sessionLogDeepSeek: SessionLogDeepSeekService
   }

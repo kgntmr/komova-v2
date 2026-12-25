@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
 import { bindSnapshotSelector } from '../src/client/bind.ts'
-import type { HostObservable as ObservableSnapshot, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { HostObservable as ObservableSnapshot, SnapshotSelectorHook } from '@komova/kmv-client-ui-slots/client'
 
 // Keep equality local: this suite asserts the eq parameter contract without
 // adding a reverse dependency from the UI renderer to runtime.
@@ -35,7 +35,7 @@ function makeSource(initial: Snap) {
   }
 }
 
-function Harness<S>({ useSelector, sel, eq, probe }: {
+function Komova<S>({ useSelector, sel, eq, probe }: {
   useSelector: SnapshotSelectorHook<Snap>
   sel: (s: Snap) => S
   eq?: (a: S, b: S) => boolean
@@ -51,7 +51,7 @@ describe('bindSnapshotSelector', () => {
     const { source, set } = makeSource({ a: 1, b: 10 })
     const useSelector = bindSnapshotSelector(source)
     const probe = { renders: 0, value: undefined as number | undefined }
-    render(<Harness useSelector={useSelector} sel={s => s.a} probe={probe} />)
+    render(<Komova useSelector={useSelector} sel={s => s.a} probe={probe} />)
     expect(probe.value).toBe(1)
     const before = probe.renders
     act(() => { set({ a: 1, b: 11 }) })   // unrelated field: Object.is bail
@@ -65,7 +65,7 @@ describe('bindSnapshotSelector', () => {
     const { source, set } = makeSource({ a: 1, b: 10 })
     const useSelector = bindSnapshotSelector(source)
     const probe = { renders: 0, value: undefined as { a: number } | undefined }
-    render(<Harness useSelector={useSelector} sel={s => ({ a: s.a })} eq={shallowEqual} probe={probe} />)
+    render(<Komova useSelector={useSelector} sel={s => ({ a: s.a })} eq={shallowEqual} probe={probe} />)
     const before = probe.renders
     act(() => { set({ a: 1, b: 99 }) })   // fresh object, shallow-equal slice
     expect(probe.renders).toBe(before)
@@ -78,11 +78,11 @@ describe('bindSnapshotSelector', () => {
     const { source, set, stats } = makeSource({ a: 1, b: 10 })
     const useSelector = bindSnapshotSelector(source)
     const probe = { renders: 0, value: undefined as number | undefined }
-    const { rerender } = render(<Harness useSelector={useSelector} sel={s => s.a} probe={probe} />)
+    const { rerender } = render(<Komova useSelector={useSelector} sel={s => s.a} probe={probe} />)
     const after = stats.subscribeCalls
-    rerender(<Harness useSelector={useSelector} sel={s => s.a} probe={probe} />)
+    rerender(<Komova useSelector={useSelector} sel={s => s.a} probe={probe} />)
     act(() => { set({ a: 2, b: 10 }) })
-    rerender(<Harness useSelector={useSelector} sel={s => s.a} probe={probe} />)
+    rerender(<Komova useSelector={useSelector} sel={s => s.a} probe={probe} />)
     expect(stats.subscribeCalls).toBe(after)
   })
 
@@ -92,7 +92,7 @@ describe('bindSnapshotSelector', () => {
     const probe = { renders: 0, value: undefined as number | undefined }
     const view = render(
       <StrictMode>
-        <Harness useSelector={useSelector} sel={s => s.a} probe={probe} />
+        <Komova useSelector={useSelector} sel={s => s.a} probe={probe} />
       </StrictMode>,
     )
     expect(probe.value).toBe(1)
@@ -112,7 +112,7 @@ describe('bindSnapshotSelector', () => {
     }
     const useSelector = bindSnapshotSelector(new MethodSource())
     const probe = { renders: 0, value: undefined as number | undefined }
-    render(<Harness useSelector={useSelector} sel={s => s.a} probe={probe} />)
+    render(<Komova useSelector={useSelector} sel={s => s.a} probe={probe} />)
     expect(probe.value).toBe(7)
   })
 
@@ -121,9 +121,9 @@ describe('bindSnapshotSelector', () => {
     const sel = vi.fn((s: Snap) => s.a)
     const useSelector = bindSnapshotSelector(source)
     const probe = { renders: 0, value: undefined as number | undefined }
-    const { rerender } = render(<Harness useSelector={useSelector} sel={sel} probe={probe} />)
+    const { rerender } = render(<Komova useSelector={useSelector} sel={sel} probe={probe} />)
     const calls = sel.mock.calls.length
-    rerender(<Harness useSelector={useSelector} sel={sel} probe={probe} />)
+    rerender(<Komova useSelector={useSelector} sel={sel} probe={probe} />)
     // Same snapshot + same selector reference: no recompute beyond bookkeeping.
     expect(sel.mock.calls.length).toBeLessThanOrEqual(calls + 1)
   })

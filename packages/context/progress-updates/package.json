@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-progress-updates",
+  "name": "@komova/kmv-progress-updates",
   "description": "Prompt the agent to report progress at natural checkpoints.",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/context/progress-updates"
   },
   "type": "module",
@@ -32,13 +32,13 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*"
   }
 }

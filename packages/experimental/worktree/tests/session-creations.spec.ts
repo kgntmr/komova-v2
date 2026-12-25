@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { Session, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionStore, { appendPluginRecord } from '@komova/kmv-session-store'
 import { CREATED_RECORD } from '../src/projection.ts'
 import type { CreatedWorktree } from '../src/index.ts'
 import { REQUEST_RECORD, sessionWorktreeProjection, WorktreeCreations } from '../src/session-worktree.ts'
 import type { CreationsHost } from '../src/session-worktree.ts'
-import { prompt, sessionAgent } from './session-harness.ts'
-import type { TestAgent } from './session-harness.ts'
+import { prompt, sessionAgent } from './session-komova.ts'
+import type { TestAgent } from './session-komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -23,7 +23,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 const CREATED: CreatedWorktree = {
-  path: '/work/repo/.agents/worktrees/dsh-0a1b2c3d', branch: 'dsh-0a1b2c3d', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
+  path: '/work/repo/.agents/worktrees/kmv-0a1b2c3d', branch: 'kmv-0a1b2c3d', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
 }
 
 /** Worktree creations over a host that records the creation without Git, with a replaceable change listener. */
@@ -59,7 +59,7 @@ async function bench(): Promise<Bench> {
   }
   const opened: Bench = {
     session, agent, requests, onChanged: () => {},
-    creations: new WorktreeCreations(ctx, host, states, 'dsh-', (changed) => { opened.onChanged(changed) }),
+    creations: new WorktreeCreations(ctx, host, states, 'kmv-', (changed) => { opened.onChanged(changed) }),
   }
   return opened
 }
@@ -91,7 +91,7 @@ describe('WorktreeCreations', () => {
     const shown = { branch: null, from: 'refs/remotes/origin/main', message: 'announcement failed', exists: false }
     expect(fetching).toEqual({ ...shown, fetch: true, phase: 'fetch' })
     expect(preparing).toEqual({ ...shown, fetch: false, phase: 'prepare' })
-    expect(opened.requests).toEqual([{ name: expect.stringMatching(/^dsh-[0-9a-f]{8}$/) as string, from: 'refs/remotes/origin/main', fetch: true }])
+    expect(opened.requests).toEqual([{ name: expect.stringMatching(/^kmv-[0-9a-f]{8}$/) as string, from: 'refs/remotes/origin/main', fetch: true }])
     expect(opened.creations.failureOf(opened.session)).toBeNull()
     expect(opened.creations.waitingOf(opened.session)).toBeNull()
   })

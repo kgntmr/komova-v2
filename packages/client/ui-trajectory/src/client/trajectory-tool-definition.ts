@@ -1,10 +1,10 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import type {
   ConversationMatch, ConversationNodeContext, ConversationNodeDefinition, StartedToolCall,
   ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/client'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-tool-registry-ptc/client'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { trajectoryNode } from './trajectory-definition-common.ts'
 
 /* jscpd:ignore-start -- Target-owned Definitions intentionally keep their event

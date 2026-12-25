@@ -1,5 +1,5 @@
-- textbox "筛选选项":
-  - /placeholder: 搜索模型…
+- textbox "Filter options":
+  - /placeholder: Search models…
 - listbox "/model 匹配项":
   - group "DeepSeek":
     - text: DeepSeek

@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/deepseek-llm-api-wire-extensions.md
 /official-deepseek-llm-api-wire-extensions:
-  en: 7fab7817fc4d114a
-  zh: aaa0a6b4a86faf78
+  en: c449fc4182f7150b
+  zh: 485d8768445f6b3f
 /official-deepseek-llm-api-wire-extensions/wire-namespaces-and-versioning:
-  en: f6d69bd4b762b76b
-  zh: c07d19791211a3bc
+  en: 1f3b50bd4a9d4b39
+  zh: ff60ba71e1b47ee2
 /official-deepseek-llm-api-wire-extensions/request-headers:
-  en: ec40685c02d53b2a
-  zh: 8fda13fdfcfa28a1
+  en: f268fdf6659e26b6
+  zh: 8419bd8b48b0663b
 /official-deepseek-llm-api-wire-extensions/body-extension-transaction:
   en: 67ccc30c0a4a2c2f
   zh: 905b4463067a2cd2
 /official-deepseek-llm-api-wire-extensions/dsh-plugin-packages:
-  en: f89059050613f3e8
-  zh: da5cf2a4eeb81b75
+  en: b0170d20cbbdd37f
+  zh: 7d29082ef4d55bb0
 /official-deepseek-llm-api-wire-extensions/dsh-session-log:
-  en: 7a4c482eaca4c0be
-  zh: e63824f348c7daf0
+  en: 8684203d4d0b0a5c
+  zh: 39f63ec9923b5683
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/host-environment:
   en: 6600560840ecc80c
   zh: f4a721d7c14e4920
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/wire-session-header:
-  en: 34fd244492ce64b5
-  zh: ed4b9e9da5e198c4
+  en: 0bc63a8f0abeee3c
+  zh: c1a8fbf22c0dc79e
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/canonical-event-envelopes:
   en: 008a21df5e314154
   zh: 8855710a37542ec5
@@ -33,5 +33,5 @@
   en: 4d84cb1e61f9cf58
   zh: 8a63ce3069e2f0b3
 /official-deepseek-llm-api-wire-extensions/exposure-and-receiver-requirements:
-  en: bac8cefd6168b8f7
-  zh: 1e477342a4968854
+  en: a145136a629d16df
+  zh: 8557780328eb412d

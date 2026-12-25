@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   ChangeRequestRef, ForgeReviewChange, ForgeReviewWrite, ForgeReviewWriteResult, ForgeThreadId,

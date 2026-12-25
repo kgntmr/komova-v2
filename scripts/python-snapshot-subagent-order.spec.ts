@@ -1,12 +1,12 @@
 import { getEventListeners } from 'node:events'
-import { Context } from '@deepseek-ai/cordis'
-import { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { LlmAttemptId, ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { agentEvents, type Agent, type PreStepDecision } from '@komova/kmv-agent'
+import { createToolResultMessage, createUserMessage } from '@komova/kmv-llm'
+import type { LlmAttemptId, ToolCallId } from '@komova/kmv-llm/types'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as fixture from './fixtures/python-snapshot-subagent-order.mjs'
 
@@ -14,7 +14,7 @@ const config = { parentSessionId: 'advanced-parent', prompt: 'direct child promp
 const cleanups: (() => Promise<unknown>)[] = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await ctx.plugin(MemorySessionDataService)
@@ -58,7 +58,7 @@ async function harness() {
 
 describe('advanced Python snapshot subagent ordering', () => {
   it('waits for the parent to start its next model request after the direct tool result', async () => {
-    const h = await harness()
+    const h = await komova()
     const pending = h.step()
     h.recordResult(h.other)
     h.stream()
@@ -72,7 +72,7 @@ describe('advanced Python snapshot subagent ordering', () => {
   })
 
   it('retains a start recorded before the child reaches its first step', async () => {
-    const h = await harness()
+    const h = await komova()
     h.start()
     expect(await h.step()).toBe(h.decision)
     expect(h.next).toHaveBeenCalledOnce()
@@ -80,7 +80,7 @@ describe('advanced Python snapshot subagent ordering', () => {
   })
 
   it.each(['prompt', 'parent', 'turn', 'step'] as const)('does not hold an unrelated %s', async (difference) => {
-    const h = await harness()
+    const h = await komova()
     const overrides = { prompt: { messages: [] }, turn: { turn: 2 }, step: { step: 2 }, parent: {} }[difference]
     if (difference === 'parent') {
       const session = await createLiveSession(h.ctx, { id: brandString<SessionId>('unrelated-child'), meta: { parentSession: h.other.id } })
@@ -91,7 +91,7 @@ describe('advanced Python snapshot subagent ordering', () => {
   })
 
   it.each([false, true])('rejects cancellation and detaches the waiter (already aborted: %s)', async (alreadyAborted) => {
-    const h = await harness()
+    const h = await komova()
     const reason = new Error('cancelled child')
     if (alreadyAborted) h.controller.abort(reason)
     const pending = h.step()
@@ -104,7 +104,7 @@ describe('advanced Python snapshot subagent ordering', () => {
   })
 
   it('does not admit a cancelled child when start and cancellation share a tick', async () => {
-    const h = await harness()
+    const h = await komova()
     const reason = new Error('cancelled after parent request')
     const pending = h.step()
     const rejected = expect(pending).rejects.toBe(reason)
@@ -116,7 +116,7 @@ describe('advanced Python snapshot subagent ordering', () => {
   })
 
   it('settles pending waits before disposal completes and removes both listeners', async () => {
-    const h = await harness()
+    const h = await komova()
     const pending = h.step()
     const rejected = expect(pending).rejects.toThrow('subagent snapshot barrier disposed')
     await h.fiber.dispose()

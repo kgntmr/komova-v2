@@ -1,10 +1,10 @@
 /** Application consent checked before native observations and input. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
 import { isDeepStrictEqual } from 'node:util'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type {} from '@deepseek-ai/dsh-subagent'
-import { UserQuestionError, type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
+import { KomovaError } from '@komova/kmv-error'
+import type {} from '@komova/kmv-subagent'
+import { UserQuestionError, type AskUserQuestionAnswer } from '@komova/kmv-user-questions'
 import { z } from 'zod'
 import { applicationAccessDisplay, sessionApplicationAccessDisplay } from './locales.ts'
 import { CUA_FIRST_USE_MACOS_DETAIL, CUA_FIRST_USE_QUESTION } from './first-use.ts'
@@ -539,7 +539,7 @@ export class ApplicationAccess {
     try {
       return subagents.rootOf(agent).session.id
     } catch (error) {
-      if (error instanceof HarnessError && error.code === 'UNAUTHORIZED') return agent.id
+      if (error instanceof KomovaError && error.code === 'UNAUTHORIZED') return agent.id
       throw error
     }
   }
@@ -677,7 +677,7 @@ export class ApplicationAccess {
       ...[...operations].map(operation => operation.done.promise),
     ])
     for (const result of results) if (result.status === 'rejected') {
-      this.ctx.logger.error('dsh-cua helper cleanup failed after persistent denial: %s', result.reason)
+      this.ctx.logger.error('kmv-cua helper cleanup failed after persistent denial: %s', result.reason)
     }
   }
   private abortMember(
@@ -709,7 +709,7 @@ export class ApplicationAccess {
   private notifyHandlesChanged(): void {
     for (const listener of [...this.handleListeners]) {
       try { listener() }
-      catch (error) { this.ctx.logger.warn('dsh-cua handle listener failed: %s', error) }
+      catch (error) { this.ctx.logger.warn('kmv-cua handle listener failed: %s', error) }
     }
   }
   private withApplications<T>(ids: readonly CuaApplicationId[], signal: AbortSignal, operation: () => Promise<T>): Promise<T> {

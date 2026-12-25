@@ -3,13 +3,13 @@
  * routes. Query only supported protocols for unknown routes and leave other models to manual entry.
  * Discovery never updates configuration.
  * @see [Discover models from endpoints](../README.md#discover-models-from-endpoints)
- * @module dsh-llm-pi-ai/discovery
+ * @module kmv-llm-pi-ai/discovery
  */
 
-import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
-import { INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm'
-import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@deepseek-ai/dsh-llm'
-import { attributionHeaders } from '@deepseek-ai/dsh-llm'
+import { normalizeApiKey } from '@komova/kmv-credentials'
+import { INVALID_CREDENTIAL_CODE, LlmError } from '@komova/kmv-llm'
+import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@komova/kmv-llm'
+import { attributionHeaders } from '@komova/kmv-llm'
 import { catalogModels } from './catalog.ts'
 
 /**
@@ -36,7 +36,7 @@ const GEMINI_MODEL_LIMIT = 1000
 /**
  * Endpoint replies larger than this are refused. The endpoint is whatever URL
  * the user typed, so the ceiling holds on the bytes actually read rather than
- * on the length the server claims — the same two-stage shape `dsh-web-fetch`
+ * on the length the server claims — the same two-stage shape `kmv-web-fetch`
  * uses for its own caller-supplied URLs, except that a truncated model listing
  * is not parseable, so overflow rejects instead of truncating.
  */

@@ -1,11 +1,11 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { Context } from '@komova/cordis'
+import { MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { afterEach, describe, expect, it } from 'vitest'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
+import ToolRuntime from '@komova/kmv-tools'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import UserQuestionService from '@komova/kmv-user-questions'
 import { apply } from '../src/index.ts'
 
 let ctx: Context | undefined

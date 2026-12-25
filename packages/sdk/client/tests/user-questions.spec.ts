@@ -1,10 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { expect, it, onTestFinished } from 'vitest'
-import type { HarnessClientOptions } from '../src/types.ts'
-import { createProcessHarnessClient } from '../src/client.ts'
+import type { KomovaClientOptions } from '../src/types.ts'
+import { createProcessKomovaClient } from '../src/client.ts'
 
-async function client(onUserQuestion?: HarnessClientOptions['onUserQuestion'], explicitStart = true) {
-  const result = createProcessHarnessClient({
+async function client(onUserQuestion?: KomovaClientOptions['onUserQuestion'], explicitStart = true) {
+  const result = createProcessKomovaClient({
     command: process.execPath,
     args: [fileURLToPath(new URL('./fixtures/user-questions.ts', import.meta.url))],
     environment: () => ({ ...process.env }),

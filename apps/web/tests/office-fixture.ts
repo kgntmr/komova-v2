@@ -5,7 +5,7 @@ import { strToU8, zipSync } from 'fflate'
 const REL_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const OFFICE_REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const CONTENT_NS = 'http://schemas.openxmlformats.org/package/2006/content-types'
-const TEXT = 'Office preview 中文文档'
+const TEXT = 'Office preview English文档'
 
 /**
  * Create a valid Office document containing Latin and Chinese text; generated Word and PowerPoint documents have two pages.

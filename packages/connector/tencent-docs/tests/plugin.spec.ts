@@ -1,25 +1,25 @@
 /** Tencent Docs plugin over a real MCP manager profile and a loopback OAuth MCP server. */
 
 import { expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountsView } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import McpAccounts from '@deepseek-ai/dsh-mcp-account'
-import { parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { McpManagedServerStatus } from '@deepseek-ai/dsh-mcp-manager'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import ConnectorAccounts from '@komova/kmv-client-ui-connector-account'
+import type { ConnectorAccountsView } from '@komova/kmv-client-ui-connector-account/types'
+import McpAccounts from '@komova/kmv-mcp-account'
+import { parseCredentialKey } from '@komova/kmv-credentials'
+import { ToolCallId } from '@komova/kmv-llm'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import type { McpManagedServerStatus } from '@komova/kmv-mcp-manager'
+import McpResources from '@komova/kmv-mcp-resources'
+import { createScope } from '@komova/kmv-scope'
+import { renderPrompt } from '@komova/kmv-system-prompt'
 import { callback, oauthWorld, phase } from '../../../mcp/mcp-client/tests/oauth-fixture.ts'
 import { managerProfile } from '../../../mcp/mcp-manager/tests/profile-fixture.ts'
 import { COPY } from '../src/locales.ts'
 import * as TencentDocs from '../src/index.ts'
 
 // Verbatim pin of the model-visible guidance in src/index.ts.
-const GUIDANCE = 'Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-facing replies, call it the Tencent Docs plugin (腾讯文档插件 in Chinese), not MCP.'
+const GUIDANCE = 'Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-facing replies, call it the Tencent Docs plugin, not MCP.'
   + ' If no `mcp__tencent-docs__*` tool appears in your tool list, Tencent Docs is not connected yet; ask the user to connect it on the Tencent Docs plugin page in Plugins.'
 
 async function fixture(servers: Record<string, unknown> = {}) {
@@ -125,7 +125,7 @@ it('shows the Tencent Docs account on the Plugins page while the account registr
   const shown = await until(stream, view => view.accounts[0]?.display.phase === 'disconnected')
   expect(shown.accounts).toHaveLength(1)
   expect(shown.accounts[0]).toMatchObject({
-    key: 'mcp:tencent-docs', packageName: '@deepseek-ai/dsh-tencent-docs',
+    key: 'mcp:tencent-docs', packageName: '@komova/kmv-tencent-docs',
     copy: { title: COPY.title, activation: { connect: COPY.connect } }, display: { phase: 'disconnected' },
   })
   await plugin.dispose()

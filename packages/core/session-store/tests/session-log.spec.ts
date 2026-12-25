@@ -1,17 +1,17 @@
 import { memoryContext } from './context.ts'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { fixtureRestored, fixtureSession } from './fixtures.ts'
 /** Session-log validation, header construction, and inherited-marker rules shared with Session construction. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage } from '@komova/kmv-llm'
 import {
   buildSessionHeader, needsInheritedSeedMarker, SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionEvent, SessionHeader, SessionId, SessionMessageProjection } from '@deepseek-ai/dsh-session'
-import { validateSessionLog } from '@deepseek-ai/dsh-session-store'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface, SessionEvent, SessionHeader, SessionId, SessionMessageProjection } from '@komova/kmv-session'
+import { validateSessionLog } from '@komova/kmv-session-store'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     'test/session-log-project': { seq: SessionSeq }
   }

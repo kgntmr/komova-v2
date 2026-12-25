@@ -1,5 +1,5 @@
 /** The Web transport follows the plugin-events Remote stream into the page's entry controller. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, expect, it, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
 import type { PluginsEventFrame } from '../src/types.ts'
@@ -39,7 +39,7 @@ function fakeStream() {
   }
 }
 
-function harness() {
+function komova() {
   const ctx = new Context()
   const sync = vi.fn(async (_graph: unknown) => {})
   const reload = vi.fn(async (_id: string, _rev: string) => {})
@@ -66,7 +66,7 @@ function harness() {
 const baseline: PluginsEventFrame = { type: 'baseline', graph: { rev: 'g1', entries: [], batches: [] } }
 
 it('forwards the baseline and increments to the entry controller while access allows the stream, and unmounts its namespace', async () => {
-  const h = harness()
+  const h = komova()
   h.provideNamespace()
   const fiber = h.ctx.plugin({ apply, inject })
   await fiber.await()
@@ -101,7 +101,7 @@ it('forwards the baseline and increments to the entry controller while access al
 })
 
 it('reports controller failures, including a synchronous parse failure, and ignores unknown increments', async () => {
-  const h = harness()
+  const h = komova()
   const errors = vi.spyOn(h.ctx.logger, 'error').mockImplementation(() => {})
   h.sync.mockImplementationOnce(() => { throw new Error('bad graph') })
   h.reload.mockRejectedValueOnce(new Error('bad reload'))
@@ -118,7 +118,7 @@ it('reports controller failures, including a synchronous parse failure, and igno
 })
 
 it('fails loudly when the mounted namespace service is missing', async () => {
-  const h = harness()
+  const h = komova()
   const errors = vi.spyOn(h.ctx.logger, 'error').mockImplementation(() => {})
   const fiber = h.ctx.plugin({ apply, inject })
   await expect(fiber.await()).rejects.toThrow('the mounted pluginEvents namespace is not registered')
@@ -127,7 +127,7 @@ it('fails loudly when the mounted namespace service is missing', async () => {
 })
 
 it('logs a terminal stream failure', async () => {
-  const h = harness()
+  const h = komova()
   h.provideNamespace()
   const errors = vi.spyOn(h.ctx.logger, 'error').mockImplementation(() => {})
   const fiber = h.ctx.plugin({ apply, inject })

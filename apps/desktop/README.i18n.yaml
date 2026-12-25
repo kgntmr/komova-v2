@@ -3,77 +3,77 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/README.md
 /:
-  en: 0d36989eb614345d
-  zh: a0a1a18c07621393
-/deepseek-harness-desktop:
-  en: 69a6e0c6712e463b
-  zh: 84e1d0b09c803704
-/deepseek-harness-desktop/summary:
-  en: 7bc8bf30de693222
-  zh: e85993d8852b6cab
-/deepseek-harness-desktop/table-of-contents:
-  en: 127ea90553cb6af7
-  zh: 7b1c5aec8558c684
-/deepseek-harness-desktop/application-overview:
-  en: d774f6b174cf003e
-  zh: 36eb3e5916d1a75c
-/deepseek-harness-desktop/terminal-command:
-  en: 943c67fe4d2d842f
-  zh: 2617294e74e74b31
-/deepseek-harness-desktop/closing-the-window-and-quitting:
-  en: c079a3fdd5328c6b
-  zh: 2552371863b8e2b4
-/deepseek-harness-desktop/key-technical-decisions:
-  en: c4352414bfb711ae
-  zh: 7ecdc0cf2a308505
-/deepseek-harness-desktop/key-technical-decisions/bundled-workspace-dependencies:
-  en: 8d3bd80438842e9b
-  zh: f3449ac8742aec5a
-/deepseek-harness-desktop/bundled-command-runtime:
-  en: 372297005b57a08b
-  zh: 074a635ac17e4362
-/deepseek-harness-desktop/installation-ownership:
-  en: e31418745462e1e3
-  zh: a9e360b347c06851
-/deepseek-harness-desktop/installation-ownership/runtime-and-plugin-activation:
-  en: 2ae11fbbe9c7eaf9
-  zh: 318764bd9a392dde
-/deepseek-harness-desktop/installation-ownership/host-environment:
-  en: 98cf848762482d48
-  zh: 74f9100a39ec8c2f
-/deepseek-harness-desktop/develop:
-  en: 3918667164e0f93e
-  zh: 2e5c2f8de9e715ee
-/deepseek-harness-desktop/develop/startup-onboarding:
-  en: 67dc7ef3e293236a
-  zh: 1b224db684a2d1d7
-/deepseek-harness-desktop/develop/welcome-window-appearance:
+  en: 86bc028338ffcc19
+  zh: c5568c6a6adb8d00
+/komova-desktop:
+  en: fd95defdb3902ceb
+  zh: 40db9fc4e664b2f1
+/komova-desktop/summary:
+  en: 395b4433498f645a
+  zh: a0e85ed088159eae
+/komova-desktop/table-of-contents:
+  en: f90dfff315e0e4cd
+  zh: 606d2a77985de79c
+/komova-desktop/application-overview:
+  en: 4c1d443d87e92159
+  zh: e6c8d1c64ddd4df0
+/komova-desktop/terminal-command:
+  en: 835a3fc87ffedb55
+  zh: 1b1aa88fd812cb84
+/komova-desktop/closing-the-window-and-quitting:
+  en: 0bef94da13e3128f
+  zh: 2fd63a2ec31b5100
+/komova-desktop/key-technical-decisions:
+  en: 1824429e50a6b0c7
+  zh: 18a216f92dc2657a
+/komova-desktop/key-technical-decisions/bundled-workspace-dependencies:
+  en: d91899267ef99d88
+  zh: 7045135e8a90258d
+/komova-desktop/bundled-command-runtime:
+  en: 729d5a9890270934
+  zh: a5574686e8296042
+/komova-desktop/installation-ownership:
+  en: f20cbfd53ba10572
+  zh: 1fd7c0d6a23b7047
+/komova-desktop/installation-ownership/runtime-and-plugin-activation:
+  en: e24f7a97d17091fd
+  zh: 314be1906b558bec
+/komova-desktop/installation-ownership/host-environment:
+  en: b0b757b950e63928
+  zh: e352e2f2628cec2f
+/komova-desktop/develop:
+  en: b9d7f1d075b48e12
+  zh: cd5af9d62fa77891
+/komova-desktop/develop/startup-onboarding:
+  en: 1a9d840adfd7f6a9
+  zh: 989f2cd94e32ca5f
+/komova-desktop/develop/welcome-window-appearance:
   en: 33f9a804c5b58f5b
   zh: e07ad738d58b53d3
-/deepseek-harness-desktop/package:
-  en: 7200a35dbed997c3
-  zh: 511d6961530757f1
-/deepseek-harness-desktop/windows-installer-interface:
-  en: 459dd88a14ac4775
-  zh: 43d3827a0ce37cb4
-/deepseek-harness-desktop/updates:
-  en: e462321e4925da51
-  zh: 18e49b7724b17856
-/deepseek-harness-desktop/updates/local-desktop-settings:
-  en: e1124456ea3b7df4
-  zh: 91e5d43e0a6664f0
-/deepseek-harness-desktop/updates/mandatory-update-policy:
-  en: 27992faa0c2fc30b
-  zh: d0fcf60a3c776553
-/deepseek-harness-desktop/updates/local-updater-qualification:
-  en: 25e4e6ad1bcb0b70
-  zh: dbf7901f6f927183
-/deepseek-harness-desktop/low-level-development-overrides:
-  en: 473fdc591fd3d9ae
-  zh: a831b084e903232a
-/deepseek-harness-desktop/known-limitations:
-  en: 37892d81111a7c68
-  zh: 0e0355e250fbd3be
-/deepseek-harness-desktop/dev-note:
-  en: 8e26b460ba31f21b
-  zh: fbcd0307b3867125
+/komova-desktop/package:
+  en: 2d45d33f33613908
+  zh: 4762aaa78ac8006f
+/komova-desktop/windows-installer-interface:
+  en: 1e8dda48cc01f6a6
+  zh: fa8483880ba68238
+/komova-desktop/updates:
+  en: 11cf6c839dc46c67
+  zh: d9a70df40587548b
+/komova-desktop/updates/local-desktop-settings:
+  en: 98ac0b631c9082fc
+  zh: 046bd94caafdbcb2
+/komova-desktop/updates/mandatory-update-policy:
+  en: f67357ceb5edd082
+  zh: 9f9cbe4d3f29b0d0
+/komova-desktop/updates/local-updater-qualification:
+  en: 0698e5ba9857fd17
+  zh: 5f16785ee117234e
+/komova-desktop/low-level-development-overrides:
+  en: 2be5fb348a5d9ccf
+  zh: 750364972d49c12c
+/komova-desktop/known-limitations:
+  en: adbec7c2d6631796
+  zh: b3af4b377b3275d7
+/komova-desktop/dev-note:
+  en: db1886acfb7d6c20
+  zh: dddc5a181af52234

@@ -4,10 +4,10 @@
  * access; and the run-time admission rules of `ctx.im.sources`.
  */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { createThreadChat, Satori, h } from '@deepseek-ai/cordis-plugin-im-core'
-import type { InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { createThreadChat, Satori, h } from '@komova/cordis-plugin-im-core'
+import type { InboundMessage } from '@komova/cordis-plugin-im-core'
+import { createTextMode, FakeAdapter } from '@komova/cordis-plugin-im-core/src/testing.ts'
+import { renderPrompt } from '@komova/kmv-system-prompt'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImMessage, type ImMessageEvent, type ImOutcome, type ImSessionRecord, type ImSourceConfig,
   type ImSourceDispatchInput, type ImSourceInput,
@@ -18,7 +18,7 @@ import {
 } from '../src/dispatcher.ts'
 import { ImError } from '../src/error.ts'
 import { ImService } from '../src/index.ts'
-import { boot, cleanRoots, COMPOSITION, insertions, type SessionsHarness } from './support/sessions-harness.ts'
+import { boot, cleanRoots, COMPOSITION, insertions, type SessionsKomova } from './support/sessions-komova.ts'
 
 const GROUP = ImChatKey('fake:bot', 'chat')
 const DIRECT = ImChatKey('fake:bot', 'dm')
@@ -30,16 +30,16 @@ const DISPATCHER = {
   agentPreset: COMPOSITION.agentPreset, provider: COMPOSITION.provider, model: COMPOSITION.model, cwd: COMPOSITION.cwd,
 }
 
-interface Harness {
-  base: SessionsHarness
+interface Komova {
+  base: SessionsKomova
   service: ImService
   bot: FakeAdapter
 }
 
-const booted: Harness[] = []
+const booted: Komova[] = []
 
-/** Boot the real IM service over the sessions harness and provide the given sources. */
-async function mount(sources: readonly ImSourceInput[] = SOURCES, sourceWaitMs?: number): Promise<Harness> {
+/** Boot the real IM service over the sessions Komova and provide the given sources. */
+async function mount(sources: readonly ImSourceInput[] = SOURCES, sourceWaitMs?: number): Promise<Komova> {
   const base = await boot({ withoutStart: true, config: { retryIntervalMs: 60_000 } })
   const ctx = base.ctx
   await ctx.plugin(Satori)
@@ -48,9 +48,9 @@ async function mount(sources: readonly ImSourceInput[] = SOURCES, sourceWaitMs?:
   await ctx.plugin(ImService, Config({ retryIntervalMs: 60_000, ...sourceWaitMs === undefined ? {} : { sourceWaitMs } }))
   for (const source of sources) ctx.im.sources.provide(source)
   const bot = ctx.bots.find(candidate => candidate instanceof FakeAdapter) as FakeAdapter
-  const harness: Harness = { base, service: ctx.im, bot }
-  booted.push(harness)
-  return harness
+  const komova: Komova = { base, service: ctx.im, bot }
+  booted.push(komova)
+  return komova
 }
 
 function inbound(id: string, patch: Partial<InboundMessage> = {}): InboundMessage {
@@ -80,7 +80,7 @@ async function outcomeOf(service: ImService, id: string): Promise<ImOutcome | un
 }
 
 afterEach(async () => {
-  for (const harness of booted.splice(0)) await harness.base.ctx.fiber.dispose().catch(() => {})
+  for (const komova of booted.splice(0)) await komova.base.ctx.fiber.dispose().catch(() => {})
 })
 
 afterAll(cleanRoots)

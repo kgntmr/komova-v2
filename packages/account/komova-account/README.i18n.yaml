@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/account/komova-account/README.md
+/:
+  en: 9dbb9bc3960a11fe
+  zh: ed58987926489d3e
+/komova-kmv-komova-account:
+  en: 00a624be314641cf
+  zh: a4b4022cd34a799b
+/komova-kmv-komova-account/summary:
+  en: 28bcca957bf6abf4
+  zh: 4a3fc8a59f2925bc
+/komova-kmv-komova-account/table-of-contents:
+  en: af856ba79fe31b8e
+  zh: 15b7d1a5d1856de2
+/komova-kmv-komova-account/use-this-package:
+  en: 0b5c06f0a92b65d4
+  zh: 1001396e1e3b39a8
+/komova-kmv-komova-account/understand-the-implementation:
+  en: 76d2da2dab100ac3
+  zh: 2c9404f27915daab
+/komova-kmv-komova-account/further-exploration:
+  en: 0f97cdef8ec446bd
+  zh: 22aa384fb7597b4b
+/komova-kmv-komova-account/model-experience:
+  en: ee1df7ca3467ee3f
+  zh: 84904a5148da3862
+/komova-kmv-komova-account/model-experience/kv-cache-effect:
+  en: ca3015e252db0114
+  zh: ebca9253cf15e8e9
+/komova-kmv-komova-account/known-limitations-and-deferred-work:
+  en: 540e7459f0a6c64a
+  zh: 8373a2a2fe378840
+/komova-kmv-komova-account/known-limitations-and-deferred-work/dev-note:
+  en: d536a43e347e6084
+  zh: 81f9a17fbac03df0

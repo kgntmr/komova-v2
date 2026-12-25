@@ -1,14 +1,14 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import { renderContextSections } from '@komova/kmv-system-prompt'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cliPathContextText } from '@deepseek-ai/dsh-cli-account/src/context.ts'
+import { cliPathContextText } from '@komova/kmv-cli-account/src/context.ts'
 import { executableFileName } from '../src/directory.ts'
 import * as TencentMeeting from '../src/index.ts'
 import { TENCENT_MEETING_PACKAGE } from '../src/presentation.ts'
-import { createHost, type TencentMeetingHost } from './harness.ts'
+import { createHost, type TencentMeetingHost } from './komova.ts'
 
 describe('Config', () => {
   it('takes the CLI directory and the guide directory, which are optional and never empty', () => {
@@ -40,7 +40,7 @@ describe('Tencent Meeting plugin', () => {
 
   const runtimeContext = async () => renderContextSections(await ctx.systemPrompt.assemble())
 
-  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the DSH guidance', async () => {
+  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the Komova guidance', async () => {
     await start()
     await ctx.plugin(TencentMeeting, { binDir, skillsDir })
 
@@ -48,15 +48,15 @@ describe('Tencent Meeting plugin', () => {
     expect(catalog.map(skill => `${skill.provider}/${skill.source}/${skill.name}`)).toEqual(['tencent-meeting/bundled/tencent-meeting'])
 
     const entry = await ctx.skills.get('tencent-meeting')
-    expect(entry?.content).toContain('`tmeet` 由腾讯会议插件安装，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行')
-    expect(entry?.content).toContain('跳过运行 `scripts/agent_init.py` 的要求')
+    expect(entry?.content).toContain('`tmeet` 由Tencent MeetingPluginsInstall，按当前 runtime context 给出的绝对路径Run，不要直接按NameRun')
+    expect(entry?.content).toContain('SkipRun `scripts/agent_init.py` 的要求')
     expect(entry?.resourceBase).toEqual({ kind: 'directory', path: skillsDir })
     expect(await ctx.skills.get('tmeet-skill')).toBeUndefined()
   })
 
   it('gives no CLI path and lists no skill while the guide is missing, as when no skills URL answers', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-home-'))
-    vi.stubEnv('DSH_HOME', home)
+    const home = await mkdtemp(join(tmpdir(), 'kmv-tencent-meeting-home-'))
+    vi.stubEnv('KMV_HOME', home)
     try {
       await start({ skillsUrls: ['https://127.0.0.1:9'], skillsTimeoutMs: 5_000 })
       await ctx.plugin(TencentMeeting, { binDir })

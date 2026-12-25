@@ -1,11 +1,11 @@
 /**
  * Private teardown ladder for the runtime subprocess: stdin EOF (cooperative
  * quiesce), then SIGTERM, then SIGKILL, resolving only after the process has
- * actually exited. The SDK client runs OUTSIDE any harness context, so it
- * cannot ride the `dsh-subprocess` service — this module is the seam's
+ * actually exited. The SDK client runs OUTSIDE any Komova context, so it
+ * cannot ride the `kmv-subprocess` service — this module is the seam's
  * documented exception for SDK-managed transports.
  *
- * @module @deepseek-ai/dsh-sdk-client/dispose
+ * @module @komova/kmv-sdk-client/dispose
  */
 
 import type { ChildProcess } from 'node:child_process'

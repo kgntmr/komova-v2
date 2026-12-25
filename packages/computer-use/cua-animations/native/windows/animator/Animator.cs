@@ -75,7 +75,7 @@ internal static class Animator
             if (Instruction.Parse(line, out var id) is not { } instruction)
             {
                 if (id is { } refused) Answer(refused, "Unknown method, or a missing or invalid field.");
-                else Diagnostic("dsh-cua-animator: ignored a line without a numeric id.");
+                else Diagnostic("kmv-cua-animator: ignored a line without a numeric id.");
                 return;
             }
             if (instruction.Method == "point")
@@ -112,7 +112,7 @@ internal static class Animator
             // The Host closed the connection: every border and pointer leaves with the process.
             ui.BeginInvokeShutdown(DispatcherPriority.Send);
             if (!drawing.Join(TimeSpan.FromSeconds(2))) Environment.Exit(0);
-        }) { IsBackground = true, Name = "dsh-cua-animator-input" }.Start();
+        }) { IsBackground = true, Name = "kmv-cua-animator-input" }.Start();
         Dispatcher.Run();
     }
 }

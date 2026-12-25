@@ -1,14 +1,14 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import { renderContextSections } from '@komova/kmv-system-prompt'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cliPathContextText } from '@deepseek-ai/dsh-cli-account/src/context.ts'
+import { cliPathContextText } from '@komova/kmv-cli-account/src/context.ts'
 import { executableFileName } from '../src/directory.ts'
 import * as Wecom from '../src/index.ts'
 import { WECOM_PACKAGE } from '../src/presentation.ts'
-import { createHost, type WecomHost } from './harness.ts'
+import { createHost, type WecomHost } from './komova.ts'
 
 describe('Config', () => {
   it('takes the CLI directory and the guides directory, which are optional and never empty', () => {
@@ -40,7 +40,7 @@ describe('WeCom plugin', () => {
 
   const runtimeContext = async () => renderContextSections(await ctx.systemPrompt.assemble())
 
-  it('publishes one wecom entry skill over the configured guides, with a body that carries the DSH guidance', async () => {
+  it('publishes one wecom entry skill over the configured guides, with a body that carries the Komova guidance', async () => {
     await start()
     await ctx.plugin(Wecom, { binDir, skillsDir })
 
@@ -48,14 +48,14 @@ describe('WeCom plugin', () => {
     expect(catalog.map(skill => `${skill.provider}/${skill.source}/${skill.name}`)).toEqual(['wecom/bundled/wecom'])
 
     const entry = await ctx.skills.get('wecom')
-    expect(entry?.content).toContain('`wecom-cli` 由企业微信插件安装，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行')
+    expect(entry?.content).toContain('`wecom-cli` 由WeComPluginsInstall，按当前 runtime context 给出的绝对路径Run，不要直接按NameRun')
     expect(entry?.resourceBase).toEqual({ kind: 'directory', path: skillsDir })
     expect(await ctx.skills.get('wecomcli-shared')).toBeUndefined()
   })
 
   it('gives no CLI path and lists no skill while the guides are missing, as when no skills URL answers', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'dsh-wecom-home-'))
-    vi.stubEnv('DSH_HOME', home)
+    const home = await mkdtemp(join(tmpdir(), 'kmv-wecom-home-'))
+    vi.stubEnv('KMV_HOME', home)
     try {
       await start({ skillsUrls: ['https://127.0.0.1:9'], skillsTimeoutMs: 5_000 })
       await ctx.plugin(Wecom, { binDir })

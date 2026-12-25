@@ -12,7 +12,7 @@ const BASE_MANIFEST: Record<string, { target: number; ceiling: number }> = {
 }
 
 function makeBudgetFixture(manifest: Record<string, unknown>, extraFiles: Record<string, string> = {}): string {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-doc-budgets-'))
+  const dir = mkdtempSync(join(tmpdir(), 'kmv-doc-budgets-'))
   onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
   const entries: Record<string, string> = {
     'AGENTS.md': 'root standing rules one two three\n',
@@ -113,7 +113,7 @@ describe('verify-doc-budgets', () => {
   })
 
   it('rejects malformed or missing manifests', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'dsh-doc-budgets-bad-'))
+    const dir = mkdtempSync(join(tmpdir(), 'kmv-doc-budgets-bad-'))
     onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
     expect(auditDocBudgets(dir).failures[0]).toContain('budget manifest does not exist')
 

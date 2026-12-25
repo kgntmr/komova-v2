@@ -1,26 +1,26 @@
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentCancelCause, AgentStatus, CancelOptions } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionActivity } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentCancelCause, AgentStatus, CancelOptions } from '@komova/kmv-agent'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { SessionActivity } from '@komova/kmv-workspace'
 import SubagentRuntime, { SUBAGENT_DESCRIPTOR_VERSION } from '../src/index.ts'
 import type { SubagentDescriptorData } from '../src/index.ts'
 import { TestSessionQuery } from './test-session-query.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 type CancelCall = [AgentCancelCause, CancelOptions | undefined]
 
 /** A registered Agent double whose status the test flips and whose cancels it records. */
 type LiveAgent = Agent & { cancels: CancelCall[]; setStatus(status: AgentStatus): void }
 
-async function harness(options: { sessionQuery?: boolean; runtime?: boolean } = {}): Promise<Context> {
+async function komova(options: { sessionQuery?: boolean; runtime?: boolean } = {}): Promise<Context> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -85,7 +85,7 @@ function proposed(ctx: Context, agent: Agent) {
 
 describe('Subagent archive admission: reporting', () => {
   it('reports running descendants by durable lineage at any depth, with their labels, but never forks', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const parent = await createLiveSession(ctx, { id: brandString<SessionId>('parent') })
     await liveAgent(ctx, parent, 'idle')
     const child = await childOf(ctx, 'child', parent.id, 'reviewer')
@@ -109,7 +109,7 @@ describe('Subagent archive admission: reporting', () => {
   })
 
   it('reports a child label without the Session query service', async () => {
-    const queryless = await harness({ sessionQuery: false })
+    const queryless = await komova({ sessionQuery: false })
     const parent = await createLiveSession(queryless, { id: brandString<SessionId>('parent') })
     await liveAgent(queryless, parent, 'idle')
     await liveAgent(queryless, await childOf(queryless, 'child', parent.id, 'reviewer'), 'running')
@@ -117,7 +117,7 @@ describe('Subagent archive admission: reporting', () => {
   })
 
   it('names a child by id alone with a damaged descriptor', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const damagedParent = await createLiveSession(ctx, { id: brandString<SessionId>('damaged-parent') })
     await liveAgent(ctx, damagedParent, 'idle')
     const damaged = await createLiveSession(ctx, { id: brandString<SessionId>('damaged-child'), meta: { parentSession: damagedParent.id, origin: 'subagent' } })
@@ -128,7 +128,7 @@ describe('Subagent archive admission: reporting', () => {
   })
 
   it('uses only the latest own descriptor identity without observing history', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const parent = await createLiveSession(ctx, { id: brandString<SessionId>('seed-parent') })
     await liveAgent(ctx, parent, 'idle')
     const child = await createLiveSession(ctx, {
@@ -163,7 +163,7 @@ describe('Subagent archive admission: reporting', () => {
   })
 
   it('visits a damaged lineage that loops only once', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     // Two headers naming each other as subagent parents cannot be created by
     // delegation; a report over such data terminates instead of hanging.
     const first = await createLiveSession(ctx, { id: brandString<SessionId>('loop-a'), meta: { parentSession: brandString<SessionId>('loop-b'), origin: 'subagent' } })
@@ -176,7 +176,7 @@ describe('Subagent archive admission: reporting', () => {
 
 describe('Subagent archive admission: stopping', () => {
   it('cancels running descendants as their parent and leaves idle children and forks alone', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const parent = await createLiveSession(ctx, { id: brandString<SessionId>('stop-me') })
     const parentAgent = await liveAgent(ctx, parent, 'running')
     const childAgent = await liveAgent(ctx, await childOf(ctx, 'stop-child', parent.id), 'running')
@@ -194,7 +194,7 @@ describe('Subagent archive admission: stopping', () => {
   })
 
   it('keeps asking the remaining descendants to stop when one cancel throws', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const parent = await createLiveSession(ctx, { id: brandString<SessionId>('stubborn') })
     await liveAgent(ctx, parent, 'running')
     const stubborn = await liveAgent(ctx, await childOf(ctx, 'stubborn-child', parent.id), 'running')
@@ -212,7 +212,7 @@ describe('Subagent archive admission: stopping', () => {
 
 describe('Subagent archive admission: lifetime', () => {
   it.each(['ready', 'failed', 'disposed'] as const)('installs reporting only after identity registration is %s', async (outcome) => {
-    const ctx = await harness({ runtime: false })
+    const ctx = await komova({ runtime: false })
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     onTestFinished(() => { release.resolve(undefined) })
@@ -252,7 +252,7 @@ describe('Subagent archive admission: lifetime', () => {
   })
 
   it('checks header ancestry for unmanaged Agents and permits independent forks', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const parentId = brandString<SessionId>('offline-parent')
     const archived: SessionId[] = [parentId]
     ctx.provide('workspaceRegistry', { get archivedSessionIds() { return archived } } as never)
@@ -293,7 +293,7 @@ describe('Subagent archive admission: lifetime', () => {
 })
 
 // The runtime knows only its own family; this suite merges a trailing one to observe ordering.
-declare module '@deepseek-ai/dsh-workspace/types' {
+declare module '@komova/kmv-workspace/types' {
   interface SessionActivityKindMap {
     probe: true
   }

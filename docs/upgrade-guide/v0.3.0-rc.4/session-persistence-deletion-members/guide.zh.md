@@ -9,7 +9,7 @@ description: "SessionPersistence 新增两个抽象成员，第三方持久化�
 
 ## 变更
 
-`@deepseek-ai/dsh-session-persistence` 中的抽象类 `SessionPersistence` 新增两个抽象成员，每个后端都需要实现：
+`@komova/kmv-session-persistence` 中的抽象类 `SessionPersistence` 新增两个抽象成员，每个后端都需要实现：
 
 - `capabilities()` 返回 `{ delete: boolean }`，表示后端能否删除已存储会话。
 - `reserveDeletion(id, options?)` 获取并持有该会话的写锁，返回带 `delete()` 与 `release()` 的 `SessionDeletionReservation`。
@@ -18,6 +18,6 @@ description: "SessionPersistence 新增两个抽象成员，第三方持久化�
 
 ## 迁移
 
-1. 在每个继承 `SessionPersistence` 的类中添加这两个成员。无法删除会话的后端在 `capabilities()` 中报告 `{ delete: false }`，并以错误码为 `SESSION_DELETE_UNSUPPORTED` 的 `HarnessError` 拒绝 `reserveDeletion`。
+1. 在每个继承 `SessionPersistence` 的类中添加这两个成员。无法删除会话的后端在 `capabilities()` 中报告 `{ delete: false }`，并以错误码为 `SESSION_DELETE_UNSUPPORTED` 的 `KomovaError` 拒绝 `reserveDeletion`。
 2. 支持删除的后端遵循 [`SessionPersistence.reserveDeletion`](../../../../packages/session/session-persistence/src/index.ts) 上的约定以及[会话删除](../../../subsystems/persistence.zh.md#session-deletion)一节：持有预留期间，拒绝对该 id 的所有写模式打开与 `create`，读取照常工作；`delete()` 之后 `stat` 返回 `undefined`，`list` 不再包含该会话，`open` 抛出 `SessionPersistenceNotFoundError`。
 3. 运行 TypeScript 构建。每个子类都声明这些成员后即可编译通过，已挂载后端的 `capabilities()` 返回你选定的值。

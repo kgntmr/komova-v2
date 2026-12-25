@@ -1,0 +1,62 @@
+# Test-only SDK provider patch over the shipped headless profile. The child
+# is a complete sdk profile; the parent omits `cwd` to exercise inheritance.
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- id: session-persistence-jsonl
+  config:
+    root: './.sessions'
+    compression: none
+
+- id: tool-subagent
+  disabled: true
+
+- insert:
+    - id: mock-llm
+      name: './mock-delegating-llm.ts'
+
+    - id: subagent-model-selection-settings
+      name: '@komova/kmv-tool-subagent/model-selection-settings'
+      config:
+        enabled: true
+        allowedModels:
+          - provider: mock
+            model: mock-routed
+
+    - id: test-tool-subagent
+      name: './scoped-tool-subagent.ts'
+      config:
+        provider: kmv-sdk
+        toolName: subagent
+        agentOptions:
+          maxTokens: 777
+        maxDepth: 'provider-managed'
+
+    # providerName is omitted to exercise the shipped `kmv-sdk` default.
+    - id: subagent-kmv-sdk
+      name: '@komova/kmv-subagent-kmv-sdk'
+      config:
+        profile: sdk
+        patches: !!js JSON.parse(process.env.KMV_TEST_CHILD_PATCHES ?? '[]')
+        kmvHome: !!js process.env.KMV_TEST_CHILD_HOME
+        provider: mock
+        model: mock-routed
+        env:
+          KMV_TELEMETRY_DISABLED: '1'
+          KMV_TEST_CHILD_FAILURE: !!js String(process.env.KMV_TEST_CHILD_FAILURE ?? '')
+
+    - id: fixture-root-agent
+      name: '../../../../../test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'
+      config:
+        provider: mock
+        model: mock-delegate
+        cwd: !!js process.cwd()
+
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.KMV_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()

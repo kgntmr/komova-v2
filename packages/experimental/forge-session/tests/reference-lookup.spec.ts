@@ -1,19 +1,19 @@
 /** Reference observation through Cordis services without a platform shell or CLI process. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { type ToolCallId } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import { pluginRecordOf } from '@komova/kmv-session-store'
+import ShellExecutor from '@komova/kmv-shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@komova/kmv-shell'
+import * as ShellEnv from '@komova/kmv-shell-env'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@komova/kmv-tools'
 import { bench, pullUrl, settled } from './fixtures.ts'
 
 const contexts: Context[] = []
@@ -65,7 +65,7 @@ async function fixture() {
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(AgentLoop, {})
-  await ctx.plugin(ShellEnv, { dshHome: process.cwd() })
+  await ctx.plugin(ShellEnv, { kmvHome: process.cwd() })
   await ctx.plugin(LookupShell)
   const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('reference-observer') })
   const controller = new AbortController()
@@ -96,7 +96,7 @@ describe('PR reference lookup', () => {
     await vi.waitFor(() => { expect(f.records()).toEqual([{ action: 'reference', url: pullUrl(9) }]) })
     expect(resolve).toHaveBeenCalledWith(expect.objectContaining({
       command: 'env gh pr view 9 --repo octo/demo --json url --jq .url', workdir: process.cwd(), timeoutMs: 1_234,
-      dshEnv: f.ctx.shellEnv.collect(f.exec),
+      kmvEnv: f.ctx.shellEnv.collect(f.exec),
     }))
     f.ctx.forgeSession.dismiss(f.agent.session, pullUrl(9))
     f.emit()
@@ -234,7 +234,7 @@ describe('PR reference lookup', () => {
 
       p.settle({ isError: true, error: { message: 'code run failed' }, content: [] })
       await vi.waitFor(() => { expect(f.execute).toHaveBeenCalledTimes(2) })
-      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.dshEnv])).toEqual([
+      expect(resolve.mock.calls.map(([request]) => [request.command, request.workdir, request.kmvEnv])).toEqual([
         ['env gh pr view 9 --repo octo/demo --json url --jq .url', '/tmp/first', f.ctx.shellEnv.collect(first)],
         ['env gh pr view 7 --repo octo/other --json url --jq .url', '/tmp/second', f.ctx.shellEnv.collect(second)],
       ])

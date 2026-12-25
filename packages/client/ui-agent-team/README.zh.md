@@ -3,7 +3,7 @@ description: "在 Web 会话面板的「共享任务」分栏中查看共享任�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-agent-team
+# @komova/kmv-client-ui-agent-team
 
 [English](README.md) | 中文
 
@@ -57,7 +57,7 @@ Client export 通过 Cordis effect 注册语言字典、`sessionPanelActivities`
 |---|---|
 | [`src/client/mount.ts`](src/client/mount.ts) | 语言字典、会话面板分栏和模型菜单注册 |
 | [`src/client/TeamBoard.tsx`](src/client/TeamBoard.tsx) | 从投影派生的任务区 |
-| [`src/client/locales.ts`](src/client/locales.ts) | 八种语言的面板与命令文案 |
+| [`src/client/locales.ts`](src/client/locales.ts) | 面板与命令文案 |
 | [`src/index.ts`](src/index.ts) | 不执行行为的 Host entry |
 
 </details>

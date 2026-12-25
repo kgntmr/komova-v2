@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
-import { createUserMessage, createSystemMessage, CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, resolveRetryPolicy , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, GenerateOptions, LlmResolvedModelInfo, ResolvedRetryPolicy, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import * as LlmRetry from '@deepseek-ai/dsh-llm-retry'
-import { type SessionId, type SessionEvent, type SurfaceEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@komova/kmv-compaction'
+import { createUserMessage, createSystemMessage, CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, resolveRetryPolicy , createMessage } from '@komova/kmv-llm'
+import type { ContentBlock, GenerateOptions, LlmResolvedModelInfo, ResolvedRetryPolicy, StreamChunk } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, LlmAdapter } from '@komova/kmv-llm'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { BasicCompactionEngine } from '@komova/kmv-compaction-basic'
+import TokenMeter from '@komova/kmv-token-meter'
+import * as LlmRetry from '@komova/kmv-llm-retry'
+import { type SessionId, type SessionEvent, type SurfaceEvent } from '@komova/kmv-session'
 
 /**
  * CBR-001 regression through the real loop. A replacement checkpoint has a high
@@ -136,7 +136,7 @@ class OverflowRecoveryAdapter extends LlmAdapter {
   }
 }
 
-async function harness(toolSteps: number): Promise<{ ctx: Context; compact: ReproCompactionEngine }> {
+async function komova(toolSteps: number): Promise<{ ctx: Context; compact: ReproCompactionEngine }> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(AgentLoop, {})
@@ -211,7 +211,7 @@ async function overflowHistorySeed(ctx: Context): Promise<readonly SessionEvent[
 
 describe('CBR-001: a real-loop checkpoint is a valid boundary on both sides', () => {
   it('uses the recorded model selection for post-step pressure', async () => {
-    const { ctx } = await harness(8)
+    const { ctx } = await komova(8)
     try {
       const agent = await ctx.agentLoop.create(brandString<SessionId>('routed-pressure'), {
         provider: 'unconfigured-agent-fallback',
@@ -233,7 +233,7 @@ describe('CBR-001: a real-loop checkpoint is a valid boundary on both sides', ()
   })
 
   it('runs automatic pressure between the completed tool step and the next step', async () => {
-    const { ctx } = await harness(8)
+    const { ctx } = await komova(8)
     try {
       const agent = await ctx.agentLoop.create(brandString<SessionId>('post-step-order'), { provider: 'mock', model: 'mock' })
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'do tool work' }], source: { kind: 'user' } }))
@@ -265,7 +265,7 @@ describe('CBR-001: a real-loop checkpoint is a valid boundary on both sides', ()
   })
 
   it('the head checkpoint the loop lands is a balanced cut on both sides', async () => {
-    const { ctx } = await harness(8)
+    const { ctx } = await komova(8)
     try {
       const agent = await ctx.agentLoop.create(brandString<SessionId>('repro'), { provider: 'mock', model: 'mock' })
       agent.followup(createUserMessage({ content: [{ type: 'text', text: 'do a long multi-step task' }], source: { kind: 'user' } }))
@@ -585,7 +585,7 @@ describe('summary route after a switch to a model that undercounts in the estima
       agent.followup(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }))
       await agent.whenIdle()
     }
-    for (let turn = 0; turn < 4; turn += 1) await prompt('上下文'.repeat(667))
+    for (let turn = 0; turn < 4; turn += 1) await prompt('Context'.repeat(667))
     adapter.requests.length = 0
     agent.model.select({ provider: 'small', model: 'small' })
     return { ctx, adapter, compact, agent, prompt }
@@ -594,7 +594,7 @@ describe('summary route after a switch to a model that undercounts in the estima
   it('recovers the overflowed request by summarizing on the route that last answered', async () => {
     const { ctx, adapter, agent, prompt } = await switchedHistory(1)
     try {
-      await prompt('继续')
+      await prompt('Continue')
 
       expect(adapter.requests).toEqual([
         { kind: 'chat', model: 'small', overflow: true },
@@ -614,7 +614,7 @@ describe('summary route after a switch to a model that undercounts in the estima
   it('summarizes manual compaction on the route that last answered, not the failed header or a pending selection', async () => {
     const { ctx, adapter, compact, agent, prompt } = await switchedHistory(0)
     try {
-      await prompt('继续')
+      await prompt('Continue')
       expect(adapter.requests).toEqual([{ kind: 'chat', model: 'small', overflow: true }])
       expect(agent.session.snapshotEvents().at(-1)).toMatchObject({
         type: 'turn/end', data: { reason: { kind: 'error', error: { code: CONTEXT_WINDOW_EXCEEDED_CODE } } },

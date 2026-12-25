@@ -20,7 +20,7 @@ const LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
 /** Render the controlled group over local state, reporting every write. */
 function renderGroup(initial: DeepSeekModelDraft, options: { disabled?: boolean; levels?: readonly string[]; levelsOnly?: boolean } = {}) {
   const writes: DeepSeekModelDraft[] = []
-  function Harness() {
+  function Komova() {
     const [model, setModel] = useState(initial)
     return (
       <ModelReasoningEfforts
@@ -30,7 +30,7 @@ function renderGroup(initial: DeepSeekModelDraft, options: { disabled?: boolean;
       />
     )
   }
-  render(<Harness />)
+  render(<Komova />)
   return { writes, efforts: () => writes.at(-1)?.['reasoningEfforts'] }
 }
 
@@ -310,7 +310,7 @@ describe('reasoning levels in the model list', () => {
   /** Render the list over local state, reporting every write. */
   function renderList(initial: DeepSeekModelDraft[]) {
     const writes: DeepSeekModelDraft[][] = []
-    function Harness() {
+    function Komova() {
       const [models, setModels] = useState(initial)
       return (
         <ModelListEditor
@@ -319,7 +319,7 @@ describe('reasoning levels in the model list', () => {
         />
       )
     }
-    render(<Harness />)
+    render(<Komova />)
     return { writes }
   }
 

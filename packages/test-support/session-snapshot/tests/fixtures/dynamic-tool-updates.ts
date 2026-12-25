@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import { projectToolUpdates } from '@deepseek-ai/dsh-llm'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent'
+import { projectToolUpdates } from '@komova/kmv-llm'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { AgentToolRegistry } from '@komova/kmv-tools/pipeline'
 
 export const name = 'snapshot-dynamic-tool-updates'
 export const inject = ['tools']

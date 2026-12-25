@@ -22,8 +22,8 @@ description: "原先依靠会话面板开关把输出元素画成圆点的插件
      inset: 0;
      border-radius: 50%;
      corner-shape: round;
-     background: var(--dsw-alias-state-business-primary);
-     box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
+     background: var(--kmw-alias-state-business-primary);
+     box-shadow: 0 0 0 1.5px var(--kmw-alias-bg-base);
    }
    ```
 

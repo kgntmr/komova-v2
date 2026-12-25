@@ -2,30 +2,30 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/ui-radius.md
-/dsh-unified-corner-radius-standard:
-  en: e29e91bf80386fff
-  zh: 0bfca32865bcdfff
-/dsh-unified-corner-radius-standard/summary:
-  en: 9f7d83fc6c1e56ff
-  zh: 1bfd616392982482
-/dsh-unified-corner-radius-standard/table-of-contents:
+/komova-unified-corner-radius-standard:
+  en: 0bff767f88f67e6d
+  zh: e5b0c7fc9f133d62
+/komova-unified-corner-radius-standard/summary:
+  en: 6d3e3084dddfc4f3
+  zh: 854c595306e8c671
+/komova-unified-corner-radius-standard/table-of-contents:
   en: aad65e4a8399adbb
   zh: e76b80d421b17992
-/dsh-unified-corner-radius-standard/scope-and-authority:
-  en: 909c1c11ccf420dc
-  zh: 23bec3e3dfa856b6
-/dsh-unified-corner-radius-standard/select-the-radius:
-  en: e736416ec85d6e16
-  zh: 0edf60fccc867295
-/dsh-unified-corner-radius-standard/reuse-tokens-and-preserve-deliberate-shapes:
-  en: fb6d50f3139ad186
-  zh: 668cb0c02bd22167
-/dsh-unified-corner-radius-standard/nested-geometry-and-hover:
-  en: 76037a56b0e1bf64
-  zh: 890f512cc1db5263
-/dsh-unified-corner-radius-standard/settings-card-materials:
-  en: 126066f9c638433c
-  zh: a7416d255f838b92
-/dsh-unified-corner-radius-standard/apply-and-verify:
+/komova-unified-corner-radius-standard/scope-and-authority:
+  en: 82a83ef5d8f15ce5
+  zh: 9573657e2e5d017d
+/komova-unified-corner-radius-standard/select-the-radius:
+  en: 92c34bc1b732f19b
+  zh: f72beba4417715d6
+/komova-unified-corner-radius-standard/reuse-tokens-and-preserve-deliberate-shapes:
+  en: 4fe5f6362e51b926
+  zh: 5fd73ed8447d2a38
+/komova-unified-corner-radius-standard/nested-geometry-and-hover:
+  en: 9c6d34e965f19de6
+  zh: a6a7e77cfbf3ac2f
+/komova-unified-corner-radius-standard/settings-card-materials:
+  en: 7d11bcc147264ec5
+  zh: d916d99442ff8982
+/komova-unified-corner-radius-standard/apply-and-verify:
   en: 2f6f10e45b27c19b
   zh: 9eb5fd964c643be6

@@ -1,17 +1,17 @@
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import OTel from '@deepseek-ai/dsh-otel'
-import { Context } from '@deepseek-ai/cordis'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import OTel from '@komova/kmv-otel'
+import { Context } from '@komova/cordis'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import { collectEnvironment, type EnvironmentAttributes } from '@deepseek-ai/dsh-host-environment'
+import type { SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import { recordFeedback } from '@komova/kmv-command-feedback'
+import { collectEnvironment, type EnvironmentAttributes } from '@komova/kmv-host-environment'
 import OpenTelemetrySessionBackend, { SessionTelemetryMode } from '../src/index.ts'
 import { shellEnvironmentAttributes } from '../src/environment.ts'
 
@@ -20,23 +20,23 @@ import { shellEnvironmentAttributes } from '../src/environment.ts'
  * environment collection, and disposal releases the records it holds.
  */
 
-vi.mock('@deepseek-ai/dsh-host-environment', async importOriginal => ({
-  ...await importOriginal<typeof import('@deepseek-ai/dsh-host-environment')>(),
+vi.mock('@komova/kmv-host-environment', async importOriginal => ({
+  ...await importOriginal<typeof import('@komova/kmv-host-environment')>(),
   collectEnvironment: vi.fn(),
 }))
 
-// The backend resolves the harness home's anonymous user id at construction;
-// pin DSH_HOME to a temp dir so the suite never touches the ambient ~/.dsh.
+// The backend resolves the Komova home's anonymous user id at construction;
+// pin KMV_HOME to a temp dir so the suite never touches the ambient ~/.kmv.
 let tempHome: string
-let previousDshHome: string | undefined
+let previousKmvHome: string | undefined
 beforeAll(() => {
-  tempHome = mkdtempSync(join(tmpdir(), 'dsh-otel-env-home-'))
-  previousDshHome = process.env.DSH_HOME
-  process.env.DSH_HOME = tempHome
+  tempHome = mkdtempSync(join(tmpdir(), 'kmv-otel-env-home-'))
+  previousKmvHome = process.env.KMV_HOME
+  process.env.KMV_HOME = tempHome
 })
 afterAll(() => {
-  if (previousDshHome === undefined) delete process.env.DSH_HOME
-  else process.env.DSH_HOME = previousDshHome
+  if (previousKmvHome === undefined) delete process.env.KMV_HOME
+  else process.env.KMV_HOME = previousKmvHome
   rmSync(tempHome, { recursive: true, force: true })
 })
 

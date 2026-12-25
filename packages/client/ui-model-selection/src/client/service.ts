@@ -3,19 +3,19 @@
  * the directory when its owning scope ends.
  * @see [Understand the implementation](../../README.md#understand-the-implementation)
  */
-import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
-import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { WeakMapWithValues } from '@deepseek-ai/dsh-util-values'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type {} from '@komova/kmv-client-product-analytics/client'
+import { Service } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import type { ModelProviderGroup } from '@komova/kmv-api-settings-controller/types'
+import type { SessionBinding } from '@komova/kmv-api-session-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { WeakMapWithValues } from '@komova/kmv-util-values'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
 import { ModelCatalogDirectory, type ModelCatalogState } from './catalog.ts'
 import { ModelDirectory } from './directory.ts'
 import { pickerGroups } from './provider-order.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     modelDirectories: ModelDirectoryResolver
   }

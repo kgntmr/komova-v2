@@ -7,22 +7,22 @@
    mid-slide. */
 
 .root {
-  --dsh-sidebar-inline-padding: 8px;
-  --dsh-sidebar-row-padding: 12px;
-  --dsh-sidebar-label-gap: 6px;
-  --dsh-sidebar-paint-inset: 3px;
+  --kmv-sidebar-inline-padding: 8px;
+  --kmv-sidebar-row-padding: 12px;
+  --kmv-sidebar-label-gap: 6px;
+  --kmv-sidebar-paint-inset: 3px;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 6px var(--dsh-sidebar-inline-padding);
+  padding: 6px var(--kmv-sidebar-inline-padding);
   box-sizing: border-box;
-  background: var(--dsw-specific-sidebar-fill);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-specific-sidebar-fill);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   /* The sidebar is elevated above the conversation surface, so a revealed
      scrollbar uses the l2 pair. .quietBars hides it without changing layout. */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 /* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
@@ -33,7 +33,7 @@
 
 /* Rail geometry (figma rail spec): 36x36 control boxes centered in the 56px
    rail (10px side padding), 12px vertical rhythm, 18px from the rail top to
-   the whale's box (24px to the 24-wide whale glyph itself). */
+   the mark's 24px box. */
 .root.collapsed {
   padding: 18px 10px 6px;
 }
@@ -47,7 +47,7 @@
 
 :global([data-windows-titlebar]) .toggle {
   position: fixed;
-  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
+  top: calc((var(--kmv-windows-titlebar-height) - 28px) / 2);
   left: 12px;
   z-index: 30;
   -webkit-app-region: no-drag;
@@ -88,12 +88,12 @@
 }
 
 :global(html[data-windows-titlebar]:has([data-sidebar-collapsed='true'])) {
-  --dsh-windows-menu-start: 84px;
+  --kmv-windows-menu-start: 84px;
 }
 
 :global([data-windows-titlebar]) .collapsed .newSession {
   position: fixed;
-  top: calc((var(--dsh-windows-titlebar-height) - 28px) / 2);
+  top: calc((var(--kmv-windows-titlebar-height) - 28px) / 2);
   left: 48px;
   margin: 0;
   padding: 0;
@@ -111,8 +111,8 @@
 :global([data-windows-titlebar]) .collapsed .newSession {
   width: 28px;
   height: 28px;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-secondary);
+  border-radius: var(--kmw-radius-sm);
+  color: var(--kmw-alias-label-secondary);
 }
 
 :global([data-windows-titlebar]) .collapsed .toggle .panelIcon {
@@ -134,11 +134,11 @@
    during the delay sees no change. The collapse rule's `transition: width`
    below replaces this one, so a leave during collapse or expand hides at once. */
 .root.quietBars {
-  --dsh-scrollbar-thumb: transparent;
-  --dsh-scrollbar-thumb-hover: transparent;
+  --kmv-scrollbar-thumb: transparent;
+  --kmv-scrollbar-thumb-hover: transparent;
   transition:
-    --dsh-scrollbar-thumb 200ms linear 500ms,
-    --dsh-scrollbar-thumb-hover 200ms linear 500ms;
+    --kmv-scrollbar-thumb 200ms linear 500ms,
+    --kmv-scrollbar-thumb-hover 200ms linear 500ms;
 }
 
 /* The width follows the frame's track easing, which its owner props report. */
@@ -215,7 +215,7 @@
   justify-content: flex-end;
   height: 52px;
   box-sizing: border-box;
-  margin: -6px calc(-1 * var(--dsh-sidebar-inline-padding)) 0;
+  margin: -6px calc(-1 * var(--kmv-sidebar-inline-padding)) 0;
   /* The 2px foot centres the 28px toggle at y 25, level with the collapsed
      seat (ui-layout .leadingSeat, top 11) and the conversation title row, so
      collapse/expand never shifts it vertically. */
@@ -303,7 +303,7 @@
 .brandIdentity {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   height: 24px;
   min-width: 0;
 }
@@ -328,34 +328,9 @@
 }
 
 .fallbackBrandName {
-  font-size: 17px;
+  font-size: 22px;
   letter-spacing: 0px;
   white-space: nowrap;
-}
-
-.localBuildBrand {
-  flex: none;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
-  height: 24px;
-  white-space: nowrap;
-}
-
-/* Local-build fallbacks copy the version, also on macOS, where the
-   surrounding brand is a window-drag surface. */
-.copyVersion {
-  display: inline-flex;
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-}
-
-.localBuildTitle {
-  font-size: 12px;
-  line-height: 13px;
-  letter-spacing: 0;
 }
 
 .iconButton {
@@ -367,23 +342,23 @@
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   padding: 0;
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 @media (hover: hover) {
   .iconButton:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 /* The toggle is flush with .logoRow, which clips its own overflow, so an outward ring loses
    the pixels that leave the row. Draw this control's ring inside its own box instead. */
 .iconButton.toggle:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -391,10 +366,10 @@
   width: 36px;
   height: 36px;
   /* Rail hovers share the panel rows' and New Session's 12px rounding. */
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
 }
 
-/* Rail logo swap: collapsed, the toggle rests as the whale mark (brand ink,
+/* Rail logo swap: collapsed, the toggle rests as the brand mark (brand ink,
    no hover circle) and hovering reveals the panel icon — the expand
    affordance (figma sidebar-hover flow). Expanded it is a plain panel icon. */
 .collapsed .toggle .panelIcon {
@@ -420,23 +395,7 @@
 /* Rail icons ride the primary ink (figma rail spec); expanded keeps the
    secondary icon-button ink. */
 .collapsed .iconButton {
-  color: var(--dsw-alias-label-primary);
-}
-
-.buildVersion {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: 10px;
-  padding: 0 3px;
-  border-radius: 2px;
-  color: var(--dsw-alias-label-primary-inverted);
-  background: var(--dsw-alias-label-primary);
-  font-family: var(--ds-font-family-code);
-  font-size: 6px;
-  font-weight: 500;
-  line-height: 10px;
-  white-space: nowrap;
+  color: var(--kmw-alias-label-primary);
 }
 
 /* New session fills the row; the session-action HOC layer renders it, then the occupant's controls. */
@@ -445,7 +404,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 calc(var(--dsh-sidebar-paint-inset) + 1px) 6px;
+  margin: 0 calc(var(--kmv-sidebar-paint-inset) + 1px) 6px;
 }
 
 /* New Session: 38px bar, 12px radius (figma 133:7634 geometry, squared-off
@@ -463,10 +422,10 @@
   padding: 8px 12px;
   margin: 0;
   box-sizing: border-box;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-button-elevated-fill);
-  color: var(--dsw-alias-label-primary);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-button-elevated-fill);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 22px;
@@ -476,7 +435,7 @@
 
 @media (hover: hover) {
   .newSession:hover {
-    background: var(--dsw-alias-button-floating-hover);
+    background: var(--kmw-alias-button-floating-hover);
   }
 }
 
@@ -489,12 +448,12 @@
    controls; the glass tokens lower its alpha in dark mode. Window fullscreen
    paints the opaque Web sidebar fill, so the Web control fills return. */
 :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession {
-  background: var(--dsw-specific-sidebar-glass-fill);
+  background: var(--kmw-specific-sidebar-glass-fill);
 }
 
 @media (hover: hover) {
   :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])) .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-hover);
+    background: var(--kmw-specific-sidebar-glass-hover);
   }
 }
 
@@ -519,17 +478,17 @@
 
 @media (hover: hover) {
   .collapsed :where(:scope, *) .newSession:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession {
-  background: var(--dsw-specific-sidebar-glass-collapsed-fill);
+  background: var(--kmw-specific-sidebar-glass-collapsed-fill);
 }
 
 @media (hover: hover) {
   :global([data-platform='darwin']:not([data-fullscreen])) :where(.root:not([role='dialog'])).collapsed .newSession:hover {
-    background: var(--dsw-specific-sidebar-glass-collapsed-hover);
+    background: var(--kmw-specific-sidebar-glass-collapsed-hover);
   }
 }
 
@@ -598,11 +557,11 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
+  grid-template-columns: 4px minmax(0, 1fr) calc(var(--kmv-sidebar-inline-padding) - 2px);
   grid-template-rows: 8px max-content 2px max-content;
   align-content: start;
   margin-left: -4px;
-  margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
+  margin-right: calc(2px - var(--kmv-sidebar-inline-padding));
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -635,7 +594,7 @@
   inset-inline: 0;
   bottom: 0;
   height: 24px;
-  background: linear-gradient(to bottom, transparent, var(--dsw-specific-sidebar-fill));
+  background: linear-gradient(to bottom, transparent, var(--kmw-specific-sidebar-fill));
   pointer-events: none;
 }
 
@@ -671,8 +630,8 @@
 .panelEntry {
   position: relative;
   display: flex;
-  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
-  border-radius: var(--dsw-radius-md);
+  border-inline: var(--kmv-sidebar-paint-inset) solid transparent;
+  border-radius: var(--kmw-radius-md);
   background-clip: padding-box;
 }
 
@@ -691,7 +650,7 @@
 
 .panelEntryActive,
 .panelEntry:has(:focus-visible) {
-  background-color: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--kmw-alias-interactive-bg-hover);
 }
 
 .panelUnpin {
@@ -705,14 +664,14 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
   cursor: pointer;
 }
 
 .panelUnpin:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -725,7 +684,7 @@
   display: inline-flex;
   align-items: center;
   margin-left: auto;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -739,9 +698,9 @@
 
 @media (hover: hover) {
   .panelUnpin { opacity: 0; }
-  .panelEntry:hover { background-color: var(--dsw-alias-interactive-bg-hover); }
+  .panelEntry:hover { background-color: var(--kmw-alias-interactive-bg-hover); }
   .panelEntry .panelRow:hover { background: transparent; }
-  .panelUnpin:hover { color: var(--dsw-alias-label-primary); }
+  .panelUnpin:hover { color: var(--kmw-alias-label-primary); }
   .panelEntry:hover .panelUnpin,
   .panelEntry:has(:focus-visible) .panelUnpin { opacity: 1; }
 
@@ -772,17 +731,17 @@
 .panelRow {
   display: flex;
   align-items: center;
-  gap: var(--dsh-sidebar-label-gap);
+  gap: var(--kmv-sidebar-label-gap);
   margin: 0;
   min-height: 32px;
-  padding: 5px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  padding: 5px calc(var(--kmv-sidebar-row-padding) - var(--kmv-sidebar-paint-inset));
   box-sizing: border-box;
   border: none;
-  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
-  border-radius: var(--dsw-radius-md);
+  border-inline: var(--kmv-sidebar-paint-inset) solid transparent;
+  border-radius: var(--kmw-radius-md);
   background: transparent;
   background-clip: padding-box;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   line-height: 22px;
   text-align: left;
@@ -791,12 +750,12 @@
 
 @media (hover: hover) {
   .panelRow:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .panelRow:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -807,7 +766,7 @@
 }
 
 .panelRow[aria-expanded='true'] {
-  background-color: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--kmw-alias-interactive-bg-hover);
 }
 
 .moreMenu {
@@ -846,7 +805,7 @@
   border-inline: 0;
   background-clip: border-box;
   padding: 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* The workspace seat stays mounted while its wide and rail bodies change. */

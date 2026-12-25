@@ -6,22 +6,22 @@
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { Agent, AgentSetup } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import * as Fork from '@deepseek-ai/dsh-subagent-fork-in-process'
-import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as ExecHostPolicy from '@deepseek-ai/dsh-exec-host-policy'
-import type { AllowedHost } from '@deepseek-ai/dsh-exec-host-policy'
-import { defineTool, type ToolHostTarget } from '@deepseek-ai/dsh-tools'
+import type { Agent, AgentSetup } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { Session, SessionEvent, SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { pluginRecordOf } from '@komova/kmv-session-store'
+import * as Fork from '@komova/kmv-subagent-fork-in-process'
+import * as Spawn from '@komova/kmv-subagent-spawn-in-process'
+import * as ExecHostPolicy from '@komova/kmv-exec-host-policy'
+import type { AllowedHost } from '@komova/kmv-exec-host-policy'
+import { defineTool, type ToolHostTarget } from '@komova/kmv-tools'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SubagentRuntime from '../src/index.ts'
 import { startTestActivation } from './local-activation.ts'
@@ -40,7 +40,7 @@ type Script = ConstructorParameters<typeof MockAdapter>[0]
  *   the local machine.
  */
 async function fixture(script: Script, hosts?: readonly AllowedHost[]) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-child-exec-hosts-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-child-exec-hosts-')))
   const origin = join(root, 'origin')
   const other = join(origin, 'other')
   await mkdir(other, { recursive: true })

@@ -1,12 +1,12 @@
 /**
  * Model-facing input and output schemas of the `im_*` tools.
  *
- * Inputs are the `parameters` of each tool (`dsh-tools` parameter objects: one required `true` per mandatory
+ * Inputs are the `parameters` of each tool (`kmv-tools` parameter objects: one required `true` per mandatory
  * property); outputs are canonical JSON values, so a tool result is replayable from the session log. Every tool
  * declares `oneOf: [<its payload>, errorValue]`: an IM refusal (unknown chat, missing grant, empty text …) is a
  * declared value the model can act on, not an opaque tool failure.
  */
-import type { ParameterSchemaSpec, ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
+import type { ParameterSchemaSpec, ValueSchemaSpec } from '@komova/kmv-tools'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Inputs
@@ -65,14 +65,14 @@ export interface ImSendFileInput {
 export interface ImReadImageInput {
   /** Chat the id was shown in; defaults to the session's default chat. */
   chat?: string
-  /** Stable media id such as `12.1` from `[图片 #12.1]`. */
+  /** Stable media id such as `12.1` from `[image #12.1]`. */
   id: string
 }
 /** `im_read_file` arguments. */
 export interface ImReadFileInput {
   /** Chat the id was shown in; defaults to the session's default chat. */
   chat?: string
-  /** Stable media id such as `12.2` from `[文件 #12.2 report.pdf]`. */
+  /** Stable media id such as `12.2` from `[file #12.2 report.pdf]`. */
   id: string
 }
 
@@ -138,7 +138,7 @@ export const imReadImageParameters = {
   ...{ chat: chatParameter },
   id: {
     type: 'string', required: true,
-    description: 'Stable media id such as 12.1 from [图片 #12.1].',
+    description: 'Stable media id such as 12.1 from [image #12.1].',
   },
 } as const satisfies ParameterSchemaSpec
 
@@ -147,7 +147,7 @@ export const imReadFileParameters = {
   ...{ chat: chatParameter },
   id: {
     type: 'string', required: true,
-    description: 'Stable media id such as 12.2 from [文件 #12.2 report.pdf].',
+    description: 'Stable media id such as 12.2 from [file #12.2 report.pdf].',
   },
 } as const satisfies ParameterSchemaSpec
 
@@ -198,7 +198,7 @@ export const messageValue = {
     quote: { type: 'string', description: 'Quoted message key.' },
     media: {
       type: 'array', items: { type: 'string' }, required: true,
-      description: 'Media labels of the message, e.g. [图片 #12.1].',
+      description: 'Media labels of the message, e.g. [image #12.1].',
     },
   },
 } as const satisfies ValueSchemaSpec

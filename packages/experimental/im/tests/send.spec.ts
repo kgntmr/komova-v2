@@ -5,16 +5,16 @@
  */
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   Bot, createRenderReport, createThreadChat, directive, EXPRESSIVE_DIRECTIVE, h, normalize, PartialSendError,
   PlatformError, splitDirectives, StreamAbortError, StreamLimitError, toText, type Fragment,
   type MessageHandle, type MessageStream, type SendOptions, type SendResult, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+} from '@komova/cordis-plugin-im-core'
+import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@komova/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@komova/kmv-session'
+import Storage from '@komova/kmv-storage'
+import { DomainFacility } from '@komova/kmv-storage-domain'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, splitKey, type ImConfig, type ImMessage, type ImPublishContext,
@@ -73,7 +73,7 @@ function handleOf(bot: string, target: Target, content: Fragment, parts: readonl
   }
 }
 
-interface Harness {
+interface Komova {
   ctx: Context
   bot: FakeAdapter
   stub: StubBot
@@ -92,7 +92,7 @@ async function boot(
     /** The announcement the receipt waits for, standing in for the `send` listener that stores the own message. */
     announced?: (key: ImMessageKey) => Promise<ImMessage | undefined>
   } = {},
-): Promise<Harness> {
+): Promise<Komova> {
   const pool = options.pool ?? new MemoryMediaPool()
   const { ctx, bot } = await mountFakeAdapter({ modes: { text: createTextMode() }, selfId: 'bot-user' })
   contexts.push(ctx)

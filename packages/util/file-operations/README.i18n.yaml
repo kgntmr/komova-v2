@@ -5,48 +5,48 @@
 /:
   en: fbcd7bdf5e6ac9d5
   zh: 6de6874a8e8b4baf
-/deepseek-ai-dsh-util-file-operations:
-  en: da0752d09827c9c1
-  zh: 91f156699df34bdb
-/deepseek-ai-dsh-util-file-operations/summary:
-  en: 0f156d25844a6db4
-  zh: d88c2c92d9c730cf
-/deepseek-ai-dsh-util-file-operations/table-of-contents:
+/komova-kmv-util-file-operations:
+  en: b325bbac5abb4c28
+  zh: 5e00cea795cf7ebb
+/komova-kmv-util-file-operations/summary:
+  en: cdecf0d3e976ddd0
+  zh: 487e028ed2a4e773
+/komova-kmv-util-file-operations/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-util-file-operations/use-this-package:
+/komova-kmv-util-file-operations/use-this-package:
   en: faa407d29df444de
   zh: 2917c431fa883b2d
-/deepseek-ai-dsh-util-file-operations/use-this-package/when-to-use-it:
-  en: b6141c335feaf0b5
-  zh: b505352d67dfa2e3
-/deepseek-ai-dsh-util-file-operations/use-this-package/entry-point:
-  en: adf88682c43929c6
-  zh: 272bc9a40d22656e
-/deepseek-ai-dsh-util-file-operations/understand-the-implementation:
+/komova-kmv-util-file-operations/use-this-package/when-to-use-it:
+  en: 67c6454c93be73a0
+  zh: 0771de486b813222
+/komova-kmv-util-file-operations/use-this-package/entry-point:
+  en: 533700d80b5e03a9
+  zh: 61b31c30d90785f8
+/komova-kmv-util-file-operations/understand-the-implementation:
   en: 0aa4116a052c750d
   zh: 2b593ed29f93d7db
-/deepseek-ai-dsh-util-file-operations/understand-the-implementation/source-map:
+/komova-kmv-util-file-operations/understand-the-implementation/source-map:
   en: 06e58bef146dfd65
   zh: 9a99dd5c078391fd
-/deepseek-ai-dsh-util-file-operations/understand-the-implementation/one-function-per-machine:
+/komova-kmv-util-file-operations/understand-the-implementation/one-function-per-machine:
   en: 9a5e4be4dbda2c66
   zh: f55a20ea62c0bcf0
-/deepseek-ai-dsh-util-file-operations/understand-the-implementation/methods-on-a-runner:
-  en: 08aafb511689397c
-  zh: d80b5c82dd3fd3b9
-/deepseek-ai-dsh-util-file-operations/further-exploration:
-  en: e4de5779a018907f
-  zh: cfc3d51b9f2f5fba
-/deepseek-ai-dsh-util-file-operations/model-experience:
-  en: 2f55856d71ee4af7
-  zh: 932c70140e8f08f8
-/deepseek-ai-dsh-util-file-operations/model-experience/kv-cache-effect:
+/komova-kmv-util-file-operations/understand-the-implementation/methods-on-a-runner:
+  en: a10c7fe440736a69
+  zh: 818e3d9c3d9795a4
+/komova-kmv-util-file-operations/further-exploration:
+  en: b731ec69c25b4946
+  zh: 1226282ab40e8651
+/komova-kmv-util-file-operations/model-experience:
+  en: 5cede3ea22d66d9f
+  zh: 9faf9bcfeddb694b
+/komova-kmv-util-file-operations/model-experience/kv-cache-effect:
   en: 40294c1c31b74824
   zh: 0857e9b4dd363e0a
-/deepseek-ai-dsh-util-file-operations/known-limitations-and-deferred-work:
+/komova-kmv-util-file-operations/known-limitations-and-deferred-work:
   en: 4b5504311c2d3d73
   zh: 648705b126c00b51
-/deepseek-ai-dsh-util-file-operations/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-util-file-operations/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

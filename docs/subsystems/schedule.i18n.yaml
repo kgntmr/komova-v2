@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/schedule.md
 /host-wide-schedule:
-  en: 07217df1bab3124b
-  zh: 895c956fd4444f5e
+  en: 50afe6a3c26ec17e
+  zh: 6b75b31be4b32d1a
 /host-wide-schedule/source-instances:
-  en: cfcb839553b3a6d9
-  zh: f96f1a897fba5eb9
+  en: 0d50da603837ab2b
+  zh: d678476bf3a21392
 /host-wide-schedule/durable-tasks:
-  en: 7587166592613c8d
-  zh: 0665b7e984658448
+  en: ee6d8c2a00d3d21c
+  zh: dd01c491947f0fa6
 /host-wide-schedule/storage-versioning:
-  en: ad9b7b25eebb91b3
-  zh: 6158c5cc9ef12a7f
+  en: ca18c50055357570
+  zh: 44b3e909383b0d27
 /host-wide-schedule/recurrence-rules:
-  en: f68c0b3ff09ce20e
-  zh: 9fc4470739ff640c
+  en: 81eae6086fdf363b
+  zh: a173f052c8b5879e
 /host-wide-schedule/absolute-time-input:
   en: a7c1c1b63ffb19cf
   zh: 9b00f818c4774ad8
@@ -36,8 +36,8 @@
   en: a9e8ee813b8a83cd
   zh: c23c208dc9a7662e
 /host-wide-schedule/task-management:
-  en: 7a979f8fef09af59
-  zh: 475d982686030c50
+  en: ac80da5b85c81e5c
+  zh: 72ba9342551b843a
 /host-wide-schedule/timing-edits:
   en: 93c882d1c1924527
   zh: 750b73ab93c9517a

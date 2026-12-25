@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Button, IconGitBranchOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconWarningTriangleOutlineRegular,
   MarqueeText, Menu, StateDot, Tooltip, useHoverMarquee,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type { RemoteHostFacts } from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-ui-context-menu/client'
+import type {} from '@komova/kmv-client-ui-session-panel/client'
 import { checkoutLabel } from './checkout.ts'
 import type { NS } from './locales.ts'
 import type { PanelSnapshot } from './source.ts'

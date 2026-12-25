@@ -1,13 +1,13 @@
 /** Session-owned application capture; only control state and receive identities reach the Client. */
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-cua'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import type {} from '@komova/kmv-cua'
+import type { SessionId } from '@komova/kmv-session/types'
+import type {} from '@komova/kmv-subprocess'
+import { Remote, TypertRemoteService } from '@komova/kmv-typert-protocol'
 import { Config } from './config.ts'
 import { DesktopCapture } from './host/desktop-capture.ts'
 import { AppCastError, failureOf } from './host/failure.ts'
@@ -52,7 +52,7 @@ export interface AppCastOverlays {
   register(source: AppCastOverlaySource): () => void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Available while the application casting plugin is loaded. */
     appCastOverlays: AppCastOverlays

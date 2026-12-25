@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { OwnerAuthorizations } from '../src/host/owner-authorization.ts'
 import { registerOwnerHttpRoutes } from '../src/host/owner-http-routes.ts'
 
@@ -18,7 +18,7 @@ const RELAY = 'https://relay.example.test/liveshare'
 const CREDENTIAL = 'payload.signature'
 
 /** One host's owner sign-in routes over stub worker passes. */
-interface Harness {
+interface Komova {
   readonly call: (path: string, body: unknown, origin?: string) => Promise<Response>
   readonly tunnel: Record<keyof ReturnType<typeof stubTunnel>, ReturnType<typeof vi.fn>>
   readonly dispose: () => void
@@ -63,7 +63,7 @@ afterEach(() => {
  * Build the routes over one stub worker.
  * @param ownerStateHeld Whether another running host owns the owner state.
  */
-function harness(ownerStateHeld: boolean, options: {
+function komova(ownerStateHeld: boolean, options: {
   readonly facts?: { supportsCredentials?: boolean }
   readonly relayFetch?: (input: URL | Request, init?: RequestInit) => Promise<Response>
   /** Whether the operation captured at the start of a request is still current when it is re-checked. */
@@ -72,7 +72,7 @@ function harness(ownerStateHeld: boolean, options: {
   readonly instanceKey?: () => string
   /** Relay address each captured operation names; the default is the one saved address. */
   readonly relay?: () => string | undefined
-} = {}): Harness {
+} = {}): Komova {
   const root = mkdtempSync(join(tmpdir(), 'liveshare-owner-http-'))
   roots.push(root)
   const routes = new Map<string, (request: Request) => Promise<Response>>()
@@ -107,7 +107,7 @@ function harness(ownerStateHeld: boolean, options: {
     disposed: () => false,
   })
   return {
-    tunnel: tunnel as Harness['tunnel'],
+    tunnel: tunnel as Komova['tunnel'],
     dispose: () => {},
     call: (path, body, origin) => routes.get(path)!(new Request(`http://owner.local${path}`, {
       method: 'POST',
@@ -122,7 +122,7 @@ function harness(ownerStateHeld: boolean, options: {
 
 describe('a credential imported by one host', () => {
   it('probes, claims, and re-registers when this host owns the owner state', async () => {
-    const h = harness(false)
+    const h = komova(false)
     const stored = await h.call('/api/liveshare.ownerCredential', { credential: CREDENTIAL })
 
     expect(stored.status).toBe(200)
@@ -132,7 +132,7 @@ describe('a credential imported by one host', () => {
   })
 
   it('stores the credential without reaching the holder\'s Relay when another host owns the state', async () => {
-    const h = harness(true)
+    const h = komova(true)
     const stored = await h.call('/api/liveshare.ownerCredential', { credential: CREDENTIAL })
 
     // The sign-in is this host's own, so it commits and reports the identity it now holds.
@@ -146,12 +146,12 @@ describe('a credential imported by one host', () => {
 })
 
 describe('a sign-in the Relay holds for this host', () => {
-  const PAGE = 'https://dsh.example.test'
+  const PAGE = 'https://kmv.example.test'
   /** The start route's answer fields this group reads. */
   type Started = { readonly state: string; readonly authorizeUrl: string }
-  const start = async (h: Harness, origin?: string): Promise<Started> =>
+  const start = async (h: Komova, origin?: string): Promise<Started> =>
     await (await h.call('/api/liveshare.ownerLoginStart', {}, origin)).json() as Started
-  const status = async (h: Harness, state: string, origin?: string): Promise<unknown> =>
+  const status = async (h: Komova, state: string, origin?: string): Promise<unknown> =>
     await (await h.call('/api/liveshare.ownerLoginStatus', { state }, origin)).json()
   const verified = { status: 'verified', identity: { state: 'verified', relay: RELAY } }
 
@@ -160,7 +160,7 @@ describe('a sign-in the Relay holds for this host', () => {
       .mockResolvedValueOnce(Response.json({ status: 'pending' }))
       .mockResolvedValueOnce(Response.json({ status: 'issued', code: 'one-time-code' }))
       .mockResolvedValueOnce(Response.json({ credential: CREDENTIAL }, { status: 200 }))
-    const h = harness(false, { relayFetch })
+    const h = komova(false, { relayFetch })
     const started = await start(h, PAGE)
     expect(new URL(started.authorizeUrl).searchParams.get('mode')).toBe('poll')
 
@@ -184,7 +184,7 @@ describe('a sign-in the Relay holds for this host', () => {
     const relayFetch = vi.fn((input: URL | Request) => relayRequestUrl(input).endsWith('/owner-login-poll')
       ? Promise.resolve(Response.json({ status: 'issued', code: 'one-time-code' }))
       : new Promise<Response>((resolve) => { finishExchange = resolve }))
-    const h = harness(false, { relayFetch })
+    const h = komova(false, { relayFetch })
     const started = await start(h, PAGE)
 
     const first = status(h, started.state, PAGE)
@@ -203,7 +203,7 @@ describe('a sign-in the Relay holds for this host', () => {
       async () => new Response('not json', { status: 200 }),
     ]
     const relayFetch = vi.fn(() => answers.shift()!())
-    const h = harness(false, { relayFetch })
+    const h = komova(false, { relayFetch })
     const started = await start(h, PAGE)
     for (let ask = 0; ask < 3; ask += 1) {
       await expect(status(h, started.state, PAGE)).resolves.toEqual({ status: 'pending' })
@@ -216,7 +216,7 @@ describe('a sign-in the Relay holds for this host', () => {
       [Response.json({ status: 'issued', code: '' }), 'owner-login-failed'],
       [Response.json({ error: 'owner-login-denied' }, { status: 403 }), 'owner-login-failed'],
     ] as const) {
-      const final = harness(false, { relayFetch: async () => answer })
+      const final = komova(false, { relayFetch: async () => answer })
       const minted = await start(final, PAGE)
       await expect(status(final, minted.state, PAGE)).resolves.toEqual({ status: 'failed', error })
     }
@@ -227,7 +227,7 @@ describe('a sign-in the Relay holds for this host', () => {
       .mockResolvedValueOnce(Response.json({ status: 'expired' }))
       .mockResolvedValueOnce(Response.json({ status: 'issued', code: 'c' }))
       .mockResolvedValueOnce(Response.json({ credential: CREDENTIAL }))
-    const h = harness(false, { relayFetch })
+    const h = komova(false, { relayFetch })
     const { state } = await start(h, PAGE)
     await expect(status(h, state, PAGE)).resolves.toEqual({ status: 'pending' })
     await expect(status(h, state, PAGE)).resolves.toEqual(verified)
@@ -237,7 +237,7 @@ describe('a sign-in the Relay holds for this host', () => {
     // The instance the transaction was minted for is gone, so the issued code completes nothing.
     let instance = 'instance'
     const relayFetch = vi.fn(async () => Response.json({ status: 'issued', code: 'one-time-code' }))
-    const h = harness(false, { relayFetch, instanceKey: () => instance })
+    const h = komova(false, { relayFetch, instanceKey: () => instance })
     const started = await start(h, PAGE)
     instance = 'replaced'
     await expect(status(h, started.state, PAGE)).resolves.toEqual({ status: 'failed', error: 'owner-login-mismatch' })
@@ -247,7 +247,7 @@ describe('a sign-in the Relay holds for this host', () => {
 
   it('settles an issued code as a mismatch once the owner cleared the address', async () => {
     let relay: string | undefined = RELAY
-    const h = harness(false, { relayFetch: async () => Response.json({ status: 'issued', code: 'c' }), relay: () => relay })
+    const h = komova(false, { relayFetch: async () => Response.json({ status: 'issued', code: 'c' }), relay: () => relay })
     const started = await start(h, PAGE)
     relay = undefined
     await expect(status(h, started.state, PAGE)).resolves.toEqual({ status: 'failed', error: 'owner-login-mismatch' })
@@ -255,7 +255,7 @@ describe('a sign-in the Relay holds for this host', () => {
 
   it('reads a transaction cancelled while its code was being collected as expired', async () => {
     const polled = Promise.withResolvers<Response>()
-    const h = harness(false, { relayFetch: () => polled.promise })
+    const h = komova(false, { relayFetch: () => polled.promise })
     const started = await start(h, PAGE)
     const asked = status(h, started.state, PAGE)
     await h.call('/api/liveshare.ownerLoginCancel', { state: started.state }, PAGE)
@@ -264,7 +264,7 @@ describe('a sign-in the Relay holds for this host', () => {
   })
 
   it('refuses a status ask that names no transaction', async () => {
-    const h = harness(false)
+    const h = komova(false)
     const missing = await h.call('/api/liveshare.ownerLoginStatus', {}, PAGE)
     expect(missing.status).toBe(400)
     await expect(missing.json()).resolves.toEqual({ error: 'invalid-status' })

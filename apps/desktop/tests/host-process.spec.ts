@@ -7,7 +7,7 @@ import { DesktopHostFatalError, DesktopHostProcess, DesktopHostUncleanExitError,
 import { OperationJournal } from '../src/operation-journal.ts'
 import { readOperationHistory } from '../src/operation-history.ts'
 import { renderCrashReport } from '../src/crash-report.ts'
-import { credentialsDocumentFailureOf } from '@deepseek-ai/dsh-credentials-local/document-recovery'
+import { credentialsDocumentFailureOf } from '@komova/kmv-credentials-local/document-recovery'
 
 vi.mock('node:child_process', async (importOriginal) => {
   const original = await importOriginal<typeof import('node:child_process')>()
@@ -90,11 +90,11 @@ process.send({ type: 'starting', runId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }
 `
 
 function projectWithHost(source = HTTP_HOST): string {
-  const project = mkdtempSync(join(tmpdir(), 'dsh-desktop-host-test-'))
+  const project = mkdtempSync(join(tmpdir(), 'kmv-desktop-host-test-'))
   roots.push(project)
-  const packageRoot = join(project, 'node_modules', '@deepseek-ai', 'dsh-desktop-host')
+  const packageRoot = join(project, 'node_modules', '@komova', 'kmv-desktop-host')
   mkdirSync(join(packageRoot, 'lib'), { recursive: true })
-  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@deepseek-ai/dsh-desktop-host","type":"module"}\n')
+  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@komova/kmv-desktop-host","type":"module"}\n')
   writeFileSync(join(packageRoot, 'lib', 'index.js'), source)
   return project
 }
@@ -148,7 +148,7 @@ process.once('message', message => {
     const report = renderCrashReport({ source: 'host', phase: 'running', error: failure,
       rendererConsole: [], operationHistoryPlanned: true, time: new Date('2026-10-19T00:00:00Z'),
       app: { name: 'qualification', version: 'test', platform: process.platform, arch: process.arch,
-        electron: 'not-running', node: process.version, locale: 'zh-CN' },
+        electron: 'not-running', node: process.version, locale: 'en' },
     })
     expect(report).toContain(`qualification-${kind}`)
     expect(report).toContain('phase: running')
@@ -343,7 +343,7 @@ process.send({ type: 'starting', runId: randomUUID() })
     const first = await hostProcess(runtime).start()
     const second = await hostProcess(runtime).start()
     expect(first.url).toBe('http://127.0.0.1:3080/')
-    expect(first.authenticationCookie).toMatch(/^dsh-desktop-session=[A-Za-z0-9_-]{43}$/)
+    expect(first.authenticationCookie).toMatch(/^kmv-desktop-session=[A-Za-z0-9_-]{43}$/)
     expect(first.authenticationCookie).not.toBe(second.authenticationCookie)
     expect(first.injections).toEqual([])
   })
@@ -390,7 +390,7 @@ process.send({ type: 'starting', runId: randomUUID() })
     const host = hostProcess(runtime, runtime, failure)
     const ready = await host.start()
     expect(new URL(ready.url).search).toBe('')
-    expect(ready.authenticationCookie).toMatch(/^dsh-desktop-session=[A-Za-z0-9_-]{43}$/)
+    expect(ready.authenticationCookie).toMatch(/^kmv-desktop-session=[A-Za-z0-9_-]{43}$/)
     expect(await host.start()).toEqual(ready)
     expect((await fetch(ready.url)).status).toBe(200)
     await host.stop()
@@ -433,7 +433,7 @@ process.send({ type: 'starting', runId: randomUUID() })
     const { url } = await host.start()
     await fetch(new URL('/crash', url))
     await expect.poll(() => failure.mock.calls.length).toBe(1)
-    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ message: 'dsh desktop host exited with 7: plugin crashed', hostRunId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }))
+    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ message: 'kmv desktop host exited with 7: plugin crashed', hostRunId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }))
   })
 
   it('retains only recent diagnostics from a noisy child', async () => {
@@ -491,8 +491,8 @@ process.send({ type: 'starting', runId: randomUUID() })
   })
 
   it.each([
-    ['a valid description', { path: '/home/.dsh/.credentials.yaml', issue: { kind: 'syntax', line: 5, column: 1 }, extra: 'dropped' },
-      { path: '/home/.dsh/.credentials.yaml', issue: { kind: 'syntax', line: 5, column: 1 } }],
+    ['a valid description', { path: '/home/.kmv/.credentials.yaml', issue: { kind: 'syntax', line: 5, column: 1 }, extra: 'dropped' },
+      { path: '/home/.kmv/.credentials.yaml', issue: { kind: 'syntax', line: 5, column: 1 } }],
     ['a malformed description', { path: 7, issue: { kind: 'syntax' } }, undefined],
   ])('reads the rejected credentials document from a fatal event with %s', async (_case, sent, expected) => {
     const failures: Error[] = []

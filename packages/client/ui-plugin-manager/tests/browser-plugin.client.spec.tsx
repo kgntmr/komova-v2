@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
 import assert from 'node:assert/strict'
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { BundleInfo } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ILayout, PanelInfo } from '@deepseek-ai/dsh-client-ui-layout/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { allowAllAccess, StaticRemoteAccess, TestRemote, usePinnedBrowserLanguages } from '@deepseek-ai/dsh-client-test-runtime'
-import * as settings from '@deepseek-ai/dsh-client-ui-settings/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { BundleInfo } from '@komova/kmv-api-remotes/client'
+import type { ILayout, PanelInfo } from '@komova/kmv-client-ui-layout/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
+import { allowAllAccess, StaticRemoteAccess, TestRemote, usePinnedBrowserLanguages } from '@komova/kmv-client-test-runtime'
+import * as settings from '@komova/kmv-client-ui-settings/client'
 import { apply, inject, NS, PANEL_ID } from '../src/client/index.ts'
 import { PluginManagerPage } from '../src/client/PluginManagerPage.tsx'
 import { PluginRefreshToast, type PluginRefreshToastFace } from '../src/client/PluginRefreshToast.tsx'
@@ -20,7 +20,7 @@ import type { PluginManagerFace } from '../src/client/manager-store.ts'
 import { createNavigationStore, MINE_SIDEBAR_MAX, MINE_SIDEBAR_MIN, MINE_SIDEBAR_WIDTH_STORAGE_KEY } from '../src/client/navigation-store.ts'
 import type { ClientSyncFace } from '../src/client/PluginManagerPage.tsx'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en')
 beforeEach(() => { localStorage.clear() })
 afterEach(cleanup)
 
@@ -88,7 +88,7 @@ async function bench(allows: ((action: string) => boolean) | 'switchable' = () =
   }))
   const updateBundle = vi.fn(() => Promise.resolve({
     ok: true as const,
-    value: { step: 'install' as const, result: { application: 'applied' as const, bundle: 'dsh-navigation-test', version: '2.0.0' } },
+    value: { step: 'install' as const, result: { application: 'applied' as const, bundle: 'kmv-navigation-test', version: '2.0.0' } },
   }))
   const remote = new TestRemote(ctx, {
     settings: { describe: vi.fn(async () => ({ ok: true as const, value: { writable: true, hasDocument: true, namespaces: [] } })) },
@@ -136,15 +136,15 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(navigation.getSnapshot()).toEqual({
       tab: 'installed', view: { kind: 'list' }, detailTabs: {}, expandedGroups: [], navScrollTop: 0, detailScrollTop: 0, sidebarWidth: null,
     })
-    b.ctx.pluginNavigation.openBundle('dsh-navigation-test')
+    b.ctx.pluginNavigation.openBundle('kmv-navigation-test')
     expect(b.panelInfo.getSnapshot().activePanelId).toBe(PANEL_ID)
     expect(navigation.getSnapshot()).toMatchObject({
-      tab: 'installed', view: { kind: 'package', name: 'dsh-navigation-test' }, detailTabs: { 'dsh-navigation-test': 'settings' },
+      tab: 'installed', view: { kind: 'package', name: 'kmv-navigation-test' }, detailTabs: { 'kmv-navigation-test': 'settings' },
     })
     b.selectPanel(null)
-    expect(navigation.getSnapshot().view).toEqual({ kind: 'package', name: 'dsh-navigation-test' })
+    expect(navigation.getSnapshot().view).toEqual({ kind: 'package', name: 'kmv-navigation-test' })
     b.selectPanel(PANEL_ID)
-    expect(navigation.getSnapshot().view).toEqual({ kind: 'package', name: 'dsh-navigation-test' })
+    expect(navigation.getSnapshot().view).toEqual({ kind: 'package', name: 'kmv-navigation-test' })
     assert(navigation.actions.setView)
     navigation.actions.setView({ kind: 'item', id: 'shell' })
     b.selectPanel(null)
@@ -162,7 +162,7 @@ describe('ui-plugin-manager browser plugin', () => {
     const b = await bench()
     declare(b.slots)
     const pkg: BundleInfo = {
-      name: 'dsh-navigation-test', version: '1.0.0', installed: true, official: false, optional: false,
+      name: 'kmv-navigation-test', version: '1.0.0', installed: true, official: false, optional: false,
       availability: 'profile', enabled: true, removable: true, update: 'registry', rows: [], overrides: [],
     }
     let currentBundles: BundleInfo[] = [pkg]
@@ -238,9 +238,9 @@ describe('ui-plugin-manager browser plugin', () => {
     })
     expect(face.hooks.pluginManager.getSnapshot().install.open).toBe(false)
 
-    b.ctx.pluginNavigation.openBundle('dsh-navigation-test')
+    b.ctx.pluginNavigation.openBundle('kmv-navigation-test')
     expect(navigation.getSnapshot()).toEqual({
-      tab: 'installed', view: { kind: 'package', name: 'dsh-navigation-test' }, detailTabs: { 'dsh-navigation-test': 'settings' },
+      tab: 'installed', view: { kind: 'package', name: 'kmv-navigation-test' }, detailTabs: { 'kmv-navigation-test': 'settings' },
       expandedGroups: [], navScrollTop: 0, detailScrollTop: 0, sidebarWidth: null,
     })
     navigation.actions.setTab('fixture-discover')
@@ -248,13 +248,13 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(navigation.getSnapshot()).toEqual({
       tab: 'installed',
       view: { kind: 'item', id: 'ui-cua' },
-      detailTabs: { 'dsh-navigation-test': 'settings' },
+      detailTabs: { 'kmv-navigation-test': 'settings' },
       expandedGroups: [], navScrollTop: 0, detailScrollTop: 0, sidebarWidth: null,
     })
     b.ctx.pluginNavigation.openList()
     expect(b.panelInfo.getSnapshot().activePanelId).toBe(PANEL_ID)
     expect(navigation.getSnapshot()).toEqual({
-      tab: 'installed', view: { kind: 'list' }, detailTabs: { 'dsh-navigation-test': 'settings' },
+      tab: 'installed', view: { kind: 'list' }, detailTabs: { 'kmv-navigation-test': 'settings' },
       expandedGroups: [], navScrollTop: 0, detailScrollTop: 0, sidebarWidth: null,
     })
     expect(face.hooks.pluginManager.getSnapshot().install.open).toBe(false)
@@ -351,7 +351,7 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(allows).toHaveBeenCalledWith('pluginManager/listBundles')
     for (const name of ['main', 'shell.overlay', 'sidebar.panellist'] as const) expect(b.slots.entries(name)).toEqual([])
     expect(b.ctx.get('pluginNavigation')).toBeUndefined()
-    expect(b.ctx.get('pluginChanges')?.bundle('dsh-any').getSnapshot()).toBe(false)
+    expect(b.ctx.get('pluginChanges')?.bundle('kmv-any').getSnapshot()).toBe(false)
     await fiber.dispose()
   })
 
@@ -361,14 +361,14 @@ describe('ui-plugin-manager browser plugin', () => {
     const fiber = b.ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
 
-    b.ctx.pluginNavigation.openBundle('dsh-navigation-test')
+    b.ctx.pluginNavigation.openBundle('kmv-navigation-test')
     expect(b.selectPanel).toHaveBeenCalledWith(PANEL_ID)
     const entry = b.slots.entries('main')[0]!
     assert(entry.store && 'create' in entry.store)
     expect(entry.store.create().getSnapshot()).toEqual({
       tab: 'installed',
-      view: { kind: 'package', name: 'dsh-navigation-test' },
-      detailTabs: { 'dsh-navigation-test': 'settings' },
+      view: { kind: 'package', name: 'kmv-navigation-test' },
+      detailTabs: { 'kmv-navigation-test': 'settings' },
       expandedGroups: [],
       navScrollTop: 0,
       detailScrollTop: 0,
@@ -388,7 +388,7 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(glyph.container.querySelector('svg')?.getAttribute('width')).toBe('18')
     expect(icon.options).toMatchObject({ id: PANEL_ID, order: 0 })
     expect(icon.locale).toBe(NS)
-    expect(resolveSlotLabel(icon.options.label)).toBe('插件')
+    expect(resolveSlotLabel(icon.options.label)).toBe('Plugins')
     // The page declares the slots a plugin's configuration arrives through, and binds their projection beside its state.
     expect(b.slots.spec('plugins.add.actions')).toMatchObject({ kind: 'list', scope: 'root' })
     expect(b.slots.spec('plugins.item')).toMatchObject({ kind: 'list', scope: 'root' })
@@ -410,11 +410,11 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(overlayFace.dismissNotice).toBe(face.dismissNotice)
     expect(Object.keys(overlayFace).sort()).toEqual(['dismissNotice', 'hooks'])
     expect(Object.keys(overlayFace.hooks)).toEqual(['pluginManager'])
-    const text = { en: 'Local tools', zh: '本地工具' }
-    expect(face.resolveText(text)).toBe('本地工具')
+    const text = { en: 'Local tools' }
+    expect(face.resolveText(text)).toBe('本地TOOL')
     b.locale.setLocale('en')
     expect(face.resolveText(text)).toBe('Local tools')
-    b.locale.setLocale('zh')
+    b.locale.setLocale('en')
     expect(face.hooks.configLedger.getSnapshot()).toEqual({
       items: [], itemControls: new Set(), bundles: new Set(), rows: new Set(), sections: [],
     })
@@ -427,12 +427,12 @@ describe('ui-plugin-manager browser plugin', () => {
     await vi.waitFor(() => { expect(face.hooks.pluginManager.getSnapshot().status).toBe('ready') })
     expect(b.listBundles).toHaveBeenCalledTimes(1)
     // A profile change invalidates reads without withdrawing the displayed document.
-    face.loadDetail('dsh-a', '1.0.0', 'en', false)
+    face.loadDetail('kmv-a', '1.0.0', 'en', false)
     await vi.waitFor(() => { expect(Object.values(face.hooks.bundleDetails.getSnapshot())[0]?.status).toBe('ready') })
     const loadedDetails = face.hooks.bundleDetails.getSnapshot()
-    face.retryDetail('dsh-a', '1.0.0', 'en', false)
-    expect(face.detailImage('dsh-a', 'README.md', 'a.png', false)).toContain('api/plugin-manager/detail-file?bundle=dsh-a')
-    expect(face.hooks.locale.getSnapshot().active).toBe('zh')
+    face.retryDetail('kmv-a', '1.0.0', 'en', false)
+    expect(face.detailImage('kmv-a', 'README.md', 'a.png', false)).toContain('api/plugin-manager/detail-file?bundle=kmv-a')
+    expect(face.hooks.locale.getSnapshot().active).toBe('en')
     b.remote.emit('plugin-manager/changed', [{ reason: 'bundle' }])
     await vi.waitFor(() => { expect(b.listBundles).toHaveBeenCalledTimes(2) })
     expect(face.hooks.bundleDetails.getSnapshot()).toEqual(loadedDetails)

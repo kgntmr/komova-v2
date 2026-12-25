@@ -1,6 +1,6 @@
-import type { Context } from '@deepseek-ai/cordis'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import type {} from '@komova/kmv-agent'
 
 export const name = 'parent-sandbox-override'
 

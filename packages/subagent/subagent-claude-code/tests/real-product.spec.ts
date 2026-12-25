@@ -19,18 +19,18 @@ import type {
   SDKMessage,
   SDKSystemMessage,
 } from '@anthropic-ai/claude-agent-sdk'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import type { Agent } from '@komova/kmv-agent'
+import SubagentRuntime from '@komova/kmv-subagent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import type {
   SubprocessHandle,
   SubprocessOutcome,
   SubprocessSpawnSpec,
-} from '@deepseek-ai/dsh-subprocess'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+} from '@komova/kmv-subprocess'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
 import * as claudeCode from '../src/index.ts'
 import type { ClaudeCodePermissionMode } from '../src/run.ts'
 import {
@@ -96,8 +96,8 @@ const claudeBin = join(
   platformRoot,
   process.platform === 'win32' ? 'claude.exe' : 'claude',
 )
-const settingsModel = 'dsh-settings-inheritance-marker'
-const fakeKey = 'dsh-fake-anthropic-key'
+const settingsModel = 'kmv-settings-inheritance-marker'
+const fakeKey = 'kmv-fake-anthropic-key'
 
 const roots: string[] = []
 const fixtures: MessagesFixture[] = []
@@ -129,7 +129,7 @@ afterEach(async () => {
   delete sdkTestOverrides.maxTurns
 })
 
-interface RealHarness {
+interface RealKomova {
   readonly ctx: Context
   readonly handles: SubprocessHandle[]
   readonly spawnSpecs: SubprocessSpawnSpec[]
@@ -148,7 +148,7 @@ async function realInstanceFixture(
   behavior: MessagesBehavior,
   nativeAllow: readonly string[] = [],
 ): Promise<RealInstanceFixture> {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-claude-code-real-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-claude-code-real-'))
   roots.push(root)
   const workspace = join(root, 'workspace')
   const claudeConfig = join(root, 'claude-config')
@@ -212,12 +212,12 @@ async function realRuntime(): Promise<RealRuntime> {
   return { ctx, handles, spawnSpecs }
 }
 
-async function realHarness(
+async function realKomova(
   behavior: MessagesBehavior,
   permissionMode?: ClaudeCodePermissionMode,
   nativeAllow: readonly string[] = [],
 ): Promise<{
-  readonly harness: RealHarness
+  readonly komova: RealKomova
   readonly fixture: MessagesFixture
 }> {
   const instance = await realInstanceFixture(behavior, nativeAllow)
@@ -232,7 +232,7 @@ async function realHarness(
     session: { header: { cwd: instance.workspace } },
   } as unknown as Agent
   return {
-    harness: {
+    komova: {
       ctx,
       handles,
       spawnSpecs,
@@ -280,13 +280,13 @@ function expectedObservedFailure(outcome: SubprocessOutcome): string {
 }
 
 function startRequest(
-  harness: RealHarness,
+  komova: RealKomova,
   prompt: string,
   signal = new AbortController().signal,
 ) {
-  return startExternalActivation(harness.ctx, 'claude-code', {
+  return startExternalActivation(komova.ctx, 'claude-code', {
     prompt: [{ type: 'text', text: prompt }],
-    parent: harness.parent,
+    parent: komova.parent,
     signal,
   })
 }
@@ -297,7 +297,7 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
   it('inherits host settings and sends the exact task and fake key to local Messages', async () => {
     const sentinel = 'REAL_CLAUDE_CODE_SENTINEL_2_1_237'
     const task = 'Return the fixture sentinel exactly.'
-    const { harness, fixture } = await realHarness({
+    const { komova, fixture } = await realKomova({
       kind: 'complete',
       text: sentinel,
     })
@@ -305,11 +305,11 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
     expect(sdkPackage.claudeCodeVersion).toBe('2.1.263')
     expect(sdkPackage.optionalDependencies[platformPackage]).toBe('0.3.263')
     const version = await execFileAsync(claudeBin, ['--version'], {
-      env: { ...process.env, ...harness.env },
+      env: { ...process.env, ...komova.env },
     })
     expect(version.stdout.trim()).toBe('2.1.263 (Claude Code)')
 
-    const run = await startRequest(harness, task)
+    const run = await startRequest(komova, task)
     await expect(run.result).resolves.toEqual({
       output: [{ type: 'text', text: sentinel }],
       stopReason: 'completed',
@@ -321,7 +321,7 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
         message.type === 'system' && message.subtype === 'init',
     )
     expect(initMessage?.claude_code_version).toBe('2.1.263')
-    const spawnedExecutable = harness.spawnSpecs[0]?.argv[0]
+    const spawnedExecutable = komova.spawnSpecs[0]?.argv[0]
     expect(spawnedExecutable).toBeDefined()
     expect(process.platform === 'win32'
       ? realpathSync(spawnedExecutable!).toLowerCase()
@@ -349,15 +349,15 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
         && typeof block.text === 'string')
       .map(block => block.text)
     expect(messageTexts.filter(text => text.includes(task))).toEqual([task])
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('maps a real SDK max-turns result to safe query-run facts', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-claude-code-max-turns-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-claude-code-max-turns-'))
     roots.push(root)
     const target = join(root, 'max-turns.txt')
     sdkTestOverrides.maxTurns = 1
-    const { harness, fixture } = await realHarness({
+    const { komova, fixture } = await realKomova({
       kind: 'tool-use',
       toolName: 'Write',
       input: {
@@ -365,7 +365,7 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
         content: 'real-sdk-max-turns',
       },
     }, 'bypassPermissions')
-    const run = await startRequest(harness, 'Exercise the SDK max-turns result.')
+    const run = await startRequest(komova, 'Exercise the SDK max-turns result.')
     const result = await run.result
     expect(observedSdkMessages
       .filter(message => message.type === 'result')
@@ -382,7 +382,7 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
     expect(result.diagnostic).not.toContain('real-sdk-max-turns')
     await run.dispose()
     expect(fixture.requests).toHaveLength(1)
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('runs two named instances concurrently and unloads one without revoking its run', async () => {
@@ -464,12 +464,12 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
   })
 
   it('maps a real CLI process failure to its exit outcome', async () => {
-    const { harness, fixture } = await realHarness({ kind: 'hold' })
-    const run = await startRequest(harness, 'Exercise the failure path.')
+    const { komova, fixture } = await realKomova({ kind: 'hold' })
+    const run = await startRequest(komova, 'Exercise the failure path.')
     await fixture.requestStarted
-    expect(harness.handles).toHaveLength(1)
-    harness.handles[0]!.terminate()
-    const outcome = await harness.handles[0]!.done
+    expect(komova.handles).toHaveLength(1)
+    komova.handles[0]!.terminate()
+    const outcome = await komova.handles[0]!.done
     const result = await run.result
     expect(result.output).toEqual([])
     expect(result.stopReason).toBe('error')
@@ -477,14 +477,14 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
     await run.dispose()
     expect(fixture.requests).toHaveLength(1)
     expect(fixture.requests[0]!.headers['x-api-key']).toBe(fakeKey)
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('overrides interactive settings, denies a write, and returns a safe diagnostic', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-claude-code-denied-target-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-claude-code-denied-target-'))
     roots.push(root)
     const target = join(root, 'denied.txt')
-    const { harness } = await realHarness({
+    const { komova } = await realKomova({
       kind: 'tool-use',
       toolName: 'Write',
       input: {
@@ -492,15 +492,15 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
         content: 'SECRET_TOKEN must not reach the diagnostic',
       },
     })
-    const run = await startRequest(harness, 'Write the requested fixture file.')
+    const run = await startRequest(komova, 'Write the requested fixture file.')
     await vi.waitFor(() => {
       expect(observedSdkMessages.some(message =>
         message.type === 'system'
         && message.subtype === 'permission_denied')).toBe(true)
     }, { timeout: 30_000 })
     expect(existsSync(target)).toBe(false)
-    harness.handles[0]!.terminate()
-    const outcome = await harness.handles[0]!.done
+    komova.handles[0]!.terminate()
+    const outcome = await komova.handles[0]!.done
     const result = await run.result
     expect(result.output).toEqual([])
     expect(result.stopReason).toBe('error')
@@ -512,14 +512,14 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
     expect(result.diagnostic).not.toContain(target)
     expect(result.diagnostic).not.toContain('SECRET_TOKEN')
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('runs an explicitly selected bypass write in the isolated workspace', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-claude-code-bypass-target-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-claude-code-bypass-target-'))
     roots.push(root)
     const target = join(root, 'bypass.txt')
-    const { harness } = await realHarness({
+    const { komova } = await realKomova({
       kind: 'tool-use',
       toolName: 'Write',
       input: {
@@ -528,24 +528,24 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
       },
       finalText: 'write complete',
     }, 'bypassPermissions')
-    const run = await startRequest(harness, 'Write the requested fixture file.')
+    const run = await startRequest(komova, 'Write the requested fixture file.')
     await expect(run.result).resolves.toEqual({
       output: [{ type: 'text', text: 'write complete' }],
       stopReason: 'completed',
     })
     expect(readFileSync(target, 'utf8')).toBe('bypass write completed')
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('returns the completed plan without approving execution', async () => {
-    const { harness, fixture } = await realHarness({
+    const { komova, fixture } = await realKomova({
       kind: 'tool-use',
       toolName: 'ExitPlanMode',
       input: {},
       finalText: 'PLAN_ONLY_RESULT',
     }, 'plan', ['ExitPlanMode'])
-    const run = await startRequest(harness, 'Design the fixture change without implementing it.')
+    const run = await startRequest(komova, 'Design the fixture change without implementing it.')
     await expect(run.result).resolves.toEqual({
       output: [{ type: 'text', text: 'PLAN_ONLY_RESULT' }],
       stopReason: 'completed',
@@ -554,14 +554,14 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
     expect(JSON.stringify(fixture.requests[1]?.body.messages))
       .toContain('ExitPlanMode is disabled for this session')
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 
   it('settles cancellation and leaves the real SDK-spawned CLI tree quiescent', async () => {
-    const { harness, fixture } = await realHarness({ kind: 'hold' })
+    const { komova, fixture } = await realKomova({ kind: 'hold' })
     const controller = new AbortController()
     const run = await startRequest(
-      harness,
+      komova,
       'Wait for cancellation.',
       controller.signal,
     )
@@ -572,6 +572,6 @@ describe('real Claude Agent SDK 0.3.263 and its distributed Claude Code 2.1.263 
       stopReason: 'aborted',
     })
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   })
 })

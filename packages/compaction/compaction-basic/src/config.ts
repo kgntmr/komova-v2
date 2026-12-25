@@ -1,11 +1,11 @@
 /**
  * Load-time validation and routed-model policy resolution for compaction-basic.
  *
- * @module @deepseek-ai/dsh-compaction-basic/config
+ * @module @komova/kmv-compaction-basic/config
  */
 
-import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import type { LlmCallConfig } from '@komova/kmv-llm'
+import { deepFreeze } from '@komova/kmv-util-values'
 import type {
   BasicCompactionConfig,
   CompactionPolicyConfig,
@@ -33,7 +33,7 @@ const DEFAULT_MIN_SUMMARY_TOKENS = 16_384
 const DEFAULT_SUMMARY_TOOL_RESULT_LIMITS = { thresholdChars: 2048, headChars: 1536, tailChars: 448 }
 
 /**
- * Code-point length of `PRUNE_MARKER` in `dsh-compaction-tool-result-pruner`,
+ * Code-point length of `PRUNE_MARKER` in `kmv-compaction-tool-result-pruner`,
  * `'\n\n[... tool result middle pruned ...]\n\n'`: 35 characters of text between two pairs of line breaks.
  * A cut tool result is its kept head, this marker, and its kept tail, so the marker counts toward
  * `thresholdChars`. The pruner is an optional peer that this package cannot import at runtime, so the

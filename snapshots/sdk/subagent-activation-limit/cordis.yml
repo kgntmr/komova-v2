@@ -1,5 +1,5 @@
 - id: subagent
-  name: '@deepseek-ai/dsh-subagent'
+  name: '@komova/kmv-subagent'
   config:
     maxActiveSubagents: 8
 

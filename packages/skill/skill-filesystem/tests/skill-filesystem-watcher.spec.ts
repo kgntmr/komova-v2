@@ -4,8 +4,8 @@ import { mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import { Context } from '@komova/cordis'
+import SkillRegistry from '@komova/kmv-skill'
 
 interface FakeWatcherControl {
   emitter: EventEmitter & { close(): Promise<void> }
@@ -24,7 +24,7 @@ interface FakeStatGate {
   release: PromiseWithResolvers<undefined>
 }
 
-const watcherHarness = vi.hoisted(() => ({
+const watcherKomova = vi.hoisted(() => ({
   watchers: [] as FakeWatcherControl[],
   startupErrors: [] as Error[],
   closeErrors: 0,
@@ -38,11 +38,11 @@ vi.mock('node:fs', async (importOriginal) => {
   return {
     ...actual,
     watchFile(path: string, _options: unknown, listener: FakeWatchFileControl['listener']) {
-      watcherHarness.watchFiles.push({ path, listener })
+      watcherKomova.watchFiles.push({ path, listener })
     },
     unwatchFile(path: string, listener: FakeWatchFileControl['listener']) {
-      const index = watcherHarness.watchFiles.findIndex(control => control.path === path && control.listener === listener)
-      if (index !== -1) watcherHarness.watchFiles.splice(index, 1)
+      const index = watcherKomova.watchFiles.findIndex(control => control.path === path && control.listener === listener)
+      if (index !== -1) watcherKomova.watchFiles.splice(index, 1)
     },
   }
 })
@@ -52,7 +52,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return {
     ...actual,
     async stat(...args: Parameters<typeof actual.stat>) {
-      const gate = watcherHarness.statGates.shift()
+      const gate = watcherKomova.statGates.shift()
       if (gate !== undefined) {
         gate.started.resolve(undefined)
         await gate.release.promise
@@ -69,18 +69,18 @@ vi.mock('chokidar', () => ({
       const control: FakeWatcherControl = { emitter, closeCalls: 0, options, path: String(path) }
       emitter.close = async () => {
         control.closeCalls += 1
-        if (watcherHarness.closeErrors > 0) {
-          watcherHarness.closeErrors -= 1
+        if (watcherKomova.closeErrors > 0) {
+          watcherKomova.closeErrors -= 1
           throw new Error('close failed')
         }
       }
-      watcherHarness.watchers.push(control)
+      watcherKomova.watchers.push(control)
       queueMicrotask(() => {
-        if (watcherHarness.deferredReady > 0) {
-          watcherHarness.deferredReady -= 1
+        if (watcherKomova.deferredReady > 0) {
+          watcherKomova.deferredReady -= 1
           return
         }
-        const error = watcherHarness.startupErrors.shift()
+        const error = watcherKomova.startupErrors.shift()
         if (error === undefined) emitter.emit('ready')
         else emitter.emit('error', error)
       })
@@ -98,7 +98,7 @@ afterEach(async () => {
 })
 
 async function tempDir(name: string): Promise<string> {
-  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `dsh-${name}-`)))
+  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `kmv-${name}-`)))
   tempDirs.push(dir)
   return dir
 }
@@ -114,12 +114,12 @@ async function settle(): Promise<void> {
 }
 
 beforeEach(() => {
-  watcherHarness.watchers.length = 0
-  watcherHarness.startupErrors.length = 0
-  watcherHarness.closeErrors = 0
-  watcherHarness.deferredReady = 0
-  watcherHarness.watchFiles.length = 0
-  watcherHarness.statGates.length = 0
+  watcherKomova.watchers.length = 0
+  watcherKomova.startupErrors.length = 0
+  watcherKomova.closeErrors = 0
+  watcherKomova.deferredReady = 0
+  watcherKomova.watchFiles.length = 0
+  watcherKomova.statGates.length = 0
 })
 
 describe('skill-filesystem watcher failures', () => {
@@ -128,19 +128,19 @@ describe('skill-filesystem watcher failures', () => {
     const aliasParent = await tempDir('skill-watch-canonical-alias')
     const alias = join(aliasParent, 'alias')
     await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir')
-    const root = join(alias, '.dsh/skills')
+    const root = join(alias, '.kmv/skills')
     await writeSkill(root, 'canonical-skill')
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(alias, '.dsh'),
+      kmvHome: join(alias, '.kmv'),
       agentsHome: join(alias, '.agents'),
       watch: true,
     })
 
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['canonical-skill'])
-    expect(watcherHarness.watchers[0]?.path).toBe(await realpath(root))
-    expect(watcherHarness.watchers[0]?.options.persistent).toBe(true)
+    expect(watcherKomova.watchers[0]?.path).toBe(await realpath(root))
+    expect(watcherKomova.watchers[0]?.options.persistent).toBe(true)
     await fiber.dispose()
   })
 
@@ -161,8 +161,8 @@ describe('skill-filesystem watcher failures', () => {
 
     try {
       expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['linked-skill'])
-      expect(watcherHarness.watchers[0]?.path).toBe(alias)
-      expect(watcherHarness.watchers[0]?.options.followSymlinks).toBe(false)
+      expect(watcherKomova.watchers[0]?.path).toBe(alias)
+      expect(watcherKomova.watchers[0]?.options.followSymlinks).toBe(false)
     } finally {
       await fiber.dispose()
       await rm(aliasParent, { recursive: true, force: true })
@@ -175,40 +175,40 @@ describe('skill-filesystem watcher failures', () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.dsh'),
+      kmvHome: join(home, '.kmv'),
       agentsHome: join(home, '.agents'),
       watch: true,
       watchPollIntervalMs: 10,
     })
     expect(await ctx.skills.snapshot()).toEqual({ skills: [], complete: true })
-    expect(watcherHarness.watchFiles).toHaveLength(2)
+    expect(watcherKomova.watchFiles).toHaveLength(2)
     let invalidations = 0
     ctx.on('skills/change', () => { invalidations += 1 })
 
-    for (const control of watcherHarness.watchFiles) {
+    for (const control of watcherKomova.watchFiles) {
       control.listener({} as Stats, {} as Stats)
     }
     await settle()
 
     expect(invalidations).toBe(0)
-    expect(watcherHarness.watchFiles).toHaveLength(2)
+    expect(watcherKomova.watchFiles).toHaveLength(2)
     await fiber.dispose()
   })
 
   it('keeps skills loadable across persistent watcher startup failures without caching them', async () => {
     const home = await tempDir('skill-watch-start-error')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'retry-skill')
-    watcherHarness.startupErrors.push(
+    watcherKomova.startupErrors.push(
       new Error('watch failed once'),
       new Error('watch failed twice'),
       new Error('watch failed three times'),
     )
-    watcherHarness.closeErrors = 1
+    watcherKomova.closeErrors = 1
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.dsh'),
+      kmvHome: join(home, '.kmv'),
       agentsHome: join(home, '.agents'),
       watch: true,
       watchUsePolling: true,
@@ -226,8 +226,8 @@ describe('skill-filesystem watcher failures', () => {
       skills: [{ name: 'retry-skill' }],
       complete: false,
     })
-    expect(watcherHarness.watchers).toHaveLength(3)
-    expect(watcherHarness.watchers[0]?.options).toMatchObject({
+    expect(watcherKomova.watchers).toHaveLength(3)
+    expect(watcherKomova.watchers[0]?.options).toMatchObject({
       atomic: true,
       depth: 1,
       followSymlinks: false,
@@ -244,12 +244,12 @@ describe('skill-filesystem watcher failures', () => {
 
   it('filters events, coalesces invalidation, recovers runtime errors, and contains late callbacks', async () => {
     const home = await tempDir('skill-watch-runtime-error')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'watched-skill')
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.dsh'),
+      kmvHome: join(home, '.kmv'),
       agentsHome: join(home, '.agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -258,7 +258,7 @@ describe('skill-filesystem watcher failures', () => {
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['watched-skill'])
     let invalidations = 0
     ctx.on('skills/change', () => { invalidations += 1 })
-    const first = watcherHarness.watchers[0]
+    const first = watcherKomova.watchers[0]
     if (first === undefined) throw new Error('expected a root watcher')
 
     first.emitter.emit('change', join(first.path, 'notes.txt'))
@@ -273,10 +273,10 @@ describe('skill-filesystem watcher failures', () => {
     await settle()
     expect(invalidations).toBe(1)
 
-    watcherHarness.closeErrors = 1
-    watcherHarness.startupErrors.push(new Error('runtime rewatch failed'))
+    watcherKomova.closeErrors = 1
+    watcherKomova.startupErrors.push(new Error('runtime rewatch failed'))
     first.emitter.emit('error', new Error('runtime watch failed'))
-    await vi.waitFor(() => { expect(watcherHarness.watchers.length).toBeGreaterThanOrEqual(2) })
+    await vi.waitFor(() => { expect(watcherKomova.watchers.length).toBeGreaterThanOrEqual(2) })
     expect(invalidations).toBeGreaterThanOrEqual(2)
     expect(await ctx.skills.snapshot()).toMatchObject({
       skills: [{ name: 'watched-skill' }],
@@ -291,12 +291,12 @@ describe('skill-filesystem watcher failures', () => {
 
   it('replaces a retained watcher when its root emits unlinkDir', async () => {
     const home = await tempDir('skill-watch-root-unlink')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'removed-skill')
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.dsh'),
+      kmvHome: join(home, '.kmv'),
       agentsHome: join(home, '.agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -304,14 +304,14 @@ describe('skill-filesystem watcher failures', () => {
     })
 
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['removed-skill'])
-    const original = watcherHarness.watchers[0]
+    const original = watcherKomova.watchers[0]
     if (original === undefined) throw new Error('expected a root watcher')
 
     await rm(root, { recursive: true })
     original.emitter.emit('unlinkDir', original.path)
     await vi.waitFor(() => { expect(original.closeCalls).toBeGreaterThan(0) })
     await vi.waitFor(() => {
-      expect(watcherHarness.watchFiles.some(control => control.path === original.path)).toBe(true)
+      expect(watcherKomova.watchFiles.some(control => control.path === original.path)).toBe(true)
     })
 
     await fiber.dispose()
@@ -319,12 +319,12 @@ describe('skill-filesystem watcher failures', () => {
 
   it('re-probes a retained root after child unlink and observes immediate recreation', async () => {
     const home = await tempDir('skill-watch-root-reprobe')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'old-skill')
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     const fiber = await ctx.plugin(SkillFileSystem, {
-      dshHome: join(home, '.dsh'),
+      kmvHome: join(home, '.kmv'),
       agentsHome: join(home, '.agents'),
       watch: true,
       watchPollIntervalMs: 10,
@@ -332,7 +332,7 @@ describe('skill-filesystem watcher failures', () => {
     })
 
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['old-skill'])
-    const original = watcherHarness.watchers[0]
+    const original = watcherKomova.watchers[0]
     if (original === undefined) throw new Error('expected a root watcher')
 
     await rm(root, { recursive: true })
@@ -340,11 +340,11 @@ describe('skill-filesystem watcher failures', () => {
     await settle()
     expect(await ctx.skills.snapshot()).toEqual({ skills: [], complete: true })
 
-    const missingRoot = watcherHarness.watchFiles.find(control => control.path === original.path)
+    const missingRoot = watcherKomova.watchFiles.find(control => control.path === original.path)
     expect(missingRoot).toBeDefined()
     await writeSkill(root, 'recreated-skill')
     missingRoot!.listener({} as Stats, {} as Stats)
-    await vi.waitFor(() => { expect(watcherHarness.watchers).toHaveLength(2) })
+    await vi.waitFor(() => { expect(watcherKomova.watchers).toHaveLength(2) })
     await settle()
 
     expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['recreated-skill'])
@@ -353,15 +353,15 @@ describe('skill-filesystem watcher failures', () => {
 
   it('settles an opening watcher when plugin disposal races its ready event', async () => {
     const home = await tempDir('skill-watch-opening-dispose')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'racing-skill')
-    watcherHarness.deferredReady = 1
+    watcherKomova.deferredReady = 1
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.dsh'),
+        kmvHome: join(home, '.kmv'),
         agentsHome: join(home, '.agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -371,8 +371,8 @@ describe('skill-filesystem watcher failures', () => {
     })
 
     const discovery = provider.list({})
-    await vi.waitFor(() => { expect(watcherHarness.watchers).toHaveLength(1) })
-    const first = watcherHarness.watchers[0]
+    await vi.waitFor(() => { expect(watcherKomova.watchers).toHaveLength(1) })
+    const first = watcherKomova.watchers[0]
     if (first === undefined) throw new Error('expected an opening root watcher')
     const disposal = provider.dispose()
 
@@ -385,20 +385,20 @@ describe('skill-filesystem watcher failures', () => {
 
   it('closes an opening watcher when disposal wins the mode probe', async () => {
     const home = await tempDir('skill-watch-probe-dispose')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'racing-skill')
-    watcherHarness.deferredReady = 1
+    watcherKomova.deferredReady = 1
     const statGate: FakeStatGate = {
       started: Promise.withResolvers<undefined>(),
       release: Promise.withResolvers<undefined>(),
     }
-    watcherHarness.statGates.push(statGate)
+    watcherKomova.statGates.push(statGate)
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.dsh'),
+        kmvHome: join(home, '.kmv'),
         agentsHome: join(home, '.agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -414,22 +414,22 @@ describe('skill-filesystem watcher failures', () => {
 
     await expect(discovery).rejects.toThrow('skill-filesystem watcher disposed')
     await disposal
-    expect(watcherHarness.watchers).toHaveLength(1)
-    expect(watcherHarness.watchers[0]?.closeCalls).toBeGreaterThan(0)
+    expect(watcherKomova.watchers).toHaveLength(1)
+    expect(watcherKomova.watchers[0]?.closeCalls).toBeGreaterThan(0)
     disposeProvider()
   })
 
   it('contains an opening watcher rejection during provider teardown', async () => {
     const home = await tempDir('skill-watch-opening-reject')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'rejected-skill')
-    watcherHarness.deferredReady = 1
+    watcherKomova.deferredReady = 1
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.dsh'),
+        kmvHome: join(home, '.kmv'),
         agentsHome: join(home, '.agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -439,8 +439,8 @@ describe('skill-filesystem watcher failures', () => {
     })
 
     const discovery = provider.list({})
-    await vi.waitFor(() => { expect(watcherHarness.watchers).toHaveLength(1) })
-    const first = watcherHarness.watchers[0]
+    await vi.waitFor(() => { expect(watcherKomova.watchers).toHaveLength(1) })
+    const first = watcherKomova.watchers[0]
     if (first === undefined) throw new Error('expected an opening root watcher')
     first.emitter.emit('error', new Error('opening failed during disposal'))
     const disposal = provider.dispose()
@@ -452,14 +452,14 @@ describe('skill-filesystem watcher failures', () => {
 
   it('contains a watcher error emitted after close removed its listeners', async () => {
     const home = await tempDir('skill-watch-close-error')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'closing-skill')
     const ctx = new Context()
     await ctx.plugin(SkillRegistry)
     let provider!: InstanceType<typeof SkillFileSystem.FileSystemSkillProvider>
     const disposeProvider = ctx.skills.registerProvider((control) => {
       provider = new SkillFileSystem.FileSystemSkillProvider(ctx, control, {
-        dshHome: join(home, '.dsh'),
+        kmvHome: join(home, '.kmv'),
         agentsHome: join(home, '.agents'),
         watch: true,
         watchPollIntervalMs: 10,
@@ -469,8 +469,8 @@ describe('skill-filesystem watcher failures', () => {
     })
 
     await provider.list({})
-    await vi.waitFor(() => { expect(watcherHarness.watchers).toHaveLength(1) })
-    const control = watcherHarness.watchers[0]
+    await vi.waitFor(() => { expect(watcherKomova.watchers).toHaveLength(1) })
+    const control = watcherKomova.watchers[0]
     if (control === undefined) throw new Error('expected an open root watcher')
     // Mirror the real close(): it drops every listener before a pending write-settle poll fires.
     control.emitter.close = async () => {
@@ -482,7 +482,7 @@ describe('skill-filesystem watcher failures', () => {
     expect(control.emitter.listenerCount('error')).toBe(1)
 
     expect(() => control.emitter.emit('error', Object.assign(
-      new Error("EPERM: operation not permitted, stat 'C:\\Temp\\dsh\\.credentials.yaml'"),
+      new Error("EPERM: operation not permitted, stat 'C:\\Temp\\kmv\\.credentials.yaml'"),
       { code: 'EPERM', syscall: 'stat' },
     ))).not.toThrow()
   })

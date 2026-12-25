@@ -3,18 +3,18 @@
  * Post-execute policies settle before retention; canonical program values
  * remain intact. Missing recovery storage or image pricing keeps the original
  * content and reports the reason through the logger.
- * @module @deepseek-ai/dsh-spill-policy
+ * @module @komova/kmv-spill-policy
  */
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { createUserMessage, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, ImageBlock, LlmImageRequestPrice, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { estimateContent } from '@deepseek-ai/dsh-token-meter/estimate'
-import type { SpillRef } from '@deepseek-ai/dsh-spill'
-import type { PostToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-fs'
+import type {} from '@komova/kmv-tool-registry-ptc'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { createUserMessage, resolveImageAttachmentAccess } from '@komova/kmv-llm'
+import type { ContentBlock, ImageBlock, LlmImageRequestPrice, ToolCallId } from '@komova/kmv-llm'
+import { estimateContent } from '@komova/kmv-token-meter/estimate'
+import type { SpillRef } from '@komova/kmv-spill'
+import type { PostToolDecision, ToolExecution } from '@komova/kmv-tools'
+import type {} from '@komova/kmv-attachment'
+import type {} from '@komova/kmv-fs'
 import type { SpillPolicyExec } from './types.ts'
 import { formatSpillNotice } from './notice.ts'
 import { retainContent } from './retention.ts'

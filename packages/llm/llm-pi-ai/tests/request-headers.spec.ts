@@ -1,20 +1,20 @@
 /** Request header contributions reach the provider without crossing call lifetimes. */
 
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { userAgent } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import LlmRuntime, { userAgent } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import * as PiAi from '../src/index.ts'
 import { assemble } from './assemble.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 afterEach(async () => {
   await closeMockServers()
   vi.unstubAllEnvs()
 })
 
-async function harness(baseURL: string, otherURL?: string, headers?: Record<string, string>): Promise<Context> {
+async function komova(baseURL: string, otherURL?: string, headers?: Record<string, string>): Promise<Context> {
   vi.stubEnv('PI_HEADERS_KEY', 'fixture-key')
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
@@ -30,7 +30,7 @@ async function harness(baseURL: string, otherURL?: string, headers?: Record<stri
 
 it.each([false, true])('keeps the last configured value of case-insensitive headers with contributor=%s', async (contribute) => {
   const server = await mockServer([{ events: textEvents }])
-  const ctx = await harness(server.url, undefined, {
+  const ctx = await komova(server.url, undefined, {
     Authorization: 'Bearer old-fixture', authorization: 'Bearer new-fixture',
     'X-Tenant': 'old-tenant', 'x-tenant': 'new-tenant',
   })
@@ -50,7 +50,7 @@ it.each([false, true])('keeps the last configured value of case-insensitive head
 
 it('composes request-local headers, enforces attribution, and removes disposed listeners', async () => {
   const server = await mockServer(Array.from({ length: 3 }, () => ({ events: textEvents })))
-  const ctx = await harness(server.url)
+  const ctx = await komova(server.url)
   const seen: PiAi.PiAiRequestHeaderContext[] = []
   const remove = ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
     seen.push(request)
@@ -84,7 +84,7 @@ it('composes request-local headers, enforces attribution, and removes disposed l
 it('uses the prepared endpoint and isolates overlapping requests', async () => {
   const first = await mockServer([{ events: textEvents, holdOpen: true }])
   const second = await mockServer([{ events: textEvents }])
-  const ctx = await harness(first.url, second.url)
+  const ctx = await komova(first.url, second.url)
   const seen: PiAi.PiAiRequestHeaderContext[] = []
   ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
     seen.push(request)
@@ -112,7 +112,7 @@ it.each([
   ['non-Error', 'the contributing plugin threw a non-Error value; throw an Error with a safe diagnostic'],
 ] as const)('reports a safe reason before HTTP dispatch when a contributor reports %s', async (failure, detail) => {
   const server = await mockServer([])
-  const ctx = await harness(server.url)
+  const ctx = await komova(server.url)
   ctx.on('llm-pi-ai/request-headers', (_request, headers, next) => {
     if (failure === 'throw') throw new Error('fixture header failure', { cause: new Error('private-cause-fixture') })
     if (failure === 'non-Error') throw 'private-thrown-fixture'

@@ -1,8 +1,8 @@
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
+import { randomUUID } from '@komova/kmv-util-crypto'
 // Shared durable data and legacy Session record readers.
 import { z } from 'zod'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { PluginRecordMap, SessionId } from '@deepseek-ai/dsh-session/types'
+import type { GenerateOptions } from '@komova/kmv-llm'
+import type { PluginRecordMap, SessionId } from '@komova/kmv-session/types'
 
 const id = z.string().trim().min(1).max(80)
 /** Validate an agent-assigned identifier within a tree. */
@@ -250,7 +250,7 @@ interface ReportRecord {
 /** Import continuation admitted through the normal user inbox. */
 export const importContinuationSchema = z.object({ id: z.uuid(), text: z.string().min(1) })
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface PluginRecordMap {
     /** Restore a user-selected task tree and its discussions. */
     'plugin:timeline/import': TreeRecord & {
@@ -315,7 +315,7 @@ declare module '@deepseek-ai/dsh-session/types' {
 /** Timeline changes stored as ignorable Session records. */
 export type TimelineRecordMap = Pick<PluginRecordMap, Extract<keyof PluginRecordMap, `plugin:timeline/${string}`>>
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     timeline: TimelineView
   }
@@ -404,7 +404,7 @@ export const requestRecordSchema = z.object({
 })
 
 /**
- * Match Harness Job-style IDs; a supplied digest keeps new-tree retries repeatable.
+ * Match Komova Job-style IDs; a supplied digest keeps new-tree retries repeatable.
  * @param kind - the kind of record being identified.
  * @param hex - random or stable hexadecimal input for the identifier.
  * @returns the identifier for the requested kind of record.

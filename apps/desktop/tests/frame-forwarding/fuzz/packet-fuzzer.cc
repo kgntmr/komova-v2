@@ -1,7 +1,7 @@
 /**
- * libFuzzer harness for the frame-forwarding v2 wire parser.
+ * libFuzzer komova for the frame-forwarding v2 wire parser.
  *
- * The harness includes the production `transport.cc` as a unity build so that the file-local `decode_packet` and
+ * Komova includes the production `transport.cc` as a unity build so that the file-local `decode_packet` and
  * `encode_header` are reachable without changing production code. It parses every input twice, once as a Windows pipe
  * message (`padded=false`) and once as a macOS Mach message (`padded=true`), then checks the parser's contract:
  *
@@ -22,7 +22,7 @@
 
 #include "transport.cc"
 
-using namespace dsh_frame_forwarding;
+using namespace kmv_frame_forwarding;
 
 namespace {
 
@@ -63,7 +63,7 @@ bool same_text(const Packet& left, const Packet& right) {
 void check_roundtrip(const Packet& packet, bool padded, const uint8_t* data, size_t size) {
   WireHeader wire;
   const uint32_t text_size = encode_header(packet, wire);
-  if (text_size > DSH_FRAME_FORWARDING_TEXT_CAPACITY || wire.text_size != text_size)
+  if (text_size > KMV_FRAME_FORWARDING_TEXT_CAPACITY || wire.text_size != text_size)
     fail("roundtrip", "encode_header reports an impossible text size", data, size);
   const size_t aligned = padded ? (static_cast<size_t>(text_size) + 3u) & ~size_t{3} : text_size;
   std::vector<char> rebuilt(sizeof(WireHeader) + aligned, 0);
@@ -78,7 +78,7 @@ void check_roundtrip(const Packet& packet, bool padded, const uint8_t* data, siz
   if (!same_text(packet, roundtrip_packet)) fail("roundtrip", "text differs after re-encoding", data, size);
   // The text a receiver reads must end inside the buffer, unless the sender filled it without a terminator, which the
   // receiver refuses; decode_packet leaves exactly that case unterminated.
-  if (text_size < DSH_FRAME_FORWARDING_TEXT_CAPACITY && roundtrip_packet.text[text_size] != '\0')
+  if (text_size < KMV_FRAME_FORWARDING_TEXT_CAPACITY && roundtrip_packet.text[text_size] != '\0')
     fail("roundtrip", "text is not terminated at its reported size", data, size);
 }
 

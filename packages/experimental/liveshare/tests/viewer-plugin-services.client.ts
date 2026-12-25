@@ -5,16 +5,16 @@
  * with the same `remoteAccess/follow` frames the owner's Gateway sends a share reader; `connection`
  * carries only the recovery state the viewer page reads.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/tests/viewer-plugin-services
+ * @module @komova/kmv-experimental-liveshare/tests/viewer-plugin-services
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ConnectionState } from '@deepseek-ai/dsh-client-connection/client'
-import type { RemoteAccessFrame, TypertResourceKind } from '@deepseek-ai/dsh-api-remote-access/client'
-import { ClientAccessState } from '@deepseek-ai/dsh-api-remote-access/src/client/state.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import type { Context } from '@komova/cordis'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSnapshotStore, type SnapshotStore } from '@komova/kmv-client-store'
+import type { ConnectionState } from '@komova/kmv-client-connection/client'
+import type { RemoteAccessFrame, TypertResourceKind } from '@komova/kmv-api-remote-access/client'
+import { ClientAccessState } from '@komova/kmv-api-remote-access/src/client/state.ts'
+import { en, NS } from '../src/client/locales.ts'
 
 /** Scripted access snapshot of one viewer page. */
 export interface ViewerRemoteAccess {
@@ -68,10 +68,10 @@ export function provideViewerConnection(ctx: Context): SnapshotStore<ConnectionS
  * @param language - Language the mounted surfaces state their copy in.
  * @returns The provided registry, for a case that switches language mid-test.
  */
-export function provideViewerLocale(ctx: Context, language: 'zh' | 'en' = 'zh'): LocaleRuntime {
+export function provideViewerLocale(ctx: Context, language: 'en' = 'en'): LocaleRuntime {
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(NS, { zh, en })
+  locale.register(NS, { en })
   locale.setLocale(language)
   return locale
 }

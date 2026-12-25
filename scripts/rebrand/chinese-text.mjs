@@ -1,0 +1,100 @@
+/** English for the Chinese text the original writes outside its dictionaries. Longest entries win. */
+export const TEXT = {
+  // Release tooling
+  '该包未签名（unsigned）。请重新运行 Windows 打包并选择 signing=signed。': 'This package is unsigned. Run the Windows packaging again with signing=signed. ',
+  '该包跳过了公证（unnotarized）。请重新运行 macOS 打包，取消勾选“跳过公证”，完成公证和 stapling。': 'This package is unnotarized. Run the macOS packaging again without skipping notarization, and complete notarization and stapling. ',
+  '当前产物仅限内部调试，不能发布到 test 或 production，也不能用于自动更新。打包成功后使用新的 run ID / attempt 发布；重跑当前发布任务无效。': 'The current build is for internal debugging only: it cannot be published to test or production or used for automatic updates. After packaging succeeds, publish with the new run ID / attempt; running this publish job again has no effect.',
+  '%（执行时从 COS 核对当前比例，不允许降低比例）': '% (checked against the current percentage in COS at run time; it cannot be lowered)',
+  '不适用（仅发布官网安装包）': 'not applicable (website installer only)',
+  '官网安装包面向所有下载用户，不受自动更新放量比例限制，也不要求先行发布自动更新渠道或放量达到 100%。固定下载地址无防降级保护，发布较早版本会替换较新安装包。': ' The website installer reaches everyone who downloads it. It does not depend on the update rollout percentage or on an earlier update release. The fixed download address has no downgrade protection: publishing an older version replaces a newer installer.',
+  '已按所选渠道确认首次 COS 发布记录；不重新计算全部安装包哈希或校验签名。': 'The first COS release record is confirmed for the selected channels; installer hashes and signatures are not checked again.',
+  '仅官网发布跳过渠道首次发布记录校验；执行上传时校验生产安装包大小与 SHA-512。': 'A website-only release skips the check of the first channel release; the upload verifies the production installer size and SHA-512.',
+  '## 桌面放量与官网发布确认': '## Confirm the desktop rollout and website release',
+  '打包运行：${route.runId} / 第 ${route.attempt} 次；版本：${manifest.source.version}；平台：${route.target}；环境：${route.preset}；': 'Packaging run: ${route.runId}, attempt ${route.attempt}; version: ${manifest.source.version}; platform: ${route.target}; environment: ${route.preset}; ',
+  '包内渠道标记：${manifest.source.channel}；放量目标渠道：${rolloutRequested ? channels.join(\'、\') : \'不调整渠道（仅发布官网）\'}。': 'channel in the package: ${manifest.source.channel}; rollout channels: ${rolloutRequested ? channels.join(\', \') : \'unchanged (website only)\'}.',
+  '目标放量比例：${targetLine}。': 'Target rollout percentage: ${targetLine}.',
+  '官网：${website ? `${desktopWebsiteInstallerUrl(route.target)}（上传安装包并刷新缓存）` : \'不变\'}。': 'Website: ${website ? `${desktopWebsiteInstallerUrl(route.target)} (upload the installer and purge the cache)` : \'unchanged\'}.',
+  '刷新已提交，执行结果未确认': 'The purge was submitted but its result is not confirmed',
+  '刷新提交未确认，可能尚未提交': 'The purge submission is not confirmed and may not have happened',
+  '::warning title=官网缓存刷新结果未确认::官网资源已上传；${acceptance}。请核对 EdgeOne 任务记录后人工恢复。': '::warning title=Website cache purge not confirmed::The website files are uploaded. ${acceptance}. Check the EdgeOne task record and recover by hand.',
+  '# ⚠ 官网资源已上传，缓存刷新结果未确认': '# ⚠ Website files uploaded, cache purge not confirmed',
+  'EXE 签名校验通过': 'EXE signature verified', 'DMG 校验通过<br>ZIP 内应用校验通过': 'DMG verified<br>App inside the ZIP verified',
+  ' 字节 | ': ' bytes | ', '更新灰度比例（${channel}）': 'Update rollout percentage (${channel})', '更新灰度比例': 'Update rollout percentage',
+  '全量（未设置）': 'everyone (not set)', '## 发布前确认': '## Confirm before publishing',
+  '通过校验后由 ${code(environment)} 自动发布。': 'Published automatically by ${code(environment)} after the checks pass.',
+  '核对以下信息后，点击 **Review deployments**，选择 ${code(environment)} 并点击 **Approve and deploy**；信息有误请点击 **Reject**。': 'Check the details below, then select **Review deployments**, choose ${code(environment)} and select **Approve and deploy**. If anything is wrong, select **Reject**.',
+  '| 项目 | 发布信息 |': '| Item | Release |', "'发布环境'": "'Environment'", "'版本号'": "'Version'", "'包内渠道标记'": "'Channel in the package'",
+  "'发布目标渠道'": "'Release channels'", ".join('、') : '不发布自动更新渠道（仅官网安装包）'": ".join(', ') : 'no update channel (website installer only)'",
+  "'平台'": "'Platform'", '测试 release ID（输入）': 'Test release ID (input)', '测试 release ID': 'Test release ID',
+  '测试下载路径的随机前缀，用于降低地址被猜到的可能性；连续升级测试需使用相同值。': 'Random prefix of the test download path, so the address is hard to guess. Use the same value when testing consecutive updates.',
+  '下载地址预览': 'Download address preview', '发布后的目标地址，审批前不保证可下载。': 'Address after publishing. It may not work before approval.',
+  '升级 YAML': 'Update YAML', '本次发布将更新此文件；审批前可能不存在或仍指向旧版本。': 'This release updates the file. Before approval it may be missing or still name the old version.',
+  "'打包来源'": "'Packaging source'", '查看打包运行 #${source.runId} · 第 ${source.attempt} 次尝试': 'Packaging run #${source.runId} · attempt ${source.attempt}',
+  '<br>源码：': '<br>Source: ', '<br>打包机器：': '<br>Packaging machine: ', 'AppImage 完整性': 'AppImage integrity', '大小与 SHA-512 校验通过': 'Size and SHA-512 verified',
+  '签名与公证': 'Signing and notarization', '官网固定安装包': 'Fixed website installer', '<br>替换为版本 ${code(version)}；已有安装包会被替换，无防降级保护；官网上传与刷新在后续 job 中执行，可能需另行审批。': '<br>Replaced by version ${code(version)}, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval.',
+  '### 自动发布步骤': '### Automatic release steps', '### 批准后将执行': '### After approval',
+  '1. 重新校验产物与发布目标；若与审批摘要不一致则停止。': '1. Check the build and the release target again; stop if they differ from the approved summary.',
+  '2. 逐个所选渠道独立加锁，上传缺少的文件并跳过内容一致的已有文件；发现内容冲突则停止。': '2. Lock each selected channel, upload missing files and skip identical ones; stop on a content conflict.',
+  '3. 更新上述升级 YAML，并按单渠道保存独立发布记录。': '3. Update the YAML above and save one release record per channel.',
+  '1. 跳过自动更新渠道发布，由后续官网 job 校验生产安装包 SHA-512 后替换官网固定下载包并刷新缓存。': '1. Skip the update channels. A later website job verifies the production installer SHA-512, replaces the fixed website download and purges the cache.',
+  '**本次只发布 test，不修改 production。**': '**This release changes only test, not production.**', '技术详情与文件清单': 'Technical details and file list', 'COS 存储桶：': 'COS bucket: ',
+  'release ID 取自原打包产物清单。打包时优先使用表单 `test_release_id`；留空则使用机器 `presets/test.env` 中的 `DOWNLOAD_TEST_RELEASE_ID`。发布时不重新选择。': 'The release ID comes from the original packaging manifest. Packaging uses the form value `test_release_id`, or `DOWNLOAD_TEST_RELEASE_ID` from `presets/test.env` on the machine when that is empty. Publishing does not choose it again.',
+  '审批摘要 SHA-256：': 'Approval digest SHA-256: ', '共 ${files.length} 个文件；大小及 SHA-256 对应实际上传字节，包括更新后的 YAML 内容。': '${files.length} files. Sizes and SHA-256 describe the uploaded bytes, including the updated YAML.',
+  '| 文件 | 大小 | SHA-256 |': '| File | Size | SHA-256 |', '本次未勾选自动更新渠道，无渠道文件上传清单。': 'No update channel is selected, so there is no list of channel files.',
+  '若仓库为公开仓库，此摘要中的下载路径及 test 发布的 release ID 也会公开。随机前缀不能替代访问鉴权。': 'In a public repository, the download paths in this summary and the test release ID are public too. A random prefix does not replace access control.',
+  '未提供': 'not provided', '## Windows 打包参数': '## Windows packaging parameters', '以下记录输入参数与已解析结果，不代表构建、签名或发布成功；执行结果以各步骤状态为准。': 'These are the inputs and resolved values. They do not mean that the build, signing or release succeeded; see the status of each step.',
+  '### 输入参数': '### Inputs', '| 项目 | 选择值 |': '| Item | Selected value |', "'源码 ref'": "'Source ref'", "'环境'": "'Environment'", "'升级通道'": "'Update channel'", "'版本模式'": "'Version mode'",
+  "'手动版本号'": "'Manual version'", "'未填写'": "'not filled in'", '签名方式（请求）': 'Signing (requested)', '安装器压缩等级': 'Installer compression level', '使用机器默认值（本摘要不读取）': 'machine default (not read by this summary)',
+  "'缓存命名空间'": "'Cache namespace'", "'共享缓存'": "'shared cache'", '### 执行信息': '### Run', '| 项目 | 已知值 |': '| Item | Known value |', '未指定有效架构': 'no valid architecture given',
+  "'工作流 ref'": "'Workflow ref'", "'工作流 SHA'": "'Workflow SHA'", "'检出源码 SHA'": "'Checked-out source SHA'", "'尚未取得'": "'not available yet'", "'解析后的版本号'": "'Resolved version'", "'尚未解析成功'": "'not resolved yet'", "'运行 ID'": "'Run ID'", "'尝试次数'": "'Attempt'",
+  // App
+  '该助手为 Komova。': 'The assistant is Komova.',
+  ' (Linear 插件 in Chinese)': '', ' (Notion 插件 in Chinese)': '', ' (腾讯文档插件 in Chinese)': '',
+  "    '已收到授权。可以关闭此页，回到 Komova 查看连接结果。',\n": '', "    '授权未完成。请回到 Komova 重试。',\n": '',
+  // Chat connectors: labels in messages
+  '…（内容超出平台上限，已截断）': '… (cut off: over the platform limit)', '(你)': '(you)', '[合并转发': '[forwarded messages', '合并转发 #': 'forwarded messages #',
+  "image: '图片', file: '文件', audio: '语音', video: '视频'": "image: 'image', file: 'file', audio: 'audio', video: 'video'",
+  '[图片': '[image', '[文件': '[file', '[语音': '[audio', '[视频': '[video', '图片 #': 'image #',
+  '<at user_id="ou_…">张三</at>': '<at user_id="ou_…">Alex</at>', '"@张三"': '"@Alex"', '↩#10 李四: 原文': '↩#10 Sam: original', '张三(u_1)': 'Alex(u_1)',
+  'Telegram 账号会话存储': 'Telegram account session storage',
+  // Comments
+  ' (中文 / English)': ' (Deutsch / English)', 'rendered with a 已停止 marker': 'rendered with a stopped marker', ' / `上下文已用 45%`': '', '`显示 X / 共 N …`': '`Showing X of N …`', '`显示 X / Y 行`': '`Showing X of Y lines`',
+  '`处匹配 · K 个文件` for grep, `个路径` for glob': '`matches · K files` for grep, `paths` for glob', 'a connective like 或': 'a connective like "or"',
+  ' and `zh-CN` renders `12月31日 09:00`, so neither locale can': ' while other locales order the parts differently, so none can', ' in English or `10月20日 15:51:37` in Chinese otherwise': ' in English otherwise',
+  '"刚刚"/"5分钟" in zh, ': '', ' or "操作中"': '', ' or "空闲"': '', ' or "已结束"': '', 'such as 已合并到 main · 2 小时前': 'such as Merged into main · 2 hours ago', '本地变更 for the local changes, #N 的变更 for': 'Local changes for the local changes, Changes in #N for',
+  'such as 5分钟 or 2d': 'such as 5m or 2d', '(`(Default)`, `(默认)`)': '(`(Default)`, `(Standard)`)',
+  '/* 阴影 */': '/* Shadows */', '/* ---------- 字体 ---------- */': '/* ---------- Type ---------- */', '/* 由 @deepseek-figma-plugin/custom-variable-name 插件导出 */\n': '',
+  '/* 手工补充（非插件导出）：tool row 展开卡片内的小号 code 字体。 */': '/* Added by hand: the small code font inside an expanded tool row. */',
+  // Settings of the bundled chat adapters
+  '等待请求的最长时间。': 'Longest wait for a request.', '是否保持连接。': 'Whether to keep connections alive.', '代理服务器地址。': 'Proxy server address.', '基础 URL。': 'Base URL.',
+  '初次连接时的最大重试次数。': 'Most retries for the first connection.', '初次连接时的重试时间间隔。': 'Delay between retries of the first connection.', '连接关闭后的重试时间间隔。': 'Delay between retries after the connection closes.',
+  '单个长连接帧的最大字节数。': 'Largest frame of the long connection, in bytes.', '单条消息最多拆分的帧数。': 'Most frames one message may be split into.', '同时重组的消息上限。': 'Most messages reassembled at once.', '已接收但尚未入库的事件上限。': 'Most events received but not stored yet.',
+  '未完成消息的重组超时。': 'Timeout for reassembling an incomplete message.', '心跳发出后等待网关 pong 的超时时间。': 'Timeout for the gateway pong after a heartbeat.', '长连接设置': 'Long connection settings', '平台：feishu 或 lark。': 'Platform: feishu or lark.',
+  '机器人的应用 ID (App ID)。': 'App ID of the bot.', '机器人的应用密钥 (App Secret)。': 'App Secret of the bot.', 'OpenAPI 根地址；默认按平台选择。': 'OpenAPI root address; chosen by platform by default.',
+  '卡片模式下随状态流式编辑同一条卡片消息；关闭后缓冲状态，结束只发一次 PATCH。': 'In card mode, keep editing one card message as the state streams. When off, buffer the state and send one PATCH at the end.', '接收 card.action.trigger 卡片回调。': 'Receive card.action.trigger card callbacks.',
+  '卡片回调等待监听器应答（如 toast）的最长时间；超时后回复空应答。平台要求 3 秒内应答。': 'Longest wait for a listener to answer a card callback, such as with a toast. After it, an empty answer is sent. The platform requires an answer within 3 seconds.',
+  '是否声明 @所有人 提及；默认开启，显式设为 false 时 @所有人 降级为文本。': 'Whether to declare @everyone mentions. On by default; false turns @everyone into plain text.', '飞书 / Lark 适配器设置': 'Feishu / Lark adapter settings',
+  '群聊被动回复的有效期。': 'How long a passive reply to a group is valid.', '单聊被动回复的有效期。': 'How long a passive reply to a direct chat is valid.', '同一条群聊消息最多被动回复的次数。': 'Most passive replies to one group message.', '同一条单聊消息最多被动回复的次数。': 'Most passive replies to one direct message.',
+  '被动回复 msg_seq 的起始值。': 'First msg_seq of passive replies.', '被动回复设置': 'Passive reply settings', '机器人 AppID。': 'AppID of the bot.', '机器人 AppSecret。': 'AppSecret of the bot.', '是否使用沙箱环境。': 'Whether to use the sandbox environment.', 'REST 服务器地址。': 'REST server address.',
+  '获取 access_token 的地址。': 'Address that issues the access_token.', '需要订阅的网关事件。': 'Gateway events to subscribe to.', '使用 markdown 消息（msg_type 2）。': 'Use markdown messages (msg_type 2).', '在 markdown 消息中携带自定义键盘（需要平台权限）。': 'Add a custom keyboard to markdown messages (needs platform permission).',
+  '为单聊启用 stream_messages 流式消息（桌面 QQNT 无法显示流式消息，默认关闭）。': 'Stream messages in direct chats with stream_messages (off by default, because desktop QQNT cannot show them).', '链接元素的渲染方式。': 'How links are rendered.', '入站传输方式。': 'Inbound transport.', 'QQ 机器人适配器设置': 'QQ bot adapter settings',
+  'BotFather 签发的机器人 token（<bot id>:<secret>）。': 'Bot token issued by BotFather (<bot id>:<secret>).', '已登录客户端导出的 mtcute session 字符串。': 'mtcute session string exported by a signed-in client.', '机器人私聊使用草稿预览流式输出。': 'Stream output as a draft preview in private chats with the bot.', '两次草稿更新的最小间隔。': 'Shortest delay between draft updates.',
+  '两次消息编辑的最小间隔。': 'Shortest delay between message edits.', '草稿上显示停止按钮。': 'Show a stop button on the draft.', '流式输出设置': 'Streaming settings', 'MTProto 应用 api_id（在 my.telegram.org 申请）。': 'MTProto application api_id (from my.telegram.org).', 'MTProto 应用 api_hash（在 my.telegram.org 申请）。': 'MTProto application api_hash (from my.telegram.org).',
+  '登录的账号。': 'Account to sign in with.', '连接测试数据中心。': 'Connect to the test data center.', '发送富文本消息（auto：仅机器人账号）。': 'Send rich text messages (auto: bot accounts only).', '按钮回调未被应答时自动应答的时限。': 'Delay before an unanswered button callback is answered automatically.', '相册消息的聚合窗口。': 'Window for grouping album messages.',
+  '接收本账号自己发出的消息（仅用户账号）。': 'Receive messages sent by this account itself (user accounts only).', '纯文本消息显示链接预览。': 'Show link previews in plain text messages.', 'Telegram 适配器设置': 'Telegram adapter settings', '连接设置': 'Connection settings',
+  '@所有人': '@everyone', '@在线成员': '@here', "mediaText('图片'": "mediaText('image'", "mediaText('语音'": "mediaText('audio'", "mediaText('视频'": "mediaText('video'", "mediaText('文件'": "mediaText('file'",
+}
+/** Rewritten comment blocks: matched by their first words up to the end of the comment. */
+export const COMMENTS = [
+  [/\/\* Elevation：[\s\S]*?\*\//g, `/* Elevation: outline plus shadow for floating surfaces, panels and surface buttons. The 0.5px
+     outline is drawn in box-shadow (components set border: 0, so it takes no layout space) with two
+     very light glows. Dark themes barely show the glows, so the outline separates surfaces there.
+     The outline color goes through --kmw-elevation-stroke-color, so components can rebind it. soft
+     is for inputs: a larger, fainter glow. The default color is declared only on body. */`],
+  [/\/\* 派生 elevation[\s\S]*?\*\//g, `/* Derived elevation values are declared on every element instead of being inherited from body: an
+   inherited value has its var() already replaced, so rebinding --kmw-elevation-stroke-color would
+   not reach it. scrollbar.css treats --kmv-scrollbar-thumb the same way. */`],
+  [/\/\* Markdown 阶梯[\s\S]*?\*\//g, '/* The Markdown scale is multiplied by 0.875 (body text 16 to 14) and rounded to whole pixels. */'],
+]
+/** Files that read Chinese text sent by another service, or test how Chinese input is handled. */
+export const KEEP = /^vendor\/im\/adapter-qq\/(?:src|tests)\/(?:forward|media-images)|\.zh\.md$|\.i18n\.yaml$|(?:^|\/)README\.zh|^docs\/(?:tool-catalog|config-catalog)\.zh/

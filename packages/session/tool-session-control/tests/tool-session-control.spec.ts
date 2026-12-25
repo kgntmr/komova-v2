@@ -1,15 +1,15 @@
 /** Session messages activate targets through the Web Session controller and attribute the real sender. */
 
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type {} from '@komova/kmv-api-session-controller'
+import { LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import { projectToolSchema } from '@komova/kmv-tools'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as ToolSessionControl from '../src/index.ts'
 
@@ -34,7 +34,7 @@ async function setup() {
   const ctx = new Context()
   contexts.push(ctx)
   await mountAgentLoopTestDependencies(ctx)
-  const loop = await mountAgentLoopTestHarness(ctx)
+  const loop = await mountAgentLoopTestKomova(ctx)
   ctx.llm.registerAdapter(['fixture'], new ReplyAdapter())
   const options = { provider: 'fixture', model: 'reply' }
   const caller = await loop.create(brandString<SessionId>('sender'), options, { cwd: '/workspace/sender' })

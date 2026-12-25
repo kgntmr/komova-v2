@@ -1,37 +1,37 @@
-import { createUserMessage, createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, createMessage } from '@komova/kmv-llm'
+import type { ContextFormed, MessageSource } from '@komova/kmv-llm'
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
+import { brandString } from '@komova/kmv-brand'
+import { Context, type Fiber } from '@komova/cordis'
+import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@komova/kmv-session'
 import SessionPersistence, {
   SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError,
   type SessionPersistenceRevision,
   SessionReadOnlyError,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@komova/kmv-session-persistence'
 import type {
   SessionAccess,
   SessionHandle,
   SessionHandleReadOptions,
   SessionHandleReadResult,
   SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@komova/kmv-session-persistence'
 import SessionQueryEngine, {
   SESSION_QUERY_DEFAULT_PERSISTED_INSPECT_CONCURRENCY,
   type SessionEventSurface,
   type SessionQueryErrorCode,
-} from '@deepseek-ai/dsh-session-query'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
-import { SessionTitleService } from '@deepseek-ai/dsh-session-title'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-session-query'
+import type { SessionTitleProviderId } from '@komova/kmv-session-title/types'
+import { SessionTitleService } from '@komova/kmv-session-title'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { TestSessionQueryEngine } from './test-service.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

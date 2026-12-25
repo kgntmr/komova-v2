@@ -5,36 +5,36 @@
 /:
   en: 70a732877b62b2ce
   zh: 8b0603f007dcb53e
-/deepseek-ai-dsh-mcp-account:
-  en: 242b31ad72982f4c
-  zh: 28217fb48fbb80d6
-/deepseek-ai-dsh-mcp-account/summary:
-  en: e6d15981d2185957
-  zh: 21fb93bc5feee4c2
-/deepseek-ai-dsh-mcp-account/table-of-contents:
+/komova-kmv-mcp-account:
+  en: 122736bb708def4f
+  zh: 718ce191aadb9388
+/komova-kmv-mcp-account/summary:
+  en: 0a6abb3305edd73e
+  zh: 7f65877573adaf35
+/komova-kmv-mcp-account/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3
-/deepseek-ai-dsh-mcp-account/use-this-package:
-  en: c81f20eaecbf94ae
-  zh: 37b3f44b9c4a3d31
-/deepseek-ai-dsh-mcp-account/use-this-package/what-the-section-shows:
-  en: 8e77264958c92b51
-  zh: bf63b1ec6d1dbf6a
-/deepseek-ai-dsh-mcp-account/understand-the-implementation:
-  en: 018642ea2f9b80fb
-  zh: 4354a1bbbcc0c39f
-/deepseek-ai-dsh-mcp-account/further-exploration:
-  en: f5234aa65b221346
-  zh: bc864c87acee3562
-/deepseek-ai-dsh-mcp-account/model-experience:
+/komova-kmv-mcp-account/use-this-package:
+  en: 091f6e890ce2d568
+  zh: fc4c8beeb2e3b44d
+/komova-kmv-mcp-account/use-this-package/what-the-section-shows:
+  en: 44a8b60d5cc1509c
+  zh: c58183199c6d3c8f
+/komova-kmv-mcp-account/understand-the-implementation:
+  en: 292ca4bcd6fe1daf
+  zh: 51fc5c22ffbfb08f
+/komova-kmv-mcp-account/further-exploration:
+  en: 5f422514a352a09f
+  zh: 39efcdd2d7461485
+/komova-kmv-mcp-account/model-experience:
   en: 6a165deca1c0ba7f
   zh: c39a92c3be7c7d0a
-/deepseek-ai-dsh-mcp-account/model-experience/kv-cache-effect:
+/komova-kmv-mcp-account/model-experience/kv-cache-effect:
   en: 6f892e97e5702f38
   zh: 8313f317ae847a4e
-/deepseek-ai-dsh-mcp-account/known-limitations-and-deferred-work:
+/komova-kmv-mcp-account/known-limitations-and-deferred-work:
   en: 317096eba7461d0e
   zh: f1e0b412fce3cc16
-/deepseek-ai-dsh-mcp-account/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-mcp-account/known-limitations-and-deferred-work/dev-note:
   en: df33b77a86b1d1cb
   zh: 6936bb9d4704a10b

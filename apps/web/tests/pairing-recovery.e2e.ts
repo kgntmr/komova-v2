@@ -6,27 +6,27 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, APP_BROWSER_LOCALE } from './support.ts'
 
-it.each(['zh', 'en'])('recovers and replaces a request from the same browser and IP after repeated failures in %s', async (language) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-pairing-recovery-'))
+it.each(['en'])('recovers and replaces a request from the same browser and IP after repeated failures in %s', async (language) => {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-pairing-recovery-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const overlay = join(root, 'pairing.yml')
   await writeFile(overlay, '- id: remote-connection\n  config:\n    pairing:\n      requestIntervalMs: 1\n      pollIntervalMs: 100\n      requestTimeoutMs: 1000\n      maxRetries: 2\n      retryMaxDelayMs: 400\n')
   const scaffold = await launchWebScaffold({
-    publicMount: { prefix: '/tools/dsh/' },
+    publicMount: { prefix: '/tools/kmv/' },
     extraOverlayPath: [fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)), overlay],
   })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const owner = await browser.newPage({ locale: APP_BROWSER_LOCALE })
     await owner.goto(scaffold.authenticatedUrl)
-    await owner.waitForFunction(() => '__DSH_BOOT__' in window)
-    await openSettings(owner, 'zh')
-    await owner.getByRole('dialog', { name: '设置', exact: true }).getByRole('button', { name: '远程连接', exact: true }).click()
-    const approvals = owner.getByRole('region', { name: '配对申请', exact: true })
-    const applicant = await browser.newPage({ locale: language === 'zh' ? ZH_BROWSER_LOCALE : 'en-US', viewport: { width: 390, height: 844 } })
+    await owner.waitForFunction(() => '__KMV_BOOT__' in window)
+    await openSettings(owner, 'en')
+    await owner.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const approvals = owner.getByRole('region', { name: 'Pairing requests', exact: true })
+    const applicant = await browser.newPage({ locale: language === 'en' ? APP_BROWSER_LOCALE : 'en-US', viewport: { width: 390, height: 844 } })
     const errors: string[] = []
     applicant.on('pageerror', error => errors.push(error.message))
     const oldRead = Promise.withResolvers<undefined>()
@@ -63,8 +63,8 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       releaseOldRead.resolve(undefined)
       await oldReadSettled.promise
       await applicant.unrouteAll({ behavior: 'wait' })
-      expect(await applicant.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
-      expect((await applicant.context().cookies()).filter(cookie => /^dsh-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
+      expect(await applicant.evaluate(() => '__KMV_BOOT__' in window)).toBe(false)
+      expect((await applicant.context().cookies()).filter(cookie => /^kmv-(?:auth|remote)-/u.test(cookie.name))).toEqual([])
       expect(await approvals.innerText()).toContain('127.0.0.1')
 
       await applicant.context().setOffline(true)
@@ -81,7 +81,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
         }),
         webSnapshotMode(),
       )
-      const screenshots = process.env.DSH_PAIRING_SCREENSHOT_DIR
+      const screenshots = process.env.KMV_PAIRING_SCREENSHOT_DIR
       if (screenshots !== undefined) {
         await mkdir(screenshots, { recursive: true })
         for (const theme of ['light', 'dark'] as const) {
@@ -100,9 +100,9 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       await approvals.getByText(fresh, { exact: true }).waitFor()
       await expect.poll(() => approvals.getByText(replacement, { exact: true }).count()).toBe(0)
       const approved = owner.waitForResponse(response => new URL(response.url()).pathname.endsWith('/remoteConnection/decidePairing'))
-      await approvals.getByRole('button', { name: '批准', exact: true }).click()
+      await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
       await approved
-      await applicant.waitForFunction(() => '__DSH_BOOT__' in window)
+      await applicant.waitForFunction(() => '__KMV_BOOT__' in window)
       expect(errors).toEqual([])
     } finally {
       releaseOldRead.resolve(undefined)

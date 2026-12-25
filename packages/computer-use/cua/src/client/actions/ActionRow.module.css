@@ -14,7 +14,7 @@
   height: 2px;
   border-radius: 1px;
   margin: 0 8px;
-  background: var(--dsw-alias-label-caption);
+  background: var(--kmw-alias-label-caption);
 }
 
 .summary {
@@ -23,16 +23,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  font-size: var(--kmv-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--kmv-content-font-delta, 0px));
 }
 
 .summary[data-tone='error'] {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .summary[data-tone='stopped'] {
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 .bodyWrap {
@@ -48,10 +48,10 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 14px;
-  border: 0.5px solid var(--dsw-alias-border-l1);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-markdown-code-block);
-  font: var(--dsw-font-markdown-code-block-small);
+  border: 0.5px solid var(--kmw-alias-border-l1);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-markdown-code-block);
+  font: var(--kmw-font-markdown-code-block-small);
 }
 
 /* Each section scrolls on its own, so a long input never buries a short output. */
@@ -68,7 +68,7 @@
 .ioSection::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   background-clip: padding-box;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
 }
 
 .ioSection::-webkit-scrollbar-track {
@@ -79,24 +79,24 @@
   position: sticky;
   top: 0;
   align-self: start;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .ioDivider {
   grid-column: 1 / -1;
   height: 0.5px;
-  background: var(--dsw-alias-border-l2);
+  background: var(--kmw-alias-border-l2);
 }
 
 .ioText {
   min-width: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .ioText[data-error] {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* Revealed by hovering anywhere on the call or by keyboard focus; it keeps its
@@ -108,11 +108,11 @@
   gap: 4px;
   margin: 4px 0 2px 4px;
   padding: 2px 8px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0.5px solid var(--kmw-alias-border-l3);
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-secondary);
+  background: var(--kmw-alias-bg-base);
+  color: var(--kmw-alias-label-secondary);
   font-size: 11px;
   line-height: 16px;
   cursor: pointer;
@@ -130,8 +130,8 @@
   }
 
   .inspectButton:hover {
-    background: var(--dsw-alias-interactive-bg-hover-solid);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover-solid);
+    color: var(--kmw-alias-label-primary);
   }
 }
 

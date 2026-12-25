@@ -3,9 +3,9 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type { Domain } from '@komova/kmv-storage-domain'
+import type { Workspace } from '@komova/kmv-workspace'
 import { legacyDirectoryOf, scheduleTaskSchema } from './storage.ts'
 import type { ScheduleStoredCreate, scheduleDomain } from './storage.ts'
 

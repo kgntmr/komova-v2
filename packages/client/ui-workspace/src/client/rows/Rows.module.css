@@ -2,31 +2,31 @@
 .sessionRow {
   display: flex;
   align-items: center;
-  gap: var(--dsh-sidebar-label-gap);
-  border-radius: var(--dsw-radius-md);
-  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  gap: var(--kmv-sidebar-label-gap);
+  border-radius: var(--kmw-radius-md);
+  border-inline: var(--kmv-sidebar-paint-inset) solid transparent;
   background-clip: padding-box;
   box-sizing: border-box;
   padding: 0 8px;
-  padding-inline-start: calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset) + var(--dsh-workspace-indent, 0px));
+  padding-inline-start: calc(var(--kmv-sidebar-row-padding) - var(--kmv-sidebar-paint-inset) + var(--kmv-workspace-indent, 0px));
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .projectRow:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .sessionRow.selected {
-  background-color: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--kmw-alias-interactive-bg-hover);
 }
 
 .dragPreview {
-  background: var(--dsw-specific-sidebar-fill);
+  background: var(--kmw-specific-sidebar-fill);
 }
 
 .searchResultRow {
@@ -37,24 +37,24 @@
   min-height: 48px;
   box-sizing: border-box;
   border: none;
-  border-radius: var(--dsw-radius-lg);
-  padding: 4px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
-  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  border-radius: var(--kmw-radius-lg);
+  padding: 4px calc(var(--kmv-sidebar-row-padding) - var(--kmv-sidebar-paint-inset));
+  border-inline: var(--kmv-sidebar-paint-inset) solid transparent;
   background: transparent;
   background-clip: padding-box;
   cursor: pointer;
   text-align: left;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .searchResultRow:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .searchResultRow.selected {
-  background-color: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--kmw-alias-interactive-bg-hover);
 }
 
 .searchResultHeading {
@@ -66,7 +66,7 @@
 .searchResultTitle {
   flex: 0 1 auto;
   min-width: 0;
-  margin: 0 var(--dsh-sidebar-label-gap);
+  margin: 0 var(--kmv-sidebar-label-gap);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -79,7 +79,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  margin-left: calc(16px + var(--dsh-sidebar-label-gap));
+  margin-left: calc(16px + var(--kmv-sidebar-label-gap));
 }
 
 .searchResultWorkspace,
@@ -94,7 +94,7 @@
 .searchResultWorkspace {
   flex: none;
   max-width: 40%;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The 40% share only protects a snippet; a snippetless match keeps the row. */
@@ -105,7 +105,7 @@
 .searchResultSnippet {
   flex: 1;
   min-width: 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* Compact one-line Workspace row after removing the session-count subtitle. */
@@ -126,7 +126,7 @@
 }
 
 .sessionRow .title {
-  margin: 0 12px 0 var(--dsh-sidebar-label-gap);
+  margin: 0 12px 0 var(--kmv-sidebar-label-gap);
 }
 
 .slot {
@@ -136,7 +136,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .visuallyHidden {
@@ -149,7 +149,7 @@
 }
 
 .folderActive {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 
@@ -192,9 +192,9 @@
   font-size: 14px;
   line-height: 20px;
   padding: 0 2px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-button-elevated-fill);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-sm);
+  background: var(--kmw-alias-button-elevated-fill);
   color: inherit;
   outline: none;
 }
@@ -213,14 +213,14 @@
   white-space: nowrap;
   font-size: 12px;
   line-height: 20px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .time {
   flex: none;
   font-size: 10px;
   line-height: 16px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   margin-inline-end: -1px;
 }
 
@@ -232,7 +232,7 @@
   align-items: center;
   justify-content: center;
   margin-left: 6px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 /* Archived rows stay in place but read as inactive: titles drop to
@@ -243,7 +243,7 @@
 .searchResultRow.archived .searchResultTitle,
 .searchResultRow.archived .searchResultWorkspace,
 .searchResultRow.archived .searchResultSnippet {
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .dot {
@@ -289,7 +289,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .rowResting .pinIndicator {
@@ -302,7 +302,7 @@
    unguarded rule would strand that row without its ellipsis. */
 @media (hover: hover) {
   .sessionRow:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 
   .sessionRow:hover .rowActions,
@@ -355,7 +355,7 @@
    hover fill while its dropdown is up). */
 .projectRow.menuOpen,
 .sessionRow.menuOpen {
-  background-color: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--kmw-alias-interactive-bg-hover);
 }
 
 /* Session drag insert marker: a leading chevron and 2px rule between rows,
@@ -370,24 +370,24 @@
   content: '';
   position: absolute;
   z-index: 1;
-  left: calc(-1 * var(--dsh-sidebar-paint-inset));
-  right: calc(4px - var(--dsh-sidebar-paint-inset));
+  left: calc(-1 * var(--kmv-sidebar-paint-inset));
+  right: calc(4px - var(--kmv-sidebar-paint-inset));
   height: 12px;
   background:
     linear-gradient(
       55deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 0 / 5px 7px no-repeat,
     linear-gradient(
       125deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 5px / 5px 7px no-repeat,
     linear-gradient(
-      var(--dsw-alias-state-business-primary) 0 0
+      var(--kmw-alias-state-business-primary) 0 0
     ) 4px 5px / calc(100% - 4px) 2px no-repeat;
   pointer-events: none;
 }
@@ -410,21 +410,21 @@
 .hoverTitle {
   font-size: 14px;
   line-height: 20px;
-  color: var(--dsw-alias-hovercard-label-primary);
+  color: var(--kmw-alias-hovercard-label-primary);
   overflow-wrap: break-word;
 }
 
 .hoverPath {
   font-size: 12px;
   line-height: 16px;
-  color: var(--dsw-alias-hovercard-label-secondary);
+  color: var(--kmw-alias-hovercard-label-secondary);
   word-break: break-all;
 }
 
 .hoverTime {
   font-size: 12px;
   line-height: 16px;
-  color: var(--dsw-alias-hovercard-label-secondary);
+  color: var(--kmw-alias-hovercard-label-secondary);
 }
 
 .hoverStatus {
@@ -433,7 +433,7 @@
   gap: 8px;
   font-size: 12px;
   line-height: 20px;
-  color: var(--dsw-alias-hovercard-label-tertiary);
+  color: var(--kmw-alias-hovercard-label-tertiary);
 }
 
 /* Archive glyph rides the status row's text color; slight inset aligns it with the 6px status dots. */
@@ -452,11 +452,11 @@
   height: 24px;
   margin: -4px;
   border: none;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
   padding: 0;
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .iconButton > svg {
@@ -471,14 +471,14 @@
 
 @media (hover: hover) {
   .iconButton:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 /* Chevrons ride the caption grey (#ADB2B8); the folder glyph stays one step
    darker (tertiary, #81858C) per the cell spec. */
 .chevron {
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 @media (prefers-reduced-motion: reduce) {

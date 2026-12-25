@@ -3,17 +3,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type { JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import AgentPresets from '@komova/kmv-agent-preset-registry'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import type { JsonRpcTransportPeer } from '@komova/kmv-sdk-protocol'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/index.ts'
+import { KomovaSdkJsonRpcServer } from '../src/index.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -52,7 +52,7 @@ async function runtime(root: string, roster?: { default: string; declared: reado
     request: async () => { throw new Error('unexpected server request') },
     notify: () => {},
   }
-  const server = new HarnessSdkJsonRpcServer(ctx, transport)
+  const server = new KomovaSdkJsonRpcServer(ctx, transport)
   cleanups.push(() => server.shutdown().then(() => {}))
   await server.initialize({ cwd: root, provider: 'mock', model: 'mock' })
   const turn = async (sessionId: SessionId): Promise<void> => {

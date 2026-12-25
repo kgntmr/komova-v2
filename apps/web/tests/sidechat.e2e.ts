@@ -5,7 +5,7 @@
  */
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { acknowledgeReloadConnectionLoss, launchWebScaffold, seedSession, watchConsole, type WebScaffold } from './scaffold.ts'
@@ -15,7 +15,7 @@ const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/sessio
 const SIDECHAT = fileURLToPath(new URL('../../../packages/experimental/client-ui-sidechat', import.meta.url))
 const TITLE = 'Release checklist'
 const SIDE_TITLE = 'Side conversation'
-const BUNDLE = '@deepseek-ai/dsh-client-ui-sidechat'
+const BUNDLE = '@komova/kmv-client-ui-sidechat'
 const INHERITED_PROMPT = 'Use the read tool twice in one assistant message'
 const SIDE_FLOW = '[data-sidechat] [data-chat-flow]'
 
@@ -41,7 +41,7 @@ describe('web e2e: side conversations', () => {
     const navigatorPlatform = process.platform === 'darwin' ? 'MacIntel' : 'Win32'
     await page.addInitScript(({ sessionId, platform }) => {
       Object.defineProperty(navigator, 'platform', { value: platform })
-      localStorage.setItem('dsh.sessions.current', JSON.stringify({ sessionId }))
+      localStorage.setItem('kmv.sessions.current', JSON.stringify({ sessionId }))
     }, { sessionId: id, platform: navigatorPlatform })
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   })
@@ -115,7 +115,7 @@ describe('web e2e: side conversations', () => {
     await sideHistory.getByText('SIDE_CONCLUSION_READY').hover()
     const addToMain = sideHistory.getByRole('button', { name: 'Add to main conversation', exact: true })
     await addToMain.waitFor()
-    expect(await addToMain.locator('svg').getAttribute('data-icon')).toBe('dsw-icon-quote-outline-regular')
+    expect(await addToMain.locator('svg').getAttribute('data-icon')).toBe('kmw-icon-quote-outline-regular')
     await addToMain.click()
     await expect.poll(() => rightPanel.getAttribute('data-sidebar-right-panel')).toBe('push')
     await expect.poll(() => page.locator('[data-quote-preview-text]').textContent()).toBe('SIDE_CONCLUSION_READY')

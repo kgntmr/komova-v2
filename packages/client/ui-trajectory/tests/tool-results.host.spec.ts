@@ -1,14 +1,14 @@
 /** Live tool inspection shares the real Session's unload lifetime, never its replay data. */
-import { Context } from '@deepseek-ai/cordis'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { expect, it, onTestFinished } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Agent } from '@komova/kmv-agent'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { defineTool } from '@komova/kmv-tools'
+import type { JsonValue } from '@komova/kmv-util-values'
 import SessionToolResults, { type Config } from '../src/index.ts'
 
 async function setup(value: JsonValue = { answer: 42 }, config: Partial<Config> = {}) {
@@ -24,7 +24,7 @@ async function setup(value: JsonValue = { answer: 42 }, config: Partial<Config> 
     output: { schema: { type: 'json' }, render: () => [{ type: 'text', text: 'rendered' }] },
     execute: async () => value,
   })))
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   let agent!: Agent
   const owner = ctx.plugin({ inject: ['agentLoop'], async apply(inner: Context) {
     agent = await inner.agentLoop.create(brandString<SessionId>('live-values'))

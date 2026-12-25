@@ -8,7 +8,7 @@ import { launchWebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, saveFailureShot } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-icon-skin', import.meta.url))
-const ICON = 'svg[data-icon="dsw-icon-search-outline-regular"]'
+const ICON = 'svg[data-icon="kmw-icon-search-outline-regular"]'
 
 it.each(['light', 'dark'] as const)('renders a 16px permission trigger and 14px menu icons with fixed 1px strokes in %s mode', async (colorScheme) => {
   const scaffold = await launchWebScaffold()
@@ -81,7 +81,7 @@ it('renders product icons from the sprite and swaps in a theme plugin replacemen
   // The replacement disc spans viewBox units 2..14 of 16 on both axes.
   const width = await icon.evaluate((svg: SVGSVGElement) => svg.getBoundingClientRect().width)
   await expect.poll(geometry).toEqual([2, 2, 12, 12].map(units => Math.round((width * units) / 16 * 10) / 10))
-  const disc = page.locator('svg[data-dsh-icon-sprite] symbol[id="dsw-icon-search-outline-regular"] [data-skin-disc]')
+  const disc = page.locator('svg[data-kmv-icon-sprite] symbol[id="kmw-icon-search-outline-regular"] [data-skin-disc]')
   expect(await disc.evaluate(element => getComputedStyle(element).fill)).not.toBe('none')
 
   scaffold.ctx.loader.remove(entryId)
@@ -96,7 +96,7 @@ it.each([1, 2])('keeps icon stroke widths at device pixel ratio %s', async (devi
   onTestFinished(() => browser.close())
   const page = await browser.newPage({ deviceScaleFactor, locale: 'en-US' })
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-  await page.locator('symbol[id="dsw-icon-plus-outline-regular"]').waitFor({ state: 'attached', timeout: 20_000 })
+  await page.locator('symbol[id="kmw-icon-plus-outline-regular"]').waitFor({ state: 'attached', timeout: 20_000 })
 
   for (const dark of [false, true]) {
     for (const [weight, expectedWidth] of [['regular', 1], ['medium', 1.3]] as const) {
@@ -110,7 +110,7 @@ it.each([1, 2])('keeps icon stroke widths at device pixel ratio %s', async (devi
           svg.setAttribute('height', '16')
           svg.style.cssText = `position:fixed;left:0;top:0;z-index:2147483647;display:block;width:${size}px;height:${size}px;color:${dark ? 'white' : 'black'};background:${dark ? 'black' : 'white'}`
           const use = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-          use.setAttribute('href', `#dsw-icon-plus-outline-${weight}`)
+          use.setAttribute('href', `#kmw-icon-plus-outline-${weight}`)
           svg.append(use)
           document.body.append(svg)
         }, { size, weight, dark })
@@ -132,7 +132,7 @@ it.each([1, 2])('keeps icon stroke widths at device pixel ratio %s', async (devi
         svg.style.height = `${size}px`
         svg.style.color = dark ? 'white' : 'black'
         svg.style.backgroundColor = dark ? 'black' : 'white'
-        svg.querySelector('use')!.setAttribute('href', '#dsw-icon-browse-outline-regular')
+        svg.querySelector('use')!.setAttribute('href', '#kmw-icon-browse-outline-regular')
       }, { size, dark })
       const { data, info } = await sharp(await page.locator('[data-stroke-sample]').screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true })
       const ink = (x: number, y: number) => {

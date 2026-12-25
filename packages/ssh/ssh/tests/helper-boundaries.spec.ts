@@ -5,10 +5,10 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { fileURLToPath } from 'node:url'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
+import { LocalFileSystem } from '@komova/kmv-fs-local'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
-import { createHelperHarness } from './fixtures/helper.ts'
+import { createHelperKomova } from './fixtures/helper.ts'
 import { runSshHelper } from '../src/helper.ts'
 import { RemoteProcesses } from '../src/helper-processes.ts'
 import { helloSchema, preparedSchema, targetSchema, writeResultSchema } from '../src/schemas.ts'
@@ -46,7 +46,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('returns the negotiated bootstrap digest and rejects invalid handshake fields', async () => {
-    const test = await createHelperHarness(false)
+    const test = await createHelperKomova(false)
     try {
       for (const params of [
         { protocol: 2, workspace: test.root, leaseMs: 3000 },
@@ -61,7 +61,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('refuses an external bootstrap for an executable helper', async () => {
-    const test = await createHelperHarness(false, 30_000, 'executable')
+    const test = await createHelperKomova(false, 30_000, 'executable')
     try {
       await expect(test.client.request('hello', { protocol: 3, workspace: test.root, leaseMs: 3000, bootstrapPath: '/external/process.js' }, helloSchema))
         .rejects.toThrow('embedded PTC bootstrap')
@@ -71,9 +71,9 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
 
   it('expires the client lease and joins open text streams and reserved sockets', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    let test: Awaited<ReturnType<typeof createHelperHarness>> | undefined
+    let test: Awaited<ReturnType<typeof createHelperKomova>> | undefined
     try {
-      test = await createHelperHarness(true, 3000)
+      test = await createHelperKomova(true, 3000)
       await writeFile(`${test.root}/text`, 'pending stream')
       const target = await test.client.request('fs.resolve', { path: 'text' }, targetSchema)
       await test.client.request('fs.stream', { target }, z.string())
@@ -96,7 +96,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('bounds whole-text and byte-range transfers while preserving streaming access', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     try {
       await writeFile(`${test.root}/large`, Buffer.alloc(8 * 1024 * 1024 + 1, 0x61))
       const target = await test.client.request('fs.resolve', { path: 'large' }, targetSchema)
@@ -111,7 +111,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('enforces stream capacity before and after overlapping allocation', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     const bothEntered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     // oxlint-disable-next-line typescript/unbound-method -- The delayed call supplies the original service receiver.
@@ -149,7 +149,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('returns an iterator allocated after its remote request was cancelled', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<AsyncIterable<string>>()
     const returned = vi.fn(() => Promise.resolve({ done: true as const, value: undefined }))
@@ -170,7 +170,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('removes failed text iterators and reports the underlying filesystem error', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     try {
       const target = await test.client.request('fs.resolve', { path: 'missing' }, targetSchema)
       const id = await test.client.request('fs.stream', { target }, z.string())
@@ -180,7 +180,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('cancels a pending iterator read and closes it before accepting another read', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     const entered = Promise.withResolvers<undefined>()
     const pending = Promise.withResolvers<IteratorResult<string>>()
     const returned = vi.fn(() => Promise.resolve({ done: true as const, value: undefined }))
@@ -211,7 +211,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('reports cleanup failure through the serving lifetime after transport loss', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     const failure = new Error('native process range cleanup failed')
     const close = vi.spyOn(RemoteProcesses.prototype, 'close').mockRejectedValueOnce(failure)
     try {
@@ -223,9 +223,9 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('validates explicit physical writable roots over the wire without granting aliases', async () => {
-    const base = await realpath(await mkdtemp(join(homedir(), '.dsh-ssh-policy-')))
+    const base = await realpath(await mkdtemp(join(homedir(), '.kmv-ssh-policy-')))
     onTestFinished(() => rm(base, { recursive: true, force: true }))
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     onTestFinished(() => test.close())
     const workspace = join(base, 'workspace')
     const extra = join(base, 'extra')
@@ -280,7 +280,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper wire and lifecycle bou
   })
 
   it('routes process and terminal lifecycle operations while rejecting unknown ids', async () => {
-    const test = await createHelperHarness()
+    const test = await createHelperKomova()
     try {
       const prepared = await test.client.request('process.prepare', {
         argv: ['true'], cwd: test.root, graceMs: 100,

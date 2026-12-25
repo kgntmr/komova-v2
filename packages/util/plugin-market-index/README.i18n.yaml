@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/plugin-market-index/README.md
 /:
-  en: be1a45173d5c1ce7
-  zh: a9a5a976e40e4a8a
-/dsh-plugin-market-index:
-  en: 78d8cc75e40d4e48
-  zh: 9db1a93fb07d4ded
-/dsh-plugin-market-index/summary:
-  en: a24b5f89f320ed8c
-  zh: 9e5f806a770a3bb3
-/dsh-plugin-market-index/table-of-contents:
+  en: e2e2a87e57ad602a
+  zh: 54a7eed06d249c6c
+/kmv-plugin-market-index:
+  en: 873e7d9fce7af46b
+  zh: 00eba44d99d35a73
+/kmv-plugin-market-index/summary:
+  en: 4923d0f3fd414392
+  zh: d9df0c96d72861a5
+/kmv-plugin-market-index/table-of-contents:
   en: cd2a60a905c978d6
   zh: cc71d387d0cbd442
-/dsh-plugin-market-index/use-this-package:
+/kmv-plugin-market-index/use-this-package:
   en: 805309629581926d
   zh: 4c76d8e94585e8f0
-/dsh-plugin-market-index/api:
+/kmv-plugin-market-index/api:
   en: 2ad54d6b55c9dacf
   zh: 818ce06e52f97e67
-/dsh-plugin-market-index/model-experience:
-  en: c060b1659cf43243
-  zh: 4a2313822283291e
-/dsh-plugin-market-index/model-experience/kv-cache-effect:
+/kmv-plugin-market-index/model-experience:
+  en: d319990b88c8db61
+  zh: a90e1ed6881c2dfd
+/kmv-plugin-market-index/model-experience/kv-cache-effect:
   en: a7a5484352ac021c
   zh: fe00da8797e85e06
-/dsh-plugin-market-index/known-limitations-and-deferred-work:
-  en: acfbb04ae4682367
-  zh: 48af36f974976528
-/dsh-plugin-market-index/known-limitations-and-deferred-work/dev-note:
+/kmv-plugin-market-index/known-limitations-and-deferred-work:
+  en: 72bb1fc0d2b6fd77
+  zh: 25f3a7ae6535c828
+/kmv-plugin-market-index/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

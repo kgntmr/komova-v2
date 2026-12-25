@@ -1,8 +1,8 @@
-import { type Awaitable, Time } from '@deepseek-ai/cosmokit'
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { type Awaitable, Time } from '@komova/cosmokit'
+import { Context, FiberState } from '@komova/cordis'
 import type { Bot } from './bot.ts'
 import { Status, type WebSocket } from './protocol.ts'
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
 export interface WsClientConfig {
   retryLazy: number
@@ -11,10 +11,10 @@ export interface WsClientConfig {
 }
 
 export const WsClientConfig: z<WsClientConfig> = z.object({
-  retryTimes: z.natural().description('初次连接时的最大重试次数。').default(6),
-  retryInterval: z.natural().role('ms').description('初次连接时的重试时间间隔。').default(5 * Time.second),
-  retryLazy: z.natural().role('ms').description('连接关闭后的重试时间间隔。').default(Time.minute),
-}).description('连接设置')
+  retryTimes: z.natural().description('Most retries for the first connection.').default(6),
+  retryInterval: z.natural().role('ms').description('Delay between retries of the first connection.').default(5 * Time.second),
+  retryLazy: z.natural().role('ms').description('Delay between retries after the connection closes.').default(Time.minute),
+}).description('Connection settings')
 
 export abstract class WsClientBase<B extends Bot = Bot> {
   protected socket?: WebSocket

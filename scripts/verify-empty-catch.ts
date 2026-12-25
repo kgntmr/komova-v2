@@ -21,7 +21,7 @@ import { listInventorySources } from './baseline-inventory.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const REJECTION = 'an empty catch must name the discarded error, state why it needs no handling,'
-  + ' and keep its try to one statement (see .agents/skills/dsh-error-handling/SKILL.md#empty-catch-clauses).'
+  + ' and keep its try to one statement (see .agents/skills/kmv-error-handling/SKILL.md#empty-catch-clauses).'
 
 /** One condition of the rule that an empty clause breaks. */
 export type EmptyCatchDefect = 'unnamed' | 'unexplained' | 'wide-try'

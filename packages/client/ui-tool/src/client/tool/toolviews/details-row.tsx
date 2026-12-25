@@ -1,12 +1,12 @@
 /** Keyed recorded-result rows sharing the compact detail body. */
 import { useMemo } from 'react'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import {
   IconAgentPresetOutlineRegular, IconAgentsOutlineRegular, IconChecklistOutlineRegular,
   IconClockOutlineRegular, IconCodeOutlineRegular, IconCordisPluginOutlineRegular, IconGoalOutlineRegular,
   IconSearchOutlineRegular, IconTerminalOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
 import { CONVERSATION_NS as NS } from '../../locale.ts'
 import { ToolRow } from '../components/ToolRow.tsx'

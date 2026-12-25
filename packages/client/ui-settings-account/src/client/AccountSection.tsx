@@ -1,9 +1,9 @@
 /** Account settings renders safe Host state and explicit login actions. */
 import { Big } from 'big.js'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { AccountDetails, AccountView, SignInAttemptId, SignInAttemptView } from '@deepseek-ai/dsh-deepseek-account/types'
-import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, IconRightUpOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type { AccountDetails, AccountView, SignInAttemptId, SignInAttemptView } from '@komova/kmv-komova-account/types'
+import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@komova/kmv-client-ui-slots/client'
 import type { PlatformPage, PlatformPages } from './platform-pages.ts'
 import { formatBalance } from './formatBalance.ts'
 import { AccountAvatar } from './AccountAvatar.tsx'
@@ -140,7 +140,7 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
   /**
    * The Platform entry the balance rows share with the Usage action: an embedded page on
    * Desktop, a new tab elsewhere. A wallet read that failed still reaches the same
-   * destination, so the user can inspect the balance the Harness could not load; the
+   * destination, so the user can inspect the balance Komova could not load; the
    * destination comes from the account links, not from the wallet response.
    * @param label - localized link copy.
    * @param className - link treatment for the row that renders it, absent when the sheet has no such rule.

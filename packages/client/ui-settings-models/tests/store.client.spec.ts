@@ -1,10 +1,10 @@
 /** Page-store join: directory × namespaces × credentials, with last-good rows on failure. */
 import { describe, expect, it, vi } from 'vitest'
-import type { RpcResponse, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import Schema from '@deepseek-ai/schemastery'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
+import type { RpcResponse, SettingsNamespaceView } from '@komova/kmv-api-remotes/client'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { JsonValue } from '@komova/kmv-util-values'
+import Schema from '@komova/schemastery'
+import { SettingsDescribeMirror } from '@komova/kmv-client-ui-settings/src/client/settings-mirror.ts'
 import { auxiliaryActions } from '../src/client/AuxiliaryModels.tsx'
 import { createModelsOperations } from '../src/client/operations.ts'
 import { settingsSchema } from './settings-schema.client.ts'
@@ -42,12 +42,12 @@ it.each([false, true])('retains configuration diagnostics when the route is acti
 })
 
 it('places account and official before third-party providers', () => {
-  const providers = ['custom', 'deepseek-official', 'deepseek-account', 'openai']
+  const providers = ['custom', 'deepseek-official', 'komova-account', 'openai']
   const directory = providers.map(provider => ({
     provider, displayName: provider, settingsNs: 'fixture', settingsPath: [],
   }))
   expect(joinProviderDirectory([], directory).map(row => row.provider))
-    .toEqual(['deepseek-account', 'deepseek-official', 'custom', 'openai'])
+    .toEqual(['komova-account', 'deepseek-official', 'custom', 'openai'])
   expect(directory.map(row => row.provider)).toEqual(providers)
 })
 
@@ -88,7 +88,7 @@ const NAMESPACES = [
     revision: 0,
   },
   {
-    ns: 'llm-deepseek-account',
+    ns: 'llm-komova-account',
     schema: {},
     value: { baseURL: 'https://base' },
     base: { baseURL: 'https://base' },
@@ -134,7 +134,7 @@ function api(overrides: {
   }
   const face = {
     models: { catalog: async () => remoteOk({ auxiliarySlots: [], groups: overrides.accountAvailable
-      ? [{ id: 'deepseek-account', models: [{ id: 'deepseek-flash' }] }] : [] }) },
+      ? [{ id: 'komova-account', models: [{ id: 'deepseek-flash' }] }] : [] }) },
     llm: {
       listProviders: () => mapProviderBatch(rows => rows
         .filter(row => row.active)
@@ -659,7 +659,7 @@ describe('edge joins', () => {
 
 it.each([false, true])('uses account availability without asking for an API key: %s', async (accountAvailable) => {
   const { ctx, mirror, seenRefs } = api({ accountAvailable, providers: async () => ok({ providers: [{
-    provider: 'deepseek-account', displayName: 'DeepSeek Account', settingsNs: 'llm-deepseek-account', settingsPath: [], active: true,
+    provider: 'komova-account', displayName: 'Komova Account', settingsNs: 'llm-komova-account', settingsPath: [], active: true,
   }] }) })
   const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
   await store.load()
@@ -669,23 +669,23 @@ it.each([false, true])('uses account availability without asking for an API key:
     expect(rows[0]).toMatchObject({ accountAvailable: true, apiKeyEnv: undefined, credential: undefined })
     expect(providerUsable(rows[0]!)).toBe(true)
   }
-  expect(store.store.getSnapshot().namespaces.get('llm-deepseek-account')?.ns).toBe('llm-deepseek-account')
+  expect(store.store.getSnapshot().namespaces.get('llm-komova-account')?.ns).toBe('llm-komova-account')
   expect(seenRefs).toEqual([])
 })
 
 it('removes the account row after sign-out and restores it after sign-in', async () => {
   const overrides = { accountAvailable: true, providers: async () => ok({ providers: [{
-    provider: 'deepseek-account', displayName: 'DeepSeek Account', settingsNs: 'llm-deepseek-account', settingsPath: [], active: true,
+    provider: 'komova-account', displayName: 'Komova Account', settingsNs: 'llm-komova-account', settingsPath: [], active: true,
   }, ...DIRECTORY] }) }
   const { ctx, mirror } = api(overrides)
   const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
   await store.load()
-  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('deepseek-account')
+  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('komova-account')
   overrides.accountAvailable = false
   await store.load()
-  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).not.toContain('deepseek-account')
+  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).not.toContain('komova-account')
   expect(store.store.getSnapshot().rows).toHaveLength(DIRECTORY.length)
   overrides.accountAvailable = true
   await store.load()
-  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('deepseek-account')
+  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('komova-account')
 })

@@ -1,17 +1,17 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { emitAgentEvent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { emitAgentEvent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { createUserMessage, KomovaError } from '@komova/kmv-llm'
+import { scopeTarget } from '@komova/kmv-scope'
+import type { SessionId } from '@komova/kmv-session'
+import SubagentRuntime from '@komova/kmv-subagent'
+import { renderContextSnapshot } from '@komova/kmv-system-prompt'
+import { projectToolSchema } from '@komova/kmv-tools'
 import * as control from '../src/index.ts'
 
 const contexts: Context[] = []
@@ -25,12 +25,12 @@ async function setup() {
   const ctx = new Context()
   contexts.push(ctx)
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true, systemPrompt: { includeRuntimeContext: false } })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(SubagentRuntime)
   const fiber = await ctx.plugin(control)
   const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('waiting') })
-  const other = await harness.create(brandString<SessionId>('other'))
-  return { ctx, harness, fiber, handle, agent: handle.agent, other }
+  const other = await komova.create(brandString<SessionId>('other'))
+  return { ctx, komova, fiber, handle, agent: handle.agent, other }
 }
 
 function input(text = 'new input') {
@@ -66,13 +66,13 @@ describe('wait_agent', () => {
   })
 
   it('is available without Team mode and leaves pending input for normal admission', async () => {
-    const { ctx, agent, harness } = await setup()
+    const { ctx, agent, komova } = await setup()
     const message = input()
     agent.inject(message)
     const { result } = await startWait(ctx, agent)
     expect(await result).toMatchObject({ isError: false, value: { timedOut: false } })
     expect(agent.inbox.nextStep.map(item => item.id)).toEqual([message.id])
-    expect(harness.claim(agent, 'next-step', 1).map(item => item.id)).toEqual([message.id])
+    expect(komova.claim(agent, 'next-step', 1).map(item => item.id)).toEqual([message.id])
 
     vi.useFakeTimers()
     const later = await startWait(ctx, agent, { timeout_ms: 10_000 })
@@ -247,7 +247,7 @@ describe('wait_agent', () => {
     vi.useFakeTimers()
     const controller = new AbortController()
     const { result } = await startWait(ctx, agent, {}, controller.signal)
-    controller.abort(new HarnessError('caller stopped waiting', 'CALLER_STOPPED'))
+    controller.abort(new KomovaError('caller stopped waiting', 'CALLER_STOPPED'))
     expect(await result).toMatchObject({ isError: true, error: { info: { code: 'CALLER_STOPPED' }, message: 'caller stopped waiting' } })
     expect(vi.getTimerCount()).toBe(0)
     agent.inject(input('after cancellation'))
@@ -272,7 +272,7 @@ describe('wait_agent', () => {
     const definition = ctx.tools.get('wait_agent')!
     const execute = definition.execute.bind(definition)
     vi.spyOn(definition, 'execute').mockImplementation((args, exec) => {
-      controller.abort(new HarnessError('cancelled at entry', 'CALLER_STOPPED'))
+      controller.abort(new KomovaError('cancelled at entry', 'CALLER_STOPPED'))
       return execute(args, exec)
     })
     const { result } = await startWait(ctx, agent, {}, controller.signal)

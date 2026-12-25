@@ -5,33 +5,33 @@
 /:
   en: 31484da58ba0fa12
   zh: 1ba978273620bf0f
-/deepseek-ai-dsh-host-authentication-desktop:
-  en: 9f56b15c58dca9eb
-  zh: 77dd9cacf037d6ac
-/deepseek-ai-dsh-host-authentication-desktop/summary:
+/komova-kmv-host-authentication-desktop:
+  en: 35a6c5d1f3719157
+  zh: ba19b052d4d62d1b
+/komova-kmv-host-authentication-desktop/summary:
   en: 2beda6371f4c6463
   zh: afdb9ecabd6f3eb1
-/deepseek-ai-dsh-host-authentication-desktop/table-of-contents:
+/komova-kmv-host-authentication-desktop/table-of-contents:
   en: d152484eb41ac6b4
   zh: f84d50f3f752145c
-/deepseek-ai-dsh-host-authentication-desktop/use-this-package:
-  en: db811128fdf458da
-  zh: 49d5acd3af5227d6
-/deepseek-ai-dsh-host-authentication-desktop/understand-the-implementation:
-  en: 02ac97d0f273bd76
-  zh: 6285bb9e911cec3a
-/deepseek-ai-dsh-host-authentication-desktop/further-exploration:
-  en: 6b669dabd7d42226
-  zh: bfac21ab8d8cefaa
-/deepseek-ai-dsh-host-authentication-desktop/model-experience:
+/komova-kmv-host-authentication-desktop/use-this-package:
+  en: b03871e0729aa5b0
+  zh: 55d346bb00aa8738
+/komova-kmv-host-authentication-desktop/understand-the-implementation:
+  en: 4a76533fea79a543
+  zh: 978b19ceca61d6c0
+/komova-kmv-host-authentication-desktop/further-exploration:
+  en: 0963f3a23fec05f8
+  zh: 3608457bfd214c97
+/komova-kmv-host-authentication-desktop/model-experience:
   en: afca588fd56333d6
   zh: 3b7c196ac96f56d9
-/deepseek-ai-dsh-host-authentication-desktop/model-experience/kv-cache-effect:
+/komova-kmv-host-authentication-desktop/model-experience/kv-cache-effect:
   en: bc510c5c25c0204f
   zh: 55366b46ba23f1eb
-/deepseek-ai-dsh-host-authentication-desktop/known-limitations-and-deferred-work:
+/komova-kmv-host-authentication-desktop/known-limitations-and-deferred-work:
   en: be88a23eed13dc51
   zh: 9b399741e8be49c3
-/deepseek-ai-dsh-host-authentication-desktop/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-host-authentication-desktop/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

@@ -1,9 +1,9 @@
 /** Chip title of a changes tab: the changes icon and the view's name in the current language. */
 
 import type { ReactNode } from 'react'
-import { IconFilesDiffOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import { IconFilesDiffOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
 import { changesTitle, parseChangesAddress } from './changes-address.ts'
 import type { NS } from './locales.ts'
 import css from './Forge.module.css'

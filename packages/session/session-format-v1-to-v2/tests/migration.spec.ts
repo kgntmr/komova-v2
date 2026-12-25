@@ -3,21 +3,21 @@ import {
   assertReleasedV2Header,
   releasedV2SessionFormatCodec,
   sessionFormatV1ToV2,
-} from '@deepseek-ai/dsh-session-format-v1-to-v2'
+} from '@komova/kmv-session-format-v1-to-v2'
 import { assertReleasedV2Artifact } from '../src/testing/validation.ts'
 import {
   releasedV0SessionFormatCodec,
   releasedV1SessionFormatCodec,
   sessionFormatV0ToV1,
-} from '@deepseek-ai/dsh-session-format-v0-to-v1'
+} from '@komova/kmv-session-format-v0-to-v1'
 import type {
   SessionFormatArtifact,
   SessionFormatEvent,
   SessionFormatEventRun,
   SessionFormatHeader,
   SessionFormatJsonObject,
-} from '@deepseek-ai/dsh-session-format'
-import { createSessionFormatCatalog, SessionFormatEventCollector } from '@deepseek-ai/dsh-session-format'
+} from '@komova/kmv-session-format'
+import { createSessionFormatCatalog, SessionFormatEventCollector } from '@komova/kmv-session-format'
 
 const message = {
   id: 'assistant-1',
@@ -80,7 +80,7 @@ function migrateV1ToV2(source: SessionFormatArtifact): SessionFormatArtifact {
   return restore.finish()
 }
 
-function stageHarness(options: {
+function stageKomova(options: {
   readonly id?: string
   readonly sourceCut?: number
   readonly seeded?: boolean
@@ -161,7 +161,7 @@ describe('sessionFormatV1ToV2', () => {
     ['missing member', { type: 'assistant/chunk', seq: 0, time: 1 }, /lacks required member data/],
     ['invalid ignorable marker', { ...event('assistant/chunk', 0, 1, {}), ignorable: false }, /ignorable must be true/],
   ])('refuses an Assistant chunk envelope with an %s', (_name, candidate, expected) => {
-    const { stage, output } = stageHarness({ sourceKind: 'transformed' })
+    const { stage, output } = stageKomova({ sourceKind: 'transformed' })
     expect(() => { stage.transformEvent(candidate as SessionFormatEvent, output) }).toThrow(expected)
   })
 
@@ -172,23 +172,23 @@ describe('sessionFormatV1ToV2', () => {
       2,
       { sessionId, throughSeq: 0, sessionFormatVersion: 1 },
     )
-    const own = stageHarness({ id: 'child' })
+    const own = stageKomova({ id: 'child' })
     expect(() => { own.stage.transformEvent(marker('other'), own.output) }).toThrow(/wrong Session/)
 
-    const inherited = stageHarness({ id: 'child', seeded: true, sourceCut: 2 })
+    const inherited = stageKomova({ id: 'child', seeded: true, sourceCut: 2 })
     inherited.stage.transformEvent(marker('parent'), inherited.output)
     expect(inherited.output.values).toEqual([{ ...marker('parent'), seq: 0 }])
   })
 
   it('expands generic runs and refuses a packed run split by the inherited cut', () => {
-    const generic = stageHarness({ sourceKind: 'transformed' })
+    const generic = stageKomova({ sourceKind: 'transformed' })
     const retained = event('feedback/record', 0, 1, { text: 'retained' })
     generic.stage.transformRun({
       runType: 'test-run', firstSeq: 0, eventCount: 1, *expand() { yield retained },
     }, generic.output)
     expect(generic.output.values).toEqual([retained])
 
-    const split = stageHarness({ seeded: true, sourceCut: 1 })
+    const split = stageKomova({ seeded: true, sourceCut: 1 })
     expect(() => { split.stage.transformRun(packedRun({
       firstSeq: 0,
       eventCount: 2,
@@ -198,7 +198,7 @@ describe('sessionFormatV1ToV2', () => {
   })
 
   it('coalesces adjacent packed text and tool-call runs without expanding them', () => {
-    const text = stageHarness()
+    const text = stageKomova()
     text.stage.transformRun(packedRun({
       firstSeq: 0, lastTime: 1,
       stream: { type: 'text-chunks', time0: 1, index: 0, dt: [], texts: ['a'] },
@@ -212,7 +212,7 @@ describe('sessionFormatV1ToV2', () => {
       stream: [{ type: 'text-chunks', time0: 1, index: 0, dt: [2, 1], texts: ['a', 'b', 'c'] }],
     })
 
-    const tool = stageHarness()
+    const tool = stageKomova()
     tool.stage.transformEvent(event('assistant/chunk', 0, 1, {
       turn: 1, step: 1,
       chunk: { type: 'tool-call-delta', index: 0, id: 'call', name: 'read', argumentsDelta: '{' },
@@ -241,7 +241,7 @@ describe('sessionFormatV1ToV2', () => {
       { index: 0, id: 'call', name: 'read', time0: Number.MAX_SAFE_INTEGER },
     ] as const
     for (const [index, next] of mismatched.entries()) {
-      const current = stageHarness()
+      const current = stageKomova()
       current.stage.transformRun(packedRun({
         firstSeq: 0,
         lastTime: index === mismatched.length - 1 ? Number.MIN_SAFE_INTEGER : 1,
@@ -262,7 +262,7 @@ describe('sessionFormatV1ToV2', () => {
       expect((current.output.values[0]?.data as { stream: unknown[] }).stream).toHaveLength(2)
     }
 
-    const groups = stageHarness()
+    const groups = stageKomova()
     groups.stage.transformRun(packedRun({
       firstSeq: 0, lastTime: 1,
       stream: { type: 'text-chunks', time0: 1, index: 0, dt: [], texts: ['a'] },
@@ -276,7 +276,7 @@ describe('sessionFormatV1ToV2', () => {
   })
 
   it('copies incompatible accumulator records behind an owned packed prefix', () => {
-    const text = stageHarness()
+    const text = stageKomova()
     text.stage.transformRun(packedRun({
       firstSeq: 0, lastTime: 1,
       stream: { type: 'text-chunks', time0: 1, index: 0, dt: [], texts: ['packed'] },
@@ -294,7 +294,7 @@ describe('sessionFormatV1ToV2', () => {
     text.stage.finish(text.output)
     expect((text.output.values[0]?.data as { stream: unknown[] }).stream).toHaveLength(3)
 
-    const tool = stageHarness()
+    const tool = stageKomova()
     tool.stage.transformRun(packedRun({
       firstSeq: 0, lastTime: 1,
       stream: { type: 'tool-call-chunks', time0: 1, index: 0, id: 'call', dt: [], args: ['a'] },
@@ -312,7 +312,7 @@ describe('sessionFormatV1ToV2', () => {
   })
 
   it('separates a terminal packed successor and a message from another attempt', () => {
-    const terminal = stageHarness()
+    const terminal = stageKomova()
     terminal.stage.transformEvent(event('assistant/chunk', 0, 1, {
       turn: 1, step: 1, chunk: { type: 'finish', reason: { kind: 'stop' } },
     }), terminal.output)
@@ -323,7 +323,7 @@ describe('sessionFormatV1ToV2', () => {
     terminal.stage.finish(terminal.output)
     expect(terminal.output.values).toHaveLength(2)
 
-    const messageMismatch = stageHarness()
+    const messageMismatch = stageKomova()
     messageMismatch.stage.transformEvent(event('assistant/chunk', 0, 1, {
       turn: 1, step: 1, chunk: { type: 'text-delta', index: 0, text: 'partial' },
     }), messageMismatch.output)

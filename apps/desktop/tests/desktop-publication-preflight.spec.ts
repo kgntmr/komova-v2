@@ -19,12 +19,12 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
     await mkdir(join(configRoot, 'publishing'))
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
     const releaseId = 'a'.repeat(32)
-    await writeFile(join(configRoot, 'presets/test.env'), `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${releaseId}\n`)
+    await writeFile(join(configRoot, 'presets/test.env'), `KMV_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${releaseId}\n`)
     await writeFile(join(configRoot, 'publishing/test.json'), JSON.stringify({
       bucket: 'fixture-1250000000', origin: 'https://EXAMPLE.com:443/', credentialsFile: join(root, 'absent-credentials.json'),
     }))
     const commit = 'b'.repeat(40)
-    const base = `deepseek-harness-1.0.0-${target}`
+    const base = `komova-1.0.0-${target}`
     const extension = target === 'win-x64' ? 'exe' : 'zip'
     const bytes = 'fixture installer bytes'
     await writeFile(join(artifacts, `${base}.${extension}`), bytes)
@@ -32,17 +32,17 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
     if (target !== 'win-x64') await writeFile(join(artifacts, `${base}.dmg`), 'fixture DMG')
     await writeFile(join(artifacts, `${target}-release.json`), JSON.stringify({
       schemaVersion: 1, target, environment: 'test', version: '1.0.0', commit, dirty: false,
-      publicUrl: `https://example.com/dsh-desk/${releaseId}/feeds/${target}/`,
+      publicUrl: `https://example.com/kmv-desk/${releaseId}/feeds/${target}/`,
     }))
     await writeFile(join(artifacts, target === 'win-x64' ? 'nightly.yml' : 'nightly-mac.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.${extension}`, size: Buffer.byteLength(bytes),
         sha512: createHash('sha512').update(bytes).digest('base64') }],
     }))
     const env = {
-      DSH_PACKAGING_CONFIG_DIR: configRoot, DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_UPDATE_CHANNEL: 'nightly',
+      KMV_PACKAGING_CONFIG_DIR: configRoot, KMV_PACKAGING_PRESET: 'test', KMV_DESKTOP_UPDATE_CHANNEL: 'nightly',
       DESKTOP_PUBLISH_NIGHTLY: 'true',
-      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'dsh-fixture', target: [target] } }),
-      DSH_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin', DSH_DESKTOP_TARGET_ARCH: target === 'win-x64' ? 'x64' : 'arm64',
+      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'kmv-fixture', target: [target] } }),
+      KMV_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin', KMV_DESKTOP_TARGET_ARCH: target === 'win-x64' ? 'x64' : 'arm64',
       PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0', PACKAGE_SIGNING: 'signed', PACKAGE_SKIP_NOTARIZATION: 'false',
       GITHUB_RUN_ID: '10', GITHUB_RUN_ATTEMPT: '2', GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: commit, RUNNER_NAME: 'fixture-runner',
       DESKTOP_PUBLISH_ROUTE: JSON.stringify({ sourceRef: 'master', channel: 'nightly', runId: '10', attempt: '2', commit, runnerName: 'fixture-runner', target, preset: 'test', deploymentEnvironment: 'desktop-test' }),
@@ -103,29 +103,29 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     await mkdir(join(configRoot, 'presets'), { recursive: true })
     await mkdir(join(configRoot, 'publishing'))
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
-    await writeFile(join(configRoot, 'presets/production.env'), 'DSH_DESKTOP_AUTO_UPDATE_ENV=production\n')
+    await writeFile(join(configRoot, 'presets/production.env'), 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\n')
     await writeFile(join(configRoot, 'publishing/production.json'), JSON.stringify({
       edgeOneZoneId: 'zone-fixture', bucket: 'prod-1250000000', origin: 'https://download.deepseek.com',
       credentialsFile: join(root, 'absent-credentials.json'),
     }))
     const commit = 'b'.repeat(40)
-    const base = 'deepseek-harness-1.0.0-mac-arm64'
+    const base = 'komova-1.0.0-mac-arm64'
     const bytes = 'fixture zip bytes'
     await writeFile(join(artifacts, `${base}.zip`), bytes)
     await writeFile(join(artifacts, `${base}.zip.blockmap`), 'fixture blockmap')
     await writeFile(join(artifacts, `${base}.dmg`), 'fixture DMG')
     await writeFile(join(artifacts, 'mac-arm64-release.json'), JSON.stringify({
       schemaVersion: 1, channel: 'stable', target: 'mac-arm64', environment: 'production', version: '1.0.0', commit, dirty: false,
-      publicUrl: 'https://download.deepseek.com/dsh-desk/feeds/mac-arm64/',
+      publicUrl: 'https://download.deepseek.com/kmv-desk/feeds/mac-arm64/',
     }))
     await writeFile(join(artifacts, 'stable-mac.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.zip`, size: Buffer.byteLength(bytes),
         sha512: createHash('sha512').update(bytes).digest('base64') }],
     }))
     const env = {
-      DSH_PACKAGING_CONFIG_DIR: configRoot, DSH_PACKAGING_PRESET: 'production',
-      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'dsh-fixture', target: ['mac-arm64'] } }),
-      DSH_DESKTOP_TARGET_PLATFORM: 'darwin', DSH_DESKTOP_TARGET_ARCH: 'arm64',
+      KMV_PACKAGING_CONFIG_DIR: configRoot, KMV_PACKAGING_PRESET: 'production',
+      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'kmv-fixture', target: ['mac-arm64'] } }),
+      KMV_DESKTOP_TARGET_PLATFORM: 'darwin', KMV_DESKTOP_TARGET_ARCH: 'arm64',
       PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: commit, PACKAGE_VERSION: '1.0.0', PACKAGE_SKIP_NOTARIZATION: 'false',
       GITHUB_RUN_ID: '11', GITHUB_RUN_ATTEMPT: '1', GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: commit, RUNNER_NAME: 'fixture-runner',
       DESKTOP_PUBLISH_ROUTE: JSON.stringify({ sourceRef: 'master', channel: 'stable', runId: '11', attempt: '1', commit, runnerName: 'fixture-runner', target: 'mac-arm64', preset: 'production', deploymentEnvironment: 'desktop-production' }),
@@ -145,9 +145,9 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     )
     await expect(dualSummary).toMatchFileSnapshot('./expected/publication-three-channels.md')
     expect(dualSummary).toContain('<code>stable</code>、<code>develop</code>、<code>nightly</code>')
-    expect(dualSummary).toContain('更新灰度比例（stable）')
-    expect(dualSummary).toContain('更新灰度比例（nightly）')
-    expect(dualSummary).toContain('更新灰度比例（develop）')
+    expect(dualSummary).toContain('Update rollout percentage（stable）')
+    expect(dualSummary).toContain('Update rollout percentage（nightly）')
+    expect(dualSummary).toContain('Update rollout percentage（develop）')
 
     const websiteOnly = await prepareDesktopPublication({
       ...env, DESKTOP_PUBLISH_STABLE: 'false', DESKTOP_PUBLISH_NIGHTLY: 'false', DESKTOP_UPLOAD_WEBSITE: 'true',
@@ -162,7 +162,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
 
     // Completed channels retain their audit records even when nightly is superseded.
     const objects = new Map<string, { contents: string; size: number; sha512: string }>([
-      ['dsh-desk/feeds/mac-arm64/nightly-mac.yml', {
+      ['kmv-desk/feeds/mac-arm64/nightly-mac.yml', {
         contents: 'version: 2.0.0\n',
         size: Buffer.byteLength('version: 2.0.0\n'),
         sha512: createHash('sha512').update('version: 2.0.0\n').digest('base64'),
@@ -186,9 +186,9 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     })).rejects.toThrow(/newer version/u)
     expect(outputDuringUpload).toContain('record=')
     expect((await readFile(publishOutput, 'utf8')).match(/^record=/gmu)).toHaveLength(3)
-    expect(objects.get('dsh-desk/feeds/mac-arm64/stable-mac.yml')?.contents).toContain('version: 1.0.0')
-    expect(objects.get('dsh-desk/feeds/mac-arm64/develop-mac.yml')?.contents)
-      .toContain('https://download.deepseek.com/dsh-desk/bin/mac-arm64/develop/')
+    expect(objects.get('kmv-desk/feeds/mac-arm64/stable-mac.yml')?.contents).toContain('version: 1.0.0')
+    expect(objects.get('kmv-desk/feeds/mac-arm64/develop-mac.yml')?.contents)
+      .toContain('https://download.deepseek.com/kmv-desk/bin/mac-arm64/develop/')
 
     const completed = dual.plans.filter(({ channel }) => channel !== 'nightly')
     await executeDesktopChannelPublications({ ...dual, plans: completed }, env, {

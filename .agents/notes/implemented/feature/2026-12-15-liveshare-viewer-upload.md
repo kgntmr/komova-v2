@@ -10,7 +10,7 @@ The composer uploads images and files as soon as they are added. PR #6831 sends 
 
 ## Decision
 
-The viewer carrier installs `__DSH_FILE_UPLOAD__` with a fetch carrier for the existing upload route. It opens one composer upload through `liveshareViewer/uploadOpen`, sends ordered base64 chunks at consecutive byte offsets through `liveshareViewer/uploadChunk`, completes it through `liveshareViewer/uploadComplete`, and discards it through `liveshareViewer/uploadAbort`; one chunk carries at most 1 MiB of raw bytes by default, keeping its JSON request below the Relay cap, and the upload id is minted by the owner's `uploadOpen` response.
+The viewer carrier installs `__KMV_FILE_UPLOAD__` with a fetch carrier for the existing upload route. It opens one composer upload through `liveshareViewer/uploadOpen`, sends ordered base64 chunks at consecutive byte offsets through `liveshareViewer/uploadChunk`, completes it through `liveshareViewer/uploadComplete`, and discards it through `liveshareViewer/uploadAbort`; one chunk carries at most 1 MiB of raw bytes by default, keeping its JSON request below the Relay cap, and the upload id is minted by the owner's `uploadOpen` response.
 
 The owner's viewer reader answers these calls itself as it does `liveshareViewer/image`, without the Gateway: it opens an upload only for a Session the share serves that reader (the shared sources and the reader's own forks), returns a server-minted upload id, accepts ordered base64 chunks at consecutive byte offsets, completes the upload to return the stored value, and discards it on abort. The open call checks visibility, declared media type and name; every chunk checks its offset and base64 encoding, and the assembled stream goes to the same `fileUploads.uploadStream` and `fileUploads.uploadImageStream` methods the raw route calls. The stored value and the upload service's refusal codes are the same ones the raw route returns. The raw upload route stays owner-only and no new Typert Remote or endpoint classification is added. One reader may hold at most 8 incomplete uploads per share; an upload is released on abort, after 5 minutes idle, on viewer refusal, or when the share closes. The relevant source is [viewer-upload.ts](../../../../packages/experimental/liveshare/src/host/viewer-upload.ts) and [viewer-carrier.ts](../../../../packages/experimental/liveshare-protocol/src/viewer-carrier.ts).
 
@@ -20,7 +20,7 @@ The owner's viewer reader answers these calls itself as it does `liveshareViewer
 
 **Add a Typert Remote for encoded image upload.** One JSON request still carries base64 over the Relay read channel, whose 4 MiB body cap rejects most screenshots and all large images; the Remote also duplicates the existing upload service path and needs a new endpoint classification entry.
 
-**Raise the Relay body cap.** The Relay lives in a separate deployment and stays ignorant of DSH payloads; a large JSON body would also be buffered whole on every hop.
+**Raise the Relay body cap.** The Relay lives in a separate deployment and stays ignorant of Komova payloads; a large JSON body would also be buffered whole on every hop.
 
 ## Consequences
 

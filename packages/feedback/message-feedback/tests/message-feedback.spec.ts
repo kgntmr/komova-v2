@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { buildForkSeed, SessionLogOffset, type SessionHeaderMeta, type SessionId } from '@deepseek-ai/dsh-session'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import type { MessageId } from '@komova/kmv-llm/types'
+import { buildForkSeed, SessionLogOffset, type SessionHeaderMeta, type SessionId } from '@komova/kmv-session'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
 import MessageFeedbackService from '../src/index.ts'
 import type {
   MessageFeedbackItem,
@@ -15,24 +15,24 @@ import type {
   MessageFeedbackVersion,
 } from '../src/index.ts'
 import {
-  feedbackEvents, liveMessageFixture, messageFixture, SessionLookupError, setupHarness, type TestHarness,
+  feedbackEvents, liveMessageFixture, messageFixture, SessionLookupError, setupKomova, type TestKomova,
 } from './helpers.ts'
 
-const harnesses: TestHarness[] = []
+const komovaes: TestKomova[] = []
 
-async function harness(
+async function komova(
   maxNoteBytes = 64,
   options?: { durabilityListener?: boolean; sessionController?: boolean },
-): Promise<TestHarness> {
-  const value = await setupHarness(maxNoteBytes, options)
-  harnesses.push(value)
+): Promise<TestKomova> {
+  const value = await setupKomova(maxNoteBytes, options)
+  komovaes.push(value)
   return value
 }
 
 afterEach(async () => {
   vi.useRealTimers()
   vi.restoreAllMocks()
-  await Promise.all(harnesses.splice(0).map(value => value.dispose()))
+  await Promise.all(komovaes.splice(0).map(value => value.dispose()))
 })
 
 function staleVersion(): MessageFeedbackVersion {
@@ -63,7 +63,7 @@ function storedFeedback(messageId: MessageId): MessageFeedbackItem {
 
 describe('MessageFeedbackService public contract', () => {
   it('publishes the exact Gateway namespace and Remote method names', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const binding = ctx.messageFeedback.typertRemote
     expect(binding.serviceKey).toBe('messageFeedback')
     expect(binding.namespace).toBe('messageFeedback')
@@ -86,7 +86,7 @@ describe('MessageFeedbackService public contract', () => {
 
 describe('messageFeedback.list', () => {
   it('reads the resolved live Session projection state', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'list-live')
     const item = expectItem(await ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', ifVersion: null }))
@@ -95,7 +95,7 @@ describe('messageFeedback.list', () => {
   })
 
   it('resolves a stored Session through the Session controller before reading its projection', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const fixture = await messageFixture('stored-feedback')
     const item = storedFeedback(fixture.assistantMessageIds[0])
@@ -112,7 +112,7 @@ describe('messageFeedback.list', () => {
   })
 
   it('rejects a cold id in a composition that mounts no Session controller', async () => {
-    const h = await harness(64, { sessionController: false })
+    const h = await komova(64, { sessionController: false })
     const missing = brandString<SessionId>('no-controller')
 
     await expect(h.remoteList(missing)).rejects.toMatchObject({
@@ -121,7 +121,7 @@ describe('messageFeedback.list', () => {
   })
 
   it('rejects an id that is neither live nor stored at the Session controller', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const missing = brandString<SessionId>('missing-list')
     await expect(h.remoteList(missing)).rejects.toMatchObject({
@@ -136,7 +136,7 @@ describe('messageFeedback.list', () => {
 
 describe('messageFeedback.put on a live Session', () => {
   it('creates, updates, and retry-reads immutable items with monotonic Host times', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'timestamps')
 
@@ -201,7 +201,7 @@ describe('messageFeedback.put on a live Session', () => {
   })
 
   it('requires a null observed version to create an item', async () => {
-    const h = await harness()
+    const h = await komova()
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'absent-version-conflict')
     const before = session.snapshotEvents().length
     await expect(h.ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', ifVersion: staleVersion() })).resolves.toEqual({
@@ -212,7 +212,7 @@ describe('messageFeedback.put on a live Session', () => {
   })
 
   it('stores a category with the judgment, no-ops on the same value, and treats a changed or omitted category as material', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'categories')
 
@@ -255,7 +255,7 @@ describe('messageFeedback.put on a live Session', () => {
   })
 
   it('rejects blank notes and notes over the UTF-8 byte limit before touching the Session', async () => {
-    const h = await harness(4)
+    const h = await komova(4)
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'note-limits')
     const before = session.snapshotEvents().length
@@ -275,7 +275,7 @@ describe('messageFeedback.put on a live Session', () => {
   })
 
   it('accepts only non-empty append-origin assistant projections as targets', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, userMessageId, assistantMessageIds: [messageId], emptyAssistantMessageId } = await liveMessageFixture(h, 'targets')
     const before = session.snapshotEvents().length
@@ -296,7 +296,7 @@ describe('messageFeedback.put on a live Session', () => {
 
 describe('serialized live mutations', () => {
   it('allows only one of two concurrent creates for the same message', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'same-item-race')
     const before = session.snapshotEvents().length
@@ -315,7 +315,7 @@ describe('serialized live mutations', () => {
   })
 
   it('serializes complete operations for different items and keeps versions independent per message', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [firstId, secondId] } = await liveMessageFixture(h, 'concurrent-items')
     const before = session.snapshotEvents().length
@@ -368,7 +368,7 @@ describe('serialized live mutations', () => {
   })
 
   it('rejects a stale put even when the current value has returned to the same state', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'put-aba')
     const first = expectItem(await ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', ifVersion: null }))
@@ -382,7 +382,7 @@ describe('serialized live mutations', () => {
   })
 
   it('withdraws an item, rejects a stale delete, and makes absent retries idempotent without another event', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'delete-aba')
     const created = expectItem(await ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', ifVersion: null }))
@@ -421,7 +421,7 @@ describe('serialized live mutations', () => {
   })
 
   it('keeps fork-inherited feedback with the parent and writes the child log independently', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx } = h
     const parent = await liveMessageFixture(h, 'feedback-parent')
     const messageId = parent.assistantMessageIds[0]
@@ -447,7 +447,7 @@ describe('serialized live mutations', () => {
   })
 
   it('drains admitted mutations before disposal and rejects later admission', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [firstId, secondId] } = await liveMessageFixture(h, 'dispose-quiescence')
     const service = ctx.messageFeedback
@@ -488,7 +488,7 @@ describe('serialized live mutations', () => {
 
 describe('canonical message feedback history', () => {
   it('appends only material feedback events to the live and durable canonical log', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'canonical-log')
     const sessionId = session.id
@@ -524,7 +524,7 @@ describe('canonical message feedback history', () => {
   })
 
   it('propagates a durability listener failure and retries without a duplicate event', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'flush-failure')
     const before = session.snapshotEvents().length
@@ -552,7 +552,7 @@ describe('canonical message feedback history', () => {
   })
 
   it('rejects when no durability listener participates and leaves the Session unpersisted', async () => {
-    const h = await harness(64, { durabilityListener: false })
+    const h = await komova(64, { durabilityListener: false })
     const { ctx, persistence } = h
     const { session, assistantMessageIds: [messageId] } = await liveMessageFixture(h, 'no-durability-listener')
     const before = session.snapshotEvents().length
@@ -567,7 +567,7 @@ describe('canonical message feedback history', () => {
 
 describe('Remote session activation', () => {
   it('put on a cold-stored id activates the Session, and the stored log gains the feedback event', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const fixture = await messageFixture('cold-put-activation', { createdAt: 1_700_000_000_123, cwd: '/projects/app' })
     persistence.persist(fixture.session)
@@ -605,7 +605,7 @@ describe('Remote session activation', () => {
   })
 
   it('delete on a cold-stored id activates the Session and withdraws previously stored feedback', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const fixture = await messageFixture('cold-delete-activation')
     const sessionId = fixture.session.id
@@ -633,7 +633,7 @@ describe('Remote session activation', () => {
   })
 
   it('rejects a Remote mutation for an id that is neither live nor stored: the session lookup throws RemoteError and the service never runs', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const missing = brandString<SessionId>('missing-mutations')
     const missingMessage = brandString<MessageId>('missing-message')
@@ -649,7 +649,7 @@ describe('Remote session activation', () => {
   })
 
   it('rejects a stored subagent child whose Agent is gone with the controller ownership error and writes nothing', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const fixture = await messageFixture('subagent-owned', {
       origin: 'subagent', parentSession: brandString<SessionId>('ordinary-parent'), delegationDepth: 1,
@@ -670,7 +670,7 @@ describe('Remote session activation', () => {
   })
 
   it('rates and reads an attached subagent child through its live Session', async () => {
-    const h = await harness()
+    const h = await komova()
     const { sessionController } = h
     const child = await liveMessageFixture(h, 'live-child', {
       origin: 'subagent', parentSession: brandString<SessionId>('ordinary-parent'), delegationDepth: 1,
@@ -693,7 +693,7 @@ describe('Remote session activation', () => {
   })
 
   it('rejects with the resolver resume failure and leaves the cold-stored Session unactivated and unchanged', async () => {
-    const h = await harness()
+    const h = await komova()
     const { ctx, persistence, sessionController } = h
     const fixture = await messageFixture('resume-failure')
     const sessionId = fixture.session.id

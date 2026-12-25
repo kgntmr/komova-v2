@@ -1,18 +1,18 @@
 /**
  * Durable session skill catalog and model-facing `skill` loader tool.
  *
- * @module @deepseek-ai/dsh-tool-skill
+ * @module @komova/kmv-tool-skill
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-exec-host-policy'
+import type {} from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-exec-host-policy'
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type UserMessage } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import { defineTool, ToolArgsError } from '@komova/kmv-tools'
+import { createUserMessage } from '@komova/kmv-llm'
+import { SessionSeq, type UserMessage } from '@komova/kmv-session'
 import {
   escapeText,
   isModelInvocable,
@@ -24,7 +24,7 @@ import {
   type SkillResourceBase,
   type SkillSummary,
   type SkillViewOptions,
-} from '@deepseek-ai/dsh-skill'
+} from '@komova/kmv-skill'
 
 export const name = 'tool-skill'
 export const inject = ['agents', 'tools', 'skills', 'workingDirectory']
@@ -47,7 +47,7 @@ export interface SkillCatalogSource {
   readonly entries: readonly { readonly name: string; readonly description: string }[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'skill-catalog': SkillCatalogSource
   }

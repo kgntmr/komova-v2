@@ -1,6 +1,6 @@
 /** Machine-routable browser ownership failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Every {@link BrowserSessionError} code:
@@ -22,7 +22,7 @@ export const BROWSER_SESSION_ERROR_CODES = [
 export type BrowserSessionErrorCode = typeof BROWSER_SESSION_ERROR_CODES[number]
 
 /** Browser ownership failure carrying a stable {@link BrowserSessionErrorCode}. */
-export class BrowserSessionError extends HarnessError {
+export class BrowserSessionError extends KomovaError {
   override readonly code: BrowserSessionErrorCode
 
   /**

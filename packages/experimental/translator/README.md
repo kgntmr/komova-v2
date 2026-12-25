@@ -3,7 +3,7 @@ description: "Translate text with anonymous services or a selected model and reu
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-translator
+# @komova/kmv-experimental-translator
 
 English | [中文](README.zh.md)
 
@@ -38,7 +38,7 @@ Mount the package as a Cordis service. Call `resolve({ text, targetLanguage, sou
 | `llmTimeoutMs` | `60000` | Deadline for model selection, storage, and complete output |
 | `llmMaxOutputTokens` | `8192` | Requested output-token cap for independent model translation |
 
-Endpoints accept HTTP(S) URLs without credentials or fragments. Native `fetch` uses the Host's global dispatcher and the HTTP proxy policy installed by the `dsh` launcher. No new translation library is required.
+Endpoints accept HTTP(S) URLs without credentials or fragments. Native `fetch` uses the Host's global dispatcher and the HTTP proxy policy installed by the `kmv` launcher. No new translation library is required.
 
 Supply an existing `sessionId` to save requests and successful translations in the Session. The translator can reuse a result after a restart if the source text, languages, provider, model and request settings match. A cache hit needs no live Session. On a miss, the caller must activate the Session so the translator can write new records. Bing and Google requests without a `sessionId` remain stateless.
 
@@ -125,6 +125,6 @@ Model queries are independent of the main conversation. They repeat the fixed in
 <details>
 <summary>Maintainer details — click to expand</summary>
 
-Live provider tests use the actual default endpoints without credentials. They are skipped unless explicitly enabled with `DSH_TRANSLATION_LIVE=1 pnpm run test:e2e packages/experimental/translator/tests/upstream.e2e.ts`. They cover Bing automatic and explicit source selection, both providers' Chinese locale tags, and a Google request at the default 4000-character limit. The paid live smoke requires both `DSH_TRANSLATION_DEEPSEEK_LIVE=1` and `DEEPSEEK_API_KEY`; it uses the actual native official route and incurs inference charges. Real Loader/native loopback tests cover exact thinking-off payloads, durable common records, active Session writes, restart cache reuse without credentials, and omission of the main Session log.
+Live provider tests use the actual default endpoints without credentials. They are skipped unless explicitly enabled with `KMV_TRANSLATION_LIVE=1 pnpm run test:e2e packages/experimental/translator/tests/upstream.e2e.ts`. They cover Bing automatic and explicit source selection, both providers' Chinese locale tags, and a Google request at the default 4000-character limit. The paid live smoke requires both `KMV_TRANSLATION_DEEPSEEK_LIVE=1` and `DEEPSEEK_API_KEY`; it uses the actual native official route and incurs inference charges. Real Loader/native loopback tests cover exact thinking-off payloads, durable common records, active Session writes, restart cache reuse without credentials, and omission of the main Session log.
 
 </details>

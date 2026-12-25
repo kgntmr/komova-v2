@@ -39,7 +39,7 @@
       "path": "../../util/http-proxy"
     },
     {
-      "path": "../../account/deepseek-auth"
+      "path": "../../account/komova-auth"
     }
   ]
 }

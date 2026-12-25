@@ -7,15 +7,15 @@
  * re-renders from the next describe, pushed or refetched.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@komova/cordis'
 import type {
   CredentialInfo, LlmConfigurableProvider, LlmNativeAuth, LlmProviderInfo, SettingsNamespaceView,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { ModelCatalog } from '@deepseek-ai/dsh-api-settings-controller/types'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SettingsDescribeFace } from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-model-selection/client'
+} from '@komova/kmv-api-remotes/client'
+import type { ModelCatalog } from '@komova/kmv-api-settings-controller/types'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { SettingsDescribeFace } from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-model-selection/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 
 /** Row id of the pi-ai adapter, whose `providers` dict holds the pi-ai routes that the page adds and edits. */
@@ -104,8 +104,8 @@ export function joinProviderDirectory(
     })
   }
   return rows.toSorted((left, right) =>
-    (left.provider === 'deepseek-account' ? 0 : left.provider === 'deepseek-official' ? 1 : 2)
-      - (right.provider === 'deepseek-account' ? 0 : right.provider === 'deepseek-official' ? 1 : 2))
+    (left.provider === 'komova-account' ? 0 : left.provider === 'deepseek-official' ? 1 : 2)
+      - (right.provider === 'komova-account' ? 0 : right.provider === 'deepseek-official' ? 1 : 2))
 }
 
 /** One provider row the page renders. */
@@ -390,11 +390,11 @@ export class ModelsSettingsStore {
         configured,
         removable,
         adapterNs: namespace === undefined ? entry.settingsNs : adapterNsOf(namespace, namespaces.get(PI_AI_ADAPTER_NS), this.schema),
-        apiKeyEnv: entry.provider === 'deepseek-account' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema),
+        apiKeyEnv: entry.provider === 'komova-account' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema),
         credential: undefined,
       }
     })
-    const refs = [...new Set(rows.filter(row => row.entry.provider !== 'deepseek-account').flatMap(row =>
+    const refs = [...new Set(rows.filter(row => row.entry.provider !== 'komova-account').flatMap(row =>
       row.apiKeyEnv === undefined ? [deriveKeyRef(row.entry.provider), ...row.entry.nativeAuth?.env ?? []] : [row.apiKeyEnv]))]
     const credentials: Record<string, CredentialInfo> = {}
     let credentialError: string | null = null
@@ -409,20 +409,20 @@ export class ModelsSettingsStore {
     }
     if (generation !== this.generation) return
     let result: CatalogResult | undefined
-    if (namespaces.has(AUXILIARY_NS) || rows.some(row => row.entry.provider === 'deepseek-account')) {
+    if (namespaces.has(AUXILIARY_NS) || rows.some(row => row.entry.provider === 'komova-account')) {
       result = await this.readCatalog()
       if (generation !== this.generation) return
       for (const row of rows) {
-        if (row.entry.provider === 'deepseek-account') row.accountAvailable = 'catalog' in result
-          && result.catalog.groups.some(group => group.id === 'deepseek-account' && group.models.length > 0)
+        if (row.entry.provider === 'komova-account') row.accountAvailable = 'catalog' in result
+          && result.catalog.groups.some(group => group.id === 'komova-account' && group.models.length > 0)
       }
     }
     this.store.update((s) => {
       s.status = 'ready'
       s.error = null
       s.credentialError = credentialError
-      s.rows = rows.filter(row => row.entry.provider !== 'deepseek-account' || row.accountAvailable === true).map((row) => {
-        if (row.entry.provider === 'deepseek-account') return row
+      s.rows = rows.filter(row => row.entry.provider !== 'komova-account' || row.accountAvailable === true).map((row) => {
+        if (row.entry.provider === 'komova-account') return row
         const named = row.apiKeyEnv === undefined ? undefined : credentials[row.apiKeyEnv]
         const derived = row.apiKeyEnv !== undefined ? undefined : credentials[deriveKeyRef(row.entry.provider)]
         return {
@@ -471,7 +471,7 @@ export class ModelsSettingsStore {
  */
 export function providerUsable(row: ProviderRow): boolean {
   if (!row.entry.active) return false
-  if (row.entry.provider === 'deepseek-account') return row.accountAvailable === true
+  if (row.entry.provider === 'komova-account') return row.accountAvailable === true
   if (row.apiKeyEnv === undefined) return true
   return row.credential?.configured === true
 }

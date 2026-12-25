@@ -1,7 +1,7 @@
 /** Recording checks and the multipart body of a DeepSeek speech recognition request. */
 import { randomUUID } from 'node:crypto'
-import { SpeechTranscriptionError } from '@deepseek-ai/dsh-experimental-speech-to-text'
-import { validateWave } from '@deepseek-ai/dsh-experimental-speech-to-text/wave'
+import { SpeechTranscriptionError } from '@komova/kmv-experimental-speech-to-text'
+import { validateWave } from '@komova/kmv-experimental-speech-to-text/wave'
 
 /**
  * Check a recording against the service limits before it is uploaded.
@@ -36,7 +36,7 @@ export interface MultipartBody {
  * @returns the body and its content type.
  */
 export function multipartBody(recording: Uint8Array): MultipartBody {
-  const boundary = `dsh-speech-${randomUUID()}`
+  const boundary = `kmv-speech-${randomUUID()}`
   const body = Buffer.concat([
     Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="recording.wav"\r\nContent-Type: audio/wav\r\n\r\n`),
     recording, Buffer.from(`\r\n--${boundary}--\r\n`),

@@ -7,17 +7,17 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import * as Account from '@deepseek-ai/dsh-llm-deepseek-account'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as webApiPlugin from '@deepseek-ai/dsh-web-deepseek-api'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
+import type { Context } from '@komova/cordis'
+import type { ModuleLoaderV2 } from '@komova/cordis-plugin-loader'
+import { boot } from '@komova/kmv-app-boot'
+import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
+import LlmRuntime from '@komova/kmv-llm'
+import * as Account from '@komova/kmv-llm-komova-account'
+import * as Official from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import WebRuntime from '@komova/kmv-web'
+import * as webApiPlugin from '@komova/kmv-web-deepseek-api'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 
@@ -27,12 +27,12 @@ afterEach(async () => {
 })
 
 const MODULES = new Map<string, unknown>([
-  ['@deepseek-ai/dsh-llm', LlmRuntime],
-  ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-  ['@deepseek-ai/dsh-llm-deepseek-api-key', Official],
-  ['@deepseek-ai/dsh-llm-deepseek-account', Account],
-  ['@deepseek-ai/dsh-web', WebRuntime],
-  ['@deepseek-ai/dsh-web-deepseek-api', webApiPlugin],
+  ['@komova/kmv-llm', LlmRuntime],
+  ['@komova/kmv-komova-auth', KomovaAuth],
+  ['@komova/kmv-llm-deepseek-api-key', Official],
+  ['@komova/kmv-llm-komova-account', Account],
+  ['@komova/kmv-web', WebRuntime],
+  ['@komova/kmv-web-deepseek-api', webApiPlugin],
 ])
 
 /** One dispatched Search or Fetch API request. */
@@ -60,22 +60,22 @@ async function bootComposition(
     return Response.json(url.endsWith('/search') ? { results: [] } : { content: '# Page' })
   })
   vi.stubGlobal('fetch', fetchMock)
-  const root = await mkdtemp(join(tmpdir(), 'dsh-web-deepseek-api-composition-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-web-deepseek-api-composition-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
-  const previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = root
+  const previousHome = process.env.KMV_HOME
+  process.env.KMV_HOME = root
   cleanups.push(async () => {
-    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DSH_HOME')
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'KMV_HOME')
+    else process.env.KMV_HOME = previousHome
   })
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, JSON.stringify([
-    { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-    { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-    { id: 'llm-deepseek', name: '@deepseek-ai/dsh-llm-deepseek-api-key' },
-    { id: 'llm-deepseek-account', name: '@deepseek-ai/dsh-llm-deepseek-account' },
-    { id: 'web', name: '@deepseek-ai/dsh-web', config: { searchProvider: 'deepseek-search-api', fetchProvider: 'deepseek-fetch-api' } },
-    { id: 'web-deepseek-api', name: '@deepseek-ai/dsh-web-deepseek-api', config: web },
+    { id: 'llm', name: '@komova/kmv-llm' },
+    { id: 'komova-auth', name: '@komova/kmv-komova-auth' },
+    { id: 'llm-deepseek', name: '@komova/kmv-llm-deepseek-api-key' },
+    { id: 'llm-komova-account', name: '@komova/kmv-llm-komova-account' },
+    { id: 'web', name: '@komova/kmv-web', config: { searchProvider: 'deepseek-search-api', fetchProvider: 'deepseek-fetch-api' } },
+    { id: 'web-deepseek-api', name: '@komova/kmv-web-deepseek-api', config: web },
   ]))
   const ctx: Context = await boot('web-deepseek-api-composition', configPath, [], (host) => {
     const modules: ModuleLoaderV2 = {
@@ -91,7 +91,7 @@ async function bootComposition(
     }
     host.loader.internal = modules
     host.provide('launchEnvironment', createLaunchEnvironmentSnapshot([{ source: 'process', values: environment }]))
-    host.provide('deepseekAccount', accountStub({
+    host.provide('komovaAccount', accountStub({
       token: () => 'account-token', ...account.signedOut === undefined ? {} : { signedOut: account.signedOut },
     }))
   })
@@ -175,7 +175,7 @@ describe('web-deepseek-api over the real model routes', () => {
     signedOut.abort()
     await expect(search).rejects.toMatchObject({
       code: 'WEB_PROVIDER_ERROR',
-      message: 'The DeepSeek account signed out before this web request finished. Guide the user to sign in to DeepSeek again;'
+      message: 'The Komova account signed out before this web request finished. Guide the user to sign in to Komova again;'
         + ' the endpoint does not need changing.',
     })
     expect(request.aborted).toBe(true)
@@ -183,7 +183,7 @@ describe('web-deepseek-api over the real model routes', () => {
 
   it('withholds API-key billing without a key despite a sign-in', async () => {
     const { ctx, sent } = await bootComposition({ searchBilling: 'api-key' }, {})
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(false)
+    expect(await ctx.web.searchReady('komova-account')).toBe(false)
     await expect(ctx.web.search({ query: 'q' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_CREDENTIAL_MISSING' })
     expect(sent()).toEqual([])
   })

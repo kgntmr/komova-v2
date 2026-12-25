@@ -15,7 +15,7 @@ Code previews now always open in the read-only CodeMirror viewer, and the switch
 
 ## Migration
 
-1. Remove the field from the `ui-sidebar-documentpreview` entry wherever it appears: the profile's `cordis.patch.yml`, `$DSH_HOME/cordis.patch.yml`, where the switch recorded it, and any overlay or `cordis.yml` you maintain. For example, delete the `newFilePreview` line from:
+1. Remove the field from the `ui-sidebar-documentpreview` entry wherever it appears: the profile's `cordis.patch.yml`, `$KMV_HOME/cordis.patch.yml`, where the switch recorded it, and any overlay or `cordis.yml` you maintain. For example, delete the `newFilePreview` line from:
 
    ```yaml
    - id: ui-sidebar-documentpreview
@@ -24,6 +24,6 @@ Code previews now always open in the read-only CodeMirror viewer, and the switch
    ```
 
    Delete `config` when it holds nothing else, and the entry when it holds only its `id`.
-2. If you maintain a custom client plugin roster instead of composing `@deepseek-ai/dsh-bundle-web-app`, install and include `@deepseek-ai/dsh-client-ui-code-viewer` alongside `@deepseek-ai/dsh-client-ui-sidebar-documentpreview`; without it, sidebar code previews fall back to plain text without viewer controls.
+2. If you maintain a custom client plugin roster instead of composing `@komova/kmv-bundle-web-app`, install and include `@komova/kmv-client-ui-code-viewer` alongside `@komova/kmv-client-ui-sidebar-documentpreview`; without it, sidebar code previews fall back to plain text without viewer controls.
 3. **Find in file** now reserves `Mod+F` (`Command+F` on macOS, `Ctrl+F` elsewhere) by default unless an active command already carries a saved custom binding overlapping `Mod+F` (including two-key chords that hold `Mod` and `F`). Pre-existing saved `Mod+F` bindings stay active and take precedence; reset or rebind that custom shortcut under **Settings → Keyboard Shortcuts** if you want `Mod+F` to trigger **Find in file** instead.
-4. Search your configuration files for `newFilePreview` and confirm that no match remains. Restart DSH, open a source file from the right sidebar, and confirm that the Code preview shows line numbers and the **Find in file** button.
+4. Search your configuration files for `newFilePreview` and confirm that no match remains. Restart Komova, open a source file from the right sidebar, and confirm that the Code preview shows line numbers and the **Find in file** button.

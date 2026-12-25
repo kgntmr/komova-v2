@@ -8,13 +8,13 @@ import { loadDesktopPackageEnvironment, validateDesktopPackageEnvironment } from
 import { resolveWindowsPackageSettings } from './windows-package-settings.mjs'
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === import.meta.filename) {
-  const arch = process.env.DSH_DESKTOP_TARGET_ARCH
+  const arch = process.env.KMV_DESKTOP_TARGET_ARCH
   const appRoot = resolve(import.meta.dirname, '..')
   const product = JSON.parse(readFileSync(resolve(appRoot, 'package.json'), 'utf8'))
   const version = windowsCiVersion(process.env, product.version)
   const mode = process.env.PACKAGE_SIGNING
   if (mode !== 'unsigned' && mode !== 'signed') throw new Error('Select unsigned or signed packaging')
-  if (!process.env.DSH_PACKAGING_PRESET) throw new Error('Select a machine preset')
+  if (!process.env.KMV_PACKAGING_PRESET) throw new Error('Select a machine preset')
   const environment = loadDesktopPackageEnvironment('win32', process.env, appRoot, { unsigned: mode === 'unsigned' })
   // Machine-owned secrets are not automatically known to the Actions log masker.
   for (const [name, value] of Object.entries(environment)) {
@@ -27,5 +27,5 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === import.meta.fi
   console.log(`Windows installer compression level: ${resolveWindowsPackageSettings(environment).compressionLevel}`)
   if (!process.env.GITHUB_OUTPUT || !process.env.GITHUB_STEP_SUMMARY) throw new Error('Run this adapter from GitHub Actions')
   appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`)
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Windows ${arch} ${mode} installer\n\nVersion: ${version}\n\nCommit: ${execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}\n\nChannel: ${process.env.DSH_DESKTOP_UPDATE_CHANNEL}\n\nSource: ${process.env.PACKAGE_SOURCE_REF}\n\nPreset: ${process.env.DSH_PACKAGING_PRESET}\n`)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Windows ${arch} ${mode} installer\n\nVersion: ${version}\n\nCommit: ${execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}\n\nChannel: ${process.env.KMV_DESKTOP_UPDATE_CHANNEL}\n\nSource: ${process.env.PACKAGE_SOURCE_REF}\n\nPreset: ${process.env.KMV_PACKAGING_PRESET}\n`)
 }

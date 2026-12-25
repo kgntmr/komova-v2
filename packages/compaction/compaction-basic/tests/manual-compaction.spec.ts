@@ -1,21 +1,21 @@
-import { imageOffloadProjection } from '@deepseek-ai/dsh-compaction-image-offload/projection'
+import { imageOffloadProjection } from '@komova/kmv-compaction-image-offload/projection'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
-import type { BasicCompactionConfig } from '@deepseek-ai/dsh-compaction-basic'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { isCompactCheckpointSource, ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult } from '@deepseek-ai/dsh-compaction'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { CommandId } from '@komova/kmv-commands/types'
+import { BasicCompactionEngine } from '@komova/kmv-compaction-basic'
+import type { BasicCompactionConfig } from '@komova/kmv-compaction-basic'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { isCompactCheckpointSource, ManualCompactionError } from '@komova/kmv-compaction'
+import type { CompactionResult } from '@komova/kmv-compaction'
 import {
   createAssistantMessage,
   createToolResultMessage,
   createUserMessage,
   LlmAdapter,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 import type {
   ContentBlock,
   LlmResolvedModelInfo,
@@ -24,22 +24,22 @@ import type {
   StreamChunk,
   TokenUsage,
   ToolCallId,
-} from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+} from '@komova/kmv-llm'
+import { buildForkSeed, type SessionId, type SessionEvent } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LlmRuntime from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { Agent } from '@komova/kmv-agent'
 import type {
   SummarizationInput,
   SummaryResult,
-} from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
+} from '@komova/kmv-compaction-basic/src/summarizer.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'listener': { kind: 'listener' } & ContextFormed
     'rival': { kind: 'rival' } & ContextFormed
@@ -101,7 +101,7 @@ class TextAdapter extends LlmAdapter {
   }
 }
 
-interface LoopHarness {
+interface LoopKomova {
   readonly ctx: Context
   readonly agent: Agent
   readonly compact: GatedCompactionEngine
@@ -110,7 +110,7 @@ interface LoopHarness {
 }
 
 /** Real loop and session store around manual compaction. */
-async function loopHarness(): Promise<LoopHarness> {
+async function loopKomova(): Promise<LoopKomova> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   ctx.sessions.registerMessageProjection(imageOffloadProjection)
@@ -134,13 +134,13 @@ async function loopHarness(): Promise<LoopHarness> {
 }
 
 /** Drive one real turn so the closed history holds a compactable older span. */
-async function seedHistory(harness: LoopHarness): Promise<void> {
-  harness.agent.followup(createUserMessage({
+async function seedHistory(komova: LoopKomova): Promise<void> {
+  komova.agent.followup(createUserMessage({
     content: [{ type: 'text', text: PROMPT }],
     source: { kind: 'user' },
   }))
-  await harness.agent.whenIdle()
-  harness.log.length = 0
+  await komova.agent.whenIdle()
+  komova.log.length = 0
 }
 
 /** Text of every derived model-visible message, in request order. */
@@ -251,7 +251,7 @@ function compactEvents(session: SessionInterface): SessionEvent[] {
 
 describe('compactNow through the real loop', () => {
   it('passes logged image omissions to the summarizer without changing the original message', async () => {
-    const { ctx, agent, compact } = await loopHarness()
+    const { ctx, agent, compact } = await loopKomova()
     try {
       agent.followup(createUserMessage({
         content: [{ type: 'text', text: PROMPT }, {
@@ -273,9 +273,9 @@ describe('compactNow through the real loop', () => {
   })
 
   it('holds a prompt accepted during summarization until the standalone bracket is flushed', async () => {
-    const harness = await loopHarness()
-    const { agent, compact, adapter, log } = harness
-    await seedHistory(harness)
+    const komova = await loopKomova()
+    const { agent, compact, adapter, log } = komova
+    await seedHistory(komova)
     const gate = deferred()
     compact.gate = gate.promise
 
@@ -317,9 +317,9 @@ describe('compactNow through the real loop', () => {
   })
 
   it('keeps context injected during summarization pending for the next step', async () => {
-    const harness = await loopHarness()
-    const { agent, compact } = harness
-    await seedHistory(harness)
+    const komova = await loopKomova()
+    const { agent, compact } = komova
+    await seedHistory(komova)
     compact.duringSummary = () => {
       agent.inject(createUserMessage({
         content: [{ type: 'text', text: 'INJECTED CONTEXT' }],
@@ -352,9 +352,9 @@ describe('compactNow through the real loop', () => {
   })
 
   it('keeps the marker order when listeners attempt a re-entrant injection', async () => {
-    const harness = await loopHarness()
-    const { ctx, agent, compact } = harness
-    await seedHistory(harness)
+    const komova = await loopKomova()
+    const { ctx, agent, compact } = komova
+    await seedHistory(komova)
     const attempts: string[] = []
     ctx.on('session/event', (_session, event) => {
       if (event.type !== 'compaction/start' && event.type !== 'compaction/summary') return
@@ -378,9 +378,9 @@ describe('compactNow through the real loop', () => {
   })
 
   it('reports busy without summarizing when a prompt already owns the next turn', async () => {
-    const harness = await loopHarness()
-    const { agent, compact, adapter } = harness
-    await seedHistory(harness)
+    const komova = await loopKomova()
+    const { agent, compact, adapter } = komova
+    await seedHistory(komova)
 
     agent.followup(createUserMessage({
       content: [{ type: 'text', text: 'first in line' }],
@@ -395,9 +395,9 @@ describe('compactNow through the real loop', () => {
   })
 
   it('releases turn admission after a summarizer failure and records the failed attempt', async () => {
-    const harness = await loopHarness()
-    const { agent, compact, adapter } = harness
-    await seedHistory(harness)
+    const komova = await loopKomova()
+    const { agent, compact, adapter } = komova
+    await seedHistory(komova)
     compact.error = new Error('summarizer unavailable')
     const before = [...agent.session.surface.nodes]
 

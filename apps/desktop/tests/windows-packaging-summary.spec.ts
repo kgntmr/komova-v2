@@ -13,29 +13,29 @@ it('separates workflow identity, requested source, and resolved build version', 
     GITHUB_WORKFLOW_REF: 'repo/.github/workflows/windows-package.yml@refs/heads/master',
     GITHUB_WORKFLOW_SHA: 'workflow-sha', PACKAGE_INPUT_VERSION_MODE: 'default',
     PACKAGE_VERSION: '0.2.2-rc.1.20261110.1.1', PACKAGE_SIGNING: 'signed',
-    DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_UPDATE_CHANNEL: 'nightly',
+    KMV_PACKAGING_PRESET: 'test', KMV_DESKTOP_UPDATE_CHANNEL: 'nightly',
   })
   expect(summary).toContain('| 源码 ref | <code>feature/windows</code> |')
   expect(summary).toContain('| 检出源码 SHA | <code>source-sha</code> |')
   expect(summary).toContain('| 工作流 SHA | <code>workflow-sha</code> |')
-  expect(summary).toContain('| 版本模式 | <code>default</code> |')
-  expect(summary).toContain('| 解析后的版本号 | <code>0.2.2-rc.1.20261110.1.1</code> |')
+  expect(summary).toContain('| Revision模式 | <code>default</code> |')
+  expect(summary).toContain('| 解析后的Revision号 | <code>0.2.2-rc.1.20261110.1.1</code> |')
   expect(summary).toContain('不代表构建、签名或发布成功')
 })
 
 it('retains unresolved and machine-default labels after an earlier failure', () => {
   const summary = windowsPackagingSummary({ PACKAGE_SOURCE_REF: 'bad-source' })
   expect(summary).toContain('| 检出源码 SHA | 尚未取得 |')
-  expect(summary).toContain('| 解析后的版本号 | 尚未解析成功 |')
-  expect(summary).toContain('使用机器默认值（本摘要不读取）')
+  expect(summary).toContain('| 解析后的Revision号 | 尚Unknown成功 |')
+  expect(summary).toContain('machine default (not read by this summary)')
   expect(summary).toContain('| 缓存命名空间 | 共享缓存 |')
 })
 
 it('escapes input markup and excludes unrelated environment and private configuration', () => {
   const summary = windowsPackagingSummary({
     PACKAGE_SOURCE_REF: '<script>|\n[link](url)`',
-    DSH_DESKTOP_WINDOWS_TOKEN_PIN: 'private-pin-sentinel',
-    DSH_PACKAGING_CONFIG_DIR: 'private-directory-sentinel',
+    KMV_DESKTOP_WINDOWS_TOKEN_PIN: 'private-pin-sentinel',
+    KMV_PACKAGING_CONFIG_DIR: 'private-directory-sentinel',
   })
   expect(summary).toContain('&#60;script&#62;&#124;&#10;&#91;link&#93;&#40;url&#41;&#96;')
   expect(summary).not.toContain('<script>')
@@ -54,5 +54,5 @@ it('appends a summary using the standalone workflow helper without project depen
     timeout: 20_000,
   })
   expect(await readFile(output, 'utf8')).toMatch(/^Previous summary\n/u)
-  expect(await readFile(output, 'utf8')).toContain('| 签名方式（请求） | <code>unsigned</code> |')
+  expect(await readFile(output, 'utf8')).toContain('| Signing (requested) | <code>unsigned</code> |')
 })

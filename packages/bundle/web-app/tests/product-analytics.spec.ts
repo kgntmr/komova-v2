@@ -1,13 +1,13 @@
-import OTel from '@deepseek-ai/dsh-otel'
+import OTel from '@komova/kmv-otel'
 /** Profile-specific collector policy and bounded shutdown against an unresponsive receiver. */
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { composeEntries, loadOverlayPatches, readProfilePatches } from '@deepseek-ai/dsh-app-boot'
-import * as Telemetry from '@deepseek-ai/dsh-host-product-telemetry-otel'
-import Analytics from '@deepseek-ai/dsh-client-product-analytics'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import { composeEntries, loadOverlayPatches, readProfilePatches } from '@komova/kmv-app-boot'
+import * as Telemetry from '@komova/kmv-host-product-telemetry-otel'
+import Analytics from '@komova/kmv-client-product-analytics'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 
 afterEach(() => { vi.unstubAllEnvs() })
@@ -42,8 +42,8 @@ it.each([
   onTestFinished(async () => { const closed = once(server, 'close'); server.close(); server.closeAllConnections(); await closed })
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('missing collector address')
-  vi.stubEnv('DSH_CLIENT_VERSION', profile === 'desktop' ? 'test-version' : undefined)
-  vi.stubEnv('DSH_PRODUCT_ANALYTICS_OTLP_URL', `http://127.0.0.1:${address.port}/logs`)
+  vi.stubEnv('KMV_CLIENT_VERSION', profile === 'desktop' ? 'test-version' : undefined)
+  vi.stubEnv('KMV_PRODUCT_ANALYTICS_OTLP_URL', `http://127.0.0.1:${address.port}/logs`)
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   ctx.provide('profileContext', {
@@ -51,7 +51,7 @@ it.each([
     cwd: '/workspace', home: '/home', startedBundles: [], overlayPaths: [], telemetryDisabledEnv, telemetryModeEnv,
   })
   const identity = vi.fn().mockResolvedValue(undefined)
-  ctx.provide('deepseekAccount', { getDeviceIdentity: identity } as never)
+  ctx.provide('komovaAccount', { getDeviceIdentity: identity } as never)
   await ctx.plugin(OTel)
   ctx.baseUrl = 'file:///'
   await ctx.plugin(Loader).await()
@@ -113,7 +113,7 @@ it.each([
   if (profile === 'web') {
     await entry.fiber!.dispose()
     const payload = await received.promise
-    expect(payload).toContain('deepseek-harness-web')
+    expect(payload).toContain('komova-web')
     expect(payload).toContain('sidebar_menu_click')
     const fields = JSON.parse(payload) as { resourceLogs: { scopeLogs: { logRecords: { attributes: object[] }[] }[] }[] }
     expect(fields.resourceLogs[0]!.scopeLogs[0]!.logRecords[0]!.attributes).toEqual(expect.arrayContaining([

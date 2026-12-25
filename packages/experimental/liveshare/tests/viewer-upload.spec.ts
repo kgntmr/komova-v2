@@ -4,7 +4,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
 import {
   createViewerUploadSink,
   createViewerUploads,
@@ -726,7 +726,7 @@ describe('storing an upload through the owner upload service', () => {
 
   it('maps a remote upload failure to its code, message, and details', async () => {
     const failure = Object.assign(new Error('too large'), {
-      isDSHRemoteError: true,
+      isKMVRemoteError: true,
       code: 'session/attachment-invalid',
       details: { reason: 'IMAGE_TOO_LARGE' },
     })

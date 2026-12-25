@@ -52,13 +52,13 @@ mkdirSync(bin, { recursive: true })
 /** Build the Swift package and copy its Metal source, and return the executable's path. */
 function buildMacOS(scratch) {
   run('/usr/bin/xcrun', ['swift', 'build', '--package-path', root, '--scratch-path', scratch, '--configuration', 'release',
-    '--product', 'dsh-cua-animator', '--arch', arch === 'x64' ? 'x86_64' : 'arm64'])
-  const output = resolve(bin, 'dsh-cua-animator')
+    '--product', 'kmv-cua-animator', '--arch', arch === 'x64' ? 'x86_64' : 'arm64'])
+  const output = resolve(bin, 'kmv-cua-animator')
   // Rewriting a previously launched Mach-O in place can leave macOS using its old code signature.
   const staging = mkdtempSync(resolve(bin, '.animator-'))
   try {
-    const next = resolve(staging, 'dsh-cua-animator')
-    copyFileSync(resolve(scratch, 'release/dsh-cua-animator'), next)
+    const next = resolve(staging, 'kmv-cua-animator')
+    copyFileSync(resolve(scratch, 'release/kmv-cua-animator'), next)
     renameSync(next, output)
   } finally {
     rmSync(staging, { recursive: true, force: true })
@@ -77,10 +77,10 @@ function buildWindows(scratch) {
   run('dotnet', ['publish', resolve(root, 'windows/animator/CuaAnimator.csproj'), '--configuration', 'Release',
     '-p:PlatformTarget=' + arch, '-p:RuntimeIdentifier=', '--output', bin, '-p:EnableWindowsTargeting=true', '-p:RestoreLockedMode=true',
     '-p:AnimatorBuildRoot=' + scratch + '\\'])
-  return resolve(bin, 'dsh-cua-animator.exe')
+  return resolve(bin, 'kmv-cua-animator.exe')
 }
 
-const scratch = mkdtempSync(resolve(tmpdir(), 'dsh-cua-animator-'))
+const scratch = mkdtempSync(resolve(tmpdir(), 'kmv-cua-animator-'))
 let output
 try {
   output = process.platform === 'win32' ? buildWindows(scratch) : buildMacOS(scratch)
@@ -89,5 +89,5 @@ try {
 }
 // Desktop packaging compares this record with the executable before it signs it.
 const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex')
-writeFileSync(resolve(bin, 'dsh-cua-animator.json'), JSON.stringify({ platform: target, sha256 }) + '\n')
+writeFileSync(resolve(bin, 'kmv-cua-animator.json'), JSON.stringify({ platform: target, sha256 }) + '\n')
 console.log('cua-animations: built ' + output)

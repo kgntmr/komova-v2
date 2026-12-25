@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import electron from 'electron'
 
 if (process.platform !== 'win32') throw new Error('Local NSIS updater qualification requires Windows')
-const root = await mkdtemp(join(tmpdir(), 'dsh-local-updater-'))
+const root = await mkdtemp(join(tmpdir(), 'kmv-local-updater-'))
 let timedOut = false
 try {
   const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
@@ -15,7 +15,7 @@ try {
   // The qualification captures real dialog surfaces even when another window covers the test window.
   const fixture = fileURLToPath(new URL('../tests/fixtures/local-updater.mjs', import.meta.url))
   const child = spawn(electron, ['--disable-backgrounding-occluded-windows', fixture], {
-    env: { ...environment, DSH_LOCAL_UPDATE_TEST_ROOT: root }, stdio: 'inherit', windowsHide: true,
+    env: { ...environment, KMV_LOCAL_UPDATE_TEST_ROOT: root }, stdio: 'inherit', windowsHide: true,
   })
   const timeout = setTimeout(() => { timedOut = true; child.kill() }, 120_000)
   try {

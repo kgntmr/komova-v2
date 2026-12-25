@@ -11,14 +11,14 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState, type ReactNode } from 'react'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import type {} from '../src/client/index.ts'
 import { LiveshareShareDialog, type LiveshareShareDialogProps } from '../src/client/ShareDialog.tsx'
 import { en } from '../src/client/locales.ts'
 import type {
   OwnerIdentityStatus, OwnerRelayState, RelayConnectivityView,
 } from '../src/share-api-types.ts'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
 import {
   accepted, DOUBLE_RELAY, ownerSharesDouble, requestOf, type OwnerSharesDouble,
 } from './owner-shares-double.client.ts'
@@ -38,7 +38,7 @@ const translate: LiveshareShareDialogProps['t'] = (key, params) => {
 const RELAY = DOUBLE_RELAY
 const OTHER = 'https://other.example.test'
 const UNSAVED = 'This address is not saved yet; save it to put it in force.'
-const UNREACHABLE = 'Cannot reach the DSH Liveshare share service.'
+const UNREACHABLE = 'Cannot reach the Komova Liveshare share service.'
 
 type MaybeAsync<T> = T | Promise<T>
 
@@ -74,7 +74,7 @@ async function showDialog(options: DialogOptions = {}): Promise<OwnerSharesDoubl
  * Render the dialog behind a parent that names the address, as the header action does.
  *
  * The action mounts this dialog with no address and re-renders it once its own read answers, so the
- * dialog's field is already mounted when the address arrives; this harness is that order.
+ * dialog's field is already mounted when the address arrives; this Komova instance is that order.
  * @returns The scripted Remote and the setter that stands in for the action's answer.
  */
 async function showDialogBeforeAddressArrives(options: DialogOptions = {}): Promise<{
@@ -99,7 +99,7 @@ function AddressSource({ shares, onRender }: {
   readonly onRender: (set: (relay: string) => void) => void
 }): ReactNode {
   const [relay, setRelay] = useState('')
-  // Handing the setter out during render keeps this harness free of effect ordering of its own.
+  // Handing the setter out during render keeps this Komova free of effect ordering of its own.
   onRender(setRelay)
   return <LiveshareShareDialog
     sessionId={'session' as SessionId}

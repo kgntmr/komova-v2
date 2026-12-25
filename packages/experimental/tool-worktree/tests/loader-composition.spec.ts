@@ -1,5 +1,5 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -7,25 +7,25 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type ToolCallId } from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { type ToolCallId } from '@komova/kmv-llm'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import WorkingDirectoryService from '@komova/kmv-working-directory'
+import WorktreeService from '@komova/kmv-experimental-worktree'
 import * as ToolWorktree from '../src/index.ts'
 
 const exec = promisify(execFile)
@@ -41,7 +41,7 @@ afterEach(async () => {
 
 describe('worktree tool through real Loader composition', () => {
   it('creates a checkout for a new name and enters an existing one, exits to the source checkout, reports canonical fields, and unregisters on disposal', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-worktree-loader-')))
+    root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-worktree-loader-')))
     const repository = join(root, 'repo')
     await mkdir(repository)
     const git = (...args: string[]) => exec('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
@@ -56,27 +56,27 @@ describe('worktree tool through real Loader composition', () => {
     const baseCommit = (await git('rev-parse', 'HEAD')).stdout.trim()
 
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-session-store', SessionStore],
-      ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
+      ['@komova/kmv-agent', AgentRegistry],
+      ['@komova/kmv-session-store', SessionStore],
+      ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+      ['@komova/kmv-session-projection', SessionProjectionRegistry],
 
-      ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-      ['@deepseek-ai/dsh-llm', LlmRuntime],
-      ['@deepseek-ai/dsh-tools', ToolRuntime],
-      ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-      ['@deepseek-ai/dsh-fs-local', LocalFileSystem],
-      ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-      ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-      ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-      ['@deepseek-ai/dsh-working-directory', WorkingDirectoryService],
-      ['@deepseek-ai/dsh-experimental-worktree', WorktreeService],
-      ['@deepseek-ai/dsh-experimental-tool-worktree', ToolWorktree],
-      ['@deepseek-ai/dsh-agent-loop', AgentLoop],
+      ['@komova/kmv-system-prompt', SystemPrompt],
+      ['@komova/kmv-llm', LlmRuntime],
+      ['@komova/kmv-tools', ToolRuntime],
+      ['@komova/kmv-tool-registry-native', NativeToolRegistry],
+      ['@komova/kmv-fs-local', LocalFileSystem],
+      ['@komova/kmv-subprocess-local', LocalSubprocessRuntime],
+      ['@komova/kmv-sandbox-local', LocalSandbox],
+      ['@komova/kmv-sandbox-policy', SandboxPolicyService],
+      ['@komova/kmv-working-directory', WorkingDirectoryService],
+      ['@komova/kmv-experimental-worktree', WorktreeService],
+      ['@komova/kmv-experimental-tool-worktree', ToolWorktree],
+      ['@komova/kmv-agent-loop', AgentLoop],
     ])
     const config = [...modules.keys()].flatMap(name => [
       `- name: 'cordis:${name}'`,
-      ...name === '@deepseek-ai/dsh-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
+      ...name === '@komova/kmv-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
     ]).join('\n') + '\n'
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, config)
@@ -171,7 +171,7 @@ describe('worktree tool through real Loader composition', () => {
     expect(generated.value).toMatchObject({ baseCommit, repositoryRoot: repository, created: true })
     expect(create).toHaveBeenCalledOnce()
 
-    const entry = [...context.loader.entries()].find(candidate => candidate.options.name === 'cordis:@deepseek-ai/dsh-experimental-tool-worktree')
+    const entry = [...context.loader.entries()].find(candidate => candidate.options.name === 'cordis:@komova/kmv-experimental-tool-worktree')
     await entry!.fiber!.dispose()
     expect(context.tools.getAll().some(tool => tool.name.endsWith('_worktree'))).toBe(false)
   })

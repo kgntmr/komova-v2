@@ -22,8 +22,8 @@ async function paint(target: Locator) {
       active: document.activeElement === element,
       focusVisible: element.matches(':focus-visible'),
       modality: document.documentElement.getAttribute('data-input-modality'),
-      focusColor: resolveColor(style.getPropertyValue('--dsw-alias-state-business-primary').trim()),
-      hover: resolveColor(style.getPropertyValue('--dsw-alias-interactive-bg-hover').trim()),
+      focusColor: resolveColor(style.getPropertyValue('--kmw-alias-state-business-primary').trim()),
+      hover: resolveColor(style.getPropertyValue('--kmw-alias-interactive-bg-hover').trim()),
       outline: style.outlineColor,
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
@@ -104,7 +104,7 @@ it.each(['light', 'dark'] as const)('assembled app (%s): pointer keys stay silen
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
   await expect.poll(() => page.locator('body').getAttribute('data-ds-dark-theme')).toBe(theme === 'dark' ? '' : null)
   const trigger = page.getByRole('button', { name: /^Access mode, current:/ })
-  expect((await paint(trigger)).focusColor).toBe(theme === 'dark' ? 'rgb(122, 170, 255)' : 'rgb(65, 118, 230)')
+  expect((await paint(trigger)).focusColor).toBe(theme === 'dark' ? 'rgb(175, 151, 255)' : 'rgb(133, 91, 234)')
 
   await trigger.click()
   await page.getByRole('menu').waitFor()
@@ -414,7 +414,7 @@ describe('source-compiled supplementary focus paint', () => {
     // Restore direct-colour fallback and the rejected global eraser only in this page.
     await page.addStyleTag({ content: `
       html[data-input-modality='pointer'] body :focus-visible {
-        --dsw-focus-ring-color: initial !important;
+        --kmw-focus-ring-color: initial !important;
         outline-color: transparent !important;
         box-shadow: none !important;
       }
@@ -506,7 +506,7 @@ describe('source-compiled supplementary focus paint', () => {
     const light = await ringReport(button)
     expect(light.style).not.toBe('none')
     expect(light.width).toBe('2px')
-    expect(light.color).toBe('rgb(65, 118, 230)')
+    expect(light.color).toBe('rgb(133, 91, 234)')
     expect(light.contrast).not.toBeNull()
     expect(light.contrast!).toBeGreaterThanOrEqual(3)
 
@@ -515,7 +515,7 @@ describe('source-compiled supplementary focus paint', () => {
     await button.focus()
     const dark = await ringReport(button)
     expect(dark.width).toBe('2px')
-    expect(dark.color).toBe('rgb(122, 170, 255)')
+    expect(dark.color).toBe('rgb(175, 151, 255)')
     expect(dark.contrast).not.toBeNull()
     expect(dark.contrast!).toBeGreaterThanOrEqual(3)
 

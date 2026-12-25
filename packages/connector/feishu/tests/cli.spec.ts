@@ -3,10 +3,10 @@ import { constants } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { executableFileName, LarkCli, parseJson } from '../src/cli.ts'
-import { ScriptedSubprocess, type CliReply } from './harness.ts'
+import { ScriptedSubprocess, type CliReply } from './komova.ts'
 
 const fs = vi.hoisted(() => ({ accessSync: vi.fn() }))
 vi.mock('node:fs', async importOriginal => ({ ...await importOriginal<typeof import('node:fs')>(), accessSync: fs.accessSync }))

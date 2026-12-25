@@ -1,16 +1,16 @@
 /** The identity and runtime-context switches read from volatile configuration at each assembly. */
 
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { SessionId } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 
-const IDENTITY = 'You are an AI agent powered by DeepSeek Harness.'
+const IDENTITY = 'You are an AI agent powered by Komova.'
 
-async function boot(config: { includeHarnessIdentity?: boolean; includeRuntimeContext?: boolean }) {
+async function boot(config: { includeKomovaIdentity?: boolean; includeRuntimeContext?: boolean }) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(MemorySessionDataService)
@@ -39,20 +39,20 @@ it('tells a Session that received the identity when the switch turns off, and se
   const admit = await admission(ctx, 'identity')
   expect(await admit()).toEqual([[IDENTITY]])
 
-  await live.update({ includeHarnessIdentity: false })
+  await live.update({ includeKomovaIdentity: false })
   expect(live.transitions).toEqual([])
   expect(renderPrompt(await ctx.systemPrompt.assemble())).toBe('')
   // The emptied section keeps its own text block; adapters join and trim the blocks of a system message.
-  expect(await admit()).toEqual([['The earlier instructions from harness:identity no longer apply.', '']])
+  expect(await admit()).toEqual([['The earlier instructions from komova:identity no longer apply.', '']])
   expect(await admit()).toEqual([])
 
-  await live.update({ includeHarnessIdentity: true })
+  await live.update({ includeKomovaIdentity: true })
   expect(live.transitions).toEqual([])
-  expect(await admit()).toEqual([['The following replaces the earlier instructions from harness:identity.', IDENTITY]])
+  expect(await admit()).toEqual([['The following replaces the earlier instructions from komova:identity.', IDENTITY]])
 })
 
 it('writes nothing about the identity to a Session that starts while the switch is off', async () => {
-  const { ctx } = await boot({ includeHarnessIdentity: false })
+  const { ctx } = await boot({ includeKomovaIdentity: false })
   const session = await createUnpublishedSession(ctx, { id: SessionId('no-identity') })
   session.append('turn/start', { turn: 1 })
   session.append('step/start', { turn: 1, step: 1 })
@@ -87,6 +87,6 @@ it('tells a Session that received the identity in an earlier run when the servic
   // A service that starts with another configuration has no memory of the earlier registrations.
   ctx.loader.remove(live.entry.id)
   await ctx.loader.await()
-  await liveConfig(ctx, SystemPrompt, { includeHarnessIdentity: false })
-  expect(await admit()).toEqual([['The earlier instructions from harness:identity no longer apply.', '']])
+  await liveConfig(ctx, SystemPrompt, { includeKomovaIdentity: false })
+  expect(await admit()).toEqual([['The earlier instructions from komova:identity no longer apply.', '']])
 })

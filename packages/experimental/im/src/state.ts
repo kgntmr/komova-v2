@@ -3,9 +3,9 @@
  * domains.
  */
 import { z } from 'zod'
-import type { ChatRef } from '@deepseek-ai/cordis-plugin-im-core'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { ChatRef } from '@komova/cordis-plugin-im-core'
+import { defineDomain, domainTable, type Domain } from '@komova/kmv-storage-domain'
+import type { SessionId } from '@komova/kmv-session'
 import type { ImChatKey, ImMessage, ImMessageKey, ImOutcome } from './api.ts'
 
 /** Platform event dedupe record, keyed `${botId}|${eventId}`. */

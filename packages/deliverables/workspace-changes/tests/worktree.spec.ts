@@ -2,19 +2,19 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { createLiveSession, unsupportedInbox, unsupportedModel } from '@komova/kmv-agent-loop-testkit'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import type { Session } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import WorkingDirectoryService from '@komova/kmv-working-directory'
 import * as WorkspaceChanges from '../src/index.ts'
 import { changes, endTurn, git, mutate, scratchDir, settle, startTurn, toolCall } from './support.ts'
 
@@ -36,7 +36,7 @@ function agentFor(ctx: Context, session: Session): Agent {
 
 it('snapshots the worktree the Session entered, lists paths relative to it, and leaves the original checkout out', async () => {
   // Production headers record canonical paths; anchors compare as recorded, so the fixture does too.
-  const main = await realpath(await scratchDir('dsh-workspace-changes-worktree-', cleanups))
+  const main = await realpath(await scratchDir('kmv-workspace-changes-worktree-', cleanups))
   git(main, 'init', '-q', '-b', 'main')
   await writeFile(join(main, 'a.txt'), 'main\n')
   git(main, 'add', '-A')

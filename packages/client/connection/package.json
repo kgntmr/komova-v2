@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-connection",
+  "name": "@komova/kmv-client-connection",
   "description": "Authenticated RPC transport and generation lifecycle",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/connection"
   },
   "type": "module",
@@ -28,7 +28,7 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [],
       "platform": "web",
@@ -37,8 +37,8 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "files": [
@@ -52,19 +52,19 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-scope": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-client-config": "workspace:*"
+    "@komova/kmv-credentials": "workspace:*",
+    "@komova/kmv-host-authentication-token": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-attachment": "workspace:*",
+    "@komova/kmv-host-webserver": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-scope": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/kmv-client-config": "workspace:*"
   }
 }

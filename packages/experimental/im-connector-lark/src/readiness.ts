@@ -4,9 +4,9 @@
  * settings.
  * @see [Check readiness](../README.md#check-readiness)
  */
-import { AccessToken, LarkApiError, resolveBaseUrl } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import type { TenantAccessTokenResult } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import type { ImBotIssue, ImBotReadiness } from '@deepseek-ai/dsh-im-connector'
+import { AccessToken, LarkApiError, resolveBaseUrl } from '@komova/cordis-plugin-im-adapter-lark'
+import type { TenantAccessTokenResult } from '@komova/cordis-plugin-im-adapter-lark'
+import type { ImBotIssue, ImBotReadiness } from '@komova/kmv-im-connector'
 import { z } from 'zod'
 import { consoleUrl, launcherUrl, type LarkBotOptions, type LarkRequirements, permissionUrl, requiredItems } from './manifest.ts'
 import type { LarkTransport } from './transport.ts'

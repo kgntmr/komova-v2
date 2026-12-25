@@ -1,21 +1,21 @@
 /** User-terminal tools, plugin registration and disposal over the real tool and prompt registries. */
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { TerminalController } from '@deepseek-ai/dsh-api-terminal-controller'
-import type { TerminalScreenPage, WebTerminalId, WebTerminalInfo } from '@deepseek-ai/dsh-api-terminal-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { MemorySessionDataService, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { TerminalController } from '@komova/kmv-api-terminal-controller'
+import type { TerminalScreenPage, WebTerminalId, WebTerminalInfo } from '@komova/kmv-api-terminal-controller'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { MemorySessionDataService, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import TerminalSessionService from '@komova/kmv-terminal'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { executeModelToolFixture } from '@komova/kmv-tool-testkit'
+import ToolRuntime from '@komova/kmv-tools'
 import * as TerminalPanel from '../src/index.ts'
 import { SUBAGENT_USER_TERMINALS, registerUserTerminalTools, renderUserScreen, renderUserTerminals } from '../src/tools.ts'
 import type { UserTerminals } from '../src/tools.ts'
@@ -121,7 +121,7 @@ describe('user terminal tools', () => {
     const bounded = renderUserScreen({ text: 'x'.repeat(100), totalLines: 1, lineBegin: 0, lineEnd: 1, truncated: false }, 60)
     expect(Buffer.byteLength(bounded)).toBeLessThanOrEqual(60)
     expect(bounded).toMatch(/^x+\n\[lines: 0-1 of 1\]\n\[output truncated\]$/u)
-    const page = { text: '终端'.repeat(40), totalLines: 123_456_789_012_345, lineBegin: 123_456_789_012_000, lineEnd: 123_456_789_012_345, truncated: true }
+    const page = { text: 'Terminal'.repeat(40), totalLines: 123_456_789_012_345, lineBegin: 123_456_789_012_000, lineEnd: 123_456_789_012_345, truncated: true }
     const fixed = '\n[lines: 123456789012000-123456789012345 of 123456789012345]\n[output truncated]'
     for (const limit of [Buffer.byteLength(fixed) - 1, 64]) {
       const tiny = renderUserScreen(page, limit)

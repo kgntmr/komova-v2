@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page, Route } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import type { ReplayEntry, ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import type { StreamChunk } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import type { AssistantStreamFrame } from '@komova/kmv-agent'
+import type { ReplayEntry, ReplayOverrideDoc } from '@komova/kmv-llm-replay'
+import type { SessionEvent } from '@komova/kmv-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import {
   launchWebScaffold,
@@ -201,7 +201,7 @@ async function launchScrollWorld(options: ScrollWorldOptions): Promise<ScrollWor
   let page: Page | undefined
   try {
     if (options.replay !== undefined) {
-      replayDir = await mkdtemp(join(tmpdir(), 'dsh-chat-scroll-replay-'))
+      replayDir = await mkdtemp(join(tmpdir(), 'kmv-chat-scroll-replay-'))
       const replayOverride = join(replayDir, 'replay.override.json')
       await writeFile(replayOverride, JSON.stringify(options.replay))
       scaffold = await launchWebScaffold({
@@ -827,7 +827,7 @@ describe('web e2e: long Chat scroll contract', () => {
           let raceApplied = false
           let closingHeight: number | undefined
           const markGrowth = (): void => { ordinaryGrowth = true }
-          host.addEventListener('dsh-test-fold-growth', markGrowth)
+          host.addEventListener('kmv-test-fold-growth', markGrowth)
           const stepPosition = (): number | null => {
             if (visibleStep === undefined || !visibleStep.isConnected || visibleStep.closest('[hidden]') !== null) return null
             const rect = visibleStep.getBoundingClientRect()
@@ -873,9 +873,9 @@ describe('web e2e: long Chat scroll contract', () => {
               composerTop: host.querySelector<HTMLElement>('[data-composer-seat]')!.getBoundingClientRect().top })
           }
           const tick = (): void => { sample(); frame = requestAnimationFrame(tick) }
-          host.addEventListener('dsh-test-fold-stop', () => {
+          host.addEventListener('kmv-test-fold-stop', () => {
             cancelAnimationFrame(frame); sample()
-            host.removeEventListener('dsh-test-fold-growth', markGrowth)
+            host.removeEventListener('kmv-test-fold-growth', markGrowth)
             host.removeAttribute('data-fold-race-applied')
             host.removeAttribute('data-fold-probe-ready'); resolveTrace(samples)
           }, { once: true })
@@ -926,7 +926,7 @@ describe('web e2e: long Chat scroll contract', () => {
               requestAnimationFrame(check)
             })
           })
-          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('dsh-test-fold-growth')))
+          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('kmv-test-fold-growth')))
           promptGate.resolve(undefined)
           await maintenance
           release()
@@ -938,7 +938,7 @@ describe('web e2e: long Chat scroll contract', () => {
           promptGate.resolve(undefined)
           await maintenance
           release()
-          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('dsh-test-fold-stop')))
+          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('kmv-test-fold-stop')))
           samples = await trace
           finishGate.resolve(undefined)
           holdFinish()
@@ -1198,7 +1198,7 @@ describe('web e2e: long Chat scroll contract', () => {
           const finish = (): void => {
             cancelAnimationFrame(frame)
             window.clearTimeout(timer)
-            document.removeEventListener('dsh-test-return-stop', finish)
+            document.removeEventListener('kmv-test-return-stop', finish)
             document.documentElement.dataset.returnProbe = 'done'
             resolve(samples)
           }
@@ -1234,7 +1234,7 @@ describe('web e2e: long Chat scroll contract', () => {
           }
           // A zero-delay task samples after this frame's animation callbacks, including native scrolling.
           const tick = (): void => { timer = window.setTimeout(sample, 0) }
-          document.addEventListener('dsh-test-return-stop', finish, { once: true })
+          document.addEventListener('kmv-test-return-stop', finish, { once: true })
           document.documentElement.dataset.returnProbe = 'ready'
           frame = requestAnimationFrame(tick)
         }), { marker, identity: 'CHAT_SCROLL_RETURN_A_' })
@@ -1243,7 +1243,7 @@ describe('web e2e: long Chat scroll contract', () => {
           await result.click()
           await page.locator('html[data-return-probe="done"]').waitFor({ timeout: 15_000 })
         } finally {
-          await page.evaluate(() => { document.dispatchEvent(new Event('dsh-test-return-stop')) })
+          await page.evaluate(() => { document.dispatchEvent(new Event('kmv-test-return-stop')) })
           await trace
           await page.evaluate(() => { delete document.documentElement.dataset.returnProbe })
         }
@@ -1393,7 +1393,7 @@ describe('web e2e: long Chat scroll contract', () => {
         for (const gutter of [75, 74, 73, 75]) {
           await frame.evaluate((element, gutter) => {
             element.style.width = `${680 + 2 * gutter}px`
-            element.style.setProperty('--dsh-chat-content-width', '680px')
+            element.style.setProperty('--kmv-chat-content-width', '680px')
           }, gutter)
           await expect.poll(() => rail.isVisible()).toBe(gutter >= 74)
         }

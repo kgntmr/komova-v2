@@ -8,23 +8,23 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } f
 import { tmpdir } from 'node:os'
 import { basename, dirname, parse, join, sep } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent, type SessionStartSource } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent, type SessionStartSource } from '@komova/kmv-agent'
 import {
   createUnpublishedSession, MemorySessionDataService, scopedAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ExecHostHandle, ExecHostOpenProgressReporter } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { SessionLogOffset, type SessionHeaderMeta, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ExecHostPolicyPlugin from '@deepseek-ai/dsh-exec-host-policy'
-import type { AllowedHost } from '@deepseek-ai/dsh-exec-host-policy'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+} from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ExecHostHandle, ExecHostOpenProgressReporter } from '@komova/kmv-exec-host'
+import { KomovaError } from '@komova/kmv-error'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import { SessionLogOffset, type SessionHeaderMeta, type SessionId } from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ExecHostPolicyPlugin from '@komova/kmv-exec-host-policy'
+import type { AllowedHost } from '@komova/kmv-exec-host-policy'
+import ToolRuntime from '@komova/kmv-tools'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import { ExecHostOptionService, type ExecHostOptionConnectProgress } from '../src/index.ts'
 import { inProcessRegistry, runFailure, type InProcessRegistry } from './fixtures/in-process-registry.ts'
 
@@ -38,7 +38,7 @@ afterEach(async () => {
 })
 
 /** A store directory for the cases that create no workspace; nothing writes it. */
-const NO_STORE = join(tmpdir(), 'dsh-client-ui-exec-host-no-store')
+const NO_STORE = join(tmpdir(), 'kmv-client-ui-exec-host-no-store')
 
 /**
  * Boot a context with the services one case needs and load this package's plugin.
@@ -138,7 +138,7 @@ async function bench(
     readonly execHostPolicy?: object
   } = {},
 ): Promise<{ remote: ExecHostOptionService; root: string; store: string }> {
-  directory ??= await realpath(await mkdtemp(join(tmpdir(), 'dsh-client-ui-exec-host-')))
+  directory ??= await realpath(await mkdtemp(join(tmpdir(), 'kmv-client-ui-exec-host-')))
   for (const name of ['alpha', 'beta']) await mkdir(join(directory, name), { recursive: true })
   await writeFile(join(directory, 'notes.txt'), 'readme\n')
   const store = join(directory, 'store')
@@ -263,8 +263,8 @@ describe('listDirectories', () => {
         limits: { maxMessageBytes: 1024 },
         list: () => [execHostInfo('build')],
         handle: (value: string) => value,
-        capabilities: async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
-        define: () => async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        capabilities: async () => { throw new KomovaError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        define: () => async () => { throw new KomovaError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
       },
     })
     await expect(connectFailed.listDirectories('build', undefined, AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -280,7 +280,7 @@ describe('listDirectories', () => {
         capabilities: async () => await Promise.resolve({
           platform: process.platform, cwd: '/remote/cwd', home: '/remote/home', sandbox: { runners: [], enforcement: 'none' },
         }),
-        define: () => async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        define: () => async () => { throw new KomovaError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
       },
     })
     await expect(readFailed.listDirectories('build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -292,7 +292,7 @@ describe('listDirectories', () => {
   })
 
   it('recognizes a setup failure behind a plain error from the provider', async () => {
-    const cause = new HarnessError('Node executable was not found', 'EXEC_HOST_SSH_NODE_NOT_FOUND')
+    const cause = new KomovaError('Node executable was not found', 'EXEC_HOST_SSH_NODE_NOT_FOUND')
     const remote = await boot({ execHostPolicy: hostService().service, execHosts: failingRegistry(new Error('connection failed', { cause })) })
     await expect(remote.listDirectories('build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
       code: 'execHostOption/unavailable',
@@ -301,7 +301,7 @@ describe('listDirectories', () => {
     })
   })
 
-  it('reports a failure that is not a harness error as unavailable', async () => {
+  it('reports a failure that is not a komova error as unavailable', async () => {
     const remote = await boot({
       execHostPolicy: hostService().service,
       execHosts: {
@@ -357,7 +357,7 @@ describe('connect', () => {
     list: () => [execHostInfo('build')],
     handle: (value: string) => value,
     capabilities,
-    define: () => async () => { throw new HarnessError('unused', 'EXEC_HOST_RUN_FAILED') },
+    define: () => async () => { throw new KomovaError('unused', 'EXEC_HOST_RUN_FAILED') },
   })
 
   it('streams the stages and log lines the open reports and ends once the connection is open', async () => {
@@ -411,7 +411,7 @@ describe('connect', () => {
       execHostPolicy: hostService().service,
       execHosts: registryWith(async (_handle, { progress }) => {
         progress?.log('error', 'the daemon is gone')
-        throw new HarnessError('the daemon is gone', 'EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED')
+        throw new KomovaError('the daemon is gone', 'EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED')
       }),
     })
     const stream = unavailable.connect('build', AbortSignal.timeout(5_000))[Symbol.asyncIterator]()
@@ -436,7 +436,7 @@ describe('connect', () => {
       execHostPolicy: hostService().service,
       execHosts: registryWith(async () => {
         controller.abort(reason)
-        throw new HarnessError('the daemon closed', 'EXEC_HOST_UNREACHABLE')
+        throw new KomovaError('the daemon closed', 'EXEC_HOST_UNREACHABLE')
       }),
     })
     await expect(collect(checking.connect('build', controller.signal))).rejects.toBe(reason)
@@ -602,7 +602,7 @@ describe('createWorkspace', () => {
   })
 
   it.skipIf(process.platform === 'win32')('returns the canonical spelling of a store that is reached through a symbolic link', async () => {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-client-ui-exec-host-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-client-ui-exec-host-')))
     await mkdir(join(directory, 'real-store'))
     await symlink(join(directory, 'real-store'), join(directory, 'store'))
     const { remote, root } = await bench()
@@ -702,7 +702,7 @@ describe('createWorkspace', () => {
   it('reports an unreachable host with the reason the Client explains', async () => {
     const remote = await boot({
       execHostPolicy: hostService().service,
-      execHosts: failingRegistry(new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE')),
+      execHosts: failingRegistry(new KomovaError('the connection closed', 'EXEC_HOST_UNREACHABLE')),
     })
     await expect(remote.createWorkspace('build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
       code: 'execHostOption/unavailable', details: { host: 'build', reason: 'unreachable' },
@@ -779,7 +779,7 @@ describe('a new Session of a remote workspace', () => {
     project: string
     policy: ReturnType<Context['plugin']>
   }> {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-workspace-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-exec-host-workspace-')))
     await mkdir(join(directory, 'project'))
     if (linked) {
       await mkdir(join(directory, 'real-store'))

@@ -13,5 +13,5 @@ In 0.3.0-rc.2, `offerSkill` defaulted to `false`. It now defaults to `true` on m
 
 ## Migration
 
-1. To keep the previous behavior, set `offerSkill: false` in the existing provider configuration or add a provider entry to `$DSH_HOME/profiles/<profile>/cordis.patch.yml`. Use `cua-macos` on macOS or `cua-windows` on Windows. Preserve other provider settings because a patch replaces the entire entry configuration.
+1. To keep the previous behavior, set `offerSkill: false` in the existing provider configuration or add a provider entry to `$KMV_HOME/profiles/<profile>/cordis.patch.yml`. Use `cua-macos` on macOS or `cua-windows` on Windows. Preserve other provider settings because a patch replaces the entire entry configuration.
 2. Start a new session with Computer Use enabled. Check that the skill catalog shows your own `computer-use` description or omits the entry if you have no other skill with that name.

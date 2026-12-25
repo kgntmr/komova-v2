@@ -13,7 +13,7 @@
 }
 
 .label {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .release {
@@ -22,11 +22,11 @@
 }
 
 .solid {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .faded {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* Both connectors share one 1px stroke; only style and color differ. */
@@ -49,12 +49,12 @@
 
 .done {
   border-top-style: solid;
-  border-top-color: var(--dsw-alias-state-success-primary);
-  color: var(--dsw-alias-state-success-primary);
+  border-top-color: var(--kmw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .pending {
   border-top-style: dashed;
-  border-top-color: var(--dsw-alias-label-tertiary);
-  color: var(--dsw-alias-label-tertiary);
+  border-top-color: var(--kmw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }

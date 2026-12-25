@@ -12,13 +12,13 @@ import { cpus, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as ToolFsSearch from '@komova/kmv-tool-fs-search'
 
 const TARGET = 'packages/core/agent-loop/src'
 const SAMPLES = 5
@@ -32,7 +32,7 @@ async function measure(): Promise<void> {
     ? ToolFsSearch
     : await import(pathToFileURL(resolve(values.plugin)).href) as typeof ToolFsSearch
   const temporary = values.workspace === undefined
-  const root = values.workspace === undefined ? await mkdtemp(join(tmpdir(), 'dsh-native-glob-perf-')) : resolve(values.workspace)
+  const root = values.workspace === undefined ? await mkdtemp(join(tmpdir(), 'kmv-native-glob-perf-')) : resolve(values.workspace)
   const ctx = new Context()
   try {
     if (temporary) {
@@ -51,8 +51,8 @@ async function measure(): Promise<void> {
     await mountAgentLoopTestDependencies(ctx, { workingDirectory: true, tools: { mode: 'native' } })
     await ctx.plugin(LocalSubprocessRuntime)
     await ctx.plugin(search, { sampleOverCapGlobResults: true })
-    const harness = await mountAgentLoopTestHarness(ctx)
-    const agent = await harness.create(brandString<SessionId>('native-glob-perf'), {}, { cwd: root })
+    const komova = await mountAgentLoopTestKomova(ctx)
+    const agent = await komova.create(brandString<SessionId>('native-glob-perf'), {}, { cwd: root })
     const samplesMs: number[] = []
     let outputHash: string | undefined
     for (let sample = 0; sample < SAMPLES; sample++) {

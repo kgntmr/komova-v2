@@ -3,11 +3,11 @@ import { lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, FiberState, type Plugin } from '@deepseek-ai/cordis'
-import { PluginPackages, readPluginMeta, type RuntimeResolution } from '@deepseek-ai/dsh-app-boot'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import type { AgentPresetRegistry } from '@deepseek-ai/dsh-agent-preset-registry'
+import { Context, FiberState, type Plugin } from '@komova/cordis'
+import { PluginPackages, readPluginMeta, type RuntimeResolution } from '@komova/kmv-app-boot'
+import Loader from '@komova/cordis-plugin-loader'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
+import type { AgentPresetRegistry } from '@komova/kmv-agent-preset-registry'
 import PluginInventoryGateway from '../src/index.ts'
 
 const contexts: Context[] = []
@@ -24,7 +24,7 @@ const pendingPlugin: Plugin.Object = {
   apply() {},
 }
 
-async function harness(baseUrl?: string): Promise<{
+async function komova(baseUrl?: string): Promise<{
   ctx: Context
   inventory: PluginInventoryGateway
 }> {
@@ -40,7 +40,7 @@ async function harness(baseUrl?: string): Promise<{
 }
 
 function metadataFixture(mode: 'native' | 'runtime') {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-inventory-meta-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-inventory-meta-'))
   roots.push(root)
   const profilesDir = join(root, 'profiles')
   const profileDir = join(profilesDir, 'test')
@@ -59,7 +59,7 @@ function metadataFixture(mode: 'native' | 'runtime') {
     expect(lstatSync(dir).isDirectory()).toBe(true)
     for (const path of [
       join(profileDir, 'node_modules'), join(profilesDir, 'node_modules'),
-      join(root, 'node_modules'), join(profileDir, '.dsh-module-fallback'),
+      join(root, 'node_modules'), join(profileDir, '.kmv-module-fallback'),
     ]) expect(lstatSync(path, { throwIfNoEntry: false }), path).toBeUndefined()
   }
   return { dir, baseUrl, resolution, expectUnlinked }
@@ -78,7 +78,7 @@ describe('PluginInventoryGateway', () => {
       expectUnlinked()
       expect(readPluginMeta('local-plugin/feature', baseUrl)).toBeUndefined()
     }
-    const { ctx, inventory } = await harness(baseUrl)
+    const { ctx, inventory } = await komova(baseUrl)
     await ctx.plugin(PluginPackages, mode === 'runtime' ? { resolution } : {})
     await ctx.loader.create({ name: 'local-plugin/feature', disabled: true })
     expect((await inventory.list()).entries).toMatchObject([{
@@ -100,12 +100,12 @@ describe('PluginInventoryGateway', () => {
     }))
     writeFileSync(join(dir, 'index.js'), 'throw new Error("metadata must not execute the plugin")\n')
     writeFileSync(join(dir, 'locale', 'en.json'), '{"meta":{"title":"Preset plugin","description":"Preset description"}}')
-    writeFileSync(join(dir, 'locale', 'zh.json'), '{"meta":{"title":"预设插件"}}')
+    writeFileSync(join(dir, 'locale', 'zh.json'), '{"meta":{"title":"预设Plugins"}}')
     if (mode === 'runtime') {
       expectUnlinked()
       expect(readPluginMeta('local-plugin/feature', baseUrl)).toBeUndefined()
     }
-    const { ctx, inventory } = await harness(baseUrl)
+    const { ctx, inventory } = await komova(baseUrl)
     await ctx.plugin(PluginPackages, mode === 'runtime' ? { resolution } : {})
     ctx.provide('agentPresets', {
       compositionInventory: async () => [{
@@ -124,7 +124,7 @@ describe('PluginInventoryGateway', () => {
         rows: [
           {
             entryId: 'feature', moduleName: 'local-plugin/feature', enabled: false, fiberPhase: null,
-            meta: { title: { en: 'Preset plugin', zh: '预设插件' }, description: { en: 'Preset description' } },
+            meta: { title: { en: 'Preset plugin' }, description: { en: 'Preset description' } },
           },
           { entryId: null, moduleName: 'local-plugin/private', enabled: false, fiberPhase: null },
         ],
@@ -139,7 +139,7 @@ describe('PluginInventoryGateway', () => {
   })
 
   it('publishes one direct list method under the pluginInventory namespace', async () => {
-    const { inventory } = await harness()
+    const { inventory } = await komova()
     expect(inventory.typertRemote).toMatchObject({
       serviceKey: 'pluginInventory',
       namespace: 'pluginInventory',
@@ -150,7 +150,7 @@ describe('PluginInventoryGateway', () => {
   })
 
   it.each(['error', 'stack object'] as const)('reads %s startup diagnostics from failed fibers and clears them after recovery', async (kind) => {
-    const { ctx, inventory } = await harness()
+    const { ctx, inventory } = await komova()
     const failure: unknown = kind === 'error' ? new Error('native preparation unavailable')
       : { stack: 'plugin startup failure', toString: () => 'native preparation unavailable' }
     ctx.loader.builtins.failing = {
@@ -174,7 +174,7 @@ describe('PluginInventoryGateway', () => {
   })
 
   it('projects current non-group Loader entries without a second cache', async () => {
-    const { ctx, inventory } = await harness()
+    const { ctx, inventory } = await komova()
     const activeId = await ctx.loader.create({ name: 'cordis:active' })
     const pendingId = await ctx.loader.create({ name: 'cordis:pending' })
     const disabledId = await ctx.loader.create({
@@ -221,12 +221,12 @@ describe('PluginInventoryGateway', () => {
   })
 
   it('carries each composed preset with root-fiber states mapped to phases', async () => {
-    const { ctx, inventory } = await harness()
+    const { ctx, inventory } = await komova()
     ctx.provide('agentPresets', {
       compositionInventory: async () => [
         {
           id: 'standard',
-          name: '标准模式',
+          name: 'Standard mode',
           isDefault: true,
           rows: [
             { entryId: 'alpha', moduleName: 'pkg-alpha', enabled: true, fiberState: FiberState.ACTIVE },
@@ -241,7 +241,7 @@ describe('PluginInventoryGateway', () => {
     expect(snapshot.agentPresets).toEqual([
       {
         id: 'standard',
-        name: '标准模式',
+        name: 'Standard mode',
         isDefault: true,
         rows: [
           { entryId: 'alpha', moduleName: 'pkg-alpha', enabled: true, fiberPhase: 'active' },

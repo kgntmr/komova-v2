@@ -19,13 +19,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { initialShortcutConfig } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { initialShortcutConfig } from '@komova/kmv-client-shortcuts/protocol'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@komova/kmv-llm'
+import type { Session } from '@komova/kmv-session'
 import {
   INTERACTIVE_SELECTOR, RECALL_MARK, isDraggableAt, type RegionRect,
-} from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
+} from '@komova/kmv-client-web/src/window-drag/regions.ts'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import {
   collectWindowSurface, connectFreshWorkspace, expandOwningTurnProcess, newEnglishPage, saveFailureShot,
@@ -196,7 +196,7 @@ describe('web e2e: macOS window drag coverage', () => {
     const page = await newEnglishPage(browser)
     await page.addInitScript(({ value, snapshot }) => {
       // The Desktop platform marker requires the preload's keyboard and preference capabilities.
-      Object.assign(window, { dshDesktop: { protocolVersion: 1,
+      Object.assign(window, { kmvDesktop: { protocolVersion: 1,
         keyboard: { subscribe: () => () => {}, closeWindow: async () => {} },
         shortcuts: { get: async () => ({ ...snapshot, status: 'ready' }),
           subscribe: () => () => {}, recording: async () => {},
@@ -206,7 +206,7 @@ describe('web e2e: macOS window drag coverage', () => {
         document.documentElement.setAttribute('data-platform', value)
         if (value === 'win32') {
           document.documentElement.setAttribute('data-windows-titlebar', '')
-          document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '40px')
+          document.documentElement.style.setProperty('--kmv-windows-titlebar-height', '40px')
         }
       }
       if (document.documentElement === null) document.addEventListener('DOMContentLoaded', mark, { once: true })
@@ -514,7 +514,7 @@ describe('web e2e: macOS window drag coverage', () => {
       await page.getByRole('button', { name: 'Plugins', exact: true }).click()
       await page.locator('[data-plugin-package]').first().waitFor()
       await page.getByRole('button', { name: 'Change requests & worktrees', exact: true }).click()
-      const forge = page.locator('[data-plugin-detail="@deepseek-ai/dsh-experimental-forge-bundle"]')
+      const forge = page.locator('[data-plugin-detail="@komova/kmv-experimental-forge-bundle"]')
       await forge.waitFor()
       await forge.locator('[data-plugin-preview] img').waitFor()
       const bar = page.locator('[data-plugin-bar]')
@@ -552,7 +552,7 @@ describe('web e2e: macOS window drag coverage', () => {
     ['darwin', false], ['darwin', true], ['win32', false], ['win32', true],
   ] as const)('%s scopes compact spacing with tabs=%s to the collapsed macOS header at every width', async (platform, hasTabs) => {
     const host = hasTabs ? await launchWebScaffold({
-      profile: { packages: [], bundles: ['@deepseek-ai/dsh-experimental-plugin-market-bundle'] },
+      profile: { packages: [], bundles: ['@komova/kmv-experimental-plugin-market-bundle'] },
     }) : scaffold
     try {
       const { page, tripwire } = await desktopPage(platform, host)
@@ -561,7 +561,7 @@ describe('web e2e: macOS window drag coverage', () => {
         await page.getByRole('button', { name: 'Plugins', exact: true }).click()
         await page.locator('[data-plugin-package]').first().waitFor()
         await page.getByRole('button', { name: 'Change requests & worktrees', exact: true }).click()
-        const forge = page.locator('[data-plugin-detail="@deepseek-ai/dsh-experimental-forge-bundle"]')
+        const forge = page.locator('[data-plugin-detail="@komova/kmv-experimental-forge-bundle"]')
         await forge.waitFor()
         await forge.locator('[data-plugin-preview] img').waitFor()
         const bar = page.locator('[data-plugin-bar]')
@@ -889,7 +889,7 @@ describe('web e2e: macOS window drag coverage', () => {
     const host = await launchWebScaffold({
       profile: {
         packages: [{ dir: join(FIXTURE_PLUGINS, 'fixture-live-client') }],
-        bundles: ['@deepseek-ai/dsh-client-ui-connectors'],
+        bundles: ['@komova/kmv-client-ui-connectors'],
       },
     })
     try {

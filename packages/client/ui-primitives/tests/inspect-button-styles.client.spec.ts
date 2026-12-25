@@ -23,6 +23,6 @@ describe('InspectButton.module.css', () => {
 
   it('keeps the capsule geometry and its solid hover fill', () => {
     expect(declarationText).toMatch(/\.button \{[^}]*border-radius: 999px;/)
-    expect(declarationText).toMatch(/\.button:hover \{\s*background: var\(--dsw-alias-interactive-bg-hover-solid\);/)
+    expect(declarationText).toMatch(/\.button:hover \{\s*background: var\(--kmw-alias-interactive-bg-hover-solid\);/)
   })
 })

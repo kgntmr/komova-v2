@@ -1,20 +1,20 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents, type Agent } from '@komova/kmv-agent'
 import UserQuestionService, {
   TIMED_WAIT_PARAMETER,
   UserQuestionError,
   type AskUserQuestionAnswer,
-} from '@deepseek-ai/dsh-user-questions'
-import type { AskUserQuestionRequestEvent } from '@deepseek-ai/dsh-user-questions/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createToolResultMessage, createUserMessage, type ToolCallId, type ToolSchema, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SESSION_FORMAT_VERSION, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-user-questions'
+import type { AskUserQuestionRequestEvent } from '@komova/kmv-user-questions/types'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
+import { createToolResultMessage, createUserMessage, type ToolCallId, type ToolSchema, type UserMessage } from '@komova/kmv-llm'
+import { type SessionId, SESSION_FORMAT_VERSION, TOOL_OUTCOME_UNKNOWN } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -312,7 +312,7 @@ describe('UserQuestionService', () => {
   it('preserves a coded provider rejection outside the UserQuestionError taxonomy', async () => {
     const ctx = new Context()
     await ctx.plugin(UserQuestionService)
-    const failure = new HarnessError('provider failed', 'PROVIDER_OFFLINE')
+    const failure = new KomovaError('provider failed', 'PROVIDER_OFFLINE')
     registerAnswerer(ctx, { ask: () => Promise.reject(failure) })
 
     await expect(ctx.userQuestions.ask({

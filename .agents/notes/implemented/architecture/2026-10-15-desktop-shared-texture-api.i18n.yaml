@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-15-desktop-shared-texture-api.md
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package:
-  en: de5e9439711001ae
-  zh: e5ac22aa5d51043d
+  en: fdd0dd535f8e84cc
+  zh: b3dd1614ec064e1b
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/problem:
-  en: 4adf47d0d97b0e23
-  zh: 12dedda00f579336
+  en: 7946e53730340182
+  zh: 9c6793f4b49c4ccf
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/decision:
-  en: 15a4054d019d312f
-  zh: 226a917640766b8a
+  en: 7f6c282834835d4c
+  zh: 81c143ba8fee6b2a
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/decision/desktop-shared-textures:
-  en: 29eb3ecc4167aca1
-  zh: 6e4ddd9a2900f1a8
+  en: 1c6b86ec8de40a8a
+  zh: 42513688c15fb9b2
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/decision/trust-model:
-  en: 20ff1dc1cabf2947
-  zh: e1150b8646b2d4d5
+  en: f271b5f5297b6ffa
+  zh: 27aeb1d878b24753
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/decision/the-frame-forwarding-package:
-  en: 5cf30fd41c914e3d
-  zh: 1abfb4ea7a613f07
+  en: 88106d02be80a706
+  zh: b610203f7e87bf3c
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/decision/frame-path:
   en: 7ba66e63258cc160
   zh: 87373d062c2dde60
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/alternatives-considered:
-  en: 01177baff6978c5a
-  zh: 167f3da241d9d05a
+  en: 46b35cebef202bc1
+  zh: eec428a9e46a4101
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/verification:
-  en: bcaabcafea33fe26
-  zh: 4bcc68390a138c7c
+  en: be5a53e0f12116cc
+  zh: c7b6a7d672605567
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/consequences:
   en: 98d75977459c230f
   zh: 03c4fbf75cffd95e
 /agent-note-generic-desktop-shared-texture-api-with-a-shared-frame-forwarding-package/consequences/native-producer-sdk:
-  en: 9eabfbc1a83598d4
-  zh: d43c9db0b40942c8
+  en: c6631491b1d8efdc
+  zh: 823c72b940200d21

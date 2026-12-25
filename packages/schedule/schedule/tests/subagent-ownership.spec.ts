@@ -1,13 +1,13 @@
 /** Host Schedule refuses to arm delivery for a Session a delegated child owns. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createAfterScheduleRecord } from '../src/domain.ts'
 import type { ScheduleTask } from '../src/storage.ts'
 import type { ScheduleRecord, ScheduleId } from '../src/types.ts'
-import { agentFor, boundTask, harness, storedSession, seedTasks, taskTable } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { agentFor, boundTask, komova, storedSession, seedTasks, taskTable } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 const contexts: Context[] = []
 const childId = brandString<SessionId>('subagent-child')
@@ -22,7 +22,7 @@ afterEach(async () => {
 })
 
 async function setup(task?: ScheduleTask) {
-  return harness({
+  return komova({
     onContext: ctx => contexts.push(ctx),
     ...(task === undefined ? {} : { beforeService: (_ctx, facility) => seedTasks(facility, [task]) }),
   })

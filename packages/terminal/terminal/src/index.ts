@@ -1,13 +1,13 @@
 /**
  * Owner-scoped persistent PTY registry. Backends own terminal mechanics while
  * this service owns ids, publication, authorization, and awaited cleanup.
- * @module @deepseek-ai/dsh-terminal
+ * @module @komova/kmv-terminal
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context, Service } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
 import { TerminalBackendCleanupError, TerminalError } from './error.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import type {
   TerminalBackend,
   TerminalBackendSession,
@@ -47,7 +47,7 @@ export { TerminalBackendCleanupError, TerminalError, type TerminalErrorCode } fr
 /** Opaque identity minted by {@link TerminalSessionService} for one live PTY session. */
 export type TerminalSessionId = TerminalSessionIdValue
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     terminals: TerminalSessionService
   }

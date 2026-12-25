@@ -7,7 +7,7 @@
    the pane at its top so every capsule stays reachable. The block padding
    keeps a scrolled-to-end capsule's focus ring off the pane's edge. */
 .guide {
-  --dsl-guide-entry-radius: var(--dsw-radius-xl);
+  --dsl-guide-entry-radius: var(--kmw-radius-xl);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -35,7 +35,7 @@
 .hero {
   display: flex;
   margin-bottom: 16px;
-  color: var(--dsw-specific-guide-hero);
+  color: var(--kmw-specific-guide-hero);
 }
 
 /* A filled pill, 380px wide by default, its icon and text anchored at the
@@ -52,18 +52,18 @@
   max-width: 100%;
   min-height: 56px;
   padding: 14px 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   text-align: left;
-  background: var(--dsw-alias-bg-layer-1);
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--kmw-alias-bg-layer-1);
+  border: 0.5px solid var(--kmw-alias-border-l3);
   border-radius: var(--dsl-guide-entry-radius);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .entry:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -77,13 +77,13 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* The capsule's placeholder cube on ink one step quieter than a registered
    glyph's, marking the unclaimed slot. */
 .placeholderInk {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The capsule's words in one column beside the glyph: the title, and the
@@ -107,7 +107,7 @@
 /* One line under the title on the quieter ink; it ellipsizes like the title. */
 .entryDescription {
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 11px;
   line-height: 1.4;
   white-space: nowrap;
@@ -118,7 +118,7 @@
    draws on currentColor, so this ink is the chip rendering's own. */
 .titleIcon {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .entryCell { width: 380px; max-width: 100%; }
@@ -126,6 +126,6 @@
 /* The More card keeps the capsule width inside the menu's anchor wrapper. */
 .moreAnchor { display: flex; width: 380px; max-width: 100%; }
 
-.moreAnchor .entry[aria-expanded='true'] { background: var(--dsw-alias-interactive-bg-hover); }
+.moreAnchor .entry[aria-expanded='true'] { background: var(--kmw-alias-interactive-bg-hover); }
 
 .moreMenu { width: max-content; max-width: min(480px, calc(100vw - 24px)); }

@@ -1,7 +1,7 @@
 /** The page holds one presence stream across Gateway reconnections. */
-import type { RemoteStream, RemoteStreamOptions } from '@deepseek-ai/dsh-api-gateway/client'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import type { RemoteStream, RemoteStreamOptions } from '@komova/kmv-api-gateway/client'
+import { KomovaError } from '@komova/kmv-error'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
 import type { DevicePresence } from '../types.ts'
 import { hubRetryDelay } from './retry.ts'
 
@@ -29,7 +29,7 @@ export function followPresence(
     const stream = create({
       name: 'Device presence',
       open,
-      ended: () => new HarnessError('Device presence stream ended.', 'DEVICE_HUB_PRESENCE_ENDED'),
+      ended: () => new KomovaError('Device presence stream ended.', 'DEVICE_HUB_PRESENCE_ENDED'),
     })
     active = stream
     observing = (async () => {

@@ -1,18 +1,18 @@
 /** Native browser ownership through real Agent, Session, and ToolRuntime services. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { StagehandDrainError } from '../src/native.ts'
 import type { NativeBrowserConfig } from '../src/native.ts'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { BrowserUseProviderName } from '@deepseek-ai/dsh-browser-use/types'
-import { LlmAdapter, type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import BrowserUseRegistry from '@komova/kmv-browser-use'
+import { brandString } from '@komova/kmv-brand'
+import type { BrowserUseProviderName } from '@komova/kmv-browser-use/types'
+import { LlmAdapter, type ToolCallId, createUserMessage } from '@komova/kmv-llm'
+import type { StreamChunk } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import * as Provider from '../src/index.ts'
 import { fixture, nativeModel, resetFixture } from './fixtures/stagehand.ts'
 
@@ -85,9 +85,9 @@ beforeEach(async () => {
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(BrowserUseRegistry)
   ctx.llm.registerAdapter(['fixture'], new IndependentSessionModel())
-  const harness = await mountAgentLoopTestHarness(ctx)
-  first = await harness.create(brandString<SessionId>('stagehand-first'), { provider: 'fixture', model: 'structured' })
-  second = await harness.create(brandString<SessionId>('stagehand-second'), { provider: 'fixture', model: 'structured' })
+  const komova = await mountAgentLoopTestKomova(ctx)
+  first = await komova.create(brandString<SessionId>('stagehand-first'), { provider: 'fixture', model: 'structured' })
+  second = await komova.create(brandString<SessionId>('stagehand-second'), { provider: 'fixture', model: 'structured' })
 })
 
 afterEach(async () => { await ctx.fiber.dispose() })

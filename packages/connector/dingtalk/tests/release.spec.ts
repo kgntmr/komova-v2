@@ -10,12 +10,12 @@ import { chmod, mkdir, mkdtemp, readdir, readFile, readlink, rm, symlink, writeF
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { strToU8, zipSync, type Zippable } from 'fflate'
 import { create } from 'tar'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DWS_RELEASE, DwsRelease, executableFileName, type DwsArchive, type DwsReleaseManifest } from '../src/release.ts'
-import { createBinDir, createSkillsDir } from './harness.ts'
+import { createBinDir, createSkillsDir } from './komova.ts'
 
 const renameHook = vi.hoisted(() => ({
   before: undefined as (() => Promise<void>) | undefined,
@@ -94,7 +94,7 @@ const serve = (body: Buffer) => (response: ServerResponse) => {
 const asset = (prefix: string, name = ASSET) => `/${prefix}/v${VERSION}/${name}`
 
 beforeAll(async () => {
-  fixtures = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-release-'))
+  fixtures = await mkdtemp(join(tmpdir(), 'kmv-dingtalk-release-'))
   skillsDir = await createSkillsDir()
   server = createServer((request, response) => {
     const route = routes[request.url ?? '']
@@ -118,9 +118,9 @@ let binDir: string
 beforeEach(async () => {
   ctx = new Context()
   routes = {}
-  home = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-home-'))
+  home = await mkdtemp(join(tmpdir(), 'kmv-dingtalk-home-'))
   binDir = await createBinDir()
-  vi.stubEnv('DSH_HOME', home)
+  vi.stubEnv('KMV_HOME', home)
 })
 
 afterEach(async () => {
@@ -445,10 +445,10 @@ describe('installing the pinned skills', () => {
 })
 
 describe("a profile's own cache directory", () => {
-  /** The Harness home of the profile, which differs from `$DSH_HOME` here. */
-  const harness = () => join(home, 'harness')
-  const owned = () => join(harness(), 'cache', 'dingtalk', 'web')
-  const profile = () => ({ home: harness(), name: 'web' })
+  /** The Komova home of the profile, which differs from `$KMV_HOME` here. */
+  const komova = () => join(home, 'komova')
+  const owned = () => join(komova(), 'cache', 'dingtalk', 'web')
+  const profile = () => ({ home: komova(), name: 'web' })
   const entries = async (directory: string): Promise<string[]> => (await readdir(directory)).toSorted()
   const earlier = async (): Promise<void> => {
     for (const name of EARLIER) await mkdir(join(owned(), name), { recursive: true })
@@ -464,7 +464,7 @@ describe("a profile's own cache directory", () => {
   /** The entries {@link served} publishes. */
   const published = (managed: DwsRelease) => [`dws-${VERSION}-${PLATFORM}`, `dws-skills-${VERSION}`, basename(managed.skillRoot)]
 
-  it('receives dws, the skills, and the skill root, under the Harness home of the profile', async () => {
+  it('receives dws, the skills, and the skill root, under the Komova home of the profile', async () => {
     const managed = await served()
     expect(managed.directory).toBe(join(owned(), `dws-${VERSION}-${PLATFORM}`))
     expect(dirname(managed.skillRoot)).toBe(owned())
@@ -475,7 +475,7 @@ describe("a profile's own cache directory", () => {
     expect(await entries(owned())).toEqual(published(managed).toSorted())
     expect(await readFile(join(managed.directory, DWS), 'utf8')).toBe('downloaded')
     expect(await readlink(join(managed.skillRoot, 'dingtalk', 'guides'))).toBe(join(owned(), `dws-skills-${VERSION}`))
-    expect(await readdir(home)).toEqual(['harness'])
+    expect(await readdir(home)).toEqual(['komova'])
   })
 
   it('loses the earlier releases once this one is installed, and nothing else', async () => {

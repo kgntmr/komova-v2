@@ -3,19 +3,19 @@
  * (`isSideUsageEvent`); preserves cold-restore `session/end-seed` markers, model changes, renames, and non-user
  * injections; and refuses non-side or missing Sessions.
  */
-import { Context, Service, type Fiber } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionQueryEngine, { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import { WorkspaceActiveSessionError, WorkspaceUnknownSessionError } from '@deepseek-ai/dsh-workspace'
+import { Context, Service, type Fiber } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage } from '@komova/kmv-llm'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionQueryEngine, { SessionQueryError } from '@komova/kmv-session-query'
+import SessionStore from '@komova/kmv-session-store'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
+import { WorkspaceActiveSessionError, WorkspaceUnknownSessionError } from '@komova/kmv-workspace'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import SidechatController from '../src/index.ts'
 
@@ -40,7 +40,7 @@ class PointSessionQuery extends SessionQueryEngine {
   }
 }
 
-async function createArchiveHarness() {
+async function createArchiveKomova() {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -92,7 +92,7 @@ async function seedSideSession(ctx: Context, id: string): Promise<Session> {
 
 describe('SidechatController.archiveUnused', () => {
   it('archives an unused side conversation even after cold-restore end-seed markers, model changes, renames, and system injections', async () => {
-    const h = await createArchiveHarness()
+    const h = await createArchiveKomova()
     const child = await seedSideSession(h.ctx, 'unused-restored')
     child.append('model/selection', { provider: 'deepseek', model: 'deepseek-reasoner' })
     child.append('session/title', { title: 'Renamed note', messageSeqs: [], source: { kind: 'user' } })
@@ -137,7 +137,7 @@ describe('SidechatController.archiveUnused', () => {
       })
     }],
   ] as const)('preserves a side conversation with %s', async (_label, mutate) => {
-    const h = await createArchiveHarness()
+    const h = await createArchiveKomova()
     const child = await seedSideSession(h.ctx, 'used-side')
     mutate(child)
     await expect(h.ctx.sidechat.archiveUnused({ sessionId: child.id })).resolves.toEqual({ archived: false })
@@ -145,7 +145,7 @@ describe('SidechatController.archiveUnused', () => {
   })
 
   it('skips unseeded or truncated side logs without archiving', async () => {
-    const h = await createArchiveHarness()
+    const h = await createArchiveKomova()
     const unseeded = await createLiveSession(h.ctx, { id: sid('unseeded-side'), meta: { origin: 'side' } })
     unseeded.append('session/title', { title: 'Side', messageSeqs: [], source: { kind: 'user' } })
     await expect(h.ctx.sidechat.archiveUnused({ sessionId: unseeded.id })).resolves.toEqual({ archived: false })
@@ -166,7 +166,7 @@ describe('SidechatController.archiveUnused', () => {
   })
 
   it('maps missing Sessions, non-side origins, active-session refusals, unload, and read/archive errors', async () => {
-    const h = await createArchiveHarness()
+    const h = await createArchiveKomova()
 
     await expect(h.ctx.sidechat.archiveUnused({ sessionId: sid('missing') })).rejects.toSatisfy(
       (err: unknown) => remoteErrorOf(err)?.code === 'session/not-found',

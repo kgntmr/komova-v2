@@ -513,17 +513,17 @@ export async function approvalScope(pull, api, options) {
   const baseRef = `refs/heads/${current.base.ref}`
   await git(process.cwd(), ['check-ref-format', baseRef], { env: childEnvironment })
 
-  const tempRepo = await mkdtemp(join(tmpdir(), 'dsh-product-approval-'))
+  const tempRepo = await mkdtemp(join(tmpdir(), 'kmv-product-approval-'))
   try {
     await git(tempRepo, ['init', '--bare', '-q'], { env: childEnvironment })
     await git(tempRepo, ['remote', 'add', 'origin', `${server}/${pull.repository}.git`], { env: childEnvironment })
-    const refspecs = [`+${baseRef}:refs/dsh/base`, `+${pull.headSha}:refs/dsh/head`]
+    const refspecs = [`+${baseRef}:refs/kmv/base`, `+${pull.headSha}:refs/kmv/head`]
     await git(tempRepo, [
       '-c', 'maintenance.auto=false', '-c', 'gc.auto=0',
       'fetch', '--no-tags', '--no-write-fetch-head', '--filter=blob:none', `--depth=${initialDepth}`,
       'origin', ...refspecs,
     ], { env: gitEnvironment })
-    const probe = await git(tempRepo, ['merge-base', 'refs/dsh/base', 'refs/dsh/head'], {
+    const probe = await git(tempRepo, ['merge-base', 'refs/kmv/base', 'refs/kmv/head'], {
       env: childEnvironment,
       allowExitCodes: [0, 1],
     })
@@ -537,7 +537,7 @@ export async function approvalScope(pull, api, options) {
         ], { env: gitEnvironment })
       }
     }
-    const { productFiles, techFiles } = await inspectApprovalDiff(tempRepo, 'refs/dsh/base', 'refs/dsh/head', {
+    const { productFiles, techFiles } = await inspectApprovalDiff(tempRepo, 'refs/kmv/base', 'refs/kmv/head', {
       childEnvironment,
       gitEnvironment,
       git,

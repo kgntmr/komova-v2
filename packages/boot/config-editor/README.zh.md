@@ -3,13 +3,13 @@ description: "保存当前 profile 配置，并通过 Loader 应用。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-config-editor
+# @komova/kmv-config-editor
 
 [English](README.md) | 中文
 
 ## 概述
 
-将插件配置保存到当前 profile 的 patch。若 Harness home patch 覆盖了组合包或 profile patch 所声明条目的配置，则保存到 home patch。调用方还可以新增一行、移除 profile patch 新增的行，并替换已停用或启动失败的行的配置。
+将插件配置保存到当前 profile 的 patch。若 Komova home patch 覆盖了组合包或 profile patch 所声明条目的配置，则保存到 home patch。调用方还可以新增一行、移除 profile patch 新增的行，并替换已停用或启动失败的行的配置。
 
 ## 目录
 
@@ -27,7 +27,7 @@ kind: "package-reference"
 
 ```yaml
 - id: config-editor
-  name: '@deepseek-ai/dsh-config-editor'
+  name: '@komova/kmv-config-editor'
 ```
 
 使用 [settings](../../settings/settings/README.zh.md) 提供只编辑即时字段的表单。编辑完整配置的调用方可使用 `ctx.configEditor.edit()`；普通字段保留 Loader 的正常生命周期。

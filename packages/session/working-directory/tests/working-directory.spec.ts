@@ -2,26 +2,26 @@ import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory, { type Config as WorkingDirectoryConfig } from '@deepseek-ai/dsh-working-directory'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import WorkingDirectory, { type Config as WorkingDirectoryConfig } from '@komova/kmv-working-directory'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 
 async function fixture(config?: (root: string) => WorkingDirectoryConfig) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-working-directory-')))
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx, { systemPrompt: { includeRuntimeContext: false } })
     await ctx.plugin(LocalFileSystem, { cwd: root })
     const directoryFiber = ctx.plugin(WorkingDirectory, config?.(root) ?? {})
     await directoryFiber
-    const harness = await mountAgentLoopTestHarness(ctx)
-    const agent = await harness.create(brandString<SessionId>('directory-owner'), {}, { cwd: root })
+    const komova = await mountAgentLoopTestKomova(ctx)
+    const agent = await komova.create(brandString<SessionId>('directory-owner'), {}, { cwd: root })
     return {
-      ctx, root, agent, harness, directoryFiber,
+      ctx, root, agent, komova, directoryFiber,
       async [Symbol.asyncDispose]() {
         await ctx.fiber.dispose()
         await rm(root, { recursive: true, force: true })
@@ -39,7 +39,7 @@ describe('Session working directories', () => {
     await using f = await fixture()
     const child = join(f.root, 'child')
     await mkdir(child)
-    const sibling = await f.harness.create(brandString<SessionId>('sibling'), {}, { cwd: f.root })
+    const sibling = await f.komova.create(brandString<SessionId>('sibling'), {}, { cwd: f.root })
     await expect(f.ctx.workingDirectory.set(f.agent, 'child')).resolves.toBe(child)
     expect(f.ctx.workingDirectory.get(f.agent.session)).toBe(child)
     expect(f.ctx.workingDirectory.get(sibling.session)).toBe(f.root)
@@ -47,7 +47,7 @@ describe('Session working directories', () => {
     expect(f.agent.session.snapshotEvents()).toContainEqual(expect.objectContaining({
       type: 'workspace-root/change', data: { cwd: child },
     }))
-    const messages = f.harness.claim(f.agent, 'next-step', 1)
+    const messages = f.komova.claim(f.agent, 'next-step', 1)
     expect(messages).toEqual([expect.objectContaining({
       role: 'user',
       content: [{ type: 'text', text: `The working directory changed from ${JSON.stringify(f.root)} to ${JSON.stringify(child)}.` }],
@@ -100,7 +100,7 @@ describe('Session working directories', () => {
     await f.ctx.workingDirectory.set(f.agent, child, undefined, { id: 'build', cwd: '/srv/app' })
     expect(changes()).toEqual([{ cwd: child, host: { id: 'build', cwd: '/srv/app' } }])
     // The Session's tool calls use the host's directory from now on, so the local move queues no notice.
-    expect(f.harness.claim(f.agent, 'next-step', 0)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 0)).toEqual([])
     // A host and directory the Session already has record nothing.
     await f.ctx.workingDirectory.set(f.agent, child, undefined, { id: 'build', cwd: '/srv/app' })
     expect(changes()).toHaveLength(1)
@@ -113,7 +113,7 @@ describe('Session working directories', () => {
     // The same directory on another host is a change too.
     await f.ctx.workingDirectory.set(f.agent, child, undefined, { id: 'ci', cwd: '/srv/other' })
     expect(changes().at(-1)).toEqual({ cwd: child, host: { id: 'ci', cwd: '/srv/other' } })
-    expect(f.harness.claim(f.agent, 'next-step', 2)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 2)).toEqual([])
     await f.ctx.workingDirectory.set(f.agent, child, undefined, null)
     expect(f.ctx.workingDirectory.host(session)).toBeUndefined()
     // The local host alone records the selection that a directory move would also record.
@@ -148,7 +148,7 @@ describe('Session working directories', () => {
     expect(f.ctx.workingDirectory.get(session)).toBe(f.root)
     expect(f.ctx.workingDirectory.host(session)).toEqual({ id: 'build', cwd: '/srv/app' })
     // A selection queues no notice; only a directory move does.
-    expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([])
     await f.ctx.workingDirectory.setHost(f.agent, { id: 'build', cwd: '/srv/other' })
     expect(changes().at(-1)).toEqual({ cwd: f.root, host: { id: 'build', cwd: '/srv/other' } })
     // The recorded selection is unchanged, so nothing is recorded.
@@ -157,7 +157,7 @@ describe('Session working directories', () => {
     await f.ctx.workingDirectory.setHost(f.agent, null)
     expect(changes().at(-1)).toEqual({ cwd: f.root })
     expect(f.ctx.workingDirectory.host(session)).toBeUndefined()
-    expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([])
   })
 
   it('selects an execution host while the Session\'s directory is missing, and records the directory as the log holds it', async () => {
@@ -252,10 +252,10 @@ describe('Session working directories', () => {
     const child = join(f.root, 'temporary')
     await mkdir(child)
     await f.ctx.workingDirectory.set(f.agent, child)
-    f.harness.claim(f.agent, 'next-step', 1)
+    f.komova.claim(f.agent, 'next-step', 1)
     await rm(child, { recursive: true })
     await expect(f.ctx.workingDirectory.ensure(f.agent)).resolves.toBe(f.root)
-    expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([expect.objectContaining({
+    expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([expect.objectContaining({
       content: [{ type: 'text', text: `The working directory ${JSON.stringify(child)} is unavailable. The working directory is now ${JSON.stringify(f.root)}.` }],
     })])
   })
@@ -264,7 +264,7 @@ describe('Session working directories', () => {
     await using f = await fixture()
     const origin = join(f.root, 'original')
     await mkdir(origin)
-    const agent = await f.harness.create(brandString<SessionId>('removed-origin'), {}, { cwd: origin })
+    const agent = await f.komova.create(brandString<SessionId>('removed-origin'), {}, { cwd: origin })
     await rm(origin, { recursive: true })
     await expect(f.ctx.workingDirectory.ensure(agent)).rejects.toThrow('directory does not exist')
     await expect(f.ctx.workingDirectory.ensure(agent)).rejects.toMatchObject({
@@ -327,7 +327,7 @@ describe('Session working directories', () => {
       { cwd: f.root, host: selected },
     ])
     expect(f.ctx.workingDirectory.host(session)).toEqual(selected)
-    expect(f.harness.claim(f.agent, 'next-step', 0)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 0)).toEqual([])
   })
 
   it('moves the local directory of a Session on an execution host without a notice, and reports a local move', async () => {
@@ -342,10 +342,10 @@ describe('Session working directories', () => {
     await f.ctx.workingDirectory.set(f.agent, f.root, undefined, selected)
     await f.ctx.workingDirectory.set(f.agent, other, undefined, selected)
     expect(f.ctx.workingDirectory.get(session)).toBe(other)
-    expect(f.harness.claim(f.agent, 'next-step', 0)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 0)).toEqual([])
     // A move that selects the local machine reports the directory its tool calls use from then on.
     await f.ctx.workingDirectory.set(f.agent, child, undefined, null)
-    expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([expect.objectContaining({
+    expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([expect.objectContaining({
       content: [{ type: 'text', text: `The working directory changed from ${JSON.stringify(other)} to ${JSON.stringify(child)}.` }],
     })])
   })
@@ -402,12 +402,12 @@ describe('Session working directories', () => {
     await using f = await fixture()
     await f.ctx.workingDirectory.ensure(f.agent)
     await f.ctx.workingDirectory.set(f.agent, f.root)
-    expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([])
+    expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([])
   })
 
   it('uses and records the configured launch fallback for a Session without origin metadata', async () => {
     await using f = await fixture()
-    const agent = await f.harness.create(brandString<SessionId>('without-origin'))
+    const agent = await f.komova.create(brandString<SessionId>('without-origin'))
     const fallback = f.ctx.workingDirectory.defaultDirectory
     await expect(f.ctx.workingDirectory.ensure(agent)).resolves.toBe(fallback)
     expect(agent.session.snapshotEvents()).toContainEqual(expect.objectContaining({
@@ -421,15 +421,15 @@ describe('Session working directories', () => {
 
   it('recovers a Session without origin metadata to its configured default', async () => {
     await using f = await fixture(root => ({ defaultDirectory: root }))
-    const agent = await f.harness.create(brandString<SessionId>('fallback-recovery'))
+    const agent = await f.komova.create(brandString<SessionId>('fallback-recovery'))
     const temporary = join(f.root, 'temporary')
     await mkdir(temporary)
     await f.ctx.workingDirectory.set(agent, temporary)
-    f.harness.claim(agent, 'next-step', 1)
+    f.komova.claim(agent, 'next-step', 1)
     await rm(temporary, { recursive: true })
     await expect(f.ctx.workingDirectory.ensure(agent)).resolves.toBe(f.root)
     expect(agent.session.header.cwd).toBeUndefined()
-    expect(f.harness.claim(agent, 'next-step', 1)).toEqual([expect.objectContaining({
+    expect(f.komova.claim(agent, 'next-step', 1)).toEqual([expect.objectContaining({
       content: [{ type: 'text', text: `The working directory ${JSON.stringify(temporary)} is unavailable. The working directory is now ${JSON.stringify(f.root)}.` }],
     })])
   })
@@ -459,7 +459,7 @@ describe('Session working directories', () => {
       await expect(queued).resolves.toBe(join(f.root, 'second'))
       expect(f.agent.session.snapshotEvents().filter(event => event.type === 'workspace-root/change'))
         .toEqual([expect.objectContaining({ data: { cwd: join(f.root, 'second') } })])
-      expect(f.harness.claim(f.agent, 'next-step', 1)).toHaveLength(1)
+      expect(f.komova.claim(f.agent, 'next-step', 1)).toHaveLength(1)
     } finally {
       release.resolve(undefined)
       await Promise.allSettled([cancelled, rejection])
@@ -501,7 +501,7 @@ describe('Session working directories', () => {
       await disposal
       expect(disposed).toBe(true)
       expect(f.agent.session.snapshotEvents().filter(event => event.type === 'workspace-root/change')).toEqual([])
-      expect(f.harness.claim(f.agent, 'next-step', 1)).toEqual([])
+      expect(f.komova.claim(f.agent, 'next-step', 1)).toEqual([])
       await expect(directories.ensure(f.agent)).rejects.toThrow('working-directory service disposed')
       await expect(directories.ensure(f.agent)).rejects.toMatchObject({ name: 'WorkingDirectoryError', code: 'WORKING_DIRECTORY_UNAVAILABLE' })
       expect(probe).toHaveBeenCalledOnce()

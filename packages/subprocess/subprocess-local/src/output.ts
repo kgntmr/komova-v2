@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { closeSync, mkdtempSync, openSync, rmdirSync, unlinkSync, writeSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import type { CollectedOutput } from '@deepseek-ai/dsh-subprocess'
+import type { CollectedOutput } from '@komova/kmv-subprocess'
 
 /**
  * Receives one spill failure so the owner can log it through its own logger.
@@ -33,7 +33,7 @@ let defaultSpillDir: string | undefined
  * spill failure leaves the in-memory tail available. Keep completed output for recovery after exit.
  */
 function privateSpillDir(): string {
-  defaultSpillDir ??= mkdtempSync(join(tmpdir(), 'dsh-subprocess-'))
+  defaultSpillDir ??= mkdtempSync(join(tmpdir(), 'kmv-subprocess-'))
   return defaultSpillDir
 }
 
@@ -56,7 +56,7 @@ process.once('exit', () => {
  * @param label - the failed stream label.
  */
 function reportSpillFailureToStderr(error: unknown, label: string): void {
-  process.stderr.write(`dsh-subprocess-local: ${label} spill failed; only the in-memory tail is retained: ${String(error)}\n`)
+  process.stderr.write(`kmv-subprocess-local: ${label} spill failed; only the in-memory tail is retained: ${String(error)}\n`)
 }
 
 /**
@@ -196,7 +196,7 @@ export class OutputCollector {
         // process did not create.
         const file = join(
           spill.dir,
-          `dsh-subprocess-${process.pid}-${++spillCounter}-${randomBytes(6).toString('hex')}-${this.label}.log`,
+          `kmv-subprocess-${process.pid}-${++spillCounter}-${randomBytes(6).toString('hex')}-${this.label}.log`,
         )
         const fd = openSync(file, 'wx', 0o600)
         this.spillFile = file
@@ -214,7 +214,7 @@ export class OutputCollector {
       } catch (reporterFailure) {
         // The reporter runs inside the stream listener too; a failing logger
         // must not become the uncaught exception this path exists to prevent.
-        process.stderr.write(`dsh-subprocess-local: spill failure reporter threw: ${String(reporterFailure)}\n`)
+        process.stderr.write(`kmv-subprocess-local: spill failure reporter threw: ${String(reporterFailure)}\n`)
       }
     }
   }

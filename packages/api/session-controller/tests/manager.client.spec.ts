@@ -4,16 +4,16 @@
  */
 
 import { describe, expect, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { ok, type RemoteMock } from '@deepseek-ai/dsh-remote-mock'
+import { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-api-remotes/client'
+import type { SubagentAddress } from '@komova/kmv-subagent/client'
+import { SessionSeq } from '@komova/kmv-session/types'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { ok, type RemoteMock } from '@komova/kmv-remote-mock'
 import {
   createClientTest, type ClientTestFixtures, webApp,
-} from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
-import type {} from '@deepseek-ai/dsh-session-title/client'
+} from '@komova/kmv-client-test-runtime/src/assembly/index.ts'
+import type {} from '@komova/kmv-session-title/client'
 import { SessionManager } from '../src/client/sessions/manager.ts'
 import { ClientSessions } from '../src/client/sessions/service.ts'
 import type { SessionRemotes } from '../src/client/sessions/remotes.ts'
@@ -24,7 +24,7 @@ import { FOLLOW, err, followScript, sessionWorld } from './remote/session.client
 const S1 = 'fk-m1' as SessionId
 const S2 = 'fk-m2' as SessionId
 /** Gateway Client cone used by the subagent-catalog and connected-generation cases. */
-const API_ROSTER = webApp.closure(['@deepseek-ai/dsh-api-gateway'])
+const API_ROSTER = webApp.closure(['@komova/kmv-api-gateway'])
 const it = createClientTest({ roster: API_ROSTER })
 
 type SummaryOver = Partial<{
@@ -1327,7 +1327,7 @@ describe('remaining branches', () => {
   it('ignores Host status and error events for sessions without an instance', ({ mock, remote }) => {
     const manager = makeManager(mock, remote)
     manager.handleSessionStatus(S2, true)
-    manager.handleSessionError(S2, '无实例')
+    manager.handleSessionError(S2, '无inst')
   })
 
   it('keeps list-entry identity for unchanged rows across an unrelated list change', async ({ mock, remote }) => {

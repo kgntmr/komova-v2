@@ -1,5 +1,5 @@
 /** Browser requests to the Host import routes: one export archive to upload, or an import from the signed-in account. */
-import type { AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountClientMetadata } from '@komova/kmv-komova-account/types'
 import { ACCOUNT_ROUTE, UPLOAD_ROUTE } from '../protocol.ts'
 import type {
   DeepseekChatImportFailureReason, DeepseekChatImportLine, DeepseekChatImportResponse, DeepseekChatImportResult, DeepseekChatImportSkip,
@@ -26,7 +26,7 @@ type PageTransportFetch = (input: string | URL, init: RequestInit) => Promise<Re
 
 /** Page global carrying the shell transport, absent in the served web app. */
 interface PageTransportGlobal {
-  __DSH_TRANSPORT__?: { fetch?: PageTransportFetch }
+  __KMV_TRANSPORT__?: { fetch?: PageTransportFetch }
 }
 
 /** One decoded answer step: streamed progress, the outcome, or a line that is not a valid line value. */
@@ -117,7 +117,7 @@ function createAnswerCollector(onProgress: (progress: ImportProgress) => void): 
 /**
  * Send one archive and follow the streamed answer to its outcome line.
  * A page whose Host runs in another execution context supplies the pre-boot
- * `__DSH_TRANSPORT__.fetch` carrier, which carries the body and the streamed
+ * `__KMV_TRANSPORT__.fetch` carrier, which carries the body and the streamed
  * answer over its own channel; that carrier reports no byte progress. Served
  * pages send the archive with XMLHttpRequest, so the browser streams it from
  * disk and reports upload progress.
@@ -134,16 +134,16 @@ export function uploadArchive(
   signal: AbortSignal,
 ): Promise<UploadAnswer> {
   const url = new URL(`${UPLOAD_ROUTE}?${new URLSearchParams({ workspaceId }).toString()}`, document.baseURI)
-  const carrier = (globalThis as PageTransportGlobal).__DSH_TRANSPORT__?.fetch
+  const carrier = (globalThis as PageTransportGlobal).__KMV_TRANSPORT__?.fetch
   if (carrier === undefined) return sendWithXhr(file, url, onProgress, signal)
   onProgress({ phase: 'reading' })
   return sendWithFetch(carrier, url, { method: 'POST', body: file, headers: { 'content-type': 'application/octet-stream' }, signal }, onProgress)
 }
 
 /**
- * Ask the Host to import the signed-in DeepSeek account's chat history and
+ * Ask the Host to import the signed-in Komova account's chat history and
  * follow the streamed answer to its outcome line. The request goes through
- * the shell's `__DSH_TRANSPORT__.fetch` carrier when the page has one, and
+ * the shell's `__KMV_TRANSPORT__.fetch` carrier when the page has one, and
  * through the browser's `fetch` otherwise.
  * @param workspaceId - Workspace receiving the Sessions.
  * @param client - identity of this UI, which the Host's account service sends with its requests.
@@ -157,7 +157,7 @@ export function importFromAccount(
   onProgress: (progress: ImportProgress) => void,
   signal: AbortSignal,
 ): Promise<UploadAnswer> {
-  const carrier = (globalThis as PageTransportGlobal).__DSH_TRANSPORT__?.fetch ?? ((input, init) => fetch(input, init))
+  const carrier = (globalThis as PageTransportGlobal).__KMV_TRANSPORT__?.fetch ?? ((input, init) => fetch(input, init))
   onProgress({ phase: 'requesting' })
   return sendWithFetch(carrier, new URL(ACCOUNT_ROUTE, document.baseURI), {
     method: 'POST', body: JSON.stringify({ workspaceId, client }), headers: { 'content-type': 'application/json' }, signal,

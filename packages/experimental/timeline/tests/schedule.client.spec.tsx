@@ -6,11 +6,11 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { Schedule } from '../src/client/Schedule.tsx'
 import { ReportDetails } from '../src/client/ReportDetails.tsx'
 import type { ViewState } from '../src/client/store.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { reportSchema } from '../src/records.ts'
 import type { IntervalReport, TimelineView } from '../src/records.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@komova/kmv-client-ui-primitives/client', () => ({
   Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props} />,
   IconChevronLeftOutlineRegular: () => <span />,
   IconChevronRightOutlineRegular: () => <span />,
@@ -648,7 +648,7 @@ describe('the column timeline', () => {
     )
     expect(screen.getByText(/Interval at the time: 2m/)).toBeTruthy()
   })
-  it('titles the first report section 进展 in Chinese and keeps the other section titles', () => {
+  it('titles the first report section Progress in Chinese and keeps the other section titles', () => {
     const detailed = reportSchema.parse({
       ...report,
       summary: {
@@ -664,11 +664,11 @@ describe('the column timeline', () => {
         openReport={vi.fn()}
         back={vi.fn()}
         annotate={vi.fn()}
-        t={key => zh[key as keyof typeof zh] ?? key}
+        t={key => en[key as keyof typeof en] ?? key}
       />,
     )
     expect(screen.getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
-      '进展', '待定事项', '你可以做的事',
+      'Progress', 'Open questions', 'Things you can do',
     ])
   })
   it('titles report details by level and shows durations like the report blocks', () => {

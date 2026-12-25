@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import WebRuntime, {
   WebError,
   type WebFetchProvider,
@@ -7,7 +7,7 @@ import WebRuntime, {
   type WebSearchProvider,
   type WebSearchRequest,
   type WebSearchResult,
-} from '@deepseek-ai/dsh-web'
+} from '@komova/kmv-web'
 
 /** A scripted search provider for contract tests. */
 function makeSearchProvider(
@@ -81,7 +81,7 @@ describe('WebRuntime provider listing', () => {
     expect(web.listProviders()).toEqual({ search: [], fetch: [] })
     web.registerSearchProvider({ ...makeSearchProvider('b', available, () => Promise.resolve(searchResult('b'))), title: 'B search' })
     const disposeA = web.registerSearchProvider(makeSearchProvider('a', unavailable, () => Promise.resolve(searchResult('a'))))
-    const description = { en: 'Fetches from this machine.', zh: '本机获取' }
+    const description = { en: 'Fetches from this machine.' }
     web.registerFetchProvider({ ...makeFetchProvider('http', available, fetchResult('http')), title: 'Direct fetch', description })
     expect(web.listProviders()).toEqual({
       search: [{ id: 'b', title: 'B search' }, { id: 'a' }],
@@ -209,7 +209,7 @@ describe('WebRuntime execution resolution', () => {
       return web
     }
 
-    it.each(['deepseek-official', 'deepseek-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
+    it.each(['deepseek-official', 'komova-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
       const web = await mountDeepSeek()
       await expect(web.search({ query: 'q', llmProvider })).resolves.toMatchObject({ content: 'messages' })
     })
@@ -422,7 +422,7 @@ describe('WebRuntime fetch readiness', () => {
 })
 
 describe('WebError', () => {
-  it('is a HarnessError carrying its code', () => {
+  it('is a KomovaError carrying its code', () => {
     const error = new WebError('boom', 'WEB_INVALID_URL')
     expect(error.code).toBe('WEB_INVALID_URL')
     expect(error.name).toBe('WebError')

@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
 
 import { ChatViewport } from '../src/client/chat/use-chat-viewport.ts'
 import type { ProcessGroupData } from '../src/client/contract/process-groups.ts'
-import type { InboxState } from '@deepseek-ai/dsh-agent/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { GlobalStandardProps, PropsRenderFactories, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { InboxState } from '@komova/kmv-agent/types'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm/types'
+import type { GlobalStandardProps, PropsRenderFactories, PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useEffect, useMemo } from 'react'
-import { useMarkdownDelegate, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useMarkdownDelegate, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget } from '@komova/kmv-client-ui-primitives/client'
 import type {
   AssistantMessageNode, ChatFlowHookContext, ChatFlowOwnerProps, ChatFlowSlotProps,
   ChatNode, ChatNodeHookContext, ChatNodeOwnerProps, ChatSnapshot, UserActionOwnerProps, UserBeforeOwnerProps,
@@ -18,32 +18,31 @@ import type {
   ModelRetryNode, StartedToolCall, SteeringMessageNode,
   ToolCallBlock, ToolResultNode, TurnErrorNode, TurnMaxTokensNode,
   TranscriptViewMode, UserContentInput, UserMessageNode,
-} from '@deepseek-ai/dsh-client-ui-chat/client'
+} from '@komova/kmv-client-ui-chat/client'
 import type {
   SessionListState, SessionSnapshot,
-} from '@deepseek-ai/dsh-api-session-controller/client'
+} from '@komova/kmv-api-session-controller/client'
 import type {
   ConversationFocus, ConversationGroupedView,
   ConversationSnapshot, ConversationViewSnapshotStore, GroupKey, GroupSnapshot,
   MessageImagesOwnerProps, NodeKey, TurnLocation,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { KeyedSnapshotSelectorHook, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { ConnectionState } from '@deepseek-ai/dsh-client-connection/client'
-import { EMPTY_CONVERSATION_SNAPSHOT } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-client-ui-conversation/client'
+import type { WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
+import { SessionSeq, type SessionId } from '@komova/kmv-session/types'
+import type { SessionStatusSnapshot } from '@komova/kmv-client-ui-session-status/client'
+import type { KeyedSnapshotSelectorHook, SnapshotSelectorHook } from '@komova/kmv-client-ui-slots/client'
+import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@komova/kmv-client-test-runtime'
+import { createSnapshotStore, type ObservableSnapshot } from '@komova/kmv-client-store'
+import type { ConnectionState } from '@komova/kmv-client-connection/client'
+import { EMPTY_CONVERSATION_SNAPSHOT } from '@komova/kmv-client-ui-conversation/client'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { createChatStore } from '../src/client/stores.ts'
 import { derivePresentationPolicy, type CollapseTiming, type FoldedReplies } from '../src/client/presentation-policy.ts'
 import { CHAT_FLOW_INJECT, CHAT_NODE_INJECT } from '../src/client/apply.ts'
 import { ChatView } from '../src/client/chat/ChatView.tsx'
 import { ChatFlow } from '../src/client/chat/ChatFlow.tsx'
-import { en, zh, pt } from '../src/client/locale.ts'
+import { en } from '../src/client/locale.ts'
 import { AssistantNodeView } from '../src/client/chat/AssistantNodeView.tsx'
 import { CommandNodeView, ManualCompactionNodeView } from '../src/client/chat/CommandNodeView.tsx'
 import {
@@ -86,7 +85,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 // Keyless create() persists under the bare declared key; clear between cases
-// so one harness's selection cannot rehydrate into the next.
+// so one komova's selection cannot rehydrate into the next.
 beforeEach(() => {
   localStorage.clear()
   installTurnNavigatorObserver()
@@ -141,7 +140,7 @@ function makeSessionSource(init: Partial<TestSessionSnapshot> = {}) {
 }
 
 type ChatSlice = Omit<ChatFixtureInput, 'turnEndReasons'>
-type HarnessUpdate = ChatSlice & Partial<TestSessionSnapshot> & { readonly chat?: ChatSnapshot }
+type KomovaUpdate = ChatSlice & Partial<TestSessionSnapshot> & { readonly chat?: ChatSnapshot }
 
 /** Scripted Chat target source, independent from Session lifecycle state. */
 function makeChatSource(init: ChatSlice = {}, snapshot?: ChatSnapshot) {
@@ -202,7 +201,7 @@ const retry = (seq: number): ModelRetryNode => ({
   retryState: 'scheduled',
   provider: 'mock', mode: 'normal', policyKey: 'mock-normal',
   retry: 1, maxRetries: 2, delayMs: 450,
-  failure: { code: 'TRANSPORT', message: '连接被重置' },
+  failure: { code: 'TRANSPORT', message: 'Connect被重置' },
 })
 const turnError = (seq: number, code?: string): TurnErrorNode => ({
   kind: 'turn-error', seq, time: seq * 1_000, turn: 1, step: 0,
@@ -271,7 +270,7 @@ type ImageRenderer = (owner: MessageImagesOwnerProps) => React.ReactNode
 declare const userChainDispatch: PropsRenderSlots<'conversation.chat.user.before'>['renderSlotChain']
 type UserChainRenderer = typeof userChainDispatch<'conversation.chat.user.before'>
 type UserChainState = { readonly renderer: UserChainRenderer | undefined }
-type HarnessStandardProps = ChatViewSlotProps & PropsRenderFactories & Pick<React.ComponentProps<typeof AssistantNodeView>, 'fileMentions'>
+type KomovaStandardProps = ChatViewSlotProps & PropsRenderFactories & Pick<React.ComponentProps<typeof AssistantNodeView>, 'fileMentions'>
 
 function isImageOwner(owner: object): owner is MessageImagesOwnerProps {
   return 'images' in owner && Array.isArray(owner.images)
@@ -288,8 +287,8 @@ const renderCommandSlot: React.ComponentProps<typeof CommandNodeView>['renderSlo
   (_key, _owner, opts) => opts?.fallback ?? null
 const renderTurnTailSlot: React.ComponentProps<typeof TurnTailNodeView>['renderSlot'] = () => null
 
-function HarnessChatFlow({ standard, owner, hookContext, renderSlot, useConnectionState }: {
-  readonly standard: HarnessStandardProps
+function KomovaChatFlow({ standard, owner, hookContext, renderSlot, useConnectionState }: {
+  readonly standard: KomovaStandardProps
   readonly owner: ChatFlowOwnerProps
   readonly hookContext: ChatFlowHookContext
   readonly renderSlot: ChatFlowSlotProps['renderSlot']
@@ -304,7 +303,7 @@ function HarnessChatFlow({ standard, owner, hookContext, renderSlot, useConnecti
     useConnectionState={useConnectionState} />
 }
 
-function HarnessUserOrigin({ useRenderer, owner, options }: {
+function KomovaUserOrigin({ useRenderer, owner, options }: {
   readonly useRenderer: SnapshotSelectorHook<UserChainState>
   readonly owner: UserBeforeOwnerProps
   readonly options: Parameters<UserChainRenderer>[2]
@@ -313,11 +312,11 @@ function HarnessUserOrigin({ useRenderer, owner, options }: {
   return renderer?.('conversation.chat.user.before', owner, options) ?? options?.fallback ?? null
 }
 
-function HarnessChatNode({
+function KomovaChatNode({
   standard, owner, hookContext, compaction, usePerformanceUsage, toolOwners, fallback, renderAssistantSlot, renderUserChain,
   renderUserActions,
 }: {
-  readonly standard: HarnessStandardProps
+  readonly standard: KomovaStandardProps
   readonly owner: RoutedChatNodeOwner
   readonly hookContext: ChatNodeHookContext
   readonly usePerformanceUsage: React.ComponentProps<typeof TurnTailNodeView>['usePerformanceUsage']
@@ -387,8 +386,8 @@ function HarnessChatNode({
   }
 }
 
-function makeHarness(
-  init: HarnessUpdate = {},
+function makeKomova(
+  init: KomovaUpdate = {},
   sessionOverrides: Partial<TestSessionSnapshot> = {},
   chatSnapshot?: ChatSnapshot,
   listed: SessionListState['byId'] = {},
@@ -459,14 +458,14 @@ function makeHarness(
   const openCompaction = vi.fn<(seq: number, signal: AbortSignal) => Promise<string | null>>(async () => null)
   const compactionPreview = createSnapshotStore(true)
   const compaction = { openCompaction, useCompactionPreview: bindSnapshotSelector(compactionPreview) }
-  // Rows and the harness must observe the same chat-store instance.
+  // Rows and Komova must observe the same chat-store instance.
   const chat = createChatStore().create()
   const transcriptView = createSnapshotStore<TranscriptViewMode>('compact')
   const collapseTiming = createSnapshotStore<CollapseTiming>('completion')
   const foldedReplies = createSnapshotStore<FoldedReplies>('all')
   const performanceUsage = createSnapshotStore<'compact' | 'detailed'>('detailed')
   const originRenderer = createSnapshotStore<UserChainState>({ renderer: undefined })
-  const t = makeTranslate(zh, commonZh)
+  const t = makeTranslate(en, commonEn)
   const toolOwners: ToolOwner[] = []
   const usePerformanceUsage = bindSnapshotSelector(performanceUsage)
   const useOriginRenderer = bindSnapshotSelector(originRenderer)
@@ -482,7 +481,7 @@ function makeHarness(
     name === 'conversation.chat.message.images' ? renderImages(name, owner, options) : renderReasoningSlot(name, owner, options)
   const renderNodeSlot: NodeRenderer = (key, owner, opts) => {
     if (nodeSlotOverride !== undefined) return nodeSlotOverride(key, owner, opts)
-    return <HarnessChatNode compaction={compaction} standard={props} owner={owner}
+    return <KomovaChatNode compaction={compaction} standard={props} owner={owner}
       hookContext={opts.hookContext} usePerformanceUsage={usePerformanceUsage}
       toolOwners={toolOwners} fallback={opts.fallback} renderAssistantSlot={renderAssistantSlot}
       renderUserChain={renderUserChain} renderUserActions={renderUserActions} />
@@ -506,7 +505,7 @@ function makeHarness(
   }) as PropsRenderSlots<'conversation.chat.user-actions'>['renderSlot']
   const renderUserChain: PropsRenderSlots<'conversation.chat.user.before'>['renderSlotChain'] = (key, owner, opts) => {
     if (key !== 'conversation.chat.user.before') throw new Error(`Undeclared user chain: ${key}`)
-    return <HarnessUserOrigin useRenderer={useOriginRenderer} owner={owner as UserBeforeOwnerProps} options={opts} />
+    return <KomovaUserOrigin useRenderer={useOriginRenderer} owner={owner as UserBeforeOwnerProps} options={opts} />
   }
   const renderFactorySlot: PropsRenderFactories['renderFactorySlot'] = (name, owner) => {
     if (name !== 'conversation.chat.user.content') throw new Error(`Unexpected Chat Factory: ${name}`)
@@ -532,7 +531,7 @@ function makeHarness(
     if ('renderSlot' in owner || 'useStore' in owner || 'actions' in owner) {
       throw new Error('Flow owner data must not replace its rendering or store authority')
     }
-    return <HarnessChatFlow standard={props} owner={owner} hookContext={opts.hookContext} renderSlot={renderFlowSlot}
+    return <KomovaChatFlow standard={props} owner={owner} hookContext={opts.hookContext} renderSlot={renderFlowSlot}
       useConnectionState={useConnectionState} />
   }
   // SessionProvider seat arrives with the session-scope child declaration;
@@ -540,7 +539,7 @@ function makeHarness(
   const connection = createSnapshotStore<ConnectionState | undefined>('connected')
   const useConnectionState = bindSnapshotSelector(connection)
   const SessionProviderStub: ChatViewSlotProps['SessionProvider'] = ({ children }) => <>{children}</>
-  const props: HarnessStandardProps = {
+  const props: KomovaStandardProps = {
     fileDrag,
     resolveFilePath: vi.fn((path: string) => path),
     renderFactorySlot,
@@ -606,7 +605,7 @@ function makeHarness(
     fileMentions: () => undefined,
     t,
   }
-  const set = (next: HarnessUpdate): void => {
+  const set = (next: KomovaUpdate): void => {
     const {
       chat: explicitChat, nodes, partial, runningCalls, turnTimings, turnEnds,
       ...sessionUpdate
@@ -648,7 +647,7 @@ function makeHarness(
   }
 }
 
-function makeCompletionHarness(mode: TranscriptViewMode, timing: CollapseTiming = 'completion') {
+function makeCompletionKomova(mode: TranscriptViewMode, timing: CollapseTiming = 'completion') {
   const nodes = [
     userInTurn(1, 'old question', 1), reasoningAssistant(2, 'old analysis', 1, 1),
     assistant(3, 'old answer', 1, 2),
@@ -666,7 +665,7 @@ function makeCompletionHarness(mode: TranscriptViewMode, timing: CollapseTiming 
     turnTimings: new Map([[1, { startTime: 0 }], [2, { startTime: 5_000 }], ...nextTurn ? [[3, { startTime: 9_000 }] as const] : []]),
     turnEnds: new Map(closed ? [[1, 4], [2, 8]] : [[1, 4]]),
   }))
-  const h = makeHarness({ chat: project(false) }, { running: true })
+  const h = makeKomova({ chat: project(false) }, { running: true })
   h.setGrouped(groups)
   h.setTranscriptView(mode)
   h.setCollapseTiming(timing)
@@ -772,7 +771,7 @@ function formatRunDuration(ms: number, t: Parameters<typeof durationParts>[1]): 
 describe('Chat node rendering', () => {
 
   it('adapts Markdown targets with the original Session and resolves file paths when each gesture begins', () => {
-    const h = makeHarness()
+    const h = makeKomova()
     const opened = vi.fn()
     let directory = '/workspace'
     h.props.useContextMenu = contextMenuHook(opened)
@@ -807,7 +806,7 @@ describe('Chat node rendering', () => {
   })
 
   it('opens Markdown references to unmodified files with line navigation', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'explain'), assistant(2, '[source](src/index.ts#L24-L30)', 1)],
       turnEnds: new Map([[1, 2]]),
     })
@@ -820,7 +819,7 @@ describe('Chat node rendering', () => {
     const wrote = (seq: number, callId: string): ToolResultNode => ({
       ...toolResult(seq, callId, 'write'),
     })
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'build it'),
         assistant(2, 'writing `report.html` now', 1),
@@ -838,7 +837,7 @@ describe('Chat node rendering', () => {
         if (value !== 'report.html') return undefined
         return {
           open: () => { void h.openFile(`for-seq-${String(owner.seq)}/site/report.html`) },
-          label: '打开 site/report.html',
+          label: 'Open site/report.html',
           title: 'site/report.html',
           contextMenuProps: getFileTriggerProps('site/report.html'),
         }
@@ -849,7 +848,7 @@ describe('Chat node rendering', () => {
     // narration stays inert code, and the unknown file resolves to nothing.
     const mentions = view.container.querySelectorAll('code button')
     expect(mentions).toHaveLength(1)
-    const mention = view.getByRole('button', { name: '打开 site/report.html' })
+    const mention = view.getByRole('button', { name: 'Open site/report.html' })
     expect(mention.getAttribute('title')).toBe('site/report.html')
     fireEvent.contextMenu(mention, { clientX: 12, clientY: 34 })
     expect(opened).toHaveBeenLastCalledWith({
@@ -868,16 +867,16 @@ describe('Chat node rendering', () => {
   })
 
   it('formatRunDuration localizes units and floors partial seconds', () => {
-    const t = makeTranslate(zh, commonZh)
-    expect(formatRunDuration(0, t)).toBe('0秒')
-    expect(formatRunDuration(-500, t)).toBe('0秒')
-    expect(formatRunDuration(15_999, t)).toBe('15秒')
-    expect(formatRunDuration(125_000, t)).toBe('2分5秒')
+    const t = makeTranslate(en, commonEn)
+    expect(formatRunDuration(0, t)).toBe('0s')
+    expect(formatRunDuration(-500, t)).toBe('0s')
+    expect(formatRunDuration(15_999, t)).toBe('15s')
+    expect(formatRunDuration(125_000, t)).toBe('2m5s')
     // The hour rolls at exactly 3600s, never at 60 displayed minutes.
-    expect(formatRunDuration(3_599_999, t)).toBe('59分59秒')
-    expect(formatRunDuration(3_600_000, t)).toBe('1小时0分0秒')
-    expect(formatRunDuration(3_903_000, t)).toBe('1小时5分3秒')
-    expect(formatRunDuration(7_261_000, t)).toBe('2小时1分1秒')
+    expect(formatRunDuration(3_599_999, t)).toBe('59m59s')
+    expect(formatRunDuration(3_600_000, t)).toBe('1h 0m 0s')
+    expect(formatRunDuration(3_903_000, t)).toBe('1h 5m 3s')
+    expect(formatRunDuration(7_261_000, t)).toBe('2h 1m 1s')
   })
 
   it('formatRunDuration uses the English hour template', () => {
@@ -895,7 +894,7 @@ describe('ChatView', () => {
       unobserve(): void {}
       disconnect(): void {}
     })
-    const h = makeHarness({}, {}, chatSnapshotFixture({ nodes: [user(1, 'hello')] }))
+    const h = makeKomova({}, {}, chatSnapshotFixture({ nodes: [user(1, 'hello')] }))
     const view = render(<h.ChatView {...h.props} />)
     const frame = view.container.firstElementChild as HTMLElement
     const layer = frame.querySelector('[data-chat-aside]') as HTMLElement
@@ -910,7 +909,7 @@ describe('ChatView', () => {
 
   it('renders only referenced Nodes without deleting unreferenced Node data', () => {
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'included'), user(2, 'omitted')] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const [included, omitted] = snapshot.order
     if (included === undefined || omitted === undefined) throw new Error('expected two Nodes')
     const groupStore = new ConversationGroupStore<ProcessGroupData>()
@@ -928,7 +927,7 @@ describe('ChatView', () => {
 
   it('keeps grouped Node instances mounted across presentation modes and group data updates', () => {
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'outside'), userInTurn(2, 'inside', 1)] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const [outside, inside] = snapshot.order.map(key => ({ kind: 'node' as const, key: key as NodeKey }))
     if (outside === undefined || inside === undefined) throw new Error('expected two Nodes')
     const key = 'process' as GroupKey
@@ -1000,7 +999,7 @@ describe('ChatView', () => {
       turnTimings: new Map([[1, { startTime: 0 }], [2, { startTime: 8_000 }]]),
       turnEnds: new Map(closed ? [[1, 7], [2, 11]] : [[1, 7]]),
     }))
-    const h = makeHarness({ chat: project(false) }, { running: true })
+    const h = makeKomova({ chat: project(false) }, { running: true })
     h.setGrouped(groups)
     const view = render(<h.ChatView {...h.props} />)
     const roots = [...view.container.querySelectorAll<HTMLElement>('[data-chat-group-key]')]
@@ -1040,7 +1039,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard', 'detailed', 'verbose'] as const)(
     'defaults %s to completion-time historical presentation without motion', (mode) => {
-      const h = makeCompletionHarness(mode)
+      const h = makeCompletionKomova(mode)
       const view = render(<h.ChatView {...h.props} />)
       const roots = [...view.container.querySelectorAll<HTMLElement>('[data-chat-group-key]')]
       expect(roots).toHaveLength(2)
@@ -1060,7 +1059,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard', 'detailed', 'verbose'] as const)(
     'keeps only the latest completed Turn expanded with next-input timing in %s', (mode) => {
-      const h = makeCompletionHarness(mode, 'next-input')
+      const h = makeCompletionKomova(mode, 'next-input')
       const view = render(<h.ChatView {...h.props} />)
       const roots = [...view.container.querySelectorAll<HTMLElement>('[data-chat-group-key]')]
       expect(roots).toHaveLength(2)
@@ -1081,7 +1080,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard', 'detailed', 'verbose'] as const)(
     'restores the previous Turn to %s history when an ordinary next message is sent', (mode) => {
-      const h = makeCompletionHarness(mode, 'next-input')
+      const h = makeCompletionKomova(mode, 'next-input')
       const view = render(<h.ChatView {...h.props} />)
       act(() => { h.complete() })
       const previous = view.container.querySelector<HTMLElement>('[data-chat-group-key][data-chat-turn="2"]')!
@@ -1103,7 +1102,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard', 'detailed'] as const)(
     'retains manual open and closed choices when the latest %s Turn becomes history', (mode) => {
-      const h = makeCompletionHarness(mode, 'next-input')
+      const h = makeCompletionKomova(mode, 'next-input')
       const view = render(<h.ChatView {...h.props} />)
       act(() => { h.complete() })
       const root = view.container.querySelector<HTMLElement>('[data-chat-group-key][data-chat-turn="2"]')!
@@ -1129,7 +1128,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard', 'detailed', 'verbose'] as const)(
     'restores %s completion-time presentation immediately when timing changes', (mode) => {
-      const h = makeCompletionHarness(mode, 'next-input')
+      const h = makeCompletionKomova(mode, 'next-input')
       const view = render(<h.ChatView {...h.props} />)
       act(() => { h.complete() })
       const root = view.container.querySelector<HTMLElement>('[data-chat-group-key][data-chat-turn="2"]')!
@@ -1151,7 +1150,7 @@ describe('ChatView', () => {
 
   it.each(['compact', 'standard'] as const)(
     'closes a reader-opened running %s group from its height cap with next-input timing', (mode) => {
-      const h = makeCompletionHarness(mode, 'next-input')
+      const h = makeCompletionKomova(mode, 'next-input')
       const view = render(<h.ChatView {...h.props} />)
       const root = view.container.querySelector<HTMLElement>('[data-chat-group-key][data-chat-turn="2"]')!
       const header = root.querySelector<HTMLButtonElement>('[data-process-activity]')!
@@ -1167,7 +1166,7 @@ describe('ChatView', () => {
   )
 
   it('closes flat Detailed rows at full height and a reader-opened historical group from its cap', () => {
-    const h = makeCompletionHarness('detailed', 'next-input')
+    const h = makeCompletionKomova('detailed', 'next-input')
     const view = render(<h.ChatView {...h.props} />)
     act(() => { h.complete() })
     const root = view.container.querySelector<HTMLElement>('[data-chat-group-key][data-chat-turn="2"]')!
@@ -1203,7 +1202,7 @@ describe('ChatView', () => {
     }
     vi.stubGlobal('ResizeObserver', Observer)
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'inside')] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const key = 'observed-process' as GroupKey
     const groups = new ConversationGroupStore<ProcessGroupData>()
     const group: GroupSnapshot<ProcessGroupData> = {
@@ -1329,7 +1328,7 @@ describe('ChatView', () => {
 
   it('does not recalculate settled group titles when work-details mode changes', () => {
     const snapshot = chatSnapshotFixture({ nodes: Array.from({ length: 41 }, (_, index) => user(index + 1, `member ${index}`)) })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const groupStore = new ConversationGroupStore<ProcessGroupData>()
     const groups = snapshot.order.map((nodeKey, index): GroupSnapshot<ProcessGroupData> => ({
       key: `settled-${index}` as GroupKey,
@@ -1375,16 +1374,16 @@ describe('ChatView', () => {
   })
 
   it.each([
-    { counts: [], title: '正在分析请求' },
-    { counts: [{ kind: 'context', count: 2 }], title: '正在分析请求' },
-    { counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 1 }], title: '已读取文件并搜索代码，正在思考下一步' },
+    { counts: [], title: 'Analyzing the request' },
+    { counts: [{ kind: 'context', count: 2 }], title: 'Analyzing the request' },
+    { counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 1 }], title: 'Read files and SearchCode, thinking about the next step' },
     {
       counts: [{ kind: 'read', count: 3 }, { kind: 'search', count: 2 }, { kind: 'write', count: 1 }, { kind: 'commands', count: 1 }],
-      title: '已读取文件，已搜索代码，已写入文件等，正在思考下一步',
+      title: 'Read files，Searched code，Wrote files, etc., thinking about the next step',
     },
   ] as const)('titles a running group without a live tool from its completed work: $title', ({ counts, title }) => {
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'inside')] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const key = 'thinking-process' as GroupKey
     const groups = new ConversationGroupStore<ProcessGroupData>()
     groups.prepareAndInstall({
@@ -1408,7 +1407,7 @@ describe('ChatView', () => {
     vi.useFakeTimers()
     try {
       const snapshot = chatSnapshotFixture({ nodes: [user(1, 'inside')] })
-      const h = makeHarness({}, {}, snapshot)
+      const h = makeKomova({}, {}, snapshot)
       const key = 'thinking-then-tool' as GroupKey
       const groups = new ConversationGroupStore<ProcessGroupData>()
       const install = (summary: ProcessGroupData['summary']): void => {
@@ -1425,11 +1424,11 @@ describe('ChatView', () => {
       h.setTranscriptView('compact')
       const view = render(<h.ChatView {...h.props} />)
       const header = view.container.querySelector<HTMLButtonElement>('[data-process-activity]')!
-      expect(header.textContent).toBe('已读取文件，正在思考下一步')
+      expect(header.textContent).toBe('Read files, thinking about the next step')
       act(() => { install({ counts: [{ kind: 'read', count: 1 }, { kind: 'commands', count: 1 }], running: 'commands', runningDetail: 'pwd' }) })
-      expect(header.textContent).toBe('已读取文件，正在思考下一步')
+      expect(header.textContent).toBe('Read files, thinking about the next step')
       act(() => { vi.advanceTimersByTime(150) })
-      expect(header.textContent).toBe('正在运行命令')
+      expect(header.textContent).toBe('Running commands')
     } finally {
       vi.useRealTimers()
     }
@@ -1437,7 +1436,7 @@ describe('ChatView', () => {
 
   it('passes independently keyed group parts to business Node renderers', () => {
     const snapshot = chatSnapshotFixture({ nodes: [assistant(1, 'answer')] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const nodeKey = snapshot.order.find(key => snapshot.nodes.get(key)?.kind === 'assistant-step') as NodeKey
     const key = 'parts' as GroupKey
     const groupStore = new ConversationGroupStore<ProcessGroupData>()
@@ -1462,7 +1461,7 @@ describe('ChatView', () => {
 
   it('rebinds grouped members when registry rebuilding replaces the Node store', () => {
     const snapshot = chatSnapshotFixture({ nodes: [user(1, 'before rebuild')] })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const key = 'retained-group' as GroupKey
     const members = snapshot.order.map(id => ({ kind: 'node' as const, key: id as NodeKey }))
     const groups = new ConversationGroupStore<ProcessGroupData>()
@@ -1500,7 +1499,7 @@ describe('ChatView', () => {
       ],
       turnEnds: new Map([[1, 3], [2, 6]]),
     })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     // The rail asks for its own accessible name once per render, so counting
     // that key counts renders without reaching into the component.
     let railRenders = 0
@@ -1532,14 +1531,14 @@ describe('ChatView', () => {
       { turn: 1, anchorKey: 'fixture:user:1', prompt: 'first prompt', response: 'first response' },
       { turn: 2, anchorKey: 'fixture:user:4', prompt: 'second prompt', response: 'second response' },
     ])
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const view = render(<h.ChatView {...h.props} />)
-    const navigation = view.getByRole('navigation', { name: '轮次导航' })
-    const first = await view.findByRole('button', { name: '跳转到第 1 轮' })
+    const navigation = view.getByRole('navigation', { name: 'Turn navigation' })
+    const first = await view.findByRole('button', { name: 'Jump to turn 1' })
     expect(within(navigation).getAllByRole('button').map(mark => mark.getAttribute('aria-label'))).toEqual([
-      '跳转到第 1 轮', '跳转到第 2 轮',
+      'Jump to turn 1', 'Jump to turn 2',
     ])
-    const second = view.getByRole('button', { name: '跳转到第 2 轮' })
+    const second = view.getByRole('button', { name: 'Jump to turn 2' })
     expect(second.getAttribute('aria-current')).toBe('true')
     fireEvent.focus(first)
     const preview = view.getByRole('tooltip')
@@ -1548,10 +1547,10 @@ describe('ChatView', () => {
   })
 
   it('returns focus to the transcript only when the focused rail becomes hidden', async () => {
-    const h = makeHarness({ nodes: [userInTurn(1, 'first prompt', 1), userInTurn(2, 'second prompt', 2)] })
+    const h = makeKomova({ nodes: [userInTurn(1, 'first prompt', 1), userInTurn(2, 'second prompt', 2)] })
     const view = render(<h.ChatView {...h.props} />)
     const rail = view.getByRole('navigation')
-    const mark = await view.findByRole('button', { name: '跳转到第 1 轮' })
+    const mark = await view.findByRole('button', { name: 'Jump to turn 1' })
     act(() => { mark.focus(); mark.blur() })
     expect(document.activeElement).toBe(document.body)
 
@@ -1569,9 +1568,9 @@ describe('ChatView', () => {
       userInTurn(4, 'second prompt', 2), assistant(5, 'second response', 2),
       userInTurn(7, 'third prompt', 3), assistant(8, 'third response', 3),
     ]
-    const h = makeHarness({ nodes: later }, { hasMore: true })
+    const h = makeKomova({ nodes: later }, { hasMore: true })
     const view = render(<h.ChatView {...h.props} />)
-    const second = await view.findByRole('button', { name: '跳转到第 2 轮' })
+    const second = await view.findByRole('button', { name: 'Jump to turn 2' })
 
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -1589,25 +1588,25 @@ describe('ChatView', () => {
         turnTimings: new Map([[1, { startTime: 1_000 }], [2, { startTime: 4_000 }], [3, { startTime: 7_000 }]]),
       })
     })
-    const movedSecond = view.getByRole('button', { name: '跳转到第 2 轮' })
+    const movedSecond = view.getByRole('button', { name: 'Jump to turn 2' })
     expect(movedSecond).toBe(second)
     expect(within(view.getByRole('navigation')).getAllByRole('button').map(mark => mark.getAttribute('aria-label'))).toEqual([
-      '跳转到第 1 轮', '跳转到第 2 轮', '跳转到第 3 轮',
+      'Jump to turn 1', 'Jump to turn 2', 'Jump to turn 3',
     ])
   })
 
   it('extends the rail with unloaded outline turns, pages on click, and falls back when nothing lands', async () => {
     const later = [userInTurn(8, 'third prompt', 3), assistant(9, 'third response', 3)]
-    const h = makeHarness({ nodes: later }, { hasMore: true })
+    const h = makeKomova({ nodes: later }, { hasMore: true })
     h.setOutline([
       { turn: 1, seq: 0, prompt: 'first prompt from outline', response: 'first answer from outline' },
       { turn: 2, seq: 4, prompt: 'second prompt from outline', response: '' },
       { turn: 3, seq: 8, prompt: 'third prompt', response: 'third response' },
     ])
     const view = render(<h.ChatView {...h.props} />)
-    const first = await view.findByRole('button', { name: '加载并跳转到第 1 轮' })
-    view.getByRole('button', { name: '加载并跳转到第 2 轮' })
-    const third = view.getByRole('button', { name: '跳转到第 3 轮' })
+    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
+    view.getByRole('button', { name: '加载 and Jump to turn 2' })
+    const third = view.getByRole('button', { name: 'Jump to turn 3' })
     expect(third.getAttribute('aria-current')).toBe('true')
     fireEvent.focus(first)
     // An unloaded turn previews both sides from the outline.
@@ -1622,7 +1621,7 @@ describe('ChatView', () => {
     // unmoved head, then lands on the nearest rendered turn and un-busies.
     await waitFor(() => { expect(first.getAttribute('aria-busy')).toBeNull() })
     expect(h.loadThrough.mock.calls).toEqual([[0], [0]])
-    expect(view.getByRole('button', { name: '跳转到第 3 轮' }).getAttribute('aria-current')).toBe('true')
+    expect(view.getByRole('button', { name: 'Jump to turn 3' }).getAttribute('aria-current')).toBe('true')
   })
 
   it('uses a known turn landing without hit testing or consuming rail scroll as transcript input', async () => {
@@ -1630,12 +1629,12 @@ describe('ChatView', () => {
     const hitTest = vi.fn((): Element[] => [])
     Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: hitTest })
     try {
-      const h = makeHarness({ nodes: [
+      const h = makeKomova({ nodes: [
         userInTurn(1, 'first', 1), assistant(2, 'first answer', 1),
         userInTurn(4, 'second', 2), assistant(5, 'second answer', 2),
       ] })
       const view = render(<h.ChatView {...h.props} />)
-      const first = await view.findByRole('button', { name: '跳转到第 1 轮' })
+      const first = await view.findByRole('button', { name: 'Jump to turn 1' })
       const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
       installScrollMetrics(scroller, 1_500, 300)
       const row = view.container.querySelector('[data-chat-anchor-key="fixture:user:1"]') as HTMLElement
@@ -1664,7 +1663,7 @@ describe('ChatView', () => {
 
   it('a jump from the pinned tail releases bottom ownership so the follow snap cannot cancel it', async () => {
     const later = [userInTurn(8, 'third prompt', 3), assistant(9, 'third response', 3)]
-    const h = makeHarness({ nodes: later }, { hasMore: true })
+    const h = makeKomova({ nodes: later }, { hasMore: true })
     h.setOutline([
       { turn: 1, seq: 0, prompt: 'first prompt', response: '' },
       { turn: 3, seq: 8, prompt: 'third prompt', response: '' },
@@ -1673,12 +1672,12 @@ describe('ChatView', () => {
     h.loadThrough.mockImplementation(() => new Promise<void>((resolve) => { releaseJump = resolve }))
     const view = render(<h.ChatView {...h.props} />)
     // Pinned to the tail on open: the back-to-bottom control is absent.
-    expect(view.queryByRole('button', { name: '回到底部' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Back to bottom' })).toBeNull()
 
-    const first = await view.findByRole('button', { name: '加载并跳转到第 1 轮' })
+    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
     fireEvent.click(first)
     // The click itself leaves the tail...
-    expect(view.getByRole('button', { name: '回到底部' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Back to bottom' })).toBeTruthy()
     // ...so a non-reader scroll delivery at the floor (the first prepend's
     // compensation fires one) no longer snaps to the tail and cancel the jump.
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLElement
@@ -1688,27 +1687,27 @@ describe('ChatView', () => {
   })
 
   it('keeps the history start marker across remounts from the Session fact', () => {
-    const h = makeHarness({ nodes: [user(1, 'prompt'), assistant(2, 'answer')] }, {
+    const h = makeKomova({ nodes: [user(1, 'prompt'), assistant(2, 'answer')] }, {
       hasMore: false, historyWasPartial: true,
     })
     const first = render(<h.ChatView {...h.props} />)
-    expect(first.getByRole('button', { name: '已到会话开头' }).hasAttribute('disabled')).toBe(true)
+    expect(first.getByRole('button', { name: 'Start of conversation' }).hasAttribute('disabled')).toBe(true)
     first.unmount()
     const second = render(<h.ChatView {...h.props} />)
-    expect(second.getByRole('button', { name: '已到会话开头' }).hasAttribute('disabled')).toBe(true)
+    expect(second.getByRole('button', { name: 'Start of conversation' }).hasAttribute('disabled')).toBe(true)
     act(() => { h.setSession({ historyWasPartial: false }) })
-    expect(second.queryByRole('button', { name: '已到会话开头' })).toBeNull()
+    expect(second.queryByRole('button', { name: 'Start of conversation' })).toBeNull()
   })
 
   it('holds a jump issued while a plain pull owns the pager and resumes it when the pull settles', async () => {
     const later = [userInTurn(8, 'third prompt', 3), assistant(9, 'third response', 3)]
-    const h = makeHarness({ nodes: later }, { hasMore: true, loadingOlder: true })
+    const h = makeKomova({ nodes: later }, { hasMore: true, loadingOlder: true })
     h.setOutline([
       { turn: 1, seq: 0, prompt: 'first prompt', response: '' },
       { turn: 3, seq: 8, prompt: 'third prompt', response: '' },
     ])
     const view = render(<h.ChatView {...h.props} />)
-    const first = await view.findByRole('button', { name: '加载并跳转到第 1 轮' })
+    const first = await view.findByRole('button', { name: '加载 and Jump to turn 1' })
     fireEvent.click(first)
     // The session-side guard refuses the busy-pager jump instantly, yet the
     // mark stays busy instead of degrading to the nearest loaded turn.
@@ -1723,7 +1722,7 @@ describe('ChatView', () => {
   })
 
   it('scrolls the fixed-pitch rail inside its frame with gradient fades at the scrollable ends', async () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [userInTurn(8, 'latest prompt', 60), assistant(9, 'latest response', 60)] },
       { hasMore: true },
     )
@@ -1734,9 +1733,9 @@ describe('ChatView', () => {
       response: '',
     })))
     const view = render(<h.ChatView {...h.props} />)
-    const nav = view.getByRole('navigation', { name: '轮次导航' })
+    const nav = view.getByRole('navigation', { name: 'Turn navigation' })
     const scroller = nav.querySelector('[class*="scroller"]') as HTMLElement
-    const latest = await within(nav).findByRole('button', { name: '跳转到第 60 轮' })
+    const latest = await within(nav).findByRole('button', { name: 'Jump to turn 60' })
     expect(scroller.scrollTop).toBe(302)
     expect(within(nav).getAllByRole('button').length).toBeLessThan(60)
     expect(latest.getAttribute('aria-current')).toBe('true')
@@ -1749,13 +1748,13 @@ describe('ChatView', () => {
     fireEvent.scroll(scroller)
     expect(scroller.className).toContain('fadeTop')
     expect(scroller.className).toContain('fadeBottom')
-    fireEvent.pointerMove(within(nav).getByRole('button', { name: '加载并跳转到第 25 轮' }))
+    fireEvent.pointerMove(within(nav).getByRole('button', { name: '加载 and Jump to turn 25' }))
     expect(view.getByRole('tooltip').textContent).toContain('p25')
   })
 
   it('lands a jump on its turn once the paged rows commit', async () => {
     const later = [userInTurn(8, 'third prompt', 3), assistant(9, 'third response', 3)]
-    const h = makeHarness({ nodes: later }, { hasMore: true })
+    const h = makeKomova({ nodes: later }, { hasMore: true })
     h.setOutline([
       { turn: 1, seq: 0, prompt: 'first prompt', response: '' },
       { turn: 3, seq: 8, prompt: 'third prompt', response: '' },
@@ -1774,7 +1773,7 @@ describe('ChatView', () => {
       return { top: 0, bottom: 300 } as DOMRect
     })
 
-    fireEvent.click(await view.findByRole('button', { name: '加载并跳转到第 1 轮' }))
+    fireEvent.click(await view.findByRole('button', { name: '加载 and Jump to turn 1' }))
     expect(h.loadThrough).toHaveBeenCalledWith(0)
 
     // The paged window commits: turn 1's rows and rail item enter the snapshot.
@@ -1784,7 +1783,7 @@ describe('ChatView', () => {
         turnTimings: new Map([[1, { startTime: 1_000 }], [3, { startTime: 8_000 }]]),
       })
     })
-    const first = view.getByRole('button', { name: '跳转到第 1 轮' })
+    const first = view.getByRole('button', { name: 'Jump to turn 1' })
     expect(first.getAttribute('aria-current')).toBe('true')
     expect(scroller.scrollTop).toBe(76)
     // The mark stays busy until the jump settles: the loader's completion
@@ -1797,7 +1796,7 @@ describe('ChatView', () => {
   })
 
   it('hands a windowless tool result to the Tool seat with an empty tool name', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [{ ...toolResult(3, 'w1'), call: null }],
     })
     const view = render(<h.ChatView {...h.props} />)
@@ -1806,7 +1805,7 @@ describe('ChatView', () => {
   })
 
   it('prepend keeps the reader\'s latest pending-request scroll position anchored', async () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [user(9, 'first visible'), user(10, 'next visible')] },
       { hasMore: true },
     )
@@ -1828,7 +1827,7 @@ describe('ChatView', () => {
     Object.defineProperty(scroller, 'scrollHeight', { value: 800, writable: true })
     Object.defineProperty(scroller, 'clientHeight', { value: 200, writable: true })
     readerScroll(scroller, 50)
-    fireEvent.click(view.getByText('加载更早'))
+    fireEvent.click(view.getByText('Load earlier'))
     await historyFrame()
     // The reader moves after the request starts; this, not the click-time
     // row, is the intent the arriving page must preserve.
@@ -1857,7 +1856,7 @@ describe('ChatView', () => {
       const builder = new ChatSnapshotBuilder()
       const state = new ProcessState()
       const groups = new ConversationGroupStore<ProcessGroupData>()
-      const h = makeHarness({ chat: installGroupedSnapshot(builder, state, groups, source), hasMore: true })
+      const h = makeKomova({ chat: installGroupedSnapshot(builder, state, groups, source), hasMore: true })
       h.setGrouped(groups)
       h.setTranscriptView(mode)
       const view = render(<h.ChatView {...h.props} />)
@@ -1886,7 +1885,7 @@ describe('ChatView', () => {
         clientHeight: { get: () => paged ? 200 : 100 },
         scrollHeight: { get: () => paged ? 200 : 100 },
       })
-      fireEvent.click(view.getByText('加载更早'))
+      fireEvent.click(view.getByText('Load earlier'))
       expect(pinned.closest('[hidden]')).toBeNull()
       expect(pinned.hasAttribute('data-chat-paging-anchor')).toBe(true)
       expect(controlSeat.hasAttribute('data-chat-paging-anchor')).toBe(false)
@@ -1941,7 +1940,7 @@ describe('ChatView', () => {
     const builder = new ChatSnapshotBuilder()
     const state = new ProcessState()
     const groups = new ConversationGroupStore<ProcessGroupData>()
-    const h = makeHarness({ chat: installGroupedSnapshot(builder, state, groups, source), hasMore: true })
+    const h = makeKomova({ chat: installGroupedSnapshot(builder, state, groups, source), hasMore: true })
     h.setGrouped(groups)
     h.setTranscriptView(mode)
     const view = render(<h.ChatView {...h.props} />)
@@ -1967,7 +1966,7 @@ describe('ChatView', () => {
     const top = first.getBoundingClientRect().top
     if (hasSteering) expect(visibleRows().indexOf(first)).toBeLessThan(visibleRows().indexOf(control))
     expect(control.hasAttribute('data-chat-paging-anchor')).toBe(false)
-    fireEvent.click(view.getByText('加载更早'))
+    fireEvent.click(view.getByText('Load earlier'))
 
     await historyFrame()
     act(() => { h.prepareOlder(() => {
@@ -2000,7 +1999,7 @@ describe('ChatView', () => {
       value: hitTest,
     })
     try {
-      const h = makeHarness({ nodes: [user(1, 'visible row')] })
+      const h = makeKomova({ nodes: [user(1, 'visible row')] })
       const view = render(<h.ChatView {...h.props} />)
       const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
       const anchor = view.container.querySelector('[data-chat-anchor-key="fixture:user:1"]') as HTMLElement
@@ -2028,7 +2027,7 @@ describe('ChatView', () => {
   it('anchors the first transcript row for a prepared page consumed at the top without reading hit tests', async () => {
     const originalHitTest = Object.getOwnPropertyDescriptor(document, 'elementsFromPoint')
     const nodes = Array.from({ length: 16 }, (_, index) => user(20 + index, `row ${String(index)}`))
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes },
       { hasMore: true },
     )
@@ -2059,7 +2058,7 @@ describe('ChatView', () => {
     })
     try {
       rowRectCalls = 0
-      fireEvent.click(view.getByText('加载更早'))
+      fireEvent.click(view.getByText('Load earlier'))
       expect(hitTest).not.toHaveBeenCalled()
       expect(rowRectCalls).toBe(0)
       await historyFrame()
@@ -2085,7 +2084,7 @@ describe('ChatView', () => {
   })
 
   it('renders the fixture main line as independently keyed business nodes', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'do the thing'), assistant(2, 'running tools'), toolResult(3, 'a'), toolResult(4, 'b')],
     })
     const view = render(<h.ChatView {...h.props} />)
@@ -2113,7 +2112,7 @@ describe('ChatView', () => {
   })
 
   it('updates the user-before chain without remounting message content or decorating steering', () => {
-    const h = makeHarness({ nodes: [userInTurn(1, 'question', 1), steering(2, 'direction', 1)] })
+    const h = makeKomova({ nodes: [userInTurn(1, 'question', 1), steering(2, 'direction', 1)] })
     const origin = vi.fn<UserChainRenderer>((_key, owner) => <span data-test-origin="">{owner.kind}</span>)
     const empty = vi.fn<UserChainRenderer>(() => null)
     const view = render(<h.ChatView {...h.props} />)
@@ -2123,11 +2122,11 @@ describe('ChatView', () => {
     expect(steeringRow).not.toBeNull()
     const bubble = userRow.querySelector('[data-message-bubble]')
     const text = within(userRow).getByText('question').firstChild
-    const copy = within(userRow).getByRole('button', { name: '复制' })
+    const copy = within(userRow).getByRole('button', { name: 'Copy' })
     const actions = copy.closest('[data-clock]')
     const steeringBubble = steeringRow.querySelector('[data-message-bubble]')
     const steeringText = within(steeringRow).getByText('direction').firstChild
-    const steeringCopy = within(steeringRow).getByRole('button', { name: '复制' })
+    const steeringCopy = within(steeringRow).getByRole('button', { name: 'Copy' })
     expect(bubble).not.toBeNull()
     expect(text?.nodeType).toBe(Node.TEXT_NODE)
     expect(actions).not.toBeNull()
@@ -2142,12 +2141,12 @@ describe('ChatView', () => {
       expect(view.container.querySelector('[data-chat-flow-kind="user"]')).toBe(userRow)
       expect(userRow.querySelector('[data-message-bubble]')).toBe(bubble)
       expect(within(userRow).getByText('question').firstChild).toBe(text)
-      expect(within(userRow).getByRole('button', { name: '复制' })).toBe(copy)
+      expect(within(userRow).getByRole('button', { name: 'Copy' })).toBe(copy)
       expect(copy.closest('[data-clock]')).toBe(actions)
       expect(view.container.querySelector('[data-chat-flow-kind="steering"]')).toBe(steeringRow)
       expect(steeringRow.querySelector('[data-message-bubble]')).toBe(steeringBubble)
       expect(within(steeringRow).getByText('direction').firstChild).toBe(steeringText)
-      expect(within(steeringRow).getByRole('button', { name: '复制' })).toBe(steeringCopy)
+      expect(within(steeringRow).getByRole('button', { name: 'Copy' })).toBe(steeringCopy)
       expect(steeringRow.querySelector('[data-test-origin]')).toBeNull()
       const label = userRow.querySelector('[data-test-origin]')
       if (renderer === origin) {
@@ -2187,7 +2186,7 @@ describe('ChatView', () => {
       preview: 'later',
       text: 'later',
     }
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [assistant(1, 'working')], turnTimings: new Map([[1, { startTime: 0 }]]) },
       { testInbox: { 'next-turn': [queued], 'next-step': [pending] }, running: true },
     )
@@ -2197,11 +2196,11 @@ describe('ChatView', () => {
     expect(view.queryByText('later')).toBeNull()
     const pendingBubble = view.getByText('interrupt now').closest('[data-pending-steering]')
     expect(pendingBubble).not.toBeNull()
-    fireEvent.click(within(pendingBubble as HTMLElement).getByRole('button', { name: '复制' }))
+    fireEvent.click(within(pendingBubble as HTMLElement).getByRole('button', { name: 'Copy' }))
     expect(writeText).toHaveBeenCalledWith('interrupt now')
-    expect(within(pendingBubble as HTMLElement).queryByRole('button', { name: '在新对话中分支' })).toBeNull()
+    expect(within(pendingBubble as HTMLElement).queryByRole('button', { name: 'Branch into a new conversation' })).toBeNull()
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
     // The status stays on the running Turn's tail; the steering waiting for the next Step follows it.
     expect(view.getByRole('status').compareDocumentPosition(view.getByText('interrupt now'))
       & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
@@ -2224,9 +2223,9 @@ describe('ChatView', () => {
     // Only the durable steering bubble: the turn is still running, so its
     // assistant narration owns no footer yet, and a steering bubble never
     // carries a branch action.
-    expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(1)
+    expect(view.getAllByRole('button', { name: 'Copy' })).toHaveLength(1)
     const durableBubble = view.getByText('interrupt now').closest('[class*="userRow"]') as HTMLElement
-    expect(within(durableBubble).queryByRole('button', { name: '在新对话中分支' })).toBeNull()
+    expect(within(durableBubble).queryByRole('button', { name: 'Branch into a new conversation' })).toBeNull()
 
     act(() => {
       h.setSession({ running: false })
@@ -2234,7 +2233,7 @@ describe('ChatView', () => {
     })
     // The Turn Tail belongs to the closed Turn, independently of a later
     // steering bubble's placement in the Chat list.
-    const branchButtons = view.getAllByRole('button', { name: '在新对话中分支' })
+    const branchButtons = view.getAllByRole('button', { name: 'Branch into a new conversation' })
     expect(branchButtons).toHaveLength(1)
     expect(branchButtons[0]!.getAttribute('aria-disabled')).toBeNull()
     fireEvent.click(branchButtons[0]!)
@@ -2248,7 +2247,7 @@ describe('ChatView', () => {
       id: brandString<MessageId>('pending-file-mention'), role: 'user', source: { kind: 'user' },
       content: [{ type: 'text', text: 'Read @src/review.ts' }],
     }
-    const h = makeHarness({}, { testInbox: { 'next-turn': [], 'next-step': [pending] }, running: true })
+    const h = makeKomova({}, { testInbox: { 'next-turn': [], 'next-step': [pending] }, running: true })
     const view = render(<h.ChatView {...h.props} />)
     const mention = view.getByText('review.ts')
     expect(mention.closest('[data-pending-steering]')).not.toBeNull()
@@ -2278,7 +2277,7 @@ describe('ChatView', () => {
       preview: 'same steering',
       text: 'same steering',
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [{
         kind: 'user', seq: 2, time: 2_000,
         content: pending.content, source: null,
@@ -2291,7 +2290,7 @@ describe('ChatView', () => {
   })
 
   it('renders local submission echoes at the flow tail and swaps atomically with the durable node', () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [assistant(1, 'working')] },
       {
         pendingSubmissions: [
@@ -2345,7 +2344,7 @@ describe('ChatView', () => {
         requestId: 'steer' as never, placement: 'steering' as const,
         time: 6_000, text: 'later steering', attachments: [],
       }
-      const h = makeHarness({}, { pendingSubmissions: [opening, steer] })
+      const h = makeKomova({}, { pendingSubmissions: [opening, steer] })
       h.setTranscriptView(mode)
       const view = render(<h.ChatView {...h.props} />)
       const echo = view.getByText(opening.text).closest('[data-submission-echo]')!
@@ -2367,7 +2366,7 @@ describe('ChatView', () => {
   )
 
   it('hands off an opening echo when the Turn and input arrive in one render', () => {
-    const h = makeHarness({}, { pendingSubmissions: [{
+    const h = makeKomova({}, { pendingSubmissions: [{
       requestId: 'same-frame' as never, placement: 'transcript', time: 1_000, text: 'same frame', attachments: [],
     }] })
     const view = render(<h.ChatView {...h.props} />)
@@ -2389,7 +2388,7 @@ describe('ChatView', () => {
       }],
       timeline: base.timeline,
     })
-    const h = makeHarness({}, { pendingSubmissions: [{
+    const h = makeKomova({}, { pendingSubmissions: [{
       requestId: 'pending' as never, placement: 'transcript', time: 1_000, text: 'pending text', attachments: [],
     }] }, snapshot)
     const view = render(<h.ChatView {...h.props} />)
@@ -2403,7 +2402,7 @@ describe('ChatView', () => {
         requestId: text as never, placement: 'transcript' as const,
         time: 1_000, text: `input ${text}`, attachments: [],
       }))
-      const h = makeHarness({}, { pendingSubmissions: pending })
+      const h = makeKomova({}, { pendingSubmissions: pending })
       const view = render(<h.ChatView {...h.props} />)
       const flow = () => [...view.container.querySelectorAll<HTMLElement>(
         '[data-submission-echo], [data-chat-flow-kind="user"], [data-chat-flow-kind="turn-process"]',
@@ -2440,7 +2439,7 @@ describe('ChatView', () => {
       id: item.requestId, role: 'user', source: { kind: 'user', rpcId: item.requestId },
       content: [{ type: 'text', text: item.text }],
     })) }
-    const h = makeHarness({}, { pendingSubmissions: [...steers, next], testInbox: inbox })
+    const h = makeKomova({}, { pendingSubmissions: [...steers, next], testInbox: inbox })
     const view = render(<h.ChatView {...h.props} />)
     const flow = () => [...view.container.querySelectorAll<HTMLElement>(
       '[data-submission-echo], [data-chat-flow-kind="turn-process"], [data-chat-running]',
@@ -2462,7 +2461,7 @@ describe('ChatView', () => {
     const steers = [local('s1', 'steering', 'steer one'), local('s2', 'steering', 'steer two')]
     const next = local('next', 'transcript', 'next prompt')
     const inputs = [...steers, next]
-    const h = makeHarness({ turnTimings: new Map([[1, { startTime: 1_000 }]]) }, {
+    const h = makeKomova({ turnTimings: new Map([[1, { startTime: 1_000 }]]) }, {
       running: true, pendingSubmissions: inputs, testInbox: { 'next-turn': [], 'next-step': [] },
     })
     const view = render(<h.ChatView {...h.props} />)
@@ -2494,7 +2493,7 @@ describe('ChatView', () => {
   })
 
   it('leaves an opening echo below an empty historical Turn title', () => {
-    const h = makeHarness({ turnTimings: new Map([[1, { startTime: 1_000 }]]), turnEnds: new Map([[1, 2]]) }, {
+    const h = makeKomova({ turnTimings: new Map([[1, { startTime: 1_000 }]]), turnEnds: new Map([[1, 2]]) }, {
       pendingSubmissions: [{ requestId: 'opening' as never, placement: 'transcript',
         time: 3_000, text: 'next input', attachments: [] }],
     })
@@ -2505,7 +2504,7 @@ describe('ChatView', () => {
   })
 
   it('does not pull the reader back to the tail when a local steer becomes Host-pending', () => {
-    const h = makeHarness({ nodes: [assistant(1, 'working')] }, { running: true })
+    const h = makeKomova({ nodes: [assistant(1, 'working')] }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement!
     installScrollMetrics(scroller, 1_000, 300)
@@ -2521,7 +2520,7 @@ describe('ChatView', () => {
     }] } }) })
     expect(view.getAllByText('continue here')).toHaveLength(1)
     expect(scroller.scrollTop).toBe(100)
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
   })
 
   it.each(['compact', 'standard', 'detailed'] as const)(
@@ -2534,7 +2533,7 @@ describe('ChatView', () => {
         requestId: text as never, placement: 'steering', time: 5_000,
         text: `steer ${text}`, attachments: [],
       }))
-      const h = makeHarness({ nodes: [assistant(1, 'working')] }, {
+      const h = makeKomova({ nodes: [assistant(1, 'working')] }, {
         running: true, pendingSubmissions: submissions,
         testInbox: { 'next-turn': [], 'next-step': pending },
       })
@@ -2558,7 +2557,7 @@ describe('ChatView', () => {
   )
 
   it('retains the same local steer bubble through Host acceptance and claim until its durable node arrives', () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [assistant(1, 'working')] },
       {
         running: true,
@@ -2605,7 +2604,7 @@ describe('ChatView', () => {
   })
 
   it('keeps Host Inbox order across local and other-client steering without remounting the local echo', () => {
-    const h = makeHarness({ nodes: [assistant(1, 'working')] }, {
+    const h = makeKomova({ nodes: [assistant(1, 'working')] }, {
       running: true,
       pendingSubmissions: [{
         requestId: 'local-steer' as never, placement: 'steering', time: 5_000, text: 'local A', attachments: [],
@@ -2639,25 +2638,25 @@ describe('ChatView', () => {
   })
 
   it('keeps a queued echo out of the Chat flow before and after Host admission', () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [assistant(1, 'working')] },
       {
         running: true,
         pendingSubmissions: [
           {
             requestId: 'req-q' as never, placement: 'queued',
-            time: 6_000, text: '排队中', attachments: [],
+            time: 6_000, text: 'Queued', attachments: [],
           },
         ],
       },
     )
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.queryByText('排队中')).toBeNull()
+    expect(view.queryByText('Queued')).toBeNull()
     act(() => {
       h.setSession({
         testInbox: { 'next-step': [], 'next-turn': [{
           id: 'q-occurrence' as never,
-          content: [{ type: 'text' as const, text: '排队中' }],
+          content: [{ type: 'text' as const, text: 'Queued' }],
 
           role: 'user', source: { kind: 'user', rpcId: 'req-q' as never },
         }] },
@@ -2665,11 +2664,11 @@ describe('ChatView', () => {
     })
     // The queued occurrence and its local predecessor both belong to the
     // queue dock, never the Chat flow.
-    expect(view.queryByText('排队中')).toBeNull()
+    expect(view.queryByText('Queued')).toBeNull()
   })
 
   it('an image echo renders its previews through the message-image slot', () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [] },
       {
         pendingSubmissions: [{
@@ -2706,7 +2705,7 @@ describe('ChatView', () => {
   })
 
   it('a mixed echo renders the Web file card between its selected images', () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [] },
       {
         pendingSubmissions: [{
@@ -2756,18 +2755,18 @@ describe('ChatView', () => {
       producer: { role: 'inject', label: null },
       form: null,
     } as const satisfies ConversationNode
-    const h = makeHarness({ nodes: [user(1, 'try'), retryNode] }, { running: true })
+    const h = makeKomova({ nodes: [user(1, 'try'), retryNode] }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
     const disclosure = view.container.querySelector('[data-retry-row]') as HTMLElement
     expect(disclosure.dataset.active).toBe('true')
-    expect(within(disclosure).getByRole('status').textContent).toBe('正在重试模型请求（1/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request（1/2） · 1s')
 
     act(() => {
       h.setChat({ nodes: [user(1, 'try'), nextRetry] })
     })
     expect(within(disclosure).getAllByRole('status')).toHaveLength(1)
     expect(view.container.querySelector('[data-retry-row]')).toBe(disclosure)
-    expect(within(disclosure).getByRole('status').textContent).toBe('正在重试模型请求（2/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retrying model request（2/2） · 1s')
 
     act(() => {
       h.setChat({
@@ -2781,7 +2780,7 @@ describe('ChatView', () => {
       h.setSession({ running: false })
     })
     expect(disclosure.dataset.active).toBeUndefined()
-    expect(within(disclosure).getByRole('status').textContent).toBe('已重试模型请求（2/2） · 1s')
+    expect(within(disclosure).getByRole('status').textContent).toBe('Retried model request（2/2） · 1s')
 
     act(() => {
       h.setChat({ nodes: [user(1, 'try'), { ...retry(6), retryState: 'cancelled' }] })
@@ -2789,42 +2788,42 @@ describe('ChatView', () => {
     })
     const cancelledDisclosure = view.container.querySelector('[data-retry-row]') as HTMLElement
     expect(cancelledDisclosure.dataset.active).toBeUndefined()
-    expect(within(cancelledDisclosure).getByRole('status').textContent).toContain('重试已取消')
+    expect(within(cancelledDisclosure).getByRole('status').textContent).toContain('RetryCancelled')
   })
 
   it('renders every terminal failure inline with neutral quota copy and no transient notice', () => {
-    const h = makeHarness({ nodes: [
+    const h = makeKomova({ nodes: [
       user(1, 'try'), turnError(2, 'AUTH'), turnError(3), turnError(4, 'QUOTA'), turnError(5, 'ACCOUNT_QUOTA'),
       turnError(6, 'INTERRUPTED'),
     ] })
     const view = render(<h.ChatView {...h.props} />)
     const statuses = view.getAllByRole('status')
     expect(statuses.map(status => status.textContent)).toEqual([
-      '本轮运行失败API 密钥无效AUTH',
-      '本轮运行失败plugin exploded',
-      '本轮运行失败当前请求的额度已用尽QUOTA',
-      '本轮运行失败当前请求的额度已用尽ACCOUNT_QUOTA',
-      '任务已停止DSH 进程在本轮完成前退出（例如被强制结束、崩溃或关闭超时），重新启动后本轮已中止。未完成的工具调用结果未知。',
+      'This turn failedAPI key is invalidAUTH',
+      'This turn failedplugin exploded',
+      'This turn failedRequest quota exhausted.QUOTA',
+      'This turn failedRequest quota exhausted.ACCOUNT_QUOTA',
+      'Task stoppedThe Komova process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when Komova restarted. Unfinished tool calls have unknown outcomes.',
     ])
     // The transient notice is the frame-wide host's job; the failure row keeps
     // neither a recharge affordance nor a toast of its own.
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByRole('dialog')).toBeNull()
-    expect(view.queryByRole('button', { name: '去充值' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Top up' })).toBeNull()
   })
 
   it('renders the max-tokens notice with localized guidance, distinct from turn errors', () => {
-    const h = makeHarness({ nodes: [user(1, 'try'), assistant(2, 'truncated'), turnMaxTokens(3)] })
+    const h = makeKomova({ nodes: [user(1, 'try'), assistant(2, 'truncated'), turnMaxTokens(3)] })
     const view = render(<h.ChatView {...h.props} />)
     const statuses = view.getAllByRole('status')
     expect(statuses.map(status => status.textContent)).toEqual([
-      '已达到输出 token 上限回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。',
+      'Output token limit reachedThe reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.',
     ])
-    expect(view.queryByText('本轮运行失败')).toBeNull()
+    expect(view.queryByText('This turn failed')).toBeNull()
   })
 
   it('removes Inspect when trajectory is unavailable and restores it with the view', () => {
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     const view = render(<h.ChatView {...h.props} inspectCall={undefined} />)
     expect(h.toolOwners.at(-1)?.inspectCall).toBeUndefined()
     view.rerender(<h.ChatView {...h.props} />)
@@ -2832,25 +2831,25 @@ describe('ChatView', () => {
   })
 
   it('opens a retried request in the trajectory from the expanded retry row', () => {
-    const h = makeHarness({ nodes: [user(1, 'try'), { ...retry(2), retryState: 'started' }] })
+    const h = makeKomova({ nodes: [user(1, 'try'), { ...retry(2), retryState: 'started' }] })
     const view = render(<h.ChatView {...h.props} />)
     const row = view.container.querySelector('[data-retry-row] [data-disclosure-row]') as HTMLElement
     fireEvent.click(row)
-    expect(view.getByRole('button', { name: '查看' }).closest('[data-inspect-scope]')).not.toBeNull()
-    fireEvent.click(view.getByRole('button', { name: '查看' }))
+    expect(view.getByRole('button', { name: 'Inspect' }).closest('[data-inspect-scope]')).not.toBeNull()
+    fireEvent.click(view.getByRole('button', { name: 'Inspect' }))
     const node = retry(2)
     expect(h.openView).toHaveBeenCalledWith('trajectory', { kind: 'request', turn: node.turn, step: node.step })
   })
 
   it('omits the retry row inspect action without an inspection target', () => {
-    const h = makeHarness({ nodes: [user(1, 'try'), { ...retry(2), retryState: 'started' }] })
+    const h = makeKomova({ nodes: [user(1, 'try'), { ...retry(2), retryState: 'started' }] })
     const view = render(<h.ChatView {...h.props} inspectRequest={undefined} />)
     fireEvent.click(view.container.querySelector('[data-retry-row] [data-disclosure-row]') as HTMLElement)
-    expect(view.queryByRole('button', { name: '查看' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Inspect' })).toBeNull()
   })
 
   it('hands the trajectory callback to the Tool seat', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [toolResult(3, 'a')],
     })
     render(<h.ChatView {...h.props} />)
@@ -2859,7 +2858,7 @@ describe('ChatView', () => {
   })
 
   it('shows assistant IconActions only on the last content message of each turn', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'hi'),
         assistant(2, 'mid-turn text', 1, 1),
@@ -2872,8 +2871,8 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     // Branch renders only under assistant answers; user bubbles keep copy alone.
-    expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(4)
-    const branchButtons = view.getAllByRole('button', { name: '在新对话中分支' })
+    expect(view.getAllByRole('button', { name: 'Copy' })).toHaveLength(4)
+    const branchButtons = view.getAllByRole('button', { name: 'Branch into a new conversation' })
     expect(branchButtons).toHaveLength(2)
     expect(branchButtons.map(button => button.getAttribute('aria-disabled'))).toEqual([null, null])
   })
@@ -2886,7 +2885,7 @@ describe('ChatView', () => {
         { kind: 'text' as const, text: 'stage reply' },
       ],
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'question'),
         progress,
@@ -2925,7 +2924,7 @@ describe('ChatView', () => {
   })
 
   it('switches between keeping every reply and only the final answer without remounting rows', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'question'),
         reasoningAssistant(2, 'inspect the repository', 1, 1),
@@ -2967,7 +2966,7 @@ describe('ChatView', () => {
       ],
     }
     const second = assistant(5, 'final answer', 1, 2)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'question'),
         first,
@@ -2979,7 +2978,7 @@ describe('ChatView', () => {
       turnEnds: new Map([[1, 6]]),
     })
     const view = render(<h.ChatView {...h.props} />)
-    const toggle = view.getByRole('button', { name: '已完成，用时 4秒' })
+    const toggle = view.getByRole('button', { name: 'Completed in 4s' })
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(toggle.getAttribute('data-turn-process-tool-calls')).toBe('1')
     expect(toggle.getAttribute('data-turn-process-messages')).toBe('1')
@@ -3006,18 +3005,18 @@ describe('ChatView', () => {
     expect(members.map(member => member.getAttribute('hidden'))).toEqual([null, null])
 
     act(() => { h.set({ nodes: [user(1, 'question'), first] }) })
-    expect(view.getByRole('button', { name: '已完成，用时 4秒' }).getAttribute('aria-expanded')).toBe('false')
+    expect(view.getByRole('button', { name: 'Completed in 4s' }).getAttribute('aria-expanded')).toBe('false')
     expect(view.getByText('earlier reply').closest('[hidden]')).toBeNull()
     act(() => { h.set({
       nodes: [user(1, 'question'), first, toolResult(3, 'a'), toolResult(4, 'b', 'subagent'), second],
     }) })
-    const renewedToggle = view.getByRole('button', { name: '已完成，用时 4秒' })
+    const renewedToggle = view.getByRole('button', { name: 'Completed in 4s' })
     expect(renewedToggle.getAttribute('aria-expanded')).toBe('true')
     expect(reasoning()).toBeNull()
   })
 
   it('folds injected Context with the visible Turn process and reveals it on expansion', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'question'),
         context(2, 'runtime policy changed', 1),
@@ -3044,11 +3043,11 @@ describe('ChatView', () => {
       nodes: [userInTurn(2, 'question', 1), context(3, 'runtime policy', 1)],
       turnTimings: new Map([[1, { startTime: 0 }]]),
     }), builder)
-    const h = makeHarness({ chat: initial }, { running: true })
+    const h = makeKomova({ chat: initial }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
     expect(renderedFlowKinds(view.container)).toEqual(['user', 'turn-process', 'context'])
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
     expect(view.container.querySelector('[data-chat-flow-kind="system-prompt"]')).toBeNull()
 
     act(() => {
@@ -3103,12 +3102,12 @@ describe('ChatView', () => {
   }))
 
   it('folds Context behind the process disclosure when it is the only member before the answer', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), context(2, 'runtime policy', 1), assistant(3, 'final answer', 1, 1)],
       turnEnds: new Map([[1, 4]]),
     })
     const view = render(<h.ChatView {...h.props} />)
-    const toggle = view.getByRole('button', { name: '已完成' }) as HTMLButtonElement
+    const toggle = view.getByRole('button', { name: 'Completed' }) as HTMLButtonElement
     const members = [...view.container.querySelectorAll<HTMLElement>('[data-turn-process-member]')]
 
     expect(toggle.disabled).toBe(false)
@@ -3145,7 +3144,7 @@ describe('ChatView', () => {
         turnTimings: new Map([[1, { startTime: 0 }]]),
         turnEnds: new Map(closed ? [[1, 10]] : []),
       }))
-      const h = makeHarness({ chat: project(false) }, { running: true })
+      const h = makeKomova({ chat: project(false) }, { running: true })
       h.setGrouped(groups)
       h.setTranscriptView(mode)
       const view = render(<h.ChatView {...h.props} />)
@@ -3187,7 +3186,7 @@ describe('ChatView', () => {
 
   it('keeps a live Turn expanded and folds it once at turn/end', withClock(3_000, () => {
     const process = reasoningAssistant(2, 'inspect', 1, 1)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), process],
       partial: { turn: 1, step: 2, blocks: [{ kind: 'text', text: 'streaming answer' }] },
       running: true,
@@ -3195,7 +3194,7 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
     const processRow = view.getByText('inspect').closest('[data-chat-flow-kind="assistant-step"]') as HTMLElement
     expect(processRow.getAttribute('hidden')).toBeNull()
 
@@ -3209,20 +3208,20 @@ describe('ChatView', () => {
     })
     const toggle = turnProcessControl(view.container)!
     expect(runningContent(view.container)).toBeNull()
-    expect(toggle.textContent).toBe('已完成，用时 5秒')
+    expect(toggle.textContent).toBe('Completed in 5s')
     expect(toggle.disabled).toBe(false)
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(processRow.getAttribute('hidden')).toBe('until-found')
     fireEvent.click(toggle)
     act(() => { vi.advanceTimersByTime(1_000) })
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
-    expect(toggle.textContent).toBe('已完成，用时 5秒')
+    expect(toggle.textContent).toBe('Completed in 5s')
     expect(processRow.getAttribute('hidden')).toBeNull()
   }))
 
   it('preserves whole-Turn folding and manual expansion across work-details modes', () => {
     const process = reasoningAssistant(2, 'inspect', 1, 1)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), process, assistant(4, 'final answer', 1, 2)],
       turnEnds: new Map([[1, 5]]),
       turnTimings: new Map([[1, { startTime: 0, endTime: 5_000 }]]),
@@ -3262,7 +3261,7 @@ describe('ChatView', () => {
       }],
       timeline: base.timeline,
     })
-    const h = makeHarness({}, {}, snapshot)
+    const h = makeKomova({}, {}, snapshot)
     const view = render(<h.ChatView {...h.props} />)
     const reply = view.container.querySelector('[data-chat-flow-kind="question-reply"]')!
     expect(reply.getAttribute('hidden')).toBe('until-found')
@@ -3278,18 +3277,18 @@ describe('ChatView', () => {
         { kind: 'text' as const, text: 'final answer' },
       ],
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), final],
       turnEnds: new Map([[1, 4]]),
     })
     const view = render(<h.ChatView {...h.props} />)
-    const toggle = view.getByRole('button', { name: '已完成' })
+    const toggle = view.getByRole('button', { name: 'Completed' })
     const reasoning = view.container.querySelector<HTMLElement>('[data-turn-process-inline]')
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(reasoning?.getAttribute('hidden')).toBe('until-found')
     expect(view.getByText('final answer')).toBeTruthy()
     fireEvent.click(toggle)
-    const think = within(reasoning!).getByRole('button', { name: /^思考/ })
+    const think = within(reasoning!).getByRole('button', { name: /^Think/ })
     expect(think.getAttribute('aria-expanded')).toBe('false')
     expect(reasoning?.getAttribute('hidden')).toBeNull()
     expect(view.queryByText(/Check the final decision/)).toBeNull()
@@ -3300,7 +3299,7 @@ describe('ChatView', () => {
 
   it('folds a completed Turn even while the reader is away from the tail', () => {
     const first = reasoningAssistant(2, 'first thought', 1, 1)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), first], running: true,
       turnTimings: new Map([[1, { startTime: 0 }]]),
     })
@@ -3318,12 +3317,12 @@ describe('ChatView', () => {
     const toggle = turnProcessControl(view.container)!
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(firstRow.getAttribute('hidden')).toBe('until-found')
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
   })
 
   it('folds when the process controller first appears off-tail', () => {
     const process = reasoningAssistant(2, 'inspect the repository', 1, 1)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), process],
       running: true,
     })
@@ -3347,22 +3346,22 @@ describe('ChatView', () => {
     }) })
     const toggle = turnProcessControl(view.container)!
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(toggle.textContent).toBe('已完成')
+    expect(toggle.textContent).toBe('Completed')
     expect(view.container.querySelector('[data-chat-node-key="fixture:assistant:2"]')).toBe(processRow)
     expect(processRow.getAttribute('hidden')).toBe('until-found')
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
   })
 
   it('keeps a focused process row visible when a live Turn completes', withClock(2_000, () => {
     const process = reasoningAssistant(2, 'inspect the repository', 1, 1)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), process],
       running: true,
       turnTimings: new Map([[1, { startTime: 0 }]]),
     })
     const view = render(<h.ChatView {...h.props} />)
     const processRow = view.container.querySelector<HTMLElement>('[data-chat-node-key="fixture:assistant:2"]')!
-    const thinkToggle = within(processRow).getByRole('button', { name: /^思考/ })
+    const thinkToggle = within(processRow).getByRole('button', { name: /^Think/ })
     thinkToggle.focus()
     expect(document.activeElement).toBe(thinkToggle)
 
@@ -3387,7 +3386,7 @@ describe('ChatView', () => {
   }))
 
   it('folds a recorded Turn end independently of remaining history or a loaded start', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'question'),
         reasoningAssistant(3, 'working', 1, 1),
@@ -3448,7 +3447,7 @@ describe('ChatView', () => {
       if (update !== null) groups.prepareAndInstall(update, input.readNode)
     }
     updateGroups()
-    const h = makeHarness({ chat: snapshot, hasMore: true })
+    const h = makeKomova({ chat: snapshot, hasMore: true })
     if (grouped) h.setGrouped(groups)
     const view = render(<h.ChatView {...h.props} />)
     const toggle = view.getByRole('button', { name: h.props.t('message.turnProcess.worked') })
@@ -3533,7 +3532,7 @@ describe('ChatView', () => {
   })
 
   it('withholds process controls without a loaded Turn boundary and folds completed groups', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(9, 'visible question'), assistant(10, 'visible answer', 2)],
       hasMore: true,
     })
@@ -3593,11 +3592,11 @@ describe('ChatView', () => {
       nodes: source.nodes.values().map(node => node.key === process.key ? partialProcess : node),
       timeline: source.timeline,
     })
-    const h = makeHarness({ chat: partial, hasMore: true })
+    const h = makeKomova({ chat: partial, hasMore: true })
     const view = render(<h.ChatView {...h.props} />)
     const toggle = turnProcessControl(view.container)!
     const processRow = view.getByText('working').closest('[data-chat-flow-kind="assistant-step"]')!
-    expect(toggle.textContent).toBe('已完成，用时 5秒')
+    expect(toggle.textContent).toBe('Completed in 5s')
     expect(toggle.disabled).toBe(true)
     expect(toggle.getAttribute('aria-expanded')).toBeNull()
     expect(processRow.hasAttribute('hidden')).toBe(false)
@@ -3637,7 +3636,7 @@ describe('ChatView', () => {
     document.body.appendChild(host)
     try {
       const first = reasoningAssistant(2, 'first thought', 1, 1)
-      const h = makeHarness({
+      const h = makeKomova({
         nodes: [user(1, 'question'), first, assistant(4, 'new answer', 1, 2)],
         turnEnds: new Map([[1, 5]]),
         turnTimings: new Map([[1, { startTime: 0, endTime: 5_000 }]]),
@@ -3655,7 +3654,7 @@ describe('ChatView', () => {
   })
 
   it('withholds assistant IconActions while the turn is still running', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       runningCalls: [runningCall('a')],
       nodes: [
         user(1, 'first'),
@@ -3670,18 +3669,18 @@ describe('ChatView', () => {
     // 2 user + the settled turn-1 tail, which keeps its seat while a later
     // turn runs; turn 2's narration stays chrome-free while its tool runs, so
     // the footer never appears and then moves.
-    expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(3)
+    expect(view.getAllByRole('button', { name: 'Copy' })).toHaveLength(3)
     expect(view.getByText('mid-turn text')).toBeTruthy()
     // turn/end lands: the same node becomes the settled answer and takes the seat.
     act(() => {
       h.setSession({ running: false })
       h.setChat({ runningCalls: [], turnEnds: new Map([[1, 3], [2, 6]]) })
     })
-    expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(4)
+    expect(view.getAllByRole('button', { name: 'Copy' })).toHaveLength(4)
   })
 
   it('the assistant footer omits turn run time', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'hi'), // time 1_000
         assistant(2, 'mid-turn text', 1, 1),
@@ -3693,11 +3692,11 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     // The exact turn/end includes trailing tool activity after the final text.
-    expect(view.container.querySelector('[data-turn-tail="1"]')?.textContent).not.toContain('已完成，用时 19秒')
+    expect(view.container.querySelector('[data-turn-tail="1"]')?.textContent).not.toContain('Completed in 19s')
   })
 
   it('the assistant footer omits hour-scale run time', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'hi'),
         assistant(2, 'mid-turn text', 1, 1),
@@ -3709,7 +3708,7 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     expect(view.container.querySelector('[data-turn-tail="1"]')?.textContent)
-      .not.toContain('已完成，用时 1小时5分3秒')
+      .not.toContain('Completed in 1h 5m 3s')
   })
 
   it('the settled footer shows usage only in Detailed mode', () => {
@@ -3721,7 +3720,7 @@ describe('ChatView', () => {
       kind: 'assistant', seq: 16, time: 16_000, turn: 1, step: 2, blocks: [{ kind: 'text', text: 'final' }],
       usage: { outputTokens: 60 },
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'hi'), first, second],
       turnTimings: new Map([[1, { startTime: 1_000, endTime: 20_000 }]]),
       turnEnds: new Map([[1, 20]]),
@@ -3734,31 +3733,31 @@ describe('ChatView', () => {
     })
     const view = render(<h.ChatView {...h.props} />)
     // The usage pill carries the compact total; cache hit stays dialog-only.
-    const trigger = view.getByRole('button', { name: /用量 10\.1K tok/ })
-    expect(trigger.textContent).toBe('用量 10.1K tok')
+    const trigger = view.getByRole('button', { name: /Usage 10\.1K tok/ })
+    expect(trigger.textContent).toBe('Usage 10.1K tok')
     expect(view.queryByRole('dialog')).toBeNull()
     fireEvent.click(trigger)
     const dialog = view.getByRole('dialog')
-    expect(dialog.getAttribute('aria-label')).toBe('本轮用量')
-    expect(dialog.firstChild?.textContent).toBe('本轮用量10,100 tok')
-    expect(dialog.textContent).toContain('缓存命中49.4%')
-    expect(dialog.textContent).toContain('未缓存输入5,060 tok')
+    expect(dialog.getAttribute('aria-label')).toBe('Turn usage')
+    expect(dialog.firstChild?.textContent).toBe('Turn usage10,100 tok')
+    expect(dialog.textContent).toContain('Cache hit49.4%')
+    expect(dialog.textContent).toContain('Uncached input5,060 tok')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(view.queryByRole('dialog')).toBeNull()
     const footer = view.container.querySelector<HTMLElement>('[data-turn-tail="1"]')!
     expect(within(footer).queryByRole('button', { name: /用时/ })).toBeNull()
-    expect(turnProcessControl(view.container)?.textContent).toBe('已完成，用时 19秒')
+    expect(turnProcessControl(view.container)?.textContent).toBe('Completed in 19s')
     act(() => { h.setPerformanceUsage('compact') })
-    expect(view.queryByRole('button', { name: /用量/ })).toBeNull()
+    expect(view.queryByRole('button', { name: /Usage/ })).toBeNull()
     act(() => { h.setPerformanceUsage('detailed') })
-    expect(view.getByRole('button', { name: /用量/ })).toBeTruthy()
+    expect(view.getByRole('button', { name: /Usage/ })).toBeTruthy()
   })
 
   it('summarizes an interrupted turn as stopped, without elapsed time, and keeps it open', () => {
     const answer: AssistantMessageNode = {
       kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1, blocks: [{ kind: 'text', text: 'answer' }],
     }
-    const h = makeHarness({ chat: chatSnapshotFixture({
+    const h = makeKomova({ chat: chatSnapshotFixture({
       nodes: [user(1, 'hi'), answer, turnError(3, 'INTERRUPTED')],
       turnTimings: new Map([[1, { startTime: 1_000, endTime: 20_000 }]]),
       turnEnds: new Map([[1, 3]]),
@@ -3766,9 +3765,9 @@ describe('ChatView', () => {
     }) })
     const view = render(<h.ChatView {...h.props} />)
     const control = turnProcessControl(view.container)
-    expect(control?.textContent).toBe('已停止')
+    expect(control?.textContent).toBe('Stopped')
     expect(control?.disabled).toBe(true)
-    expect(view.getByText('任务已停止')).toBeTruthy()
+    expect(view.getByText('Task stopped')).toBeTruthy()
   })
 
   it('withholds the usage-details trigger when turn usage is outside the window', () => {
@@ -3776,7 +3775,7 @@ describe('ChatView', () => {
       kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1, blocks: [{ kind: 'text', text: 'answer' }],
       usage: { outputTokens: 40 },
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'hi'), settled],
       turnTimings: new Map([[1, { startTime: 1_000, endTime: 20_000 }]]),
       turnEnds: new Map([[1, 20]]),
@@ -3784,8 +3783,8 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const footer = view.container.querySelector<HTMLElement>('[data-turn-tail="1"]')!
     expect(within(footer).queryByRole('button', { name: /用时/ })).toBeNull()
-    expect(turnProcessControl(view.container)?.textContent).toBe('已完成，用时 19秒')
-    expect(view.queryByRole('button', { name: /用量/ })).toBeNull()
+    expect(turnProcessControl(view.container)?.textContent).toBe('Completed in 19s')
+    expect(view.queryByRole('button', { name: /Usage/ })).toBeNull()
   })
 
   it('withholds ttft and throughput while the turn is still running', () => {
@@ -3793,17 +3792,17 @@ describe('ChatView', () => {
       kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1, blocks: [{ kind: 'text', text: 'answer' }],
       usage: { outputTokens: 10 },
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'hi'), settled],
       turnTimings: new Map([[1, { startTime: 1_000 }]]),
       turnEnds: new Map(),
     }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.queryByText(/首 token|tok\/s/)).toBeNull()
+    expect(view.queryByText(/First token|tok\/s/)).toBeNull()
   })
 
   it('keeps only the latest turn tail actions permanently visible', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         user(1, 'hi'),
         assistant(2, 'answer'),
@@ -3825,7 +3824,7 @@ describe('ChatView', () => {
   })
 
   it('the run-time label is withheld when the turn start is outside the window', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [assistant(16, 'tail without trigger')],
       turnEnds: new Map([[1, 16]]),
     })
@@ -3834,13 +3833,13 @@ describe('ChatView', () => {
   })
 
   it('enables fork only on the finalized assistant at the completed transcript tail', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), assistant(2, 'answer')],
       turnEnds: new Map([[1, 3]]),
     })
     const view = render(<h.ChatView {...h.props} />)
     // The user bubble offers no branch; the settled answer's is live.
-    const buttons = view.getAllByRole('button', { name: '在新对话中分支' })
+    const buttons = view.getAllByRole('button', { name: 'Branch into a new conversation' })
     expect(buttons).toHaveLength(1)
     expect(buttons[0]!.getAttribute('aria-disabled')).toBeNull()
     fireEvent.click(buttons[0]!)
@@ -3854,14 +3853,14 @@ describe('ChatView', () => {
       anchorSeq: 2, visibility: 'visible', location: { kind: 'session' }, data: {},
     }
     const chat = new ChatSnapshotBuilder().replace({ nodes: [...base.nodes.values(), divider], timeline: base.timeline })
-    const h = makeHarness({}, {}, chat)
+    const h = makeKomova({}, {}, chat)
     const view = render(<h.ChatView {...h.props} />)
-    const separator = view.getByRole('separator', { name: '以上为继承的历史消息' })
+    const separator = view.getByRole('separator', { name: 'Inherited history above' })
     const inherited = view.getByText('inherited question')
     const own = view.getByText('own question')
     expect(inherited.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(separator.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(separator.querySelector('[data-icon="dsw-icon-branch-outline-regular"]')).not.toBeNull()
+    expect(separator.querySelector('[data-icon="kmw-icon-branch-outline-regular"]')).not.toBeNull()
   })
 
   it('draws no divider in a rewind child, whose inherited history is its own', () => {
@@ -3871,9 +3870,9 @@ describe('ChatView', () => {
       anchorSeq: 2, visibility: 'visible', location: { kind: 'session' }, data: {},
     }
     const chat = new ChatSnapshotBuilder().replace({ nodes: [...base.nodes.values(), divider], timeline: base.timeline })
-    const h = makeHarness({}, {}, chat, { [SID]: { id: SID, origin: 'rewind', parentId: 'source' as SessionId } as SessionListState['byId'][SessionId] })
+    const h = makeKomova({}, {}, chat, { [SID]: { id: SID, origin: 'rewind', parentId: 'source' as SessionId } as SessionListState['byId'][SessionId] })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.queryByRole('separator', { name: '以上为继承的历史消息' })).toBeNull()
+    expect(view.queryByRole('separator', { name: 'Inherited history above' })).toBeNull()
     view.getByText('inherited question')
     view.getByText('own question')
   })
@@ -3889,18 +3888,18 @@ describe('ChatView', () => {
       anchorSeq: 5, visibility: 'visible', location: { kind: 'session' }, data: {},
     }
     const chat = new ChatSnapshotBuilder().replace({ nodes: [divider, ...base.nodes.values()], timeline: base.timeline })
-    const h = makeHarness({}, { hasMore: true }, chat)
+    const h = makeKomova({}, { hasMore: true }, chat)
     h.setOutline([{ turn: 1, seq: 1, prompt: 'inherited question', response: 'inherited answer' }])
     h.setInheritedHistoryFolded(true)
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.queryByRole('button', { name: '加载更早' })).toBeNull()
-    const rail = within(await view.findByRole('navigation', { name: '轮次导航' }))
-    rail.getByRole('button', { name: '跳转到第 3 轮' })
-    expect(rail.queryByRole('button', { name: '加载并跳转到第 1 轮' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Load earlier' })).toBeNull()
+    const rail = within(await view.findByRole('navigation', { name: 'Turn navigation' }))
+    rail.getByRole('button', { name: 'Jump to turn 3' })
+    expect(rail.queryByRole('button', { name: '加载 and Jump to turn 1' })).toBeNull()
 
     act(() => { h.setInheritedHistoryFolded(false) })
-    view.getByRole('button', { name: '加载更早' })
-    await waitFor(() => { rail.getByRole('button', { name: '加载并跳转到第 1 轮' }) })
+    view.getByRole('button', { name: 'Load earlier' })
+    await waitFor(() => { rail.getByRole('button', { name: '加载 and Jump to turn 1' }) })
     expect(h.loadOlder).not.toHaveBeenCalled()
   })
 
@@ -3917,11 +3916,11 @@ describe('ChatView', () => {
     }
     const builder = new ChatSnapshotBuilder()
     const chat = builder.replace({ nodes: [...base.nodes.values(), later], timeline: base.timeline })
-    const h = makeHarness({}, {}, chat)
+    const h = makeKomova({}, {}, chat)
     const view = render(<h.ChatView {...h.props} />)
     expect(view.getByText('change direction')).toBeTruthy()
     expect(chat.locations.getTurn(1)).toContain(later.key)
-    const branch = view.getByRole('button', { name: '在新对话中分支' })
+    const branch = view.getByRole('button', { name: 'Branch into a new conversation' })
     expect(branch.getAttribute('aria-disabled')).toBe('true')
     fireEvent.pointerDown(branch, { pointerType: 'touch' })
     fireEvent.click(branch)
@@ -3951,7 +3950,7 @@ describe('ChatView', () => {
     const chat = new ChatSnapshotBuilder().replace({
       nodes: [prompt, ...[...base.nodes.values()].filter(node => node.kind !== 'user'), mid], timeline: base.timeline,
     })
-    const h = makeHarness({}, {}, chat)
+    const h = makeKomova({}, {}, chat)
     const view = render(<h.ChatView {...h.props} />)
     // The durable prompt offers the actions; the steering message does not.
     expect(view.container.querySelectorAll('[data-user-action-probe]')).toHaveLength(1)
@@ -3961,7 +3960,7 @@ describe('ChatView', () => {
     const synthetic = new ChatSnapshotBuilder().replace({
       nodes: [{ ...prompt, data: user(1, 'question') }, mid], timeline: base.timeline,
     })
-    const none = makeHarness({}, {}, synthetic)
+    const none = makeKomova({}, {}, synthetic)
     const syntheticView = render(<none.ChatView {...none.props} />)
     expect(syntheticView.container.querySelectorAll('[data-user-action-probe]')).toHaveLength(0)
     expect(none.userActionOwners).toEqual([])
@@ -3972,13 +3971,13 @@ describe('ChatView', () => {
       kind: 'assistant', seq: 4.1, time: 4_100, turn: 1, step: 2,
       blocks: [{ kind: 'reasoning', text: 'bad path' }], interrupted: true,
     }
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'question'), assistant(2, 'answer'), toolResult(3, 'a'), interruptedThink],
       turnEnds: new Map([[1, 5]]),
     })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(2)
-    const buttons = view.getAllByRole('button', { name: '在新对话中分支' })
+    expect(view.getAllByRole('button', { name: 'Copy' })).toHaveLength(2)
+    const buttons = view.getAllByRole('button', { name: 'Branch into a new conversation' })
     expect(buttons).toHaveLength(1)
     expect(buttons[0]!.getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(buttons[0]!)
@@ -3986,19 +3985,19 @@ describe('ChatView', () => {
   })
 
   it('omits the Turn Tail branch action when the Session access snapshot excludes session/fork', () => {
-    const h = makeHarness({ nodes: [user(1, 'question'), assistant(2, 'answer')], turnEnds: new Map([[1, 3]]) })
+    const h = makeKomova({ nodes: [user(1, 'question'), assistant(2, 'answer')], turnEnds: new Map([[1, 3]]) })
     const useAccess = vi.fn((endpoint: string) => endpoint !== 'session/fork')
-    // Chat Node renderers read the harness's standard props object, so the override goes there.
+    // Chat Node renderers read Komova's standard props object, so the override goes there.
     Object.assign(h.props, { useAccess })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getAllByRole('button', { name: '复制' }).length).toBeGreaterThan(0)
-    expect(view.queryByRole('button', { name: '在新对话中分支' })).toBeNull()
+    expect(view.getAllByRole('button', { name: 'Copy' }).length).toBeGreaterThan(0)
+    expect(view.queryByRole('button', { name: 'Branch into a new conversation' })).toBeNull()
     expect(useAccess).toHaveBeenCalledWith('session/fork')
   })
 
   it('renders assistant Markdown across history, streaming, final, and interrupted states while user text stays literal', () => {
     const markdown = '# Rendered\n\n- **one**\n- `two`'
-    const h = makeHarness({ nodes: [user(1, markdown), assistant(2, markdown)] })
+    const h = makeKomova({ nodes: [user(1, markdown), assistant(2, markdown)] })
     const view = render(<h.ChatView {...h.props} />)
     expect(view.container.querySelectorAll('h1')).toHaveLength(1)
     const literal = view.getByText((_content, element) => (
@@ -4030,20 +4029,20 @@ describe('ChatView', () => {
         ],
       })
     })
-    expect(view.getByText('已停止')).toBeTruthy()
+    expect(view.getByText('Stopped')).toBeTruthy()
     expect(view.container.querySelectorAll('h1')).toHaveLength(2)
   })
 
   it('hands each final-language fence to the Chat fence slot', () => {
     const markdown = '```TS\nconst a = 1\n```'
-    const h = makeHarness({ nodes: [user(1, markdown), assistant(2, markdown)] })
+    const h = makeKomova({ nodes: [user(1, markdown), assistant(2, markdown)] })
     render(<h.ChatView {...h.props} />)
     expect(h.fenceCalls).toContainEqual({ owner: { lang: 'ts', code: 'const a = 1', streaming: false }, entryKey: 'ts' })
     expect(document.querySelector('.md-code-block pre')?.textContent).toBe('const a = 1')
   })
 
   it('streaming partial frames update the tail without replacing a sibling Tool row', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'q'), assistant(2, 'old answer'), toolResult(3, 'a')],
     })
     const view = render(<h.ChatView {...h.props} />)
@@ -4061,7 +4060,7 @@ describe('ChatView', () => {
   })
 
   it('streaming leaves neighbor tool rows and history items at zero re-renders', () => {
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'q'), assistant(2, 'old'), toolResult(3, 'a')],
     })
     // Count renderSlot invocations: the memo boundary holds when CallRow does
@@ -4086,16 +4085,16 @@ describe('ChatView', () => {
   })
 
   it('hands running calls to a live Tool group', withClock(2_000, () => {
-    const h = makeHarness({
+    const h = makeKomova({
       runningCalls: [runningCall('r1')],
       turnTimings: new Map([[2, { startTime: 0 }]]),
     }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
     expect(view.getByTestId('tool-seat-r1')).toBeTruthy()
     expect(h.toolOwners[0]?.block).toMatchObject({ callId: 'r1', argsRaw: '{"command":"cmd-r1"}' })
-    expect(view.getByRole('status').textContent).toBe('深度求索中')
+    expect(view.getByRole('status').textContent).toBe('Working')
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
+    expect(runningContent(view.container)?.textContent).toMatch(/^Working，用时 \d+秒 ···$/)
   }))
 
   it('keeps the Tool renderer mounted when a running call settles into log order', () => {
@@ -4114,7 +4113,7 @@ describe('ChatView', () => {
       )
     }
 
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [user(1, 'q'), assistant(4, 'later')],
       runningCalls: [runningCall('r1')],
     }, { running: true })
@@ -4148,16 +4147,16 @@ describe('ChatView', () => {
   it('the running clock uses turn/start, ignores steering, and stays out of the live region', withClock(126_000, () => {
     const startTime = 1_000
     const trigger = { ...userInTurn(1, 'go', 1), time: 120_000 }
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [trigger], turnTimings: new Map([[1, { startTime }]]) },
       { running: true },
     )
     const view = render(<h.ChatView {...h.props} />)
     const status = view.getByRole('status')
     const content = runningContent(view.container)!
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
     expect(turnProcessControl(view.container)).toBeNull()
-    expect(status.textContent).toBe('深度求索中')
+    expect(status.textContent).toBe('Working')
     expect(status.getAttribute('aria-live')).toBe('polite')
     expect(status.getAttribute('aria-atomic')).toBe('true')
     expect(content.closest('[aria-live]')).toBeNull()
@@ -4170,69 +4169,69 @@ describe('ChatView', () => {
         role: 'user', source: { kind: 'user' },
       }] } })
     })
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
     const beforeTick = content.textContent
     act(() => { vi.advanceTimersByTime(2_000) })
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
     expect(content.textContent).not.toBe(beforeTick)
     expect(view.getByRole('status')).toBe(status)
-    expect(status.textContent).toBe('深度求索中')
+    expect(status.textContent).toBe('Working')
     act(() => {
       h.setSession({ testInbox: { 'next-turn': [], 'next-step': [] } })
       h.setChat({ nodes: [trigger, { ...steering(2, 'also', 1), time: 128_000 }] })
     })
     expect(runningContent(view.container)).toBe(content)
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
     expect(view.getByText('also').closest('[data-pending-steering]')).toBeNull()
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
-    expect(status.textContent).toBe('深度求索中')
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
+    expect(status.textContent).toBe('Working')
     view.unmount()
     expect(vi.getTimerCount()).toBe(0)
   }))
 
   it('the running clock freezes while the connection is recovering', withClock(10_000, () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [{ ...userInTurn(1, 'go', 1), time: 2_000 }], turnTimings: new Map([[1, { startTime: 1_000 }]]) },
       { running: true },
     )
     const view = render(<h.ChatView {...h.props} />)
     const content = runningContent(view.container)!
-    expect(content.textContent).toBe('深度求索中，用时 9秒 ···')
+    expect(content.textContent).toBe('Working for 9s ···')
     act(() => { h.setConnection('connecting') })
     act(() => { vi.advanceTimersByTime(5_000) })
-    expect(content.textContent).toBe('深度求索中，用时 9秒 ···')
+    expect(content.textContent).toBe('Working for 9s ···')
     act(() => { h.setConnection('disconnected') })
     act(() => { vi.advanceTimersByTime(5_000) })
-    expect(content.textContent).toBe('深度求索中，用时 9秒 ···')
+    expect(content.textContent).toBe('Working for 9s ···')
     act(() => { h.setConnection('connected') })
-    expect(content.textContent).toBe('深度求索中，用时 19秒 ···')
+    expect(content.textContent).toBe('Working for 19s ···')
   }))
 
   it('the running clock reads hours once the turn passes an hour', withClock(3_600_000, () => {
     const startTime = 1_000
     const trigger = { ...userInTurn(1, 'go', 1), time: startTime + 1 }
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [trigger], turnTimings: new Map([[1, { startTime }]]) },
       { running: true },
     )
     const view = render(<h.ChatView {...h.props} />)
     const content = runningContent(view.container)!
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+分\d+秒 ···$/)
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+小时\d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+h \d+分\d+秒 ···$/)
     const hourlyText = content.textContent
     act(() => { vi.advanceTimersByTime(303_000) })
-    expect(content.textContent).toMatch(/^深度求索中，用时 \d+小时\d+分\d+秒 ···$/)
+    expect(content.textContent).toMatch(/^Working，用时 \d+h \d+分\d+秒 ···$/)
     expect(content.textContent).not.toBe(hourlyText)
-    expect(view.getByRole('status').textContent).toBe('深度求索中')
+    expect(view.getByRole('status').textContent).toBe('Working')
     view.unmount()
     expect(vi.getTimerCount()).toBe(0)
   }))
 
   it('hands each ordered root call to the keyed business-node slot', () => {
     const block = toolResult(3, 'a')
-    const h = makeHarness({ nodes: [block] })
+    const h = makeKomova({ nodes: [block] })
     const calls: { key: string; owner: object; entryKey?: string }[] = []
     h.setNodeRenderer((key, owner, opts) => {
       calls.push({ key, owner, ...(opts.entryKey !== undefined ? { entryKey: opts.entryKey } : {}) })
@@ -4258,15 +4257,15 @@ describe('ChatView', () => {
     const openFile = vi.fn<(path: string) => Promise<void>>()
       .mockRejectedValueOnce(new Error('xdg-open is not available'))
       .mockResolvedValueOnce(undefined)
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     h.props.openFile = openFile
     render(<h.ChatView {...h.props} />)
     await act(async () => { h.toolOwners[0]!.openFile('src/a.ts') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open file' })).toBeTruthy()
     })
-    expect(screen.getByRole('dialog', { name: '无法打开文件' }).textContent).toContain('xdg-open is not available')
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })) })
+    expect(screen.getByRole('dialog', { name: 'Couldn’t open file' }).textContent).toContain('xdg-open is not available')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retry' })) })
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull()
     })
@@ -4278,14 +4277,14 @@ describe('ChatView', () => {
   it('keeps a non-Error Host refusal visible and dismisses it on cancel', async () => {
     const openFile = vi.fn<(path: string) => Promise<void>>()
       .mockRejectedValueOnce('permission denied')
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     h.props.openFile = openFile
     render(<h.ChatView {...h.props} />)
     await act(async () => { h.toolOwners[0]!.openFile('notes.md') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件' }).textContent).toContain('permission denied')
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open file' }).textContent).toContain('permission denied')
     })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(openFile).toHaveBeenCalledTimes(1)
   })
@@ -4293,12 +4292,12 @@ describe('ChatView', () => {
   it('substitutes the unknown-open copy when the Host refusal has no text', async () => {
     const openFile = vi.fn<(path: string) => Promise<void>>()
       .mockRejectedValueOnce(new Error(''))
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     h.props.openFile = openFile
     render(<h.ChatView {...h.props} />)
     await act(async () => { h.toolOwners[0]!.openFile('empty.ts') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件' }).textContent).toContain('无法打开此文件')
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open file' }).textContent).toContain('Couldn’t open this file')
     })
   })
 
@@ -4309,15 +4308,15 @@ describe('ChatView', () => {
       .mockImplementationOnce(() => new Promise<void>((_resolve, reject) => {
         rejectRetry = reject
       }))
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     h.props.openFile = openFile
     render(<h.ChatView {...h.props} />)
     await act(async () => { h.toolOwners[0]!.openFile('src/a.ts') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件' }).textContent).toContain('first refusal')
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open file' }).textContent).toContain('first refusal')
     })
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })) })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retry' })) })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     await act(async () => { rejectRetry(new Error('late refusal')) })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -4330,21 +4329,21 @@ describe('ChatView', () => {
       .mockImplementationOnce(() => new Promise<void>((resolve) => {
         resolveRetry = () => { resolve() }
       }))
-    const h = makeHarness({ nodes: [toolResult(3, 'a')] })
+    const h = makeKomova({ nodes: [toolResult(3, 'a')] })
     h.props.openFile = openFile
     render(<h.ChatView {...h.props} />)
     await act(async () => { h.toolOwners[0]!.openFile('src/a.ts') })
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: '无法打开文件' }).textContent).toContain('first refusal')
+      expect(screen.getByRole('dialog', { name: 'Couldn’t open file' }).textContent).toContain('first refusal')
     })
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试' })) })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retry' })) })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     await act(async () => { resolveRetry() })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('prepend preserves a semantic row; a trailing user node force-scrolls', async () => {
-    const h = makeHarness(
+    const h = makeKomova(
       { nodes: [user(5, 'later'), assistant(6, 'a')] },
       { hasMore: true },
     )
@@ -4359,7 +4358,7 @@ describe('ChatView', () => {
       () => ({ top: anchoredTop, bottom: anchoredTop + 40 } as DOMRect),
     )
     readerScroll(scroller, 80)
-    fireEvent.click(view.getByText('加载更早'))
+    fireEvent.click(view.getByText('Load earlier'))
     await historyFrame()
     act(() => { h.prepareOlder(() => {
       Object.defineProperty(scroller, 'scrollHeight', { value: 1600, writable: true })
@@ -4393,11 +4392,11 @@ describe('ChatView', () => {
       return new DOMRect(0, offset - host.scrollTop, 500, 40)
     })
     try {
-      const h = makeHarness({ nodes: [user(5, 'retained prompt'), assistant(6, 'answer')] }, { hasMore: true })
+      const h = makeKomova({ nodes: [user(5, 'retained prompt'), assistant(6, 'answer')] }, { hasMore: true })
       const view = render(<h.ChatView {...h.props} />, { container: host })
       expect(host.scrollTop).toBe(0)
       expect(h.chatScroll.read()).toBeNull()
-      fireEvent.click(view.getByRole('button', { name: '加载更早' }))
+      fireEvent.click(view.getByRole('button', { name: 'Load earlier' }))
       await historyFrame()
       act(() => { h.prepareOlder(() => {
         paged = true
@@ -4417,7 +4416,7 @@ describe('ChatView', () => {
   })
 
   it('settles a top prepend with unchanged node order before a later unrelated append', async () => {
-    const h = makeHarness({ nodes: [user(5, 'retained'), assistant(6, 'answer')] }, { hasMore: true })
+    const h = makeKomova({ nodes: [user(5, 'retained'), assistant(6, 'answer')] }, { hasMore: true })
     h.chatScroll.save({ anchorKey: 'fixture:user:5', anchorTop: 0, scrollTop: 0 })
     vi.spyOn(ChatViewport.prototype, 'confirmHistoryStart').mockReturnValue(true)
     const begin = vi.spyOn(ChatViewport.prototype, 'beginHistoryPrepend')
@@ -4447,15 +4446,15 @@ describe('ChatView', () => {
   })
 
   it('back-to-bottom cancels pending history consumption without reviving it when the page arrives', async () => {
-    const h = makeHarness({ nodes: [user(9, 'late')] }, { hasMore: true })
+    const h = makeKomova({ nodes: [user(9, 'late')] }, { hasMore: true })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     Object.defineProperty(scroller, 'scrollHeight', { value: 800, writable: true })
     Object.defineProperty(scroller, 'clientHeight', { value: 200, writable: true })
     readerScroll(scroller, 50)
-    fireEvent.click(view.getByText('加载更早'))
+    fireEvent.click(view.getByText('Load earlier'))
     await historyFrame()
-    fireEvent.click(view.getByLabelText('回到底部'))
+    fireEvent.click(view.getByLabelText('Back to bottom'))
     act(() => { h.prepareOlder(() => {
       Object.defineProperty(scroller, 'scrollHeight', { value: 1_300, writable: true })
       h.setChat({ nodes: [assistant(2, 'older'), user(9, 'late')] })
@@ -4468,13 +4467,13 @@ describe('ChatView', () => {
   })
 
   it('scrolling away disables follow and shows the back-to-bottom button; clicking returns', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     Object.defineProperty(scroller, 'scrollHeight', { value: 1000, writable: true })
     Object.defineProperty(scroller, 'clientHeight', { value: 300, writable: true })
     readerScroll(scroller, 100) // far from bottom
-    const backButton = view.getByLabelText('回到底部')
+    const backButton = view.getByLabelText('Back to bottom')
     expect(backButton).toBeTruthy()
     expect(view.container.querySelector('[data-chat-following-tail]')).toBeNull()
     // A host scrollport keeps its scroll anchoring while the reader is away from the tail.
@@ -4490,11 +4489,11 @@ describe('ChatView', () => {
     expect(view.container.querySelector('[data-chat-following-tail]')).not.toBeNull()
     expect(view.container.querySelector('[data-conversation-scroll-anchor="none"]')).not.toBeNull()
     // At the bottom again: follow re-arms and the button unmounts.
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
   })
 
   it('keeps following when a stream-finalization shrink clamp delivers its scroll', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -4508,7 +4507,7 @@ describe('ChatView', () => {
     fireEvent.scroll(scroller)
     fireEvent(scroller, new Event('scrollend'))
     expect(scroller.scrollTop).toBe(500)
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
     expect(h.chatScroll.read()).toBeNull()
 
     metrics.setHeight(1_200)
@@ -4517,7 +4516,7 @@ describe('ChatView', () => {
   })
 
   it('keeps following when a shrink clamp regrows before scrollend', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -4532,7 +4531,7 @@ describe('ChatView', () => {
     fireEvent(scroller, new Event('scrollend'))
 
     expect(scroller.scrollTop).toBe(662)
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
     expect(h.chatScroll.read()).toBeNull()
   })
 
@@ -4547,7 +4546,7 @@ describe('ChatView', () => {
       disconnect = vi.fn()
     }
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 9_931, 300)
@@ -4585,7 +4584,7 @@ describe('ChatView', () => {
       disconnect = vi.fn()
     }
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -4601,19 +4600,19 @@ describe('ChatView', () => {
     scroller.scrollTop = 680
     fireEvent.scroll(scroller)
     fireEvent(scroller, new Event('scrollend'))
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
     metrics.setHeight(1_040)
     act(() => { notify?.() })
     expect(scroller.scrollTop).toBe(680)
   })
 
   it('keeps following when reader input reaches the floor before growth and scrollend', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
     readerScroll(scroller, 100)
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
 
     scroller.scrollTop = 700
     fireEvent.scroll(scroller)
@@ -4622,13 +4621,13 @@ describe('ChatView', () => {
     fireEvent(scroller, new Event('scrollend'))
 
     expect(scroller.scrollTop).toBe(730)
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
     expect(h.chatScroll.read()).toBeNull()
   })
 
   it('follows a new submission immediately while an earlier scroll sample is pending', () => {
     const nodes = [user(1, 'q'), assistant(2, 'a')]
-    const h = makeHarness({ nodes })
+    const h = makeKomova({ nodes })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -4654,12 +4653,12 @@ describe('ChatView', () => {
     })
     fireEvent(scroller, new Event('scrollend'))
     expect(scroller.scrollTop).toBe(900)
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
     expect(h.chatScroll.read()).toBeNull()
   })
 
   it('clears an away sample when a back-to-bottom delivery restores pinned ownership', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
@@ -4670,7 +4669,7 @@ describe('ChatView', () => {
     fireEvent(scroller, new Event('scrollend'))
     scroller.scrollTop = 400
     fireEvent.scroll(scroller)
-    fireEvent.click(view.getByLabelText('回到底部'))
+    fireEvent.click(view.getByLabelText('Back to bottom'))
     fireEvent.scroll(scroller)
     metrics.setHeight(1_200)
     act(() => { h.setSession({ running: true }) })
@@ -4681,7 +4680,7 @@ describe('ChatView', () => {
   it('samples away-reader geometry on the interval or scrollend and cancels it on unmount', () => {
     vi.useFakeTimers()
     try {
-      const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+      const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
       const view = render(<h.ChatView {...h.props} />)
       const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
       installScrollMetrics(scroller, 1_000, 300)
@@ -4690,7 +4689,7 @@ describe('ChatView', () => {
       scroller.scrollTop = 500
       fireEvent.scroll(scroller)
       fireEvent(scroller, new Event('scrollend'))
-      expect(view.getByLabelText('回到底部')).toBeTruthy()
+      expect(view.getByLabelText('Back to bottom')).toBeTruthy()
       const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       try {
         act(() => { vi.advanceTimersByTime(500) })
@@ -4724,7 +4723,7 @@ describe('ChatView', () => {
   })
 
   it('uses the last delivered top when compositor scrolling precedes scroll delivery', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     installScrollMetrics(scroller, 1_000, 300)
@@ -4737,7 +4736,7 @@ describe('ChatView', () => {
     scroller.scrollTop = 500
     fireEvent.scroll(scroller)
     fireEvent(scroller, new Event('scrollend'))
-    expect(view.getByLabelText('回到底部')).toBeTruthy()
+    expect(view.getByLabelText('Back to bottom')).toBeTruthy()
   })
 
   it('one ResizeObserver owns pinned dynamic-height follow and ignores growth while away', () => {
@@ -4752,7 +4751,7 @@ describe('ChatView', () => {
       disconnect = vi.fn()
     }
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     Object.defineProperty(scroller, 'scrollHeight', { value: 1_000, writable: true })
@@ -4799,7 +4798,7 @@ describe('ChatView', () => {
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockReturnValue({ top: 0, bottom: 40 } as DOMRect)
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         userInTurn(1, 'first', 1), assistant(2, 'first answer', 1),
         userInTurn(4, 'second', 2), assistant(5, 'second answer', 2),
@@ -4807,7 +4806,7 @@ describe('ChatView', () => {
       turnEnds: new Map([[1, 3], [2, 6]]),
     })
     const view = render(<h.ChatView {...h.props} />)
-    await view.findByRole('button', { name: '跳转到第 2 轮' })
+    await view.findByRole('button', { name: 'Jump to turn 2' })
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     const metrics = installScrollMetrics(scroller, 1_000, 300)
     scroller.scrollTop = 700
@@ -4827,12 +4826,12 @@ describe('ChatView', () => {
     })
 
     expect(scroller.scrollTop).toBe(900)
-    expect(view.getByRole('button', { name: '跳转到第 2 轮' }).getAttribute('aria-current')).toBe('true')
+    expect(view.getByRole('button', { name: 'Jump to turn 2' }).getAttribute('aria-current')).toBe('true')
     expect(rect).not.toHaveBeenCalled()
   })
 
   it('entering the at-bottom threshold does not snap the remaining scroll distance', () => {
-    const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+    const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
     const view = render(<h.ChatView {...h.props} />)
     const scroller = view.container.querySelector('[data-chat-flow]')!.parentElement as HTMLDivElement
     Object.defineProperty(scroller, 'scrollHeight', { value: 1000, writable: true })
@@ -4840,7 +4839,7 @@ describe('ChatView', () => {
     // Inside FOLLOW_THRESHOLD (24) but not flush with the floor — the chrome
     // re-render from setAtBottom must not force scrollTop to scrollHeight.
     readerScroll(scroller, 690) // distance-to-bottom = 10
-    expect(view.queryByLabelText('回到底部')).toBeNull()
+    expect(view.queryByLabelText('Back to bottom')).toBeNull()
     expect(scroller.scrollTop).toBe(690)
   })
 
@@ -4852,13 +4851,13 @@ describe('ChatView', () => {
     Object.defineProperty(host, 'scrollTop', { value: 0, writable: true, configurable: true })
     document.body.appendChild(host)
     try {
-      const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+      const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
       const view = render(<h.ChatView {...h.props} />, { container: host })
       // Open jump uses the host, not the local .scroll node.
       expect(host.scrollTop).toBe(1500)
       readerScroll(host, 100)
-      expect(view.getByLabelText('回到底部')).toBeTruthy()
-      fireEvent.click(view.getByLabelText('回到底部'))
+      expect(view.getByLabelText('Back to bottom')).toBeTruthy()
+      fireEvent.click(view.getByLabelText('Back to bottom'))
       expect(host.scrollTop).toBe(1500)
     } finally {
       host.remove()
@@ -4884,7 +4883,7 @@ describe('ChatView', () => {
       return { top: 0, bottom: 40 } as DOMRect
     })
     try {
-      const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+      const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
       // Fresh open (nothing saved): the bottom jump stands.
       const view = render(<h.ChatView {...h.props} />, { container: host })
       expect(host.scrollTop).toBe(1500)
@@ -4897,7 +4896,7 @@ describe('ChatView', () => {
       view.rerender(<h.ChatView {...h.props} />)
       expect(host.scrollTop).toBe(580)
       // The restored position is above the floor: follow stays disarmed.
-      expect(view.getByLabelText('回到底部')).toBeTruthy()
+      expect(view.getByLabelText('Back to bottom')).toBeTruthy()
     } finally {
       rect.mockRestore()
       host.remove()
@@ -4924,7 +4923,7 @@ describe('ChatView', () => {
       return { top: 0, bottom: 500 } as DOMRect
     })
     try {
-      const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+      const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
       h.chatScroll.save({ anchorKey: 'fixture:user:1', anchorTop: 80, scrollTop: 1_400 })
       const view = render(<h.ChatView {...h.props} />, { container: host })
       expect(host.scrollTop).toBe(1_500)
@@ -4947,7 +4946,7 @@ describe('ChatView', () => {
     Object.defineProperty(host, 'scrollTop', { value: 0, writable: true, configurable: true })
     document.body.appendChild(host)
     try {
-      const h = makeHarness({ nodes: [user(1, 'q'), assistant(2, 'a')] })
+      const h = makeKomova({ nodes: [user(1, 'q'), assistant(2, 'a')] })
       const view = render(<h.ChatView {...h.props} />, { container: host })
       // At the bottom: the scroll event records the pinned state (null).
       fireEvent.scroll(host)
@@ -4962,14 +4961,14 @@ describe('ChatView', () => {
   })
 
   it('paging button schedules an older request and shows its loading label', async () => {
-    const h = makeHarness({ nodes: [user(5, 'later')] }, { hasMore: true })
+    const h = makeKomova({ nodes: [user(5, 'later')] }, { hasMore: true })
     const view = render(<h.ChatView {...h.props} />)
-    fireEvent.click(view.getByText('加载更早'))
+    fireEvent.click(view.getByText('Load earlier'))
     expect(h.loadOlder).not.toHaveBeenCalled()
-    expect(view.getByRole('button', { name: '正在处理' }).hasAttribute('disabled')).toBe(false)
+    expect(view.getByRole('button', { name: 'Processing' }).hasAttribute('disabled')).toBe(false)
     await historyFrame()
     expect(h.loadOlder).toHaveBeenCalledTimes(1)
-    const loading = view.getByRole('button', { name: '正在加载' })
+    const loading = view.getByRole('button', { name: 'Loading earlier' })
     expect(loading.hasAttribute('disabled')).toBe(false)
     fireEvent.click(loading)
     await historyFrame()
@@ -4977,22 +4976,22 @@ describe('ChatView', () => {
   })
 
   it('shows open error and loading states', () => {
-    const h = makeHarness({}, {
+    const h = makeKomova({}, {
       openState: 'error',
       openError: { code: 'gateway/internal', message: 'boom' } as never,
     })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getByText(/历史加载失败：boom/)).toBeTruthy()
-    const loading = makeHarness({}, { openState: 'loading' })
+    expect(view.getByText(/HistoryFailed to load：boom/)).toBeTruthy()
+    const loading = makeKomova({}, { openState: 'loading' })
     const lv = render(<loading.ChatView {...loading.props} />)
-    expect(lv.getByText('载入历史…')).toBeTruthy()
+    expect(lv.getByText('Loading history…')).toBeTruthy()
   })
 
   it('renders command nodes as durable rows: settled text, error state, executing spinner, run-less soft-fall', () => {
     // Settled success: the bare command name is the title, the outcome text
     // the summary — neither the dispatched `/` nor its arguments reach the row
     // (the settlement text already says what the command did).
-    const settled = makeHarness({ nodes: [user(1, 'hi'), command({ args: ' now' })] })
+    const settled = makeKomova({ nodes: [user(1, 'hi'), command({ args: ' now' })] })
     const view = render(<settled.ChatView {...settled.props} />)
     expect(view.getByText('plan')).toBeTruthy()
     expect(view.queryByText('/plan')).toBeNull()
@@ -5000,31 +4999,31 @@ describe('ChatView', () => {
     expect(view.getByText('已进入 plan mode')).toBeTruthy()
 
     // Error outcome flips the row state; a text-less error gets the default copy.
-    const failed = makeHarness({
+    const failed = makeKomova({
       nodes: [command({ seq: 6, commandId: 'cmd-2' as CommandNode['commandId'], outcome: { kind: 'error' } })],
     })
     const fv = render(<failed.ChatView {...failed.props} />)
     expect(fv.container.querySelector('[data-state="error"]')).not.toBeNull()
     expect(fv.container.querySelector('[data-state="error"] svg')).not.toBeNull()
-    expect(fv.getByText('指令失败')).toBeTruthy()
-    expect(fv.getByText('失败')).toBeTruthy()
+    expect(fv.getByText('Command failed')).toBeTruthy()
+    expect(fv.getByText('Failed')).toBeTruthy()
 
     // Still executing: running state with the executing copy.
-    const executing = makeHarness({
+    const executing = makeKomova({
       nodes: [command({ seq: 7, commandId: 'cmd-3' as CommandNode['commandId'], outcome: null })],
     })
     const xv = render(<executing.ChatView {...executing.props} />)
     expect(xv.container.querySelector('[data-state="running"]')).not.toBeNull()
-    expect(xv.getByText('执行中…')).toBeTruthy()
-    expect(xv.getByText('运行中')).toBeTruthy()
+    expect(xv.getByText('Running…')).toBeTruthy()
+    expect(xv.getByText('Running')).toBeTruthy()
 
     // Cross-window soft-fall (run page truncated): generic title, outcome preserved.
-    const orphan = makeHarness({
+    const orphan = makeKomova({
       nodes: [command({ seq: 8, commandId: 'cmd-4' as CommandNode['commandId'], name: null, args: null, outcome: { kind: 'success' } })],
     })
     const ov = render(<orphan.ChatView {...orphan.props} />)
-    expect(ov.getByText('指令')).toBeTruthy()
-    expect(ov.getByText('已完成')).toBeTruthy()
+    expect(ov.getByText('Command')).toBeTruthy()
+    expect(ov.getByText('Completed')).toBeTruthy()
   })
 
   it('renders /compact as one row from running through a completed checkpoint that opens in the Sidebar', () => {
@@ -5033,9 +5032,9 @@ describe('ChatView', () => {
       name: 'compact',
       outcome: null,
     })
-    const h = makeHarness({ nodes: [running] })
+    const h = makeKomova({ nodes: [running] })
     const view = render(<h.ChatView {...h.props} />)
-    expect(view.getByText('正在压缩…')).toBeTruthy()
+    expect(view.getByText('Compacting context…')).toBeTruthy()
     expect(view.container.querySelector('[data-state="running"]')).not.toBeNull()
 
     act(() => {
@@ -5051,10 +5050,10 @@ describe('ChatView', () => {
       })
     })
 
-    expect(view.queryByText('正在压缩…')).toBeNull()
-    expect(view.queryByText('上下文已压缩')).toBeNull()
-    expect(view.getByText('已压缩 16 条历史记录（约 11309 tokens）')).toBeTruthy()
-    const row = view.getByRole('button', { name: /compact.*在侧栏查看压缩摘要/ })
+    expect(view.queryByText('Compacting context…')).toBeNull()
+    expect(view.queryByText('Context compacted')).toBeNull()
+    expect(view.getByText('Compacted 16 history items (~11309 tokens)')).toBeTruthy()
+    const row = view.getByRole('button', { name: /compact.*View compaction summary in the sidebar/ })
     expect(row.getAttribute('aria-expanded')).toBeNull()
     expect(row.getAttribute('data-compaction-seq')).toBe('8')
     expect(row.querySelector('[data-compaction-icon="context"]')).not.toBeNull()
@@ -5065,12 +5064,12 @@ describe('ChatView', () => {
   })
 
   it('disables compaction rows while no Sidebar tab type opens checkpoints and enables them live', () => {
-    const h = makeHarness({ nodes: [compaction({ seq: 12, summaryEventSeq: 11 })] })
+    const h = makeKomova({ nodes: [compaction({ seq: 12, summaryEventSeq: 11 })] })
     h.setCompactionPreview(false)
     const view = render(<h.ChatView {...h.props} />)
-    const row = view.getByRole('button', { name: /上下文已压缩/ })
+    const row = view.getByRole('button', { name: /Context compacted/ })
     expect(row).toHaveProperty('disabled', true)
-    expect(row.textContent).not.toContain('在侧栏查看压缩摘要')
+    expect(row.textContent).not.toContain('View compaction summary in the sidebar')
     fireEvent.click(row)
     expect(h.openCompaction).not.toHaveBeenCalled()
     act(() => { h.setCompactionPreview(true) })
@@ -5080,7 +5079,7 @@ describe('ChatView', () => {
   })
 
   it('keeps /compact no-history and error settlements on the generic command row', () => {
-    const noHistory = makeHarness({
+    const noHistory = makeKomova({
       nodes: [command({
         name: 'compact',
         outcome: { kind: 'success', text: 'No compactable history yet.' },
@@ -5090,7 +5089,7 @@ describe('ChatView', () => {
     expect(noHistoryView.getByText('No compactable history yet.')).toBeTruthy()
     expect(noHistoryView.queryByRole('button')).toBeNull()
 
-    const failed = makeHarness({
+    const failed = makeKomova({
       nodes: [command({
         commandId: 'cmd-compact-failed' as CommandNode['commandId'],
         name: 'compact',
@@ -5103,13 +5102,13 @@ describe('ChatView', () => {
   })
 
   it('appends the running status at the transcript bottom only while the Session runs', () => {
-    const h = makeHarness({ nodes: [user(1, 'do the thing'), assistant(2, 'working')] }, { running: true })
+    const h = makeKomova({ nodes: [user(1, 'do the thing'), assistant(2, 'working')] }, { running: true })
     const view = render(<h.ChatView {...h.props} />)
     const column = view.container.querySelector('[data-chat-flow]')!
     const status = column.querySelector('[data-chat-running]')
     expect([...column.children].filter(child => !child.hasAttribute('data-text-interaction-surface')).at(-1)).toBe(status)
-    expect(within(status as HTMLElement).getByRole('status').textContent).toBe('深度求索中')
-    expect(status?.lastElementChild?.textContent).toBe('深度求索中')
+    expect(within(status as HTMLElement).getByRole('status').textContent).toBe('Working')
+    expect(status?.lastElementChild?.textContent).toBe('Working')
     const icon = status?.querySelector('svg')?.parentElement
     expect(icon?.getAttribute('aria-hidden')).toBe('true')
     expect(icon?.firstElementChild?.tagName).toBe('SPAN')
@@ -5128,7 +5127,7 @@ describe('ChatView', () => {
 
   it('marks the steering row whose data carries a batch start, and no other input', () => {
     const batchStart = (seq: number, text: string) => ({ ...steering(seq, text, 1), batchStart: true as const })
-    const h = makeHarness({
+    const h = makeKomova({
       nodes: [
         userInTurn(1, 'question', 1), assistant(2, 'working', 1, 1),
         batchStart(3, 'first direction'),
@@ -5146,12 +5145,12 @@ describe('ChatView', () => {
 
 const fileDrag = { prepare: vi.fn(async () => ({ start: () => true, release: () => {} })), reportFailure: vi.fn() }
 
-it('formats Portuguese elapsed minutes with numeric units', () => {
-  expect(formatRunDuration(90_000, key => pt[key])).toBe('1m 30s')
+it('formats elapsed minutes with numeric units', () => {
+  expect(formatRunDuration(90_000, key => en[key])).toBe('1m 30s')
 })
 
 it('does not infer menu targets from links or data attributes inside a plugin flow slot', () => {
-  const h = makeHarness()
+  const h = makeKomova()
   const custom = vi.fn()
   const view = render(<ChatView {...h.props} renderSlot={(key: string) => key === 'conversation.chat.aside' ? null : <>
     <a href="https://example.com/plugin">Plugin link</a>

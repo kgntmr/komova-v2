@@ -1,15 +1,15 @@
 ---
-description: "DeepSeek 官网会话导入：在通用设置中从已登录的 DeepSeek 账号导入，或上传 deepseek_data ZIP，把最近的会话存为所选工作区中的会话。"
+description: "DeepSeek 官网会话导入：在通用设置中从已登录的 Komova 账号导入，或上传 deepseek_data ZIP，把最近的会话存为所选工作区中的会话。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-chat-import
+# @komova/kmv-deepseek-chat-import
 
 [English](README.md) | 中文
 
 ## 概述
 
-把 DeepSeek 官网（chat.deepseek.com）导出的会话带进 DSH 并继续对话。“设置 → 通用设置”的“数据管理”分组中有“导入 DeepSeek 会话”一行，它打开的对话框从已登录的 DeepSeek 账号取得会话，或上传 `deepseek_data-*.zip` 文件；Host 把最近的会话存为你所选工作区中的会话。导入的会话保留原始标题和时间，显示原有的提问及其附带文件、思考、联网搜索卡片、阅读链接和回答。
+把 DeepSeek 官网（chat.deepseek.com）导出的会话带进 Komova 并继续对话。“设置 → 通用设置”的“数据管理”分组中有“导入 DeepSeek 会话”一行，它打开的对话框从已登录的 Komova 账号取得会话，或上传 `deepseek_data-*.zip` 文件；Host 把最近的会话存为你所选工作区中的会话。导入的会话保留原始标题和时间，显示原有的提问及其附带文件、思考、联网搜索卡片、阅读链接和回答。
 
 ## 目录
 
@@ -28,10 +28,10 @@ kind: "package-reference"
 
 ```yaml
 - id: deepseek-chat-import
-  name: '@deepseek-ai/dsh-deepseek-chat-import'
+  name: '@komova/kmv-deepseek-chat-import'
 ```
 
-Host 半包注入 `typert`、`connection`、`agents`、`sessionData`、`sessionPersistence` 和 `workspaceRegistry`，因此只有挂载了存储后端和 Agent factory 时才会运行导入，并在挂载了 `attachments` 与 `deepseekAccount` 时读取它们。浏览器半包注入 `remote`、`slots`、`locale` 和 `sessions`，挂载了 `accountUi`、`accountSignIn` 与 `remote:account` 时读取它们，注册一个 order 为 92 的 `settings.general.group.data.item` 行，位于[“数据管理”分组](../../client/ui-settings-general/README.zh.md#the-general-section)中 Session Log 上传行之后。只有 owner 能导入：两条导入路由只接受 owner Peer，`limits()` 拒绝其他所有 principal，该行也只对能调用 `deepseekChatImport/limits` 的 Peer 渲染。
+Host 半包注入 `typert`、`connection`、`agents`、`sessionData`、`sessionPersistence` 和 `workspaceRegistry`，因此只有挂载了存储后端和 Agent factory 时才会运行导入，并在挂载了 `attachments` 与 `komovaAccount` 时读取它们。浏览器半包注入 `remote`、`slots`、`locale` 和 `sessions`，挂载了 `accountUi`、`accountSignIn` 与 `remote:account` 时读取它们，注册一个 order 为 92 的 `settings.general.group.data.item` 行，位于[“数据管理”分组](../../client/ui-settings-general/README.zh.md#the-general-section)中 Session Log 上传行之后。只有 owner 能导入：两条导入路由只接受 owner Peer，`limits()` 拒绝其他所有 principal，该行也只对能调用 `deepseekChatImport/limits` 的 Peer 渲染。
 
 ### 导入会话导出
 
@@ -41,9 +41,9 @@ Host 半包注入 `typert`、`connection`、`agents`、`sessionData`、`sessionP
 4. 点击“导入”。对话框随后显示该文件、一行状态文字和进度条，只保留“取消”一个操作。在服务页面上，进度条显示上传百分比；如果页面通过自己的传输通道携带压缩包，则没有字节进度，进度条直接从 Host 读取压缩包开始。两种情况下随后都显示写入会话时的“正在导入 n/K”。进度条按阶段中可度量的部分填充；没有可度量的部分时改为滑动，包括第一个会话写入之前的导入阶段。关闭对话框会取消请求。
 5. 对话框报告导入了多少个会话、导入到哪个工作区。这一行下方用较小的字依次列出：多少个会话无法导入（错误色），多少个较早的会话超出上限。无论导入以何种方式结束，会话列表都会刷新，失败或取消之前已写入的会话随之出现。
 
-### 从 DeepSeek 账号导入
+### 从 Komova 账号导入
 
-Host 挂载了 DeepSeek 账号服务、页面也有账号界面时，对话框多出第二个来源“从账号导入”，打开后默认选中它，无论是否已登录账号。两者缺一时，对话框只有上传一种来源。
+Host 挂载了 Komova 账号服务、页面也有账号界面时，对话框多出第二个来源“从账号导入”，打开后默认选中它，无论是否已登录账号。两者缺一时，对话框只有上传一种来源。
 
 1. 按上文打开对话框，“从账号导入”已被选中。卡片显示已登录账号的头像、名称和掩码后的联系方式，对话框打开期间保存的账号发生变化时会重新读取；没有登录时显示“登录”，点击后打开 DeepSeek 登录对话框。
 2. 选择工作区，点击“导入”。Host 请求 DeepSeek 导出该账号的会话，等待导出完成，下载导出文件，再按上传压缩包的方式导入。对话框依次显示各阶段：请求导出、等待 DeepSeek、下载百分比，然后是“正在导入 n/K”。
@@ -56,7 +56,7 @@ Host 挂载了 DeepSeek 账号服务、页面也有账号界面时，对话框�
 |---|---|---|
 | `maxSessions` | `1000` | 一次导入最多写入的会话数，按导出索引中最近更新的顺序取会话。 |
 | `maxUploadBytes` | `5368709120`（5 GiB） | 一次上传或账号下载可携带的最大导出压缩包。DeepSeek 导出 API 写出的压缩包不超过 5 GB，默认值可以接收它写出的每一份导出。 |
-| `stagingDirectory` | 系统临时目录下的 `dsh-deepseek-chat-import` | 导入期间暂存压缩包的目录，需要容纳一份 `maxUploadBytes` 大小的压缩包。暂存文件没有文件名，导入结束或 Host 进程退出时其空间被释放。系统临时目录可能由内存支撑，所以随产品发布的 Web 与 Desktop 组合把它设为 `$DSH_HOME/cache/deepseek-chat-import`。补丁给这一行设置 `config` 时会替换整份配置，要保留该目录就需要重新写出这个字段。 |
+| `stagingDirectory` | 系统临时目录下的 `kmv-deepseek-chat-import` | 导入期间暂存压缩包的目录，需要容纳一份 `maxUploadBytes` 大小的压缩包。暂存文件没有文件名，导入结束或 Host 进程退出时其空间被释放。系统临时目录可能由内存支撑，所以随产品发布的 Web 与 Desktop 组合把它设为 `$KMV_HOME/cache/deepseek-chat-import`。补丁给这一行设置 `config` 时会替换整份配置，要保留该目录就需要重新写出这个字段。 |
 | `maxEntryBytes` | `268435456`（256 MiB） | 压缩包中单个条目声明的最大解压后大小；更大的条目永远不会被解压。 |
 | `maxTitleBytes` | `80` | 导入标题的最大 UTF-8 字节数；应与组合中 session-title 的 `maxTitleBytes` 保持一致。 |
 | `exportPollIntervalMs` | `3000` | 账号导入：两次读取服务端导出任务之间的等待时间。 |
@@ -90,9 +90,9 @@ Host 挂载了 DeepSeek 账号服务、页面也有账号界面时，对话框�
 | `no-conversations` | `chat_session_index.json` 没有列出任何会话。 |
 | `workspace-not-found` | 所选工作区已不存在。导入过程中出现时，导入停止，已写入的会话保留。 |
 | `busy` | 该 Host 上已有另一个导入正在进行。 |
-| `signed-out` | 账号导入：没有登录 DeepSeek 账号，登录在导入期间失效，或 Host 没有账号服务。 |
+| `signed-out` | 账号导入：没有登录 Komova 账号，登录在导入期间失效，或 Host 没有账号服务。 |
 | `no-chat-account` | 账号导入：已登录的账号从未使用过 DeepSeek 聊天。 |
-| `account-request-failed` | 账号导入：对 DeepSeek 账号 API 的请求失败。 |
+| `account-request-failed` | 账号导入：对 Komova 账号 API 的请求失败。 |
 | `export-failed` | 账号导入：服务端未能写出导出，导入再次请求后仍然如此。 |
 | `export-timeout` | 账号导入：服务端没有在 `exportWaitTimeoutMs` 内完成导出。导出仍会继续，之后的导入会接着等待它。 |
 | `download-failed` | 账号导入：已完成的导出无法下载。 |
@@ -125,11 +125,11 @@ Host 挂载了 DeepSeek 账号服务、页面也有账号界面时，对话框�
 
 ### 上传
 
-浏览器先调用 `limits()`，大于 `maxUploadBytes` 的文件不发送。服务页面用 `XMLHttpRequest`（以获得上传进度）把文件 POST 到相对文档基址解析的 `api/deepseek-chat-import/archive?workspaceId=…`。Host 跑在页面之外执行上下文中的页面（例如静态 Cloudflare Pages 预览）改为提供 `__DSH_TRANSPORT__.fetch`：压缩包经该载体传输，不报告字节进度，因此对话框直接进入读取与导入阶段。Host 在 `ctx.connection.fetch` 上把该路径注册为精确路由，只有 owner Peer 能访问。路由要求 `application/octet-stream`，占用服务的单一导入槽位，解析工作区，把流式请求体暂存到 `stagingDirectory`，直到读完或超过上限。应答为 `application/x-ndjson`：写入会话期间是 `{ type: 'progress', done, total }` 行，最后是一行 `{ type: 'outcome', outcome }`，其中 `outcome` 为 `{ ok: true, value }` 或 `{ ok: false, error: { reason, message } }`；浏览器在完整的行到达时读取；遇到第一行不是合法协议值时立即结算为无效应答，并取消余下的流，后续 outcome 无法覆盖它。关闭对话框、连接断开或卸载插件都会中止导入，卸载只有在导入停止写入后才完成。
+浏览器先调用 `limits()`，大于 `maxUploadBytes` 的文件不发送。服务页面用 `XMLHttpRequest`（以获得上传进度）把文件 POST 到相对文档基址解析的 `api/deepseek-chat-import/archive?workspaceId=…`。Host 跑在页面之外执行上下文中的页面（例如静态 Cloudflare Pages 预览）改为提供 `__KMV_TRANSPORT__.fetch`：压缩包经该载体传输，不报告字节进度，因此对话框直接进入读取与导入阶段。Host 在 `ctx.connection.fetch` 上把该路径注册为精确路由，只有 owner Peer 能访问。路由要求 `application/octet-stream`，占用服务的单一导入槽位，解析工作区，把流式请求体暂存到 `stagingDirectory`，直到读完或超过上限。应答为 `application/x-ndjson`：写入会话期间是 `{ type: 'progress', done, total }` 行，最后是一行 `{ type: 'outcome', outcome }`，其中 `outcome` 为 `{ ok: true, value }` 或 `{ ok: false, error: { reason, message } }`；浏览器在完整的行到达时读取；遇到第一行不是合法协议值时立即结算为无效应答，并取消余下的流，后续 outcome 无法覆盖它。关闭对话框、连接断开或卸载插件都会中止导入，卸载只有在导入停止写入后才完成。
 
 ### 账号导入
 
-浏览器在用户点击该行的“导入”时调用 `limits()`，拿到应答后才显示对话框；应答的 `account` 字段说明 Host 是否挂载了账号服务，`maxSessions` 字段是对话框提示里写出的上限，渲染通用设置不会向 Host 发请求。浏览器把 `{ workspaceId, client }` 以 JSON 形式 POST 到 `api/deepseek-chat-import/account`，经页面载体或浏览器的 `fetch` 发送；`client` 是界面的身份信息，账号服务把它作为 `x-client-*` 请求头发出。该路由与上传共用同一个导入槽位，每次请求时读取当前挂载的 `deepseekAccount` 服务。`downloadAccountExport()` 先用 `openChatHistoryExport()` 打开一次该账号的导出请求，调用 `request()`，再每隔 `exportPollIntervalMs` 调用一次 `read()`，直到任务完成，最多等待 `exportWaitTimeoutMs`。这些请求属于导入开始时登录的账号：等待期间该登录被替换或移除时，导入以 `signed-out` 结束，既不读取也不下载另一个账号的导出。失败、不存在或已过期的任务会再请求一次。令牌、Harness API 地址和业务码由账号服务负责，本包只解释结果。完成的任务带有签名链接，Host 不带账号令牌和任何账号请求头去下载，暂存到 `stagingDirectory`，以 `maxUploadBytes` 为上限。应答流依次报告 `export` 行、每 MiB 至多一行的 `download` 行，然后是与上传相同的 `progress` 行和结果行；服务端拒绝重新导出时，结果带有 `reusedExportAt`。
+浏览器在用户点击该行的“导入”时调用 `limits()`，拿到应答后才显示对话框；应答的 `account` 字段说明 Host 是否挂载了账号服务，`maxSessions` 字段是对话框提示里写出的上限，渲染通用设置不会向 Host 发请求。浏览器把 `{ workspaceId, client }` 以 JSON 形式 POST 到 `api/deepseek-chat-import/account`，经页面载体或浏览器的 `fetch` 发送；`client` 是界面的身份信息，账号服务把它作为 `x-client-*` 请求头发出。该路由与上传共用同一个导入槽位，每次请求时读取当前挂载的 `komovaAccount` 服务。`downloadAccountExport()` 先用 `openChatHistoryExport()` 打开一次该账号的导出请求，调用 `request()`，再每隔 `exportPollIntervalMs` 调用一次 `read()`，直到任务完成，最多等待 `exportWaitTimeoutMs`。这些请求属于导入开始时登录的账号：等待期间该登录被替换或移除时，导入以 `signed-out` 结束，既不读取也不下载另一个账号的导出。失败、不存在或已过期的任务会再请求一次。令牌、Komova API 地址和业务码由账号服务负责，本包只解释结果。完成的任务带有签名链接，Host 不带账号令牌和任何账号请求头去下载，暂存到 `stagingDirectory`，以 `maxUploadBytes` 为上限。应答流依次报告 `export` 行、每 MiB 至多一行的 `download` 行，然后是与上传相同的 `progress` 行和结果行；服务端拒绝重新导出时，结果带有 `reusedExportAt`。
 
 ### 事件映射
 
@@ -175,7 +175,7 @@ Host 挂载了 DeepSeek 账号服务、页面也有账号界面时，对话框�
 
 - **压缩包暂存在磁盘上**——整个压缩包写入 `stagingDirectory` 中一个没有文件名的文件，再从那里读取，因此导入需要与压缩包大小相当的空闲磁盘空间（最多 `maxUploadBytes`），空间不足时以 `staging-failed` 失败。Host 内存中同一时间只有一个条目（受 `maxEntryBytes` 约束），另加一个转换后的会话和已保存图片的引用；同一 Host 一次只运行一个导入。索引未选中的条目不会被读取。删除已打开文件的文件名是 POSIX 系统的标准行为，已在 macOS 上运行过；Windows 上没有运行过。
 - **目录缺陷会拒绝整个压缩包**——yauzl 在打开压缩包时校验每一条目录记录。stored 条目的两个大小不一致，或条目名是绝对路径、含有 `..` 段时，整个导入以 `unreadable-archive` 失败，而不是只跳过该条目。
-- **通道形态下没有上传百分比**——页面经 `__DSH_TRANSPORT__.fetch` 携带压缩包时不报告字节进度，对话框只显示读取与导入阶段。
+- **通道形态下没有上传百分比**——页面经 `__KMV_TRANSPORT__.fetch` 携带压缩包时不报告字节进度，对话框只显示读取与导入阶段。
 - **只支持一种导出结构**——导入器针对 2026-11-12 结构：`current_message_id`、`stage_id`、工具状态、链接与查找字段以及新的记录类型。该结构新增的字段按可选读取，因此更旧的 v3 压缩包仍能导入，但它不是支持目标。
 - **不支持目录和 Host 路径**——不能导入解压后的导出目录或 Host 路径；来源只有上传的 ZIP 和账号导出。
 - **等待随对话框结束**——Host 只在对话框的请求保持打开时跟随导出。关闭对话框即结束等待，下一次导入重新询问服务端，服务端以进行中或已完成的导出作答。

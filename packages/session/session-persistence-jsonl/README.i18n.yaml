@@ -5,69 +5,69 @@
 /:
   en: cc97ed79d262bf09
   zh: 90a141669dc844f3
-/deepseek-ai-dsh-session-persistence-jsonl:
-  en: 719697c849e36229
-  zh: 466ab1b89c10020c
-/deepseek-ai-dsh-session-persistence-jsonl/summary:
-  en: 4821bd83813408c7
-  zh: 2e5c721a19f549e7
-/deepseek-ai-dsh-session-persistence-jsonl/table-of-contents:
+/komova-kmv-session-persistence-jsonl:
+  en: f4c34e1fbff51e35
+  zh: b834d6691c636922
+/komova-kmv-session-persistence-jsonl/summary:
+  en: aa3f1f3009f592f1
+  zh: 20611bd49d457fe4
+/komova-kmv-session-persistence-jsonl/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package:
+/komova-kmv-session-persistence-jsonl/use-this-package:
   en: d6112142a705ec43
   zh: f0914d9e37216f97
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/when-to-choose-it:
-  en: 8fca7647035f8795
-  zh: 0bfb12da95611091
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/minimal-configuration:
-  en: fdb854aaf6245490
-  zh: c66fa51e77d84ab4
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/on-disk-layout:
+/komova-kmv-session-persistence-jsonl/use-this-package/when-to-choose-it:
+  en: d9e3e45dbed4ea68
+  zh: 40617af38d22af6f
+/komova-kmv-session-persistence-jsonl/use-this-package/minimal-configuration:
+  en: 7050d3fdfc34e217
+  zh: 94d0b879ea2eb734
+/komova-kmv-session-persistence-jsonl/use-this-package/on-disk-layout:
   en: e20cf32540d7c785
   zh: 67e182529e9211ca
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/durability-and-crash-semantics:
-  en: 96498792672f6d50
-  zh: d767a9c69dced889
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/deleting-a-session:
+/komova-kmv-session-persistence-jsonl/use-this-package/durability-and-crash-semantics:
+  en: ab4cf3105e6e262a
+  zh: 5a978704a35e856b
+/komova-kmv-session-persistence-jsonl/use-this-package/deleting-a-session:
   en: 5a6743f132500640
   zh: d302bb848dbf20db
-/deepseek-ai-dsh-session-persistence-jsonl/use-this-package/reading-the-logs:
-  en: c9aff3ce6e32f790
-  zh: 1748bb565a366db6
-/deepseek-ai-dsh-session-persistence-jsonl/understand-the-implementation:
+/komova-kmv-session-persistence-jsonl/use-this-package/reading-the-logs:
+  en: ab5297b7753ae484
+  zh: c0a9a10c7be6aabf
+/komova-kmv-session-persistence-jsonl/understand-the-implementation:
   en: a35407bb25671e7e
   zh: 6a00f9510c85adcb
-/deepseek-ai-dsh-session-persistence-jsonl/understand-the-implementation/design-concept:
+/komova-kmv-session-persistence-jsonl/understand-the-implementation/design-concept:
   en: a422bd0f74a5b31a
   zh: edc47e9530c87f67
-/deepseek-ai-dsh-session-persistence-jsonl/understand-the-implementation/physical-encoding:
+/komova-kmv-session-persistence-jsonl/understand-the-implementation/physical-encoding:
   en: 5aaf80115840318f
   zh: 0b0fb2b2e085a111
-/deepseek-ai-dsh-session-persistence-jsonl/understand-the-implementation/source-map:
+/komova-kmv-session-persistence-jsonl/understand-the-implementation/source-map:
   en: 01077a0a4ae0fe6e
   zh: 7c2efb2bfec4f3fa
-/deepseek-ai-dsh-session-persistence-jsonl/further-exploration:
-  en: 71fbff06a098440a
-  zh: d3c07db42668ea18
-/deepseek-ai-dsh-session-persistence-jsonl/model-experience:
+/komova-kmv-session-persistence-jsonl/further-exploration:
+  en: 243d3a1782b9f25b
+  zh: c88c3b447aec0536
+/komova-kmv-session-persistence-jsonl/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-session-persistence-jsonl/model-experience/resumed-conversation-history:
+/komova-kmv-session-persistence-jsonl/model-experience/resumed-conversation-history:
   en: 062875aab7f3f138
   zh: c7285918227e6f5c
-/deepseek-ai-dsh-session-persistence-jsonl/model-experience/resumed-conversation-history/what-the-model-sees:
+/komova-kmv-session-persistence-jsonl/model-experience/resumed-conversation-history/what-the-model-sees:
   en: 2a3b5c6e3860eef6
   zh: 82afe0f0359581b6
-/deepseek-ai-dsh-session-persistence-jsonl/model-experience/resumed-conversation-history/token-effect:
+/komova-kmv-session-persistence-jsonl/model-experience/resumed-conversation-history/token-effect:
   en: 8fb2f7cdba1ff320
   zh: e130ec2a92a53a5c
-/deepseek-ai-dsh-session-persistence-jsonl/model-experience/resumed-conversation-history/kv-cache-effect:
+/komova-kmv-session-persistence-jsonl/model-experience/resumed-conversation-history/kv-cache-effect:
   en: 53ce4da7ce68d21c
   zh: 10f40bc354100f77
-/deepseek-ai-dsh-session-persistence-jsonl/known-limitations-and-deferred-work:
-  en: 30979be1e429c34c
-  zh: d8a93447318b7d5e
-/deepseek-ai-dsh-session-persistence-jsonl/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-session-persistence-jsonl/known-limitations-and-deferred-work:
+  en: 4c61961d43caa601
+  zh: 1595fd9e15803411
+/komova-kmv-session-persistence-jsonl/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

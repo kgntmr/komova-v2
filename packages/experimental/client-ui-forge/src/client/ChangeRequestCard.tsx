@@ -11,13 +11,13 @@ import {
   IconCopyOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconTriangleRightFillRegular, Menu,
   MenuItemButton, StateDot, Tooltip,
   type MenuEntry, type MenuItem, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PanelDetailsProps } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { PanelDetailsProps } from '@komova/kmv-client-ui-session-panel/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
 import type {
   AutoMergeRequest, ChangeRequestAutoMerge, ChangeRequestSnapshot, ChangeRequestStateChange, CheckState, ChecksRollup, ForgeFailure,
   MergeMethod, MergeRequest,
-} from '@deepseek-ai/dsh-experimental-forge/types'
+} from '@komova/kmv-experimental-forge/types'
 import type { ForgePanelChangeRequest } from '../types.ts'
 import {
   ChecksRow, IssuesRow, MergeRow, ReviewRow, RowParts, ThreadGlyph, useHeadChoiceMenu, type OverviewActions,
@@ -184,7 +184,7 @@ export function ChangesRow({ entry, snapshot, name, actions, locale, lines = tru
   )
 }
 
-/** The merged or closed fact with its time, such as 已合并到 main · 2 小时前. */
+/** The merged or closed fact with its time, such as Merged into main · 2 hours ago. */
 function finished(snapshot: ChangeRequestSnapshot, now: number, t: Translate): string {
   const state = snapshot.state === 'merged' ? t('change.mergedTo', { base: snapshot.baseBranch }) : t('change.state.closed')
   const ago = snapshot.closedAt === null ? undefined : formatAgo(snapshot.closedAt, now, t)

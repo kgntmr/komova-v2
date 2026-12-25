@@ -8,7 +8,7 @@
  */
 
 import * as React from 'react'
-import type { CordisDynamicPluginId } from '@deepseek-ai/dsh-api-remotes/client'
+import type { CordisDynamicPluginId } from '@komova/kmv-api-remotes/client'
 
 /** A mountable plugin as the closure must return it (FUNCTION or OBJECT form). */
 export interface DynamicCordisEvaluatedPlugin {
@@ -46,7 +46,7 @@ export const DYNAMIC_CLIENT_REDIRECTS: Readonly<Record<string, string>> = {
   clearTimeout: TIMER_REDIRECT,
   clearInterval: TIMER_REDIRECT,
   fetch:
-    'network belongs to the HOST half: register a handler there with harness.handle(method, fn) and call it here via host.call(method, args).',
+    'network belongs to the HOST half: register a handler there with komova.handle(method, fn) and call it here via host.call(method, args).',
   require:
     'modules cannot be imported here. React arrives as the `React` closure symbol; everything else goes through ctx services or host.call.',
 }
@@ -62,12 +62,12 @@ function closureTraps(): Record<string, () => never> {
   return traps
 }
 
-/** The `harness` seat exists only host-side; any touch teaches the split. */
-function harnessTrap(): unknown {
+/** The `komova` seat exists only host-side; any touch teaches the split. */
+function komovaTrap(): unknown {
   return new Proxy({}, {
     get(_target, prop) {
       throw new Error(
-        `harness.${String(prop)} belongs to the HOST half (\`code\`): register handlers there with harness.handle(method, fn); `
+        `komova.${String(prop)} belongs to the HOST half (\`code\`): register handlers there with komova.handle(method, fn); `
         + 'the browser half calls them via host.call(method, args).',
       )
     },
@@ -170,7 +170,7 @@ export async function evaluateClientHalf(
   styles: DynamicCordisStyles,
 ): Promise<DynamicCordisEvaluatedPlugin | ((ctx: unknown) => unknown)> {
   const traps = closureTraps()
-  const parameters = ['React', 'console', 'styles', 'host', 'harness', ...Object.keys(traps), 'process', 'Buffer']
+  const parameters = ['React', 'console', 'styles', 'host', 'komova', ...Object.keys(traps), 'process', 'Buffer']
   let closure: (...args: unknown[]) => Promise<unknown>
   try {
     // The wrapper mirrors the host precheck exactly, so line offsets match.
@@ -190,7 +190,7 @@ export async function evaluateClientHalf(
   }
   const host = {
     /**
-     * Call a host-half handler of THIS package (harness.handle pairing). A call
+     * Call a host-half handler of THIS package (komova.handle pairing). A call
      * with nothing to pass omits the argument: it arrives at the handler as
      * `null`, because the wire carries JSON and `undefined` is not JSON —
      * requiring `host.call('m', {})` would be a ritual, and defaulting to `{}`
@@ -203,7 +203,7 @@ export async function evaluateClientHalf(
     taggedConsole(pluginId, (message) => { env.noteError(message) }),
     styles,
     host,
-    harnessTrap(),
+    komovaTrap(),
     ...Object.values(traps),
     undefined, // process: undefined keeps `typeof process` probes safe
     undefined, // Buffer

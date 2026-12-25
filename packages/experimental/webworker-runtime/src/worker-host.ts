@@ -2,12 +2,12 @@
  * Boots the image's Cordis tree in a dedicated worker. Callers must initialize platform dependencies
  * before startup. Install the message handler synchronously so requests can queue while the image loads.
  * @see [Use this package](../README.md#use-this-package)
- * @module @deepseek-ai/dsh-experimental-webworker-runtime/src/worker-host
+ * @module @komova/kmv-experimental-webworker-runtime/src/worker-host
  */
 import { setActiveModuleLoader, WorkerModuleLoader, type StaticModuleFactory } from './module-system/module-loader.ts'
-import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import type { TypertGateway } from '@deepseek-ai/dsh-api-gateway'
-import type { HostConnectionHandle, PeerScope } from '@deepseek-ai/dsh-client-connection'
+import type { ProfileContext } from '@komova/kmv-app-boot'
+import type { TypertGateway } from '@komova/kmv-api-gateway'
+import type { HostConnectionHandle, PeerScope } from '@komova/kmv-client-connection'
 import type { AlsCausality } from './polyfill/async-context/als-runtime.ts'
 import { join } from './module-system/posix-path.ts'
 import { installProcessGlobal } from './node/globals/process.ts'
@@ -85,7 +85,7 @@ export interface WorkerHostOptions {
   readonly cmdlineArgs?: readonly string[]
   /** Port named on the default command line; defaults to {@link DEFAULT_PORT}. */
   readonly port?: number
-  /** Environment for the process shim; `DSH_HOME` defaults to `<root>/home`. */
+  /** Environment for the process shim; `KMV_HOME` defaults to `<root>/home`. */
   readonly env?: Readonly<Record<string, string>>
   /**
    * Image manifest path; defaults to `<root>/config/vfs-manifest.json`. Its
@@ -167,7 +167,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const start = async (): Promise<void> => {
     try {
       const home = join(root, IMAGE_HOME_DIRECTORY)
-      const processShim = installProcessGlobal({ cwd: root, env: { DSH_HOME: home, HOME: home, ...options.env } })
+      const processShim = installProcessGlobal({ cwd: root, env: { KMV_HOME: home, HOME: home, ...options.env } })
 
       const [bytes, overlays] = await Promise.all([
         readImage(options.image),
@@ -203,11 +203,11 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       modules = loader
 
       const require = loader.requireFrom(root)
-      const appBoot = require('@deepseek-ai/dsh-app-boot') as AppBootFace
-      const { DSH_LAUNCH_ENVIRONMENT_KEY } = require('@deepseek-ai/dsh-launch-environment') as {
-        DSH_LAUNCH_ENVIRONMENT_KEY: string
+      const appBoot = require('@komova/kmv-app-boot') as AppBootFace
+      const { KMV_LAUNCH_ENVIRONMENT_KEY } = require('@komova/kmv-launch-environment') as {
+        KMV_LAUNCH_ENVIRONMENT_KEY: string
       }
-      const cmdline = require('@deepseek-ai/dsh-cmdline') as {
+      const cmdline = require('@komova/kmv-cmdline') as {
         provideCmdline(ctx: unknown, host: {
           args: readonly string[]
           exit: (code: number) => void
@@ -221,7 +221,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       const profileConfig = join(profile.dir, 'cordis.yml')
       const ctx = await appBoot.boot(BIN_NAME, profileConfig, patches, async (hostCtx) => {
         hostCtx.provide('profileContext', profile)
-        hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, environment)
+        hostCtx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, environment)
         installLogSink(hostCtx, require)
         // Package lookup without a runtime resolution: the Worker loader owns
         // module resolution, so only manifest lookup over the image applies.
@@ -304,7 +304,7 @@ export interface LogRenderer {
  * @param require - Image resolver, for cordis's own message renderer.
  */
 export function installLogSink(ctx: HostContext, require: (specifier: string) => unknown): void {
-  const { Logger } = require('@deepseek-ai/cordis') as { Logger: LogRenderer }
+  const { Logger } = require('@komova/cordis') as { Logger: LogRenderer }
   const exporter: LogExporter = {
     colors: false,
     // cordis compares `exporter.levels ?? logger.level ?? INFO` against the
@@ -325,7 +325,7 @@ export function installLogSink(ctx: HostContext, require: (specifier: string) =>
 }
 
 /** Diagnostic prefix the launcher passes to app-boot; the Worker boots the same profile code. */
-const BIN_NAME = 'dsh'
+const BIN_NAME = 'kmv'
 
 /** The app-boot members the Worker boots the tree with, as the image's own app-boot exports them. */
 interface AppBootFace {
@@ -426,7 +426,7 @@ function prepareProfile(
   const profile: ProfileContext = {
     name: loaded.name, dir: loaded.dir, patchPath: loaded.patchPath, installAnchor, cwd: root, home,
     startedBundles: loaded.layers.map(layer => layer.packageName),
-    overlayPaths: [], telemetryDisabledEnv: env.DSH_TELEMETRY_DISABLED, telemetryModeEnv: env.DSH_TELEMETRY_MODE,
+    overlayPaths: [], telemetryDisabledEnv: env.KMV_TELEMETRY_DISABLED, telemetryModeEnv: env.KMV_TELEMETRY_MODE,
   }
   return { patches: appBoot.readProfilePatches(BIN_NAME, profile, loaded, console.warn), profile, environment }
 }

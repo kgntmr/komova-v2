@@ -3,7 +3,7 @@ description: "Automatic conversation condensation for deployments choosing, tuni
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-compaction-basic
+# @komova/kmv-compaction-basic
 
 English | [中文](README.zh.md)
 
@@ -25,7 +25,7 @@ This package keeps long agent conversations working near the model's context lim
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this package to get automatic conversation condensation in a composition that already provides an LLM, session storage, and token measurement. The shipped `dsh` base enables it by default; mount it explicitly to control when condensation starts.
+Mount this package to get automatic conversation condensation in a composition that already provides an LLM, session storage, and token measurement. The shipped `kmv` base enables it by default; mount it explicitly to control when condensation starts.
 
 ### What you get
 
@@ -36,17 +36,17 @@ With the default settings you get five behaviors: automatic condensation as the 
 Mount session storage, token measurement, the optional pruner, this backend, and optionally the on-demand command:
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-store'
-- name: '@deepseek-ai/dsh-token-meter'
-- name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-- name: '@deepseek-ai/dsh-compaction-basic'
-- name: '@deepseek-ai/dsh-command-compact'
+- name: '@komova/kmv-session-store'
+- name: '@komova/kmv-token-meter'
+- name: '@komova/kmv-compaction-tool-result-pruner'
+- name: '@komova/kmv-compaction-basic'
+- name: '@komova/kmv-command-compact'
 ```
 
 You can verify success by watching the conversation continue past the point where it would otherwise overflow, and by running `/compact` for an immediate condensation. If the composition lacks an LLM, session storage, session projections, or token measurement, the plugin fails to load. One backend can serve models with different context sizes; give each route its own threshold and quoted-dialogue budget with a per-model override:
 
 ```yaml
-- name: '@deepseek-ai/dsh-compaction-basic'
+- name: '@komova/kmv-compaction-basic'
   config:
     thresholdRatio: 0.8
     quoteRatio: 0.16
@@ -61,7 +61,7 @@ You can verify success by watching the conversation continue past the point wher
 
 ### Tuning when condensation starts
 
-All settings are optional. With context window `W`, effective request output cap `O`, and headroom `B`, the default trigger is `floor(min(W × 0.8, W − O − B))`, where `B = 65,536` tokens. A checkpoint quotes recent dialogue up to `min(32,768, floor(W × 0.16))` tokens; with `retainTail: true` the newest 16% of `W − O` instead stays after the checkpoint as original messages. The table below lists every setting; the generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-compaction-basic) also includes their types.
+All settings are optional. With context window `W`, effective request output cap `O`, and headroom `B`, the default trigger is `floor(min(W × 0.8, W − O − B))`, where `B = 65,536` tokens. A checkpoint quotes recent dialogue up to `min(32,768, floor(W × 0.16))` tokens; with `retainTail: true` the newest 16% of `W − O` instead stays after the checkpoint as original messages. The table below lists every setting; the generated [configuration catalog](../../../docs/config-catalog.md#komovakmv-compaction-basic) also includes their types.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -99,7 +99,7 @@ If no model is available to write the summary (no configured target and no route
 
 The summary request carries the history it replaces, so it can be too large for the model that writes the summary, for example when that model has a smaller context window than the one the conversation moved to. Before sending, the engine estimates the request's input and caps the summary output at `min(maxTokens, room − margin)`: `room` is the summary model's context window minus that input, and `margin` is a quarter of the room, at most 32,768 tokens, held back because the input is an estimate. When the cap is below `minSummaryTokens`, nothing is sent.
 
-In that case, and when the provider rejects a sent request as too long, the same condensation sends a smaller request. First, once, it cuts the middle of every tool result longer than `summaryToolResultLimits.thresholdChars`, in the request only: the session keeps those results whole until the checkpoint replaces them. This needs `dsh-compaction-tool-result-pruner` mounted; without it, or when no result is that long, this request is skipped. Then, up to `maxSummaryOmissions` times, it leaves the oldest messages out of the request and keeps the newest ones that fit the budget: the largest input that still leaves `minSummaryTokens` of output, or half of the rejected request's estimate after a provider rejection. An earlier checkpoint at the head of the history stays in every request. The cut may fall anywhere that keeps each tool call with its result. When the kept messages do not start with a user message, a fixed user message saying that earlier messages are omitted leads them, because some providers reject a conversation that starts otherwise; it exists in the request only.
+In that case, and when the provider rejects a sent request as too long, the same condensation sends a smaller request. First, once, it cuts the middle of every tool result longer than `summaryToolResultLimits.thresholdChars`, in the request only: the session keeps those results whole until the checkpoint replaces them. This needs `kmv-compaction-tool-result-pruner` mounted; without it, or when no result is that long, this request is skipped. Then, up to `maxSummaryOmissions` times, it leaves the oldest messages out of the request and keeps the newest ones that fit the budget: the largest input that still leaves `minSummaryTokens` of output, or half of the rejected request's estimate after a provider rejection. An earlier checkpoint at the head of the history stays in every request. The cut may fall anywhere that keeps each tool call with its result. When the kept messages do not start with a user message, a fixed user message saying that earlier messages are omitted leads them, because some providers reject a conversation that starts otherwise; it exists in the request only.
 
 Whatever the request leaves out, the checkpoint replaces the whole answered history, and its quoted dialogue is taken from all of that history, including the part the summary did not read. When the newest messages alone do not fit, or the drops are used up, condensation fails and the session is unchanged.
 
@@ -119,11 +119,11 @@ The destination must have a registered adapter, declared context capacity, and a
 
 ### On-demand condensation with /compact
 
-With `dsh-command-compact` mounted, type `/compact` in a chat UI to condense immediately, even below the pressure threshold. The command reports how many history items were condensed and the estimated tokens saved. While the agent is mid-turn or condensation is already running, `/compact` reports that condensation is unavailable; prompts you send while it runs are accepted and start after it finishes.
+With `kmv-command-compact` mounted, type `/compact` in a chat UI to condense immediately, even below the pressure threshold. The command reports how many history items were condensed and the estimated tokens saved. While the agent is mid-turn or condensation is already running, `/compact` reports that condensation is unavailable; prompts you send while it runs are accepted and start after it finishes.
 
 ### Trimming oversized tool outputs
 
-Mount `dsh-compaction-tool-result-pruner` before this package to trim oversized tool results as part of condensation. Trimming makes no model call and can remove the need to summarize at all: when the trimmed conversation fits within the threshold, condensation skips the summary. Trimming only runs after a condensation trigger qualifies — a below-pressure conversation is never touched.
+Mount `kmv-compaction-tool-result-pruner` before this package to trim oversized tool results as part of condensation. Trimming makes no model call and can remove the need to summarize at all: when the trimmed conversation fits within the threshold, condensation skips the summary. Trimming only runs after a condensation trigger qualifies — a below-pressure conversation is never touched.
 
 -----
 
@@ -185,7 +185,7 @@ The transaction checks that the whole surface (automatic calls) or selected rang
 | [`src/config.ts`](src/config.ts) | Load-time validation and routed-model policy resolution |
 | [`src/types.ts`](src/types.ts) | `BasicCompactionConfig` and resolved policy vocabulary |
 
-The package root's type declarations add `compaction` to `LlmRequestPurposeMap`. Direct callers constructing compaction requests use `import type {} from '@deepseek-ai/dsh-compaction-basic'` so `GenerateOptions.purpose` includes that key.
+The package root's type declarations add `compaction` to `LlmRequestPurposeMap`. Direct callers constructing compaction requests use `import type {} from '@komova/kmv-compaction-basic'` so `GenerateOptions.purpose` includes that key.
 
 </details>
 
@@ -201,7 +201,7 @@ Read these pages when the package-level contract is not enough; they move from t
 - [Tool-result pruner](../compaction-tool-result-pruner/README.md) — the optional companion that trims oversized tool outputs first.
 - [Human /compact command](../command-compact/README.md) — on-demand condensation without waiting for pressure.
 - [Token meter](../../llm/token-meter/README.md) — the measurement service that decides when to condense.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-compaction-basic) — every accepted config field and its source declaration.
+- [Generated configuration catalog](../../../docs/config-catalog.md#komovakmv-compaction-basic) — every accepted config field and its source declaration.
 
 -----
 

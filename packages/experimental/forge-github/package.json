@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-forge-github",
+  "name": "@komova/kmv-experimental-forge-github",
   "description": "GitHub provider for the experimental forge registry, read through the GitHub CLI on the host",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -28,42 +28,42 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/forge-github"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@komova/schemastery": "workspace:~",
+    "@komova/kmv-timeout": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
     "execa": "^10.0.1",
     "which-command": "^0.1.0",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-experimental-forge": "workspace:*",
+    "@komova/kmv-experimental-forge-session": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-settings": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-experimental-forge": "workspace:*",
+    "@komova/kmv-experimental-forge-session": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-settings": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-experimental-forge-session": {
+    "@komova/kmv-experimental-forge-session": {
       "optional": true
     },
-    "@deepseek-ai/cordis-plugin-loader": {
+    "@komova/cordis-plugin-loader": {
       "optional": true
     },
-    "@deepseek-ai/dsh-settings": {
+    "@komova/kmv-settings": {
       "optional": true
     }
   }

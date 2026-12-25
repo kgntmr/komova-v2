@@ -1,10 +1,10 @@
 /** Durable provider-independent translations through an existing Session writer. */
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionSeq, type EpochHeader, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-data'
-import { appendPluginRecord, pluginRecordOf, Session as StoredSession } from '@deepseek-ai/dsh-session-store'
-import { SessionPersistenceNotFoundError, type SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
-import { deepEqualJson, deepFreeze } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import { SessionSeq, type EpochHeader, type Session, type SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-data'
+import { appendPluginRecord, pluginRecordOf, Session as StoredSession } from '@komova/kmv-session-store'
+import { SessionPersistenceNotFoundError, type SessionPersistence } from '@komova/kmv-session-persistence'
+import { deepEqualJson, deepFreeze } from '@komova/kmv-util-values'
 import type { TranslationIdentity, TranslationRequestRecord } from './types.ts'
 import { TranslationError } from './error.ts'
 
@@ -143,7 +143,7 @@ export class TranslationStorage {
           throw new TranslationError('TRANSLATION_SESSION_INACTIVE', 'Uncached translation requires an active Session')
         }
         const append = <K extends 'plugin:translator/request' | 'plugin:translator/result'>(type: K,
-          data: import('@deepseek-ai/dsh-session/types').PluginRecordMap[K]): Promise<SessionSeq> => {
+          data: import('@komova/kmv-session/types').PluginRecordMap[K]): Promise<SessionSeq> => {
           const writing = (async () => {
             try {
               current()

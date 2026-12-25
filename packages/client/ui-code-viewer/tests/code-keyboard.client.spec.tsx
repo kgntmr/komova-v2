@@ -9,14 +9,14 @@ import { useSyncExternalStore } from 'react'
 import { EditorSelection } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { getSearchQuery } from '@codemirror/search'
-import { SlotTestRuntime, syncedConfig, themeSnapshot } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { ShortcutCommandId, ShortcutFixedInput, ShortcutGesture } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { initialShortcutConfig, type ShortcutConfigSnapshot, type ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import ShortcutsService from '@deepseek-ai/dsh-client-shortcuts/src/client/index.ts'
+import { SlotTestRuntime, syncedConfig, themeSnapshot } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { PropsRenderFactories } from '@komova/kmv-client-ui-slots/client'
+import type { ThemeRuntime } from '@komova/kmv-client-ui-theme/client'
+import type { ShortcutCommandId, ShortcutFixedInput, ShortcutGesture } from '@komova/kmv-client-shortcuts/client'
+import { initialShortcutConfig, type ShortcutConfigSnapshot, type ShortcutRevision } from '@komova/kmv-client-shortcuts/protocol'
+import ShortcutsService from '@komova/kmv-client-shortcuts/src/client/index.ts'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
 import type { CodeViewerInput } from '../src/client/index.ts'
@@ -42,7 +42,7 @@ afterEach(async () => {
   restoreGeometry()
   vi.restoreAllMocks()
   delete document.documentElement.dataset.platform
-  Reflect.deleteProperty(window, 'dshDesktop')
+  Reflect.deleteProperty(window, 'kmvDesktop')
   Reflect.deleteProperty(navigator, 'clipboard')
   localStorage.clear()
 })
@@ -520,7 +520,7 @@ describe('code.viewer factory and keyboard forwarding', () => {
       },
     }
     let publishConfig: ((next: ShortcutConfigSnapshot) => void) | undefined
-    Object.defineProperty(window, 'dshDesktop', {
+    Object.defineProperty(window, 'kmvDesktop', {
       configurable: true,
       value: {
         keyboard: { closeWindow: vi.fn(), subscribe: vi.fn(() => () => {}) },
@@ -694,7 +694,7 @@ describe('code.viewer factory and keyboard forwarding', () => {
       expect(shortcuts.describeBinding(binding).conflicts, binding.code).toEqual([])
     }
     await act(async () => { h.locale.setLocale('zh') })
-    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('在文件中查找')
+    expect(shortcuts.fixedCatalog.getSnapshot()[0]?.label).toBe('Find in file')
     const observer = h.observer()
     const content = h.editor(0).contentDOM
     await h.feature.dispose()

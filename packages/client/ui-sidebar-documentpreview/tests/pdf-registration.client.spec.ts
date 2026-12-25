@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /** PDF metadata, keyed slot, dictionary, and tab-view lifetime registration. */
 import { createElement } from 'react'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
 import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { createPdfStore } from '../src/client/pdf/store.ts'
 import type { PdfBodyInjected } from '../src/client/pdf/pdf.tsx'
@@ -17,7 +17,7 @@ vi.mock('../src/client/pdf/pdf.tsx', () => ({ PdfBody: renderedPdf }))
 import { apply, PDF_BODY_ID } from '../src/client/pdf/index.ts'
 import { LazyPdfBody } from '../src/client/pdf/LazyPdfBody.tsx'
 import { PdfPageNoticeAction } from '../src/client/pdf/PageNotice.tsx'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/pdf/locales.ts'
+import { en } from '../src/client/pdf/locales.ts'
 
 afterEach(() => { cleanup(); renderedPdf.mockClear() })
 
@@ -60,7 +60,7 @@ describe('PDF registration', () => {
         { id: PDF_BODY_ID, extensions: ['pdf'], priority: 'builtin', loading: 'bytes-complete', wrap: false },
       ])
       expect(previews.candidates('report.pdf')[0]!.title()).toBe('PDF')
-      expect(dictionaries.get('sidebarPdf')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+      expect(dictionaries.get('sidebarPdf')).toEqual({ en })
       expect(entries[0]).toMatchObject({ name: 'sidebar.right.tab.document', key: PDF_BODY_ID, locale: 'sidebarPdf', component: LazyPdfBody })
       expect(entries[1]).toMatchObject({
         name: 'sidebar.right.tab.document.action', key: PDF_BODY_ID, locale: 'sidebarPdf',

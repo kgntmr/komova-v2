@@ -1,14 +1,14 @@
 /** Task-board tools and guidance added for Agents whose subagent tree runs in Team mode. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
-import type { TeamTaskId, TeamTaskView } from '@deepseek-ai/dsh-agent-team'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import type { InferValue, ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import { SubagentError } from '@komova/kmv-subagent'
+import type { TeamTaskId, TeamTaskView } from '@komova/kmv-agent-team'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import { AgentToolRegistry } from '@komova/kmv-tools/pipeline'
+import type { InferValue, ValueSchemaSpec } from '@komova/kmv-tools'
+import { brandString } from '@komova/kmv-brand'
 
 /** Cordis plugin name. */
 export const name = 'tool-agent-team'

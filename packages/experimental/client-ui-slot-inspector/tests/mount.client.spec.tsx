@@ -3,14 +3,14 @@
 
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-experimental-inspector/client'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-experimental-inspector/client'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as applyHost } from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotMap {
     'renderer.slot.inspector.detail': {
       kind: 'list'
@@ -50,7 +50,7 @@ async function createRuntime(): Promise<{ runtime: SlotTestRuntime; locale: Loca
 async function setup() {
   const anchor = document.createElement('div')
   anchor.setAttribute('data-slot', 'sidebar')
-  anchor.setAttribute('data-plugin', '@deepseek-ai/dsh-client-ui-test')
+  anchor.setAttribute('data-plugin', '@komova/kmv-client-ui-test')
   const content = document.createElement('div')
   anchor.append(content)
   const scrollIntoView = vi.fn()
@@ -81,13 +81,13 @@ it('registers one labeled Slots tab and no bottom-panel entry', async () => {
   expect(entries[0]?.locale).toBe('slotInspector')
   expect(resolveSlotLabel(entries[0]?.options.label)).toBe('Slots')
   expect(runtime.slots.entries('shell.bottom')).toHaveLength(0)
-  act(() => { locale.setLocale('zh') })
-  expect(resolveSlotLabel(entries[0]?.options.label)).toBe('插槽')
+  act(() => { locale.setLocale('en') })
+  expect(resolveSlotLabel(entries[0]?.options.label)).toBe('Slots')
 
   const root = container.querySelector<HTMLElement>('[data-slot-inspector-panel]')
   expect(root).not.toBeNull()
-  expect(root?.getAttribute('aria-label')).toBe('插槽')
-  expect(container.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Slot 树')
+  expect(root?.getAttribute('aria-label')).toBe('Slots')
+  expect(container.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Slot tree')
   expect(container.querySelector('button[aria-label="Close panel"]')).toBeNull()
   expect(container.querySelector('[role="separator"][aria-label="Resize the panel"]')).toBeNull()
 })
@@ -111,7 +111,7 @@ it('links hover and selection to the page, shows properties, and reveals occurre
   expect(details?.textContent).toContain('Occupants')
   expect(details?.textContent).toContain('DOM')
   expect(details?.textContent).toContain('[data-slot="sidebar"]')
-  expect(details?.textContent).toContain('dsh-client-ui-test')
+  expect(details?.textContent).toContain('kmv-client-ui-test')
 
   const occurrenceButton = container.querySelector<HTMLButtonElement>('button[data-slot-occurrence]')
   const locate = container.querySelector<HTMLButtonElement>('button[data-slot-occurrence-locate]')
@@ -128,7 +128,7 @@ it('switches the persistent highlight to the chosen DOM occurrence', async () =>
   const { container, content } = await setup()
   const secondAnchor = document.createElement('div')
   secondAnchor.setAttribute('data-slot', 'sidebar')
-  secondAnchor.setAttribute('data-plugin', '@deepseek-ai/dsh-client-ui-test')
+  secondAnchor.setAttribute('data-plugin', '@komova/kmv-client-ui-test')
   const secondContent = document.createElement('div')
   secondAnchor.append(secondContent)
   await act(async () => {

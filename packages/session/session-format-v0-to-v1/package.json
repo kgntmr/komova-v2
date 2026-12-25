@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-format-v0-to-v1",
+  "name": "@komova/kmv-session-format-v0-to-v1",
   "description": "Frozen released-v0 Session codec and identity migration to v1",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/session/session-format-v0-to-v1"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "kmv": {
     "sessionFormatMigration": {
       "from": 0,
       "to": 1,
@@ -42,15 +42,15 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-util-time": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@komova/kmv-session-format": "workspace:*",
+    "@komova/kmv-util-time": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session": "workspace:*"
   }
 }

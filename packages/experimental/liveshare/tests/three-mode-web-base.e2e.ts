@@ -1,15 +1,15 @@
 /**
  * Real web-profile base for the three-mode acceptance driver.
  *
- * One isolated `dsh web` instance answers over its own HTTP carrier; two prompts really run against
+ * One isolated `kmv web` instance answers over its own HTTP carrier; two prompts really run against
  * a real Session, controller, and tool executor behind a keyless deterministic model route. The
- * three viewer mode cases attach on top of this same harness.
+ * three viewer mode cases attach on top of this same komova.
  */
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { bootWebOwner, openStream, redact, wireList, wireObject, type Wire } from './three-mode-web-harness.ts'
+import { bootWebOwner, openStream, redact, wireList, wireObject, type Wire } from './three-mode-web-komova.ts'
 
 describe('three-mode acceptance: real web-profile base', () => {
   // A flake here is a real failure of the base, so the driver never retries it.

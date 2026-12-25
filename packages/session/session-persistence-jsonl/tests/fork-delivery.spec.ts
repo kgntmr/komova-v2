@@ -1,19 +1,19 @@
 /** Fork history retains delivery ownership without requiring a source relationship. */
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { buildForkSeed, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import { createLiveSession, MemorySessionDataService, replaySessionFixture } from '@komova/kmv-agent-loop-testkit'
+import { buildForkSeed, type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { generationLogPath } from '../src/format.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 async function fixture(compression: 'none' | 'zstd') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-delivery-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-fork-delivery-'))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()

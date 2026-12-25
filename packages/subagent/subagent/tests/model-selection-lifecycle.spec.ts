@@ -1,14 +1,14 @@
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import * as SubagentSpawn from '@komova/kmv-subagent-spawn-in-process'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import SubagentRuntime from '../src/index.ts'
@@ -16,9 +16,9 @@ import { loadStoredSession } from './persistence-helpers.ts'
 import { TestSessionQuery } from './test-session-query.ts'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 
-async function harness(persistent = true) {
+async function komova(persistent = true) {
   const ctx = new Context()
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-model-selection-lifecycle-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-model-selection-lifecycle-'))
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally {
       await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -40,7 +40,7 @@ async function harness(persistent = true) {
 }
 
 it('rejects a volatile child selection even when a non-persistence flush listener participates', async () => {
-  const { ctx, parent } = await harness(false)
+  const { ctx, parent } = await komova(false)
   const flushHint = vi.fn()
   ctx.on('session/flush', flushHint)
   const target = await ctx.subagents.startActivation({
@@ -58,7 +58,7 @@ it('rejects a volatile child selection even when a non-persistence flush listene
 })
 
 it('reports unconfirmed persistence for a child created before the backend was mounted', async () => {
-  const { ctx, parent, mountStorage } = await harness(false)
+  const { ctx, parent, mountStorage } = await komova(false)
   ctx.on('session/flush', () => undefined)
   const target = await ctx.subagents.startActivation({
     provider: 'spawn', label: 'volatile child', parent,

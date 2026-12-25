@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os'
 import { DEFAULT_ROOT_PREFIX, isErrno } from './store.ts'
 
 /**
- * A backend-generated default root name: `dsh-spill-` plus the 6-character
+ * A backend-generated default root name: `kmv-spill-` plus the 6-character
  * suffix `mkdtemp` appends. Discovery matches this
- * EXACT shape, not the bare prefix, so an unrelated `dsh-spill-test-*` fixture
- * or a foreign tool's differently-shaped `dsh-spill-…` directory is never
+ * EXACT shape, not the bare prefix, so an unrelated `kmv-spill-test-*` fixture
+ * or a foreign tool's differently-shaped `kmv-spill-…` directory is never
  * mistaken for a backend root to sweep.
  */
 const DEFAULT_ROOT_RE = new RegExp(`^${DEFAULT_ROOT_PREFIX}[A-Za-z0-9]{6}$`)
@@ -161,7 +161,7 @@ export interface SweepRoot {
   path: string
   /**
    * When `true`, remove the root after its empty `session-*` children are
-   * pruned. Set for DISCOVERED prior-default `dsh-spill-*` roots (one per past
+   * pruned. Set for DISCOVERED prior-default `kmv-spill-*` roots (one per past
    * process — otherwise they accumulate empty forever), never for the active
    * root the live process is still writing into. Every root prunes empty session
    * directories; writes retry if that races their removal.

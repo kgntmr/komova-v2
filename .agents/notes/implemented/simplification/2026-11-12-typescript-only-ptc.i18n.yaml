@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-11-12-typescript-only-ptc.md
 /agent-note-typescript-only-ptc-tool-execution:
-  en: c5baba9480713efd
-  zh: 3bb75334bbb9d309
+  en: 6f585f47bf70e733
+  zh: 1a3e537b16dd6f45
 /agent-note-typescript-only-ptc-tool-execution/problem:
   en: 388bf7cd25221f5c
   zh: 67fd11e0db13b0d9
 /agent-note-typescript-only-ptc-tool-execution/decision:
-  en: 139230cc1c2fbf74
-  zh: a60a4bdf9b0ff1d0
+  en: c2ba1e335f421917
+  zh: 3cb738ae0262e96c
 /agent-note-typescript-only-ptc-tool-execution/alternatives-considered:
-  en: ca76cf68b304f98e
-  zh: 45b7dfbd7a05b3de
+  en: 8cfa221935c0dac8
+  zh: 394afe8334b0e0db
 /agent-note-typescript-only-ptc-tool-execution/consequences:
-  en: 311536a86b73a381
-  zh: dd30b1b717816370
+  en: dfde4bdd0cb083c2
+  zh: a6be5d2152842fa8

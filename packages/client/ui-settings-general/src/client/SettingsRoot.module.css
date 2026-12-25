@@ -32,20 +32,20 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--dsh-sidebar-label-gap);
+  gap: var(--kmv-sidebar-label-gap);
   width: auto;
   height: 42px;
   margin: 0;
-  padding: 0 calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  padding: 0 calc(var(--kmv-sidebar-row-padding) - var(--kmv-sidebar-paint-inset));
   box-sizing: border-box;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
-  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  border-inline: var(--kmv-sidebar-paint-inset) solid transparent;
   background-clip: padding-box;
   cursor: pointer;
   overflow: hidden;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-family: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -53,7 +53,7 @@
 
 @media (hover: hover) {
   .trigger:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -77,7 +77,7 @@
 }
 
 /* Full-viewport layer (figma Mask 501:29946 #000@24%): mask tokens match the
-   Modal primitive (--dsw-alias-bg-mask-1 + --dsw-mask-blur). */
+   Modal primitive (--kmw-alias-bg-mask-1 + --kmw-mask-blur). */
 .overlay {
   position: fixed;
   inset: 0;
@@ -90,9 +90,9 @@
 /* The full-viewport overlay blocks background clicks above the painted mask too. */
 .mask {
   position: absolute;
-  inset: var(--dsh-frame-chrome-top, 0px) 0 0;
-  background: var(--dsw-alias-bg-mask-1);
-  backdrop-filter: var(--dsw-mask-blur);
+  inset: var(--kmv-frame-chrome-top, 0px) 0 0;
+  background: var(--kmw-alias-bg-mask-1);
+  backdrop-filter: var(--kmw-mask-blur);
 }
 
 /* Settings uses a shared 824×800 panel; longer sections scroll
@@ -116,19 +116,19 @@
     'title header'
     'nav options';
   width: 824px;
-  height: min(800px, calc(100vh - 2 * max(24px, var(--dsh-frame-overlay-top, 24px))));
+  height: min(800px, calc(100vh - 2 * max(24px, var(--kmv-frame-overlay-top, 24px))));
   max-width: calc(100vw - 48px);
-  border-radius: var(--dsw-radius-panel);
+  border-radius: var(--kmw-radius-panel);
   overflow: hidden;
-  background: var(--dsw-alias-bg-layer-2);
-  box-shadow: var(--dsw-elevation-prominent);
+  background: var(--kmw-alias-bg-layer-2);
+  box-shadow: var(--kmw-elevation-prominent);
   /* Elevated surface: the scrollbar thumb takes the l2 elevation tokens.
      Declared on the panel rather than the scrolling `.options` child so the
      elevation choice sits with the surface; the custom properties inherit
      down to whichever descendant scrolls (see ui-theme
      styles/scrollbar.css for the rebinding contract). */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 .panel:focus {
@@ -156,7 +156,7 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* Cell stack (figma 501:29961): gap 4. */
@@ -178,25 +178,25 @@
   padding: 9px 16px 9px 12px;
   box-sizing: border-box;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
   line-height: 22px;
   font-weight: 400;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   text-align: left;
 }
 
 @media (hover: hover) {
   .navCell:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .navCell.active {
-  background: var(--dsw-specific-sidebar-nav-item-active);
+  background: var(--kmw-specific-sidebar-nav-item-active);
 }
 
 .navIcon {
@@ -243,15 +243,15 @@
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .close:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -272,7 +272,7 @@
   :global(html:not([data-windows-titlebar]):not([data-platform='darwin'])) .overlay {
     position: absolute;
     height: 100%;
-    background: var(--dsw-alias-bg-layer-2);
+    background: var(--kmw-alias-bg-layer-2);
   }
 
   :global(html:not([data-windows-titlebar]):not([data-platform='darwin'])) .panel {

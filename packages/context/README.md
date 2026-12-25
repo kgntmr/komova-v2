@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The context group provides plugins that add model-visible context to each request without defining tools. Workspace instruction files become guidance, `@file` mentions offer path completion, other sessions can be referenced as bounded snapshots, and the model can see its working directory, the current time, and the agent's tmux location. The `dsh-base` bundle mounts `agent-instructions` and `working-directory-context`. The Standard, PTC, and Creator presets and the default SDK profile render `progress-updates` to prompt brief progress reports. Workspace instructions and session references enter session history as user-role messages, so they persist, replay, and compact like other conversation content.
+The context group provides plugins that add model-visible context to each request without defining tools. Workspace instruction files become guidance, `@file` mentions offer path completion, other sessions can be referenced as bounded snapshots, and the model can see its working directory, the current time, and the agent's tmux location. The `kmv-base` bundle mounts `agent-instructions` and `working-directory-context`. The Standard, PTC, and Creator presets and the default SDK profile render `progress-updates` to prompt brief progress reports. Workspace instructions and session references enter session history as user-role messages, so they persist, replay, and compact like other conversation content.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ The context group provides plugins that add model-visible context to each reques
 | [`time-context/`](time-context/README.md) | Current time, browser zone, and elapsed time per step | — |
 | [`latest-reminder/`](latest-reminder/README.md) | Date, weekday, platform, and language per turn, in the DeepSeek chat application's reminder format | — |
 | [`tmux-context/`](tmux-context/README.md) | The agent's tmux session, window, and pane location | — |
-| [`harness-dev-context/`](harness-dev-context/README.md) | The harness checkout and Web GUI URL as runtime context, keeping the system prompt stable across processes | — |
+| [`dev-context/`](dev-context/README.md) | The Komova checkout and Web GUI URL as runtime context, keeping the system prompt stable across processes | — |
 | [`working-directory-context/`](working-directory-context/README.md) | Validate the Session's directory and provide it as runtime context by default | — |
 
 -----

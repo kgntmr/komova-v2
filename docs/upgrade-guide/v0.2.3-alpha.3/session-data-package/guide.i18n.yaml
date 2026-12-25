@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/session-data-package/guide.md
 /:
-  en: d4129deb0e8d1fb5
-  zh: ab5617dc3b18d88e
+  en: 341a6ad910fa38f3
+  zh: 58dbfab67c7446ab
 /agent-sessions-are-created-opened-and-forked-through-session-data:
-  en: cdd496af20668314
-  zh: 48da04b73eec8558
+  en: 6490180b21e48755
+  zh: 1729150607c865f1
 /agent-sessions-are-created-opened-and-forked-through-session-data/change:
-  en: e71a6a018616ee36
-  zh: 99e40a228a3a8207
+  en: 5266b9c27463bf8e
+  zh: 6af5a80794c1abb6
 /agent-sessions-are-created-opened-and-forked-through-session-data/migration:
-  en: aad2b632e565a082
-  zh: bc65a9250cb82299
+  en: 2462202f2d0dc42e
+  zh: 20a138862fabcb1a

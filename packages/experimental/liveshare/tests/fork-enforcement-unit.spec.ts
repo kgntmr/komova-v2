@@ -1,9 +1,9 @@
 /** Fork enforcement installation refusals and the confined tool bodies it registers. */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import { createScope } from '@komova/kmv-scope'
+import type { ToolDefinition } from '@komova/kmv-tools'
 import { READ_ONLY_FORK_CEILING, type ForkCeiling } from '../src/host/fork-policy.ts'
 import { SHARED_TOOL_PROFILES, sharedToolNames } from '../src/host/shared-tools.ts'
 import {
@@ -30,7 +30,7 @@ function deploymentTool(name: string, body = vi.fn(async () => 'ran')): ToolDefi
   } as never
 }
 
-function harness(options: { readonly read?: RegisteredTool; readonly write?: RegisteredTool; readonly registerThrows?: string } = {}) {
+function komova(options: { readonly read?: RegisteredTool; readonly write?: RegisteredTool; readonly registerThrows?: string } = {}) {
   const registered = new Map<string, RegisteredTool>()
   if (options.read !== undefined) registered.set(options.read.name, options.read)
   if (options.write !== undefined) registered.set(options.write.name, options.write)
@@ -101,14 +101,14 @@ function harness(options: { readonly read?: RegisteredTool; readonly write?: Reg
 
 describe('confined fork tools', () => {
   it('installs nothing when the deployment ships no tool to shadow', () => {
-    const h = harness()
+    const h = komova()
     expect(installForkEnforcement(h.target as never)).toBeTypeOf('function')
     expect(h.tools.guard).toHaveBeenCalled()
   })
 
   it('refuses a fork read with no named file, outside its grant, or after release', async () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     installForkEnforcement(h.target as never)
     const confined = h.registered.get('read')!
     await expect(confined.execute({}, { signal: undefined })).rejects.toMatchObject({ name: 'ToolArgsError', code: 'INVALID_ARGS', message: expect.stringContaining('may only use read with the paths') as string })
@@ -127,7 +127,7 @@ describe('confined fork tools', () => {
 
   it('registers replacements that run only on the local host', () => {
     const read = { ...deploymentTool('read'), host: 'bound' as const }
-    const h = harness({ read })
+    const h = komova({ read })
     installForkEnforcement(h.target as never)
     const confined = h.registered.get('read')!
     expect(confined).not.toBe(read)
@@ -136,7 +136,7 @@ describe('confined fork tools', () => {
 
   it('keeps the guard installed when the read replacement could not register', () => {
     const read = deploymentTool('read')
-    const h = harness({ read, registerThrows: 'read' })
+    const h = komova({ read, registerThrows: 'read' })
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       expect(installForkEnforcement(h.target as never)).toBeTypeOf('function')
@@ -152,7 +152,7 @@ describe('confined fork tools', () => {
 
   it('keeps later replacements after the read replacement could not register', () => {
     const read = deploymentTool('read')
-    const h = harness({ read, registerThrows: 'read' })
+    const h = komova({ read, registerThrows: 'read' })
     h.registered.set('glob', deploymentTool('glob'))
     expect(installForkEnforcement(h.target as never)).toBeTypeOf('function')
     expect(h.registered.has('glob')).toBe(true)
@@ -161,7 +161,7 @@ describe('confined fork tools', () => {
   it('bounds a fork edit to the granted root under the current policy', async () => {
     const read = deploymentTool('read')
     const write = deploymentTool('write')
-    const h = harness({ read, write })
+    const h = komova({ read, write })
     h.registered.set('edit', deploymentTool('edit'))
     expect(installForkEnforcement({ ...h.target, write: true } as never)).toBeDefined()
     const edit = h.registered.get('edit')!
@@ -201,7 +201,7 @@ describe('confined fork tools', () => {
 
   it('keeps a write-capable child usable when the deployment ships no write to replace', () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     expect(installForkEnforcement({ ...h.target, write: true } as never)).toBeTypeOf('function')
     expect(h.registered.has('read')).toBe(true)
     const guard = h.guard() as (execution: Record<string, unknown>) => ForkToolDenial | undefined
@@ -213,7 +213,7 @@ describe('confined fork tools', () => {
   it('keeps a write-capable child usable when its write replacement could not register', () => {
     const read = deploymentTool('read')
     const write = deploymentTool('write')
-    const h = harness({ read, write, registerThrows: 'write' })
+    const h = komova({ read, write, registerThrows: 'write' })
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       expect(installForkEnforcement({ ...h.target, write: true } as never)).toBeTypeOf('function')
@@ -232,7 +232,7 @@ describe('confined fork tools', () => {
   it('confines a fork write to the granted root and writes under the current policy', async () => {
     const read = deploymentTool('read')
     const write = deploymentTool('write')
-    const h = harness({ read, write })
+    const h = komova({ read, write })
     expect(installForkEnforcement({ ...h.target, write: true } as never)).toBeDefined()
     const confined = h.registered.get('write')!
 
@@ -255,7 +255,7 @@ describe('confined fork tools', () => {
 
   it('refuses an execution it cannot attribute, a forbidden tool, and one it cannot verify', async () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     installForkEnforcement(h.target as never)
     h.forks.enforcedCeiling.mockReturnValue(READ_ONLY_FORK_CEILING)
     const guard = h.guard() as (execution: Record<string, unknown>) => ForkToolDenial | undefined
@@ -272,7 +272,7 @@ describe('confined fork tools', () => {
       .toEqual(outsideDenial('may only read inside the workspace'))
 
     // A definition visible from both registries is trusted even though this host did not install it.
-    const visible = harness({ read })
+    const visible = komova({ read })
     installForkEnforcement(visible.target as never)
     visible.forks.enforcedCeiling.mockReturnValue(READ_ONLY_FORK_CEILING)
     const visibleGuard = visible.guard()
@@ -283,7 +283,7 @@ describe('confined fork tools', () => {
 
     // A tool the ceiling allows but this host did not install is trusted only when both registries
     // hand back the same definition.
-    const visibleTool = harness()
+    const visibleTool = komova()
     installForkEnforcement(visibleTool.target as never)
     visibleTool.registered.set('grep', deploymentTool('grep'))
     visibleTool.forks.enforcedCeiling.mockReturnValue({ ...READ_ONLY_FORK_CEILING, allowedTools: ['grep', 'ghost'] })
@@ -305,7 +305,7 @@ describe('confined fork tools', () => {
   })
 
   it('admits the PTC transport for a fork child while nested calls stay separately judged', () => {
-    const h = harness()
+    const h = komova()
     expect(installForkEnforcement(h.target as never)).toBeDefined()
     h.forks.enforcedCeiling.mockReturnValue(READ_ONLY_FORK_CEILING)
     h.describe.mockReturnValue({ paths: [], noFileEffect: true })
@@ -320,7 +320,7 @@ describe('confined fork tools', () => {
 
   it('refuses a no-effect tool whose visible definition changed after the limit was installed', () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     h.registered.set('todo_write', deploymentTool('todo_write'))
     expect(installForkEnforcement(h.target as never)).toBeDefined()
     h.forks.enforcedCeiling.mockReturnValue(READ_ONLY_FORK_CEILING)
@@ -337,7 +337,7 @@ describe('confined fork tools', () => {
 
   it('records no verdicts for an execution that names no path', async () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     installForkEnforcement(h.target as never)
     h.describe.mockReturnValueOnce({ paths: ['inside.ts'], noFileEffect: false }).mockReturnValue({ paths: undefined, noFileEffect: false } as never)
     const preExecute = h.listeners.get('tools/pre-execute') as
@@ -348,14 +348,14 @@ describe('confined fork tools', () => {
 
   it('returns nothing when the child guard cannot register', () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     h.tools.guard.mockReturnValue(undefined as never)
     expect(installForkEnforcement(h.target as never)).toBeUndefined()
   })
 
   it('records verdicts only for executions that name a path and can be resolved', async () => {
     const read = deploymentTool('read')
-    const h = harness({ read })
+    const h = komova({ read })
     installForkEnforcement(h.target as never)
     const preExecute = h.listeners.get('tools/pre-execute') as
       ((value: Record<string, unknown>, next: () => unknown) => Promise<unknown>) | undefined
@@ -503,7 +503,7 @@ describe('host installation guards', () => {
 })
 
 describe('source-session sandbox', () => {
-  function sourceHarness(options: {
+  function sourceKomova(options: {
     readonly tools?: readonly string[]
     readonly writeGate?: { mayWrite: () => boolean }
     readonly registerThrows?: string
@@ -568,7 +568,7 @@ describe('source-session sandbox', () => {
   }
 
   it('installs the guard when the deployment has no read tool and refuses a replacement that failed', () => {
-    const missing = sourceHarness({ tools: [] })
+    const missing = sourceKomova({ tools: [] })
     const unavailable = installSourceSessionAccess(missing.target as never)
     expect(unavailable).toMatchObject({ tier: 'view' })
     expect(missing.installed.size).toBe(0)
@@ -576,7 +576,7 @@ describe('source-session sandbox', () => {
     expect((missing.guardFunction() as (execution: { readonly name: string }) => ForkToolDenial | undefined)({ name: 'read' }))
       .toEqual(denial('may not use', 'FORK_TOOL_NOT_PERMITTED'))
 
-    const refused = sourceHarness({ tools: ['read'], registerThrows: 'read' })
+    const refused = sourceKomova({ tools: ['read'], registerThrows: 'read' })
     expect(installSourceSessionAccess(refused.target as never)).toMatchObject({
       tier: 'view', registrationFailure: { tool: 'read' },
     })
@@ -587,7 +587,7 @@ describe('source-session sandbox', () => {
   })
 
   it('installs one replacement per admitted tool and refuses every other name', () => {
-    const h = sourceHarness({ tools: [...sharedToolNames('view'), 'write', 'edit'] })
+    const h = sourceKomova({ tools: [...sharedToolNames('view'), 'write', 'edit'] })
     const installed = installSourceSessionAccess(h.target as never)
     expect(installed).toMatchObject({ tier: 'view' })
     // Path-bearing tools get a replacement; no-effect tools keep the deployment's own definition.
@@ -605,7 +605,7 @@ describe('source-session sandbox', () => {
   })
 
   it('admits the PTC transport at both tiers and still refuses every unlisted name', () => {
-    const h = sourceHarness({ tools: sharedToolNames('view'), writeGate: { mayWrite: () => true } })
+    const h = sourceKomova({ tools: sharedToolNames('view'), writeGate: { mayWrite: () => true } })
     const installed = installSourceSessionAccess(h.target as never)
     expect(installed).toMatchObject({ tier: 'write' })
     const guard = h.guardFunction() as (execution: { readonly name: string; readonly arguments?: unknown }) => ForkToolDenial | undefined
@@ -616,7 +616,7 @@ describe('source-session sandbox', () => {
   })
 
   it('resolves each tool’s declared paths and delegates with their canonical form', async () => {
-    const h = sourceHarness({ tools: sharedToolNames('view') })
+    const h = sourceKomova({ tools: sharedToolNames('view') })
     installSourceSessionAccess(h.target as never)
 
     await expect(h.call('read', { file_path: 'inside.ts', offset: 2 })).resolves.toBe('ran')
@@ -657,7 +657,7 @@ describe('source-session sandbox', () => {
   })
 
   it('refuses every path outside the granted root and runs no tool body', async () => {
-    const h = sourceHarness({ tools: sharedToolNames('view') })
+    const h = sourceKomova({ tools: sharedToolNames('view') })
     installSourceSessionAccess(h.target as never)
     const outsideCalls: [string, unknown][] = [
       ['read', { file_path: 'outside/secret.txt' }],
@@ -683,14 +683,14 @@ describe('source-session sandbox', () => {
     }
 
     // A resolution the filesystem refuses is the refusal: no verdict is guessed from the spelling.
-    const failing = sourceHarness({ tools: ['read'], resolve: async () => { throw new Error('resolution failed') } })
+    const failing = sourceKomova({ tools: ['read'], resolve: async () => { throw new Error('resolution failed') } })
     installSourceSessionAccess(failing.target as never)
     await expect(failing.call('read', { file_path: 'inside.ts' })).rejects.toThrow('resolution failed')
   })
 
   it('confines every read of the session and refreshes its grants first', async () => {
     const refresh = vi.fn(async () => {})
-    const h = sourceHarness({ refresh })
+    const h = sourceKomova({ refresh })
     const installed = installSourceSessionAccess(h.target as never)
     expect(installed).toMatchObject({ tier: 'view' })
     const confined = h.installed.get('read')!
@@ -708,7 +708,7 @@ describe('source-session sandbox', () => {
   })
 
   it('powers the admitted view surface through the read wrapper it actually installed', async () => {
-    const h = sourceHarness({ tools: sharedToolNames('view') })
+    const h = sourceKomova({ tools: sharedToolNames('view') })
     installSourceSessionAccess(h.target as never)
     // The definition a Session would run is the wrapper, whose every path is resolved before the
     // deployment's own body sees it.
@@ -718,7 +718,7 @@ describe('source-session sandbox', () => {
   })
 
   it('keeps a view tool it could not register refused by the guard', () => {
-    const h = sourceHarness({ tools: sharedToolNames('view'), registerThrows: 'glob' })
+    const h = sourceKomova({ tools: sharedToolNames('view'), registerThrows: 'glob' })
     const installed = installSourceSessionAccess(h.target as never)
     expect(installed).toMatchObject({ tier: 'view', registrationFailure: { tool: 'glob' } })
     expect(h.installed.has('glob')).toBe(false)
@@ -728,7 +728,7 @@ describe('source-session sandbox', () => {
   })
 
   it('leaves a view tool the deployment does not ship uninstalled and refused', () => {
-    const h = sourceHarness({ tools: ['read'] })
+    const h = sourceKomova({ tools: ['read'] })
     installSourceSessionAccess(h.target as never)
     // Nothing casts the deployment's missing present tool into a permit: the guard only knows registered
     // names.
@@ -738,7 +738,7 @@ describe('source-session sandbox', () => {
   })
 
   it('confines a source write under its share gate and policy', async () => {
-    const h = sourceHarness({ tools: ['read', 'write'], writeGate: { mayWrite: () => true } })
+    const h = sourceKomova({ tools: ['read', 'write'], writeGate: { mayWrite: () => true } })
     expect(installSourceSessionAccess(h.target as never)).toMatchObject({ tier: 'write' })
     const confined = h.installed.get('write')!
 
@@ -746,12 +746,12 @@ describe('source-session sandbox', () => {
     await expect(confined.execute('not a record', { signal: undefined })).rejects.toMatchObject({ name: 'ToolArgsError', code: 'INVALID_ARGS', message: expect.stringContaining('named file with text content') as string })
     await expect(confined.execute({ file_path: '../outside', content: 'x' }, { signal: undefined }))
       .rejects.toMatchObject({ name: 'FsError', code: 'FS_SANDBOX_DENIED', message: expect.stringContaining('inside the workspace') as string })
-    const narrowing = sourceHarness({ tools: ['read', 'write'], writeGate: { mayWrite: vi.fn().mockReturnValueOnce(true).mockReturnValue(false) } })
+    const narrowing = sourceKomova({ tools: ['read', 'write'], writeGate: { mayWrite: vi.fn().mockReturnValueOnce(true).mockReturnValue(false) } })
     expect(installSourceSessionAccess(narrowing.target as never).tier).toBe('write')
     await expect(narrowing.installed.get('write')!.execute({ file_path: 'inside.ts', content: 'x' }, { signal: undefined }))
       .rejects.toMatchObject({ name: 'LiveshareForkDeniedError', code: 'FORK_TOOL_NOT_PERMITTED', message: expect.stringContaining('does not allow writing') as string })
 
-    const blocked = sourceHarness({ tools: ['read', 'write'], writeGate: { mayWrite: () => false } })
+    const blocked = sourceKomova({ tools: ['read', 'write'], writeGate: { mayWrite: () => false } })
     installSourceSessionAccess(blocked.target as never)
     await expect(blocked.installed.get('write')!.execute({ file_path: 'inside.ts', content: 'x' }, { signal: undefined }))
       .rejects.toMatchObject({ name: 'LiveshareForkDeniedError', code: 'FORK_TOOL_NOT_PERMITTED', message: expect.stringContaining('does not allow writing') as string })
@@ -763,7 +763,7 @@ describe('source-session sandbox', () => {
   })
 
   it('confines a source edit through the same root check and policy', async () => {
-    const h = sourceHarness({
+    const h = sourceKomova({
       tools: ['read', 'write', 'edit'],
       writeGate: { mayWrite: vi.fn().mockReturnValue(true) },
     })
@@ -793,7 +793,7 @@ describe('source-session sandbox', () => {
     )
 
     // A gate already closed when the edit starts refuses before the arguments are even read.
-    const closedEdit = sourceHarness({
+    const closedEdit = sourceKomova({
       tools: ['read', 'write', 'edit'],
       writeGate: { mayWrite: () => false },
     })
@@ -805,7 +805,7 @@ describe('source-session sandbox', () => {
     await expect(edit.execute('not a record', { signal: undefined })).rejects.toMatchObject({ name: 'ToolArgsError', code: 'INVALID_ARGS', message: expect.stringContaining('replacing non-empty text') as string })
 
     // A share that narrows while the edit intent awaits stops the edit before it reaches the backend.
-    const narrowing = sourceHarness({
+    const narrowing = sourceKomova({
       tools: ['read', 'write', 'edit'],
       writeGate: { mayWrite: vi.fn().mockReturnValueOnce(true).mockReturnValue(false) },
     })
@@ -817,7 +817,7 @@ describe('source-session sandbox', () => {
   })
 
   it('keeps a write layer usable when its write replacement could not register', () => {
-    const h = sourceHarness({ tools: ['read', 'write'], writeGate: { mayWrite: () => true }, registerThrows: 'write' })
+    const h = sourceKomova({ tools: ['read', 'write'], writeGate: { mayWrite: () => true }, registerThrows: 'write' })
     expect(installSourceSessionAccess(h.target as never)).toMatchObject({
       tier: 'write', registrationFailure: { tool: 'write' },
     })
@@ -826,7 +826,7 @@ describe('source-session sandbox', () => {
   })
 
   it('keeps a write share’s edit refused when only the edit replacement failed', () => {
-    const h = sourceHarness({
+    const h = sourceKomova({
       tools: sharedToolNames('write'),
       writeGate: { mayWrite: () => true },
       registerThrows: 'edit',
@@ -839,7 +839,7 @@ describe('source-session sandbox', () => {
   })
 
   it('refuses a no-effect tool once another definition answers to its name', () => {
-    const h = sourceHarness({ tools: [...sharedToolNames('view')] })
+    const h = sourceKomova({ tools: [...sharedToolNames('view')] })
     installSourceSessionAccess(h.target as never)
     const guard = h.guardFunction() as (execution: { readonly name: string }) => ForkToolDenial | undefined
     // The definition the installation found at install time is the one it vouches for.
@@ -850,7 +850,7 @@ describe('source-session sandbox', () => {
   })
 
   it('guards every tool but this installation’s replacements', () => {
-    const h = sourceHarness({})
+    const h = sourceKomova({})
     installSourceSessionAccess(h.target as never)
     const provider = h.guardFunction() as ((execution: unknown) => unknown) | undefined
     expect(provider).toBeDefined()
@@ -864,7 +864,7 @@ describe('source-session sandbox', () => {
     // evidence that a constrained definition would run.
     expect(provider?.({ arguments: {}, name: 'glob' })).toEqual(denial('may not use', 'FORK_TOOL_NOT_PERMITTED'))
 
-    const writable = sourceHarness({ tools: ['read', 'write'], writeGate: { mayWrite: () => true } })
+    const writable = sourceKomova({ tools: ['read', 'write'], writeGate: { mayWrite: () => true } })
     installSourceSessionAccess(writable.target as never)
     const writableGuard = writable.guardFunction() as ((execution: unknown) => unknown) | undefined
     expect(writableGuard?.({ arguments: {}, name: 'write' })).toBeUndefined()

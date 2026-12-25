@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-package.md
 /cookbook-adding-a-workspace-package:
-  en: b94bcdbebcd6355e
-  zh: 9fd61c2b986da759
+  en: 5a33a364a226d481
+  zh: 0efe5ad0df33429f
 /cookbook-adding-a-workspace-package/1-create-the-package:
-  en: bc526228daa8d854
-  zh: 53d5aaeca2717ed9
+  en: f7829a6408778fd4
+  zh: 7f0941420e0ff167
 /cookbook-adding-a-workspace-package/2-register-it-in-the-root-configs:
-  en: e6acb02157ee6966
-  zh: 110aada2d34c6ff4
+  en: e7b8f6e353525f2d
+  zh: 166ff20a833fa95a
 /cookbook-adding-a-workspace-package/3-decide-the-package-topology:
-  en: 31e02ad4677cb64c
-  zh: 9da58f20edfb3af6
+  en: d1794f88bcd1d3ed
+  zh: 56949cc982532ee0
 /cookbook-adding-a-workspace-package/3-decide-the-package-topology/name-the-role-that-exists:
-  en: 995813ee34abfbd6
-  zh: 328d78e65599e0cc
+  en: ffcb36ab33eb8d7b
+  zh: 0d7449e391883c76
 /cookbook-adding-a-workspace-package/4-write-the-package-readme:
-  en: d225694e23b8ac5d
-  zh: 5be18f1018720614
+  en: 881669141d44ca1c
+  zh: 515c82e83a7c648a
 /cookbook-adding-a-workspace-package/5-add-optional-plugin-display-metadata:
-  en: ee71fb0a70f02550
-  zh: 1f0d6936d6c2acad
+  en: a310bc3aedec3ead
+  zh: d380eb5b2501fac5
 /cookbook-adding-a-workspace-package/6-verify:
-  en: 80c7fb90b1175aae
-  zh: 2ba37962dbc57299
+  en: 204fd4e1966ec27c
+  zh: 80f97516ff1088dc

@@ -10,11 +10,11 @@
 
 .label,
 .sourceIp {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .error {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .request {
@@ -23,8 +23,8 @@
   gap: 12px;
   min-width: 0;
   padding: 12px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-md);
 }
 
 .details {

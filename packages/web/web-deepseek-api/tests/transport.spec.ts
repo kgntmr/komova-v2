@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type { DeepSeekAuthCandidate } from '@deepseek-ai/dsh-deepseek-auth'
-import { WebError } from '@deepseek-ai/dsh-web'
+import { credentialRef } from '@komova/kmv-credentials'
+import type { KomovaAuthCandidate } from '@komova/kmv-komova-auth'
+import { WebError } from '@komova/kmv-web'
 import { customGuidance } from './guidance.ts'
 import {
   dispatchDeepSeekWeb, hasDeepSeekWebCredential, isDeepSeekWebAuthReady, type DeepSeekWebAuthSource,
@@ -21,11 +21,11 @@ function keyRef(resolve: () => Promise<string | undefined>, configured: () => Pr
   return { configured, resolve }
 }
 /**
- * An API-key candidate bound to the Search endpoint under {@link API_BASE}, as `ctx.deepseekAuth` binds one: it
+ * An API-key candidate bound to the Search endpoint under {@link API_BASE}, as `ctx.komovaAuth` binds one: it
  * releases the read key as a bearer token and releases nothing without a key. `revoked` is the withdrawal signal the
  * authorization carries, when given.
  */
-function keySource(key: KeyRead = keyRef(async () => 'ds-key'), revoked?: AbortSignal): DeepSeekAuthCandidate {
+function keySource(key: KeyRead = keyRef(async () => 'ds-key'), revoked?: AbortSignal): KomovaAuthCandidate {
   const endpoint = `${API_BASE}/search`
   return {
     kind: 'api-key', endpoint, reference: KEY_REF, configured: key.configured,
@@ -45,7 +45,7 @@ function keySource(key: KeyRead = keyRef(async () => 'ds-key'), revoked?: AbortS
 function accountSource(
   resolveToken: (endpoint: string) => Promise<string | undefined>, rejectToken: (token: string) => Promise<void> = async () => {},
   revoked?: AbortSignal,
-): DeepSeekAuthCandidate {
+): KomovaAuthCandidate {
   const endpoint = `${ACCOUNT_BASE}/search`
   const release = async () => {
     const token = await resolveToken(endpoint)
@@ -245,7 +245,7 @@ describe('DeepSeek web account authentication', () => {
       code: 'WEB_PROVIDER_ERROR',
       message: 'DeepSeek API error (HTTP 401): invalid token\n\n'
         + 'DeepSeek rejected the account sign-in used for this web request. '
-        + 'Guide the user to sign in to DeepSeek again; the endpoint does not need changing.',
+        + 'Guide the user to sign in to Komova again; the endpoint does not need changing.',
     })
   })
 
@@ -400,7 +400,7 @@ describe('DeepSeek web account authentication', () => {
 })
 
 describe('DeepSeek web credential withdrawal', () => {
-  const ACCOUNT_SIGNED_OUT = 'The DeepSeek account signed out before this web request finished. Guide the user to sign in to DeepSeek'
+  const ACCOUNT_SIGNED_OUT = 'The Komova account signed out before this web request finished. Guide the user to sign in to Komova'
     + ' again; the endpoint does not need changing.'
   const KEY_WITHDRAWN = 'The credential this web request carried was withdrawn before the request finished. Guide the user to check'
     + ' that credential on the Models page.'

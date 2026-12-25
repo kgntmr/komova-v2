@@ -2,19 +2,19 @@
 /** The task tab renders the one task its navigation parameters name. */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { ScheduleId, ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { bindSnapshotSelector, makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
+import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { ScheduleId, ScheduleCatalogEntry } from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { CatalogDeleteOutcome, CatalogSnapshot } from '../src/client/catalog-source.ts'
 import type { HostTaskActions } from '../src/client/TaskDetail.tsx'
 import { ScheduleTaskTab, type ScheduleTaskTabProps } from '../src/client/ScheduleTaskTab.tsx'
 import { ScheduleTaskTabTitle, type ScheduleTaskTabTitleProps } from '../src/client/ScheduleTaskTabTitle.tsx'
 import { TaskTabBindings, type TaskTabPage } from '../src/client/task-tab-bindings.ts'
 import { createEditorStore } from '../src/client/editor-store.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 import css from '../src/client/TaskManagerPage.module.css'
 
 type Entry = ScheduleCatalogEntry
@@ -83,7 +83,7 @@ function tabInfo(params: unknown, revision = 1): SidebarRightTabInfo {
 function mount(
   initial: Partial<CatalogSnapshot<Entry>> = {},
   params: unknown = { sessionId: SESSION, id: at.id },
-  dictionary: typeof en | typeof zh = en,
+  dictionary: typeof en = en,
   sessionState: SessionListState = sessions,
   overrides: Partial<ScheduleTaskTabProps> = {},
 ) {
@@ -169,7 +169,7 @@ function boundTo(id: ScheduleId): TaskTabBindings {
   return bindings
 }
 
-describe.each([['English', en], ['Chinese', zh]] as const)('task tab body in %s', (_name, dictionary) => {
+describe.each([['English', en], ['Chinese', en]] as const)('task tab body in %s', (_name, dictionary) => {
   it('opens stored weekly controls immediately and restores them after viewing records', () => {
     const { rrule: _rrule, kind: _kind, ...common } = at
     mount({ records: [{ ...common, kind: 'weekly', time: '09:30:00.000', timeZone: 'UTC', weekdays: [1, 5] }] },

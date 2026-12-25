@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/python-sdk.md
 /get-started-with-the-python-sdk:
-  en: 97975036927be6e3
-  zh: fe37c7bf8844277a
+  en: 8126f4351d35fe2a
+  zh: 1c38c50cd5b632d3
 /get-started-with-the-python-sdk/prerequisites:
-  en: b5a921f7d6c4a420
-  zh: ef51283857d18c64
+  en: 09a9b379d5d8cffe
+  zh: fa06b7f349cd3377
 /get-started-with-the-python-sdk/install-the-sdk:
-  en: c2b15716ea155625
-  zh: 0879be26f0afc452
+  en: aa7e737c18f8b8a1
+  zh: 0e2ab3c9d4769a72
 /get-started-with-the-python-sdk/run-the-checked-in-example:
-  en: 23d04cd9dcb6a530
-  zh: e7a9471b9493b888
+  en: 71ccc1d2068d0769
+  zh: 9e9f7561284a8b43
 /get-started-with-the-python-sdk/use-the-sdk-in-your-program:
-  en: d1e350be0ba38196
-  zh: 893220ee7b12b12f
+  en: 1f7b2a9664f64267
+  zh: 00b3918498a3d3e6
 /get-started-with-the-python-sdk/install-or-define-plugins:
-  en: 592dd306b920cd83
-  zh: 8c22110621c12ba5
+  en: 7b887c234bc890a5
+  zh: a57051a99d83b22c
 /get-started-with-the-python-sdk/install-or-define-plugins/opt-in-to-str-replace-editor:
-  en: 83bd8ce585536906
-  zh: 955f9fe02992b387
+  en: 897e92f2b316b711
+  zh: b8d6a4aa03f43cfa
 /get-started-with-the-python-sdk/install-or-define-plugins/enable-team-mode:
-  en: 820e942903b8660a
-  zh: 195b8f6cb00009b8
+  en: 35db57cefd166472
+  zh: 2165b2cfc890662f
 /get-started-with-the-python-sdk/understand-the-minimal-profile:
-  en: 5c17de933c20f69a
-  zh: fc2e295418078471
+  en: 769865173147eb4c
+  zh: 750792bb4c6947c7

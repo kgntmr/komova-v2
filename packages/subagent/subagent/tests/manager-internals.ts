@@ -1,9 +1,9 @@
 /** Package-private manager state used to place deterministic lifecycle races. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 import type { SubagentRunId, SubagentResult } from '../src/types.ts'
 import type { LocalActivation } from '../src/activation.ts'
 import { AssistantOutputFold } from '../src/assistant-output.ts'

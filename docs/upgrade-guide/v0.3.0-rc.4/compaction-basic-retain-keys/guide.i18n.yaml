@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.3.0-rc.4/compaction-basic-retain-keys/guide.md
 /:
-  en: 3d332f1db902c622
-  zh: c1cf6955cbcc304f
-/deepseek-ai-dsh-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries:
-  en: cf49791cbf8a2cab
-  zh: c77fc90b80ed0843
-/deepseek-ai-dsh-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries/change:
-  en: fd89fbf1c3e2b0a4
-  zh: f3dc9403f0f3a946
-/deepseek-ai-dsh-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries/migration:
-  en: f87cc1f71ec1ff07
-  zh: fcafc08e65e1d63e
+  en: 748ec330b0ec4b7a
+  zh: 185cd39371292daf
+/komova-kmv-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries:
+  en: 6f29bbfda00a9bd6
+  zh: 1774d08d3a982a99
+/komova-kmv-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries/change:
+  en: 4190548975334a1a
+  zh: a44face9b80c6561
+/komova-kmv-compaction-basic-quotes-recent-dialogue-in-the-checkpoint-and-drops-compactionretries/migration:
+  en: 850a7b7dd0cf354c
+  zh: 503e8f6914ee6192

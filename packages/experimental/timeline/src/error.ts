@@ -1,8 +1,8 @@
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 import type { output, ZodType } from 'zod'
 
 /** A Timeline failure with a stable tool-result code. */
-export class TimelineError extends HarnessError {
+export class TimelineError extends KomovaError {
   constructor(
     message: string,
     code: 'TIMELINE_INVALID_ARGUMENT' | 'TIMELINE_PERSISTENCE' | 'TIMELINE_PLUGIN_CONFLICT' = 'TIMELINE_INVALID_ARGUMENT',

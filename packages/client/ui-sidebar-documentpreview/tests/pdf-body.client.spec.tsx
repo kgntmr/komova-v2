@@ -3,8 +3,8 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
 import type { openPdf } from '../src/client/pdf/runtime.ts'
 import { mockResize, pdfDocument, PDFViewer } from './pdf-viewer-fixture.ts'
@@ -17,12 +17,12 @@ import type { DocumentBodyOwner } from '../src/client/document/contract.ts'
 import { PdfBody, type PdfBodyProps } from '../src/client/pdf/pdf.tsx'
 import { pdfBodyDefinition } from '../src/client/pdf/index.ts'
 import { createPdfStore, type PdfState } from '../src/client/pdf/store.ts'
-import { en, zh } from '../src/client/pdf/locales.ts'
+import { en } from '../src/client/pdf/locales.ts'
 import { LoadingIndicator } from '../src/client/LoadingIndicator.tsx'
 import { PdfWorkerFailure } from '../src/client/pdf/errors.ts'
 import { TextPreview, type TextPreviewProps } from '../src/client/TextPreview.tsx'
 import { ZoomViewport } from '../src/client/zoom/ZoomViewport.tsx'
-import { byteResult, harness as previewHarness, settle, TAB_ID } from './fixtures.client.ts'
+import { byteResult, komova as previewKomova, settle, TAB_ID } from './fixtures.client.ts'
 
 let resize: ReturnType<typeof mockResize>
 beforeEach(() => {
@@ -52,7 +52,7 @@ function nextLoad() {
   }
 }
 
-function harness() {
+function komova() {
   const instance = createPdfStore().create()
   const controller = new AbortController()
   const tabId = 'pdf-tab' as TabId
@@ -67,7 +67,7 @@ function harness() {
   function View({ data = 'one', text = false, t = english }: { data?: string; text?: boolean; t?: typeof english }) {
     const bytes = useMemo(() => new TextEncoder().encode(data), [data])
     const props = {
-      resourceAddress: 'dsh-resource://file/session/s/report.pdf', wrap: false,
+      resourceAddress: 'kmv-resource://file/session/s/report.pdf', wrap: false,
       content: text ? { kind: 'text', text: '', pages: [], eof: true } : { kind: 'bytes', data: bytes },
       useTabInfo: () => ({ tab: { id: tabId, signal: controller.signal } }),
       useStore, actions: instance.actions, retainTab, t, scrollportRef, ZoomViewport,
@@ -84,7 +84,7 @@ function expectDisposed(viewer: PDFViewer, load: ReturnType<typeof nextLoad>): v
 }
 
 it('reports non-byte content and does not load a closed tab', () => {
-  const h = harness()
+  const h = komova()
   const view = render(<h.View text />)
   expect(screen.getByRole('alert').textContent).toBe(en.unsupported)
   h.controller.abort()
@@ -93,7 +93,7 @@ it('reports non-byte content and does not load a closed tab', () => {
 })
 
 it('waits for the first page, keeps scroll ownership local, and labels all pages in the active locale', async () => {
-  const h = harness()
+  const h = komova()
   const load = nextLoad()
   const view = render(<h.View />)
   expect(screen.getByRole('status', { name: en.loading })).toBeTruthy()
@@ -115,14 +115,14 @@ it('waits for the first page, keeps scroll ownership local, and labels all pages
   expect(viewer.preset).toHaveBeenCalledExactlyOnceWith(0.5)
   expect(screen.getAllByRole('region').map(node => node.getAttribute('aria-label')))
     .toEqual(['PDF page 1', 'PDF page 2', 'PDF page 3'])
-  view.rerender(<h.View t={makeTranslate(zh)} />)
-  expect(screen.getByRole('region', { name: 'PDF 第 2 页' })).toBe(viewer.getPageView(1).div)
+  view.rerender(<h.View t={makeTranslate(en)} />)
+  expect(screen.getByRole('region', { name: 'PDF page 2' })).toBe(viewer.getPageView(1).div)
   view.unmount()
   expectDisposed(viewer, load)
 })
 
 it('fits on resize until a scale is chosen, commits Fit width (including sub-10% ultra-wide pages), and anchors Ctrl+wheel', async () => {
-  const h = harness()
+  const h = komova()
   const load = nextLoad()
   render(<h.View />)
   const viewer = await load.show(pdfDocument(2, [750, 5250]))
@@ -167,7 +167,7 @@ it('fits on resize until a scale is chosen, commits Fit width (including sub-10%
 
 it('keeps the chosen scale when Fit width is chosen before a hidden pane has a viewer to measure', async () => {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(0)
-  const h = harness()
+  const h = komova()
   h.instance.actions.zoom(h.tabId, { kind: 'fixed', scale: 1.5 })
   const load = nextLoad()
   render(<h.View />)
@@ -179,7 +179,7 @@ it('keeps the chosen scale when Fit width is chosen before a hidden pane has a v
 })
 
 it('remembers the PDF reading anchor and preloads the saved target page across remounts and reloads, including when damaged', async () => {
-  const h = harness()
+  const h = komova()
   const first = nextLoad()
   const view = render(<h.View />)
   const viewer = await first.show(pdfDocument(3, [750, 1500, 750]))
@@ -212,7 +212,7 @@ it('remembers the PDF reading anchor and preloads the saved target page across r
 })
 
 it('surfaces document-level load, first-page, password, and Worker failures with retry while isolating single-page failures', async () => {
-  const h = harness()
+  const h = komova()
   const first = nextLoad()
   const view = render(<h.View />)
   await act(async () => { first.reject(new Error('invalid PDF')) })
@@ -242,23 +242,23 @@ it('surfaces document-level load, first-page, password, and Worker failures with
   viewer.initialize()
   act(() => { viewer.options.eventBus.dispatch('pagerendered', { pageNumber: 2, error: 'bad stream' }) })
   expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toEqual([2])
-  view.rerender(<h.View t={makeTranslate(zh)} />)
-  expect(viewer.getPageView(1).div.getAttribute('aria-label')).toBe('PDF 第 2 页无法显示')
+  view.rerender(<h.View t={makeTranslate(en)} />)
+  expect(viewer.getPageView(1).div.getAttribute('aria-label')).toBe('PDF page 2 could not be displayed')
   act(() => { open.mock.calls[3]![2](new PdfWorkerFailure(new MessageEvent('messageerror'))) })
-  expect(screen.getByRole('alert').textContent).toContain(zh.workerFailed)
+  expect(screen.getByRole('alert').textContent).toContain(en.workerFailed)
   expect(h.instance.getSnapshot().byTab[h.tabId]?.failedPages).toBeUndefined()
   expectDisposed(viewer, live)
 
   const recovered = nextLoad()
-  fireEvent.click(screen.getByRole('button', { name: zh.retry }))
+  fireEvent.click(screen.getByRole('button', { name: en.retry }))
   const replacement = await recovered.show()
   replacement.initialize()
   expect(open.mock.calls[4]![0]).toBe(open.mock.calls[0]![0])
 })
 
 it('disposes independently across tabs and ignores superseded documents, late Worker errors, and aborted scale callbacks', async () => {
-  const a = harness()
-  const b = harness()
+  const a = komova()
+  const b = komova()
   const stale = nextLoad()
   const left = render(<a.View />)
   const measuring = nextLoad()
@@ -294,7 +294,7 @@ it('disposes independently across tabs and ignores superseded documents, late Wo
 })
 
 it('does not let TextPreview record or replay pixel scrollTop when a mounted PDF tab is revealed again', async () => {
-  const outer = previewHarness({}, TAB_ID, 'dsh-resource://file/session/s-1/work/report.pdf')
+  const outer = previewKomova({}, TAB_ID, 'kmv-resource://file/session/s-1/work/report.pdf')
   outer.bytes.mockResolvedValue(byteResult(new TextEncoder().encode('%PDF-1.4')))
   const pdfStore = createPdfStore().create()
   const subscribe = (listener: () => void) => pdfStore.subscribe(listener)

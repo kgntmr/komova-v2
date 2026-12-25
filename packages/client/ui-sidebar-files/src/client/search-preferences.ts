@@ -3,8 +3,8 @@
  * entries so future defaults reach untouched settings.
  * @see [Search](../../README.md#search)
  */
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { HostObservable } from '@komova/kmv-client-ui-slots/client'
 import {
   changedSearchPreferences, defaultSearchPreferences, readSearchPreferences, type WorkspaceSearchPreferences,
 } from './search-rules.ts'
@@ -18,7 +18,7 @@ import {
  * default and reads the others as usual. A change that an earlier build would
  * misread takes a new key.
  */
-export const SEARCH_PREFERENCES_KEY = 'dsh.sidebar-files.workspace-search.v1'
+export const SEARCH_PREFERENCES_KEY = 'kmv.sidebar-files.workspace-search.v1'
 
 /**
  * The storage key of one workspace root: the root as the Host reports it, with

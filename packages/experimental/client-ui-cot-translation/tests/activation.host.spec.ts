@@ -4,18 +4,18 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
-import Translator from '@deepseek-ai/dsh-experimental-translator'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionQuery from '@deepseek-ai/dsh-session-query'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import Translator from '@komova/kmv-experimental-translator'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@komova/kmv-session'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import SessionQuery from '@komova/kmv-session-query'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { afterEach, expect, it, vi } from 'vitest'
 import CotTranslationController from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 /** Real stored-session reads; this fixture does not provide full-text search. */
 class ReadOnlySessionQuery extends SessionQuery {
@@ -30,7 +30,7 @@ afterEach(async () => {
 })
 
 async function fixture(origin?: 'subagent') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cot-activation-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-cot-activation-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
   const requests: string[] = []
   const server = createServer((request, response) => {
@@ -61,7 +61,7 @@ async function fixture(origin?: 'subagent') {
   await ctx.plugin(JsonlPersistence, { root: join(root, 'sessions'), compression: 'none' })
   await ctx.plugin(TypertRegistry)
   await ctx.plugin(ReadOnlySessionQuery, {})
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   ctx.provide('agentDefaultModel', {
     currentSelection: () => ({ provider: 'unused', model: 'unused' }),
     saveSelection: async () => {},

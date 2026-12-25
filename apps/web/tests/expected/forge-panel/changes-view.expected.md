@@ -1,31 +1,31 @@
-- img "变更请求状态：需要处理"
+- img "Change requestsStatus：Action required"
 - text: "Add the pull request panel #7"
-- button "状态"
-- button "查看的提交：全部提交": 全部提交
-- button "提交评审"
-- button "在 GitHub 中打开"
-- button "全部 2 个文件"
-- button "分层透镜：全部": 全部
-- switch "隐藏测试文件"
-- progressbar "已审阅的文件": 已审阅 0 / 2
+- button "Status"
+- button "Inspect的Submit：All commits": All commits
+- button "Submit review"
+- button "在 GitHub 中Open"
+- button "All 2 个File"
+- button "Review layer：All": All
+- switch "Hide test files"
+- progressbar "Viewed files": Viewed 0 / 2
 - text: +4 −2
-- button "刷新变更"
-- button "全部折叠"
-- button "左右对比" [pressed]
-- button "自动换行" [pressed]
-- region "全部 2 个文件":
-  - button "收起 panel.md" [expanded]
-  - text: docs/panel.md 新文件 +2 −0
-  - checkbox "将 panel.md 标记为已审阅"
-  - button "panel.md 的更多操作"
+- button "Refresh changes"
+- button "Collapse all files"
+- button "Split view" [pressed]
+- button "Wrap lines" [pressed]
+- region "All 2 个File":
+  - button "Collapse panel.md" [expanded]
+  - text: docs/panel.md New file +2 −0
+  - checkbox "将 panel.md 标记为Viewed"
+  - button "panel.md 的More actions"
   - button "选择第 R1 行": "1"
   - text: "+ # Panel"
   - button "选择第 R2 行": "2"
   - text: + Shows the change requests of a Session.
-  - button "收起 panel.ts" [expanded]
+  - button "Collapse panel.ts" [expanded]
   - text: src/panel.ts +2 −2
-  - checkbox "将 panel.ts 标记为已审阅"
-  - button "panel.ts 的更多操作"
+  - checkbox "将 panel.ts 标记为Viewed"
+  - button "panel.ts 的More actions"
   - button "选择第 L1 行": "1"
   - text: export const n1 = 1
   - button "选择第 R1 行": "1"
@@ -46,7 +46,7 @@
   - text: export const n5 = 5
   - button "选择第 R5 行": "5"
   - text: export const n5 = 5
-  - button "6 行未变更"
+  - button "6 行未Changes"
   - button "选择第 L12 行": "12"
   - text: export const n12 = 12
   - button "选择第 R12 行": "12"
@@ -75,4 +75,4 @@
   - text: export const n18 = 18
   - button "选择第 R18 行": "18"
   - text: export const n18 = 18
-  - button "其余未变更的行"
+  - button "Remaining unchanged lines"

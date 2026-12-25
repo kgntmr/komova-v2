@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/kmv-doc-skill/guide.md
+/:
+  en: 53398dcb433b70e6
+  zh: 9673a2b4a7c58337
+/kmv-doc-replaces-the-creator-mode-skills:
+  en: 4ba170870b8316e1
+  zh: 760065f8f66f06d6
+/kmv-doc-replaces-the-creator-mode-skills/change:
+  en: 400d9a29ccb3ff34
+  zh: 1193ffd58060bcd8
+/kmv-doc-replaces-the-creator-mode-skills/migration:
+  en: 05152148dcf010e9
+  zh: 81cf2c7ca6ed7f29

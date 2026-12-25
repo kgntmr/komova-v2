@@ -3,13 +3,13 @@ description: "The file-backed credentials provider for users and maintainers cho
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-credentials-local
+# @komova/kmv-credentials-local
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-credentials-local` keeps API keys and other secrets in a private file under your harness home. You can save credentials through the configuration UI or edit the file directly; changes reload automatically and saved values survive restarts. Credential lookup follows a fixed precedence: the stored file wins, followed by the launch environment, the project's `.env`, and the harness-home `.env`; a newly saved value immediately overrides older environment values. Only your OS user can read the file, but agent tool processes run as that same user, so this store cannot isolate secrets from the agent.
+`kmv-credentials-local` keeps API keys and other secrets in a private file under your Komova home. You can save credentials through the configuration UI or edit the file directly; changes reload automatically and saved values survive restarts. Credential lookup follows a fixed precedence: the stored file wins, followed by the launch environment, the project's `.env`, and the komova-home `.env`; a newly saved value immediately overrides older environment values. Only your OS user can read the file, but agent tool processes run as that same user, so this store cannot isolate secrets from the agent.
 
 ## Table of Contents
 
@@ -34,27 +34,27 @@ Use it as the default local store: the product's base composition loads it, and 
 ### Setting it up
 
 ```yaml
-- name: '@deepseek-ai/dsh-credentials-local'
+- name: '@komova/kmv-credentials-local'
   config:
     path: /absolute/path/to/.credentials.yaml
 ```
 
 | Field | Default | Meaning |
 |---|---|---|
-| `path` | `<harness home>/.credentials.yaml` | Where the credential file lives |
-| `dshHome` | `$DSH_HOME` or `~/.dsh` | Harness home used when `path` is omitted |
+| `path` | `<komova home>/.credentials.yaml` | Where the credential file lives |
+| `kmvHome` | `$KMV_HOME` or `~/.kmv` | Komova home used when `path` is omitted |
 | `watch` | `true` | Reload the file automatically when it changes on disk |
 | `debounceMs` | `100` | Wait this long after a change before reloading, in milliseconds |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-credentials-local) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#komovakmv-credentials-local) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Storing and removing keys
 
 Save a key with `set`, remove it with `unset`, and check whether a key is configured with `describe` — the same operations the credential API provides:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
+import type { Context } from '@komova/cordis'
+import { credentialRef } from '@komova/kmv-credentials'
 
 declare const ctx: Context
 
@@ -73,11 +73,11 @@ Keys are resolved in one fixed order — the first place that has a value wins:
 | Place | Writable? | Wins over |
 |---|---|---|
 | The stored file | yes (`set`/`unset`) | everything |
-| The environment you launched in (`DEEPSEEK_API_KEY=… dsh`) | not here | both `.env` files |
+| The environment you launched in (`DEEPSEEK_API_KEY=… kmv`) | not here | both `.env` files |
 | Your project's `.env` (`<invocation cwd>/.env`) | not here | your home `.env` |
-| Your home `.env` (`$DSH_HOME/.env`) | not here | nothing |
+| Your home `.env` (`$KMV_HOME/.env`) | not here | nothing |
 
-The stored file wins because a credential explicitly saved through the product must take effect consistently for every provider. The launching environment — `DEEPSEEK_API_KEY=… dsh`, a CI secret, or a container `-e` — is the fallback when no stored value exists; a project `.env` then outranks the harness-home `.env`. A save always writes the winning layer, so `describe` reports `writable: true` for every reference, and its `source` names the place that currently supplies the value. The environment layer is the launcher's snapshot taken at launch ([environment snapshot](../../util/launch-environment/README.md)), so a variable exported after startup is not seen.
+The stored file wins because a credential explicitly saved through the product must take effect consistently for every provider. The launching environment — `DEEPSEEK_API_KEY=… kmv`, a CI secret, or a container `-e` — is the fallback when no stored value exists; a project `.env` then outranks the komova-home `.env`. A save always writes the winning layer, so `describe` reports `writable: true` for every reference, and its `source` names the place that currently supplies the value. The environment layer is the launcher's snapshot taken at launch ([environment snapshot](../../util/launch-environment/README.md)), so a variable exported after startup is not seen.
 
 ### The credential file
 
@@ -133,8 +133,8 @@ This section explains the design decisions behind the provider and points at the
 
 ### Design philosophy
 
-- **One honest precedence.** The managed store wins for every provider; launch environment, project `.env`, and harness-home `.env` are deterministic fallbacks in that order.
-- **The document holds only credentials.** A foreign top-level key is tolerated but resolves nothing. A versioned document with `refs` and `records` sections rather than a dotenv file: a store the harness owns and never materializes into the environment cannot also serve as the user's environment layer, which would shadow non-secret entries behind its precedence.
+- **One honest precedence.** The managed store wins for every provider; launch environment, project `.env`, and komova-home `.env` are deterministic fallbacks in that order.
+- **The document holds only credentials.** A foreign top-level key is tolerated but resolves nothing. A versioned document with `refs` and `records` sections rather than a dotenv file: a store Komova owns and never materializes into the environment cannot also serve as the user's environment layer, which would shadow non-secret entries behind its precedence.
 - **Writes patch, reloads replace.** Line edits preserve comments and untouched entries under the cross-process writer lock; reloads swap the parsed snapshot wholesale so a deleted entry never lingers in memory.
 - **Fail loud where trust is at stake.** Boot and reload reject a document that is unreadable, invalid, or readable beyond its owner; a live reload that fails keeps the last good snapshot and warns rather than taking the process down.
 
@@ -163,7 +163,7 @@ The document carries `version: 1`, stamped on every write. A boot that recognize
 
 Every rejection of the document's content — YAML syntax, an unsupported `version`, an unrecognized layout, or an inadmissible `refs` or `records` entry — throws `CredentialsDocumentError` with code `CREDENTIALS_DOCUMENT_INVALID`, the document path, and an `issue` that classifies the reason by position, section, or entry name. A permission or read failure keeps its own error, because moving the file aside would not cure it.
 
-The `@deepseek-ai/dsh-credentials-local/document-recovery` entry serves a launcher process that cannot load the provider. `credentialsDocumentFailureOf` finds the rejection among a startup failure's causes, matching by `name` and `code` so a provider loaded from another copy of the package is recognized. `parseCredentialsDocumentFailure` validates that description after a process boundary. `resetCredentialsDocument` renames the document to `<path>.bak-<Unix milliseconds>` (with an ordinal on collision) under the writer lock, and requires the provider to have stopped; a failed rename throws `CREDENTIALS_DOCUMENT_RESET_FAILED` and leaves the document in place. The backup holds every stored value with its permission bits unchanged; nothing reads or removes it afterwards, so delete it by hand once it is no longer needed.
+The `@komova/kmv-credentials-local/document-recovery` entry serves a launcher process that cannot load the provider. `credentialsDocumentFailureOf` finds the rejection among a startup failure's causes, matching by `name` and `code` so a provider loaded from another copy of the package is recognized. `parseCredentialsDocumentFailure` validates that description after a process boundary. `resetCredentialsDocument` renames the document to `<path>.bak-<Unix milliseconds>` (with an ordinal on collision) under the writer lock, and requires the provider to have stopped; a failed rename throws `CREDENTIALS_DOCUMENT_RESET_FAILED` and leaves the document in place. The backup holds every stored value with its permission bits unchanged; nothing reads or removes it afterwards, so delete it by hand once it is no longer needed.
 
 ### Diagnostics never quote a value
 
@@ -182,7 +182,7 @@ Read these pages when the provider-level contract is not enough. They move from 
 - [Credentials subsystem reference](../../../docs/subsystems/credentials.md) — `CredentialRef`, per-operation resolution, UI-safe `CredentialInfo`, provider layers.
 - [Launch environment snapshot](../../util/launch-environment/README.md) — the frozen layer snapshot resolution reads instead of `process.env`.
 - [Atomic write](../../util/atomic-write/README.md) — the writer lock and atomic replacement every write uses.
-- [App boot and Harness-home layers](../../boot/app-boot/README.md) — how the product CLI loads `.env` into the snapshot and `process.env`.
+- [App boot and Komova-home layers](../../boot/app-boot/README.md) — how the product CLI loads `.env` into the snapshot and `process.env`.
 
 -----
 
@@ -205,7 +205,7 @@ These limits define when the provider is a poor fit or needs special operational
 - **Same-reference concurrent writes are last-write-wins** — the writer lock and the read-modify-write keep concurrent writers from dropping each other's entries, but two writers editing one reference still resolve to the later write; there is no revision check.
 - **A same-UID process can read the document** — the file-effect sandbox modes do not deny reads, and an OS-keychain provider is deferred.
 - **Environment changes are invisible** — the snapshot is frozen at launch, so a variable exported after startup reaches neither resolution nor `describe`; changing an environment-sourced credential takes a restart.
-- **Atomic, not crash-durable** — inherited from `dsh-atomic-write`; the store re-reads on boot.
+- **Atomic, not crash-durable** — inherited from `kmv-atomic-write`; the store re-reads on boot.
 
 <a id="dev-note"></a>
 ### Dev Note

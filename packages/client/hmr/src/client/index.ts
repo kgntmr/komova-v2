@@ -1,12 +1,12 @@
 /** Remote-stream transport for page-owned client entry reconciliation, rebuilt code replacement, and synced configuration. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import {
   RemoteSnapshotStream, RemoteStreamCarrierError, type ClientRemote, type RemoteStreamCarrierFailure,
-} from '@deepseek-ai/dsh-api-gateway/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type {} from '@deepseek-ai/dsh-client-modules/client'
+} from '@komova/kmv-api-gateway/client'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type {} from '@komova/kmv-client-modules/client'
 // This package mounts its own namespace, so the channel does not depend on the api-remotes assembly being replaceable.
-import pluginEventsRemote from '@deepseek-ai/dsh-client-hmr/remote'
+import pluginEventsRemote from '@komova/kmv-client-hmr/remote'
 import type { PluginsEventBaseline, PluginsEventFrame, PluginsEventIncrement } from '../types.ts'
 
 export type * from '../types.ts'

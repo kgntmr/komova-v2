@@ -5,26 +5,26 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { format } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import { resolveRgPath } from '@deepseek-ai/dsh-util-ripgrep'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import LocalSubprocess from '@komova/kmv-subprocess-local'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import { resolveRgPath } from '@komova/kmv-util-ripgrep'
 import * as LocalExecHost from '../src/index.ts'
 
 /** A failure this host's ripgrep resolution reports instead of its path, when a test sets one. */
 const ripgrep = vi.hoisted(() => ({ failure: undefined as Error | undefined }))
-vi.mock('@deepseek-ai/dsh-util-ripgrep', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-util-ripgrep')>()
+vi.mock('@komova/kmv-util-ripgrep', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@komova/kmv-util-ripgrep')>()
   return { ...actual, resolveRgPath: () => ripgrep.failure === undefined ? actual.resolveRgPath() : Promise.reject(ripgrep.failure) }
 })
 
 let ctx: Context | undefined
 let directory: string | undefined
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@komova/kmv-exec-host/src/daemon-entry.ts'))
 /** Run an empty function once in a registered execution host. */
 const ping = (ctx: Context, handle: string): Promise<null> =>
   ctx.execHosts.define(() => null, { result: z.null() })(ctx.execHosts.handle(handle), null, { signal: new AbortController().signal })
@@ -38,7 +38,7 @@ afterEach(async () => {
 })
 
 async function boot(config: Record<string, unknown> = {}, registry: Record<string, unknown> = {}): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-local-env-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-local-env-')))
   const modules = {
     registry: ExecHostRegistry, subprocess: LocalSubprocess, sandbox: LocalSandbox, policy: SandboxPolicy, local: LocalExecHost,
   }

@@ -1,9 +1,9 @@
 /** Audited V2 migration admission and V3 payload validation, independent of installed core Session types. */
 
-import { SessionFormatError, SessionFormatUnsupportedMigrationError, isSessionFormatJsonObject, sessionFormatCount, sessionFormatSafeInteger } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatEvent, SessionFormatJsonObject, SessionFormatJsonValue } from '@deepseek-ai/dsh-session-format'
-import { assertReleasedPayloadSemantics, assertReleasedSurfaceMetadata } from '@deepseek-ai/dsh-session-format-v0-to-v1'
-import { RELEASED_V2_EVENT_DISPOSITIONS } from '@deepseek-ai/dsh-session-format-v1-to-v2'
+import { SessionFormatError, SessionFormatUnsupportedMigrationError, isSessionFormatJsonObject, sessionFormatCount, sessionFormatSafeInteger } from '@komova/kmv-session-format'
+import type { SessionFormatEvent, SessionFormatJsonObject, SessionFormatJsonValue } from '@komova/kmv-session-format'
+import { assertReleasedPayloadSemantics, assertReleasedSurfaceMetadata } from '@komova/kmv-session-format-v0-to-v1'
+import { RELEASED_V2_EVENT_DISPOSITIONS } from '@komova/kmv-session-format-v1-to-v2'
 
 /** Audited surface event names; all other admitted events are log-only. */
 export const SURFACE_TYPES: ReadonlySet<string> = new Set(['system/message', 'user/message', 'assistant/message', 'tool/result'])
@@ -77,7 +77,7 @@ export function assertEvent(event: SessionFormatEvent, version: 2 | 3): void {
   if (event.type === 'session/end-seed' && data['inherited'] !== undefined && data['inherited'] !== true) {
     throw new SessionFormatError('session/end-seed inherited must be true')
   }
-  // Source classification applies only to Harness messages, not team delivery envelopes.
+  // Source classification applies only to Komova messages, not team delivery envelopes.
   if (event.type === 'user/message') assertSource(data)
   if (event.type === 'assistant/message' || event.type === 'tool/result') assertSource(record(data['message'], 'message'))
   if (event.type === 'tool/result' && isSessionFormatJsonObject(data['error']) && data['error']['code'] === 'TOOL_NOT_STARTED') {

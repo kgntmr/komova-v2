@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-react",
+  "name": "@komova/kmv-client-ui-react",
   "description": "React, React DOM, and TanStack Virtual, provided to the browser module table by one replaceable row",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/ui-react"
   },
   "type": "module",
@@ -26,7 +26,7 @@
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "platform": "web",
       "immediately": true
@@ -38,10 +38,10 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
+    "@komova/cordis": "workspace:~",
     "@tanstack/react-virtual": "3.14.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

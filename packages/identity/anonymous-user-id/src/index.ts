@@ -1,27 +1,27 @@
 /**
- * Shares a random UUID per harness home without deriving it from identifying data. Each process caches the
+ * Shares a random UUID per Komova home without deriving it from identifying data. Each process caches the
  * ID by resolved path, so deleting the file takes effect on the next launch.
  * @see [Observing and resetting the id](../README.md#observing-and-resetting-the-id)
- * @module @deepseek-ai/dsh-anonymous-user-id
+ * @module @komova/kmv-anonymous-user-id
  */
 
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import type { Branded } from '@komova/kmv-brand'
+import { resolveKmvHome } from '@komova/kmv-home-paths'
 
-/** A harness-home-scoped anonymous user id (random UUID v4). */
+/** A komova-home-scoped anonymous user id (random UUID v4). */
 export type AnonymousUserId = Branded<'AnonymousUserId'>
 
-/** File inside the harness home storing the id: a bare UUID line, no wrapper format. */
+/** File inside the Komova home storing the id: a bare UUID line, no wrapper format. */
 export const ANONYMOUS_USER_ID_FILE_NAME = '.anonymous-user-id'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Ambient hooks for locating and generating the id; every field has a default. */
 export interface AnonymousUserIdOptions {
-  /** Environment consulted for `DSH_HOME`; defaults to `process.env`. */
+  /** Environment consulted for `KMV_HOME`; defaults to `process.env`. */
   env?: NodeJS.ProcessEnv
   /** UUID generator; defaults to `crypto.randomUUID` (test hook). */
   randomUUID?: () => string
@@ -44,7 +44,7 @@ function readPersistedId(file: string): AnonymousUserId | undefined {
 }
 
 /**
- * Return the harness home's anonymous user id, creating and persisting one on
+ * Return the Komova home's anonymous user id, creating and persisting one on
  * first use. A concurrent first launch is settled by an exclusive-create
  * write: the loser rereads the winner's id. (A reread landing in the winner's
  * narrow create-to-write window can still yield two per-process ids for that
@@ -52,10 +52,10 @@ function readPersistedId(file: string): AnonymousUserId | undefined {
  * best-effort — a write failure (read-only home) still returns a usable id
  * for the current run so feedback and telemetry are never blocked.
  * @param options - home-location and UUID-generation seams.
- * @returns the stable per-harness-home anonymous user id.
+ * @returns the stable per-komova-home anonymous user id.
  */
 export function getOrCreateAnonymousUserId(options: AnonymousUserIdOptions = {}): AnonymousUserId {
-  const file = join(resolveDshHome(undefined, options.env ?? process.env), ANONYMOUS_USER_ID_FILE_NAME)
+  const file = join(resolveKmvHome(undefined, options.env ?? process.env), ANONYMOUS_USER_ID_FILE_NAME)
   const cached = memo.get(file)
   if (cached !== undefined) return cached
 

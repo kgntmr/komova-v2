@@ -1,16 +1,16 @@
 /** Remote contribution mounting, the view stream, and the `shell.overlay` recovery card. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type { RemoteStream } from '@deepseek-ai/dsh-api-gateway/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-session-auto-resume/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type { RemoteStream } from '@komova/kmv-api-gateway/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-session-auto-resume/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import type { SessionAutoResumeView } from '../types.ts'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { RecoveryCard, type SessionAutoResumeInjected } from './RecoveryCard.tsx'
 
 /** Services the browser half reads. */
@@ -82,7 +82,7 @@ function follow(ctx: Context): () => void {
  * @param ctx - Context injecting the mounted `sessionAutoResume` Remote namespace.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'session-auto-resume: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'session-auto-resume: dictionaries')
   ctx.remoteAccess.whenAccess('sessionAutoResume/watch', () => follow(ctx))
 }
 

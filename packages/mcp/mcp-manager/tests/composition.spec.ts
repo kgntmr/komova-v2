@@ -2,18 +2,18 @@
  * Real profile composition: the `servers` dictionary through Settings, and server rows through the Loader, the
  * profile patch watcher, and ConfigEditor.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import type { Transport } from '@modelcontextprotocol/client'
 import { readFile, writeFile } from 'node:fs/promises'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { auditStartupEntries } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import { Context } from '@komova/cordis'
+import Timer from '@komova/cordis-plugin-timer'
+import { auditStartupEntries } from '@komova/kmv-app-boot'
+import Hmr from '@komova/kmv-hmr'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { NativeToolRegistry } from '@komova/kmv-tools/pipeline'
 import { managerProfile, profileRow, serverRow } from './profile-fixture.ts'
 
 const { MockClient, MockTransport, clients, stdioConfigs } = vi.hoisted(() => {
@@ -84,7 +84,7 @@ async function watchProfile(ctx: Context): Promise<void> {
 /** The warning the startup audit writes for rows that did not activate; `''` when every row runs. */
 async function startupWarning(ctx: Context): Promise<string> {
   const warnings: string[] = []
-  await auditStartupEntries(ctx, 'dsh', line => warnings.push(line))
+  await auditStartupEntries(ctx, 'kmv', line => warnings.push(line))
   return warnings.join('')
 }
 
@@ -161,7 +161,7 @@ describe('mcp-manager real composition', () => {
       { one: { transport: 'stdio', command: 'echo', oauth } },
       { one: { ...http, headers: { AUTHORIZATION: 'private' } } },
       { one: { ...http, oauth: { credentialKey: 'invalid' } } },
-      { one: { ...http, oauth: { credentialKey: 'deepseek-account-platform/default' } } },
+      { one: { ...http, oauth: { credentialKey: 'komova-account-platform/default' } } },
       { one: http, two: http },
     ]) {
       await expect(ctx.settings.update('mcp', { servers })).rejects.toThrow()
@@ -310,7 +310,7 @@ describe('mcp-manager server rows in a real profile', () => {
     await watchProfile(ctx)
     await vi.waitFor(() => { expect(ctx.tools.get('mcp__good__remote')).toBeDefined() })
     const warning = await startupWarning(ctx)
-    expect(warning).toContain('dsh: warning: 1 entry did not activate\nmcp-server-broken (cordis:mcp-manager-server): ')
+    expect(warning).toContain('kmv: warning: 1 entry did not activate\nmcp-server-broken (cordis:mcp-manager-server): ')
     expect(warning).toContain('servers.broken: a stdio server requires "command"')
     expect(names(ctx)).toEqual(['good'])
 
@@ -329,7 +329,7 @@ describe('mcp-manager server rows in a real profile', () => {
     })
     await vi.waitFor(() => { expect(ctx.tools.get('mcp__dup__remote')).toBeDefined() })
     const warning = await startupWarning(ctx)
-    expect(warning).toContain('dsh: warning: 1 entry did not activate\nmcp-server-dup-again (cordis:mcp-manager-server): ')
+    expect(warning).toContain('kmv: warning: 1 entry did not activate\nmcp-server-dup-again (cordis:mcp-manager-server): ')
     expect(warning).toContain('mcp-manager: server "dup" is already configured or registered')
     expect(names(ctx)).toEqual(['dup'])
     expect(clients).toHaveLength(1)
@@ -357,7 +357,7 @@ describe('mcp-manager server rows in a real profile', () => {
     await managerProfile(ctx, { rows: { good: stdio, copied: { ...stdio, enabled: false } } })
     await vi.waitFor(() => { expect(ctx.tools.get('mcp__good__remote')).toBeDefined() })
     const warning = await startupWarning(ctx)
-    expect(warning).toContain('dsh: warning: 1 entry did not activate\nmcp-server-copied (cordis:mcp-manager-server): ')
+    expect(warning).toContain('kmv: warning: 1 entry did not activate\nmcp-server-copied (cordis:mcp-manager-server): ')
     expect(warning).toContain('$.enabled expected nullable but got false')
     expect(names(ctx)).toEqual(['good'])
   })
@@ -385,7 +385,7 @@ describe('mcp-manager server rows beside the servers dictionary', () => {
     })
     await vi.waitFor(() => { expect(ctx.tools.get('mcp__taken__remote')).toBeDefined() })
     const warning = await startupWarning(ctx)
-    expect(warning).toContain('dsh: warning: 2 entries did not activate')
+    expect(warning).toContain('kmv: warning: 2 entries did not activate')
     expect(warning).toContain('mcp-server-taken (cordis:mcp-manager-server): ')
     expect(warning).toContain('mcp-manager: server "taken" is already configured or registered')
     expect(warning).toContain('mcp-server-parked (cordis:mcp-manager-server): ')
@@ -416,7 +416,7 @@ describe('mcp-manager server rows beside the servers dictionary', () => {
     const ctx = await registry()
     await managerProfile(ctx, { base: { servers: { broken: { transport: 'stdio' } } }, rows: { row: stdio } })
     const warning = await startupWarning(ctx)
-    expect(warning).toContain('dsh: warning: 2 entries did not activate\nmcp (cordis:mcp-manager): ')
+    expect(warning).toContain('kmv: warning: 2 entries did not activate\nmcp (cordis:mcp-manager): ')
     expect(warning).toContain('servers.broken: a stdio server requires "command"')
     expect(warning).toContain('mcp-server-row (cordis:mcp-manager-server): pending (waiting for service: mcpManager)')
     expect(ctx.get('mcpManager')).toBeUndefined()

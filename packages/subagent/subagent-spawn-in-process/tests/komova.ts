@@ -1,0 +1,55 @@
+import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
+import { join } from 'node:path'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { LocalBashExecutor } from '@komova/kmv-bash-local'
+import * as BashEnvPlugin from '@komova/kmv-shell-env'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as ToolBash from '@komova/kmv-tool-bash'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import SubagentRuntime from '@komova/kmv-subagent'
+import * as Spawn from '../src/index.ts'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import * as ToolSubagent from '@komova/kmv-tool-subagent'
+
+/**
+ * Shared komova for the spawn-backend e2e: the full real stack (DeepSeek
+ * adapter + real bash tool + the subagent tool bound to the spawn backend), so
+ * a real parent agent can delegate to a real in-process child that does real
+ * work (writes a file). Lives outside the *.e2e.ts pattern so importing it never
+ * re-registers another file's tests.
+ */
+export async function spawnKomova(workdir: string): Promise<Context> {
+  const ctx = new Context()
+  // This komova installs only the global default persona, so both parent and
+  // spawned children render it. It stays neutral for both roles; the
+  // delegation nudge lives in the e2e's user prompt and the subagent tool's
+  // own description.
+  await mountAgentLoopTestDependencies(ctx, {
+    workingDirectory: true,
+    systemPrompt: { personaPrefix: 'You are a coding agent. Report only when the requested work is done.' },
+  })
+  await ctx.plugin(AgentLoop, {})
+  await ctx.plugin(KomovaAuth)
+  await ctx.plugin(LlmDeepSeek)
+  await ctx.plugin(LocalSubprocessRuntime)
+  await ctx.plugin(BashEnvPlugin)
+  await ctx.plugin(LocalBashExecutor, { cwd: workdir, timeoutMs: 30_000 })
+  await ctx.plugin(ToolBash)
+  await ctx.plugin(JsonlSessionPersistence, { root: join(workdir, '.sessions') })
+  await mountWorkingDirectoryFixture(ctx)
+  await ctx.plugin(SubagentRuntime)
+  await ctx.plugin(Spawn, { providerName: 'spawn' })
+  // The model-facing subagent tool, bound to the spawn backend.
+  await ctx.plugin(ToolSubagent, { provider: 'spawn' })
+  return ctx
+}
+
+export async function waitForIdle(ctx: Context, agent: Agent): Promise<void> {
+  do {
+    await agent.whenIdle()
+  } while (await ctx.subagents.waitForTreeWork(agent))
+}

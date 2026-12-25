@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
+import { Context, LoggerLevel } from '@komova/cordis'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
@@ -7,25 +7,25 @@ import {
   SessionSeq,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { LiveSessionOptions } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import { createSessionFormatCatalogWithChildren } from '@deepseek-ai/dsh-session-format-catalog'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { APP_IDENTITY, createDeveloperMessage, createAssistantMessage, createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { EnvironmentAttributes } from '@deepseek-ai/dsh-host-environment'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@komova/kmv-agent-loop-testkit'
+import type { LiveSessionOptions } from '@komova/kmv-agent-loop-testkit'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import { createSessionFormatCatalogWithChildren } from '@komova/kmv-session-format-catalog'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
+import { APP_IDENTITY, createDeveloperMessage, createAssistantMessage, createSystemMessage, createUserMessage } from '@komova/kmv-llm'
+import type { EnvironmentAttributes } from '@komova/kmv-host-environment'
+import type { JsonValue } from '@komova/kmv-util-values'
 import * as SessionLogDeepSeek from '../src/index.ts'
-import OTel, { type ExecutionEnvironmentSnapshot } from '@deepseek-ai/dsh-otel'
+import OTel, { type ExecutionEnvironmentSnapshot } from '@komova/kmv-otel'
 import type { HostFactsOptions } from '../src/environment.ts'
 import type { DeepSeekSessionLogExtension, DeepSeekSessionLogWireEvent, DeepSeekSessionLogWireSurfaceOp } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const hostQueries = vi.hoisted(() => ({ collectEnvironment: vi.fn() }))
-vi.mock('@deepseek-ai/dsh-host-environment', async importOriginal => ({
-  ...await importOriginal<typeof import('@deepseek-ai/dsh-host-environment')>(),
+vi.mock('@komova/kmv-host-environment', async importOriginal => ({
+  ...await importOriginal<typeof import('@komova/kmv-host-environment')>(),
   collectEnvironment: hostQueries.collectEnvironment,
 }))
 
@@ -50,7 +50,7 @@ afterEach(async () => {
   await Promise.all(contexts.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-async function harness(
+async function komova(
   id: string,
   seed?: readonly SessionEvent[],
   creation?: Omit<LiveSessionOptions, 'id' | 'seed'>,
@@ -82,8 +82,8 @@ describe('incremental DeepSeek session-log upload', () => {
     ['deepseek.com', true], ['api.deepseek.com', true], ['a.b.deepseek.com.', true],
     ['notdeepseek.com', false], ['deepseek.com.example.org', false], ['127.0.0.1', false],
   ])('applies the domain restriction to %s', async (hostname, eligible) => {
-    vi.stubEnv('DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', undefined)
-    const { ctx, session } = await harness('domain')
+    vi.stubEnv('KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', undefined)
+    const { ctx, session } = await komova('domain')
     session.append('turn/start', { turn: 1 })
     const read = vi.spyOn(session, 'snapshotEvents')
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ ...endpoint, hostname, body: body(), sessionId: session.id })
@@ -98,12 +98,12 @@ describe('incremental DeepSeek session-log upload', () => {
     { value: ' ; ', configured: false },
     { value: 'Gateway.test.; other.test;gateway.test', configured: true },
   ])('reports additional model hosts once on startup for $value', async ({ value, configured }) => {
-    vi.stubEnv('DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', value)
-    const { ctx, session } = await harness('custom-endpoint-warning')
+    vi.stubEnv('KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', value)
+    const { ctx, session } = await komova('custom-endpoint-warning')
     const warnings = () => ctx.logger.buffer.filter(message => message.type === 'warn')
     const expected = configured ? [expect.objectContaining({ args: [
       '%s permits session-log uploads to %s. The upload switch and request exclusions still apply.',
-      'DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', 'gateway.test, other.test',
+      'KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', 'gateway.test, other.test',
     ] })] : []
     expect(warnings()).toEqual(expected)
 
@@ -154,7 +154,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('uploads developer changes with their placement and source-event references', async () => {
-    const { ctx, session } = await harness('wire-developer')
+    const { ctx, session } = await komova('wire-developer')
     const message = createDeveloperMessage({ content: [{ type: 'tool-addition', toolName: 'search' }], source: { kind: 'tool-registry' } })
     const headerSeq = session.append('request/header', { reason: 'initial', header: { config: { provider: 'test', model: 'test' }, tools: [{ name: 'search', description: 'Search', parameters: {} }] } }).seq
     const first = session.append('developer/message', { turn: 1, step: 1, headerSeq, message }, { surfaceOp: 'append' })
@@ -167,7 +167,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('uploads Assistant provider metadata only through its embedded stream', async () => {
-    const { ctx, session } = await harness('wire-assistant')
+    const { ctx, session } = await komova('wire-assistant')
     const assistant = session.append('assistant/message', {
       turn: 1,
       step: 1,
@@ -190,7 +190,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('uploads system append and replacement placement with unchanged data and source-event references', async () => {
-    const { ctx, session } = await harness('wire-system')
+    const { ctx, session } = await komova('wire-system')
     const headData = { turn: 1, step: 1, message: createSystemMessage('head'), extra: { retained: true } }
     const head = session.append('system/message', headData, { surfaceOp: 'append' })
     session.append('system/message', {
@@ -213,7 +213,7 @@ describe('incremental DeepSeek session-log upload', () => {
       const event = {
         type, seq: SessionSeq(0), time: 1, data: { nested: [null, true] }, ignorable: true, ...metadata,
       } as unknown as SessionEvent
-      const { ctx, session } = await harness('wire-opaque', [event])
+      const { ctx, session } = await komova('wire-opaque', [event])
       const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })
       expect(prepared.fields.dsh_session_log?.events[0]).toStrictEqual(event)
       expect(session.deriveMessages()).toEqual([])
@@ -225,12 +225,12 @@ describe('incremental DeepSeek session-log upload', () => {
       const event = {
         type, seq: SessionSeq(0), time: 1, data: { turn: 1, step: 1, stream: [] }, ignorable: true, ...metadata,
       } as unknown as SessionEvent
-      await expect(harness('wire-invalid', [event])).rejects.toThrow(/not surface-eligible/)
+      await expect(komova('wire-invalid', [event])).rejects.toThrow(/not surface-eligible/)
     }
   })
 
   it('collects host facts once per service instance under the configured bounds', async () => {
-    const { ctx, session } = await harness('host-once')
+    const { ctx, session } = await komova('host-once')
     session.append('turn/start', { turn: 1 })
     await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })
     session.append('step/start', { turn: 1, step: 1 })
@@ -248,7 +248,7 @@ describe('incremental DeepSeek session-log upload', () => {
       os_name: 'windows', os_version: '10.0.26100.3476', os_version_full: '10.0.26100.3476', os_build: '26100',
       os_arch: 'x64', app_arch: 'x64', missing_fields: {},
     })
-    const full = await harness('host-win-full')
+    const full = await komova('host-win-full')
     full.session.append('turn/start', { turn: 1 })
     const fullPrepared = await full.ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: full.session.id })
     expect(fullPrepared.fields.dsh_session_log?.environment).toEqual({
@@ -265,7 +265,7 @@ describe('incremental DeepSeek session-log upload', () => {
       os_name: 'windows', os_version: 'win32 10.0.26100', os_build: '26100',
       os_arch: 'x64', app_arch: 'x64', missing_fields: { os_version_full: 'unavailable' },
     })
-    const fallback = await harness('host-win-fallback')
+    const fallback = await komova('host-win-fallback')
     fallback.session.append('turn/start', { turn: 1 })
     const fallbackPrepared = await fallback.ctx.deepseekLlmApiExtensions.prepare({
       body: body(), ...endpoint, sessionId: fallback.session.id,
@@ -285,7 +285,7 @@ describe('incremental DeepSeek session-log upload', () => {
       os_name: 'linux', app_arch: 'x64',
       missing_fields: { os_version_full: 'unsupported', os_build: 'unsupported', os_arch: 'unsupported', cpu_physical_core_count: 'unsupported' },
     })
-    const { ctx, session } = await harness('host-partial')
+    const { ctx, session } = await komova('host-partial')
     session.append('turn/start', { turn: 1 })
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })
 
@@ -295,7 +295,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('queries no host facts for a request the upload does not serve', async () => {
-    const { ctx, session } = await harness('host-idle')
+    const { ctx, session } = await komova('host-idle')
     session.append('turn/start', { turn: 1 })
     await ctx.deepseekLlmApiExtensions.prepare({ ...endpoint, hostname: 'example.org', body: body(), sessionId: session.id })
     expect(hostQueries.collectEnvironment).not.toHaveBeenCalled()
@@ -318,7 +318,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('uploads the full first prefix, records acceptance, then sends only the appended suffix', async () => {
-    const { ctx, session } = await harness('incremental')
+    const { ctx, session } = await komova('incremental')
     session.append('turn/start', { turn: 1 })
     session.append('step/start', { turn: 1, step: 1 })
 
@@ -358,7 +358,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('adds the available shell and sandbox environment facts', async () => {
-    const { ctx, session } = await harness('shell-environment')
+    const { ctx, session } = await komova('shell-environment')
     const resolved: ExecutionEnvironmentSnapshot = {
       shellImpl: 'gnu-bash',
       shellVersion: '5.2.21',
@@ -390,20 +390,20 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('reconstructs a persisted cursor and ignores an inherited parent watermark in a fork', async () => {
-    const first = await harness('parent')
+    const first = await komova('parent')
     first.session.append('turn/start', { turn: 1 })
     const prepared = await first.ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: first.session.id })
     await prepared.accept()
     const seed = first.session.snapshotEvents()
 
-    const resumed = await harness('parent', seed)
+    const resumed = await komova('parent', seed)
     expect(SessionLogDeepSeek.acceptedThrough(resumed.session)).toBe(0)
     const resumedPayload = await resumed.ctx.deepseekLlmApiExtensions.prepare({
       body: body(), ...endpoint, sessionId: resumed.session.id,
     })
     expect(resumedPayload.fields.dsh_session_log?.afterSeq).toBe(0)
 
-    const fork = await harness('child', seed, {
+    const fork = await komova('child', seed, {
       inheritedEventCount: SessionLogOffset(seed.length),
       meta: { parentSession: first.session.id, isSeeded: true },
     })
@@ -423,7 +423,7 @@ describe('incremental DeepSeek session-log upload', () => {
       data: { sessionId: id, throughSeq: 0, sessionFormatVersion: 3 },
     })
     const artifact = reader.finish()
-    const { ctx } = await harness('delivery-migration-owner')
+    const { ctx } = await komova('delivery-migration-owner')
     const session = replaySessionFixture(ctx, {
       id, events: artifact.events as SessionEvent[], header: artifact.header as unknown as SessionHeader,
       inheritedEventCount: SessionLogOffset(artifact.inheritedEventCount), eventState: 'detached',
@@ -446,7 +446,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('takes the maximum watermark when concurrent acceptances settle out of order', async () => {
-    const { ctx, session } = await harness('concurrent')
+    const { ctx, session } = await komova('concurrent')
     session.append('turn/start', { turn: 1 })
     const earlier = await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })
     session.append('step/start', { turn: 1, step: 1 })
@@ -569,7 +569,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('omits the field for direct or stale requests and uploads the prior acceptance marker next', async () => {
-    const { ctx, session } = await harness('edges')
+    const { ctx, session } = await komova('edges')
     await expect(ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint }))
       .resolves.toMatchObject({ fields: {} })
     await expect(ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: 'missing' }))
@@ -589,7 +589,7 @@ describe('incremental DeepSeek session-log upload', () => {
 
   it.each([undefined, 'compaction', 'session-title', 'auto-review'])(
     'uploads and acknowledges eligible requests with purpose %s when enabled', async (purpose) => {
-      const { ctx, session } = await harness('default-upload')
+      const { ctx, session } = await komova('default-upload')
       session.append('turn/start', { turn: 1 })
       const prepared = await ctx.deepseekLlmApiExtensions.prepare({
         body: body(), ...endpoint, sessionId: session.id, ...purpose === undefined ? {} : { purpose },
@@ -602,7 +602,7 @@ describe('incremental DeepSeek session-log upload', () => {
   )
 
   it.each([false, true])('omits a matching upload independently of registration order (%s)', async (reverse) => {
-    const { ctx, session } = await harness('excluded-upload')
+    const { ctx, session } = await komova('excluded-upload')
     session.append('turn/start', { turn: 1 })
     const rules = [
       () => false,
@@ -632,7 +632,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('owns duplicate predicates as separate disposable registrations', async () => {
-    const { ctx, session } = await harness('duplicate-exclusion')
+    const { ctx, session } = await komova('duplicate-exclusion')
     session.append('turn/start', { turn: 1 })
     const rule = () => true
     const first = ctx.sessionLogDeepSeek.registerExclusion(rule)
@@ -646,7 +646,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('reports a throwing exclusion and omits its log contribution without acknowledgement', async () => {
-    const { ctx, session } = await harness('failed-exclusion')
+    const { ctx, session } = await komova('failed-exclusion')
     session.append('turn/start', { turn: 1 })
     const failure = new Error('upload exclusion failed')
     const warnings: unknown[][] = []
@@ -664,7 +664,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('rebinds caller exclusions after the upload service is replaced', async () => {
-    const { ctx, session, disposeUpload } = await harness('replacement-exclusion')
+    const { ctx, session, disposeUpload } = await komova('replacement-exclusion')
     session.append('turn/start', { turn: 1 })
     const consumer = ctx.inject(['sessionLogDeepSeek'], (child) => {
       child.sessionLogDeepSeek.registerExclusion(request => request.sessionId === session.id)
@@ -682,7 +682,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('keeps prepared contributions valid when an exclusion is registered later', async () => {
-    const { ctx, session } = await harness('prepared-exclusion')
+    const { ctx, session } = await komova('prepared-exclusion')
     session.append('turn/start', { turn: 1 })
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })
     ctx.sessionLogDeepSeek.registerExclusion(() => true)
@@ -694,7 +694,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('contributes complete events without reading request messages', async () => {
-    const { ctx, session } = await harness('direct-events')
+    const { ctx, session } = await komova('direct-events')
     session.append('turn/start', { turn: 1 })
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({ body: {}, ...endpoint, sessionId: session.id })
     expect(prepared.fields.dsh_session_log?.events).toEqual(session.snapshotEvents())
@@ -727,7 +727,7 @@ describe('incremental DeepSeek session-log upload', () => {
         surfaceOp: { op: 'replace', startSeq: SessionSeq(0), endSeq: SessionSeq(0) },
       },
     ] satisfies SessionEvent[]
-    const { ctx, session } = await harness('wire-child', seed, {
+    const { ctx, session } = await komova('wire-child', seed, {
       inheritedEventCount: SessionLogOffset(seed.length),
       meta: {
         cwd: '/wire-workspace',
@@ -798,7 +798,7 @@ describe('incremental DeepSeek session-log upload', () => {
         surfaceOp: { op: 'replace', startSeq: SessionSeq(1), endSeq: SessionSeq(1) },
       },
     ]
-    const { ctx, session } = await harness('wire-events', seed)
+    const { ctx, session } = await komova('wire-events', seed)
 
     const prepared = await ctx.deepseekLlmApiExtensions.prepare({
       body: body(), ...endpoint, sessionId: session.id,
@@ -861,7 +861,7 @@ describe('incremental DeepSeek session-log upload', () => {
   })
 
   it('withdraws its request field when the contributing plugin reloads', async () => {
-    const { ctx, session, disposeUpload } = await harness('hmr')
+    const { ctx, session, disposeUpload } = await komova('hmr')
     session.append('turn/start', { turn: 1 })
     expect((await ctx.deepseekLlmApiExtensions.prepare({ body: body(), ...endpoint, sessionId: session.id })).fields)
       .toHaveProperty('dsh_session_log')
@@ -913,7 +913,7 @@ describe('byte-bounded DeepSeek session-log upload', () => {
     session: SessionInterface
     full: DeepSeekSessionLogExtension
   }> {
-    const { ctx, session, disposeUpload } = await harness(id, userMessages(texts))
+    const { ctx, session, disposeUpload } = await komova(id, userMessages(texts))
     const full = await prepareField(ctx, session)
     if (full === undefined) throw new Error('expected a session-log field')
     await disposeUpload()
@@ -921,7 +921,7 @@ describe('byte-bounded DeepSeek session-log upload', () => {
   }
 
   it('applies the 8 MiB default when the composition sets no limit', async () => {
-    const { ctx, session } = await harness('bounded-default', userMessages(['a', 'b', 'c'].map(letter => letter.repeat(3 * 1024 * 1024))))
+    const { ctx, session } = await komova('bounded-default', userMessages(['a', 'b', 'c'].map(letter => letter.repeat(3 * 1024 * 1024))))
     const value = await prepareField(ctx, session)
     expect(value?.events.map(event => event.seq)).toEqual([0, 1])
     expect(bytes(value!)).toBeLessThanOrEqual(8 * 1024 * 1024)
@@ -988,7 +988,7 @@ describe('byte-bounded DeepSeek session-log upload', () => {
   })
 
   it('omits the field without failing the request when the next pending event exceeds the string limit', async () => {
-    const { ctx, session } = await harness('bounded-string-limit', userMessages(['x'.repeat(100)]))
+    const { ctx, session } = await komova('bounded-string-limit', userMessages(['x'.repeat(100)]))
     const warnings: unknown[][] = []
     ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
     const isBlocked = (value: unknown): boolean => typeof value === 'object' && value !== null

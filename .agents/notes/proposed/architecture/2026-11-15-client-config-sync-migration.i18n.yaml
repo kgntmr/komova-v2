@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-15-client-config-sync-migration.md
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync:
-  en: 5f71cf603f0c5013
-  zh: 3976607b283e68dc
+  en: 3f717b4770063153
+  zh: 5a35e46c144ee142
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync/problem:
-  en: dac9e26d1f26f93c
-  zh: 793c011aa6cb3288
+  en: d8bb1208a2feb492
+  zh: f8959066d6f9eb47
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync/proposal:
   en: 986dd8097aac4d3d
   zh: 986dd8097aac4d3d
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync/proposal/inventory:
-  en: 08dae763d773f24a
-  zh: 15b4bd80b4973dff
+  en: 9b946a1cb127ddce
+  zh: add18046fbbb03b1
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync/proposal/migration-rules:
   en: 72202ccc050d7e35
   zh: a809ee548e005fcb
@@ -30,5 +30,5 @@
   en: 15597a6f656e7268
   zh: f17a1cfcbef0fcbd
 /agent-note-migrate-existing-browser-configuration-reads-to-configuration-sync/risks:
-  en: 872f103081908b75
-  zh: 83eaed3bc3fcc18b
+  en: 3f551b2943be13b7
+  zh: e4e0f9ea16e0e7b3

@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 env:
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
   PULL_NUMBER: ${{ github.event.pull_request.number || inputs.pull_number }}
   EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
   EVENT_BASE: ${{ github.event.pull_request.base.ref }}
@@ -113,14 +113,14 @@ jobs:
         id: policy-token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness-check
+          client-id: ${{ vars.KMV_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KMV_APPROVAL_APP_PRIVATE_KEY }}
+          owner: komova
+          repositories: komova-check
           permission-contents: read
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: deepseek-harness/deepseek-harness-check
+          repository: komova/komova-check
           ref: master
           token: ${{ steps.policy-token.outputs.token }}
           path: policy
@@ -196,7 +196,7 @@ jobs:
           package-manager-cache: false
       - name: Install generator dependencies
         working-directory: candidate
-        run: pnpm --filter @deepseek-ai/dsh-review-workbench --fail-if-no-match install --prod --frozen-lockfile --ignore-scripts
+        run: pnpm --filter @komova/kmv-review-workbench --fail-if-no-match install --prod --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8.0.1
         id: reviewer-map
         if: needs.reviewers.result == 'success'
@@ -250,7 +250,7 @@ jobs:
           node-version: '^24.22.3'
           package-manager-cache: false
       - name: Install publisher dependencies
-        run: pnpm --filter @deepseek-ai/dsh-review-workbench --fail-if-no-match install --prod --frozen-lockfile --ignore-scripts
+        run: pnpm --filter @komova/kmv-review-workbench --fail-if-no-match install --prod --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8.0.1
         with:
           name: workbench-html

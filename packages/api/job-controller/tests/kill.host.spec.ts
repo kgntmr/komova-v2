@@ -1,17 +1,17 @@
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { JobId, JobOutcome } from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { remoteErrorOf, remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import type { InvocationDescriptor, InvocationParameterDescriptor } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createLiveSession, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import type { Agent } from '@komova/kmv-agent'
+import type { JobId, JobOutcome } from '@komova/kmv-jobs'
+import LocalJobRegistry from '@komova/kmv-jobs-local'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session } from '@komova/kmv-session'
+import { SessionId } from '@komova/kmv-session'
+import { remoteErrorOf, remoteMethods } from '@komova/kmv-typert-protocol'
+import type { InvocationDescriptor, InvocationParameterDescriptor } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { describe, expect, it } from 'vitest'
 import { callResources } from '../../gateway/src/access.ts'
 import { resolveSessionResource } from '../../session-controller/src/session-resource.ts'
@@ -46,7 +46,7 @@ async function registerAgent(ctx: Context, session: Session): Promise<Agent> {
   return agent
 }
 
-async function harness(): Promise<{
+async function komova(): Promise<{
   ctx: Context
   session: Session
   agent: Agent
@@ -61,7 +61,7 @@ async function harness(): Promise<{
   ctx.jobs.attachController('kill-test')
   await ctx.plugin(TypertRegistry)
   await ctx.plugin(JobController, {})
-  const session = await createLiveSession(ctx, { id: SessionId('kill-harness-agent') })
+  const session = await createLiveSession(ctx, { id: SessionId('kill-komova-agent') })
   const agent = await registerAgent(ctx, session)
   return { ctx, session, agent, controller: ctx.jobController }
 }
@@ -69,7 +69,7 @@ async function harness(): Promise<{
 /**
  * Install the Session Controller's own `session` resource default with the
  * resolver it registers. Mounting the whole Session Controller would drag its
- * entire dependency web into the job harness, while this registration is the
+ * entire dependency web into the job komova, while this registration is the
  * one Host-side step that names the resource; the controller's own suite
  * covers the rest of it.
  * @param ctx - context holding the live Typert registry.
@@ -137,7 +137,7 @@ describe('JobController Remote Session resources', () => {
     // methods — is the layer that names the resource. The assertions read the
     // resource the Gateway resolves against, so losing that resolver here
     // turns them global and fails them.
-    const { ctx, session, controller } = await harness()
+    const { ctx, session, controller } = await komova()
     installSessionResolver(ctx)
     const jobId = 'bash-1' as JobId
     const request = { sessionId: session.id, jobId }
@@ -152,7 +152,7 @@ describe('JobController Remote Session resources', () => {
   it('resolves those endpoints to the global resource without a resolver', async () => {
     // The counterpart above: the endpoints declare no reader of their own, so
     // omitting the Session Controller's resolver leaves every call global.
-    const { ctx, session, controller } = await harness()
+    const { ctx, session, controller } = await komova()
     const request = { sessionId: session.id, jobId: 'bash-1' as JobId }
     for (const [method, wires] of [['list', ['request']], ['follow', ['request']], ['kill', ['request']]] as const) {
       expect(resourcesOf(controller, ctx.typert, method, wires, method === 'kill' ? { request } : { request, signal: NEVER }))
@@ -163,7 +163,7 @@ describe('JobController Remote Session resources', () => {
   it('falls back to the global resource for a follow of an unowned job', async () => {
     // An unowned job is observer-visible to any caller, so its request names
     // no Session and the resolver has nothing to answer.
-    const { ctx, controller } = await harness()
+    const { ctx, controller } = await komova()
     installSessionResolver(ctx)
     const args = { request: { jobId: 'bash-1' as JobId }, signal: NEVER }
     expect(resourcesOf(controller, ctx.typert, 'follow', ['request'], args)).toEqual([{ kind: 'global' }])
@@ -172,7 +172,7 @@ describe('JobController Remote Session resources', () => {
 
 describe('JobController.kill', () => {
   it('kills an owned running job without claiming the terminal report', async () => {
-    const { ctx, session, agent, controller } = await harness()
+    const { ctx, session, agent, controller } = await komova()
     const task = producer('pnpm run watch')
     const id = ctx.jobs.start({ ...task.spec, owner: agent.id })
 
@@ -185,7 +185,7 @@ describe('JobController.kill', () => {
   })
 
   it('reports an already-finished job instead of failing', async () => {
-    const { ctx, session, agent, controller } = await harness()
+    const { ctx, session, agent, controller } = await komova()
     const task = producer()
     const id = ctx.jobs.start({ ...task.spec, owner: agent.id })
     task.settle({ status: 'completed', detail: 'exit code: 0' })
@@ -196,7 +196,7 @@ describe('JobController.kill', () => {
   })
 
   it('kills an unowned job from a session without a live agent', async () => {
-    const { ctx, controller } = await harness()
+    const { ctx, controller } = await komova()
     const task = producer('unowned work')
     const id = ctx.jobs.start(task.spec)
     const cold = await createLiveSession(ctx, { id: SessionId('kill-agentless-session') })
@@ -205,13 +205,13 @@ describe('JobController.kill', () => {
   })
 
   it('rejects an unknown job id as job/not-found', async () => {
-    const { session, controller } = await harness()
+    const { session, controller } = await komova()
     expect(failureCode(() => controller.kill({ sessionId: session.id, jobId: 'bash-99' as JobId })))
       .toBe('job/not-found')
   })
 
   it('rejects a foreign session\'s job as job/not-found', async () => {
-    const { ctx, agent, controller } = await harness()
+    const { ctx, agent, controller } = await komova()
     const task = producer()
     const id = ctx.jobs.start({ ...task.spec, owner: agent.id })
     // The other session cannot see the owned job.
@@ -223,7 +223,7 @@ describe('JobController.kill', () => {
   })
 
   it('propagates a producer cancel throw instead of masking it as job/not-found', async () => {
-    const { ctx, session, agent, controller } = await harness()
+    const { ctx, session, agent, controller } = await komova()
     const id = ctx.jobs.start({
       kind: 'bash',
       label: 'flaky cancel',
@@ -240,7 +240,7 @@ describe('JobController.kill', () => {
   })
 
   it('kills a child session\'s own job from its list: the owner fence is the only access rule', async () => {
-    const { ctx, controller } = await harness()
+    const { ctx, controller } = await komova()
     const child = await createLiveSession(ctx, { id: SessionId('kill-child-session'), meta: { origin: 'subagent' } })
     const childAgent = await registerAgent(ctx, child)
     const task = producer('child work')

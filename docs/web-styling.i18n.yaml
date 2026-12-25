@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/web-styling.md
 /web-ui-style-reference:
-  en: aab8007f4e9287d7
-  zh: 158960e753f32a91
+  en: f59b7b84d19ec5f2
+  zh: 734c98ab0a49c6a5
 /web-ui-style-reference/ownership:
-  en: 80e333d5762c9d85
-  zh: b1d0cea7fb52a40a
+  en: 2dd76eece2408ddb
+  zh: 1a31d6eca43b4129
 /web-ui-style-reference/component-rules:
-  en: c8cda2ffcddc75fb
-  zh: 5b5207745157ba08
+  en: a4f27ea7d4479b8f
+  zh: 89f983a4335236b4
 /web-ui-style-reference/input-capabilities:
-  en: bf2e98bce68743e2
-  zh: fc58dcbb60bb944a
+  en: bfe8a5e83276c8c8
+  zh: 775030d664e516bc
 /web-ui-style-reference/corner-radii-and-settings-cards:
-  en: 118972f6c2bd6ce4
-  zh: 85f8416b03e4dd8b
+  en: 0d0a5f683a00c70c
+  zh: 23eb43dcae98969d
 /web-ui-style-reference/review-the-assembled-design:
-  en: 21bed565fa27b823
-  zh: 84b5a96127c842c0
+  en: 6a828c51a80d543a
+  zh: 80e0f13938a48a1f
 /web-ui-style-reference/changing-the-system:
-  en: 71501119492a3ad4
-  zh: 87bf6c9406d0d9ed
+  en: 0a7b016380c27512
+  zh: f45ec404401fbe17

@@ -5,36 +5,36 @@
 /:
   en: 6a19f6d3fdfe0db2
   zh: a361afe6b8cd3010
-/deepseek-ai-dsh-api-terminal-controller:
-  en: d5eb7912c65b4e26
-  zh: 7deb2a8167a82c90
-/deepseek-ai-dsh-api-terminal-controller/summary:
+/komova-kmv-api-terminal-controller:
+  en: 0c2dae937eddfce6
+  zh: 9d394a4aa86f4307
+/komova-kmv-api-terminal-controller/summary:
   en: 5985b6f8e0dc3a0c
   zh: 497c404ded3c0ff5
-/deepseek-ai-dsh-api-terminal-controller/table-of-contents:
+/komova-kmv-api-terminal-controller/table-of-contents:
   en: d152484eb41ac6b4
   zh: 1fa9a72d1ee045cc
-/deepseek-ai-dsh-api-terminal-controller/use-this-package:
-  en: 5826dc7b4a8d26e7
-  zh: 3262b46d47d57e9a
-/deepseek-ai-dsh-api-terminal-controller/use-this-package/agent-terminals:
-  en: a031dc31b7785e33
-  zh: b596350270db3acf
-/deepseek-ai-dsh-api-terminal-controller/understand-the-implementation:
-  en: a999243c0b908442
-  zh: 8772eb61a32adeb0
-/deepseek-ai-dsh-api-terminal-controller/further-exploration:
-  en: 077c119a61781a84
-  zh: 41581a47994bc73f
-/deepseek-ai-dsh-api-terminal-controller/model-experience:
-  en: 8d02b53603aea6df
-  zh: 0c120eb8f53b301a
-/deepseek-ai-dsh-api-terminal-controller/model-experience/kv-cache-effect:
+/komova-kmv-api-terminal-controller/use-this-package:
+  en: 6af85ebca8819c50
+  zh: a8897b17445973e9
+/komova-kmv-api-terminal-controller/use-this-package/agent-terminals:
+  en: abbe07c334a5c8c1
+  zh: 7377ca20e6a3b28a
+/komova-kmv-api-terminal-controller/understand-the-implementation:
+  en: f04399eefac49d18
+  zh: d0662e329f71afa9
+/komova-kmv-api-terminal-controller/further-exploration:
+  en: 18681a4b60f71878
+  zh: fe9ab67aa649712d
+/komova-kmv-api-terminal-controller/model-experience:
+  en: efd4690e675ed0d1
+  zh: db3335f7674641ce
+/komova-kmv-api-terminal-controller/model-experience/kv-cache-effect:
   en: baeb16690418f7a6
   zh: bb4eea365b773b3e
-/deepseek-ai-dsh-api-terminal-controller/known-limitations-and-deferred-work:
-  en: 6af6663b852441db
-  zh: 244ed7729cae8d81
-/deepseek-ai-dsh-api-terminal-controller/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-api-terminal-controller/known-limitations-and-deferred-work:
+  en: 75968868a74f91f6
+  zh: 1c17ef0a65e426f5
+/komova-kmv-api-terminal-controller/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 7aeea62eda52b83b

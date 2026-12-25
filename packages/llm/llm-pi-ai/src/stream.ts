@@ -1,16 +1,16 @@
 /**
- * pi-ai assistant event translation into the Harness streaming protocol.
+ * pi-ai assistant event translation into Komova streaming protocol.
  *
- * pi-ai tool-call arguments are parsed objects while the Harness keeps their
+ * pi-ai tool-call arguments are parsed objects while Komova keeps their
  * raw JSON representation. pi-ai also reports failures as terminal stream
- * events, which this module maps into Harness finish chunks.
+ * events, which this module maps into Komova finish chunks.
  *
- * @module dsh-llm-pi-ai/stream
+ * @module kmv-llm-pi-ai/stream
  */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { CONTEXT_WINDOW_EXCEEDED_CODE, EMPTY_RESPONSE_CODE, isContextWindowExceededError, isQuotaExceededError, LlmError, QUOTA_EXCEEDED_CODE } from '@deepseek-ai/dsh-llm'
-import type { BuiltinLlmFailureCode, FinishReason, LlmFailure, ProviderRequestId, StreamChunk, TokenUsage, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, EMPTY_RESPONSE_CODE, isContextWindowExceededError, isQuotaExceededError, LlmError, QUOTA_EXCEEDED_CODE } from '@komova/kmv-llm'
+import type { BuiltinLlmFailureCode, FinishReason, LlmFailure, ProviderRequestId, StreamChunk, TokenUsage, ToolCallId } from '@komova/kmv-llm'
 import { isContextOverflow } from '@earendil-works/pi-ai/utils/overflow'
 import type { AssistantMessage, AssistantMessageEvent, ProviderResponse, Usage as PiUsage } from '@earendil-works/pi-ai'
 import { toPiReplayState } from './replay.ts'
@@ -18,7 +18,7 @@ import { toPiReplayState } from './replay.ts'
 /**
  * Map pi-ai usage (reasoning folded into output by pi-ai).
  * @param usage - cumulative usage from the terminal pi-ai event.
- * @returns harness counts with pi-ai's exact total; cache fields appear only
+ * @returns Komova counts with pi-ai's exact total; cache fields appear only
  *   when non-zero (pi-ai reports zeros, not absence).
  */
 export function mapUsage(usage: PiUsage): TokenUsage {
@@ -71,7 +71,7 @@ function transportCode(message: string): Extract<BuiltinLlmFailureCode, 'TIMEOUT
  * @param status - the HTTP status of the response that failed the call, when
  *   pi-ai reported one; without it the status rules read the text.
  * @param rawStopReason - the provider's terminal stream reason, when available.
- * @returns the harness failure code.
+ * @returns Komova failure code.
  */
 function classifyPiAiError(message: string, status?: number, rawStopReason?: string): BuiltinLlmFailureCode {
   // Not every protocol leads its text with the status: `openai-responses`
@@ -161,13 +161,13 @@ function responseFacts(
 }
 
 /**
- * Map a terminal pi-ai event to the harness finish reason.
+ * Map a terminal pi-ai event to Komova finish reason.
  * @param message - the assistant message carried by the `done` or `error` event.
  * @param contextWindow - resolved catalog capacity for usage-based overflow detection.
  * @param response - the last HTTP response pi-ai reported for the call. An error
  *   response supplies the status the failure is classified by, with its retry
  *   delay and request identifier; without one the error text is classified.
- * @returns the mapped harness reason. Recognized error text, `stop` usage above
+ * @returns the mapped Komova reason. Recognized error text, `stop` usage above
  *   `contextWindow`, and zero-output `length` usage that fills the window map
  *   to `CONTEXT_WINDOW_EXCEEDED`; a `stop` with no content blocks maps to an
  *   `EMPTY_RESPONSE` error, while terminal `pending` and `deferred` states map
@@ -175,10 +175,10 @@ function responseFacts(
  */
 export function mapStopReason(message: AssistantMessage, contextWindow?: number, response?: ProviderResponse): FinishReason {
   const piAiOverflow = isContextOverflow(message, contextWindow)
-  const harnessOverflow = message.stopReason === 'error'
+  const komovaOverflow = message.stopReason === 'error'
     && message.errorMessage !== undefined
     && isContextWindowExceededError(message.errorMessage)
-  if (piAiOverflow || harnessOverflow) {
+  if (piAiOverflow || komovaOverflow) {
     return {
       kind: 'error',
       failure: {
@@ -234,7 +234,7 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number,
 /**
  * Translate the pi-ai event stream into StreamChunks. pi-ai never throws
  * mid-stream — failures arrive as `error` events, which become error/aborted
- * `finish` chunks (the harness protocol's other error-delivery style).
+ * `finish` chunks (Komova protocol's other error-delivery style).
  * @param events - one assistant turn's pi-ai event stream.
  * @param contextWindow - resolved catalog capacity for usage-based overflow detection.
  * @param callerSignal - caller cancellation state; an aborted caller makes any
@@ -243,7 +243,7 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number,
  * @param prefixDigest - request-context digest recorded for durable replay.
  * @param lastResponse - reads the last HTTP response pi-ai reported for this
  *   call when the stream ends in an error; see {@link mapStopReason}.
- * @returns the harness chunks, ending with `usage` then `finish`; throws
+ * @returns Komova chunks, ending with `usage` then `finish`; throws
  *   `LlmError` (`STREAM_CLOSED`) if the source ends without a terminal event, or
  *   `INVALID_TOOL_ARGUMENTS` when completed tool arguments are invalid. Length-limited
  *   output retains its terminal reason so the assembler can discard incomplete calls.
@@ -315,7 +315,7 @@ export async function* toStreamChunks(
             type: 'tool-call',
             id: brandString<ToolCallId>(event.toolCall.id),
             name: event.toolCall.name,
-            // pi-ai hands back the PARSED arguments; the harness vocabulary
+            // pi-ai hands back the PARSED arguments; Komova vocabulary
             // keeps the raw string.
             arguments: JSON.stringify(event.toolCall.arguments),
           },
@@ -334,7 +334,7 @@ export async function* toStreamChunks(
         return
       case 'error':
         // In-stream error delivery (pi-ai's style) → error finish chunk
-        // (the harness's other sanctioned error path besides throwing).
+        // (Komova's other sanctioned error path besides throwing).
         yield { type: 'usage', usage: mapUsage(event.error.usage) }
         yield {
           type: 'finish',

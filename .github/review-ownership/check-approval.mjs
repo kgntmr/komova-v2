@@ -11,12 +11,12 @@ import { compileApprovalGlobs, approvalScope } from './product-approval.mjs'
 const API_VERSION = '2026-03-10'
 const MAX_PULL_REQUEST_RECORDS = 3_000
 const PAGE_SIZE = 100
-export const PUBLISHER_LOGIN = 'deepseek-ai-harness'
+export const PUBLISHER_LOGIN = 'komova-bot'
 export const PUBLISHER_USER_ID = 359_032_549
 /** Dedicated comment App account, excluded from scoring and delegation. */
 export const APPROVAL_BOT_USER_ID = 345_756_341
 /** Login used to reject delegation to the App when a command has no recipient ID. */
-export const APPROVAL_BOT_LOGIN = 'dsh-weighted-approval[bot]'
+export const APPROVAL_BOT_LOGIN = 'kmv-weighted-approval[bot]'
 const WRITABLE_PERMISSIONS = new Set(['admin', 'write'])
 const REVIEW_STATES = new Set(['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED', 'DISMISSED', 'PENDING'])
 const TEAM_SLUG = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/u
@@ -64,10 +64,10 @@ export function parseApprovalPolicy(source) {
 /**
  * Parse the GitHub team slug for one approval requirement.
  * @param {string | undefined} source Raw team slug.
- * @param {string} [variable] Setting to identify in configuration errors. Defaults to DSH_PRODUCT_APPROVAL_TEAM.
+ * @param {string} [variable] Setting to identify in configuration errors. Defaults to KMV_PRODUCT_APPROVAL_TEAM.
  * @returns {string | null} Validated GitHub team slug, or null when unset/blank.
  */
-export function parseApprovalTeam(source, variable = 'DSH_PRODUCT_APPROVAL_TEAM') {
+export function parseApprovalTeam(source, variable = 'KMV_PRODUCT_APPROVAL_TEAM') {
   if (source === undefined) return null
   if (typeof source !== 'string') throw new Error(`${variable} must be a string`)
   const trimmed = source.trim()
@@ -155,7 +155,7 @@ export function createGitHubApi({ token, apiUrl = 'https://api.github.com', fetc
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'deepseek-harness-weighted-approval',
+        'User-Agent': 'komova-weighted-approval',
         'X-GitHub-Api-Version': API_VERSION,
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

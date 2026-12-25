@@ -9,7 +9,7 @@ export const UPLOAD_PATH = '/api/deepseek-chat-import/archive'
  */
 export const UPLOAD_ROUTE = UPLOAD_PATH.slice(1)
 
-/** Absolute route below `/api` that imports the signed-in DeepSeek account's chat history. */
+/** Absolute route below `/api` that imports the signed-in Komova account's chat history. */
 export const ACCOUNT_PATH = '/api/deepseek-chat-import/account'
 
 /** Browser-relative form of {@link ACCOUNT_PATH}. */

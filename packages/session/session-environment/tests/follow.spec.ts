@@ -1,7 +1,7 @@
 /** Which of an environment's directories are a Session's other directories. */
 import { describe, expect, it } from 'vitest'
 import { otherDirectories } from '../src/follow.ts'
-import { savedEnvironments } from './harness.ts'
+import { savedEnvironments } from './komova.ts'
 
 const WEB = '/code/shop-web'
 const API = '/code/shop-api'

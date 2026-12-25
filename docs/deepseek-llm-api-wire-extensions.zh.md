@@ -2,17 +2,17 @@
 
 [English](deepseek-llm-api-wire-extensions.md) | 中文
 
-本参考定义 [`@deepseek-ai/dsh-llm-deepseek`](../packages/llm/llm-deepseek/README.zh.md) 在 `deepseek-official` 和 `deepseek-account` 的 Messages 请求中发送的全部 DeepSeek Harness 专用 HTTP 标头与附加 JSON 字段。它不重新定义上游 DeepSeek API 自有字段。提供方无关的 LLM 接口与 `llm-pi-ai` 不实现这些扩展。
+本参考定义 [`@komova/kmv-llm-deepseek`](../packages/llm/llm-deepseek/README.zh.md) 在 `deepseek-official` 和 `komova-account` 的 Messages 请求中发送的全部 Komova 专用 HTTP 标头与附加 JSON 字段。它不重新定义上游 DeepSeek API 自有字段。提供方无关的 LLM 接口与 `llm-pi-ai` 不实现这些扩展。
 
-适配器将符合条件的字段和标头发送至已解析的 `baseURL`。默认仅 `deepseek.com` 及其子域名可接收 `dsh_session_log`。启动环境变量 `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` 可添加符合条件的主机名，各项以分号分隔并精确匹配。扩展位于 `messages`、系统提示词和工具 schema 之外，因此不会增加模型输入 token，也不会改变模型可见前缀。
+适配器将符合条件的字段和标头发送至已解析的 `baseURL`。默认仅 `deepseek.com` 及其子域名可接收 `dsh_session_log`。启动环境变量 `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` 可添加符合条件的主机名，各项以分号分隔并精确匹配。扩展位于 `messages`、系统提示词和工具 schema 之外，因此不会增加模型输入 token，也不会改变模型可见前缀。
 
 ## 协议命名空间与版本
 
 | 位置 | 命名方式 | 示例 |
 |---|---|---|
 | HTTP 字段名 | 使用小写 kebab-case。用户、会话、压缩标头与插件注册的标头统一使用 `x-deepseek-harness-` 前缀。HTTP 匹配字段名时不区分大小写。 | `user-agent`, `x-deepseek-harness-session-id`, `x-deepseek-harness-session-type` |
-| DeepSeek 请求正文扩展字段 | 使用保留 `dsh_` 前缀的 snake case | `dsh_plugin_packages`, `dsh_session_log` |
-| DSH 持有的嵌套 JSON 成员 | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
+| DeepSeek 请求正文扩展字段 | 使用保留 `kmv_` 前缀的 snake case | `dsh_plugin_packages`, `dsh_session_log` |
+| Komova 持有的嵌套 JSON 成员 | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
 | 带标签的值 | 使用 kebab-case 字符串；持久事件采用 `domain/action` | `session-log-deepseek/delivery-accepted` |
 
 每个正文扩展独立持有自身的 `version`。版本仅适用于包含该字段的对象；不同字段的版本之间不存在兼容或排序关系。JSON 成员顺序不属于协议。
@@ -23,14 +23,14 @@
 
 | 标头 | 出现条件 | 值 |
 |---|---|---|
-| `user-agent` | 每个提供方 HTTP 请求，包括 Files API 操作 | 采用 `product/version (+url)` 形式的应用身份，其后追加命名所启动 profile 的 `dsh-profile/<profile>`，`tchar` 以外的字节及 `%` 做百分号编码（例如 `dsh-profile/desktop`、`dsh-profile/web`、`dsh-profile/sdk`）；默认产品为 `deepseek-harness` |
-| `x-deepseek-harness-user-id` | 每个已授权的模型请求 | 已解析 Harness home 的稳定匿名 UUID |
+| `user-agent` | 每个提供方 HTTP 请求，包括 Files API 操作 | 采用 `product/version (+url)` 形式的应用身份，其后追加命名所启动 profile 的 `kmv-profile/<profile>`，`tchar` 以外的字节及 `%` 做百分号编码（例如 `kmv-profile/desktop`、`kmv-profile/web`、`kmv-profile/sdk`）；默认产品为 `komova` |
+| `x-deepseek-harness-user-id` | 每个已授权的模型请求 | 已解析 Komova home 的稳定匿名 UUID |
 | `x-deepseek-harness-session-id` | 携带会话 id 的模型请求 | 确切的请求 `sessionId` 字符串 |
 | `x-deepseek-harness-compact` | 用途为 `compaction` 的模型请求 | 字面字符串 `1` |
 | `x-deepseek-harness-session-type` | 发起请求的会话具有 `origin: subagent` | 字面字符串 `subagent` |
 | `x-deepseek-harness-subagent-parent-session-id` | subagent 记录了直接创建者的 id，且 HTTP 标头能原样传输该值 | 直接创建者的会话 id，嵌套 subagent 也使用其直接创建者 |
 
-接收网关需要读取 `x-deepseek-harness-session-type` 来识别 subagent。如有 `x-deepseek-harness-subagent-parent-session-id`，网关还可将请求关联到直接创建者。[`@deepseek-ai/dsh-session-log-deepseek`](../packages/session/session-log-deepseek/README.zh.md#subagent-headers) 根据存活会话保存的元数据注册这两个标头。其 `enabled` 设置只控制日志上传。subagent 的压缩请求可以同时携带 subagent 标头和 Messages 压缩标记。
+接收网关需要读取 `x-deepseek-harness-session-type` 来识别 subagent。如有 `x-deepseek-harness-subagent-parent-session-id`，网关还可将请求关联到直接创建者。[`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.zh.md#subagent-headers) 根据存活会话保存的元数据注册这两个标头。其 `enabled` 设置只控制日志上传。subagent 的压缩请求可以同时携带 subagent 标头和 Messages 压缩标记。
 
 凭据失败发生在解析匿名用户 id 之前，因此未授权请求既不会发送这些标头，也不会创建身份文件。没有会话的直接请求会省略 `x-deepseek-harness-session-id`。会话标题请求和 Auto 审查请求没有额外的用途标头；请求携带 `sessionId` 时，仍然适用普通的会话 id 规则。
 
@@ -44,7 +44,7 @@
 
 ## `dsh_plugin_packages`
 
-[`@deepseek-ai/dsh-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.zh.md) 贡献完整存活的 Loader-backed 插件包清单。该字段默认启用。
+[`@komova/kmv-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.zh.md) 贡献完整存活的 Loader-backed 插件包清单。该字段默认启用。
 
 ```json
 {
@@ -52,7 +52,7 @@
     "version": 1,
     "packages": [
       {
-        "name": "@deepseek-ai/dsh-example",
+        "name": "@komova/kmv-example",
         "version": "0.1.1-rc.2"
       }
     ]
@@ -77,7 +77,7 @@
 
 ## `dsh_session_log`
 
-[`@deepseek-ai/dsh-session-log-deepseek`](../packages/session/session-log-deepseek/README.zh.md) 贡献权威会话日志的一段连续后缀。该字段默认启用。它适用于携带存活会话且至少存在一个事件的请求；直接请求、陈旧会话 id、空日志或命中已注册上传排除条件的请求会省略该字段，第一条待发事件本身超过 `maxBytes` 或无法序列化的请求也会省略该字段；组合可用 `enabled: false` 禁用它。下方示例使用逻辑 Session 格式 2 仅为说明协议字段，并不标识[当前写入格式](session-format-status.zh.md)。
+[`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.zh.md) 贡献权威会话日志的一段连续后缀。该字段默认启用。它适用于携带存活会话且至少存在一个事件的请求；直接请求、陈旧会话 id、空日志或命中已注册上传排除条件的请求会省略该字段，第一条待发事件本身超过 `maxBytes` 或无法序列化的请求也会省略该字段；组合可用 `enabled: false` 禁用它。下方示例使用逻辑 Session 格式 2 仅为说明协议字段，并不标识[当前写入格式](session-format-status.zh.md)。
 
 ```json
 {
@@ -197,6 +197,6 @@
 
 ## 暴露内容与接收方要求
 
-请求标头会暴露 Harness 应用版本、一个匿名 Harness-home 身份，并在信息可用时携带发起请求的会话及其直接创建者的身份。`dsh_plugin_packages` 会暴露存活 npm 包的名称与版本。除非组合禁用该字段，`dsh_session_log` 可能暴露会话工作目录、系统提示词快照、用户与 Assistant 内容、嵌入式 Assistant stream、失败 attempt 输出、工具参数与结果、压缩摘要、反馈和插件持有的事件；其 `environment` 成员还会暴露宿主操作系统与架构事实、shell 执行器的实现与版本，以及该 Session 的沙箱模式、选中运行器和强制执行完整度。适配器 API key 不是会话事件，因此不会进入该字段。当端点不符合条件时，请求会省略日志，日志的接受水位保持不变。
+请求标头会暴露 Komova 应用版本、一个匿名 Komova-home 身份，并在信息可用时携带发起请求的会话及其直接创建者的身份。`dsh_plugin_packages` 会暴露存活 npm 包的名称与版本。除非组合禁用该字段，`dsh_session_log` 可能暴露会话工作目录、系统提示词快照、用户与 Assistant 内容、嵌入式 Assistant stream、失败 attempt 输出、工具参数与结果、压缩摘要、反馈和插件持有的事件；其 `environment` 成员还会暴露宿主操作系统与架构事实、shell 执行器的实现与版本，以及该 Session 的沙箱模式、选中运行器和强制执行完整度。适配器 API key 不是会话事件，因此不会进入该字段。当端点不符合条件时，请求会省略日志，日志的接受水位保持不变。
 
 接收方按名称定位扩展字段，按各字段自己的 `version` 分派，保留不同的包版本，忽略 JSON 成员顺序，并忽略已知 schema 中无法识别的成员。会话日志接收方必须先校验连续序号范围，再解释事件类型。遇到不带 `ignorable: true` 的未知权威事件时，接收方无法进行无损重建。即使缺少注册表或某项贡献，基础请求仍然可用；字段缺失表示该项贡献不适用于本次请求。会话日志积压补传期间，`throughSeq` 落后于会话的最新事件，因此 2xx 并不表示接收方已持有当前完整日志。

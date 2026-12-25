@@ -2,16 +2,16 @@
 import { mkdtemp, mkdir, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it } from 'vitest'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import WorkingDirectory from '@komova/kmv-working-directory'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { Session, SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 
 async function fixture() {
-  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-stored-changes-')))
+  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'kmv-stored-changes-')))
   const project = join(scratch, 'repo')
   const inside = join(project, 'packages', 'foo')
   const worktree = join(project, '.agents', 'worktrees', 'topic')
@@ -22,10 +22,10 @@ async function fixture() {
     await mountAgentLoopTestDependencies(ctx, { systemPrompt: { includeRuntimeContext: false } })
     await ctx.plugin(LocalFileSystem, { cwd: project })
     await ctx.plugin(WorkingDirectory, {})
-    const harness = await mountAgentLoopTestHarness(ctx)
+    const komova = await mountAgentLoopTestKomova(ctx)
     let sessions = 0
     return {
-      ctx, project, inside, worktree, outside, harness,
+      ctx, project, inside, worktree, outside, komova,
       /** A Session opened in the project, as an earlier release stored it. */
       stored: async (meta: { cwd?: string } = { cwd: project }) =>
         await createLiveSession(ctx, { id: brandString<SessionId>(`stored-${sessions++}`), meta }),
@@ -53,7 +53,7 @@ async function fixture() {
 describe('stored working-directory/change events', () => {
   it('ignores a stored directory change, inside or outside the original project', async () => {
     await using f = await fixture()
-    const agent = await f.harness.create(brandString<SessionId>('stored-changes'), {}, { cwd: f.project })
+    const agent = await f.komova.create(brandString<SessionId>('stored-changes'), {}, { cwd: f.project })
     for (const stored of [f.worktree, f.inside, f.outside, dirname(f.project)]) {
       agent.session.append('working-directory/change', { cwd: stored })
       expect(await f.directories(agent.session)).toEqual([f.project, f.project, f.project])
@@ -62,11 +62,11 @@ describe('stored working-directory/change events', () => {
 
   it('follows Host moves in a log that also holds stored changes', async () => {
     await using f = await fixture()
-    const agent = await f.harness.create(brandString<SessionId>('host-moved'), {}, { cwd: f.project })
+    const agent = await f.komova.create(brandString<SessionId>('host-moved'), {}, { cwd: f.project })
     agent.session.append('working-directory/change', { cwd: f.inside })
     // The stored change moved nothing, so a Host move to the same directory is a change of its own.
     await expect(f.ctx.workingDirectory.set(agent, f.inside)).resolves.toBe(f.inside)
-    expect(f.harness.claim(agent, 'next-step', 1)).toHaveLength(1)
+    expect(f.komova.claim(agent, 'next-step', 1)).toHaveLength(1)
     await expect(f.ctx.workingDirectory.set(agent, f.outside)).resolves.toBe(f.outside)
     expect(agent.session.snapshotEvents().filter(event => event.type === 'workspace-root/change').map(event => event.data))
       .toEqual([{ cwd: f.inside }, { cwd: f.outside }])
@@ -81,7 +81,7 @@ describe('stored working-directory/change events', () => {
     expect(f.ctx.sessionProjections.getProjections(stored).values.workingDirectory).toBeNull()
     expect(f.ctx.workingDirectory.get(stored)).toBe(f.ctx.workingDirectory.defaultDirectory)
 
-    const agent = await f.harness.create(brandString<SessionId>('without-origin'))
+    const agent = await f.komova.create(brandString<SessionId>('without-origin'))
     agent.session.append('working-directory/change', { cwd: f.inside })
     const fallback = await f.ctx.workingDirectory.ensure(agent)
     expect(fallback).toBe(f.ctx.workingDirectory.defaultDirectory)
@@ -94,17 +94,17 @@ describe('stored working-directory/change events', () => {
     await using f = await fixture()
     const link = join(dirname(f.project), 'link')
     await symlink(f.project, link)
-    const agent = await f.harness.create(brandString<SessionId>('linked-origin'), {}, { cwd: link })
+    const agent = await f.komova.create(brandString<SessionId>('linked-origin'), {}, { cwd: link })
     expect(f.ctx.workingDirectory.get(agent.session)).toBe(link)
 
     await f.ctx.workingDirectory.set(agent, f.outside)
     await expect(f.ctx.workingDirectory.set(agent, link)).resolves.toBe(f.project)
     expect(f.ctx.workingDirectory.get(agent.session)).toBe(f.project)
     await f.ctx.workingDirectory.set(agent, f.worktree)
-    f.harness.claim(agent, 'next-step', 1)
+    f.komova.claim(agent, 'next-step', 1)
     await rm(f.worktree, { recursive: true })
     await expect(f.ctx.workingDirectory.ensure(agent)).resolves.toBe(f.project)
-    expect(f.harness.claim(agent, 'next-step', 1).map(message => message.content.map(block => block.type === 'text' ? block.text : '').join(''))).toEqual([
+    expect(f.komova.claim(agent, 'next-step', 1).map(message => message.content.map(block => block.type === 'text' ? block.text : '').join(''))).toEqual([
       `The working directory ${JSON.stringify(f.worktree)} is unavailable. The working directory is now ${JSON.stringify(f.project)}.`,
     ])
   })

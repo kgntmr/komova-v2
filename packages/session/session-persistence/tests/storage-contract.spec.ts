@@ -4,8 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import {
   SessionAlreadyExistsError,
   SessionAlreadyOwnedError,
@@ -26,7 +26,7 @@ import {
 } from '../src/index.ts'
 import type { SessionLocation } from '../src/index.ts'
 import { meta } from './contract.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const LOCATION: SessionLocation = { kind: 'jsonl', path: '/store/session.jsonl' }
 
@@ -69,7 +69,7 @@ describe('assertVersion', () => {
       refusal = error
     }
     expect(refusal).toBeInstanceOf(SessionFormatUnsupportedError)
-    expect((refusal as Error).message).toContain('written by a newer harness — upgrade the harness to open it')
+    expect((refusal as Error).message).toContain('written by a newer komova — upgrade Komova to open it')
     expect((refusal as Error).message).toContain(`(raw log: ${LOCATION.path})`)
     expect((refusal as SessionFormatUnsupportedError).location).toBe(LOCATION)
   })
@@ -93,7 +93,7 @@ describe('assertVersion', () => {
 describe('sessionFormatVersionRefusal', () => {
   it('states the direction for newer and older stored versions', () => {
     expect(sessionFormatVersionRefusal('s', SESSION_FORMAT_VERSION + 1))
-      .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION + 1}, but this harness reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer harness — upgrade the harness to open it`)
+      .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION + 1}, but this Komova reads only v${SESSION_FORMAT_VERSION}: the log was written by a newer komova — upgrade Komova to open it`)
     expect(sessionFormatVersionRefusal('s', SESSION_FORMAT_VERSION - 1))
       .toBe(`session "s" uses log format v${SESSION_FORMAT_VERSION - 1}, older than the supported v${SESSION_FORMAT_VERSION}, and this build ships no upgrade path for it`)
   })
@@ -127,7 +127,7 @@ describe('validateStoredEvents', () => {
     ] as unknown as SessionEvent[]
     expect(() => validateStoredEvents(m, events)).toThrow(SessionFormatUnsupportedError)
     expect(() => validateStoredEvents(m, events)).toThrow(
-      'session "unknown-type" contains event type "mystery/event" (seq 0) unknown to this harness',
+      'session "unknown-type" contains event type "mystery/event" (seq 0) unknown to this komova',
     )
     // With an artifact, the refusal points at the raw log.
     let refusal: unknown

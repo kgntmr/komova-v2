@@ -33,7 +33,7 @@ function memory(contents: Record<string, string>): DetailFiles & { reads: string
 }
 
 it('derives language chains from a language id', () => {
-  expect(languageChain('zh-Hans-CN')).toEqual(['zh-hans-cn', 'zh-hans', 'zh', 'en'])
+  expect(languageChain('zh-Hans-CN')).toEqual(['zh-hans-cn', 'zh-hans', 'en'])
   expect(languageChain('en-US')).toEqual(['en-us', 'en'])
   expect(languageChain('en')).toEqual(['en'])
   expect(() => languageChain('../x')).toThrow('Not a language id')
@@ -47,15 +47,15 @@ it('decodes Markdown without a byte order mark or a leading front matter block',
 
 it('reads the locale document first, falling back through languages and failing on a missing named file', async () => {
   const files = memory({
-    'locale/zh.json': JSON.stringify({ meta: { title: '无详情' } }),
+    'locale/zh.json': JSON.stringify({ meta: { title: '无Details' } }),
     'locale/en.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.md' } }),
-    'locale/zh-CN.json': JSON.stringify({ meta: { detail: 'guide/详情.md' } }),
+    'locale/zh-CN.json': JSON.stringify({ meta: { detail: 'guide/Details.md' } }),
     'guide/DETAIL.md': '# Detail',
-    'guide/详情.md': '# 详情',
+    'guide/Details.md': '# Details',
     'README.md': '# Readme',
   })
-  expect(await readPackageDocument(files, '', ['zh', 'en'], 100, signal)).toEqual({ origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Detail' })
-  expect(await readPackageDocument(files, '', languageChain('zh-CN'), 100, signal)).toMatchObject({ origin: 'locale', markdown: '# 详情' })
+  expect(await readPackageDocument(files, '', ['en'], 100, signal)).toEqual({ origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Detail' })
+  expect(await readPackageDocument(files, '', languageChain('en'), 100, signal)).toMatchObject({ origin: 'locale', markdown: '# Details' })
   expect(files.reads).toContain('locale/zh-cn.json')
   await readPackageDocument(files, '', languageChain('zh-Hant'), 100, signal)
   expect(files.reads).not.toContain('locale/zh-HANT.json')

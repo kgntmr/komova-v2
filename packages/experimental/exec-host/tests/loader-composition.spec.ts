@@ -5,23 +5,23 @@ import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { HarnessError, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import { KomovaError, ToolCallId } from '@komova/kmv-llm'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import ToolRuntime, { defineTool } from '@komova/kmv-tools'
 import { daemonHome } from '../src/daemon.ts'
 import { ExecHostHandle } from '../src/handle.ts'
-import { daemonLaunchArgv } from '@deepseek-ai/dsh-exec-host-local/src/launch.ts'
+import { daemonLaunchArgv } from '@komova/kmv-exec-host-local/src/launch.ts'
 import ExecHostRegistry, {
   type Config, type ExecHostConfirmation, type ExecHostDefineOptions, type ExecHostErrorCode, type ExecHostFunction,
   type ExecHostHandlers, type ExecHostOpenContext, type ExecHostRunner, type ExecHostValue,
@@ -107,25 +107,25 @@ const readTracked = {
 const serve = [...daemonLaunchArgv(node, daemonEntry), 'serve', '--stdio']
 
 async function boot(command: readonly string[], config: Partial<Config> & { execHost?: string } = {}, cwd?: string): Promise<Context> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-exec-host-')))
   const { execHost = 'local', ...limits } = config
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-    ['@deepseek-ai/dsh-tools', ToolRuntime],
-    ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-exec-host', ExecHostRegistry],
+    ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+    ['@komova/kmv-session-projection', SessionProjectionRegistry],
+    ['@komova/kmv-system-prompt', SystemPrompt],
+    ['@komova/kmv-tools', ToolRuntime],
+    ['@komova/kmv-tool-registry-native', NativeToolRegistry],
+    ['@komova/kmv-subprocess-local', LocalSubprocessRuntime],
+    ['@komova/kmv-sandbox-local', LocalSandbox],
+    ['@komova/kmv-sandbox-policy', SandboxPolicyService],
+    ['@komova/kmv-exec-host', ExecHostRegistry],
     ['test-read-tracked', readTracked],
     ['test-stdio-transport', StdioTransport],
   ])
   const lines = [...modules.keys()].flatMap(name => [
     `- name: 'cordis:${name}'`,
-    ...name === '@deepseek-ai/dsh-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
-    ...name === '@deepseek-ai/dsh-exec-host' ? ['  config:', `    ${JSON.stringify(limits)}`] : [],
+    ...name === '@komova/kmv-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
+    ...name === '@komova/kmv-exec-host' ? ['  config:', `    ${JSON.stringify(limits)}`] : [],
     ...name === 'test-stdio-transport' ? ['  config:', `    ${JSON.stringify({ execHost: 'local', command, cwd: cwd ?? root })}`] : [],
   ])
   const configPath = join(root, 'cordis.yml')
@@ -516,7 +516,7 @@ describe('execution host through real Loader composition', () => {
   })
 
   it('fails unresolvable launch commands and retries them on the next run', async () => {
-    const ctx = await boot(['/nonexistent/dsh-remote-daemon'])
+    const ctx = await boot(['/nonexistent/kmv-remote-daemon'])
     const run = () => runOnce(ctx.execHosts, target(ctx), () => null, null, { signal: new AbortController().signal, result: z.null() })
     await expect(run()).rejects.toThrow('is not an executable file')
     await expect(run()).rejects.toThrow('is not an executable file')
@@ -608,7 +608,7 @@ describe('execution host through real Loader composition', () => {
   })
 
   it('reports a launch the subprocess provider cannot start', async () => {
-    const ctx = await boot(serve, {}, '/nonexistent/dsh-exec-host')
+    const ctx = await boot(serve, {}, '/nonexistent/kmv-exec-host')
     await expect(runOnce(ctx.execHosts, target(ctx), () => null, null, { signal: new AbortController().signal, result: z.null() }))
       .rejects.toThrow('daemon failed')
   })
@@ -1190,12 +1190,12 @@ describe('execution host through real Loader composition', () => {
   it('preserves the name, message and code of errors from the function and from host handlers', async () => {
     const ctx = await boot(serve)
     const signal = new AbortController().signal
-    const missing = runOnce(ctx.execHosts, target(ctx), async (path: string, env) => await env.fs.readFile(path), '/nonexistent/dsh-exec-host', {
+    const missing = runOnce(ctx.execHosts, target(ctx), async (path: string, env) => await env.fs.readFile(path), '/nonexistent/kmv-exec-host', {
       signal, result: z.unknown(),
     })
     await expect(missing).rejects.toMatchObject({
       name: 'ExecHostError', code: 'EXEC_HOST_RUN_FAILED', message: expect.stringContaining('ENOENT') as string,
-      remote: { name: 'Error', code: 'ENOENT', message: expect.stringContaining('/nonexistent/dsh-exec-host') as string },
+      remote: { name: 'Error', code: 'ENOENT', message: expect.stringContaining('/nonexistent/kmv-exec-host') as string },
     })
     await expect(runOnce(ctx.execHosts, target(ctx), async (_args: null, env) => {
       try {
@@ -1205,8 +1205,8 @@ describe('execution host through real Loader composition', () => {
         return { name, message, code }
       }
     }, null, {
-      signal, result: z.unknown(), handlers: { deny: () => { throw new HarnessError('denied by the host', 'HOST_DENIED') } },
-    })).resolves.toEqual({ name: 'HarnessError', message: 'denied by the host', code: 'HOST_DENIED' })
+      signal, result: z.unknown(), handlers: { deny: () => { throw new KomovaError('denied by the host', 'HOST_DENIED') } },
+    })).resolves.toEqual({ name: 'KomovaError', message: 'denied by the host', code: 'HOST_DENIED' })
   })
 
   it('rejects functions in arguments and results at run time', async () => {
@@ -1444,7 +1444,7 @@ describe('execution host capability negotiation and run policy', () => {
     await expect(refused).rejects.toThrow(`speaking protocol ${EXEC_HOST_PROTOCOL_VERSION.major + 1}.0`)
     await expect(refused).rejects.toThrow('A connection never mixes protocol majors')
     await expect(refused).rejects.toThrow('/test/daemon.js')
-    await expect(refused).rejects.toThrow(`Upgrade this Harness so both ends speak protocol ${EXEC_HOST_PROTOCOL_VERSION.major + 1}`)
+    await expect(refused).rejects.toThrow(`Upgrade this Komova so both ends speak protocol ${EXEC_HOST_PROTOCOL_VERSION.major + 1}`)
   })
 
   it('reports a daemon that refuses the handshake with the protocol code rather than as an unreachable host', async () => {
@@ -1471,7 +1471,7 @@ describe('execution host capability negotiation and run policy', () => {
     fakeDaemon(ctx, 'refusing', { sandbox: { runners: ['bwrap'], enforcement: 'full' } })
     const refuses: RpcHandler = async (method) => {
       if (method === 'auth') return authReply({ sandbox: { runners: ['bwrap'], enforcement: 'full' } })
-      return Promise.reject(new RemoteRequestError({ name: 'HarnessError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE }))
+      return Promise.reject(new RemoteRequestError({ name: 'KomovaError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE }))
     }
     ctx.execHosts.register({ handle: ExecHostHandle('vanishing'), displayName: 'Vanishing' }, {
       async open() {
@@ -1491,7 +1491,7 @@ describe('execution host capability negotiation and run policy', () => {
     }).then(() => undefined, (error: unknown) => error as Error & { code?: string; remote?: { code?: string } })
     expect(failure).toMatchObject({ name: 'ExecHostError', code: SANDBOX_UNAVAILABLE })
     expect(failure?.remote).toEqual({
-      name: 'HarnessError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE,
+      name: 'KomovaError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE,
     })
   })
 })

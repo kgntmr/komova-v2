@@ -2,7 +2,7 @@
  * Reuse the catalog provider unless the route changes protocol. Rebuilding from fields can lose
  * provider-specific implementations such as Bedrock's. Credentials arrive separately as request options.
  * @see [Resolve the model catalog](../README.md#resolve-the-model-catalog)
- * @module dsh-llm-pi-ai/provider
+ * @module kmv-llm-pi-ai/provider
  */
 
 import type { Api, ApiKeyAuth, Model, Provider, ProviderStreams } from '@earendil-works/pi-ai'
@@ -40,9 +40,9 @@ export function supportedProtocols(): readonly string[] {
  * Explicit references already failed upstream if unresolved. Treat a missing key here as intentionally
  * unauthenticated and let the protocol decide whether it needs authorization.
  * @param name - display name used as the resolution's status label.
- * @returns the api-key auth for a harness-authenticated route.
+ * @returns the api-key auth for a komova-authenticated route.
  */
-function harnessApiKeyAuth(name: string): ApiKeyAuth {
+function komovaApiKeyAuth(name: string): ApiKeyAuth {
   return {
     name,
     resolve: ({ credential }) => Promise.resolve({
@@ -67,7 +67,7 @@ export interface ProviderSpec {
   /**
    * Whether the profile names a credential, which it does through `apiKeyEnv`
    * alone: configuration carries the reference, never the secret. Only that
-   * decides whether {@link routeAuth} adds the harness's own api-key method to
+   * decides whether {@link routeAuth} adds Komova's own api-key method to
    * a catalog provider that offers none; the key itself still arrives per
    * request, never at construction.
    */
@@ -82,9 +82,9 @@ export interface ProviderSpec {
  * @returns the auth to construct this route's provider with.
  */
 function routeAuth(spec: ProviderSpec, catalog: Provider | undefined): Provider['auth'] {
-  if (catalog === undefined) return { apiKey: harnessApiKeyAuth(spec.displayName) }
+  if (catalog === undefined) return { apiKey: komovaApiKeyAuth(spec.displayName) }
   if (catalog.auth.apiKey !== undefined || !spec.namesCredential) return catalog.auth
-  return { ...catalog.auth, apiKey: harnessApiKeyAuth(spec.displayName) }
+  return { ...catalog.auth, apiKey: komovaApiKeyAuth(spec.displayName) }
 }
 
 /**

@@ -1,7 +1,7 @@
 /** QQ `markdown` mode: conformance, goldens, escaping, block layout and linkPolicy. */
 import { describe, expect, it } from 'vitest'
-import { h } from '@deepseek-ai/satori-element'
-import { expectGolden, renderCorpus, runConformance } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
+import { h } from '@komova/satori-element'
+import { expectGolden, renderCorpus, runConformance } from '@komova/cordis-plugin-im-core/src/testing.ts'
 import { escapeMarkdown } from '../src/modes/index.ts'
 import { goldens, group, mountQQ } from './mount.ts'
 
@@ -64,7 +64,7 @@ describe('QQ markdown mode', () => {
     expect(payloads).toEqual([markdown([
       '<qqbot-at-user id="u-alice" /> please take a look',
       '<qqbot-at-everyone /> build is green again',
-      '@在线成员',
+      '@here',
     ].join('\n\n'))])
   })
 

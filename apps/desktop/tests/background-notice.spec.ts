@@ -13,14 +13,14 @@ afterEach(() => {
 })
 
 function setup() {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-desktop-notice-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-desktop-notice-'))
   roots.push(root)
   const markerPath = join(root, 'background-close-confirmed')
   const response = Promise.withResolvers<MessageBoxReturnValue>()
   const show = vi.fn<(options: MessageBoxOptions) => Promise<MessageBoxReturnValue>>(() => response.promise)
   const focus = vi.fn()
   const hide = vi.fn()
-  const options = { markerPath, locale: () => resolveDesktopLocale('zh'), show, focus }
+  const options = { markerPath, locale: () => resolveDesktopLocale('en'), show, focus }
   return { root, markerPath, response, show, focus, hide, options, notice: new DesktopBackgroundNotice(options) }
 }
 
@@ -31,8 +31,8 @@ it('keeps the window visible until confirmation and remembers acknowledgement ac
   f.notice.close(f.hide)
   expect(f.hide).not.toHaveBeenCalled()
   expect(existsSync(f.markerPath)).toBe(false)
-  expect(f.show).toHaveBeenCalledExactlyOnceWith({ type: 'info', title: 'DeepSeek Harness',
-    message: '正在运行的任务不会中断，可在系统托盘中重新打开窗口', buttons: ['确认'], defaultId: 0, cancelId: -1 })
+  expect(f.show).toHaveBeenCalledExactlyOnceWith({ type: 'info', title: 'Komova',
+    message: 'Running tasks will continue. You can reopen the window from the system tray.', buttons: ['Confirm'], defaultId: 0, cancelId: -1 })
   expect(f.focus).toHaveBeenCalledOnce()
   f.response.resolve({ response: 0, checkboxChecked: false })
   await vi.waitFor(() => { expect(f.hide).toHaveBeenCalledOnce() })

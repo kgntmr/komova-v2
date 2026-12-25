@@ -1,12 +1,12 @@
-import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, unsupportedModel, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, unsupportedModel, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context, Service, symbols } from '@deepseek-ai/cordis'
-import { buildSessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context, Service, symbols } from '@komova/cordis'
+import { buildSessionHeader } from '@komova/kmv-session'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionData } from '@komova/kmv-session-data'
+import AgentRegistry, { agentEvents } from '@komova/kmv-agent'
+import TypertRegistry from '@komova/kmv-typert-registry'
 
 import type {
   Agent,
@@ -15,9 +15,9 @@ import type {
   AgentStatus,
   AgentStartRequest,
   CreateAgentOptions,
-} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { assertNever } from '@komova/kmv-util-values'
 
 /**
  * Create writable full-function Session data through the mounted `sessionData`
@@ -107,8 +107,8 @@ describe('AgentRegistry', () => {
       parameter: 'agent',
       wire: 'agentId',
       resource: 'session',
-      hostTypeSymbol: '@deepseek-ai/dsh-agent#Agent',
-      wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+      hostTypeSymbol: '@komova/kmv-agent#Agent',
+      wireTypeSymbol: '@komova/kmv-session/types#SessionId',
     })
     expect(lookup?.resolve(agent.id)).toBe(agent)
     const context = ctx.typert.contexts.getHost('agent')

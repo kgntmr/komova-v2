@@ -3,10 +3,10 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import type { ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { TimeoutReason } from '@deepseek-ai/dsh-timeout'
+import { brandString } from '@komova/kmv-brand'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
+import type { ImageAttachmentRef, RequestImageAttachment } from '@komova/kmv-attachment'
+import { TimeoutReason } from '@komova/kmv-timeout'
 import { DeepSeekFileStore, FILES_API_TIMEOUT, MAX_IMAGE_BYTES } from '../src/file-store.ts'
 import type { DeepSeekFileId } from '../src/file-id.ts'
 import { deepSeekFileScope, DeepSeekUploadIndex } from '../src/upload-index.ts'
@@ -62,7 +62,7 @@ function uploadFetch(now: () => number = () => NOW) {
         type: 'file',
         size_bytes: 3,
         created_at: new Date(createdAt * 1_000).toISOString(),
-        filename: `dsh-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
+        filename: `kmv-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
         mime_type: 'image/png',
       }), { status: 200 })
     }
@@ -77,7 +77,7 @@ function uploadFetch(now: () => number = () => NOW) {
 
 describe('DeepSeekFileStore', () => {
   it('skips 1, 2, 4 and 8 upload-bearing requests between timeouts, and resets after an upload', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-files-backoff-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-files-backoff-'))
     roots.push(dir)
     const fetch = vi.fn(uploadFetch().fetchImpl)
     const store = new DeepSeekFileStore({ fetch, now: () => NOW, index: new DeepSeekUploadIndex(join(dir, 'index.json')) })
@@ -138,7 +138,7 @@ describe('DeepSeekFileStore', () => {
   it.each([
     [503, '{}', 'SERVER'], [200, '{}', 'INVALID_RESPONSE'],
   ] as const)('retries the next upload after HTTP %i fails with %s', async (status, body, code) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-files-http-failure-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-files-http-failure-'))
     roots.push(dir)
     const fetch = vi.fn(uploadFetch().fetchImpl).mockResolvedValueOnce(new Response(body, { status }))
     const store = new DeepSeekFileStore({ fetch, now: () => NOW, index: new DeepSeekUploadIndex(join(dir, 'index.json')) })
@@ -148,7 +148,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('does not count a Files deadline reached before the upload starts', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-files-index-timeout-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-files-index-timeout-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const lookup = Promise.withResolvers<undefined>()
@@ -166,7 +166,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('counts overlapping timeouts once and keeps an abandoned response from clearing backoff', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-files-overlap-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-files-overlap-'))
     roots.push(dir)
     const remote = uploadFetch()
     const fetch = vi.fn(remote.fetchImpl)
@@ -204,7 +204,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('isolates credential values and header kinds while reusing reordered headers', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-credentials-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-credentials-'))
     roots.push(dir)
     const remote = uploadFetch(() => NOW)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
@@ -226,7 +226,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('reuses equivalent API roots and isolates other endpoints across invalidation and expiry', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-scope-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-scope-'))
     roots.push(dir)
     let now = NOW
     const remote = uploadFetch(() => now)
@@ -261,7 +261,7 @@ describe('DeepSeekFileStore', () => {
     { failures: [429], retries: 0, uploads: 1, succeeds: false },
     { failures: [503], retries: 2, uploads: 1, succeeds: false },
   ])('bounds upload attempts for $failures with $retries retries', async ({ failures, retries, uploads, succeeds }) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-retries-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-retries-'))
     roots.push(dir)
     const remote = uploadFetch()
     const fetchImpl = vi.fn<typeof fetch>(remote.fetchImpl)
@@ -278,7 +278,7 @@ describe('DeepSeekFileStore', () => {
     { errors: ['quota', 'quota'], retries: 2, attempts: 2, cleanups: 1 },
     { errors: ['limit', 'quota', 'limit'], retries: 2, attempts: 3, cleanups: 1 },
   ])('shares the retry budget across $errors with $retries retries', async ({ errors, retries, attempts, cleanups }) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-quota-retries-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-quota-retries-'))
     roots.push(dir)
     const fetchImpl = vi.fn<typeof fetch>()
     for (const message of errors) fetchImpl.mockResolvedValueOnce(Response.json({ error: { message } }, { status: 429 }))
@@ -291,7 +291,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('cancels a server-requested retry delay without sending the upload again', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-retry-after-abort-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-retry-after-abort-'))
     roots.push(dir)
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('busy', { status: 429, headers: { 'retry-after': '30' } }))
     const store = new DeepSeekFileStore({ index: new DeepSeekUploadIndex(join(dir, 'index.json')), fetch: fetchImpl })
@@ -314,7 +314,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('falls back immediately when Retry-After exceeds the remaining image deadline', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-retry-after-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-retry-after-'))
     roots.push(dir)
     let now = NOW
     const fetchImpl = vi.fn<typeof fetch>(async () => {
@@ -328,12 +328,12 @@ describe('DeepSeekFileStore', () => {
   })
 
   it.each([1, 3])('reserves distinct file slots across concurrent quota failures with cleanup batch %i', async (batch) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-quota-slots-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-quota-slots-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     vi.spyOn(index, 'get').mockResolvedValue(undefined)
     const file = (id: string, created: number) => ({
-      id, type: 'file', size_bytes: 3, created_at: new Date(created).toISOString(), filename: 'dsh-owned.png', mime_type: 'image/png',
+      id, type: 'file', size_bytes: 3, created_at: new Date(created).toISOString(), filename: 'kmv-owned.png', mime_type: 'image/png',
     })
     const stored = new Map(['old-1', 'old-2', 'old-3'].map(id => [id, file(id, NOW - 1000)]))
     const deleted: string[] = []
@@ -397,12 +397,12 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('reclaims the oldest owned native file across descending pages before retrying an upload', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-native-file-quota-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-native-file-quota-'))
     roots.push(dir)
     const deleted: string[] = []
     const cursors: (string | null)[] = []
     let uploads = 0
-    const file = (id: string, age: number, filename = 'dsh-owned.png') => ({
+    const file = (id: string, age: number, filename = 'kmv-owned.png') => ({
       id, type: 'file', size_bytes: 3, created_at: new Date(NOW - age).toISOString(), filename, mime_type: 'image/png',
     })
     const fetchImpl: typeof fetch = async (input, init) => {
@@ -432,7 +432,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('singleflights the first upload and reuses the durable mapping across store instances', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const remote = uploadFetch()
@@ -453,7 +453,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it.each([new Error('cancel one upload waiter'), new TimeoutReason(FILES_API_TIMEOUT, 20_000)])('keeps a shared upload alive after one waiter exits with %s', async (reason) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     let complete: ((response: Response) => void) | undefined
@@ -488,14 +488,14 @@ describe('DeepSeekFileStore', () => {
       type: 'file',
       size_bytes: 3,
       created_at: new Date(NOW).toISOString(),
-      filename: `dsh-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
+      filename: `kmv-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
       mime_type: 'image/png',
     }), { status: 200 }))
     await expect(completed).resolves.toMatchObject({ record: { fileId: 'file-api-shared' } })
   })
 
   it('aborts the shared upload after its only waiter cancels', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     let uploadSignal: AbortSignal | undefined
@@ -522,7 +522,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('normalizes a non-Error cancellation reason', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const fetchImpl = vi.fn((_url: string | URL | Request, init?: RequestInit) => (
       new Promise<Response>((_resolve, reject) => {
@@ -550,7 +550,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('starts a fresh upload while the cancelled transport is settling', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const firstResponse = Promise.withResolvers<Response>()
     let requests = 0
@@ -559,7 +559,7 @@ describe('DeepSeekFileStore', () => {
       if (requests === 1) return firstResponse.promise
       return Promise.resolve(new Response(JSON.stringify({
         id: 'file-api-retry', type: 'file', size_bytes: 3, created_at: new Date(NOW).toISOString(),
-        filename: 'dsh-retry.png', mime_type: 'image/png',
+        filename: 'kmv-retry.png', mime_type: 'image/png',
       }), { status: 200 }))
     }) as typeof fetch
     const store = new DeepSeekFileStore({
@@ -594,7 +594,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('does not persist an upload whose response is missing and retries on the next request', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const good = uploadFetch()
@@ -615,11 +615,11 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('rejects an upload response whose byte count differs from the request version', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const fetchImpl = vi.fn(() => Promise.resolve(new Response(JSON.stringify({
       id: 'file-api-wrong-size', type: 'file', size_bytes: 2, created_at: new Date(NOW).toISOString(),
-      filename: 'dsh-wrong.png', mime_type: 'image/png',
+      filename: 'kmv-wrong.png', mime_type: 'image/png',
     }), { status: 200 }))) as typeof fetch
     const store = new DeepSeekFileStore({
       index: new DeepSeekUploadIndex(join(dir, 'index.json')),
@@ -635,7 +635,7 @@ describe('DeepSeekFileStore', () => {
     ['image/webp', 'webp'],
     ['image/gif', 'gif'],
   ] as const)('uses the %s filename extension for uploads', async (mediaType, extension) => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const remote = uploadFetch()
     const store = new DeepSeekFileStore({
@@ -653,7 +653,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('normalizes a non-Error failure from the durable upload index', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     vi.spyOn(index, 'get').mockRejectedValue('index unavailable')
@@ -666,7 +666,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('reuses the local expiry above the refresh margin and uploads again at the margin', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     let now = NOW
@@ -687,7 +687,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('releases an indexed file through DELETE and removes only that mapping', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const remote = uploadFetch()
@@ -700,7 +700,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('removes a losing upload and keeps the winning durable mapping when duplicate cleanup fails', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     vi.spyOn(index, 'commit').mockResolvedValue({
@@ -730,7 +730,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('reclaims one owned file after quota rejection and retries the upload once', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     let uploads = 0
     const fetchImpl = vi.fn((input: string | URL | Request, init?: RequestInit) => {
@@ -741,7 +741,7 @@ describe('DeepSeekFileStore', () => {
         }), { status: 400 }))
         return Promise.resolve(new Response(JSON.stringify({
           id: 'file-api-recovered', type: 'file', size_bytes: 3, created_at: new Date(NOW).toISOString(),
-          filename: 'dsh-recovered.png', mime_type: 'image/png',
+          filename: 'kmv-recovered.png', mime_type: 'image/png',
         }), { status: 200 }))
       }
       if (init?.method === 'DELETE') {
@@ -753,7 +753,7 @@ describe('DeepSeekFileStore', () => {
       return Promise.resolve(new Response(JSON.stringify({
         data: [{
           id: 'file-api-old', type: 'file', size_bytes: 3, created_at: new Date(NOW).toISOString(),
-          filename: 'dsh-old.png', mime_type: 'image/png',
+          filename: 'kmv-old.png', mime_type: 'image/png',
         }],
         first_id: 'file-api-old', last_id: 'file-api-old', has_more: false,
       }), { status: 200 }))
@@ -770,8 +770,8 @@ describe('DeepSeekFileStore', () => {
     expect(uploads).toBe(2)
   })
 
-  it('preserves a quota error when no harness-owned file can be reclaimed', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+  it('preserves a quota error when no komova-owned file can be reclaimed', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const fetchImpl = vi.fn((_input: string | URL | Request, init?: RequestInit) => {
       if (init?.method === 'POST') return Promise.resolve(new Response(JSON.stringify({
@@ -795,7 +795,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('finishes pagination before deleting cursor files during quota recovery', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const deleted = new Set<string>()
     const fetchImpl = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -814,7 +814,7 @@ describe('DeepSeekFileStore', () => {
           type: 'file',
           size_bytes: 3,
           created_at: new Date(NOW).toISOString(),
-          filename: `dsh-${id}.png`,
+          filename: `kmv-${id}.png`,
           mime_type: 'image/png',
         }],
         first_id: id,
@@ -833,7 +833,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('stops pagination when a page omits or repeats its cursor', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     for (const mode of ['missing', 'repeated'] as const) {
       let page = 0
@@ -860,7 +860,7 @@ describe('DeepSeekFileStore', () => {
   })
 
   it('releases every batch and clears the scoped upload index', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-file-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-file-store-'))
     roots.push(dir)
     const index = new DeepSeekUploadIndex(join(dir, 'index.json'))
     const store = new DeepSeekFileStore({ index, now: () => NOW, fetch: vi.fn() as typeof fetch })

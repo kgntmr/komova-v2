@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/persistence.md
 /session-persistence:
-  en: c75234e47bfebe99
-  zh: 83c90d7078a6852e
+  en: db00daeaa9895515
+  zh: bd1b52d8888ea1d1
 /session-persistence/sessionhandle-one-open-channel-onto-a-stored-session:
   en: 283765de86ff454d
   zh: ef8fcf55a3071243
@@ -12,8 +12,8 @@
   en: a751d1952a47d938
   zh: f0ae8447fdc26dfb
 /session-persistence/crash-recovery-preserves-an-interrupted-turn:
-  en: 534044a0ce482d52
-  zh: d2e8a7dfeb066946
+  en: 4898a4f73ca22c5d
+  zh: 8bb997e72a5dbd3e
 /session-persistence/sessionlocation-per-session-artifact-metadata:
   en: e310ff426d848262
   zh: 8a7667349b0549a7
@@ -21,8 +21,8 @@
   en: 5795ae03d2d163cd
   zh: a46ceeb22cfbb6a1
 /session-persistence/format-refusal-logs-a-build-cannot-faithfully-read:
-  en: fa822e9185bf758b
-  zh: 7fcdbe2f69f848b9
+  en: d2da5006eaa947a6
+  zh: 1c3a0d7273c4ad76
 /session-persistence/session-headers-and-metadata:
   en: 9c308723e4a473e2
   zh: 24de22ffac9850c4
@@ -33,8 +33,8 @@
   en: 2d3db3d33a1b27c6
   zh: 52ac0eb57dca9fcd
 /session-persistence/session-deletion:
-  en: b3006618186c9799
-  zh: f66b667d4339b3ab
+  en: 6f96cde3b4743dd6
+  zh: 5661280e475cb414
 /session-persistence/the-backend:
-  en: 1badfc85fc555acf
-  zh: 1ecd2ab74f48d327
+  en: f5c96c8bf1515d4a
+  zh: 535940e84d8eb02a

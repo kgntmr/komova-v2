@@ -3,21 +3,21 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, waitFor } from '@testing-library/react'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ComposedProps } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { CodeViewerProps } from '@deepseek-ai/dsh-client-ui-code-viewer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { ComposedProps } from '@komova/kmv-client-ui-slots/client'
+import type { CodeViewerProps } from '@komova/kmv-client-ui-code-viewer/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import { apply } from '../src/client/code/index.ts'
 import { CodeBody } from '../src/client/code/CodeBody.tsx'
 import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { documentTabInfoFactory } from '../src/client/document/contract.ts'
 import type { DocumentContent } from '../src/client/document/contract.ts'
-import { harness } from './fixtures.client.ts'
+import { komova } from './fixtures.client.ts'
 
-const CODE_ID = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/code'
+const CODE_ID = '@komova/kmv-client-ui-sidebar-documentpreview/code'
 const SLOT = 'sidebar.right.tab.document'
 let runtime: SlotTestRuntime | undefined
 
@@ -59,7 +59,7 @@ async function boot(options: { registerViewer?: boolean; failPaths?: ReadonlySet
     }, StubCodeViewer))
   }
 
-  const { useTabInfo } = harness().props({ params: { line: 1 }, revision: 1 })
+  const { useTabInfo } = komova().props({ params: { line: 1 }, revision: 1 })
   const state = createSnapshotStore<{
     resourceAddress: string
     content: DocumentContent
@@ -101,7 +101,7 @@ async function boot(options: { registerViewer?: boolean; failPaths?: ReadonlySet
 
 describe('CodeBody fallback and address validation', () => {
   it('rejects malformed file addresses and renders nothing for non-text content', async () => {
-    const h = harness()
+    const h = komova()
     const base = h.props()
     expect(() => CodeBody({
       ...base,

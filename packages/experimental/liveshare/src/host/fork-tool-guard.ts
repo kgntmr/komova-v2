@@ -22,7 +22,7 @@ const REFUSAL_CODES: Readonly<Record<Exclude<ForkToolRefusal, 'fork-path-outside
 
 /** One tool execution as the runtime presents it to a guard. */
 export interface ForkToolExecution {
-  /** Tool being dispatched, as the harness names it. */
+  /** Tool being dispatched, as Komova names it. */
   readonly name: string
   /** Parsed arguments the tool will receive. */
   readonly arguments: unknown

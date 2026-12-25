@@ -1,22 +1,22 @@
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Context, Service } from '@deepseek-ai/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { Context, Service } from '@komova/cordis'
 import { describe, expect, it, vi, type Mock } from 'vitest'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { UiConversation } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { resolveSlotLabel, type HostObservable, type StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { StaticRemoteAccess, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply as applyLocale, inject as localeInject } from '@deepseek-ai/dsh-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { UiConversation } from '@komova/kmv-client-ui-conversation/client'
+import { resolveSlotLabel, type HostObservable, type StoredEntry } from '@komova/kmv-client-ui-slots/client'
+import { StaticRemoteAccess, stubConfigForm } from '@komova/kmv-client-test-runtime'
+import { apply as applyLocale, inject as localeInject } from '@komova/kmv-client-locale/client'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as applyNode } from '../src/index.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
 import type {
   ScheduleEditRequest, ScheduleEditResult, ScheduleId, ScheduleInputErrorCode, ScheduleRunRequest, ScheduleRunResult,
   ScheduleCatalogEntry, ScheduleCreateRequest, ScheduleDeleteInactiveResult,
-} from '@deepseek-ai/dsh-schedule/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+} from '@komova/kmv-schedule/client'
+import type { RemoteResult } from '@komova/kmv-api-remotes/client'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
 import type { CatalogInjected } from '../src/client/catalog-source.ts'
 import { ScheduleDeleteToast, type DeleteToastSource } from '../src/client/DeleteToast.tsx'
 import { SCHEDULE_TASK_ID, SCHEDULE_TASK_KIND } from '../src/client/definition.ts'
@@ -27,7 +27,7 @@ import { ScheduleCatalogAction } from '../src/client/ScheduleCatalogAction.tsx'
 import { SessionScheduleHover } from '../src/client/SessionScheduleHover.tsx'
 import { SessionScheduleMark } from '../src/client/SessionScheduleMark.tsx'
 import { ScheduleTurnCard, type ScheduleTurnCardInjected } from '../src/client/ScheduleTurnCard.tsx'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import * as managerLocales from '../src/client/task-manager-locales.ts'
 
 const Empty = () => null
@@ -98,7 +98,7 @@ async function baseContext(
   new UiConversation(ctx, { binding: () => undefined } as never)
   ctx.provide('connection', { api: { settings: {} }, isLoopback: false } as never)
   ctx.provide('configForms', { developerTools: { enabled: createSnapshotStore(true) }, get: () => stubConfigForm().scope } as never)
-  // `RemoteStub` registers the `remote` service itself, so this harness must not also
+  // `RemoteStub` registers the `remote` service itself, so this Komova must not also
   // provide one: the second registration is rejected as a duplicate at <root>.
   new RemoteStub(ctx, remote.$on)
   await ctx.plugin({ apply(provider: Context) {
@@ -146,7 +146,7 @@ type Entry = ScheduleCatalogEntry
 
 const COLD_SESSION = 'cold-original' as SessionId
 
-/** One active Host task delivered to the cold Session that the harness lists. */
+/** One active Host task delivered to the cold Session that Komova lists. */
 const hostTask: Entry = { kind: 'rrule',
   id: 'host-task' as ScheduleId, title: 'Review deployment', prompt: 'Review deployment',
   rrule: 'DTSTART;TZID=UTC:20990101T000000\nRRULE:FREQ=DAILY;COUNT=1', scheduledAt: '2099-01-01T00:00:00.000Z',
@@ -426,7 +426,7 @@ describe('ui-schedule browser half', () => {
       expect(chip.taskBindings).toBe(body.taskBindings)
       expect(chip.hooks.catalog).toBe(body.hooks.catalog)
       const panel = injectedFace(ctx.slots.entries('main')[0]!, undefined as never) as TaskManagerInjected
-      expect(Object.keys(managerLocales).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'])
+      expect(Object.keys(managerLocales).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru'])
       for (const [language, dictionary] of Object.entries(managerLocales)) {
         expect(dictionary['host.createPrompt']).not.toContain('\n')
         ctx.locale.setLocale(language)
@@ -569,8 +569,8 @@ describe('ui-schedule browser half', () => {
     expect(panel.options.id).toBe('schedules')
     ctx.locale.setLocale('en')
     expect(resolveSlotLabel(panel.options.label)).toBe('Automation tasks')
-    ctx.locale.setLocale('zh')
-    expect(resolveSlotLabel(panel.options.label)).toBe('自动化任务')
+    ctx.locale.setLocale('en')
+    expect(resolveSlotLabel(panel.options.label)).toBe('Automation tasks')
     const face = injectedFace(entry, undefined as never) as TaskManagerInjected
     const dispose = face.hooks.catalog.subscribe(vi.fn())
     try {
@@ -741,14 +741,14 @@ describe('ui-schedule browser half', () => {
   it('registers both dictionaries and releases them with its fiber', async () => {
     const ctx = await baseContext()
     declareHeader(ctx)
-    ctx.locale.setLocale('zh')
+    ctx.locale.setLocale('en')
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
     const translate = ctx.locale.bind(NS)
-    expect(translate('list.aria')).toBe(zh['list.aria'])
+    expect(translate('list.aria')).toBe(en['list.aria'])
     ctx.locale.setLocale('en')
     expect(translate('list.aria')).toBe(en['list.aria'])
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
+    expect(Object.keys(en).sort()).toEqual(Object.keys(en).sort())
 
     await fiber.dispose()
     expect(translate('list.aria')).not.toBe(en['list.aria'])

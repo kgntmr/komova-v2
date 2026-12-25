@@ -1,20 +1,20 @@
 /** Live panel state of one followed Session, shared by all of its followers. */
 
 import { isDeepStrictEqual } from 'node:util'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ChangeRequestRef, ChangeRequestSnapshot, ForgeReadiness, ForgeRepository } from '@deepseek-ai/dsh-experimental-forge'
-import type { SessionChangeRequest } from '@deepseek-ai/dsh-experimental-forge-session'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import { deadline } from '@deepseek-ai/dsh-timeout'
+import type { Context } from '@komova/cordis'
+import type { ChangeRequestRef, ChangeRequestSnapshot, ForgeReadiness, ForgeRepository } from '@komova/kmv-experimental-forge'
+import type { SessionChangeRequest } from '@komova/kmv-experimental-forge-session'
+import type {} from '@komova/kmv-experimental-worktree'
+import type {} from '@komova/kmv-sandbox-policy'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import { deadline } from '@komova/kmv-timeout'
 import { inspectCheckout } from './git.ts'
 import type { Inspection } from './git.ts'
 import { localChanges } from './local-diff.ts'
 import type { DiffConfig } from './local-diff.ts'
 import { remoteOrder, upstreamBranch } from './parse.ts'
 import type { ForgeCheckoutState, ForgeLocalChanges, ForgePanelChangeRequest, ForgePanelState, ForgePanelWorktree } from './types.ts'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type {} from '@komova/kmv-working-directory'
 
 /** Git and diff limits plus the sign-in probe deadline. */
 export interface PanelConfig extends DiffConfig {

@@ -1,12 +1,12 @@
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentCancelCause, AgentStatus, CancelOptions } from '@deepseek-ai/dsh-agent'
-import type { SessionActivity } from '@deepseek-ai/dsh-workspace'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentCancelCause, AgentStatus, CancelOptions } from '@komova/kmv-agent'
+import type { SessionActivity } from '@komova/kmv-workspace'
+import { brandString } from '@komova/kmv-brand'
 
 type CancelCall = [AgentCancelCause, CancelOptions | undefined]
 
@@ -96,7 +96,7 @@ describe('Turn archive admission', () => {
 })
 
 // The registry knows only its own family; this suite merges a second one to observe ordering.
-declare module '@deepseek-ai/dsh-workspace/types' {
+declare module '@komova/kmv-workspace/types' {
   interface SessionActivityKindMap {
     probe: true
   }

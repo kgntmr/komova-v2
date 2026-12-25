@@ -1,6 +1,6 @@
 /** Consent answerer for the connection's Agent: unattended approval or MCP elicitation. @module */
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions'
+import type { Agent } from '@komova/kmv-agent'
+import { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionItem } from '@komova/kmv-user-questions'
 import type { ElicitResult } from '@modelcontextprotocol/server'
 
 /** Who approves access to applications and the system mouse and keyboard for this connection. */
@@ -59,7 +59,7 @@ export async function elicitAnswer(
   if (!client.supportsFormElicitation()) {
     throw new UserQuestionError(
       'The connected MCP client does not support form elicitation. Use a client that can display approval forms. '
-      + 'DSH_CUA_CONSENT=allow automatically approves both application access and system mouse and keyboard control.',
+      + 'KMV_CUA_CONSENT=allow automatically approves both application access and system mouse and keyboard control.',
       'ELICITATION_UNSUPPORTED',
     )
   }

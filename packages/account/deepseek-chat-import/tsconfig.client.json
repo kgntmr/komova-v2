@@ -26,7 +26,7 @@
     { "path": "../../client/ui-settings-account/tsconfig.client.json" },
     { "path": "../../client/ui-workspace/tsconfig.client.json" },
     { "path": "../../client/ui-slots" },
-    { "path": "../deepseek-account" },
+    { "path": "../komova-account" },
     { "path": "../../typert/protocol" }
   ]
 }

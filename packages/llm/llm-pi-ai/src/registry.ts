@@ -7,17 +7,17 @@
  * list is in effect, and the dict takes the position of the adapter's row; the other declarations stay
  * registered and take over when that one is withdrawn.
  *
- * @module dsh-llm-pi-ai/registry
+ * @module kmv-llm-pi-ai/registry
  */
-import { FiberState, Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
+import { FiberState, Service } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
 
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-app-boot'
+import type {} from '@komova/cordis-plugin-loader'
+import type {} from '@komova/kmv-app-boot'
 import { resolveProfiles } from './config.ts'
 import type { PiAiProviderProfile, ResolvedPiAiProviderProfile } from './config.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Provider routes of the pi-ai adapter that plugin rows add; each provider row registers its route here. */
     piAiProviders: PiAiProviders

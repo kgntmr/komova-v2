@@ -7,15 +7,15 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { JsonStorageBackend } from '@komova/kmv-storage-json'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { agentFor, gatedScheduleBackend, harness, seededTask, seedTasks, storedUnit } from './harness.ts'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { agentFor, gatedScheduleBackend, komova, seededTask, seedTasks, storedUnit } from './komova.ts'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -58,7 +58,7 @@ async function store(
   rows: readonly (readonly [string, unknown])[], starting: Record<string, string[]> = { [SITE]: ['project'] },
   version: 2 | 3 = 2,
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-workspace-targets-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-schedule-workspace-targets-'))
   roots.push(root)
   const file = join(root, 'schedule.json')
   const bytes = JSON.stringify({ unit: { name: 'schedule', version }, global: null, tables: { tasks: Object.fromEntries(rows) } }, null, 2)
@@ -80,7 +80,7 @@ async function store(
   }
   /** Warnings and task-change announcements of the Host opened last, observed from before its first delivery pass. */
   const seen = { warn: vi.fn<(message: string) => void>(), changed: vi.fn() }
-  const open = (withRegistry = true): ReturnType<typeof harness> => harness({
+  const open = (withRegistry = true): ReturnType<typeof komova> => komova({
     direct: true, backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx: Context) => {
       if (withRegistry) ctx.provide('workspaceRegistry', registry)
@@ -107,7 +107,7 @@ function dueRow(create: object) {
  * @param beforeSession - runs when the creation request arrives, before the Session exists.
  * @returns the creation request. The reminder is sent after the Session joined its Workspace or joined none.
  */
-async function delivered(host: Awaited<ReturnType<typeof harness>>, beforeSession: () => void = () => {}) {
+async function delivered(host: Awaited<ReturnType<typeof komova>>, beforeSession: () => void = () => {}) {
   const agents = new Map<string, Awaited<ReturnType<typeof agentFor>>>()
   host.resolve.mockImplementation(async (id) => {
     const agent = agents.get(id)
@@ -128,7 +128,7 @@ async function delivered(host: Awaited<ReturnType<typeof harness>>, beforeSessio
 }
 
 /** Resolve after every delivery pass that was queued before the call; the missing task changes nothing. */
-async function settled(host: Awaited<ReturnType<typeof harness>>): Promise<void> {
+async function settled(host: Awaited<ReturnType<typeof komova>>): Promise<void> {
   await vi.advanceTimersByTimeAsync(0)
   await host.service.run({ id: brandString<ScheduleId>('no-such-task') })
 }
@@ -301,7 +301,7 @@ it('reports a target that cannot be written and upgrades it before a later deliv
   const workspace = { id: brandString<WorkspaceId>('project'), defaultEnvironmentId: 'env' }
   const warn = vi.fn<(message: string) => void>()
   const changed = vi.fn()
-  const host = await harness({
+  const host = await komova({
     pool, backend, onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, facility) => {
       refuse = false

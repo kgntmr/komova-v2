@@ -4,14 +4,14 @@
  * Session lifecycle and the registry restore a cold list performs.
  */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { buildSessionHeader, SessionLogOffset, type SessionEvent, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage } from '@komova/kmv-llm'
+import type { MessageId } from '@komova/kmv-llm/types'
+import { buildSessionHeader, SessionLogOffset, type SessionEvent, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
 import type { MessageFeedbackItem, MessageFeedbackVersion } from '../src/types.ts'
 import { messageFeedbackProjection, type MessageFeedbackState } from '../src/message-feedback-projection.ts'
 

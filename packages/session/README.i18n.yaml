@@ -6,8 +6,8 @@
   en: d25a10c0307d906a
   zh: 90e5c30c3cef1f01
 /session-durable-session-data-plane:
-  en: 16a515a77b72eab0
-  zh: 005647121230f6ec
+  en: a29d6d0340c1321f
+  zh: 01df900b2099fc83
 /session-durable-session-data-plane/summary:
   en: 6d7d0b1cb13c92fe
   zh: 8593a23dd4ce3ef2
@@ -18,23 +18,23 @@
   en: ce31feeaaf44b117
   zh: 933c6921a37ed7e0
 /session-durable-session-data-plane/packages/persistence:
-  en: 6382a821c829ca95
-  zh: 38e98611c3ecac9c
+  en: 99010095ba83e425
+  zh: 0e70f15c302e97f3
 /session-durable-session-data-plane/packages/projection:
-  en: c3cab773c4de8a29
-  zh: cc8d9a7b39647d4e
+  en: 6bc293af17984103
+  zh: c99b825f01430b28
 /session-durable-session-data-plane/packages/messaging:
-  en: cb6b6823eb43833d
-  zh: b6924c81b8935009
+  en: fc75631ee98289d3
+  zh: 7317bb11f83ba308
 /session-durable-session-data-plane/packages/titles:
-  en: 81245e5ca5f8b773
-  zh: 0abee7434238c342
+  en: 27256bc6a34a5483
+  zh: c3f035feb4fe2e18
 /session-durable-session-data-plane/packages/telemetry:
-  en: e0edfc0566463495
-  zh: 4af9904d7ba97d97
+  en: 49e6bf8010b12d7d
+  zh: d2115c664a2b55ea
 /session-durable-session-data-plane/related-documentation:
-  en: 9380a0278b1453e8
-  zh: 6cf3e8d1e5e9f27a
+  en: 062ca2c1fbf8de5b
+  zh: 9b701fc92120e3f7
 /session-durable-session-data-plane/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

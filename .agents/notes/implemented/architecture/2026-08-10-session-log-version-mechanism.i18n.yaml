@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-10-session-log-version-mechanism.md
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker:
-  en: a3c7418dfaa328a8
-  zh: e702faa662f821ae
+  en: 9db74343873bf0d7
+  zh: 413b6092d9613b0d
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker/problem:
   en: c11f54e24be6cc3b
   zh: c1c274fbb161a57b
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker/decision:
-  en: f2c17cd6b83acdba
-  zh: 148162c0a8043947
+  en: 4cc1351956eda585
+  zh: a34617d912997243
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker/decision/writer-and-publication-authority:
-  en: 461eaa03c6a4f441
-  zh: 7e5b131326dc702c
+  en: 1302430cbc21a295
+  zh: a9ebffa1e933c544
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker/consequences:
-  en: 8ce6dcec183fab88
-  zh: a43e9315ad147b15
+  en: dc27bc1c7388e7a7
+  zh: c7d37861b25b20c4
 /agent-note-session-log-versioning-one-integer-an-upgrade-chain-and-a-per-event-ignorable-marker/alternatives-considered:
-  en: 2a1580516406ae53
-  zh: 7a650804eb520be0
+  en: 49c061ce90eba10e
+  zh: a42c11bf12ef7fe5

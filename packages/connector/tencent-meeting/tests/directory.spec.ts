@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it, onTestFinished } from 'vitest'
 import { executableFileName, resolveCliExecutable } from '../src/directory.ts'
-import { createBinDir } from './harness.ts'
+import { createBinDir } from './komova.ts'
 
 const PLATFORM_EXECUTABLES: Readonly<Partial<Record<string, string>>> = {
   'darwin-arm64': 'tmeet-macOS-AppleSilicon',
@@ -37,7 +37,7 @@ it('names a platform the package ships no executable for', () => {
 
 it('accepts a configured directory and names its missing executable with the remedy', async () => {
   const binDir = await createBinDir()
-  const empty = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-empty-'))
+  const empty = await mkdtemp(join(tmpdir(), 'kmv-tencent-meeting-empty-'))
   onTestFinished(async () => {
     await rm(binDir, { recursive: true, force: true })
     await rm(empty, { recursive: true, force: true })

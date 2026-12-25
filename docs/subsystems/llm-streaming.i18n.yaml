@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/llm-streaming.md
 /llm-streaming:
-  en: 989057ec9786a505
-  zh: 03e20367da473086
+  en: a09851f6a3539efa
+  zh: 5ac6523d458b4404
 /llm-streaming/content-blocks-and-messages:
-  en: 451f5a4094996447
-  zh: 2cbbb538d1159066
+  en: f8e180e3270f68f0
+  zh: 4bc707cf48de699c
 /llm-streaming/streamchunk-the-raw-protocol:
   en: a18fe401763efde4
   zh: ef59a76d9c694654
 /llm-streaming/compact-assistant-streams:
-  en: ab4ea0563524a379
-  zh: fb1ba6e5a69adef7
+  en: 939eae69311f3b04
+  zh: eeadf189fe286df6
 /llm-streaming/llmfailure:
   en: cfadb76ff12080de
   zh: b1b9fe9e82a7ec39
@@ -21,14 +21,14 @@
   en: 10598e1a98262415
   zh: 7fb85b22174a1497
 /llm-streaming/the-adapter-contract:
-  en: 41fea30989759e7f
-  zh: bea5f7f64c12ce81
+  en: 805e6b8eec216b1a
+  zh: 4a085368c9acb49a
 /llm-streaming/resolvedretrypolicy:
-  en: cbab49d689311d4d
-  zh: 76246140eabaa55e
+  en: eb204a96455a5cf2
+  zh: 81801d31762f1a92
 /llm-streaming/appidentity-app-attribution:
-  en: fbe63500e4eea1f9
-  zh: ae55da1a7e22be3a
+  en: 197e3e3f92be71b6
+  zh: 61005fda3694aa8e
 /llm-streaming/tokenusage:
   en: 0b09c6d47136d922
   zh: f43a4502c4c3bfff
@@ -36,20 +36,20 @@
   en: 58dec2259b0b1c6f
   zh: fc99fe965acaabf3
 /llm-streaming/the-model-request:
-  en: b7f90b15ee055c8a
-  zh: c0a3543ae86a8d98
+  en: 81916cfe859fd2ff
+  zh: 39a747ec531087c1
 /llm-streaming/the-model-request/the-request-envelope-llmcallconfig-and-the-logged-header:
-  en: 311300c9bb9e2f12
-  zh: 1026adb49779ce60
+  en: f9db2f8679c3e0e4
+  zh: cadbc98f8fa18664
 /llm-streaming/official-deepseek-request-extensions:
-  en: 805f392a0ac8f683
-  zh: d27b2b4beeb0810a
+  en: dd6f6b9754237e26
+  zh: 749741d287b7e820
 /llm-streaming/pi-ai-request-headers:
-  en: 8c140f9c5a799f01
-  zh: f66b895594247e92
+  en: 886f124e2b0f7f6c
+  zh: bc3ebdd1afec981b
 /llm-streaming/pi-ai-provider-rows:
-  en: 160e17e0f716a143
-  zh: f36e7482282b221f
+  en: bde692dbdf068456
+  zh: 551bc880094efab5
 /llm-streaming/service-and-provider-contracts:
-  en: 8dc79d4cc82824c2
-  zh: 3ebabd3a117ad717
+  en: f9f463fe5c322695
+  zh: 62f5bd7c3d2caeda

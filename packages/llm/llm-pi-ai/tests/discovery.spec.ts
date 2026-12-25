@@ -2,9 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { userAgent } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
+import { Context } from '@komova/cordis'
+import LlmRuntime, { userAgent } from '@komova/kmv-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
 import { getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
 import { discoverModels } from '../src/discovery.ts'
 
@@ -66,7 +66,7 @@ async function listingServer(behavior: {
 }
 
 /** A bare dormant mount: discovery is offered whether or not a route exists. */
-async function harness(): Promise<Context> {
+async function komova(): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(LlmPiAi, {})
@@ -75,7 +75,7 @@ async function harness(): Promise<Context> {
 
 describe('catalog-route model discovery', () => {
   it('includes the installed model input types for vision models', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const models = await ctx.llm.discoverModels('llm-pi-ai', { provider: 'openai' })
     const installed = getBuiltinModels('openai').find(model => model.id === 'gpt-6-astra')
     expect(installed?.input).toContain('image')
@@ -84,7 +84,7 @@ describe('catalog-route model discovery', () => {
 
   it('answers from the installed registry, with capacities and no network call', async () => {
     const server = await listingServer({ body: JSON.stringify({ data: [{ id: 'from-the-endpoint' }] }) })
-    const ctx = await harness()
+    const ctx = await komova()
 
     const models = await ctx.llm.discoverModels('llm-pi-ai', { provider: 'deepseek', baseURL: server.url })
 
@@ -97,12 +97,12 @@ describe('catalog-route model discovery', () => {
   })
 
   it('needs no endpoint for a route the catalog describes', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'deepseek' })).resolves.not.toHaveLength(0)
   })
 
   it('says where a route the catalog does not describe must get its models', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'acme-gateway' }))
       .rejects.toThrow(/ships no catalog for provider "acme-gateway".*set a baseURL/s)
     // A form that cleared the field says the same thing as one that never had it.
@@ -127,7 +127,7 @@ describe('draft-provider model discovery', () => {
         ],
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     const models = await ctx.llm.discoverModels('llm-pi-ai', { baseURL: `${server.url}/v1`, apiKey: 'probe-key' })
 
@@ -159,7 +159,7 @@ describe('draft-provider model discovery', () => {
         },
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     expect(await ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url })).toEqual([
       {
@@ -186,7 +186,7 @@ describe('draft-provider model discovery', () => {
         ],
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     const rootModels = await ctx.llm.discoverModels('llm-pi-ai', {
       baseURL: server.url,
@@ -239,7 +239,7 @@ describe('draft-provider model discovery', () => {
         nextPageToken: 'ignored',
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     const models = await ctx.llm.discoverModels('llm-pi-ai', {
       baseURL: `${server.url}/v1beta/`,
@@ -258,7 +258,7 @@ describe('draft-provider model discovery', () => {
 
   it('leaves a Gemini probe with no key unauthenticated, and rejects a reply with no models array', async () => {
     const server = await listingServer({ body: JSON.stringify({ data: [{ id: 'm' }] }) })
-    const ctx = await harness()
+    const ctx = await komova()
 
     const failure = ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url, api: 'google-generative-ai' })
     await expect(failure).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
@@ -273,7 +273,7 @@ describe('draft-provider model discovery', () => {
         models: { enriched: { name: 'Enriched' } },
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url }))
       .resolves.toEqual([{ id: 'standard', name: 'standard' }])
@@ -281,7 +281,7 @@ describe('draft-provider model discovery', () => {
 
   it('keeps a deployment path instead of resolving it away', async () => {
     const server = await listingServer({ body: JSON.stringify({ data: [{ id: 'm' }] }) })
-    const ctx = await harness()
+    const ctx = await komova()
 
     await ctx.llm.discoverModels('llm-pi-ai', { baseURL: `${server.url}/openai/v1/` })
 
@@ -290,7 +290,7 @@ describe('draft-provider model discovery', () => {
 
   it('offers no credential when the draft names none', async () => {
     const server = await listingServer({ body: JSON.stringify({ data: [{ id: 'm' }] }) })
-    const ctx = await harness()
+    const ctx = await komova()
 
     await ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url })
 
@@ -368,14 +368,14 @@ describe('draft-provider model discovery', () => {
         ],
       }),
     })
-    const ctx = await harness()
+    const ctx = await komova()
 
     expect(await ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url }))
       .toEqual([{ id: 'good', name: 'good' }, { id: 'zero-capacity', name: 'zero-capacity' }])
   })
 
   it('points at the credential for a rejected one, and only then', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     for (const status of [401, 403]) {
       const refused = await listingServer({ status, body: '{"error":"nope"}' })
@@ -392,7 +392,7 @@ describe('draft-provider model discovery', () => {
 
   it('reports a reply that is not a model listing', async () => {
     const server = await listingServer({ body: '{"models":[]}' })
-    const ctx = await harness()
+    const ctx = await komova()
 
     await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url }))
       .rejects.toThrow(/neither a "data" array nor a "models" object/)
@@ -403,7 +403,7 @@ describe('draft-provider model discovery', () => {
   })
 
   it('refuses an oversized reply, whether its length is declared or streamed', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     // Just over the four-megabyte ceiling, as one padded model row.
     const oversized = `{"data":[{"id":"m","pad":"${'x'.repeat(4 * 1024 * 1024)}"}]}`
 
@@ -412,14 +412,14 @@ describe('draft-provider model discovery', () => {
       .rejects.toThrow(/answered with more than 4194304 bytes/)
 
     // A streamed reply declares no length, so the ceiling has to hold on the
-    // body the harness actually read.
+    // body Komova actually read.
     const streamed = await listingServer({ chunks: ['{"data":[{"id":"m","pad":"', 'x'.repeat(4 * 1024 * 1024), '"}]}'] })
     await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: streamed.url }))
       .rejects.toThrow(/answered with more than 4194304 bytes/)
   })
 
   it('reports an unreachable endpoint instead of an empty catalog', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     // Port 9 is the discard service: nothing accepts a connection there.
     await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: 'http://127.0.0.1:9/v1' }))
       .rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
@@ -431,14 +431,14 @@ describe('draft-provider model discovery', () => {
       // Azure authenticates with an `api-key` header and an `api-version`
       // query despite its OpenAI lineage, and Codex uses OAuth; guessing at
       // either would report an auth failure as a provider with no models.
-      const ctx = await harness()
+      const ctx = await komova()
       await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: 'https://gateway.example/v1', api }))
         .rejects.toMatchObject({ code: 'DISCOVERY_UNSUPPORTED' })
     },
   )
 
   it('reports cancellation during the body read as an abort, not a raw reason', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const controller = new AbortController()
     const bodyRead = Promise.withResolvers<undefined>()
     vi.stubGlobal('fetch', async (_url: string | URL, init?: RequestInit) => {
@@ -466,7 +466,7 @@ describe('draft-provider model discovery', () => {
   })
 
   it('honors caller cancellation', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const aborted = AbortSignal.abort('test cancellation')
     await expect(ctx.llm.discoverModels('llm-pi-ai', {
       baseURL: 'http://127.0.0.1:9/v1',
@@ -474,7 +474,7 @@ describe('draft-provider model discovery', () => {
   })
 
   it('is offered for the namespace, and refuses one it does not serve', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'openai' })).resolves.not.toHaveLength(0)
     await expect(ctx.llm.discoverModels('llm-deepseek', { baseURL: 'https://api.deepseek.com' }))
@@ -590,7 +590,7 @@ describe('recorded provider listings', () => {
   it.each(RECORDED_LISTINGS)('reads $name as recorded', async ({ file, api, models }) => {
     const body = await readFile(new URL(`./fixtures/model-listings/${file}`, import.meta.url), 'utf8')
     const server = await listingServer({ body })
-    const ctx = await harness()
+    const ctx = await komova()
 
     await expect(ctx.llm.discoverModels('llm-pi-ai', { baseURL: server.url, api })).resolves.toEqual(models)
   })

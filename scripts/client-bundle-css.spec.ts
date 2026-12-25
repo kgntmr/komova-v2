@@ -10,7 +10,7 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { build, type Rolldown, type TsdownBundle, type UserConfig } from 'tsdown'
-import type { DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
+import type { KmvClientModuleManifest } from '@komova/kmv-package-manifest'
 import { afterEach, describe, expect, it } from 'vitest'
 import { packageAssetRevision } from '../packages/client/modules/src/assets.ts'
 import { clientBundle } from '../packages/client/tsdown.client.ts'
@@ -40,16 +40,16 @@ interface BundlePlugin {
   renderChunk?: (code: string, chunk: unknown, outputOptions: { format: string }) => { toString(): string } | null
 }
 
-type PluginName = 'dsh-css-modules-inline' | 'dsh-css-global-inline' | 'dsh-css-text-inline' | 'dsh-package-asset'
+type PluginName = 'kmv-css-modules-inline' | 'kmv-css-global-inline' | 'kmv-css-text-inline' | 'kmv-package-asset'
 
-const PACKAGE_NAME = '@deepseek-ai/dsh-client-asset-fixture'
+const PACKAGE_NAME = '@komova/kmv-client-asset-fixture'
 const ASSET_EXPORTS = { './client': './lib/client.js', './assets/*': './lib/assets/*' }
-const WHALE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
-const WHALE_REV = packageAssetRevision(WHALE)
-const WHALE_URL = `plugins/@deepseek-ai/dsh-client-asset-fixture/assets/whale-${WHALE_REV}.png`
+const SAMPLE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+const SAMPLE_REV = packageAssetRevision(SAMPLE)
+const SAMPLE_URL = `plugins/@komova/kmv-client-asset-fixture/assets/sample-${SAMPLE_REV}.png`
 
 /** The resolver call identifier a compiled module emits before rendering. */
-const RESOLVER_CALL = /__dshPackageAsset_[0-9a-f]{12}(?=\()/u
+const RESOLVER_CALL = /__kmvPackageAsset_[0-9a-f]{12}(?=\()/u
 
 /** Read the resolver call identifier from one compiled module. */
 function resolverCall(output: string | { code: string } | null): string {
@@ -80,10 +80,10 @@ function stylesheetText(output: string | null, resolve: (reference: string) => s
 }
 
 /** Capture the actual manifest emitted by the stylesheet render hook. */
-function stylesheetManifest(code: string | null): DshClientModuleManifest {
+function stylesheetManifest(code: string | null): KmvClientModuleManifest {
   if (code === null) throw new Error('stylesheet module was not emitted')
-  let manifest: DshClientModuleManifest | undefined
-  runInNewContext(code, { window: { __ModuleLoader__: { load(value: DshClientModuleManifest) { manifest = value } } } })
+  let manifest: KmvClientModuleManifest | undefined
+  runInNewContext(code, { window: { __ModuleLoader__: { load(value: KmvClientModuleManifest) { manifest = value } } } })
   if (manifest === undefined) throw new Error('stylesheet manifest was not registered')
   return manifest
 }
@@ -113,14 +113,14 @@ async function assetPackage(
   files: Readonly<Record<string, string | Uint8Array>>,
   exports: Readonly<Record<string, string>> = ASSET_EXPORTS,
 ): Promise<string> {
-  const root = await temporaryDirectory('dsh-client-asset-')
+  const root = await temporaryDirectory('kmv-client-asset-')
   await writeFiles(root, { 'package.json': JSON.stringify({ name: PACKAGE_NAME, type: 'module', exports }), ...files })
   return root
 }
 
 /** Client-face configs of one package, as its tsdown.config.ts would return them. */
 function clientFaceConfigs(packageDir: string, dualClient = false): UserConfig[] {
-  return clientBundle(packageDir, ['lib/types/index.js'], { dualClient })({ env: { DSH_BUILD_FACE: 'client' } })
+  return clientBundle(packageDir, ['lib/types/index.js'], { dualClient })({ env: { KMV_BUILD_FACE: 'client' } })
 }
 
 function configPlugin(config: UserConfig | undefined, name: string): BundlePlugin {
@@ -136,7 +136,7 @@ function browserPlugins(packageDir: string): (name: PluginName) => BundlePlugin 
   if (client === undefined || typeof client.outputOptions !== 'object') throw new Error('browser output options missing')
   const { banner, footer } = client.outputOptions
   if (typeof banner !== 'function' || typeof footer !== 'string') throw new Error('browser manifest wrapper missing')
-  const styles = configPlugin(client, 'dsh-client-style-factory')
+  const styles = configPlugin(client, 'kmv-client-style-factory')
   return name => ({
     ...configPlugin(client, name),
     stylesheetBundle(code, id) {
@@ -204,7 +204,7 @@ describe('client bundle CSS Modules', () => {
     await writeFile(stylesheet, '.root { color: red; }\n')
     const context = recordingContext()
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-modules-inline'), context, './Fixture.module.css', join(root, 'index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-modules-inline'), context, './Fixture.module.css', join(root, 'index.ts'))
 
     expect(context.watched).toEqual([stylesheet])
     expect(output).not.toContain('data-plugin-css')
@@ -227,7 +227,7 @@ describe('client bundle global CSS', () => {
     await writeFile(stylesheet, 'body { color: red; }\n')
     const context = recordingContext()
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-global-inline'), context, './base.css', join(root, 'index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-global-inline'), context, './base.css', join(root, 'index.ts'))
 
     expect(context.watched).toEqual([stylesheet])
     expect(output).not.toContain('data-plugin-css')
@@ -235,12 +235,12 @@ describe('client bundle global CSS', () => {
   })
 
   it('compiles inline stylesheets as watched text without a module side effect', async () => {
-    const root = await temporaryDirectory('dsh-client-inline-css-watch-')
+    const root = await temporaryDirectory('kmv-client-inline-css-watch-')
     const stylesheet = join(root, 'base.css')
     await writeFile(stylesheet, 'body { color: red; }\n')
     const context = recordingContext()
 
-    const output = await loadImport(bundlePlugin('dsh-css-text-inline'), context, './base.css?inline', join(root, 'index.ts'))
+    const output = await loadImport(bundlePlugin('kmv-css-text-inline'), context, './base.css?inline', join(root, 'index.ts'))
 
     expect(context.watched).toEqual([stylesheet])
     expect(output).toContain('export default "body{color:red}"')
@@ -250,24 +250,24 @@ describe('client bundle global CSS', () => {
 
 describe('client bundle package asset imports', () => {
   it('emits an imported asset once per build and exports its revisioned URL', async () => {
-    const root = await assetPackage({ 'src/client/assets/icons/whale@2x.png': WHALE })
-    const plugin = browserPlugins(root)('dsh-package-asset')
+    const root = await assetPackage({ 'src/client/assets/icons/sample@2x.png': SAMPLE })
+    const plugin = browserPlugins(root)('kmv-package-asset')
     const { resolveId, load } = hooks(plugin)
-    const asset = join(root, 'src/client/assets/icons/whale@2x.png')
+    const asset = join(root, 'src/client/assets/icons/sample@2x.png')
     const context = recordingContext()
 
-    const id = resolveId('./assets/icons/whale@2x.png', join(root, 'lib/types/client/index.js'))
+    const id = resolveId('./assets/icons/sample@2x.png', join(root, 'lib/types/client/index.js'))
     if (id === null) throw new Error('asset import did not resolve')
     const first = await load.call(context, id)
     const second = await load.call(context, id)
 
-    const expected = `export default ${resolverCall(first)}("plugins/@deepseek-ai/dsh-client-asset-fixture/assets/icons/whale%402x-${WHALE_REV}.png");`
+    const expected = `export default ${resolverCall(first)}("plugins/@komova/kmv-client-asset-fixture/assets/icons/sample%402x-${SAMPLE_REV}.png");`
     expect(id).toBe(asset)
     expect([first, second]).toEqual([expected, expected])
     expect(emittedFiles(context)).toEqual([{
       type: 'asset',
-      fileName: `assets/icons/whale@2x-${WHALE_REV}.png`,
-      source: Buffer.from(WHALE).toString('hex'),
+      fileName: `assets/icons/sample@2x-${SAMPLE_REV}.png`,
+      source: Buffer.from(SAMPLE).toString('hex'),
       originalFileName: asset,
     }])
     expect(context.watched).toEqual([asset])
@@ -278,25 +278,25 @@ describe('client bundle package asset imports', () => {
   })
 
   it('renders each resolver call as the module loader require.asset in the CommonJS bundle only', async () => {
-    const root = await assetPackage({ 'src/client/assets/whale.png': WHALE })
-    const plugin = browserPlugins(root)('dsh-package-asset')
+    const root = await assetPackage({ 'src/client/assets/sample.png': SAMPLE })
+    const plugin = browserPlugins(root)('kmv-package-asset')
     const { renderChunk } = plugin
     if (renderChunk === undefined) throw new Error('asset plugin has no renderChunk hook')
-    const call = resolverCall(await hooks(plugin).load.call(recordingContext(), join(root, 'src/client/assets/whale.png')))
+    const call = resolverCall(await hooks(plugin).load.call(recordingContext(), join(root, 'src/client/assets/sample.png')))
     // Plugin data that only shares the fixed prefix stays as written.
-    const literal = 'const text = "__dshPackageAsset(";\n'
-    const code = `const a = ${call}("${WHALE_URL}");\nconst css = "x" + ${call}("${WHALE_URL}") + "y";\n${literal}`
+    const literal = 'const text = "__kmvPackageAsset(";\n'
+    const code = `const a = ${call}("${SAMPLE_URL}");\nconst css = "x" + ${call}("${SAMPLE_URL}") + "y";\n${literal}`
 
     expect(renderChunk(code, {}, { format: 'cjs' })?.toString())
-      .toBe(`const a = require.asset("${WHALE_URL}");\nconst css = "x" + require.asset("${WHALE_URL}") + "y";\n${literal}`)
+      .toBe(`const a = require.asset("${SAMPLE_URL}");\nconst css = "x" + require.asset("${SAMPLE_URL}") + "y";\n${literal}`)
     expect(renderChunk(code, {}, { format: 'es' })).toBeNull()
     expect(renderChunk('const a = 1;\n', {}, { format: 'cjs' })).toBeNull()
   })
 
   it('builds an asset import into require.asset and keeps plugin strings that share the prefix', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
-      'lib/types/client/index.js': 'import whale from "./assets/whale.png"\nexport const url = whale\nexport const text = "__dshPackageAsset("\n',
+      'src/client/assets/sample.png': SAMPLE,
+      'lib/types/client/index.js': 'import sample from "./assets/sample.png"\nexport const url = sample\nexport const text = "__kmvPackageAsset("\n',
     })
     const config = clientFaceConfigs(root).find(candidate => candidate.platform === 'browser')
     if (config === undefined) throw new Error('browser config missing')
@@ -310,9 +310,9 @@ describe('client bundle package asset imports', () => {
       const output = builds.flatMap(bundle => bundle.chunks).find(chunk => chunk.type === 'chunk' && chunk.fileName === 'client.js')
       const code = output?.type === 'chunk' ? output.code : ''
       // The minifier may print either string quote.
-      expect(code).toMatch(new RegExp(`require\\.asset\\(["\`]${WHALE_URL.replaceAll('.', '\\.')}["\`]\\)`))
-      expect(code).not.toContain('__dshPackageAsset_')
-      expect(code).toMatch(/["`]__dshPackageAsset\(["`]/)
+      expect(code).toMatch(new RegExp(`require\\.asset\\(["\`]${SAMPLE_URL.replaceAll('.', '\\.')}["\`]\\)`))
+      expect(code).not.toContain('__kmvPackageAsset_')
+      expect(code).toMatch(/["`]__kmvPackageAsset\(["`]/)
     } finally {
       for (const bundle of builds) await bundle[Symbol.asyncDispose]()
     }
@@ -320,34 +320,34 @@ describe('client bundle package asset imports', () => {
 
   it('ignores imports and modules that are not supported assets', async () => {
     const root = await assetPackage({ 'src/client/index.ts': '', 'src/client/assets/font.eot': 'font' })
-    const { resolveId, load } = hooks(browserPlugins(root)('dsh-package-asset'))
+    const { resolveId, load } = hooks(browserPlugins(root)('kmv-package-asset'))
     const importer = join(root, 'src/client/index.ts')
     const context = recordingContext()
 
     expect(resolveId('./index.ts', importer)).toBeNull()
     expect(resolveId('./assets/font.eot', importer)).toBeNull()
-    expect(resolveId('./assets/whale.png', undefined)).toBeNull()
+    expect(resolveId('./assets/sample.png', undefined)).toBeNull()
     expect(await load.call(context, importer)).toBeNull()
-    expect(await load.call(context, 'whale.png')).toBeNull()
+    expect(await load.call(context, 'sample.png')).toBeNull()
     expect(context.emitted).toEqual([])
   })
 
   it('rejects files outside the package src/client/assets directory', async () => {
-    const other = await assetPackage({ 'src/client/assets/whale.png': WHALE })
+    const other = await assetPackage({ 'src/client/assets/sample.png': SAMPLE })
     const root = await assetPackage({
-      'src/client/whale.png': WHALE,
+      'src/client/sample.png': SAMPLE,
       'node_modules/dependency/package.json': JSON.stringify({ name: 'dependency' }),
-      'node_modules/dependency/whale.png': WHALE,
+      'node_modules/dependency/sample.png': SAMPLE,
     })
-    const plugin = browserPlugins(root)('dsh-package-asset')
+    const plugin = browserPlugins(root)('kmv-package-asset')
     const { load } = hooks(plugin)
     const importer = join(root, 'src/client/index.ts')
     const context = recordingContext()
 
-    await expect(loadImport(plugin, context, './whale.png', importer))
-      .rejects.toThrow(`${join(root, 'src/client/whale.png')} is outside src/client/assets; move the asset there`)
-    expect(() => load.call(context, join(other, 'src/client/assets/whale.png'))).toThrow('is outside src/client/assets')
-    await expect(loadImport(plugin, context, 'dependency/whale.png', importer)).rejects.toThrow('is outside src/client/assets')
+    await expect(loadImport(plugin, context, './sample.png', importer))
+      .rejects.toThrow(`${join(root, 'src/client/sample.png')} is outside src/client/assets; move the asset there`)
+    expect(() => load.call(context, join(other, 'src/client/assets/sample.png'))).toThrow('is outside src/client/assets')
+    await expect(loadImport(plugin, context, 'dependency/sample.png', importer)).rejects.toThrow('is outside src/client/assets')
     expect(context.emitted).toEqual([])
   })
 
@@ -355,26 +355,26 @@ describe('client bundle package asset imports', () => {
     ['is missing', { './client': './lib/client.js' }],
     ['targets another directory', { './assets/*': './src/client/assets/*' }],
   ])('rejects an asset while the asset export %s', async (_case, exports) => {
-    const root = await assetPackage({ 'src/client/assets/whale.png': WHALE }, exports)
-    const { load } = hooks(browserPlugins(root)('dsh-package-asset'))
+    const root = await assetPackage({ 'src/client/assets/sample.png': SAMPLE }, exports)
+    const { load } = hooks(browserPlugins(root)('kmv-package-asset'))
 
-    expect(() => load.call(recordingContext(), join(root, 'src/client/assets/whale.png')))
+    expect(() => load.call(recordingContext(), join(root, 'src/client/assets/sample.png')))
       .toThrow('needs package.json exports {"./assets/*":"./lib/assets/*"} and "lib/assets" in files')
   })
 
   it('rejects a missing asset file by name', async () => {
     const root = await assetPackage({})
     const asset = join(root, 'src/client/assets/missing.png')
-    const { load } = hooks(browserPlugins(root)('dsh-package-asset'))
+    const { load } = hooks(browserPlugins(root)('kmv-package-asset'))
 
     expect(() => load.call(recordingContext(), asset)).toThrow(`${PACKAGE_NAME}: cannot resolve asset ${asset}`)
   })
 
   it.each([
-    'src/client/assets/100%.png', 'src/client/assets/icons#1/whale.png', 'src/client/assets/Node_Modules/whale.png',
+    'src/client/assets/100%.png', 'src/client/assets/icons#1/sample.png', 'src/client/assets/Node_Modules/sample.png',
   ])('rejects %s, which the asset route cannot serve', async (path) => {
-    const root = await assetPackage({ [path]: WHALE })
-    const { load } = hooks(browserPlugins(root)('dsh-package-asset'))
+    const root = await assetPackage({ [path]: SAMPLE })
+    const { load } = hooks(browserPlugins(root)('kmv-package-asset'))
 
     expect(() => load.call(recordingContext(), join(root, path)))
       .toThrow(`${join(root, path)} has a node_modules path segment or one containing %, #, ?, \\ or NUL, which the asset route cannot serve; rename it`)
@@ -382,73 +382,73 @@ describe('client bundle package asset imports', () => {
 
   it('resolves every copy of a reference and tolerates a minifier dropping one', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
-      'src/client/assets/old.png': WHALE,
-      'src/client/theme.css': '.a { background: url(./assets/old.png); background: url(./assets/whale.png); } .b { mask: url(./assets/whale.png); }',
+      'src/client/assets/sample.png': SAMPLE,
+      'src/client/assets/old.png': SAMPLE,
+      'src/client/theme.css': '.a { background: url(./assets/old.png); background: url(./assets/sample.png); } .b { mask: url(./assets/sample.png); }',
     })
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-global-inline'), recordingContext(), './theme.css', join(root, 'src/client/index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-global-inline'), recordingContext(), './theme.css', join(root, 'src/client/index.ts'))
 
     const css = stylesheetText(output, reference => `resolved:${reference}`)
-    expect(css.split(`url(resolved:${WHALE_URL})`)).toHaveLength(3)
+    expect(css.split(`url(resolved:${SAMPLE_URL})`)).toHaveLength(3)
     // lightningcss keeps only the last background, so the placeholder of old.png is missing from the text.
     expect(css).not.toContain('old-')
-    expect(css).not.toContain('__dshPackageAsset')
+    expect(css).not.toContain('__kmvPackageAsset')
   })
 
   it('rewrites the urls inside image-set()', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
-      'src/client/theme.css': '.a { background-image: image-set(url(./assets/whale.png) 1x, url("data:image/png;base64,AA==") 2x); }',
+      'src/client/assets/sample.png': SAMPLE,
+      'src/client/theme.css': '.a { background-image: image-set(url(./assets/sample.png) 1x, url("data:image/png;base64,AA==") 2x); }',
     })
     const context = recordingContext()
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-global-inline'), context, './theme.css', join(root, 'src/client/index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-global-inline'), context, './theme.css', join(root, 'src/client/index.ts'))
 
     const css = stylesheetText(output, reference => `resolved:${reference}`)
-    expect(css).toContain(`resolved:${WHALE_URL}`)
+    expect(css).toContain(`resolved:${SAMPLE_URL}`)
     expect(css).toContain('data:image/png;base64,AA==')
-    expect(context.emitted.map(file => file.fileName)).toEqual([`assets/whale-${WHALE_REV}.png`])
+    expect(context.emitted.map(file => file.fileName)).toEqual([`assets/sample-${SAMPLE_REV}.png`])
   })
 
   it('keeps literal placeholder-like text and resolves only the references the rewrite inserted', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
-      'src/client/assets/__dshPackageAsset_logo.png': WHALE,
+      'src/client/assets/sample.png': SAMPLE,
+      'src/client/assets/__kmvPackageAsset_logo.png': SAMPLE,
       'src/client/theme.css': [
-        '.a::after { content: "__dshPackageAsset0__"; } .b { background: url(./assets/whale.png); }',
-        '.c { background: url(./assets/__dshPackageAsset_logo.png); }',
+        '.a::after { content: "__kmvPackageAsset0__"; } .b { background: url(./assets/sample.png); }',
+        '.c { background: url(./assets/__kmvPackageAsset_logo.png); }',
       ].join('\n'),
     })
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-global-inline'), recordingContext(), './theme.css', join(root, 'src/client/index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-global-inline'), recordingContext(), './theme.css', join(root, 'src/client/index.ts'))
 
     const css = stylesheetText(output, reference => `resolved:${reference}`)
-    expect(css).toContain('content:"__dshPackageAsset0__"')
-    expect(css).toContain(`url(resolved:${WHALE_URL})`)
+    expect(css).toContain('content:"__kmvPackageAsset0__"')
+    expect(css).toContain(`url(resolved:${SAMPLE_URL})`)
     // A real file whose name shares the placeholder prefix is still a package asset.
-    expect(css).toContain(`url(resolved:plugins/@deepseek-ai/dsh-client-asset-fixture/assets/__dshPackageAsset_logo-${WHALE_REV}.png)`)
+    expect(css).toContain(`url(resolved:plugins/@komova/kmv-client-asset-fixture/assets/__kmvPackageAsset_logo-${SAMPLE_REV}.png)`)
   })
 
   it('rejects an uppercase extension, which the asset import types do not declare', async () => {
-    const root = await assetPackage({ 'src/client/assets/whale.PNG': WHALE })
-    const { load } = hooks(browserPlugins(root)('dsh-package-asset'))
-    const asset = join(root, 'src/client/assets/whale.PNG')
+    const root = await assetPackage({ 'src/client/assets/sample.PNG': SAMPLE })
+    const { load } = hooks(browserPlugins(root)('kmv-package-asset'))
+    const asset = join(root, 'src/client/assets/sample.PNG')
 
     expect(() => load.call(recordingContext(), asset)).toThrow(`${asset} has an uppercase extension`)
   })
 
   it('passes a file name lightningcss escapes through the resolver call, and rejects a fragment or query', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale(2x).png': WHALE,
-      'src/client/View.module.css': '.a { mask: url(\'./assets/whale(2x).png\'); }',
-      'src/client/Bad.module.css': '.b { mask: url(\'./assets/whale(2x).png#part\'); }',
+      'src/client/assets/sample(2x).png': SAMPLE,
+      'src/client/View.module.css': '.a { mask: url(\'./assets/sample(2x).png\'); }',
+      'src/client/Bad.module.css': '.b { mask: url(\'./assets/sample(2x).png#part\'); }',
     })
-    const plugin = browserPlugins(root)('dsh-css-modules-inline')
+    const plugin = browserPlugins(root)('kmv-css-modules-inline')
     const importer = join(root, 'src/client/index.ts')
 
     const output = await loadImport(plugin, recordingContext(), './View.module.css', importer)
-    const reference = `plugins/@deepseek-ai/dsh-client-asset-fixture/assets/whale%282x%29-${WHALE_REV}.png`
+    const reference = `plugins/@komova/kmv-client-asset-fixture/assets/sample%282x%29-${SAMPLE_REV}.png`
     // The served Web app returns the reference unchanged; the text must still parse as one url() declaration.
     const css = stylesheetText(output, asset => asset)
     expect(css).toContain(`url(${reference})`)
@@ -460,11 +460,11 @@ describe('client bundle package asset imports', () => {
   it('rejects asset imports in the Node Client face', async () => {
     const root = await assetPackage({})
     const node = clientFaceConfigs(root, true).find(config => config.name === `${PACKAGE_NAME}/client-node`)
-    const { resolveId } = configPlugin(node, 'dsh-package-asset-browser-only')
+    const { resolveId } = configPlugin(node, 'kmv-package-asset-browser-only')
     if (resolveId === undefined) throw new Error('browser-only guard has no resolveId hook')
     const importer = join(root, 'lib/types/client/index.js')
 
-    expect(() => resolveId('./assets/whale.png', importer)).toThrow(`${PACKAGE_NAME}: asset imports are browser-only (./assets/whale.png)`)
+    expect(() => resolveId('./assets/sample.png', importer)).toThrow(`${PACKAGE_NAME}: asset imports are browser-only (./assets/sample.png)`)
     expect(resolveId('./index.js', importer)).toBeNull()
   })
 })
@@ -472,9 +472,9 @@ describe('client bundle package asset imports', () => {
 describe('client bundle stylesheet url()', () => {
   it('rewrites relative CSS Modules urls and keeps urls that name no package file', async () => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
+      'src/client/assets/sample.png': SAMPLE,
       'src/client/View.module.css': [
-        '.whale { mask: url(\'./assets/whale.png\') center / 100% 100% no-repeat; }',
+        '.sample { mask: url(\'./assets/sample.png\') center / 100% 100% no-repeat; }',
         '@supports (mask-image: url(\'\')) { .empty { background: url(\'\'); } }',
         '.data { background: url("data:image/svg+xml,%3Csvg%3E"); }',
         '.fragment { mask: url(#mask); }',
@@ -484,36 +484,36 @@ describe('client bundle stylesheet url()', () => {
     })
     const context = recordingContext()
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-modules-inline'), context, './View.module.css', join(root, 'src/client/index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-modules-inline'), context, './View.module.css', join(root, 'src/client/index.ts'))
 
-    expect(output).toContain(`context.asset(${JSON.stringify(WHALE_URL)})`)
+    expect(output).toContain(`context.asset(${JSON.stringify(SAMPLE_URL)})`)
     const css = stylesheetText(output, reference => `resolved:${reference}`)
-    expect(css).toContain(`url(resolved:${WHALE_URL})`)
+    expect(css).toContain(`url(resolved:${SAMPLE_URL})`)
     for (const preserved of ['(mask-image:url(\'\'))', 'background:url()', 'url(data:image/svg+xml,%3Csvg%3E)', 'url(#mask)', 'url(/static/a.png)', 'url(https://example.com/a.png)']) {
       expect(css).toContain(preserved)
     }
     expect(emittedFiles(context)).toEqual([{
       type: 'asset',
-      fileName: `assets/whale-${WHALE_REV}.png`,
-      source: Buffer.from(WHALE).toString('hex'),
-      originalFileName: join(root, 'src/client/assets/whale.png'),
+      fileName: `assets/sample-${SAMPLE_REV}.png`,
+      source: Buffer.from(SAMPLE).toString('hex'),
+      originalFileName: join(root, 'src/client/assets/sample.png'),
     }])
   })
 
   it.each([
-    ['dsh-css-global-inline', './theme.css'],
-    ['dsh-css-text-inline', './theme.css?inline'],
+    ['kmv-css-global-inline', './theme.css'],
+    ['kmv-css-text-inline', './theme.css?inline'],
   ] as const)('rewrites relative urls through %s', async (name, source) => {
     const root = await assetPackage({
-      'src/client/assets/whale.png': WHALE,
-      'src/client/theme.css': 'body { background: url(./assets/whale.png); }',
+      'src/client/assets/sample.png': SAMPLE,
+      'src/client/theme.css': 'body { background: url(./assets/sample.png); }',
     })
     const context = recordingContext()
 
     const output = await loadImport(browserPlugins(root)(name), context, source, join(root, 'src/client/index.ts'))
 
-    expect(stylesheetText(output, reference => `resolved:${reference}`)).toContain(`url(resolved:${WHALE_URL})`)
-    expect(context.emitted.map(file => file.fileName)).toEqual([`assets/whale-${WHALE_REV}.png`])
+    expect(stylesheetText(output, reference => `resolved:${reference}`)).toContain(`url(resolved:${SAMPLE_URL})`)
+    expect(context.emitted.map(file => file.fileName)).toEqual([`assets/sample-${SAMPLE_REV}.png`])
   })
 
   it('leaves package stylesheets outside src untouched', async () => {
@@ -523,7 +523,7 @@ describe('client bundle stylesheet url()', () => {
     const context = recordingContext()
 
     const output = await loadImport(
-      browserPlugins(root)('dsh-css-global-inline'),
+      browserPlugins(root)('kmv-css-global-inline'),
       context,
       '../../node_modules/@fortune-sheet/react/dist/index.css',
       join(root, 'src/client/index.ts'),
@@ -535,16 +535,16 @@ describe('client bundle stylesheet url()', () => {
 
   it.each([
     ['./assets/font.eot', 'is not a supported asset; supported extensions: .svg, .png, .webp, .jpg, .jpeg, .woff2, .woff, .ttf, .otf'],
-    ['./whale.png', 'is outside src/client/assets; move the asset there'],
+    ['./sample.png', 'is outside src/client/assets; move the asset there'],
     ['./assets/missing.png', 'cannot resolve asset'],
   ])('rejects url(%s)', async (url, message) => {
     const root = await assetPackage({
-      'src/client/whale.png': WHALE,
+      'src/client/sample.png': SAMPLE,
       'src/client/assets/font.eot': 'font',
       'src/client/View.module.css': `.x { background: url(${url}); }`,
     })
 
-    await expect(loadImport(browserPlugins(root)('dsh-css-modules-inline'), recordingContext(), './View.module.css', join(root, 'src/client/index.ts')))
+    await expect(loadImport(browserPlugins(root)('kmv-css-modules-inline'), recordingContext(), './View.module.css', join(root, 'src/client/index.ts')))
       .rejects.toThrow(message)
   })
 })
@@ -562,8 +562,8 @@ describe('client bundle dependency stylesheets', () => {
   }
 
   it.each([
-    ['dsh-css-global-inline', 'katex/dist/katex.css'],
-    ['dsh-css-text-inline', 'katex/dist/katex.css?inline'],
+    ['kmv-css-global-inline', 'katex/dist/katex.css'],
+    ['kmv-css-text-inline', 'katex/dist/katex.css?inline'],
   ] as const)('publishes the first url() source of each font face under lib/assets/vendor through %s', async (name, source) => {
     const root = await dependencyPackage({
       'dist/fonts/A.woff2': WOFF2,
@@ -580,10 +580,10 @@ describe('client bundle dependency stylesheets', () => {
 
     const output = await loadImport(browserPlugins(root)(name), context, source, join(root, 'src/client/index.ts'))
 
-    const owner = 'plugins/@deepseek-ai/dsh-client-asset-fixture/assets'
+    const owner = 'plugins/@komova/kmv-client-asset-fixture/assets'
     const first = `${owner}/vendor/katex/dist/fonts/A-${packageAssetRevision(WOFF2)}.woff2`
     const ttf = `${owner}/vendor/katex/dist/fonts/B-${packageAssetRevision(TTF)}.ttf`
-    if (name === 'dsh-css-global-inline') expect(output).toContain(`context.asset(${JSON.stringify(first)})`)
+    if (name === 'kmv-css-global-inline') expect(output).toContain(`context.asset(${JSON.stringify(first)})`)
     const css = stylesheetText(output, reference => `resolved:${reference}`)
     expect(css).toContain(`src:local(A),url(resolved:${first})format("woff2")}`)
     expect(css).toContain(`src:url(resolved:${ttf})format("truetype")}`)
@@ -613,10 +613,10 @@ describe('client bundle dependency stylesheets', () => {
     const context = recordingContext()
 
     const output = await loadImport(
-      browserPlugins(root)('dsh-css-modules-inline'), context, 'katex/dist/view.module.css', join(root, 'src/client/index.ts'),
+      browserPlugins(root)('kmv-css-modules-inline'), context, 'katex/dist/view.module.css', join(root, 'src/client/index.ts'),
     )
 
-    const first = `plugins/@deepseek-ai/dsh-client-asset-fixture/assets/vendor/katex/dist/fonts/A-${packageAssetRevision(WOFF2)}.woff2`
+    const first = `plugins/@komova/kmv-client-asset-fixture/assets/vendor/katex/dist/fonts/A-${packageAssetRevision(WOFF2)}.woff2`
     const css = stylesheetText(output, reference => `resolved:${reference}`)
     expect(css).toContain(`src:url(resolved:${first})}`)
     expect(css).not.toContain('A.woff)')
@@ -636,9 +636,9 @@ describe('client bundle dependency stylesheets', () => {
     })
     const context = recordingContext()
 
-    const output = await loadImport(browserPlugins(root)('dsh-css-text-inline'), context, './fonts.css?inline', join(root, 'src/client/index.ts'))
+    const output = await loadImport(browserPlugins(root)('kmv-css-text-inline'), context, './fonts.css?inline', join(root, 'src/client/index.ts'))
 
-    const owner = 'plugins/@deepseek-ai/dsh-client-asset-fixture/assets'
+    const owner = 'plugins/@komova/kmv-client-asset-fixture/assets'
     expect(stylesheetText(output, reference => `resolved:${reference}`)).toContain(
       `src:url(resolved:${owner}/A-${packageAssetRevision(WOFF2)}.woff2)format("woff2"),`
       + `url(resolved:${owner}/A-${packageAssetRevision(TTF)}.ttf)format("truetype")`,
@@ -650,7 +650,7 @@ describe('client bundle dependency stylesheets', () => {
   })
 
   it('leaves a stylesheet that no package owns untouched', async () => {
-    const base = await temporaryDirectory('dsh-client-unowned-stylesheet-')
+    const base = await temporaryDirectory('kmv-client-unowned-stylesheet-')
     await writeFiles(base, {
       'package/package.json': JSON.stringify({ name: PACKAGE_NAME, type: 'module', exports: ASSET_EXPORTS }),
       'shared/theme.css': '@font-face { font-family: S; src: url(s.woff2), url(s.woff); }',
@@ -658,7 +658,7 @@ describe('client bundle dependency stylesheets', () => {
     const context = recordingContext()
 
     const output = await loadImport(
-      browserPlugins(join(base, 'package'))('dsh-css-text-inline'),
+      browserPlugins(join(base, 'package'))('kmv-css-text-inline'),
       context,
       '../../../shared/theme.css?inline',
       join(base, 'package/src/client/index.ts'),
@@ -675,7 +675,7 @@ describe('client bundle dependency stylesheets', () => {
     await writeFiles(root, { 'node_modules/outside.woff2': WOFF2 })
 
     await expect(loadImport(
-      browserPlugins(root)('dsh-css-global-inline'), recordingContext(), 'katex/dist/katex.css', join(root, 'src/client/index.ts'),
+      browserPlugins(root)('kmv-css-global-inline'), recordingContext(), 'katex/dist/katex.css', join(root, 'src/client/index.ts'),
     )).rejects.toThrow(`${join(root, 'node_modules/outside.woff2')} is outside dependency katex`)
   })
 })
@@ -684,23 +684,23 @@ describe('client bundle asset output', () => {
   it('prunes lib/assets files this build did not emit and the directories they leave empty', async () => {
     const root = await assetPackage({
       'lib/client.js': '',
-      'lib/assets/whale.png': WHALE,
+      'lib/assets/sample.png': SAMPLE,
       'lib/assets/icons/kept.svg': '<svg/>',
       'lib/assets/icons/stale.svg': '<svg/>',
       'lib/assets/old/deep/stale.webp': 'webp',
     })
-    const { writeBundle } = browserPlugins(root)('dsh-package-asset')
+    const { writeBundle } = browserPlugins(root)('kmv-package-asset')
     if (writeBundle === undefined) throw new Error('asset plugin has no writeBundle hook')
     const out = join(root, 'lib')
     const build = { meta: { watchMode: false } }
 
-    await writeBundle.call(build, { dir: out }, { 'client.js': {}, 'assets/whale.png': {}, 'assets/icons/kept.svg': {} })
+    await writeBundle.call(build, { dir: out }, { 'client.js': {}, 'assets/sample.png': {}, 'assets/icons/kept.svg': {} })
 
-    expect(['client.js', 'assets/whale.png', 'assets/icons/kept.svg', 'assets/icons/stale.svg', 'assets/old']
+    expect(['client.js', 'assets/sample.png', 'assets/icons/kept.svg', 'assets/icons/stale.svg', 'assets/old']
       .map(path => [path, existsSync(join(out, path))]))
       .toEqual([
         ['client.js', true],
-        ['assets/whale.png', true],
+        ['assets/sample.png', true],
         ['assets/icons/kept.svg', true],
         ['assets/icons/stale.svg', false],
         ['assets/old', false],
@@ -714,14 +714,14 @@ describe('client bundle asset output', () => {
   it('keeps earlier lib/assets files in a watch rebuild for pages running the previous generation', async () => {
     const root = await assetPackage({
       'lib/client.js': '',
-      'lib/assets/whale-000000000000.png': WHALE,
+      'lib/assets/sample-000000000000.png': SAMPLE,
     })
-    const { writeBundle } = browserPlugins(root)('dsh-package-asset')
+    const { writeBundle } = browserPlugins(root)('kmv-package-asset')
     if (writeBundle === undefined) throw new Error('asset plugin has no writeBundle hook')
     const out = join(root, 'lib')
 
-    await writeBundle.call({ meta: { watchMode: true } }, { dir: out }, { 'client.js': {}, 'assets/whale-111111111111.png': {} })
+    await writeBundle.call({ meta: { watchMode: true } }, { dir: out }, { 'client.js': {}, 'assets/sample-111111111111.png': {} })
 
-    expect(existsSync(join(out, 'assets/whale-000000000000.png'))).toBe(true)
+    expect(existsSync(join(out, 'assets/sample-000000000000.png'))).toBe(true)
   })
 })

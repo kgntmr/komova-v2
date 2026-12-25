@@ -3,7 +3,7 @@
  * Both reader and writer support only regular files and directories with names fitting the ustar prefix
  * split.
  * @see [Use this package](../../README.md#use-this-package)
- * @module @deepseek-ai/dsh-experimental-webworker-runtime/src/storage/tar
+ * @module @komova/kmv-experimental-webworker-runtime/src/storage/tar
  */
 
 const encoder = new TextEncoder()

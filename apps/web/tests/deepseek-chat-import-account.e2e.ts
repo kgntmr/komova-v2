@@ -1,7 +1,7 @@
 /**
  * Real-composition acceptance for the account import. The scaffold boots the
  * shipped Web Loader tree, so the real account provider requests the export
- * from a loopback Platform and Harness double, the real import route downloads
+ * from a loopback Platform and Komova double, the real import route downloads
  * and imports it, and the real dialog in a real Chromium shows the account and
  * the result. A second scenario signs in from the dialog and stays in it. No
  * model request is made.
@@ -15,13 +15,13 @@ import { fileURLToPath } from 'node:url'
 import { strToU8, zipSync } from 'fflate'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFailed } from 'vitest'
-import type { SessionListValue } from '@deepseek-ai/dsh-api-session-controller/types'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { SessionListValue } from '@komova/kmv-api-session-controller/types'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings, saveFailureShot } from './support.ts'
 
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/deepseek-chat-import-account/cordis.patch.yml', import.meta.url))
-const TOKEN = 'dsh_account_import_test'
+const TOKEN = 'kmv_account_import_test'
 /** Authorization code the double hands to the Host callback. */
 const CODE = 'account-import-code'
 const ROUTE_TITLE = 'Bus to the city museum'
@@ -61,7 +61,7 @@ function exportArchive(): Uint8Array<ArrayBuffer> {
 }
 
 /**
- * Loopback double of the Platform account API, the Harness export API, and the
+ * Loopback double of the Platform account API, Komova export API, and the
  * storage host behind the signed export link. The server refuses a new export
  * because it has a recent one, reports that task as running once, then as
  * finished. A sign-in is approved at once: the authorization page returns the
@@ -150,7 +150,7 @@ async function mockAccountServer() {
 
 it('refreshes the Session list after account import and shows both titles after reload', async () => {
   const account = await mockAccountServer()
-  const root = await mkdtemp(join(tmpdir(), 'dsh-account-import-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-account-import-'))
   let scaffold: WebScaffold | undefined
   let browser: Browser | undefined
   try {
@@ -158,11 +158,11 @@ it('refreshes the Session list after account import and shows both titles after 
     await mkdir(home, { recursive: true })
     // A stored grant bound to the double's origin starts the account signed in without the browser sign-in flow.
     await writeFile(join(home, '.credentials.yaml'),
-      `version: 1\nrefs: {}\nrecords:\n  deepseek-account-platform/default:\n    kind: grant\n    payload:\n      version: 1\n      token: ${TOKEN}\n      issuer: ${account.origin}\n`,
+      `version: 1\nrefs: {}\nrecords:\n  komova-account-platform/default:\n    kind: grant\n    payload:\n      version: 1\n      token: ${TOKEN}\n      issuer: ${account.origin}\n`,
       { mode: 0o600 })
     const overlay = join(root, 'account-import.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', account.origin))
-    scaffold = await launchWebScaffold({ harnessHome: home, extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({ komovaHome: home, extraOverlayPath: overlay })
 
     browser = await chromium.launch()
     const page = await newEnglishPage(browser)
@@ -235,7 +235,7 @@ it('refreshes the Session list after account import and shows both titles after 
       '/api/v0/chat_history/export', '/api/v0/chat_history/download', '/api/v0/chat_history/download',
     ])
     for (const request of exportRequests) {
-      // The page's identity reaches the Harness API as the account service's client headers. The platform header
+      // The page's identity reaches the Komova API as the account service's client headers. The platform header
       // follows the operating system the scaffold runs on, so only its presence is asserted.
       expect([request.headers['x-dsh-auth-token'], request.headers['x-client-locale']]).toEqual([TOKEN, 'en_US'])
       expect(request.headers['x-client-platform']).toBeTypeOf('string')
@@ -259,7 +259,7 @@ it('refreshes the Session list after account import and shows both titles after 
 
 it('stays in the import dialog while the account signs in from it', async () => {
   const account = await mockAccountServer()
-  const root = await mkdtemp(join(tmpdir(), 'dsh-account-import-sign-in-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-account-import-sign-in-'))
   let scaffold: WebScaffold | undefined
   let browser: Browser | undefined
   try {
@@ -268,7 +268,7 @@ it('stays in the import dialog while the account signs in from it', async () => 
     const overlay = join(root, 'account-import.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', account.origin))
     // No stored grant: the account starts signed out.
-    scaffold = await launchWebScaffold({ harnessHome: home, extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({ komovaHome: home, extraOverlayPath: overlay })
 
     browser = await chromium.launch()
     const page = await newEnglishPage(browser)

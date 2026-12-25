@@ -2,11 +2,11 @@
  * Shared-frame routing, channel states, and failure containment over the Client `sharedTexture` service and the
  * `frameForwarding` Remote.
  */
-import type { SharedTextureClientExport, SharedTextureLease } from '@deepseek-ai/dsh-shared-texture/client'
-import type { TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
+import type { SharedTextureClientExport, SharedTextureLease } from '@komova/kmv-shared-texture/client'
+import type { TypertClientRemote } from '@komova/kmv-typert-protocol'
 // Merges the generated `frameForwarding` namespace into the Remote face.
-import type {} from '@deepseek-ai/dsh-frame-forwarding/remote'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type {} from '@komova/kmv-frame-forwarding/remote'
+import { assertNever } from '@komova/kmv-util-values'
 import type { FrameChannelSnapshot, FrameConnectionId, FrameForwardingFrameMetadata, FrameRxId } from '../types.ts'
 import type { FrameChannelReceiver, FrameForwardingBridge, FrameRxEvent } from './api.ts'
 

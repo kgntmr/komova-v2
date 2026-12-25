@@ -1,22 +1,22 @@
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
-import { Context } from '@deepseek-ai/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { MenuRegistry } from '@komova/kmv-client-ui-context-menu/src/client/registry.ts'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type {
   ISessions, SessionListState, SessionReference, SessionSnapshot, SessionSummary,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import { SessionForkError } from '@deepseek-ai/dsh-api-session-controller/client'
+} from '@komova/kmv-api-session-controller/client'
+import { SessionForkError } from '@komova/kmv-api-session-controller/client'
 import type {
   EnvironmentId, EnvironmentView, IWorkspaces, WorkspaceId, WorkspaceSnapshot, WorkspaceView,
-} from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { HostObservable, PropsRenderSlots, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { RemoteError, StaticRemoteAccess, syncedConfig, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { apply, inject } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { WorkspaceBrowserInjected, WorkspacePickerInjected } from '@deepseek-ai/dsh-client-ui-workspace/client'
+} from '@komova/kmv-api-workspace-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { HostObservable, PropsRenderSlots, StoredEntry } from '@komova/kmv-client-ui-slots/client'
+import type { ShortcutCommand } from '@komova/kmv-client-shortcuts/client'
+import { RemoteError, StaticRemoteAccess, syncedConfig, TestRemote } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { apply, inject } from '@komova/kmv-client-ui-workspace/client'
+import type { WorkspaceBrowserInjected, WorkspacePickerInjected } from '@komova/kmv-client-ui-workspace/client'
 import {
   type ArchiveSessionInjected, type EditProjectDialogInjected, menuOpenStateFactory, type PinSessionInjected,
   type RowToastInjected, type SessionArchiveConfirmInjected, type SessionRenameDialogInjected,
@@ -34,7 +34,7 @@ import { FLAT_SESSION_ORDER_KEY } from '../src/client/stores.ts'
 import { UNGROUPED_KEY } from '../src/client/tree.ts'
 import { SECTION_HOOK_CONTEXT, SECTION_INJECT } from './section-scroller.client.ts'
 import { provideSessionStatus } from './session-status.client.ts'
-import type { DirectoryResource } from '@deepseek-ai/dsh-workspace/types'
+import type { DirectoryResource } from '@komova/kmv-workspace/types'
 
 /** Directory resources of the given paths, in order. */
 const dirs = (...paths: string[]): DirectoryResource[] => paths.map(path => ({ kind: 'dir', path }))
@@ -189,7 +189,7 @@ async function bench(access: 'fake' | 'static' = 'fake') {
   // These specs assert the shipped Chinese copy. There is no jsdom `window`
   // in this lane, so browser-language detection never runs and the locale
   // comes from FALLBACK_LOCALE (en): state the asserted locale explicitly.
-  locale.setLocale('zh')
+  locale.setLocale('en')
   ctx.provide('locale', locale)
   return {
     ctx, slots: ctx.get('slots') as SlotRegistry, locale, create, rename, updateEnvironment, checkResources, createSession, commands, accessSource,
@@ -323,7 +323,7 @@ describe('ui-workspace apply', () => {
     // Copy rides the standard locale seat: the entry declares the namespace
     // and apply registered both dictionaries.
     expect(before.slots.entries('sidebar.workspaces')[0]!.locale).toBe('workspace')
-    expect(before.locale.bind('workspace')('session.new')).toBe('新会话')
+    expect(before.locale.bind('workspace')('session.new')).toBe('New Session')
 
     const after = await bench()
     await after.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
@@ -1065,13 +1065,13 @@ it('keeps one archive notice for queued cleanup and replaces it on failure', asy
   const archive = faceOf(entry(b.slots, ROW_ACTION, 'archive')) as ArchiveSessionInjected
   b.ctx.on('workspace/archive-notice', async (_id, next) => {
     await next()
-    return { text: '已归档，工作树将被清理', tone: 'success' }
+    return { text: 'Archived; the worktree will be cleaned up', tone: 'success' }
   })
   archive.archiveSession(sid('one'))
-  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树将被清理', seq: 1 }) })
+  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived; the worktree will be cleaned up', seq: 1 }) })
   b.setWorkspaces(workspaceState([], [sid('one')]))
-  b.ctx.emit('workspace/archive-followup-failed', sid('one'), '已归档，工作树清理失败')
-  expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树清理失败', tone: 'warning', seq: 2 })
+  b.ctx.emit('workspace/archive-followup-failed', sid('one'), 'Archived，Worktree清理Failed')
+  expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived，Worktree清理Failed', tone: 'warning', seq: 2 })
   b.setWorkspaces(workspaceState([]))
   b.ctx.emit('workspace/archive-followup-failed', sid('one'), 'late failure')
   expect(toast.hooks.toast.getSnapshot()?.seq).toBe(2)
@@ -1086,10 +1086,10 @@ it('returns to the ordinary archive notice when a queued cleanup settles without
   const archive = faceOf(entry(b.slots, ROW_ACTION, 'archive')) as ArchiveSessionInjected
   b.ctx.on('workspace/archive-notice', async (_id, next) => {
     await next()
-    return { text: '已归档，工作树将被清理', tone: 'success' }
+    return { text: 'Archived; the worktree will be cleaned up', tone: 'success' }
   })
   archive.archiveSession(sid('one'))
-  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树将被清理', seq: 1 }) })
+  await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived; the worktree will be cleaned up', seq: 1 }) })
   b.setWorkspaces(workspaceState([], [sid('one')]))
   b.ctx.emit('workspace/archive-followup-settled', sid('one'))
   const settled = toast.hooks.toast.getSnapshot()
@@ -1129,7 +1129,7 @@ it('captures Workspace menu requests, rechecks mutable access, and withdraws reg
   await menu.ready
   expect(menu.source.getSnapshot().map(item => item.id))
     .toEqual(['workspace.edit/edit', 'workspace.archiveAllSessions/archiveAllSessions', 'workspace.delete/delete'])
-  expect(menu.source.getSnapshot()[0]).toMatchObject({ label: '编辑工作区…', icon: { key: 'workspace.rename' } })
+  expect(menu.source.getSnapshot()[0]).toMatchObject({ label: 'Edit workspace…', icon: { key: 'workspace.rename' } })
   // Edit workspace asks the plugin's dialog entry; the browser's own request stays for deletion.
   menu.select('workspace.edit/edit')
   expect(dialog.hooks.editProjectRequest.getSnapshot()).toBe('alpha')
@@ -1184,7 +1184,7 @@ it('archives a Workspace\'s Sessions from its menu and reports the outcome', asy
   }
 
   // A Workspace whose members are all archived offers the action disabled.
-  expect((await itemOf('beta')).item).toMatchObject({ label: '归档所有会话', disabled: true })
+  expect((await itemOf('beta')).item).toMatchObject({ label: 'Archive all sessions', disabled: true })
   const alpha = await itemOf('alpha')
   expect(alpha.item).toMatchObject({ disabled: false })
   const announced = vi.fn()

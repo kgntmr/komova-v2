@@ -1,16 +1,16 @@
-import { type MessageId, createMessage } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { type MessageId, createMessage } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { appendFile, mkdtemp, mkdir, open, rm, readFile, writeFile, readdir, stat, symlink, utimes } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { scheduler } from 'node:timers/promises'
-import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, type SessionId } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import type { SessionPersistence } from '@komova/kmv-session-persistence'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
 import {
   assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, generationLogPath,
   logPath, parseGenerationLogFilename, projectDir, projectKey, scanLog, sessionDir, SessionLogScanner,
@@ -23,8 +23,8 @@ import { runLiveWritePathContract } from '../../session-persistence/tests/live-w
 import { LIVE_WRITE_BATCH_MAX_DELAY_MS, type JsonlSessionHandle, type JsonlHandleStorage } from '../src/storage.ts'
 import { JsonlGenerationSourceChangedError } from '../src/generation.ts'
 import { DURABLE_MKDIR_STAGING_PREFIX } from '../src/win32.ts'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import SessionStore from '@komova/kmv-session-store'
+import { MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 
 const statRace = vi.hoisted(() => ({
   path: undefined as string | undefined,
@@ -169,7 +169,7 @@ async function expectCode(promise: Promise<unknown>, codes: readonly string[]): 
 }
 
 async function freshRoot(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-jsonl-'))
   dirs.push(dir)
   return dir
 }
@@ -344,7 +344,7 @@ afterEach(async () => {
 })
 
 runPersistenceContract('jsonl-none', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-jsonl-'))
   const instance = async (): Promise<{ persistence: SessionPersistence; dispose: () => Promise<void> }> => {
     const ctx = new Context()
     const fiber = await ctx.plugin(JsonlSessionPersistence, { root: dir, compression: 'none' })
@@ -370,7 +370,7 @@ runPersistenceContract('jsonl-none', async () => {
 })
 
 runLiveWritePathContract('jsonl', LIVE_WRITE_BATCH_MAX_DELAY_MS, async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-live-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-jsonl-live-'))
   dirs.push(dir)
   const mount = async (): Promise<Context> => {
     const ctx = new Context()
@@ -525,7 +525,7 @@ describe('JsonlSessionPersistence: format helpers', () => {
   })
 
   it('projectKey normalizes project paths into bounded readable names', () => {
-    expect(projectKey('/Users/qyj/work/deepseek-harness')).toBe('--Users-qyj-work-deepseek-harness--')
+    expect(projectKey('/Users/qyj/work/komova')).toBe('--Users-qyj-work-komova--')
     expect(projectKey('/a/b-c')).toBe(projectKey('/a-b/c'))
     expect(projectKey('C:\\work\\agent')).toBe('--C-work-agent--')
     expect(projectKey('/开发/~agent')).toBe('--~5F00~53D1-~007Eagent--')
@@ -587,7 +587,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
     for (const access of ['read', 'write'] as const) {
       const failure = await ctx.sessionPersistence.open(id, access).then(() => undefined, (error: unknown) => error as Error)
       expect(failure?.name).toBe('SessionFormatUnsupportedError')
-      expect(failure?.message).toMatch(/written by a newer harness.*upgrade the harness/)
+      expect(failure?.message).toMatch(/written by a newer Komova instance.*upgrade Komova/)
       expect(failure?.message).toContain(`(raw log: ${path})`)
     }
     // Listing skips the unreadable header instead of failing the whole root.
@@ -615,7 +615,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
     await writeFile(path, `${JSON.stringify({ type: 'session', version: 42, id, createdAt: 1, cwd: '/work', delegationDepth: 0 })}\n`)
     const failure = await ctx.sessionPersistence.open(id, 'read').then(() => undefined, (error: unknown) => error as Error)
     expect(failure?.name).toBe('SessionFormatUnsupportedError')
-    expect(failure?.message).toMatch(/upgrade the harness/)
+    expect(failure?.message).toMatch(/upgrade Komova/)
     expect(failure?.message).toContain(`(raw log: ${path})`)
   })
 
@@ -704,7 +704,7 @@ describe('JsonlSessionPersistence: stored-format refusals', () => {
     ].join('\n'))
 
     await expect(readAll(ctx.sessionPersistence, m.id))
-      .rejects.toThrow(/contains event type "request\/header-delta" \(seq 1\) unknown to this harness/)
+      .rejects.toThrow(/contains event type "request\/header-delta" \(seq 1\) unknown to this komova/)
   })
 
   it('rejects a stored full header carrying the legacy fallback reason', async () => {
@@ -2238,8 +2238,9 @@ describe('JsonlSessionPersistence: scanLog unit', () => {
 
   it('incrementally scans records split across reusable decoder chunks', () => {
     const header = Buffer.from(`${JSON.stringify(toHeaderLine(meta('incremental')))}\n`)
-    const body = Buffer.from(`${oneTurnLog().map(event => JSON.stringify(event)).join('\n').replace('"hi"', '"你好"')}\n`)
-    const split = body.indexOf(Buffer.from('你')) + 1
+    const body = Buffer.from(`${oneTurnLog().map(event => JSON.stringify(event)).join('\n').replace('"hi"', '"你好"')}
+`)
+    const split = body.indexOf(Buffer.from('You')) + 1
     const firstChunk = Buffer.from(body.subarray(0, split))
     const scanner = new SessionLogScanner(header)
 
@@ -2920,7 +2921,7 @@ describe('JsonlSessionPersistence listing concurrency', () => {
   let listingCtx: Context
 
   beforeEach(async () => {
-    listingRoot = await mkdtemp(join(tmpdir(), 'dsh-jsonl-listing-'))
+    listingRoot = await mkdtemp(join(tmpdir(), 'kmv-jsonl-listing-'))
     listingCtx = new Context()
     await listingCtx.plugin(JsonlSessionPersistence, { root: listingRoot, compression: 'none', listConcurrency: 2 })
   })

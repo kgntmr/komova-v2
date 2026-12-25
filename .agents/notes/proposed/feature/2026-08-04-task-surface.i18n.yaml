@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-08-04-task-surface.md
 /agent-note-task-surface-for-structured-session-interaction:
-  en: fd53b5c7554236fc
-  zh: 6ff988716b5624cf
+  en: cc6f1d377ee20390
+  zh: 15283c08943c7d41
 /agent-note-task-surface-for-structured-session-interaction/problem:
   en: a4c96dae864a027e
   zh: 432e6de734832966
@@ -15,14 +15,14 @@
   en: 9650ef8f65049b7d
   zh: c0925b701a6b681c
 /agent-note-task-surface-for-structured-session-interaction/tool-and-presentation-contract:
-  en: 8eae6724ac61131e
-  zh: 84a9ece8aa44f395
+  en: 7d6d3fb409a33407
+  zh: 7b6fd5fc73c4ecf7
 /agent-note-task-surface-for-structured-session-interaction/submission-contract:
   en: 480c434bc0825063
   zh: bbcace61f8d82188
 /agent-note-task-surface-for-structured-session-interaction/lifecycle-and-recovery:
-  en: a64b4a0616086731
-  zh: af2660df16f3959d
+  en: acd406019d28ca70
+  zh: 9fa0e040ffeb76ca
 /agent-note-task-surface-for-structured-session-interaction/package-boundaries-and-dependencies:
   en: 02aad87dd24d822f
   zh: 9d49b5fa588e5e11

@@ -70,7 +70,7 @@ For these PRs, failed uploads or paused automation, open **Actions → Review wo
 gh workflow run review-workbench.yml -f pull_number=123
 ```
 
-By default, a separate job uses a GitHub App token with read access to the contents of `deepseek-harness-check` to load its current review areas. It matches all changed paths to explicitly named reviewers, without applying approval exemptions or including wildcard suggestions. The job shares only the paths and matching GitHub logins in a one-day Actions artifact. If lookup fails, the workflow reports the failure and attempts to publish the full comparison without reviewer filters.
+By default, a separate job uses a GitHub App token with read access to the contents of `komova-check` to load its current review areas. It matches all changed paths to explicitly named reviewers, without applying approval exemptions or including wildcard suggestions. The job shares only the paths and matching GitHub logins in a one-day Actions artifact. If lookup fails, the workflow reports the failure and attempts to publish the full comparison without reviewer filters.
 
 The [workflow](../../.github/workflows/review-workbench.yml) runs the generator from the exact PR head with read-only permissions. Each comparison covers one PR. If the generator is missing from an eligible head, generation fails. Review changes to the generator before relying on the report. The resulting report reflects the PR author's code.
 
@@ -94,8 +94,8 @@ Follow [GitHub’s instructions](https://docs.github.com/en/pull-requests/how-to
 
 ```sh
 pnpm exec vitest run scripts/review-workbench
-pnpm --filter @deepseek-ai/dsh-review-workbench exec playwright install chromium
-pnpm --filter @deepseek-ai/dsh-review-workbench run test:browser
+pnpm --filter @komova/kmv-review-workbench exec playwright install chromium
+pnpm --filter @komova/kmv-review-workbench run test:browser
 ```
 
-The tests use temporary repositories and synthetic GitHub responses. The HTML includes the license for its Lucide icons. This private workspace is repository tooling and has its own version outside the DSH release series.
+The tests use temporary repositories and synthetic GitHub responses. The HTML includes the license for its Lucide icons. This private workspace is repository tooling and has its own version outside the Komova release series.

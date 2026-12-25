@@ -2,16 +2,16 @@
  * Shares sandbox policy and escalation handling across file mutations. Request approval locally with the
  * target host named and forward the resolved policy with each remote operation.
  * @see [Policy and sandbox behavior](../README.md#policy-and-sandbox-behavior)
- * @module @deepseek-ai/dsh-tool-fs/sandbox
+ * @module @komova/kmv-tool-fs/sandbox
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { ToolArgsError } from '@deepseek-ai/dsh-tools'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_TARGETS, approveEscalation, escalationHintMarker, sandboxDenialMarker, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { FsError } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import { ToolArgsError } from '@komova/kmv-tools'
+import type { ToolExecution } from '@komova/kmv-tools'
+import type { SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import { ESCALATION_TARGETS, approveEscalation, escalationHintMarker, sandboxDenialMarker, validateEscalationArgs } from '@komova/kmv-sandbox'
+import type { SandboxPolicyService } from '@komova/kmv-sandbox-policy'
+import { FsError } from '@komova/kmv-fs'
 import type { CallFileSelection } from './exec-host.ts'
 
 /** The two escalation arguments a mutating tool may carry (advertised only under a confining backend). */
@@ -120,7 +120,7 @@ export class FsSandboxController {
    * `FsError` whose text is the shared `[sandbox: …]` denial marker, so a policy
    * denial reads identically to bash's WHILE keeping the structured
    * `FS_SANDBOX_DENIED` code — `ToolRuntime` populates `result.error` only for
-   * `HarnessError` instances, so a plain `Error` would strip the code retry and
+   * `KomovaError` instances, so a plain `Error` would strip the code retry and
    * observers key off. Any other error passes through unchanged.
    *
    * The denial also carries the same-turn escalation hint, because this

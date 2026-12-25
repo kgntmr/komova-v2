@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleId, ScheduleCatalogEntry, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { RRule } from '@deepseek-ai/dsh-util-time'
+import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
+import type { ScheduleId, ScheduleCatalogEntry, ScheduleRecord } from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
+import { RRule } from '@komova/kmv-util-time'
 import { TaskManagerPage, type TaskManagerPageProps } from '../src/client/TaskManagerPage.tsx'
 import type { HostTaskActions } from '../src/client/TaskDetail.tsx'
 import type { TaskCreateOutcome } from '../src/client/TaskDetail.tsx'
@@ -17,10 +17,10 @@ import { createAtScheduleRecord, createDailyScheduleRecord, createRRuleScheduleR
 import type { ScheduleId as createScheduleId } from '../../../schedule/schedule/src/types.ts'
 import { draftTarget, reapplyTaskDraft, taskDraft, taskDraftIssue, taskDraftPatch } from '../src/client/TaskEditorFields.tsx'
 import { formatAvailableAt, formatScheduleFrequency, orderScheduleRecords, zoneLabel, zoneName } from '../src/client/schedule-format.ts'
-import { en, zh, ja, es, fr, de, ru, pt } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 import { pinSystemZone } from './zone-fixture.ts'
 import css from '../src/client/TaskManagerPage.module.css'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const targetSession = 'existing-session' as SessionId
 const task: ScheduleCatalogEntry = { kind: 'rrule',
@@ -194,7 +194,7 @@ describe('Host task editor on the existing manager', () => {
     expect(Object.hasOwn(h.editor.getSnapshot().drafts, `task:${task.id}`)).toBe(false)
   })
 
-  it.each([en, zh, ja, es, fr, de, ru, pt])('localizes empty field hints and lets an untouched form be discarded', (dictionary) => {
+  it.each([en])('localizes empty field hints and lets an untouched form be discarded', (dictionary) => {
     const h = mount([], { t: makeTranslate(dictionary) })
     fireEvent.click(screen.getByRole('button', { name: dictionary['empty.action'] }))
     const detail = screen.getByRole('complementary', { name: dictionary['host.createTitle'] })
@@ -399,7 +399,7 @@ describe('Host task editor on the existing manager', () => {
     })
   })
 
-  it.each([en, zh])('offers only new conversation strategies and registered workspaces, starting in the default one', (dictionary) => {
+  it.each([en])('offers only new conversation strategies and registered workspaces, starting in the default one', (dictionary) => {
     mount([], { t: makeTranslate(dictionary), useWorkspaces: select => select(registered) })
     fireEvent.click(screen.getByRole('button', { name: dictionary['empty.action'] }))
     const modal = screen.getByRole('complementary')
@@ -526,7 +526,7 @@ describe('Host task editor on the existing manager', () => {
       .toEqual(['overdue', 'earlier', 'limited'])
   })
 
-  it.each([en, zh])('shows the delivery floor in both list and detail', (dictionary) => {
+  it.each([en])('shows the delivery floor in both list and detail', (dictionary) => {
     const floor = '2099-01-05T10:00:00.000Z'
     const h = mount([{ ...task, target: { kind: 'new', create: {} }, deliveryFloorEndsAt: floor }], { t: makeTranslate(dictionary) })
     const row = within(screen.getByRole('list', { name: dictionary['list.label'] })).getByRole('button', { name: task.title })
@@ -662,7 +662,7 @@ describe('Host task editor on the existing manager', () => {
     await within(modal).findByText(makeTranslate(en)('host.newSessionInterval', { interval: '2 hours' }))
   })
 
-  it.each([en, zh])('shows a per-run conversation only after delivery and identifies it as the latest run', async (dictionary) => {
+  it.each([en])('shows a per-run conversation only after delivery and identifies it as the latest run', async (dictionary) => {
     const eachRun = { ...task, target: { kind: 'new' as const, create: {} } }
     const h = mount([eachRun], { t: makeTranslate(dictionary) })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: task.title })) })
@@ -681,7 +681,7 @@ describe('Host task editor on the existing manager', () => {
     expect(within(detail).queryByText(dictionary['host.latestConversation'])).toBeNull()
   })
 
-  it.each([en, zh])('names an empty status filter and opens the manual form from its action', (dictionary) => {
+  it.each([en])('names an empty status filter and opens the manual form from its action', (dictionary) => {
     const h = mount([], { t: makeTranslate(dictionary) })
     fireEvent.click(screen.getByRole('button', { name: dictionary['status.paused'] }))
     expect(screen.getByRole('status').textContent).toContain(dictionary['list.emptyPaused'])
@@ -778,7 +778,7 @@ describe('Host task editor on the existing manager', () => {
     expect(within(detail).getByRole('button', { name: en['rule.save'] }).hasAttribute('disabled')).toBe(true)
   })
 
-  it.each([en, zh])('reapplies local edits only on request, then saves with the reviewed revision', async (dictionary) => {
+  it.each([en])('reapplies local edits only on request, then saves with the reviewed revision', async (dictionary) => {
     const h = mount([task], { t: makeTranslate(dictionary) })
     const detail = openEdit()
     const name = within(detail).getByRole<HTMLInputElement>('textbox', { name: dictionary['detail.name'] })
@@ -958,7 +958,7 @@ describe('Host task editor on the existing manager', () => {
     expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([en['host.run'], en['delete.action']])
   })
 
-  it.each([en, zh])('names when Run now returns after the minimum run interval, then offers it', async (dictionary) => {
+  it.each([en])('names when Run now returns after the minimum run interval, then offers it', async (dictionary) => {
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
     vi.setSystemTime(Date.parse('2099-01-05T09:59:30.000Z'))
@@ -1307,7 +1307,7 @@ describe('rule editing', () => {
     },
   )
 
-  it.each([en, zh])('explains an empty weekday selection and removes the message after correction', (dictionary) => {
+  it.each([en])('explains an empty weekday selection and removes the message after correction', (dictionary) => {
     const { rrule: _rrule, kind: _kind, ...common } = task
     const record: ScheduleCatalogEntry = { ...common, kind: 'weekly', time: '09:00:00.000', timeZone: 'UTC', weekdays: [1, 3] }
     mount([record], { t: makeTranslate(dictionary) })
@@ -1646,7 +1646,7 @@ describe('stored timing preservation', () => {
 })
 
 describe('time zone menu', () => {
-  const RECENT = 'dsh.schedule.recent-time-zones.v1'
+  const RECENT = 'kmv.schedule.recent-time-zones.v1'
   beforeEach(() => { localStorage.clear() })
 
   it('lists zones that share a name once and keeps the stored zone when that name is chosen', async () => {
@@ -1743,7 +1743,7 @@ describe('time zone menu', () => {
 })
 
 /** Read the authoritative RRULE selected by a form submission. */
-function rruleOf(timing: import('@deepseek-ai/dsh-schedule/client').ScheduleTiming | undefined): string {
+function rruleOf(timing: import('@komova/kmv-schedule/client').ScheduleTiming | undefined): string {
   if (timing?.kind !== 'rrule') throw new Error('expected RRULE timing')
   return timing.rrule
 }

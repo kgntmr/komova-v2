@@ -1,16 +1,16 @@
 /**
  * Model-facing workspace instruction rendering within an explicit byte budget.
  *
- * @module @deepseek-ai/dsh-agent-instructions/render
+ * @module @komova/kmv-agent-instructions/render
  */
 
 import * as nodePath from 'node:path'
 import {
   AGENTS_HOME_ENV,
   DEFAULT_AGENTS_HOME_DISPLAY,
-  DEFAULT_DSH_HOME_DISPLAY,
-  DSH_HOME_ENV,
-} from '@deepseek-ai/dsh-home-paths'
+  DEFAULT_KMV_HOME_DISPLAY,
+  KMV_HOME_ENV,
+} from '@komova/kmv-home-paths'
 import type { InstructionFile, LoadedInstructionFile } from './files.ts'
 
 const SYSTEM_REMINDER_OPEN = '<system-reminder>'
@@ -111,13 +111,13 @@ function sectionText(file: LoadedInstructionFile, path: string): string {
   return `Instructions from: ${path}\n\n${file.content}`
 }
 
-/** Directory component that identifies the harness-home user-global instruction scope. */
+/** Directory component that identifies the komova-home user-global instruction scope. */
 export const USER_GLOBAL_DIRECTORY = 'user-global'
 
 /**
  * Directory component that identifies the shared agents-root user-global scope.
  *
- * It is a distinct scope so the harness-home file keeps the scope key that
+ * It is a distinct scope so the komova-home file keeps the scope key that
  * earlier sessions recorded, while {@link instructionCandidateGroup} still
  * deduplicates the two roots as one candidate group.
  */
@@ -127,7 +127,7 @@ export const AGENTS_GLOBAL_DIRECTORY = 'agents-global'
  * Ordered user-global scope directories.
  *
  * Discovery, baseline reconciliation, and deduplication all iterate this order,
- * so the harness home stays the candidate that decides content duplicates
+ * so the Komova home stays the candidate that decides content duplicates
  * against the shared agents root.
  */
 export const USER_GLOBAL_DIRECTORIES = [USER_GLOBAL_DIRECTORY, AGENTS_GLOBAL_DIRECTORY] as const
@@ -160,8 +160,8 @@ export function displayPathFunctions(path: string): nodePath.PlatformPath {
  * @returns `user-global`, `agents-global`, `.`, or the containing project-relative or absolute directory.
  */
 export function scopeForDisplayPath(displayPath: string): string {
-  if (displayPath === `${DEFAULT_DSH_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
-    || displayPath === `$${DSH_HOME_ENV}/${USER_GLOBAL_FILE}`) return USER_GLOBAL_DIRECTORY
+  if (displayPath === `${DEFAULT_KMV_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
+    || displayPath === `$${KMV_HOME_ENV}/${USER_GLOBAL_FILE}`) return USER_GLOBAL_DIRECTORY
   if (displayPath === `${DEFAULT_AGENTS_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
     || displayPath === `$${AGENTS_HOME_ENV}/${USER_GLOBAL_FILE}`) return AGENTS_GLOBAL_DIRECTORY
   return displayPathFunctions(displayPath).dirname(displayPath)
@@ -170,7 +170,7 @@ export function scopeForDisplayPath(displayPath: string): string {
 /**
  * Whether a decoded scope directory is one of this machine's two user-global roots.
  * @param directory - `user-global`, `agents-global`, `.`, a project-relative directory, or an absolute directory.
- * @returns true for the harness-home and shared agents-root scopes.
+ * @returns true for the komova-home and shared agents-root scopes.
  */
 export function isUserGlobalDirectory(directory: string): boolean {
   return directory === USER_GLOBAL_DIRECTORY || directory === AGENTS_GLOBAL_DIRECTORY
@@ -178,7 +178,7 @@ export function isUserGlobalDirectory(directory: string): boolean {
 
 /**
  * Whether a decoded scope directory is a user-global root in the home directory of a selected execution host, such as
- * `/home/u/.dsh`. Only such a directory is absolute: project scopes are project-relative, and
+ * `/home/u/.kmv`. Only such a directory is absolute: project scopes are project-relative, and
  * {@link escapeProjectDisplayPath} keeps them from reading as absolute paths.
  * @param directory - `user-global`, `agents-global`, `.`, a project-relative directory, or an absolute directory.
  * @returns true for an absolute directory in POSIX or Windows form.
@@ -200,7 +200,7 @@ export function inUserGlobalChain(directory: string): boolean {
 /**
  * Candidate group of one decoded scope directory.
  *
- * The harness home and the shared agents root, then the two user-global roots
+ * The Komova home and the shared agents root, then the two user-global roots
  * in the home directory of an execution host, are the ordered candidates of one
  * user-global candidate group: identical trimmed content renders once, as the
  * earliest candidate, and an unobservable candidate preserves the last-good

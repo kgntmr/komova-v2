@@ -5,14 +5,14 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import type { Context } from '@komova/cordis'
+import type { ConnectorOperationId } from '@komova/kmv-client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { executableFileName } from '../src/directory.ts'
 import * as TencentMeeting from '../src/index.ts'
 import { TMEET_SKILLS } from '../src/skills.ts'
 import type { TencentMeetingOperationKind, TencentMeetingState } from '../src/types.ts'
-import { createHost, type CliReply, type ScriptedProcess, type ScriptedSubprocess, type TencentMeetingPage } from './harness.ts'
+import { createHost, type CliReply, type ScriptedProcess, type ScriptedSubprocess, type TencentMeetingPage } from './komova.ts'
 
 const STATUS = 'auth status'
 const LOGIN = 'auth login --no-browser'
@@ -20,7 +20,7 @@ const LOGOUT = 'auth logout'
 const LOGIN_LINK = 'https://meeting.tencent.com/marketplace/tencentmeeting-cli-auth.html?code=fixture-code'
 
 const CONNECTED: CliReply = {
-  stdout: 'Logged in\n  OpenId:  ou_fixture\n  UserName:  测试 用户\n'
+  stdout: 'Logged in\n  OpenId:  ou_fixture\n  UserName:  Tests USER\n'
     + '  AccessToken:  valid (expires at 2026-11-01 10:00:00, remaining 15d 0h 6m)\n'
     + '  RefreshToken: valid (expires at 2027-01-01 10:00:00, remaining 76d 0h 6m)\n',
 }
@@ -86,7 +86,7 @@ describe('Tencent Meeting account operations', () => {
   beforeEach(() => load())
 
   it.each<[string, CliReply, TencentMeetingState['account']]>([
-    ['a stored sign-in that holds a user name', CONNECTED, { state: 'connected', userName: '测试 用户' }],
+    ['a stored sign-in that holds a user name', CONNECTED, { state: 'connected', userName: 'Tests USER' }],
     ['a stored sign-in without a user name', UNNAMED, { state: 'connected' }],
     ['no sign-in', NOT_LOGGED_IN, { state: 'signed-out' }],
     ['a sign-in whose refresh token expired', REFRESH_EXPIRED, { state: 'signed-out' }],
@@ -127,7 +127,7 @@ describe('Tencent Meeting account operations', () => {
     await vi.waitFor(() => { expect(account.snapshot().operation).toMatchObject({ phase: 'authorizing', authorizationUrl: LOGIN_LINK }) })
     authorizing.reply({ stdout: 'Login successful. Start managing your meetings using tmeet.\n' })
 
-    expect(await settled(id)).toEqual({ account: { state: 'connected', userName: '测试 用户' }, result: { id, kind: 'sign-in', outcome: 'succeeded' } })
+    expect(await settled(id)).toEqual({ account: { state: 'connected', userName: 'Tests USER' }, result: { id, kind: 'sign-in', outcome: 'succeeded' } })
     expect(commands()).toEqual([LOGIN, STATUS])
     expect(errors()).toEqual([])
   })
@@ -174,7 +174,7 @@ describe('Tencent Meeting account operations', () => {
   it('ends a sign-out without the logout command when tmeet already deleted the stored sign-in', async () => {
     script[STATUS] = [CONNECTED, NOT_LOGGED_IN]
     await settled(start('check'))
-    expect(account.snapshot().account).toEqual({ state: 'connected', userName: '测试 用户' })
+    expect(account.snapshot().account).toEqual({ state: 'connected', userName: 'Tests USER' })
 
     const id = start('sign-out')
     expect(await settled(id)).toEqual({ account: { state: 'signed-out' }, result: { id, kind: 'sign-out', outcome: 'succeeded' } })
@@ -204,8 +204,8 @@ describe('Tencent Meeting guide a check waits for', () => {
   const published = (): string => join(home, 'cache', 'tencent-meeting', `skills-${TMEET_SKILLS.sha256.slice(0, 16)}`)
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-home-'))
-    vi.stubEnv('DSH_HOME', home)
+    home = await mkdtemp(join(tmpdir(), 'kmv-tencent-meeting-home-'))
+    vi.stubEnv('KMV_HOME', home)
     vi.stubGlobal('fetch', (_url: string, init: { signal: AbortSignal }) => archive(init.signal))
   })
 

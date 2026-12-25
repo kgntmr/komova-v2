@@ -1,14 +1,14 @@
 /** Common paid requests and results survive Host restart without altering main conversation input. */
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import { type SessionId, SessionSeq, type SessionEvent } from '@komova/kmv-session'
+import { appendPluginRecord, pluginRecordOf } from '@komova/kmv-session-store'
+import type { SessionPersistence } from '@komova/kmv-session-persistence'
 import type { JsonlHandleStorage } from '../../../session/session-persistence-jsonl/src/storage.ts'
 import { readFile } from 'node:fs/promises'
 import { setImmediate } from 'node:timers/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { paidFixture } from './paid-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
   if (failures.length > 0) throw new AggregateError(failures, 'Paid storage fixture teardown failed')
 })
 
-const providers = ['deepseek-account', 'deepseek-official'] as const
+const providers = ['komova-account', 'deepseek-official'] as const
 const requests = (events: readonly SessionEvent[]) => events.filter(event => pluginRecordOf(event)?.type === 'plugin:translator/request')
 const results = (events: readonly SessionEvent[]) => events.filter(event => pluginRecordOf(event)?.type === 'plugin:translator/result')
 
@@ -52,7 +52,7 @@ describe('common paid translation persistence', () => {
     const spec = b.ctx.translator.resolve({ ...fragment, provider: 'llm', sessionId: session.id })
     const pin = (provider: string) => b.selectTranslation({ provider, model: 'deepseek-flash' }, 'off')
     await expect(b.ctx.translator.translate(spec)).rejects.toMatchObject({ code: 'TRANSLATION_SESSION_INACTIVE' })
-    await pin('deepseek-account')
+    await pin('komova-account')
     await expect(b.ctx.translator.translate(spec)).rejects.toMatchObject({ code: 'TRANSLATION_SESSION_INACTIVE' })
     await pin('deepseek-official')
     expect(await b.ctx.translator.translate(spec)).toBe('Saved')

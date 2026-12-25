@@ -1,11 +1,11 @@
 /** Terminal registry backend whose sessions are Agent terminals in the Session's sidebar. */
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { AgentTerminalRequest } from '@deepseek-ai/dsh-api-terminal-controller'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { TerminalBackendCleanupError } from '@deepseek-ai/dsh-terminal'
-import type { TerminalBackend, TerminalBackendSpawnSpec } from '@deepseek-ai/dsh-terminal'
+import type { Agent } from '@komova/kmv-agent'
+import type { AgentTerminalRequest } from '@komova/kmv-api-terminal-controller'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import type { Session } from '@komova/kmv-session'
+import { TerminalBackendCleanupError } from '@komova/kmv-terminal'
+import type { TerminalBackend, TerminalBackendSpawnSpec } from '@komova/kmv-terminal'
 import type { Config } from './config.ts'
 import { changedWithin, closeOrRelease, inspect, now, PanelTerminalSession, waitsForInput } from './session.ts'
 import type { PanelTerminal } from './session.ts'

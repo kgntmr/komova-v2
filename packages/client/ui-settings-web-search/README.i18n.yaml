@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-web-search/README.md
 /:
-  en: c998138f550b2c5c
-  zh: 7b7998c9801e1bdd
-/deepseek-ai-dsh-client-ui-settings-web-search:
-  en: 968c0f6ba2415331
-  zh: aaf9e2aa22eafc98
-/deepseek-ai-dsh-client-ui-settings-web-search/summary:
-  en: 23c442a512078061
-  zh: f10ddb1d6afe7a82
-/deepseek-ai-dsh-client-ui-settings-web-search/table-of-contents:
+  en: d81990f60f2039c9
+  zh: aa55bc8c43c25627
+/komova-kmv-client-ui-settings-web-search:
+  en: df6ee7b7429fb221
+  zh: 321111676f987d28
+/komova-kmv-client-ui-settings-web-search/summary:
+  en: 9a52cf401eb9f318
+  zh: b8f896e4b678b8bb
+/komova-kmv-client-ui-settings-web-search/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-settings-web-search/use-this-package:
-  en: ffa62485af33bc39
-  zh: 8903b7cb8b628a1a
-/deepseek-ai-dsh-client-ui-settings-web-search/understand-the-implementation:
+/komova-kmv-client-ui-settings-web-search/use-this-package:
+  en: 62804d231689e7d3
+  zh: cf2bd144a20279e3
+/komova-kmv-client-ui-settings-web-search/understand-the-implementation:
   en: 836d3f3032033148
   zh: f5b5c1ee14450ab5
-/deepseek-ai-dsh-client-ui-settings-web-search/further-exploration:
-  en: 892dc41e9012f3c4
-  zh: dc7cf90868141c0d
-/deepseek-ai-dsh-client-ui-settings-web-search/model-experience:
+/komova-kmv-client-ui-settings-web-search/further-exploration:
+  en: 014e2b92a229d444
+  zh: 32ec57d09d70bb00
+/komova-kmv-client-ui-settings-web-search/model-experience:
   en: 6b7c6f82ab6c8435
   zh: 4517689c899abcbe
-/deepseek-ai-dsh-client-ui-settings-web-search/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-settings-web-search/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 6e1c9a8fdde89577
-/deepseek-ai-dsh-client-ui-settings-web-search/known-limitations-and-deferred-work:
-  en: 2e6d123d575e854b
-  zh: cbcbc049d1f4a03b
-/deepseek-ai-dsh-client-ui-settings-web-search/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-settings-web-search/known-limitations-and-deferred-work:
+  en: d7cfda3a1245c521
+  zh: 48cbe72c2268ba3b
+/komova-kmv-client-ui-settings-web-search/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

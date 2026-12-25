@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-07-24-single-komova-home-resolver.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-24-single-komova-home-resolver.md
+/agent-note-one-komova-home-resolver:
+  en: 185eb85ac7b987d7
+  zh: ac678d3887cc6c35
+/agent-note-one-komova-home-resolver/problem:
+  en: 2d7598317124a35a
+  zh: 8a972a3b089eae21
+/agent-note-one-komova-home-resolver/decision:
+  en: 4c862269328637e3
+  zh: ac4b31b041a8f3ba
+/agent-note-one-komova-home-resolver/alternatives-considered:
+  en: 4788c405dd0e432f
+  zh: 71bfb4d8b97c07b5
+/agent-note-one-komova-home-resolver/consequences:
+  en: 3a718b686ff9853b
+  zh: b937842d6ef620cb

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-session-search",
+  "name": "@komova/kmv-experimental-session-search",
   "description": "Give agents tools to search and read earlier sessions from the current workspace.",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/session-search"
   },
   "type": "module",
@@ -36,20 +36,20 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml",
       "listedByDefault": false
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session-query-sqlite": "workspace:*",
-    "@deepseek-ai/dsh-tool-session-query": "workspace:*"
+    "@komova/kmv-session-query-sqlite": "workspace:*",
+    "@komova/kmv-tool-session-query": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   }
 }

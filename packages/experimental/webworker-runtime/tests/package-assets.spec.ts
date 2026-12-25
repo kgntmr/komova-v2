@@ -2,12 +2,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   PACKAGE_ASSET_EXPORT, PACKAGE_ASSET_EXPORT_TARGET, PACKAGE_ASSET_MEDIA_TYPES, packageAssetReference,
-} from '@deepseek-ai/dsh-client-modules/src/assets.ts'
+} from '@komova/kmv-client-modules/src/assets.ts'
 import { packPackageAssets, packageAssetResolver } from '../src/package-assets.ts'
 import { MemoryVfs } from '../src/storage/memory.ts'
 import { parseTar } from '../src/storage/tar.ts'
 
-const ROOT = '/dsh'
+const ROOT = '/kmv'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -23,7 +23,7 @@ it('archives every file of the packages that publish ./assets/* under its unenco
   seedPackage(vfs, '@fixture/ui', { './client': './lib/client.js', [PACKAGE_ASSET_EXPORT]: PACKAGE_ASSET_EXPORT_TARGET }, {
     'lib/client.js': '',
     'lib/assets/mark-0123456789ab.svg': '<svg/>',
-    'lib/assets/icons/whale@2x-0123456789ab.png': 'png',
+    'lib/assets/icons/sample@2x-0123456789ab.png': 'png',
   })
   seedPackage(vfs, 'unexported', { '.': './lib/index.js' }, { 'lib/assets/own.svg': '<svg/>' })
   seedPackage(vfs, 'plain', undefined, { 'lib/index.js': '' })
@@ -33,7 +33,7 @@ it('archives every file of the packages that publish ./assets/* under its unenco
 
   expect(Object.fromEntries(entries.map(entry => [entry.name, new TextDecoder().decode(entry.bytes)]))).toEqual({
     'plugins/@fixture/ui/assets/mark-0123456789ab.svg': '<svg/>',
-    'plugins/@fixture/ui/assets/icons/whale@2x-0123456789ab.png': 'png',
+    'plugins/@fixture/ui/assets/icons/sample@2x-0123456789ab.png': 'png',
   })
   expect(parseTar(packPackageAssets(new MemoryVfs(), ROOT))).toEqual([])
 })
@@ -45,7 +45,7 @@ it('maps each archived file to a Blob URL under the reference and media type the
     'lib/assets/mark-0123456789ab.svg': '<svg/>',
     'lib/assets/data-0123456789ab.bin': 'raw',
     [`lib/assets/${long}`]: 'png',
-    "lib/assets/whale(2x)!'*-0123456789ab.png": 'special',
+    "lib/assets/sample(2x)!'*-0123456789ab.png": 'special',
     ...Object.fromEntries([...PACKAGE_ASSET_MEDIA_TYPES.keys()].map(extension => [`lib/assets/types/a${extension}`, extension])),
   })
   const blobs: Blob[] = []
@@ -64,7 +64,7 @@ it('maps each archived file to a Blob URL under the reference and media type the
   for (const [extension, type] of PACKAGE_ASSET_MEDIA_TYPES) {
     expect(blobOf(resolve(packageAssetReference('@fixture/ui', `types/a${extension}`)))?.type).toBe(type)
   }
-  expect(await blobOf(resolve(packageAssetReference('@fixture/ui', "whale(2x)!'*-0123456789ab.png")))?.text()).toBe('special')
+  expect(await blobOf(resolve(packageAssetReference('@fixture/ui', "sample(2x)!'*-0123456789ab.png")))?.text()).toBe('special')
   // A name whose encoded reference exceeds a ustar name segment still archives and resolves.
   expect(await blobOf(resolve(packageAssetReference('@fixture/ui', long)))?.text()).toBe('png')
   const svg = resolve('plugins/@fixture/ui/assets/mark-0123456789ab.svg')

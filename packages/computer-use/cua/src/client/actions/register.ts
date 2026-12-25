@@ -1,16 +1,16 @@
 /** Registration of the `cua` action row and its dictionaries. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-tool/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { CuaActionRow, type CuaActionRowFace, type CuaHostView } from './ActionRow.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type CuaActionLocaleKey } from './locales.ts'
+import { en, NS, type CuaActionLocaleKey } from './locales.ts'
 import { readNativePlatforms } from '../native-provider.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Action labels of `cua` calls in the conversation. */
     cuaActions: CuaActionLocaleKey
@@ -27,7 +27,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
  * @param ctx Browser plugin context providing `slots` and `locale`.
  */
 export function registerCuaActionRows(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }), 'cua-actions.dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'cua-actions.dictionaries')
   const host = createSnapshotStore<CuaHostView>({ platform: null })
   ctx.inject(['remote:pluginInventory'], (scope) => {
     let current = true

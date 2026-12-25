@@ -1,11 +1,11 @@
-# Authored composition: a conversation on a non-DeepSeek model provider, a signed-in DeepSeek account, and no
+# Authored composition: a conversation on a non-DeepSeek model provider, a signed-in Komova account, and no
 # DeepSeek API key, with automatic Search billing. The account route stays unmounted so
 # the account token goes to the default account origin.
 - id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+  name: '@komova/kmv-llm-deepseek-api-key'
   disabled: true
 
-- id: llm-deepseek-account
+- id: llm-komova-account
   disabled: true
 
 - id: plugin-package-inventory-deepseek
@@ -16,6 +16,6 @@
       name: './web-search-billing-fixture.mjs'
 
 - id: web-deepseek-api
-  name: '@deepseek-ai/dsh-web-deepseek-api'
+  name: '@komova/kmv-web-deepseek-api'
   config:
     searchBilling: auto

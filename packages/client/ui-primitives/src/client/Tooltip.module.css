@@ -13,9 +13,9 @@
   max-height: calc(100vh - 24px);
   overflow: auto;
   padding: 3px 7px;
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-tooltip-bg);
-  color: var(--dsw-alias-tooltip-label);
+  border-radius: var(--kmw-radius-sm);
+  background: var(--kmw-alias-tooltip-bg);
+  color: var(--kmw-alias-tooltip-label);
   font-size: 13px;
   line-height: 20px;
   white-space: pre-line;

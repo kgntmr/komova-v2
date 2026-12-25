@@ -1,11 +1,11 @@
 /** Execution-time authority checks for the model-facing goal tools. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { GoalView } from '@deepseek-ai/dsh-goal'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { GoalView } from '@komova/kmv-goal'
+import { KomovaError } from '@komova/kmv-llm'
+import type { Session } from '@komova/kmv-session'
+import type { ToolRunContext } from '@komova/kmv-tools'
 import type { GoalToolTurnState, OpenTurnAuthority } from './projection.ts'
 
 /** Read a Session's open-turn authority inputs at its current cursor. */
@@ -24,7 +24,7 @@ export type GoalToolAuthority =
 
 /** Throw one structured tool-policy failure. */
 function reject(message: string, code = 'GOAL_TOOL_AUTHORITY_REQUIRED'): never {
-  throw new HarnessError(message, code)
+  throw new KomovaError(message, code)
 }
 
 /**

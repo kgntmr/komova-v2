@@ -29,7 +29,7 @@ describe('isValidCordisServiceKey', () => {
 describe('findInvalidCordisServiceKeys', () => {
   it('detects dots, hyphens, slashes, and malformed colons across all Cordis declaration and access forms', () => {
     const source = `
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     'connection.authentication': unknown
     'bad-key': unknown
@@ -109,9 +109,9 @@ const plugin = { inject: ['remote.obj', 'bad-obj'], apply() {} }
     ])
   })
 
-  it('ignores valid colon-joined identifiers, template expressions, HTTP route intercepts, dsh.client manifests, UI slots, and non-Context maps', () => {
+  it('ignores valid colon-joined identifiers, template expressions, HTTP route intercepts, kmv.client manifests, UI slots, and non-Context maps', () => {
     const source = `
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     'connection:authentication': unknown
     [Context.session]: unknown
@@ -125,7 +125,7 @@ function apply(ctx: Context, slots: any, agent: any, map: Map<string, string>) {
   const b = ctx.connection.authentication
   ctx.provide(\`remote:\${name}\`, {})
   ctx.connection.rpc.intercept('/api', endpoint => endpoint, async () => ({ ok: true }))
-  const clientManifest = { platform: 'web', inject: ['@deepseek-ai/dsh-client-ui-primitives'] }
+  const clientManifest = { platform: 'web', inject: ['@komova/kmv-client-ui-primitives'] }
   const roster = [{ name: '@x/a', inject: ['@x/b'] }]
   slots.inject('conversation.chat.node', () => slots.register({ name: 'conversation.chat.node' }))
   agent.inject({ content: 'hello', source: { kind: 'a.b' } })
@@ -143,7 +143,7 @@ describe('findInvalidYamlServiceKeys', () => {
   it('detects non-conforming keys in inject, isolate, and intercept while allowing colon-joined identifiers', () => {
     const yaml = `
 - id: sample
-  name: '@deepseek-ai/demo'
+  name: '@komova/demo'
   inject: [remote, 'remote.goals', 'bad-key', 'remote:ok']
   isolate:
     connection.authentication: true
@@ -165,24 +165,24 @@ describe('findInvalidYamlServiceKeys', () => {
 - id: overlay
   insert:
     - id: inserted
-      name: '@deepseek-ai/demo'
+      name: '@komova/demo'
       inject: ['remote.goals']
 - id: preset
-  name: '@deepseek-ai/dsh-bundle-web-app'
+  name: '@komova/kmv-bundle-web-app'
   config:
     plugins:
       - id: preset-row
-        name: '@deepseek-ai/demo'
+        name: '@komova/demo'
         isolate:
           connection.authentication: true
 - id: include
-  name: '@deepseek-ai/cordis-plugin-include'
+  name: '@komova/cordis-plugin-include'
   config:
     patches:
       - id: patch-row
         insert:
           - id: nested
-            name: '@deepseek-ai/demo'
+            name: '@komova/demo'
             intercept:
               uiSession.sessionStatus: { tag: 1 }
 `
@@ -196,12 +196,12 @@ describe('findInvalidYamlServiceKeys', () => {
 
 describe('listConfigYamls', () => {
   it('discovers *.<name>.cordis.yml configs outside vendor and rejects their invalid keys', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-verify-cordis-service-keys-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-verify-cordis-service-keys-'))
     try {
       mkdirSync(join(root, 'apps', 'cli', 'config', 'examples', 'mcp-memory'), { recursive: true })
       mkdirSync(join(root, 'vendor', 'pkg'), { recursive: true })
       const yaml = `- id: demo
-  name: '@deepseek-ai/demo'
+  name: '@komova/demo'
   inject: ['remote.legacyProbe']
 `
       const file = 'apps/cli/config/examples/mcp-memory/engram.cordis.yml'

@@ -1,5 +1,5 @@
 /** Pure view inputs for the desktop onboarding flow. */
-import type { TrackProductEvent } from '@deepseek-ai/dsh-client-product-analytics/client'
+import type { TrackProductEvent } from '@komova/kmv-client-product-analytics/client'
 import type { OnboardingProgress } from '../onboarding-settings.ts'
 import type { AccountSnapshot } from './AccountSection.tsx'
 import type { PlatformPages } from './platform-pages.ts'
@@ -31,8 +31,6 @@ export interface DesktopOnboardingProps {
   update(this: void, change: OnboardingChange): Promise<boolean>
   complete(this: void, reason: 'completed' | 'skipped'): Promise<boolean>
   retry(this: void): Promise<boolean>
-  /** Active interface language selects the matching illustration artwork. */
-  locale: string
   /** Resolved palette of the active theme; selects the light or dark illustration artwork. */
   colorScheme: 'light' | 'dark'
   /** Whether the page asks for reduced motion; step changes then skip the fade-out. */

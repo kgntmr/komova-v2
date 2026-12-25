@@ -1,6 +1,6 @@
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
-import { SessionFormatError } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatArtifact, SessionFormatEvent, SessionFormatJsonValue } from '@deepseek-ai/dsh-session-format'
+import { deepEqualJson } from '@komova/kmv-util-values'
+import { SessionFormatError } from '@komova/kmv-session-format'
+import type { SessionFormatArtifact, SessionFormatEvent, SessionFormatJsonValue } from '@komova/kmv-session-format'
 import { releasedV0Record } from './validation-helpers.ts'
 import { RELEASED_V0_EVENT_DISPOSITIONS } from './dispositions.ts'
 
@@ -398,7 +398,7 @@ function isExactToolNotStartedRepair(
     && repairContent?.length === 1
     && repairContent[0]?.['type'] === 'text'
     && repairContent[0]['text']
-      === 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.'
+      === 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.'
 }
 
 function applySurface(surface: readonly number[], event: SessionFormatEvent): number[] {

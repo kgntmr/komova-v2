@@ -1,7 +1,7 @@
 /** Localized durations and relative times shown on change request cards. */
 
-import { relativeTime } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { relativeTime } from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
 import type { NS } from './locales.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
@@ -37,7 +37,7 @@ export function formatAgo(iso: string, now: number, t: Translate): string | unde
 }
 
 /**
- * Format how long ago an ISO time was in the compact form a one-line list row shows, such as 5分钟 or 2d.
+ * Format how long ago an ISO time was in the compact form a one-line list row shows, such as 5m or 2d.
  * @param iso - ISO 8601 time.
  * @param now - current epoch milliseconds.
  * @param t - forge panel copy.

@@ -1,22 +1,21 @@
-import { es, fr, de, ru, pt } from '../src/client/locales.ts'
 // @vitest-environment jsdom
 /** Section, setup-card, and hand-written editor behavior over a scripted wire face. */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Schema from '@deepseek-ai/schemastery'
+import Schema from '@komova/schemastery'
 import { auxiliaryActions } from '../src/client/AuxiliaryModels.tsx'
 import { PluginModels } from '../src/client/PluginModels.tsx'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ModelDirectoryResolver } from '@deepseek-ai/dsh-client-ui-model-selection/client'
-import type { PluginsSubject } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { ModelCatalog } from '@deepseek-ai/dsh-api-settings-controller/types'
-import { Context } from '@deepseek-ai/cordis'
-import { bindSnapshotSelector, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { ModelDirectoryResolver } from '@komova/kmv-client-ui-model-selection/client'
+import type { PluginsSubject } from '@komova/kmv-client-ui-plugin-manager/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import type { ModelCatalog } from '@komova/kmv-api-settings-controller/types'
+import { Context } from '@komova/cordis'
+import { bindSnapshotSelector, RemoteError } from '@komova/kmv-client-test-runtime'
 import type {
   CredentialInfo, RemoteResult, SettingsNamespaceView,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-api-remotes/client'
+import type { JsonValue } from '@komova/kmv-util-values'
 import {
   ModelsSection, needsSetup, providerCopy, providerTargetLabel, removeProviderProfile,
 } from '../src/client/ModelsSection.tsx'
@@ -28,7 +27,7 @@ import {
   DeepSeekModelsEditor, formatCapacity, modelDrafts, modelRowFailures, parseCapacity, validateDeepSeekModels,
 } from '../src/client/DeepSeekModelsEditor.tsx'
 import { apiKeyFailure } from '../src/client/apiKey.ts'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
+import { SettingsDescribeMirror } from '@komova/kmv-client-ui-settings/src/client/settings-mirror.ts'
 import { deriveKeyRef, ModelsSettingsStore } from '../src/client/store.ts'
 import { createModelsOperations } from '../src/client/operations.ts'
 import type { ModelsOperations } from '../src/client/operations.ts'
@@ -183,7 +182,7 @@ function wireNamespaces(): SettingsNamespaceView[] {
       revision: 4,
     },
     {
-      ns: 'llm-deepseek-account',
+      ns: 'llm-komova-account',
       schema: JSON.parse(JSON.stringify(DeepSeekConfig.toJSON())) as JsonValue,
       value: {
         baseURL: 'https://base',
@@ -456,7 +455,7 @@ describe('Auxiliary models', () => {
       ] },
     ],
     auxiliarySlots: [
-      { id: 'title', settingsNs: 'auxiliary-model-title', label: { en: 'Title', zh: '标题' }, defaultModel: 'auxiliary', defaultEffort: 'inherit' },
+      { id: 'title', settingsNs: 'auxiliary-model-title', label: { en: 'Title' }, defaultModel: 'auxiliary', defaultEffort: 'inherit' },
       { id: 'review', rowId: 'review-engine', settingsNs: 'auxiliary-model-review', label: 'Review', defaultModel: 'primary', defaultEffort: 'inherit' },
     ],
   }
@@ -826,10 +825,10 @@ describe('Auxiliary models', () => {
 
   it('retries an unavailable catalog and reports partial discovery without skipping a failed automatic candidate', async () => {
     const catalog = vi.fn(async (): Promise<RemoteResult<ModelCatalog>> => remoteOk({
-      ...options, auxiliaryAutomatic: null, failures: [{ id: 'deepseek-account', name: 'Account', message: 'offline' }],
+      ...options, auxiliaryAutomatic: null, failures: [{ id: 'komova-account', name: 'Account', message: 'offline' }],
     })).mockResolvedValueOnce(remoteFail('network', 'gateway/internal'))
     const { source } = await mount({}, catalog)
-    act(() => { source.update((state) => { state.value = { ...options, auxiliaryAutomatic: null, failures: [{ id: 'deepseek-account', name: 'Account', message: 'offline' }] } }) })
+    act(() => { source.update((state) => { state.value = { ...options, auxiliaryAutomatic: null, failures: [{ id: 'komova-account', name: 'Account', message: 'offline' }] } }) })
     const error = screen.getByRole('alert')
     expect(error.textContent).toContain('network')
     fireEvent.click(within(error).getByRole('button', { name: en.retry }))
@@ -2344,13 +2343,13 @@ describe('ModelsSection', () => {
   it('surfaces a refused credential write on the card', async () => {
     await mountFirstRun({
       set: vi.fn(() => Promise.resolve(remoteFail(
-        'credentials-local: invalid document at /home/user/.dsh/.credentials.yaml: BAD_INDENT at line 3, column 1',
+        'credentials-local: invalid document at /home/user/.kmv/.credentials.yaml: BAD_INDENT at line 3, column 1',
       ))),
     })
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     fireEvent.change(key, { target: { value: 'sk-live' } })
     fireEvent.click(screen.getByText(en.apply))
-    await screen.findByText(/invalid document at \/home\/user\/\.dsh\/\.credentials\.yaml/)
+    await screen.findByText(/invalid document at \/home\/user\/\.kmv\/\.credentials\.yaml/)
     expect(screen.queryByRole('status')).toBeNull()
   })
 
@@ -2532,12 +2531,12 @@ describe('ModelsSection', () => {
     const chevron = (title: string): string | null | undefined =>
       screen.getByRole('button', { name: title }).querySelector('[data-icon]')?.getAttribute('data-icon')
     // The chevron adds nothing to the heading's name, which stays the title.
-    expect(chevron(en.models)).toBe('dsw-icon-chevron-down-outline-regular')
-    expect(chevron(en.customized)).toBe('dsw-icon-chevron-right-outline-regular')
+    expect(chevron(en.models)).toBe('kmw-icon-chevron-down-outline-regular')
+    expect(chevron(en.customized)).toBe('kmw-icon-chevron-right-outline-regular')
     fireEvent.click(screen.getByRole('button', { name: en.models }))
     fireEvent.click(screen.getByRole('button', { name: en.customized }))
-    expect(chevron(en.models)).toBe('dsw-icon-chevron-right-outline-regular')
-    expect(chevron(en.customized)).toBe('dsw-icon-chevron-down-outline-regular')
+    expect(chevron(en.models)).toBe('kmw-icon-chevron-right-outline-regular')
+    expect(chevron(en.customized)).toBe('kmw-icon-chevron-down-outline-regular')
   })
 
   it('keeps the model list of the create card in view under a heading that does not fold', async () => {
@@ -3593,14 +3592,14 @@ it('renders the localized account row as signed in without an edit action', asyn
   const { controller } = await mountFace(scripted)
   const row = controller.store.getSnapshot().rows[0]!
   await act(async () => { controller.store.update((state) => {
-    state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'deepseek-account' } }]
+    state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'komova-account' } }]
   }) })
-  const item = screen.getByText(en.deepSeekAccount).closest('li')!
+  const item = screen.getByText(en.komovaAccount).closest('li')!
   expect(within(item).getByText(en.accountSignedIn)).toBeTruthy()
   expect(within(item).queryByText(en.edit)).toBeNull()
 })
 
-it.each([es, fr, de, ru, pt])('keeps capacity examples in translated validation messages parseable', (dictionary) => {
+it.each([en])('keeps capacity examples in translated validation messages parseable', (dictionary) => {
   for (const [key, examples] of [
     ['modelContextInvalid', ['131072', '256K', '1M']],
     ['modelMaxTokensInvalid', ['8192', '64K', '1M']],

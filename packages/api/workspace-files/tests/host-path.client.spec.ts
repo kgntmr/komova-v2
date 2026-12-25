@@ -1,8 +1,8 @@
 /** Host-resolved file identities across pending stats, reconnects, and disposal. */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
+import { sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { ChangeFeed } from '../src/client/change-feed.ts'
 import { createFileResourceProvider } from '../src/client/provider.ts'
@@ -14,7 +14,7 @@ const RELATIVE = 'linked/a b.txt'
 const ADDRESS = sessionFileAddress(SESSION, RELATIVE)
 const CANONICAL = '/host/canonical/a b.txt'
 
-function harness() {
+function komova() {
   const remote = new FakeRemote()
   remote.autoReady = false
   const changes = new ChangeFeed(remote)
@@ -39,7 +39,7 @@ function harness() {
 
 describe('Host-resolved file paths', () => {
   it('accepts Host ready before submitting the unmodified relative path without a Client Session summary', async () => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const watch = await remote.ready(0)
@@ -52,7 +52,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('does not stat an opened changes stream until the Host acknowledges its subscription', async () => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const { source } = await remote.waitForChanges(0)
@@ -67,7 +67,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it.each(['abort', 'end', 'failure', 'watch-unsupported'] as const)('settles %s before Host ready with one fallback stat unless aborted', async (ending) => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator, controller } = open()
     const first = iterator.next()
     const { source } = await remote.waitForChanges(0)
@@ -103,7 +103,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('ends without a frame when aborted during the fallback stat', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator, controller } = open()
     const first = iterator.next()
     const { source } = await remote.waitForChanges(0)
@@ -122,7 +122,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it.each(['v0', 'v1'])('re-stats complete metadata on a later ready even when the stat version is %s', async (version) => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const { source } = await remote.ready(0)
@@ -141,7 +141,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('retries a failed opening stat after reconnect ready without requiring a change frame', async () => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const { source } = await remote.ready(0)
@@ -162,7 +162,7 @@ describe('Host-resolved file paths', () => {
     ['relative', ADDRESS, RELATIVE],
     ['absolute', sessionFileAddress(SESSION, '/shortcut/a.txt'), '/shortcut/a.txt'],
   ])('filters queued and live %s changes using the Host canonical path and re-stats the input path', async (_, address, path) => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator } = open(address)
     const first = iterator.next()
     const watch = await remote.ready(0)
@@ -196,7 +196,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('recovers an initial failed stat through a target write and filters the retry backlog after binding', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const watch = await remote.ready(0)
@@ -225,7 +225,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('binds a changed canonical path after disappearance before filtering writes received during that stat', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const { source } = await remote.ready(0)
@@ -252,7 +252,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('drops a late stat after abort and waits for target stream disposal', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator, controller } = open()
     const first = iterator.next()
     const { source } = await remote.ready(0)
@@ -275,7 +275,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it('aborts while waiting for the same target predecessor to close without sending a stat', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const previous = open()
     const first = previous.iterator.next()
     await remote.ready(0)
@@ -297,7 +297,7 @@ describe('Host-resolved file paths', () => {
   })
 
   it.each([true, false])('releases an unconsumed notification follower after the first stat (success: %s)', async (ok) => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const { iterator } = open()
     const first = iterator.next()
     const { source } = await remote.ready(0)

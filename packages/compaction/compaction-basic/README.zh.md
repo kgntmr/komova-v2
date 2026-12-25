@@ -3,7 +3,7 @@ description: "面向部署场景的自动会话压缩（compaction）：用于�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-compaction-basic
+# @komova/kmv-compaction-basic
 
 [English](README.md) | 中文
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在已提供 LLM（大语言模型）、会话存储与 token 测量的组合中挂载本包，即可获得自动会话压缩。随附 `dsh` 基础配置默认启用它；需要控制压缩发生的时机时请显式挂载。
+在已提供 LLM（大语言模型）、会话存储与 token 测量的组合中挂载本包，即可获得自动会话压缩。随附 `kmv` 基础配置默认启用它；需要控制压缩发生的时机时请显式挂载。
 
 ### 你会得到什么
 
@@ -36,17 +36,17 @@ kind: "package-reference"
 挂载会话存储、token 测量、可选修剪器、本后端，以及可选的按需命令：
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-store'
-- name: '@deepseek-ai/dsh-token-meter'
-- name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-- name: '@deepseek-ai/dsh-compaction-basic'
-- name: '@deepseek-ai/dsh-command-compact'
+- name: '@komova/kmv-session-store'
+- name: '@komova/kmv-token-meter'
+- name: '@komova/kmv-compaction-tool-result-pruner'
+- name: '@komova/kmv-compaction-basic'
+- name: '@komova/kmv-command-compact'
 ```
 
 你可以通过观察会话越过本来会溢出的位置继续工作、以及运行 `/compact` 立即压缩一次来确认成功。如果组合缺少 LLM、会话存储、会话投影或 token 测量，插件会加载失败。同一个后端可以服务上下文大小不同的模型；用按模型覆盖为每条路由设置各自的阈值与引用对话预算：
 
 ```yaml
-- name: '@deepseek-ai/dsh-compaction-basic'
+- name: '@komova/kmv-compaction-basic'
   config:
     thresholdRatio: 0.8
     quoteRatio: 0.16
@@ -61,7 +61,7 @@ kind: "package-reference"
 
 ### 调整压缩开始的时机
 
-所有设置都可选。设上下文窗口为 `W`、生效请求输出上限为 `O`、余量为 `B`，默认触发阈值为 `floor(min(W × 0.8, W − O − B))`，其中 `B = 65,536` tokens。检查点引用的近期对话最多为 `min(32,768, floor(W × 0.16))` tokens；设置 `retainTail: true` 后，改为把最新的、占 `W − O` 16% 的消息作为原始消息保留在检查点之后。下表列出全部设置；生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-compaction-basic)还包含字段类型。
+所有设置都可选。设上下文窗口为 `W`、生效请求输出上限为 `O`、余量为 `B`，默认触发阈值为 `floor(min(W × 0.8, W − O − B))`，其中 `B = 65,536` tokens。检查点引用的近期对话最多为 `min(32,768, floor(W × 0.16))` tokens；设置 `retainTail: true` 后，改为把最新的、占 `W − O` 16% 的消息作为原始消息保留在检查点之后。下表列出全部设置；生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-compaction-basic)还包含字段类型。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -99,7 +99,7 @@ kind: "package-reference"
 
 摘要请求带着它要替换的历史，因此可能超出撰写摘要的模型的容量，例如该模型的上下文窗口比会话切换到的模型更小。发送之前，引擎先估算请求的输入，并把摘要输出上限设为 `min(maxTokens, room − margin)`：`room` 是摘要模型的上下文窗口减去这份输入，`margin` 是 `room` 的四分之一、最多 32,768 tokens，因为输入只是估算值，所以留出这部分。上限低于 `minSummaryTokens` 时，请求不会发出。
 
-遇到这种情况，或提供方以过长为由拒绝了已发出的请求时，同一次压缩会改发更小的请求。第一步只做一次：把每个长度超过 `summaryToolResultLimits.thresholdChars` 的工具结果截去中段，而且只改请求，会话中的这些结果保持完整，直到检查点替换它们。这一步需要挂载 `dsh-compaction-tool-result-pruner`；没有挂载，或没有结果达到这个长度时，跳过这次请求。第二步最多做 `maxSummaryOmissions` 次：从请求中去掉最旧的消息，只保留预算放得下的最新消息；预算是仍能留出 `minSummaryTokens` 输出的最大输入，提供方拒绝时则取被拒请求估算值的一半。历史开头已有的检查点始终留在请求中。截断可以落在任何不拆开工具调用与其结果的位置。保留的消息不以用户消息开头时，请求会在它们之前加一条固定的用户消息，说明更早的消息已省略，因为有些提供方不接受不以用户消息开头的对话；这条消息只存在于请求中。
+遇到这种情况，或提供方以过长为由拒绝了已发出的请求时，同一次压缩会改发更小的请求。第一步只做一次：把每个长度超过 `summaryToolResultLimits.thresholdChars` 的工具结果截去中段，而且只改请求，会话中的这些结果保持完整，直到检查点替换它们。这一步需要挂载 `kmv-compaction-tool-result-pruner`；没有挂载，或没有结果达到这个长度时，跳过这次请求。第二步最多做 `maxSummaryOmissions` 次：从请求中去掉最旧的消息，只保留预算放得下的最新消息；预算是仍能留出 `minSummaryTokens` 输出的最大输入，提供方拒绝时则取被拒请求估算值的一半。历史开头已有的检查点始终留在请求中。截断可以落在任何不拆开工具调用与其结果的位置。保留的消息不以用户消息开头时，请求会在它们之前加一条固定的用户消息，说明更早的消息已省略，因为有些提供方不接受不以用户消息开头的对话；这条消息只存在于请求中。
 
 无论请求去掉了什么，检查点都会替换全部已回答的历史，引用的对话也取自全部历史，包括摘要没有读到的部分。只剩最新的消息仍放不下，或丢弃次数用完时，压缩失败，会话保持不变。
 
@@ -119,11 +119,11 @@ kind: "package-reference"
 
 ### 通过 /compact 按需压缩
 
-挂载 `dsh-command-compact` 后，在聊天 UI 中输入 `/compact` 即可立即压缩，即使未达到压力阈值。命令会报告压缩了多少历史项以及估算节省的 token 数。当 agent 正在轮次中或压缩已在运行时，`/compact` 会报告压缩暂不可用；运行期间你发送的提示词会被接受，并在压缩结束后才开始。
+挂载 `kmv-command-compact` 后，在聊天 UI 中输入 `/compact` 即可立即压缩，即使未达到压力阈值。命令会报告压缩了多少历史项以及估算节省的 token 数。当 agent 正在轮次中或压缩已在运行时，`/compact` 会报告压缩暂不可用；运行期间你发送的提示词会被接受，并在压缩结束后才开始。
 
 ### 修剪超大工具输出
 
-在本包之前挂载 `dsh-compaction-tool-result-pruner`，即可在压缩过程中修剪超大工具结果。修剪不发起模型调用，并可能完全省去摘要：当修剪后的对话在阈值之内时，压缩会跳过摘要。修剪只在压缩触发条件满足后运行——低于压力的对话绝不会被触碰。
+在本包之前挂载 `kmv-compaction-tool-result-pruner`，即可在压缩过程中修剪超大工具结果。修剪不发起模型调用，并可能完全省去摘要：当修剪后的对话在阈值之内时，压缩会跳过摘要。修剪只在压缩触发条件满足后运行——低于压力的对话绝不会被触碰。
 
 -----
 
@@ -185,7 +185,7 @@ kind: "package-reference"
 | [`src/config.ts`](src/config.ts) | 加载时验证与路由模型策略解析 |
 | [`src/types.ts`](src/types.ts) | `BasicCompactionConfig` 与已解析策略词汇 |
 
-包根入口的类型声明将 `compaction` 添加到 `LlmRequestPurposeMap`。直接构造压缩请求的调用方使用 `import type {} from '@deepseek-ai/dsh-compaction-basic'`，使 `GenerateOptions.purpose` 包含该键。
+包根入口的类型声明将 `compaction` 添加到 `LlmRequestPurposeMap`。直接构造压缩请求的调用方使用 `import type {} from '@komova/kmv-compaction-basic'`，使 `GenerateOptions.purpose` 包含该键。
 
 </details>
 
@@ -201,7 +201,7 @@ kind: "package-reference"
 - [工具结果修剪器](../compaction-tool-result-pruner/README.zh.md)——先修剪超大工具输出的可选配套工具。
 - [人类 /compact 命令](../command-compact/README.zh.md)——无需等待压力的按需压缩。
 - [Token meter](../../llm/token-meter/README.zh.md)——决定何时压缩的测量服务。
-- [生成配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-compaction-basic)——每个受支持配置字段及其源声明。
+- [生成配置目录](../../../docs/config-catalog.zh.md#komovakmv-compaction-basic)——每个受支持配置字段及其源声明。
 
 -----
 

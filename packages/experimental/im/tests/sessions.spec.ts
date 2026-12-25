@@ -1,7 +1,7 @@
 /** `ctx.im.sessions`: records, durable delivery, reset/stop/setChat/of, ephemeral disposal and restart recovery. */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { h } from '@deepseek-ai/cordis-plugin-im-core'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { h } from '@komova/cordis-plugin-im-core'
+import { SessionId } from '@komova/kmv-session'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImMessage, type ImSessionSpec,
@@ -11,13 +11,13 @@ import { sessionIdOf } from '../src/hosting.ts'
 import { deliveryMessageId } from '../src/sessions.ts'
 import {
   boot, cleanRoots, COMPOSITION, delivery, insertions, messagesDelivery, recovered, storedDeliveryIds,
-  tamperDeliveries, type SessionsHarness,
-} from './support/sessions-harness.ts'
+  tamperDeliveries, type SessionsKomova,
+} from './support/sessions-komova.ts'
 
-const open: SessionsHarness[] = []
+const open: SessionsKomova[] = []
 
 afterEach(async () => {
-  for (const harness of open.splice(0)) await harness.close()
+  for (const komova of open.splice(0)) await komova.close()
 })
 
 afterAll(async () => {
@@ -58,26 +58,26 @@ function spec(patch: Omit<Partial<ImSessionSpec>, 'chat'> & { chat?: ImChatKey |
 }
 
 /** Boot a host and remember it for teardown. */
-async function booted(options: Parameters<typeof boot>[0] = {}): Promise<SessionsHarness> {
-  const harness = await boot(options)
-  open.push(harness)
-  return harness
+async function booted(options: Parameters<typeof boot>[0] = {}): Promise<SessionsKomova> {
+  const komova = await boot(options)
+  open.push(komova)
+  return komova
 }
 
 describe('ImSessions records', () => {
   it('creates a session once per key and reports it through im/session/created', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
 
-    expect(record.sessionId).toBe(harness.host.get(record.key)?.sessionId)
+    expect(record.sessionId).toBe(komova.host.get(record.key)?.sessionId)
     expect(record.generation).toBe(0)
     expect(record.key).toBe(`conv:${CHAT.key}`)
     expect(record.owner).toBe('conversation')
     expect(record.chat).toBe(CHAT.key)
-    expect(harness.created).toEqual([record])
-    expect(harness.host.get(record.sessionId)).toBe(record)
+    expect(komova.created).toEqual([record])
+    expect(komova.host.get(record.sessionId)).toBe(record)
 
-    const again = await harness.host.ensure(spec({
+    const again = await komova.host.ensure(spec({
       composition: { ...COMPOSITION, model: 'other' },
       output: 'summary',
       meta: { tag: 'v1' },
@@ -87,58 +87,58 @@ describe('ImSessions records', () => {
     expect(again.composition.model).toBe('other')
     expect(again.output).toBe('summary')
     expect(again.meta).toEqual({ tag: 'v1' })
-    expect(harness.created).toEqual([record])
-    expect(harness.host.get('nope')).toBeUndefined()
+    expect(komova.created).toEqual([record])
+    expect(komova.host.get('nope')).toBeUndefined()
   })
 
   it('rejects a foreign owner, a blank key and an occupied session id', async () => {
-    const harness = await booted()
-    await harness.host.ensure(spec())
-    await expect(harness.host.ensure(spec({ owner: 'tasks' }))).rejects.toThrow(ImError)
-    await expect(harness.host.ensure(spec({ owner: 'tasks' }))).rejects.toThrow(/belongs to conversation/)
-    await expect(harness.host.ensure(spec({ key: ' ' }))).rejects.toThrow(/nonempty key and owner/)
+    const komova = await booted()
+    await komova.host.ensure(spec())
+    await expect(komova.host.ensure(spec({ owner: 'tasks' }))).rejects.toThrow(ImError)
+    await expect(komova.host.ensure(spec({ owner: 'tasks' }))).rejects.toThrow(/belongs to conversation/)
+    await expect(komova.host.ensure(spec({ key: ' ' }))).rejects.toThrow(/nonempty key and owner/)
 
-    const taken = await harness.host.ensure(spec({ key: 'task:taken' }))
+    const taken = await komova.host.ensure(spec({ key: 'task:taken' }))
     // A session with the derived id already exists outside the IM store.
-    await harness.ctx.agents.create({ sessionId: taken.sessionId })
-    await expect(harness.host.reset(taken.key, 'test')).resolves.toBe(taken.sessionId)
-    const fresh = harness.host.get(taken.key)!
+    await komova.ctx.agents.create({ sessionId: taken.sessionId })
+    await expect(komova.host.reset(taken.key, 'test')).resolves.toBe(taken.sessionId)
+    const fresh = komova.host.get(taken.key)!
     expect(fresh.sessionId).not.toBe(taken.sessionId)
   })
 
   it('lists sessions by owner, chat and parent and answers forChat', async () => {
-    const harness = await booted()
-    const conversation = await harness.host.ensure(spec())
-    const task = await harness.host.ensure(spec({
+    const komova = await booted()
+    const conversation = await komova.host.ensure(spec())
+    const task = await komova.host.ensure(spec({
       key: 'task:1', owner: 'tasks', parent: conversation.sessionId, chat: CHAT.key,
     }))
-    const other = await harness.host.ensure(spec({ key: 'oneshot:1', owner: 'oneshot', chat: undefined }))
+    const other = await komova.host.ensure(spec({ key: 'oneshot:1', owner: 'oneshot', chat: undefined }))
 
-    expect(harness.host.list().map(record => record.key)).toEqual([conversation.key, task.key, other.key])
-    expect(harness.host.list({ owner: 'tasks' })).toEqual([task])
-    expect(harness.host.list({ parent: conversation.sessionId })).toEqual([task])
-    expect(harness.host.forChat(CHAT.key).map(record => record.key)).toEqual([conversation.key, task.key])
-    expect(harness.host.list({ chat: ImChatKey('fake:bot', 'elsewhere') })).toEqual([])
+    expect(komova.host.list().map(record => record.key)).toEqual([conversation.key, task.key, other.key])
+    expect(komova.host.list({ owner: 'tasks' })).toEqual([task])
+    expect(komova.host.list({ parent: conversation.sessionId })).toEqual([task])
+    expect(komova.host.forChat(CHAT.key).map(record => record.key)).toEqual([conversation.key, task.key])
+    expect(komova.host.list({ chat: ImChatKey('fake:bot', 'elsewhere') })).toEqual([])
   })
 
   it('rewrites the default chat through setChat', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const other = ImChatKey('fake:bot', 'other')
-    expect(harness.host.forChat(other)).toEqual([])
+    expect(komova.host.forChat(other)).toEqual([])
 
-    const updated = await harness.host.setChat(record.sessionId, other)
+    const updated = await komova.host.setChat(record.sessionId, other)
     expect(updated.chat).toBe(other)
-    expect(harness.host.forChat(CHAT.key)).toEqual([])
-    expect(harness.host.forChat(other)).toEqual([harness.host.get(record.key)])
-    expect(harness.host.get(record.key)?.chat).toBe(other)
+    expect(komova.host.forChat(CHAT.key)).toEqual([])
+    expect(komova.host.forChat(other)).toEqual([komova.host.get(record.key)])
+    expect(komova.host.get(record.key)?.chat).toBe(other)
 
-    const cleared = await harness.host.setChat(record.key, undefined)
+    const cleared = await komova.host.setChat(record.key, undefined)
     expect(cleared.chat).toBeUndefined()
     expect('chat' in cleared).toBe(false)
-    expect(harness.host.forChat(other)).toEqual([])
+    expect(komova.host.forChat(other)).toEqual([])
 
-    await expect(harness.host.setChat('missing', other)).rejects.toThrow(/No IM session missing is hosted/)
+    await expect(komova.host.setChat('missing', other)).rejects.toThrow(/No IM session missing is hosted/)
   })
 
   it('rejects v1 im_sessions units and strips unknown fields on v2 rows without fabricating chat', async () => {
@@ -176,11 +176,11 @@ describe('ImSessions records', () => {
   })
 
   it('refuses a session id that exists outside the IM store', async () => {
-    const harness = await booted()
-    await harness.ctx.agents.create({ sessionId: sessionIdOf('task:occupied', 0) })
-    await expect(harness.host.ensure(spec({ key: 'task:occupied', owner: 'tasks' })))
+    const komova = await booted()
+    await komova.ctx.agents.create({ sessionId: sessionIdOf('task:occupied', 0) })
+    await expect(komova.host.ensure(spec({ key: 'task:occupied', owner: 'tasks' })))
       .rejects.toThrow(/already exists outside the IM store/)
-    expect(harness.host.get('task:occupied')).toBeUndefined()
+    expect(komova.host.get('task:occupied')).toBeUndefined()
   })
 
   it('refuses a session id a durable log already owns', async () => {
@@ -198,270 +198,270 @@ describe('ImSessions records', () => {
   })
 
   it('resolves the hosted session of a calling agent through its parents', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    expect(harness.host.of(record.sessionId)).toBe(harness.host.get(record.key))
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    expect(komova.host.of(record.sessionId)).toBe(komova.host.get(record.key))
 
-    const child = await harness.ctx.agents.create({
+    const child = await komova.ctx.agents.create({
       sessionId: SessionId('child-1'), meta: { parentSession: record.sessionId, origin: 'subagent' },
     })
-    expect(harness.host.of(child.agent.session.id)).toBe(harness.host.get(record.key))
-    expect(harness.host.of(SessionId('unknown'))).toBeUndefined()
+    expect(komova.host.of(child.agent.session.id)).toBe(komova.host.get(record.key))
+    expect(komova.host.of(SessionId('unknown'))).toBeUndefined()
 
     // An ordinary fork that retained its source id was never delegated the source's chat.
-    const fork = await harness.ctx.agents.create({
+    const fork = await komova.ctx.agents.create({
       sessionId: SessionId('fork-1'), meta: { parentSession: record.sessionId },
     })
-    expect(harness.host.of(fork.agent.session.id)).toBeUndefined()
+    expect(komova.host.of(fork.agent.session.id)).toBeUndefined()
 
     // A side conversation of a hosted session, and its own subagents, take no chat from the source.
-    const side = await harness.ctx.agents.create({
+    const side = await komova.ctx.agents.create({
       sessionId: SessionId('side-1'), meta: { parentSession: record.sessionId, origin: 'side' },
     })
-    const sideChild = await harness.ctx.agents.create({
+    const sideChild = await komova.ctx.agents.create({
       sessionId: SessionId('side-child-1'), meta: { parentSession: side.agent.session.id, origin: 'subagent' },
     })
-    expect(harness.host.of(side.agent.session.id)).toBeUndefined()
-    expect(harness.host.of(sideChild.agent.session.id)).toBeUndefined()
+    expect(komova.host.of(side.agent.session.id)).toBeUndefined()
+    expect(komova.host.of(sideChild.agent.session.id)).toBeUndefined()
 
     // A parent cycle terminates instead of looping forever.
-    await harness.ctx.agents.create({ sessionId: SessionId('loop-a'), meta: { parentSession: SessionId('loop-b'), origin: 'subagent' } })
-    await harness.ctx.agents.create({ sessionId: SessionId('loop-b'), meta: { parentSession: SessionId('loop-a'), origin: 'subagent' } })
-    expect(harness.host.of(SessionId('loop-a'))).toBeUndefined()
+    await komova.ctx.agents.create({ sessionId: SessionId('loop-a'), meta: { parentSession: SessionId('loop-b'), origin: 'subagent' } })
+    await komova.ctx.agents.create({ sessionId: SessionId('loop-b'), meta: { parentSession: SessionId('loop-a'), origin: 'subagent' } })
+    expect(komova.host.of(SessionId('loop-a'))).toBeUndefined()
   })
 })
 
 describe('delivery', () => {
   it('delivers a follow-up into the real agent loop and records the trigger', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const trigger = message('hello there')
 
-    await harness.host.deliver(record.key, { id: 'evt-1', mode: 'followup', content: [trigger], trigger, media: true })
-    const agent = await harness.host.agent(record.sessionId)
+    await komova.host.deliver(record.key, { id: 'evt-1', mode: 'followup', content: [trigger], trigger, media: true })
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
 
-    expect(harness.model.requests).toHaveLength(1)
-    expect(harness.model.promptText(0)).toContain('hello there')
-    expect(harness.formats).toEqual([{ messages: [trigger], options: { media: true } }])
-    expect(harness.host.trigger(record.sessionId)).toBe(trigger)
-    const inserted = await insertions(harness, record.sessionId)
+    expect(komova.model.requests).toHaveLength(1)
+    expect(komova.model.promptText(0)).toContain('hello there')
+    expect(komova.formats).toEqual([{ messages: [trigger], options: { media: true } }])
+    expect(komova.host.trigger(record.sessionId)).toBe(trigger)
+    const inserted = await insertions(komova, record.sessionId)
     expect(inserted.map(item => item.id)).toEqual([deliveryMessageId(record.sessionId, 'evt-1')])
     expect(inserted[0]?.source).toEqual({ kind: 'im', form: 'relay' })
-    expect(harness.host.pendingDeliveries()).toBe(0)
-    expect((harness.host.get(record.key)?.lastActiveAt ?? 0) >= record.createdAt).toBe(true)
+    expect(komova.host.pendingDeliveries()).toBe(0)
+    expect((komova.host.get(record.key)?.lastActiveAt ?? 0) >= record.createdAt).toBe(true)
   })
 
   it('steers a running turn and injects context without waking the agent', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const trigger = message('first turn')
 
     // A turn that stays open: the follow-up wakes the driver, the steering joins the next step.
-    const release = harness.model.gate()
-    await harness.host.deliver(record.key, { id: 'evt-a', mode: 'followup', content: [trigger], trigger })
-    const agent = await harness.host.agent(record.sessionId)
-    await harness.model.hold?.entered.promise
-    await harness.host.deliver(record.key, delivery('steer', 'steered'))
+    const release = komova.model.gate()
+    await komova.host.deliver(record.key, { id: 'evt-a', mode: 'followup', content: [trigger], trigger })
+    const agent = await komova.host.agent(record.sessionId)
+    await komova.model.hold?.entered.promise
+    await komova.host.deliver(record.key, delivery('steer', 'steered'))
     expect(agent.inbox.nextStep.map(item => item.content)).toEqual([[{ type: 'text', text: 'steered' }]])
     release()
     await agent.whenIdle()
-    expect(harness.model.requests).toHaveLength(2)
-    expect(harness.model.promptText(1)).toContain('steered')
+    expect(komova.model.requests).toHaveLength(2)
+    expect(komova.model.promptText(1)).toContain('steered')
 
     // Inject alone never wakes an idle agent; the next follow-up carries it to the model.
-    await harness.host.deliver(record.key, delivery('inject', 'background'))
+    await komova.host.deliver(record.key, delivery('inject', 'background'))
     await Promise.resolve()
-    expect(harness.model.requests).toHaveLength(2)
+    expect(komova.model.requests).toHaveLength(2)
     expect(agent.inbox.nextStep.map(item => item.content)).toEqual([[{ type: 'text', text: 'background' }]])
-    expect(harness.host.trigger(record.sessionId)).toBe(trigger)
+    expect(komova.host.trigger(record.sessionId)).toBe(trigger)
 
-    await harness.host.deliver(record.key, delivery('followup', 'second'))
+    await komova.host.deliver(record.key, delivery('followup', 'second'))
     await agent.whenIdle()
-    expect(harness.model.requests).toHaveLength(3)
-    expect(harness.model.promptText(2)).toContain('background')
+    expect(komova.model.requests).toHaveLength(3)
+    expect(komova.model.promptText(2)).toContain('background')
   })
 
   it('formats message content through the formatter and rejects unknown targets', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const trigger = message('from the chat')
-    await harness.host.deliver(record.sessionId, messagesDelivery('followup', [trigger]))
-    const agent = await harness.host.agent(record.sessionId)
+    await komova.host.deliver(record.sessionId, messagesDelivery('followup', [trigger]))
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
 
-    expect(harness.formats).toHaveLength(1)
-    expect(harness.model.promptText(0)).toContain('from the chat')
+    expect(komova.formats).toHaveLength(1)
+    expect(komova.model.promptText(0)).toContain('from the chat')
     // No explicit trigger: the delivery quotes the message it delivered last, so nothing is stored twice.
-    expect(harness.host.trigger(record.sessionId)).toBe(trigger)
-    await expect(harness.host.deliver('missing', delivery('followup', 'x'))).rejects.toThrow(/No IM session missing is hosted/)
+    expect(komova.host.trigger(record.sessionId)).toBe(trigger)
+    await expect(komova.host.deliver('missing', delivery('followup', 'x'))).rejects.toThrow(/No IM session missing is hosted/)
   })
 
   it('caps one delivery by the configured byte limit', async () => {
-    const harness = await booted({ config: { maxInputBytes: 200 } })
-    const record = await harness.host.ensure(spec())
-    await expect(harness.host.deliver(record.key, delivery('followup', 'x'.repeat(400)))).rejects.toThrow(
+    const komova = await booted({ config: { maxInputBytes: 200 } })
+    const record = await komova.host.ensure(spec())
+    await expect(komova.host.deliver(record.key, delivery('followup', 'x'.repeat(400)))).rejects.toThrow(
       /exceeds the configured byte limit/,
     )
-    expect(harness.host.pendingDeliveries()).toBe(0)
+    expect(komova.host.pendingDeliveries()).toBe(0)
   })
 
   it('delivers one message once when the same delivery id arrives twice', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
 
-    await harness.host.deliver(record.key, delivery('followup', 'once', 'evt-dup'))
-    await harness.host.deliver(record.key, delivery('followup', 'once', 'evt-dup'))
-    const agent = await harness.host.agent(record.sessionId)
+    await komova.host.deliver(record.key, delivery('followup', 'once', 'evt-dup'))
+    await komova.host.deliver(record.key, delivery('followup', 'once', 'evt-dup'))
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
 
-    expect(harness.model.requests).toHaveLength(1)
-    expect(await insertions(harness, record.sessionId)).toHaveLength(1)
+    expect(komova.model.requests).toHaveLength(1)
+    expect(await insertions(komova, record.sessionId)).toHaveLength(1)
   })
 
   it('collapses concurrent deliveries of one intent', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const racing = delivery('followup', 'racing', 'evt-race')
 
-    await Promise.all([harness.host.deliver(record.key, racing), harness.host.deliver(record.key, racing)])
-    const agent = await harness.host.agent(record.sessionId)
+    await Promise.all([komova.host.deliver(record.key, racing), komova.host.deliver(record.key, racing)])
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
 
-    expect(harness.host.pendingDeliveries()).toBe(0)
-    expect(harness.model.requests).toHaveLength(1)
-    expect(await insertions(harness, record.sessionId)).toHaveLength(1)
+    expect(komova.host.pendingDeliveries()).toBe(0)
+    expect(komova.model.requests).toHaveLength(1)
+    expect(await insertions(komova, record.sessionId)).toHaveLength(1)
   })
 
   it('keeps a default chat update committed while an admission awaits the formatter', async () => {
-    const harness = await booted()
+    const komova = await booted()
     const other = ImChatKey('fake:bot', 'other')
-    await harness.host.ensure(spec())
+    await komova.host.ensure(spec())
 
-    const hold = harness.holdFormat()
-    const admitting = harness.host.deliver(`conv:${CHAT.key}`, messagesDelivery('steer', [message('first')]))
+    const hold = komova.holdFormat()
+    const admitting = komova.host.deliver(`conv:${CHAT.key}`, messagesDelivery('steer', [message('first')]))
     await hold.entered
 
     // A chat reassignment lands while the first admission is still inside the formatter.
-    await harness.host.setChat(`conv:${CHAT.key}`, other)
+    await komova.host.setChat(`conv:${CHAT.key}`, other)
     hold.release()
     await admitting
 
     // The admission's own write must keep the default chat that landed while it awaited.
-    expect(harness.host.get(`conv:${CHAT.key}`)?.chat).toBe(other)
+    expect(komova.host.get(`conv:${CHAT.key}`)?.chat).toBe(other)
   })
 
   it('retries a recorded intent whose first admission failed', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     const stuck = messagesDelivery('followup', [message('retry me')])
-    harness.failFormat()
-    await expect(harness.host.deliver(record.key, stuck)).rejects.toThrow(/format offline/)
-    await expect(harness.host.deliver(record.key, stuck)).rejects.toThrow(/format offline/)
-    expect(harness.host.pendingDeliveries()).toBe(1)
+    komova.failFormat()
+    await expect(komova.host.deliver(record.key, stuck)).rejects.toThrow(/format offline/)
+    await expect(komova.host.deliver(record.key, stuck)).rejects.toThrow(/format offline/)
+    expect(komova.host.pendingDeliveries()).toBe(1)
 
-    harness.healFormat()
-    await harness.host.deliver(record.key, stuck)
-    const agent = await harness.host.agent(record.sessionId)
+    komova.healFormat()
+    await komova.host.deliver(record.key, stuck)
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
-    expect(harness.host.pendingDeliveries()).toBe(0)
-    expect(await insertions(harness, record.sessionId)).toHaveLength(1)
+    expect(komova.host.pendingDeliveries()).toBe(0)
+    expect(await insertions(komova, record.sessionId)).toHaveLength(1)
   })
 
   it('ignores an admission whose delivery record is already gone', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     // A reset discards pending intents while one of their admissions is still queued.
-    await expect(harness.host.admit(record.sessionId, `${record.sessionId}|gone`)).resolves.toBeUndefined()
-    expect(harness.model.requests).toEqual([])
+    await expect(komova.host.admit(record.sessionId, `${record.sessionId}|gone`)).resolves.toBeUndefined()
+    expect(komova.model.requests).toEqual([])
   })
 })
 
 describe('stop', () => {
   it('cancels a running turn and reports nothing to stop otherwise', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    expect(await harness.host.stop(record.key)).toBe(false)
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    expect(await komova.host.stop(record.key)).toBe(false)
 
-    const release = harness.model.gate()
-    await harness.host.deliver(record.key, delivery('followup', 'long'))
-    const agent = await harness.host.agent(record.sessionId)
-    await harness.model.hold?.entered.promise
-    expect(await harness.host.stop(record.sessionId)).toBe(true)
+    const release = komova.model.gate()
+    await komova.host.deliver(record.key, delivery('followup', 'long'))
+    const agent = await komova.host.agent(record.sessionId)
+    await komova.model.hold?.entered.promise
+    expect(await komova.host.stop(record.sessionId)).toBe(true)
     release()
     await agent.whenIdle()
     expect(agent.status).toBe('idle')
-    expect(await harness.host.stop(record.key)).toBe(false)
-    await expect(harness.host.stop('missing')).rejects.toThrow(/No IM session missing is hosted/)
+    expect(await komova.host.stop(record.key)).toBe(false)
+    await expect(komova.host.stop('missing')).rejects.toThrow(/No IM session missing is hosted/)
   })
 })
 
 describe('reset', () => {
   it('bumps the generation, reports im/session/reset and disposes the live agent', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    await harness.host.deliver(record.key, delivery('followup', 'hi'))
-    const agent = await harness.host.agent(record.sessionId)
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    await komova.host.deliver(record.key, delivery('followup', 'hi'))
+    const agent = await komova.host.agent(record.sessionId)
     await agent.whenIdle()
 
-    await harness.host.reset(record.key, 'user asked')
+    await komova.host.reset(record.key, 'user asked')
 
-    const after = harness.host.get(record.key)!
+    const after = komova.host.get(record.key)!
     expect(after.sessionId).not.toBe(record.sessionId)
     expect(after.generation).toBe(1)
-    expect(harness.resets.map(entry => [entry.record.sessionId, entry.record.generation, entry.reason]))
+    expect(komova.resets.map(entry => [entry.record.sessionId, entry.record.generation, entry.reason]))
       .toEqual([[record.sessionId, 0, 'user asked']])
-    expect(harness.created.map(entry => entry.sessionId)).toEqual([record.sessionId, after.sessionId])
-    expect(harness.host.get(record.sessionId)).toBeUndefined()
-    expect(harness.agents.live(record.sessionId)).toBeUndefined()
-    expect(harness.ctx.agents.get(record.sessionId)).toBeUndefined()
+    expect(komova.created.map(entry => entry.sessionId)).toEqual([record.sessionId, after.sessionId])
+    expect(komova.host.get(record.sessionId)).toBeUndefined()
+    expect(komova.agents.live(record.sessionId)).toBeUndefined()
+    expect(komova.ctx.agents.get(record.sessionId)).toBeUndefined()
 
     // The next ensure() keeps the fresh generation and its agent is a brand-new session.
-    const ensured = await harness.host.ensure(spec())
+    const ensured = await komova.host.ensure(spec())
     expect(ensured.sessionId).toBe(after.sessionId)
-    const fresh = await harness.host.agent(ensured.sessionId)
+    const fresh = await komova.host.agent(ensured.sessionId)
     expect(fresh.session.id).toBe(after.sessionId)
     expect(fresh.session.snapshotEvents()).toEqual([])
 
-    await harness.host.reset('unknown', 'nothing')
-    expect(harness.resets).toHaveLength(1)
+    await komova.host.reset('unknown', 'nothing')
+    expect(komova.resets).toHaveLength(1)
   })
 
   it('drops undelivered intents of the old generation', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    harness.failFormat()
-    await expect(harness.host.deliver(record.key, messagesDelivery('followup', [message('stuck')])))
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    komova.failFormat()
+    await expect(komova.host.deliver(record.key, messagesDelivery('followup', [message('stuck')])))
       .rejects.toThrow(/format offline/)
-    expect(harness.host.pendingDeliveries()).toBe(1)
+    expect(komova.host.pendingDeliveries()).toBe(1)
 
-    await harness.host.reset(record.key, 'restart')
-    expect(harness.host.pendingDeliveries()).toBe(0)
+    await komova.host.reset(record.key, 'restart')
+    expect(komova.host.pendingDeliveries()).toBe(0)
   })
 
   it('never lets a delivery that races the reset write the replaced generation back', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     // Hold the dispose: the reset owns the session's serial chain while a delivery arrives from another chat.
-    const dispose = harness.agents.dispose.bind(harness.agents)
+    const dispose = komova.agents.dispose.bind(komova.agents)
     let release = (): void => {}
     const held = new Promise<void>((resolve) => { release = resolve })
-    const slow = vi.spyOn(harness.agents, 'dispose').mockImplementation(async (sessionId) => {
+    const slow = vi.spyOn(komova.agents, 'dispose').mockImplementation(async (sessionId) => {
       await held
       await dispose(sessionId)
     })
 
-    const resetting = harness.host.reset(record.key, '/clear')
+    const resetting = komova.host.reset(record.key, '/clear')
     await vi.waitFor(() => { expect(slow).toHaveBeenCalled() })
-    const racing = harness.host.deliver(record.key, delivery('followup', 'from the other chat'))
+    const racing = komova.host.deliver(record.key, delivery('followup', 'from the other chat'))
     release()
 
     // The intent belongs to a generation that is gone: it is refused (the caller re-delivers) and forgotten.
     await expect(racing).rejects.toThrow(/discarded by a session reset|no longer hosted/)
     await resetting
-    expect(harness.host.get(record.key)!.generation).toBe(1)
-    expect(harness.host.get(record.sessionId)).toBeUndefined()
-    expect(harness.host.pendingDeliveries()).toBe(0)
+    expect(komova.host.get(record.key)!.generation).toBe(1)
+    expect(komova.host.get(record.sessionId)).toBeUndefined()
+    expect(komova.host.pendingDeliveries()).toBe(0)
     slow.mockRestore()
   })
 
@@ -530,36 +530,36 @@ describe('reset', () => {
   })
 
   it('finishes an interrupted reset on replay without advancing a second time', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
 
     // Fail `save(next)` once right after the `resets` receipt commits, leaving generation 0 in `sessions`.
     let failSessionWrite = true
-    harness.ctx.on('domain/changed', (change) => {
+    komova.ctx.on('domain/changed', (change) => {
       if (failSessionWrite && change.domain === 'im_sessions' && change.table === 'resets') {
         failSessionWrite = false
-        harness.pool.failNextWrites = 1
+        komova.pool.failNextWrites = 1
       }
     })
 
-    await expect(harness.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 0 }))
+    await expect(komova.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 0 }))
       .rejects.toThrow()
-    expect(harness.host.get(record.key)?.generation).toBe(0)
-    expect(harness.resets).toEqual([])
-    expect(harness.created).toHaveLength(1)
+    expect(komova.host.get(record.key)?.generation).toBe(0)
+    expect(komova.resets).toEqual([])
+    expect(komova.created).toHaveLength(1)
 
     // Replaying the same operationId completes the unfinished 0 -> 1 advance once and emits its lifecycle events.
-    await expect(harness.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 0 }))
+    await expect(komova.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 0 }))
       .resolves.toBe(record.sessionId)
-    expect(harness.host.get(record.key)?.generation).toBe(1)
-    expect(harness.resets).toHaveLength(1)
-    expect(harness.created).toHaveLength(2)
+    expect(komova.host.get(record.key)?.generation).toBe(1)
+    expect(komova.resets).toHaveLength(1)
+    expect(komova.created).toHaveLength(2)
 
     // Any further replay sees generation 1 > fromGeneration 0 and returns the replaced id without resetting again.
-    await expect(harness.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 1 }))
+    await expect(komova.host.reset(record.key, 'cmd', { operationId: 'op-two-phase', expectedGeneration: 1 }))
       .resolves.toBe(record.sessionId)
-    expect(harness.host.get(record.key)?.generation).toBe(1)
-    expect(harness.resets).toHaveLength(1)
+    expect(komova.host.get(record.key)?.generation).toBe(1)
+    expect(komova.resets).toHaveLength(1)
   })
 
   it('completes uncommitted reset receipts during recover() before admitting pending deliveries', async () => {
@@ -630,14 +630,14 @@ describe('reset', () => {
   })
 
   it('serializes recover() behind an in-flight reset() without duplicating events or dropping concurrent chat updates', async () => {
-    const harness = await booted({ withoutStart: true })
-    const origOpen = harness.ctx.storageDomain.open.bind(harness.ctx.storageDomain)
+    const komova = await booted({ withoutStart: true })
+    const origOpen = komova.ctx.storageDomain.open.bind(komova.ctx.storageDomain)
     let blockNextSessionPut = false
     let onSessionPutBlocked: (() => void) | undefined
     const sessionPutBlocked = new Promise<void>((resolve) => { onSessionPutBlocked = resolve })
     let releaseSessionPut: (() => void) | undefined
     const sessionPutGate = new Promise<void>((resolve) => { releaseSessionPut = resolve })
-    vi.spyOn(harness.ctx.storageDomain, 'open').mockImplementation(async (schema) => {
+    vi.spyOn(komova.ctx.storageDomain, 'open').mockImplementation(async (schema) => {
       const domain = await origOpen(schema)
       const sessionsTable = domain.table('sessions' as never) as { put: (k: unknown, v: unknown) => Promise<void> }
       const origPut = sessionsTable.put.bind(sessionsTable)
@@ -651,28 +651,28 @@ describe('reset', () => {
       }
       return domain
     })
-    await harness.host.start()
+    await komova.host.start()
 
-    const record = await harness.host.ensure(spec())
+    const record = await komova.host.ensure(spec())
     blockNextSessionPut = true
-    const resetPromise = harness.host.reset(record.key, 'cmd', { operationId: 'op-concurrent', expectedGeneration: 0 })
+    const resetPromise = komova.host.reset(record.key, 'cmd', { operationId: 'op-concurrent', expectedGeneration: 0 })
     await sessionPutBlocked
 
     // `this.resets` now holds the receipt while `save(next)` is paused inside `reset()`'s write/serial lock.
-    harness.host.retry()
-    const setChatPromise = harness.host.setChat(record.key, ImChatKey('fake:bot', 'other'))
+    komova.host.retry()
+    const setChatPromise = komova.host.setChat(record.key, ImChatKey('fake:bot', 'other'))
     await Promise.resolve()
     await Promise.resolve()
     releaseSessionPut?.()
 
     await resetPromise
     await setChatPromise
-    await harness.host.whenRecovered()
+    await komova.host.whenRecovered()
 
-    expect(harness.host.get(record.key)?.generation).toBe(1)
-    expect(harness.host.get(record.key)?.chat).toBe(ImChatKey('fake:bot', 'other'))
-    expect(harness.resets).toHaveLength(1)
-    expect(harness.created).toHaveLength(2)
+    expect(komova.host.get(record.key)?.generation).toBe(1)
+    expect(komova.host.get(record.key)?.chat).toBe(ImChatKey('fake:bot', 'other'))
+    expect(komova.resets).toHaveLength(1)
+    expect(komova.created).toHaveLength(2)
   })
 
   it('isolates a failing reset replay in recover() so other sessions still receive their pending deliveries', async () => {
@@ -747,25 +747,25 @@ describe('reset', () => {
   })
 
   it('refuses direct deliver() / admit() to a session with an uncommitted reset receipt', async () => {
-    const harness = await booted()
-    const a = await harness.host.ensure(spec({ key: 'conv:a' }))
-    const b = await harness.host.ensure(spec({ key: 'conv:b' }))
-    await harness.host.reset(b.key, 'clear', { operationId: 'op-b-done', expectedGeneration: 0 })
+    const komova = await booted()
+    const a = await komova.host.ensure(spec({ key: 'conv:a' }))
+    const b = await komova.host.ensure(spec({ key: 'conv:b' }))
+    await komova.host.reset(b.key, 'clear', { operationId: 'op-b-done', expectedGeneration: 0 })
 
     let failSessionWrite = true
-    harness.ctx.on('domain/changed', (change) => {
+    komova.ctx.on('domain/changed', (change) => {
       if (failSessionWrite && change.domain === 'im_sessions' && change.table === 'resets') {
         failSessionWrite = false
-        harness.pool.failNextWrites = 1
+        komova.pool.failNextWrites = 1
       }
     })
-    await expect(harness.host.reset(a.key, 'clear', { operationId: 'op-a-stuck', expectedGeneration: 0 })).rejects.toThrow()
+    await expect(komova.host.reset(a.key, 'clear', { operationId: 'op-a-stuck', expectedGeneration: 0 })).rejects.toThrow()
 
-    await expect(harness.host.deliver(a.key, messagesDelivery('followup', [message('d-blocked', 1)])))
+    await expect(komova.host.deliver(a.key, messagesDelivery('followup', [message('d-blocked', 1)])))
       .rejects.toMatchObject({ code: 'unavailable' })
-    await expect(harness.host.agent(a.key)).rejects.toMatchObject({ code: 'unavailable' })
-    expect(harness.ctx.agents.get(a.sessionId)).toBeUndefined()
-    await expect(harness.host.deliver(b.key, messagesDelivery('followup', [message('d-ok', 1)]))).resolves.toBeUndefined()
+    await expect(komova.host.agent(a.key)).rejects.toMatchObject({ code: 'unavailable' })
+    expect(komova.ctx.agents.get(a.sessionId)).toBeUndefined()
+    await expect(komova.host.deliver(b.key, messagesDelivery('followup', [message('d-ok', 1)]))).resolves.toBeUndefined()
   })
 
   it('rebuilds retired generation set on start() so stale deliveries are discarded after restart, and refuses stale writes inside deliver()', async () => {
@@ -801,16 +801,16 @@ describe('reset', () => {
 
 describe('ephemeral sessions', () => {
   it('disposes the agent after the first idle and keeps the record', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec({ key: 'oneshot:m1', owner: 'oneshot', ephemeral: true }))
-    const agent = await harness.host.agent(record.sessionId)
-    await harness.host.deliver(record.key, delivery('followup', 'one shot'))
+    const komova = await booted()
+    const record = await komova.host.ensure(spec({ key: 'oneshot:m1', owner: 'oneshot', ephemeral: true }))
+    const agent = await komova.host.agent(record.sessionId)
+    await komova.host.deliver(record.key, delivery('followup', 'one shot'))
     await agent.whenIdle()
-    await vi.waitFor(() => { expect(harness.ctx.agents.get(record.sessionId) === undefined).toBe(true) })
+    await vi.waitFor(() => { expect(komova.ctx.agents.get(record.sessionId) === undefined).toBe(true) })
 
-    expect(harness.agents.live(record.sessionId) === undefined).toBe(true)
-    expect(harness.host.get(record.key)).toBeDefined()
-    expect(harness.host.get(record.key)?.ephemeral).toBe(true)
+    expect(komova.agents.live(record.sessionId) === undefined).toBe(true)
+    expect(komova.host.get(record.key)).toBeDefined()
+    expect(komova.host.get(record.key)?.ephemeral).toBe(true)
   })
 })
 
@@ -928,21 +928,21 @@ describe('recovery', () => {
 
 describe('service lifecycle', () => {
   it('opens its store lazily, retries pending passes and closes once', async () => {
-    const harness = await booted({ withoutStart: true })
-    harness.host.retry()
-    await expect(harness.host.ensure(spec())).rejects.toThrow(/store is not open/)
+    const komova = await booted({ withoutStart: true })
+    komova.host.retry()
+    await expect(komova.host.ensure(spec())).rejects.toThrow(/store is not open/)
 
-    await harness.host.start()
-    const record = await harness.host.ensure(spec())
-    expect(harness.host.get(record.key)).toBeDefined()
-    harness.host.retry()
-    harness.host.retry()
-    await recovered(harness)
+    await komova.host.start()
+    const record = await komova.host.ensure(spec())
+    expect(komova.host.get(record.key)).toBeDefined()
+    komova.host.retry()
+    komova.host.retry()
+    await recovered(komova)
 
-    await harness.host.dispose()
-    harness.host.retry()
-    await harness.host.dispose()
-    await expect(harness.host.ensure(spec({ key: 'late' }))).rejects.toThrow(/store is not open/)
+    await komova.host.dispose()
+    komova.host.retry()
+    await komova.host.dispose()
+    await expect(komova.host.ensure(spec({ key: 'late' }))).rejects.toThrow(/store is not open/)
   })
 
   it('holds recovery passes until release, pauses in-flight recovery on hold, and ignores release after dispose', async () => {
@@ -990,52 +990,52 @@ describe('service lifecycle', () => {
 
 describe('agent hosting', () => {
   it('shares an agent that another client already opened', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    const external = await harness.ctx.agents.create({ sessionId: record.sessionId })
-    const warn = vi.spyOn(harness.ctx.logger, 'warn')
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    const external = await komova.ctx.agents.create({ sessionId: record.sessionId })
+    const warn = vi.spyOn(komova.ctx.logger, 'warn')
 
-    const agent = await harness.host.agent(record.sessionId)
+    const agent = await komova.host.agent(record.sessionId)
     expect(agent).toBe(external.agent)
     expect(warn.mock.calls.some(([, id]) => id === record.sessionId)).toBe(true)
     // Reopening returns the same live agent.
-    expect(await harness.host.agent(record.key)).toBe(external.agent)
+    expect(await komova.host.agent(record.key)).toBe(external.agent)
 
     // The IM host never disposes an agent it does not own ...
-    await harness.agents.dispose(record.sessionId)
-    expect(harness.ctx.agents.get(record.sessionId)).toBe(external.agent)
+    await komova.agents.dispose(record.sessionId)
+    expect(komova.ctx.agents.get(record.sessionId)).toBe(external.agent)
 
     // ... and drops a shared handle once its owner disposes the agent.
-    await harness.host.agent(record.sessionId)
+    await komova.host.agent(record.sessionId)
     await external.dispose()
-    expect(harness.agents.live(record.sessionId) === undefined).toBe(true)
+    expect(komova.agents.live(record.sessionId) === undefined).toBe(true)
   })
 
   it('applies the composition tool restriction', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec({ composition: { ...COMPOSITION, restrict: { deny: [] } } }))
-    const agent = await harness.host.agent(record.sessionId)
+    const komova = await booted()
+    const record = await komova.host.ensure(spec({ composition: { ...COMPOSITION, restrict: { deny: [] } } }))
+    const agent = await komova.host.agent(record.sessionId)
     expect(agent.session.id).toBe(record.sessionId)
   })
 
   it('requires an active persistence listener to admit a delivery', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
-    await harness.host.agent(record.sessionId)
-    await harness.dropPersistence()
-    await expect(harness.host.deliver(record.key, delivery('followup', 'no log')))
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
+    await komova.host.agent(record.sessionId)
+    await komova.dropPersistence()
+    await expect(komova.host.deliver(record.key, delivery('followup', 'no log')))
       .rejects.toThrow(/active session persistence listener/)
-    expect(harness.host.pendingDeliveries()).toBe(1)
+    expect(komova.host.pendingDeliveries()).toBe(1)
   })
 
   it('reports an ephemeral agent that could not be disposed', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec({ key: 'oneshot:m2', owner: 'oneshot', ephemeral: true }))
-    const agent = await harness.host.agent(record.sessionId)
-    const warn = vi.spyOn(harness.ctx.logger, 'warn')
-    vi.spyOn(harness.agents, 'dispose').mockRejectedValueOnce(new Error('busy'))
+    const komova = await booted()
+    const record = await komova.host.ensure(spec({ key: 'oneshot:m2', owner: 'oneshot', ephemeral: true }))
+    const agent = await komova.host.agent(record.sessionId)
+    const warn = vi.spyOn(komova.ctx.logger, 'warn')
+    vi.spyOn(komova.agents, 'dispose').mockRejectedValueOnce(new Error('busy'))
 
-    await harness.host.deliver(record.key, delivery('followup', 'one shot'))
+    await komova.host.deliver(record.key, delivery('followup', 'one shot'))
     await agent.whenIdle()
     await vi.waitFor(() => {
       expect(warn.mock.calls.some(([format]) => String(format).includes('could not be disposed'))).toBe(true)
@@ -1043,32 +1043,32 @@ describe('agent hosting', () => {
   })
 
   it('discards an unadmitted delivery queued against a generation that reset retired concurrently', async () => {
-    const harness = await booted()
-    const record = await harness.host.ensure(spec())
+    const komova = await booted()
+    const record = await komova.host.ensure(spec())
     let delivering: Promise<void> | undefined
-    vi.spyOn(harness.pool, 'consumeInjectedFailure').mockImplementationOnce(() => {
-      delivering = harness.host.deliver(record.key, delivery('followup', 'late', 'evt-late'))
+    vi.spyOn(komova.pool, 'consumeInjectedFailure').mockImplementationOnce(() => {
+      delivering = komova.host.deliver(record.key, delivery('followup', 'late', 'evt-late'))
     })
 
-    const replaced = await harness.host.reset(record.key, 'clear')
+    const replaced = await komova.host.reset(record.key, 'clear')
     expect(replaced).toBe(record.sessionId)
     await expect(delivering).rejects.toThrow(/discarded by a session reset/)
-    expect(harness.host.pendingDeliveries()).toBe(0)
-    expect(storedDeliveryIds(harness.pool)).toEqual([])
+    expect(komova.host.pendingDeliveries()).toBe(0)
+    expect(storedDeliveryIds(komova.pool)).toEqual([])
   })
 })
 
 describe('service wiring', () => {
   it('refuses to open an agent without the preset registry', async () => {
-    const harness = await booted({ withoutPresets: true })
-    const record = await harness.host.ensure(spec())
-    await expect(harness.host.agent(record.sessionId)).rejects.toThrow(/requires the agent preset registry/)
+    const komova = await booted({ withoutPresets: true })
+    const record = await komova.host.ensure(spec())
+    await expect(komova.host.agent(record.sessionId)).rejects.toThrow(/requires the agent preset registry/)
   })
 })
 
 describe('stored delivery validation', () => {
-  /** A harness whose one durable delivery intent is on disk, closed so the next boot re-reads it. */
-  async function persisted(trigger?: ImMessage): Promise<SessionsHarness> {
+  /** A Komova instance whose one durable delivery intent is on disk, closed so the next boot re-reads it. */
+  async function persisted(trigger?: ImMessage): Promise<SessionsKomova> {
     const first = await booted()
     const record = await first.host.ensure(spec())
     await first.host.deliver(record.key, {
@@ -1082,8 +1082,8 @@ describe('stored delivery validation', () => {
   }
 
   /** Rewrite every persisted delivery intent with a payload the recovery schema must reject. */
-  function corrupt(harness: SessionsHarness, edit: (stored: Record<string, unknown>) => unknown): void {
-    const table = harness.pool.media.get('im_sessions')?.tables.get('deliveries')
+  function corrupt(komova: SessionsKomova, edit: (stored: Record<string, unknown>) => unknown): void {
+    const table = komova.pool.media.get('im_sessions')?.tables.get('deliveries')
     if (table === undefined) throw new Error('no delivery records were persisted')
     for (const [id, stored] of table) table.set(id, edit(stored as Record<string, unknown>))
   }
@@ -1128,51 +1128,51 @@ describe('stored delivery validation', () => {
   })
 
   it('serializes concurrent reset(key) calls without operationId/expectedGeneration and concurrent admit()', async () => {
-    const harness = await booted()
-    const initial = await harness.host.ensure(spec())
-    const reset1 = harness.host.reset(initial.key, 'first')
+    const komova = await booted()
+    const initial = await komova.host.ensure(spec())
+    const reset1 = komova.host.reset(initial.key, 'first')
     const replaced1 = await reset1
     expect(replaced1).toBe(initial.sessionId)
-    const afterFirst = harness.host.get(initial.key)!
+    const afterFirst = komova.host.get(initial.key)!
     expect(afterFirst.sessionId).not.toBe(initial.sessionId)
 
     // Record a real unadmitted delivery for `afterFirst.sessionId`, then race `admit()` (via retry) with `reset2`:
     // both serialize on the stable `key` so `reset2` discards the intent and nothing is inserted into `afterFirst`.
     const stuck = messagesDelivery('followup', [message('race-after-first')])
-    harness.failFormat()
-    await expect(harness.host.deliver(initial.key, stuck)).rejects.toThrow(/format offline/)
-    expect(harness.host.pendingDeliveries()).toBe(1)
-    harness.healFormat()
+    komova.failFormat()
+    await expect(komova.host.deliver(initial.key, stuck)).rejects.toThrow(/format offline/)
+    expect(komova.host.pendingDeliveries()).toBe(1)
+    komova.healFormat()
 
-    const reset2 = harness.host.reset(initial.key, 'second')
-    const retry = harness.host.deliver(initial.key, stuck)
+    const reset2 = komova.host.reset(initial.key, 'second')
+    const retry = komova.host.deliver(initial.key, stuck)
     const [reset2Result, retryResult] = await Promise.allSettled([reset2, retry])
     expect(reset2Result).toEqual({ status: 'fulfilled', value: afterFirst.sessionId })
     expect(retryResult.status).toBe('rejected')
     expect((retryResult as PromiseRejectedResult).reason).toMatchObject({ code: 'unavailable' })
-    expect(await insertions(harness, afterFirst.sessionId)).toEqual([])
-    const finalRecord = harness.host.get(initial.key)
+    expect(await insertions(komova, afterFirst.sessionId)).toEqual([])
+    const finalRecord = komova.host.get(initial.key)
     expect(finalRecord?.generation).toBe(2)
     expect(finalRecord?.sessionId).not.toBe(afterFirst.sessionId)
   })
 
   it('serializes agent() behind reset() so a retired sessionId rejects and a key opens the new generation', async () => {
-    const harness = await booted()
-    const initial = await harness.host.ensure(spec())
-    const resetting = harness.host.reset(initial.key, 'clear')
-    const byId = harness.host.agent(initial.sessionId)
-    const byKey = harness.host.agent(initial.key)
+    const komova = await booted()
+    const initial = await komova.host.ensure(spec())
+    const resetting = komova.host.reset(initial.key, 'clear')
+    const byId = komova.host.agent(initial.sessionId)
+    const byKey = komova.host.agent(initial.key)
     const [replaced, idResult, keyResult] = await Promise.allSettled([resetting, byId, byKey])
 
     expect(replaced).toEqual({ status: 'fulfilled', value: initial.sessionId })
     expect(idResult.status).toBe('rejected')
     expect((idResult as PromiseRejectedResult).reason).toMatchObject({ code: 'unavailable' })
     expect(keyResult.status).toBe('fulfilled')
-    const opened = (keyResult as PromiseFulfilledResult<Awaited<ReturnType<typeof harness.host.agent>>>).value
-    expect(opened.session.id).toBe(harness.host.get(initial.key)?.sessionId)
+    const opened = (keyResult as PromiseFulfilledResult<Awaited<ReturnType<typeof komova.host.agent>>>).value
+    expect(opened.session.id).toBe(komova.host.get(initial.key)?.sessionId)
     expect(opened.session.id).not.toBe(initial.sessionId)
-    expect(harness.ctx.agents.get(initial.sessionId)).toBeUndefined()
+    expect(komova.ctx.agents.get(initial.sessionId)).toBeUndefined()
     // Calling `agent()` with an already-retired `SessionId` after `reset()` commits also rejects with `unavailable`.
-    await expect(harness.host.agent(initial.sessionId)).rejects.toMatchObject({ code: 'unavailable' })
+    await expect(komova.host.agent(initial.sessionId)).rejects.toMatchObject({ code: 'unavailable' })
   })
 })

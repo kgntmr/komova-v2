@@ -1,4 +1,4 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply, type Config } from '../src/index.ts'
 
@@ -9,7 +9,7 @@ afterEach(async () => {
 })
 
 /** Context with only the services direct apply reads. */
-function harness(): { ctx: Context; register: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> } {
+function komova(): { ctx: Context; register: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> } {
   const ctx = new Context()
   contexts.push(ctx)
   const remove = vi.fn()
@@ -23,13 +23,13 @@ function harness(): { ctx: Context; register: ReturnType<typeof vi.fn>; remove: 
 const valid = {
   source: 'primary',
   path: '/github',
-  secretEnv: 'DSH_GITHUB_WEBHOOK_SECRET',
+  secretEnv: 'KMV_GITHUB_WEBHOOK_SECRET',
   maxBodyBytes: 1024,
 } satisfies Config
 
 describe('GitHub webhook plugin config', () => {
   it('registers one exact route and removes it with the plugin fiber', async () => {
-    const test = harness()
+    const test = komova()
     apply(test.ctx, valid)
     expect(test.register).toHaveBeenCalledWith(expect.objectContaining({ kind: 'exact', path: '/github' }))
     await test.ctx.fiber.dispose()
@@ -46,7 +46,7 @@ describe('GitHub webhook plugin config', () => {
     [{ ...valid, path: '/github#x' }, /path/],
     [{ ...valid, secretEnv: 'not valid' }, /credential ref/],
   ] as const)('rejects invalid config %# before route registration', (config, message) => {
-    const test = harness()
+    const test = komova()
     expect(() => { apply(test.ctx, config) }).toThrow(message)
     expect(test.register).not.toHaveBeenCalled()
   })

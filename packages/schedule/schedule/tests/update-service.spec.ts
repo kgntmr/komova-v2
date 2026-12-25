@@ -1,12 +1,12 @@
 /** Shared management edits remain atomic and ordered against delivery, cancellation, and persistence. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionId } from '@komova/kmv-session'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { agentFor, gatedScheduleBackend, harness, taskTable } from './harness.ts'
+import { agentFor, gatedScheduleBackend, komova, taskTable } from './komova.ts'
 import type { ScheduleCatalogEntry } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-const tests: Awaited<ReturnType<typeof harness>>[] = []
+const tests: Awaited<ReturnType<typeof komova>>[] = []
 const releases: (() => void)[] = []
 const timing = { kind: 'every', every_seconds: 300 } as const
 const target = { kind: 'session', sessionId: brandString<SessionId>('owner') } as const
@@ -28,7 +28,7 @@ async function setup() {
   let block: Promise<void> | undefined
   let failure: Error | undefined
   let writes = 0
-  const test = await harness({ pool, backend: gatedScheduleBackend(pool, {
+  const test = await komova({ pool, backend: gatedScheduleBackend(pool, {
     putRecord: () => { writes++; if (failure !== undefined) return Promise.reject(failure); return block },
   }) })
   tests.push(test)

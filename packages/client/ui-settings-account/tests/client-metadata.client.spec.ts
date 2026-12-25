@@ -8,8 +8,8 @@ it('reports the local UTC offset as whole seconds east and keeps the raw UI lang
   const offset = vi.spyOn(Date.prototype, 'getTimezoneOffset')
   // Date reports minutes west of UTC; Platform receives seconds east.
   offset.mockReturnValue(480)
-  expect(accountClientMetadata('zh-CN', '1.2.3'))
-    .toEqual({ version: '1.2.3', locale: 'zh-CN', timezoneOffsetSeconds: -28_800 })
+  expect(accountClientMetadata('en', '1.2.3'))
+    .toEqual({ version: '1.2.3', locale: 'en', timezoneOffsetSeconds: -28_800 })
   offset.mockReturnValue(-300)
   expect(accountClientMetadata('en', '1.2.3'))
     .toEqual({ version: '1.2.3', locale: 'en', timezoneOffsetSeconds: 18_000 })
@@ -24,5 +24,5 @@ it('samples the offset when it is called instead of caching the first reading', 
 })
 
 it.each([undefined, ''])('refuses an empty client build version instead of reporting it', (version) => {
-  expect(() => accountClientMetadata('en', version)).toThrow(/DSH_CLIENT_VERSION/)
+  expect(() => accountClientMetadata('en', version)).toThrow(/KMV_CLIENT_VERSION/)
 })

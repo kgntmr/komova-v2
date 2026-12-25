@@ -3,7 +3,7 @@ description: "面向启用官方 DeepSeek 请求元数据的部署，增量上�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-log-deepseek
+# @komova/kmv-session-log-deepseek
 
 [English](README.md) | 中文
 
@@ -36,7 +36,7 @@ kind: "package-reference"
 
 Web **设置 → 通用 → 在使用官方模型 API 时上传 Session Log** 开关通过 Host 配置持久化 `enabled`。进行中的请求保留已准备的载荷。重新开启后继续上传尚未确认的后缀，包括关闭期间记录的事件。OpenTelemetry 反馈上传使用独立设置。
 
-默认仅 `deepseek.com` 及其子域名符合条件。要允许其他模型主机，请在启动进程的环境中设置 `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS`，例如 `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS='gateway.example;models.example' dsh web`。各项以分号分隔，每项精确匹配一个主机名，对该主机的所有端口生效。可填写纯 DNS 主机名、IPv4 地址或带方括号的 IPv6 地址。插件会忽略首尾空白与空项，按 URL 主机名规则规范化各项，并在启动时拒绝无效列表。对于非空列表，插件会在启动时记录一条警告，列出允许的主机。上传开关与请求排除规则仍然生效。取消设置该变量并重新启动 DSH 即可恢复默认值。
+默认仅 `deepseek.com` 及其子域名符合条件。要允许其他模型主机，请在启动进程的环境中设置 `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS`，例如 `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS='gateway.example;models.example' kmv web`。各项以分号分隔，每项精确匹配一个主机名，对该主机的所有端口生效。可填写纯 DNS 主机名、IPv4 地址或带方括号的 IPv6 地址。插件会忽略首尾空白与空项，按 URL 主机名规则规范化各项，并在启动时拒绝无效列表。对于非空列表，插件会在启动时记录一条警告，列出允许的主机。上传开关与请求排除规则仍然生效。取消设置该变量并重新启动 Komova 即可恢复默认值。
 
 <a id="request-field"></a>
 ## 请求字段
@@ -51,8 +51,8 @@ Web **设置 → 通用 → 在使用官方模型 API 时上传 Session Log** �
 插件可通过 `ctx.sessionLogDeepSeek.registerExclusion()` 注册同步、无副作用的判断函数。函数接收存活的 `sessionId` 与可选请求用途 `purpose`；返回 `true` 时，省略本次请求的日志字段与接受回调。任意条件匹配都会排除上传。没有条件匹配时，应用普通上传资格判断。条件抛错时省略本次日志贡献，请求扩展注册器报告首次准备失败；模型请求继续携带其他已准备字段。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-session-log-deepseek'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-session-log-deepseek'
 
 export function apply(ctx: Context): void {
   ctx.inject(['sessionLogDeepSeek'], (child) => {
@@ -117,7 +117,7 @@ DeepSeek 适配器会在 HTTP 2xx 后、消费 SSE（Server-Sent Events）正文
 - **首个请求可能缺少执行事实**——共享 OTel 探测尚未完成时，首个符合条件的请求可能省略 shell 版本与已选沙箱运行器；后续请求复用已完成的缓存。
 - **超限事件会让上传停住**——字段单独就超过 `maxBytes` 的事件不会发送，后续事件也排在它后面，直到上限调高；根本无法序列化的事件会一直阻塞上传。
 - **提供方拒绝会让请求失败**——提供方因该字段拒绝请求时，模型请求失败，游标保持不变，而非截断日志。
-- **进程外 subagent 不携带 subagent 标头**——`dsh-subagent-dsh-sdk` 子级在独立进程中运行一个不带 `origin: subagent` 的新会话，因此其请求不发送这两个标头。
+- **进程外 subagent 不携带 subagent 标头**——`kmv-subagent-kmv-sdk` 子级在独立进程中运行一个不带 `origin: subagent` 的新会话，因此其请求不发送这两个标头。
 
 <a id="dev-note"></a>
 ### 开发备注

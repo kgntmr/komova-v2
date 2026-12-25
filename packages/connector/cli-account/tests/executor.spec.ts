@@ -1,8 +1,8 @@
 import { homedir } from 'node:os'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CliCommandExecutor } from '../src/executor.ts'
-import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './harness.ts'
+import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './komova.ts'
 
 const MAX_OUTPUT_BYTES = 1_048_576
 const STDERR_TAIL_BYTES = 4096
@@ -140,7 +140,10 @@ describe('CliCommandExecutor', () => {
     subprocess.respond = process => writeStderr(process, [
       `${'e'.repeat(STDERR_TAIL_BYTES)}\n${'e'.repeat(STDERR_TAIL_BYTES + 1)}`,
       `e\n${'e'.repeat(3000)}`,
-      `${'e'.repeat(3000)}\nhttps://example.com/device\n${'汉'.repeat(1365)}\n${'汉'.repeat(1366)}`,
+      `${'e'.repeat(3000)}
+https://example.com/device
+${'汉'.repeat(1365)}
+${'汉'.repeat(1366)}`,
     ])
 
     await executor().run(['auth', 'login'], AbortSignal.timeout(5_000), {

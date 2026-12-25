@@ -1,4 +1,4 @@
-# DeepSeek Harness Architecture
+# Komova Architecture
 
 English | [中文](architecture.zh.md)
 
@@ -6,42 +6,42 @@ Read this before changing anything under `packages/`. It assumes you know Cordis
 
 ## Cordis
 
-[Cordis](cordis-primer.md) is the framework under dsh: plugins contribute services, typed events, and reversible effects to a shared context. Every part of the product is a plugin, including the model adapter, the tool registry, the session log, and the agent loop itself, so each is replaceable from configuration.
+[Cordis](cordis-primer.md) is the framework under kmv: plugins contribute services, typed events, and reversible effects to a shared context. Every part of the product is a plugin, including the model adapter, the tool registry, the session log, and the agent loop itself, so each is replaceable from configuration.
 
-There is no privileged core to patch: you extend dsh by mounting a plugin beside the others, and registrations are effects that unwind when their plugin unloads.
+There is no privileged core to patch: you extend kmv by mounting a plugin beside the others, and registrations are effects that unwind when their plugin unloads.
 
 ## Profiles and bundles
 
-A running `dsh` is a plugin tree composed at boot from ordered layers.
+A running `kmv` is a plugin tree composed at boot from ordered layers.
 
-A **profile** is a named composition stored in the Harness home. It lists the bundles it stacks, holds any out-of-tree plugins it installs, and keeps the user's own `cordis.patch.yml`. The [shipped profiles](#application-launch) are templates.
+A **profile** is a named composition stored in the Komova home. It lists the bundles it stacks, holds any out-of-tree plugins it installs, and keeps the user's own `cordis.patch.yml`. The [shipped profiles](#application-launch) are templates.
 
 A **bundle** is a distribution format for Cordis config rows and the code they mount, so whatever it inserts stays patchable by the layers above it.
 
-Each declares itself in its own `package.json` under a `dsh` field: `dsh.profile` lists a profile's bundles, and `dsh.bundle` points at a bundle's patch file.
+Each declares itself in its own `package.json` under a `kmv` field: `kmv.profile` lists a profile's bundles, and `kmv.bundle` points at a bundle's patch file.
 
-Most shipped profiles stack an app-mode bundle over [`dsh-base`](../packages/bundle/base/README.md) (which contributes model adapters, tools, persistence, sandbox and approval policy, settings, credentials, telemetry, and [Plugin Manager](../packages/boot/plugin-manager/README.md)), while standalone profiles own their complete explicit tree without `dsh-base`. [`dsh-official-bundles`](../packages/util/official-bundles/README.md) owns the authoritative list of shipped profiles and their bundle tuples, and [`packages/bundle`](../packages/bundle/README.md) maps the bundle packages.
+Most shipped profiles stack an app-mode bundle over [`kmv-base`](../packages/bundle/base/README.md) (which contributes model adapters, tools, persistence, sandbox and approval policy, settings, credentials, telemetry, and [Plugin Manager](../packages/boot/plugin-manager/README.md)), while standalone profiles own their complete explicit tree without `kmv-base`. [`kmv-official-bundles`](../packages/util/official-bundles/README.md) owns the authoritative list of shipped profiles and their bundle tuples, and [`packages/bundle`](../packages/bundle/README.md) maps the bundle packages.
 
-Layers apply over an empty entry list in a fixed order; the final YAML composition decides whether `dsh-hmr` watches configuration, and without it a change takes effect only after a restart. The [CLI profile-boot reference](../apps/cli/reference/README.md#profile-boot) owns exact layer precedence and per-profile HMR defaults; composition mechanics live in [app-boot](../packages/boot/app-boot/README.md#profiles), and config fields live in the generated [config catalog](config-catalog.md).
+Layers apply over an empty entry list in a fixed order; the final YAML composition decides whether `kmv-hmr` watches configuration, and without it a change takes effect only after a restart. The [CLI profile-boot reference](../apps/cli/reference/README.md#profile-boot) owns exact layer precedence and per-profile HMR defaults; composition mechanics live in [app-boot](../packages/boot/app-boot/README.md#profiles), and config fields live in the generated [config catalog](config-catalog.md).
 
 To see the tree your machine boots (any row it prints can be replaced by a patch of your own):
 
 ```sh
-dsh --profile web --dump-config
+kmv --profile web --dump-config
 ```
 
 <a id="application-launch"></a>
 ## Application launch
 
-Supported Node applications launch through named `dsh` profiles selected with `dsh --profile <name>` or `dsh <name>` (see [`dsh-official-bundles`](../packages/util/official-bundles/README.md) for the shipped profile templates). `plugin` names the management command; a profile with that name requires `--profile plugin`. The TypeScript SDK resolves its same-version `dsh` dependency and selects `sdk`; custom plugin composition remains a profile plus ordered patch files, not another executable or inline application tree. `sdk-minimal` is a repository-owned standalone bundle behind the same launcher, not a caller-supplied Cordis tree.
+Supported Node applications launch through named `kmv` profiles selected with `kmv --profile <name>` or `kmv <name>` (see [`kmv-official-bundles`](../packages/util/official-bundles/README.md) for the shipped profile templates). `plugin` names the management command; a profile with that name requires `--profile plugin`. The TypeScript SDK resolves its same-version `kmv` dependency and selects `sdk`; custom plugin composition remains a profile plus ordered patch files, not another executable or inline application tree. `sdk-minimal` is a repository-owned standalone bundle behind the same launcher, not a caller-supplied Cordis tree.
 
-Vendored CLIs, build-only and test-only executables, direct in-process plugin mounting, and the private browser WebWorker preview are not Harness application launchers. [`verify-application-entrypoints`](../scripts/verify-application-entrypoints.ts) keeps every package bin, executable source, root demo, and the root `start:web` and `dev:web` scripts in an explicit class and rejects a Node application path that bypasses `dsh`.
+Vendored CLIs, build-only and test-only executables, direct in-process plugin mounting, and the private browser WebWorker preview are not Komova application launchers. [`verify-application-entrypoints`](../scripts/verify-application-entrypoints.ts) keeps every package bin, executable source, root demo, and the root `start:web` and `dev:web` scripts in an explicit class and rejects a Node application path that bypasses `kmv`.
 
-The Python SDK follows the same application architecture. Its runtime wheel packages the normal `dsh` CLI as `deepseek-harness-sdk-runtime-<platform>-<arch>`, and the client launches `dsh --profile sdk` with an explicit Harness home by default. The minimal example selects the shipped `sdk-minimal` profile. Python exposes profile selection and ordered patch files rather than a complete Cordis tree; persistent external plugins are installed through `dsh plugin`. The removed private direct-config carrier has no compatibility bin or fallback parser.
+The Python SDK follows the same application architecture. Its runtime wheel packages the normal `kmv` CLI as `komova-sdk-runtime-<platform>-<arch>`, and the client launches `kmv --profile sdk` with an explicit Komova home by default. The minimal example selects the shipped `sdk-minimal` profile. Python exposes profile selection and ordered patch files rather than a complete Cordis tree; persistent external plugins are installed through `kmv plugin`. The removed private direct-config carrier has no compatibility bin or fallback parser.
 
 ## Desktop application
 
-The [Electron desktop application](../apps/desktop/README.md) ships its exact dsh production runtime in signed resources and owns the reserved `$DSH_HOME/profiles/desktop`. Shared helpers initialize profile files, reconcile bundles, and resolve installation and bundle dependencies without replacing pnpm-owned packages. Desktop and npm CLI share product data but keep packages, activation, and lockfiles separate. Desktop’s bundled CLI manages its initialized plugins.
+The [Electron desktop application](../apps/desktop/README.md) ships its exact kmv production runtime in signed resources and owns the reserved `$KMV_HOME/profiles/desktop`. Shared helpers initialize profile files, reconcile bundles, and resolve installation and bundle dependencies without replacing pnpm-owned packages. Desktop and npm CLI share product data but keep packages, activation, and lockfiles separate. Desktop’s bundled CLI manages its initialized plugins.
 
 Electron starts the private Desktop Host in Electron Node mode. The Host invokes the shared CLI profile runner and complete Web application. The window immediately loads packaged Web assets and waits for boot injections before activating client plugins in the same document. Web owns RPC and streams; the desktop carrier connects the local page to the authenticated Host. Node IPC carries boot injections, readiness, fatal errors, and shutdown. Desktop listens on an OS-assigned port by default; profile configuration can override it. Shell-owned UI runs plugin transactions through bundled pnpm with normal user and profile configuration.
 
@@ -130,7 +130,7 @@ Session consumers know only the current logical format. Header-only `stat` and `
 
 **Model-visible means logged.** Every model request must be reconstructable from the log. New model-visible inputs require session events. Plugins changing existing message content register [pure message projections](subsystems/session.md#plugin-owned-message-projections); detached readers supply the same definitions explicitly. Tool changes are capability-independent; [Session tool history](../packages/core/session/README.md) supplies provider declarations.
 
-**Projection seam.** `dsh-session-projection` owns `ctx.sessionProjections`: registered units fold committed events; carriers read selected client views through `getProjections()`. Domain services await registration, retain private handles, and expose business methods ([registration lifecycle](../packages/session/session-projection/README.md)). `AgentRegistry` exposes turn and step state through `turnBoundaryOf(session)`. `AgentLoop` owns `modelSelection` and inbox state ([loop lifecycle](../packages/core/agent-loop/README.md)).
+**Projection seam.** `kmv-session-projection` owns `ctx.sessionProjections`: registered units fold committed events; carriers read selected client views through `getProjections()`. Domain services await registration, retain private handles, and expose business methods ([registration lifecycle](../packages/session/session-projection/README.md)). `AgentRegistry` exposes turn and step state through `turnBoundaryOf(session)`. `AgentLoop` owns `modelSelection` and inbox state ([loop lifecycle](../packages/core/agent-loop/README.md)).
 
 [Working directories](subsystems/working-directory.md) supply user context and execution paths without changing original project identity, sandbox write roots, or existing process directories.
 
@@ -152,7 +152,7 @@ New behavior attaches to a documented extension point. Changing the loop itself 
 | Add a model-facing capability | register on `ctx.tools`; its schema joins prompt assembly |
 | Give one session a different capability set | compose an agent preset; a service row there needs an `isolate` realm |
 | Add shell execution | register a `ctx.shell` backend; the local one spawns through `ctx.subprocess` |
-| Add persistent terminal execution | register a `ctx.terminals` backend plus `dsh-tool-terminal` |
+| Add persistent terminal execution | register a `ctx.terminals` backend plus `kmv-tool-terminal` |
 | Add a human command | register on `ctx.commands`; it dispatches without a model turn |
 | Manage background jobs | register on `ctx.jobs`; `job_*` tools read or stop jobs |
 | Start a Session from an external webhook | register a trusted rule on `ctx.webhookRuntime` and mount a provider adapter |

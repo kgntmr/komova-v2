@@ -3,10 +3,10 @@
  * files byte for byte so callers can materialize them in their own filesystem.
  * @see [Outbound publication, formatting, and history](../README.md#outbound-publication-formatting-and-history)
  */
-import type { Context } from '@deepseek-ai/cordis'
-import { createResourceFetcher, ResourceTooLargeError, type Element, type PrepareContext } from '@deepseek-ai/cordis-plugin-im-core'
-import { AttachmentId, type AttachmentStore, type ImageMediaType } from '@deepseek-ai/dsh-attachment'
-import type { FileBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@komova/cordis'
+import { createResourceFetcher, ResourceTooLargeError, type Element, type PrepareContext } from '@komova/cordis-plugin-im-core'
+import { AttachmentId, type AttachmentStore, type ImageMediaType } from '@komova/kmv-attachment'
+import type { FileBlock, ImageBlock } from '@komova/kmv-llm'
 import { z } from 'zod'
 import { splitKey, type ImApi, type ImChatKey, type ImConfig, type ImMessage, type ImMessageKey } from './api.ts'
 import { ImError } from './error.ts'
@@ -55,7 +55,7 @@ const MEDIA_KINDS: Readonly<Partial<Record<Element['type'], ImMediaKind>>> = {
 
 /** Model-facing noun of each kind. */
 const KIND_LABELS: Readonly<Record<ImMediaKind, string>> = {
-  image: '图片', file: '文件', audio: '语音', video: '视频',
+  image: 'image', file: 'file', audio: 'audio', video: 'video',
 }
 
 /** Attribute bag of any element (`TypedElement` attrs are a union of per-tag shapes). */
@@ -144,7 +144,7 @@ function cleanName(name: string | undefined): string | undefined {
 }
 
 /**
- * Stable model-facing label: `[图片 #12.1]`, `[文件 #12.2 report.pdf]`, or qualified `[图片 #lark:bot|om_root.1]` when
+ * Stable model-facing label: `[image #12.1]`, `[file #12.2 report.pdf]`, or qualified `[image #lark:bot|om_root.1]` when
  * a message is viewed from another chat (such as a thread chat reading its parent chat's root message) so the id never
  * collides with the viewer chat's own `#seq.n` numbers — even on platforms whose message ids are numeric.
  * @param ref - the media reference to label.
@@ -286,7 +286,7 @@ export class ImMediaStore {
 
   /**
    * Resolve one stable id within a chat as a stored file (`im_read_file`): every kind is kept verbatim, so an image
-   * label resolves to its original bytes as well as a `[文件 #12.1]` label does.
+   * label resolves to its original bytes as well as a `[file #12.1]` label does.
    * @param chat - the chat the id was shown in.
    * @param id - `#12.1`, `12.1`, `12`, or a qualified parent-root id such as `#om_root.1` in a thread chat.
    * @param signal - cancellation of the calling turn.

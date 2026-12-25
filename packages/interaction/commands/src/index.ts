@@ -1,20 +1,20 @@
 /**
  * Plugin-owned human-command registry shared by interactive UI adapters.
- * @module @deepseek-ai/dsh-commands
+ * @module @komova/kmv-commands
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { AttachmentError, admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { EncodedImageAttachment, FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import type { FileBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
-import { NamedEntries, ScopedLayers } from '@deepseek-ai/dsh-scope'
-import type { ScopeKey, ScopeLayer } from '@deepseek-ai/dsh-scope'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import { TypertRemoteService, Remote } from '@deepseek-ai/dsh-typert-protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { randomUUID } from '@komova/kmv-util-crypto'
+import type { Agent } from '@komova/kmv-agent'
+import { AttachmentError, admitEncodedImages } from '@komova/kmv-attachment'
+import type { EncodedImageAttachment, FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import type { FileBlock, ImageBlock } from '@komova/kmv-llm'
+import { NamedEntries, ScopedLayers } from '@komova/kmv-scope'
+import type { ScopeKey, ScopeLayer } from '@komova/kmv-scope'
+import { SessionSeq } from '@komova/kmv-session'
+import type { Session, SessionEvent, SessionEventMap } from '@komova/kmv-session'
+import { TypertRemoteService, Remote } from '@komova/kmv-typert-protocol'
+import { brandString } from '@komova/kmv-brand'
 import type { CommandDefinitionId, CommandId } from './brand.ts'
 import type {
   CommandDescriptor,
@@ -110,7 +110,7 @@ class CommandLayer implements ScopeLayer {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     commands: CommandRuntime
   }

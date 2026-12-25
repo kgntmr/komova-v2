@@ -22,7 +22,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .field {
@@ -40,30 +40,30 @@
   width: 100%;
   height: 34px;
   padding: 0 12px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-layer-3);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-layer-3);
   font: inherit;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   text-align: start;
   cursor: pointer;
 }
 
 .selector:focus-visible {
   outline: none;
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--kmw-alias-state-business-primary);
 }
 
 .selector:disabled {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
 @media (hover: hover) {
   .selector:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -76,7 +76,7 @@
 
 .chevron {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The gray panel holding a section's settings below its provider menu. */
@@ -84,8 +84,8 @@
   display: flex;
   flex-direction: column;
   padding: 0 16px;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-module-platform);
 }
 
 /* A panel field built here rather than by the settings form: the billing menu. */
@@ -98,7 +98,7 @@
 
 /* Matches the settings fields' own divider, so the billing menu joins their rhythm. */
 .panel > * + .panelField {
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 /* Matches the settings fields' label row: the label, then the override tag at the end. */
@@ -118,18 +118,18 @@
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .hint {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .link {
-  color: var(--dsw-alias-link);
+  color: var(--kmw-alias-link);
   text-decoration: none;
 }
 

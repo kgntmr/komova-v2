@@ -1,7 +1,7 @@
 /** Source Session access layering: refusals, preparation, turn control, and child authorization. */
 
-import { Context } from '@deepseek-ai/cordis'
-import { createScope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@komova/cordis'
+import { createScope } from '@komova/kmv-scope'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { activateSession, createSourceAccess } from '../src/host/source-access.ts'
 
@@ -44,7 +44,7 @@ interface Options {
   readonly registeredTools?: Map<string, unknown>
 }
 
-function harness(options: Options = {}) {
+function komova(options: Options = {}) {
   const base = new Context()
   // The deployment's own definitions live in `registered`; the layer's replacements shadow them in
   // `scoped`, so disposing a layer restores what the deployment registered rather than deleting it.
@@ -111,11 +111,11 @@ function harness(options: Options = {}) {
 
 describe('source layer installation refusals', () => {
   it('refuses when the Session is not live or has no scope', async () => {
-    const h = harness()
+    const h = komova()
     const missing = await h.access.apply(share({ sessionId: 'other' }) as never, 'other')
     expect(missing).toEqual({ kind: 'refused', reason: 'no-live-session' })
 
-    const unscoped = harness({ noScope: true })
+    const unscoped = komova({ noScope: true })
     expect(await unscoped.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'no-session-scope' })
   })
 
@@ -123,39 +123,39 @@ describe('source layer installation refusals', () => {
     for (const [service, reason] of [
       ['fs', 'no-filesystem'], ['tools', 'no-tool-registry'], ['sandboxPolicy', 'no-sandbox-policy'],
     ] as const) {
-      const h = harness({ services: ['fs', 'tools', 'sandboxPolicy'].filter(name => name !== service) as never })
+      const h = komova({ services: ['fs', 'tools', 'sandboxPolicy'].filter(name => name !== service) as never })
       expect(await h.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason })
     }
   })
 
   it('refuses a Session without a granted root or working directory, or a root that will not resolve', async () => {
-    const noRoot = harness({ session: { id: 'session-1', header: { cwd: ROOT } } })
+    const noRoot = komova({ session: { id: 'session-1', header: { cwd: ROOT } } })
     noRoot.sandboxPolicy.resolve.mockReturnValue({} as never)
     expect(await noRoot.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'no-workspace-root' })
 
-    const noCwd = harness({ session: { id: 'session-1', header: {} } })
+    const noCwd = komova({ session: { id: 'session-1', header: {} } })
     expect(await noCwd.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'no-session-cwd' })
 
-    const unresolved = harness()
+    const unresolved = komova()
     unresolved.fs.resolve.mockRejectedValueOnce(new Error('missing'))
     expect(await unresolved.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'workspace-unresolved' })
   })
 
   it('refuses a share removed or reassigned while the workspace resolved', async () => {
-    const h = harness()
+    const h = komova()
     h.fs.resolve.mockImplementationOnce(async () => {
       h.ownerShares.clear()
       return `${ROOT}/file`
     })
     expect(await h.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'share-gone' })
 
-    const reassigned = harness()
+    const reassigned = komova()
     reassigned.ownerShares.set('share-1', share({ sessionId: 'other-session' }))
     expect(await reassigned.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'share-reassigned' })
   })
 
   it('installs a usable layer, keeps it for the same tier, and reports its refusal codes', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', share())
     const installed = await h.access.apply(share() as never, 'session-1')
     expect(installed).toMatchObject({ kind: 'installed', installation: { tier: 'view' } })
@@ -172,7 +172,7 @@ describe('source layer installation refusals', () => {
   })
 
   it('keeps a layer usable when the deployment has no tools to replace', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', share())
     h.registered.clear()
     h.tools.getRegistration.mockReturnValue(undefined)
@@ -186,7 +186,7 @@ describe('source layer installation refusals', () => {
 
   it('states a write layer whose replacement could not register, and logs debug outcomes', async () => {
     vi.stubEnv('LIVESHARE_VIEWER_DEBUG', '1')
-    const h = harness({ mode: 'write' })
+    const h = komova({ mode: 'write' })
     h.ownerShares.set('share-1', share({ sessionMode: 'write' }))
     h.registered.set('write', { name: 'write', description: 'write', parameters: {}, output: { schema: {}, render: () => [] } })
     h.tools.register.mockImplementation((definition: { name: string }) => {
@@ -202,7 +202,7 @@ describe('source layer installation refusals', () => {
     expect(h.access.confined('share-1', 'session-1')).toBe(true)
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('write not confined'))
 
-    const clean = harness({ mode: 'write' })
+    const clean = komova({ mode: 'write' })
     clean.ownerShares.set('share-1', share({ sessionMode: 'write' }))
     clean.registered.set('write', { name: 'write', description: 'write', parameters: {}, output: { schema: {}, render: () => [] } })
     await clean.access.apply(share({ sessionMode: 'write' }) as never, 'session-1')
@@ -210,7 +210,7 @@ describe('source layer installation refusals', () => {
   })
 
   it('logs a refused replacement with a non-Error cause and keeps the rest of the layer', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', share())
     h.tools.register.mockImplementation((definition: { name: string }) => {
       throw definition.name === 'read' ? 'plain read failure' : new Error('unexpected')
@@ -225,7 +225,7 @@ describe('source layer installation refusals', () => {
   })
 
   it('drives the confined write through the Session’s current grants', async () => {
-    const h = harness({ mode: 'write' })
+    const h = komova({ mode: 'write' })
     h.ownerShares.set('share-1', share({ sessionMode: 'write' }))
     h.registered.set('write', { name: 'write', description: 'write', parameters: {}, output: { schema: {}, render: () => [] } })
     await h.access.apply(share({ sessionMode: 'write' }) as never, 'session-1')
@@ -238,7 +238,7 @@ describe('source layer installation refusals', () => {
   })
 
   it('reports the refusal code a share with no recorded layer carries', () => {
-    const h = harness()
+    const h = komova()
     expect(h.access.confinementRefusal('absent', 'session-1')).toBe('share-unknown')
     h.ownerShares.set('share-1', share())
     expect(h.access.confinementRefusal('share-1', 'session-1')).toBe('layer-absent')
@@ -246,18 +246,18 @@ describe('source layer installation refusals', () => {
 
   it('names the refused guard in debug mode', async () => {
     vi.stubEnv('LIVESHARE_VIEWER_DEBUG', '1')
-    const h = harness()
+    const h = komova()
     await h.access.apply(share({ sessionId: 'other' }) as never, 'other')
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('source access not installed'))
   })
 
   it('refuses a live context without a session scope', async () => {
-    const h = harness({ noScope: true })
+    const h = komova({ noScope: true })
     expect(await h.access.apply(share() as never, 'session-1')).toEqual({ kind: 'refused', reason: 'no-session-scope' })
   })
 
   it('refuses a tier that changed while the workspace resolved, and keeps a concurrent layer', async () => {
-    const h = harness({ mode: 'write' })
+    const h = komova({ mode: 'write' })
     h.ownerShares.set('share-1', share({ sessionMode: 'write' }))
     h.fs.resolve.mockImplementationOnce(async () => {
       // The only share over the Session narrowed while the workspace resolved.
@@ -267,7 +267,7 @@ describe('source layer installation refusals', () => {
     expect(await h.access.apply(share({ sessionMode: 'write' }) as never, 'session-1'))
       .toEqual({ kind: 'refused', reason: 'share-mode-changed' })
 
-    const concurrent = harness()
+    const concurrent = komova()
     concurrent.ownerShares.set('share-1', share())
     let release: (() => void) | undefined
     concurrent.fs.resolve.mockImplementationOnce(() => new Promise((resolve) => {
@@ -282,7 +282,7 @@ describe('source layer installation refusals', () => {
   })
 
   it('keeps a write layer usable when the deployment has no write tool', async () => {
-    const h = harness({ mode: 'write' })
+    const h = komova({ mode: 'write' })
     h.ownerShares.set('share-1', share({ sessionMode: 'write' }))
     h.registered.delete('write')
     const outcome = await h.access.apply(share({ sessionMode: 'write' }) as never, 'session-1')
@@ -298,7 +298,7 @@ describe('source layer installation refusals', () => {
 
 describe('turn and tool helpers', () => {
   it('stops the running turn of a share that ends when the share started it', () => {
-    const h = harness()
+    const h = komova()
     h.access.cancelShareTurn('absent')
     h.access.cancelSessionTurn('absent')
     h.ownerShares.set('share-1', share())
@@ -315,7 +315,7 @@ describe('turn and tool helpers', () => {
   })
 
   it('leaves a turn the owner started running when a share ends its grant', () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', share())
     h.turnIsViewerDriven.mockReturnValue(false)
     h.access.cancelShareTurn('share-1')
@@ -324,7 +324,7 @@ describe('turn and tool helpers', () => {
   })
 
   it('releases the Session’s layer once none of its shares is active', async () => {
-    const h = harness()
+    const h = komova()
     const granted = share()
     h.ownerShares.set('share-1', granted)
     await h.access.apply(granted as never, 'session-1')
@@ -340,7 +340,7 @@ describe('turn and tool helpers', () => {
   })
 
   it('releases a layer whose only share passes its deadline', async () => {
-    const h = harness()
+    const h = komova()
     const expiring = share({ expiresAt: '2000-01-01T00:00:00.000Z' })
     h.ownerShares.set('share-1', expiring)
     // A record past its deadline installs nothing, so the Session keeps its own tools.
@@ -348,7 +348,7 @@ describe('turn and tool helpers', () => {
   })
 
   it('re-installs the read-only layer when the last write share narrows to view', async () => {
-    const h = harness({ mode: 'write' })
+    const h = komova({ mode: 'write' })
     const writable = share({ sessionMode: 'write' })
     h.ownerShares.set('share-1', writable)
     h.registered.set('write', { name: 'write', description: 'write', parameters: {}, output: { schema: {}, render: () => [] } })
@@ -364,14 +364,14 @@ describe('turn and tool helpers', () => {
   })
 
   it('does not prepare a layer that is already usable', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', share())
     await h.access.apply(share() as never, 'session-1')
     await expect(h.access.prepareSourceSession('session-1', 'prompt')).resolves.toBeUndefined()
   })
 
   it('starts one preparation per Session while another is in flight', async () => {
-    const h = harness()
+    const h = komova()
     const deferred = Promise.withResolvers<Record<string, unknown>>()
     h.typertLookup.resolve.mockReturnValueOnce(deferred.promise)
     h.ownerShares.set('share-1', share())
@@ -382,7 +382,7 @@ describe('turn and tool helpers', () => {
   })
 
   it('reads the paths each admitted tool call names', () => {
-    const h = harness()
+    const h = komova()
     const paths = (name: string, args: unknown) => h.access.forkToolPaths({ name, arguments: args })
     expect(paths('read', { file_path: 'x' })).toEqual({ paths: ['x'], noFileEffect: false })
     expect(paths('read', { file_path: '' })).toEqual({ paths: undefined, noFileEffect: false })
@@ -414,7 +414,7 @@ describe('turn and tool helpers', () => {
 
 describe('child and turn control', () => {
   it('cancels only the child turns of the named share and viewer', () => {
-    const h = harness()
+    const h = komova()
     const cancel = vi.fn()
     h.agents.get.mockImplementation(((id: string) => id === 'session-1' ? h.live : { cancel }) as never)
     h.forks.listForShare.mockReturnValue([
@@ -428,7 +428,7 @@ describe('child and turn control', () => {
   })
 
   it('authorizes a child only while its share still admits it and its tier allows the tool', () => {
-    const h = harness({ mode: 'view' })
+    const h = komova({ mode: 'view' })
     h.ownerShares.set('share-1', share())
     expect(h.access.childToolAuthorized('child-1', 'read')).toBe(true)
     expect(h.access.childToolAuthorized('child-1', 'grep')).toBe(true)
@@ -459,7 +459,7 @@ describe('child and turn control', () => {
 
 describe('preparation', () => {
   it('prepares a source Session only while a share names it and needs a layer', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.access.prepareSourceSession('absent', 'prompt')).resolves.toBeUndefined()
     h.ownerShares.set('share-1', share())
     h.agents.get.mockReturnValue(h.live)
@@ -468,7 +468,7 @@ describe('preparation', () => {
   })
 
   it('prepares from a reader request only for a share that needs it and is not already preparing', async () => {
-    const h = harness()
+    const h = komova()
     h.access.prepareSourceForReader('absent')
     h.state.disposed = true
     h.access.prepareSourceForReader('share-1')
@@ -477,14 +477,14 @@ describe('preparation', () => {
     h.relay.drivableModeOf.mockReturnValue(undefined)
     h.access.prepareSourceForReader('share-1')
     // A preparation that rejects is reported and leaves the share refused.
-    const failing = harness()
+    const failing = komova()
     failing.ownerShares.set('share-1', share())
     failing.typertLookup.resolve.mockRejectedValueOnce(new Error('activation failed'))
     failing.access.prepareSourceForReader('share-1')
     await vi.waitFor(() => { expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('preparing the source failed')) })
 
     // A prepared share with no live agent installs nothing and stays unconfined.
-    const unlive = harness()
+    const unlive = komova()
     unlive.ownerShares.set('share-1', share())
     unlive.agents.get.mockReturnValue(undefined)
     unlive.access.prepareSourceForReader('share-1')

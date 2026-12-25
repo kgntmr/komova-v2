@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/working-directory.md
 /working-directory:
-  en: 45832e24372ea387
-  zh: 7e0f31726fa1dc4e
+  en: 782c8dfc26111d53
+  zh: 78be545dcfb537d5
 /working-directory/directory-selection:
   en: 6247da209ca10379
   zh: 64d70fd9c462316b
 /working-directory/model-context:
-  en: 8d450e9471e46917
-  zh: c621740726caefc6
+  en: 6c36de3b8cbd9465
+  zh: efc70b18ebb37cab

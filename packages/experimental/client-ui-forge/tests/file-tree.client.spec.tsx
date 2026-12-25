@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
 import type { ForgeDiffFile } from '../src/types.ts'
 import { ChangedFiles, ChangedFilesMenu, type ChangedFilesState } from '../src/client/ChangedFiles.tsx'
 import { countsColumn } from '../src/client/DiffFile.tsx'
@@ -85,13 +85,13 @@ it('preserves input order for repeated paths with distinct file metadata', () =>
 it('searches through folded directories and restores their fold state when search is cleared', () => {
   const jump = vi.fn()
   const files = [file('src/a.ts'), file('src/b.ts'), file('README.md')]
-  function Harness() {
+  function Komova() {
     const [state, setState] = useState<ChangedFilesState>({ query: '', collapsed: {}, selected: null })
     return <ChangedFiles files={files} state={state} t={makeTranslate(en)} jump={jump}
       filter={(query) => { setState(value => ({ ...value, query })) }}
       toggle={(path) => { setState(value => ({ ...value, collapsed: { ...value.collapsed, [path]: !value.collapsed[path] } })) }} />
   }
-  const view = render(<Harness />)
+  const view = render(<Komova />)
   fireEvent.keyDown(view.getByRole('button', { name: 'src' }), { key: 'ArrowRight' })
   fireEvent.keyDown(view.getByRole('button', { name: 'src' }), { key: 'Enter' })
   fireEvent.keyDown(view.getByRole('button', { name: 'src/a.ts' }), { key: 'ArrowLeft' })

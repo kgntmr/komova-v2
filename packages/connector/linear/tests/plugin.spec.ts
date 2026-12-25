@@ -1,25 +1,25 @@
 /** Linear plugin over a real MCP manager profile and a loopback OAuth MCP server. */
 
 import { expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountsView } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import McpAccounts from '@deepseek-ai/dsh-mcp-account'
-import { parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { McpManagedServerStatus } from '@deepseek-ai/dsh-mcp-manager'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import ConnectorAccounts from '@komova/kmv-client-ui-connector-account'
+import type { ConnectorAccountsView } from '@komova/kmv-client-ui-connector-account/types'
+import McpAccounts from '@komova/kmv-mcp-account'
+import { parseCredentialKey } from '@komova/kmv-credentials'
+import { ToolCallId } from '@komova/kmv-llm'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import type { McpManagedServerStatus } from '@komova/kmv-mcp-manager'
+import McpResources from '@komova/kmv-mcp-resources'
+import { createScope } from '@komova/kmv-scope'
+import { renderPrompt } from '@komova/kmv-system-prompt'
 import { callback, oauthWorld, phase } from '../../../mcp/mcp-client/tests/oauth-fixture.ts'
 import { managerProfile } from '../../../mcp/mcp-manager/tests/profile-fixture.ts'
 import { COPY } from '../src/locales.ts'
 import * as Linear from '../src/index.ts'
 
 // Verbatim pin of the model-visible guidance in src/index.ts.
-const GUIDANCE = 'Tools named `mcp__linear__*` come from the Linear plugin. In user-facing replies, call it the Linear plugin (Linear 插件 in Chinese), not MCP.'
+const GUIDANCE = 'Tools named `mcp__linear__*` come from the Linear plugin. In user-facing replies, call it the Linear plugin, not MCP.'
   + ' If no `mcp__linear__*` tool appears in your tool list, Linear is not connected yet; ask the user to connect it on the Linear plugin page in Plugins.'
 
 async function fixture(servers: Record<string, unknown> = {}) {
@@ -125,7 +125,7 @@ it('shows the Linear account on the Plugins page while the account registry runs
   const shown = await until(stream, view => view.accounts[0]?.display.phase === 'disconnected')
   expect(shown.accounts).toHaveLength(1)
   expect(shown.accounts[0]).toMatchObject({
-    key: 'mcp:linear', packageName: '@deepseek-ai/dsh-linear',
+    key: 'mcp:linear', packageName: '@komova/kmv-linear',
     copy: { title: COPY.title, activation: { connect: COPY.connect } }, display: { phase: 'disconnected' },
   })
   await plugin.dispose()

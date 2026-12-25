@@ -1,6 +1,6 @@
 /** Live DOM ownership for docked and floating sidebar pages. */
-import type { LayoutState, PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { LayoutState, PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { TabOccurrence } from './tab-domain.ts'
 
 /** A page captured from the currently mounted Session and its current occurrence. */

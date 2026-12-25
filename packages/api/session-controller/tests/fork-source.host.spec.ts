@@ -1,31 +1,31 @@
 /** Remote fork failures release any Agent created during setup. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-sqlite'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
+import { AgentRegistry } from '@komova/kmv-agent'
+import { SessionId } from '@komova/kmv-session'
+import type { SessionId as SessionIdType } from '@komova/kmv-session'
+import * as persistence from '@komova/kmv-session-persistence-sqlite'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
 import { SqliteSessionHandle } from '../../../session/session-persistence-sqlite/src/sqlite.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { createSessionTestRemote } from './test-remote.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-remote-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-remote-fork-source-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(persistence, { root, compression: 'none' })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('parent reply')]))
   ctx.provide('workspaceRegistry', { list: () => [], archivedSessionIds: [] } as never)
-  const parent = await harness.create(SessionId('source'), { provider: 'mock', model: 'mock' })
+  const parent = await komova.create(SessionId('source'), { provider: 'mock', model: 'mock' })
   parent.followup(createUserMessage({ content: [{ type: 'text', text: 'parent history' }], source: { kind: 'user' } }))
   await parent.whenIdle()
   await ctx.sessions.flush(parent.session)

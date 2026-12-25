@@ -1,4 +1,4 @@
-/** Manifest discovery for the npm baseline's vendor, harness, and application packages. */
+/** Manifest discovery for the npm baseline's vendor, komova, and application packages. */
 
 import { globSync } from 'node:fs'
 import { PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES } from './experimental-package-policy.ts'

@@ -23,20 +23,20 @@ const OFFERED: readonly OfferedPlugin[] = [
 describe('plugin names', () => {
   const group: OfferedPlugin = {
     plugin: 'forgePanel',
-    package: '@deepseek-ai/dsh-experimental-client-ui-forge',
-    titles: { zh: '变更请求面板', en: 'Change request panel' },
+    package: '@komova/kmv-experimental-client-ui-forge',
+    titles: { en: 'Change request panel' },
     endpoints: ['forgePanel/follow'],
   }
 
   it('prefers the active language, then English, then the package segment', () => {
-    expect(pluginDisplayName(group, 'zh')).toBe('变更请求面板')
+    expect(pluginDisplayName(group, 'en')).toBe('Change requests面板')
     expect(pluginDisplayName(group, 'fr')).toBe('Change request panel')
     expect(pluginDisplayName({
       plugin: 'officeToPdf',
-      package: '@deepseek-ai/dsh-office-to-pdf',
+      package: '@komova/kmv-office-to-pdf',
       titles: { en: 'office-to-pdf' },
       endpoints: ['officeToPdf/render'],
-    }, 'zh')).toBe('Office to pdf')
+    }, 'en')).toBe('Office to pdf')
     expect(pluginDisplayName({ plugin: 'forgePanel', endpoints: [] }, 'en')).toBe('Forge panel')
   })
 

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { isMap, isSeq, parseDocument, type Document, type YAMLSeq } from 'yaml'
 import type { ProfileManifest } from './profile.ts'
 
-const retired = '@deepseek-ai/dsh-cua-bundle'
-const web = '@deepseek-ai/dsh-web-app'
+const retired = '@komova/kmv-cua-bundle'
+const web = '@komova/kmv-web-app'
 
 function replaceFile(path: string, contents: string): void {
   const target = existsSync(path) ? realpathSync(path) : path
@@ -39,7 +39,7 @@ function sequence(text: string, path: string): { document: Document; rows: YAMLS
  * @returns Manifest after any required migration.
  */
 export function migrateCuaBundle(dir: string, manifest: ProfileManifest, webDirectory: () => string): ProfileManifest {
-  const bundles = manifest.dsh?.profile?.bundles ?? []
+  const bundles = manifest.kmv?.profile?.bundles ?? []
   const selected = bundles.includes(retired)
   if (!selected && !Object.hasOwn(manifest.dependencies ?? {}, retired)) return manifest
   if (selected) {
@@ -55,7 +55,7 @@ export function migrateCuaBundle(dir: string, manifest: ProfileManifest, webDire
       rows.items.unshift(...sequence(readFileSync(source, 'utf8'), source).rows.items)
     }
     const overrides = rows.items.findLast(item => isMap(item) && item.get('id') === 'ui-cua'
-      && (!item.has('name') || item.get('name') === '@deepseek-ai/dsh-cua') && item.has('config'))
+      && (!item.has('name') || item.get('name') === '@komova/kmv-cua') && item.has('config'))
     if (isMap(overrides)) {
       const config = overrides.get('config')
       if (!isMap(config)) {
@@ -63,12 +63,12 @@ export function migrateCuaBundle(dir: string, manifest: ProfileManifest, webDire
       }
       if (!config.has('enabled')) config.set('enabled', true)
     } else {
-      rows.add(document.createNode({ id: 'ui-cua', name: '@deepseek-ai/dsh-cua', config: { enabled: true } }))
+      rows.add(document.createNode({ id: 'ui-cua', name: '@komova/kmv-cua', config: { enabled: true } }))
     }
     replaceFile(path, String(document))
   }
   const next = { ...manifest }
-  if (selected) next.dsh = { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: bundles.filter(name => name !== retired) } }
+  if (selected) next.kmv = { ...manifest.kmv, profile: { ...manifest.kmv?.profile, bundles: bundles.filter(name => name !== retired) } }
   if (manifest.dependencies && Object.hasOwn(manifest.dependencies, retired)) {
     next.dependencies = Object.fromEntries(Object.entries(manifest.dependencies).filter(([name]) => name !== retired))
   }

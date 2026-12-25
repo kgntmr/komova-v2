@@ -1,7 +1,7 @@
 /** Resolution failures preserve operation order and use raw spelling only for unresolved paths. */
-import { FsError } from '@deepseek-ai/dsh-fs'
+import { FsError } from '@komova/kmv-fs'
 import { expect, it, vi } from 'vitest'
-import { add, move, patch, setup, update } from './harness.ts'
+import { add, move, patch, setup, update } from './komova.ts'
 
 it('collects path resolution failures while retaining resolved paths and checking remaining operations', async () => {
   const t = await setup()

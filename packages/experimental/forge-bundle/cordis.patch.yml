@@ -1,17 +1,17 @@
 - insert:
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: '@komova/kmv-experimental-worktree'
     - id: tool-worktree
-      name: '@deepseek-ai/dsh-experimental-tool-worktree'
+      name: '@komova/kmv-experimental-tool-worktree'
     - id: worktree-ui
-      name: '@deepseek-ai/dsh-client-ui-worktree'
+      name: '@komova/kmv-client-ui-worktree'
     - id: forge
-      name: '@deepseek-ai/dsh-experimental-forge'
+      name: '@komova/kmv-experimental-forge'
     - id: forge-github
-      name: '@deepseek-ai/dsh-experimental-forge-github'
+      name: '@komova/kmv-experimental-forge-github'
     - id: forge-gitlab
-      name: '@deepseek-ai/dsh-forge-gitlab'
+      name: '@komova/kmv-forge-gitlab'
     - id: forge-session
-      name: '@deepseek-ai/dsh-experimental-forge-session'
+      name: '@komova/kmv-experimental-forge-session'
     - id: forge-panel
-      name: '@deepseek-ai/dsh-experimental-client-ui-forge'
+      name: '@komova/kmv-experimental-client-ui-forge'

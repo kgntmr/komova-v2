@@ -20,7 +20,7 @@
   align-items: center;
   width: 100%;
   min-width: 0;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
 }
 
 .action {
@@ -37,7 +37,7 @@
   text-align: left;
   background: transparent;
   border: 0;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   cursor: pointer;
 }
 
@@ -56,23 +56,23 @@
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 
   .current:hover {
-    background: var(--dsw-alias-interactive-bg-active);
+    background: var(--kmw-alias-interactive-bg-active);
   }
 }
 
 /* The caller's current file; hovering keeps its fill. */
 .current {
-  background: var(--dsw-alias-interactive-bg-active);
+  background: var(--kmw-alias-interactive-bg-active);
 }
 
 /* The folder glyph rides the tertiary ink, as the workspace tree's does (ui-workspace Rows `.slot`). */
 .icon {
   flex: 0 0 auto;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The type's coloured sheet at the folder glyph's 16px; its colour is its own. */
@@ -90,13 +90,13 @@
 /* An entry the caller marks hidden: subdued, with the secondary ink that stays
    readable in both themes. */
 .hidden {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* Neither an openable file nor a directory: shown so the directory is
    reported whole, greyed so nobody tries to open it. */
 .other {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
@@ -109,12 +109,12 @@
 .note {
   margin: 0;
   padding: 3px 10px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
 }
 
 /* The occurrences of the highlighted text in a name. */
 .match {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
   background: transparent;
 }

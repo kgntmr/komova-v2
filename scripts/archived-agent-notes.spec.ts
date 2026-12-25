@@ -126,7 +126,7 @@ describe('archived Agent Notes', () => {
     renameSync(join(cwd, dir, 'process'), join(cwd, 'docs', 'history'))
     mkdirSync(join(cwd, dir, 'process'))
     const verify = (...args: string[]) => spawnSync(process.execPath, ['scripts/verify-archived-agent-notes.ts', ...args], {
-      cwd, encoding: 'utf8', env: { ...process.env, DSH_ARCHIVE_BASE_REF: 'HEAD' },
+      cwd, encoding: 'utf8', env: { ...process.env, KMV_ARCHIVE_BASE_REF: 'HEAD' },
     })
     expect(verify('--write').stderr).toContain('sealed artifact moved')
     gitFixture(cwd, 'add', '.')

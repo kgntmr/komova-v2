@@ -2,15 +2,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Group from '@deepseek-ai/cordis-plugin-group'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
+import { Context, FiberState } from '@komova/cordis'
+import Group from '@komova/cordis-plugin-group'
+import Loader from '@komova/cordis-plugin-loader'
 import {
-  createRuntimeResolution, getDshRuntimeVersion, loadProfileDirectory, PluginPackages, type ProfileContext, type RuntimeResolution,
-} from '@deepseek-ai/dsh-app-boot'
-import { createScope } from '@deepseek-ai/dsh-scope'
+  createRuntimeResolution, getKmvRuntimeVersion, loadProfileDirectory, PluginPackages, type ProfileContext, type RuntimeResolution,
+} from '@komova/kmv-app-boot'
+import { createScope } from '@komova/kmv-scope'
 import { expect, it, onTestFinished } from 'vitest'
-import { harness, declare } from './harness.ts'
+import { komova, declare } from './komova.ts'
 import { auditRows, mountPreset, type PresetMount } from '../src/mount.ts'
 import { activeCompositionModules, mountedCompositionRows } from '../src/composition-inventory.ts'
 
@@ -37,7 +37,7 @@ it('keeps active module order without a base URL and excludes inactive, disabled
 })
 
 it('preserves individual causes of import and plugin failures', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   ctx.loader.builtins.stringFailure = () => { throw 'string rejection' }
   ctx.loader.builtins.aggregateFailure = () => {
@@ -61,7 +61,7 @@ it('preserves individual causes of import and plugin failures', async () => {
 })
 
 it('does not replace the declaring Loader entry subtree or persist runtime tree changes', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   const scopes: ReturnType<typeof createScope>[] = []
   ctx.loader.builtins.parent = { inject: ['loader'], async apply(owner: Context) {
@@ -94,7 +94,7 @@ it('does not replace the declaring Loader entry subtree or persist runtime tree 
 })
 
 it('reports grouped and conditional plugin rows from the activated tree', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   await declare(ctx, { id: 'standard', plugins: [{ name: 'cordis:group', group: true, config: [
     { id: 'off', name: 'missing', disabled: { __jsExpr: 'true' } },
@@ -104,16 +104,16 @@ it('reports grouped and conditional plugin rows from the activated tree', async 
 })
 
 it('mounts a profile-denied row disabled and the same row active once exempted', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-preset-compat-')))
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-preset-compat-')))
   onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
   const pluginDir = join(dir, 'plugin')
   mkdirSync(pluginDir, { recursive: true })
   const loaded = join(pluginDir, 'loaded.txt')
   writeFileSync(join(pluginDir, 'package.json'), JSON.stringify({
     name: 'incompatible-preset-plugin', version: '1.0.0', type: 'module', main: 'index.mjs',
-    peerDependencies: { '@deepseek-ai/dsh': '<0.0.0' },
+    peerDependencies: { '@komova/kmv': '<0.0.0' },
   }))
   writeFileSync(join(pluginDir, 'index.mjs'), [
     "import { writeFileSync } from 'node:fs'",
@@ -142,7 +142,7 @@ it('mounts a profile-denied row disabled and the same row active once exempted',
     scopes.push(deniedScope)
     mounts.push(await mountPreset(deniedScope.ctx, 'denied', [row]))
     loadedWhileDenied.push(existsSync(loaded))
-    writeFileSync(compatibilityPath, JSON.stringify({ 'incompatible-preset-plugin@1.0.0': [getDshRuntimeVersion()] }))
+    writeFileSync(compatibilityPath, JSON.stringify({ 'incompatible-preset-plugin@1.0.0': [getKmvRuntimeVersion()] }))
     const exemptedScope = createScope(owner, {})
     scopes.push(exemptedScope)
     mounts.push(await mountPreset(exemptedScope.ctx, 'exempted', [row]))
@@ -156,7 +156,7 @@ it('mounts a profile-denied row disabled and the same row active once exempted',
 })
 
 it('mounts a row that a bundle lists in its preset from the package that bundle selects', async () => {
-  const home = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-preset-bundle-row-')))
+  const home = realpathSync.native(mkdtempSync(join(tmpdir(), 'kmv-preset-bundle-row-')))
   onTestFinished(() => { rmSync(home, { recursive: true, force: true }) })
   const write = (path: string, text: string): void => {
     mkdirSync(dirname(path), { recursive: true })
@@ -178,32 +178,32 @@ it('mounts a row that a bundle lists in its preset from the package that bundle 
   // `schedule`, one that the running release does not admit.
   const install = join(home, 'install')
   const preset = { id: 'standard', plugins: [{ id: 'schedule', name: 'schedule' }] }
-  write(join(install, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh', version: '1.0.0', dependencies: { base: '*' } }))
+  write(join(install, 'package.json'), JSON.stringify({ name: '@komova/kmv', version: '1.0.0', dependencies: { base: '*' } }))
   write(join(install, 'node_modules', 'base', 'package.json'), JSON.stringify({
-    name: 'base', version: '1.0.0', dependencies: { schedule: '*' }, dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'base', version: '1.0.0', dependencies: { schedule: '*' }, kmv: { bundle: { patch: './cordis.patch.yml' } },
   }))
   write(join(install, 'node_modules', 'base', 'cordis.patch.yml'), JSON.stringify([
-    { insert: [{ id: 'preset-standard', name: '@deepseek-ai/dsh-agent-preset', config: preset }] },
+    { insert: [{ id: 'preset-standard', name: '@komova/kmv-agent-preset', config: preset }] },
   ]))
   copy(join(install, 'node_modules', 'schedule'), 'installed')
   const profileDir = join(home, 'profiles', 'web')
   write(join(profileDir, 'package.json'), JSON.stringify({
-    name: 'dsh-profile-web', private: true, dependencies: { third: '*' }, dsh: { profile: { bundles: ['base'] } },
+    name: 'kmv-profile-web', private: true, dependencies: { third: '*' }, kmv: { profile: { bundles: ['base'] } },
   }))
   write(join(profileDir, 'compatibility.json'), '{}\n')
   write(join(profileDir, 'node_modules', 'third', 'package.json'), JSON.stringify({
     name: 'third', version: '1.0.0', dependencies: { schedule: '1.0.0' },
   }))
-  copy(join(profileDir, 'node_modules', 'schedule'), 'pinned', { '@deepseek-ai/dsh': '<0.0.0' })
+  copy(join(profileDir, 'node_modules', 'schedule'), 'pinned', { '@komova/kmv': '<0.0.0' })
   const installAnchor = join(install, 'package.json')
-  const profile = loadProfileDirectory('dsh', profileDir, installAnchor)
+  const profile = loadProfileDirectory('kmv', profileDir, installAnchor)
   const computed = await createRuntimeResolution({ installAnchor, profile, home })
   const { profilesDir, profileDir: dir, localPackageNames, entries, linkedRoots } = computed
 
   /** Declare the preset from the profile directory, as its row of the root config tree does, and read its rows. */
   const mounted = async (resolution: RuntimeResolution) => {
     rmSync(effects, { force: true })
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       ctx.provide('profileContext', {
         name: 'web', dir: profileDir, patchPath: join(profileDir, 'cordis.patch.yml'), home, cwd: home, installAnchor,

@@ -3,19 +3,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { MemorySessionDataService, prepareStoredSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
+import { MemorySessionDataService, prepareStoredSession } from '@komova/kmv-agent-loop-testkit'
+import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@komova/kmv-session'
+import { ArraySessionData } from '@komova/kmv-session-data'
+import { Context, Service } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { ModelSelection as AgentModelSelection } from '@komova/kmv-agent'
 import type {
   AdmittedPromptContentPart,
   AttachmentAdmissionPart,
   ImageAttachmentLimits,
-} from '@deepseek-ai/dsh-attachment'
-import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
+} from '@komova/kmv-attachment'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@komova/kmv-session'
+import type { SessionObservation } from '@komova/kmv-session-query'
 import type { SessionProjectionsValue } from '../src/types.ts'
 import {
   SessionPersistenceNotFoundError,
@@ -28,18 +28,18 @@ import {
   type SessionPersistenceOpenOptions,
   type SessionPersistenceSnapshot,
   type SessionPersistenceStatOptions,
-} from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
+} from '@komova/kmv-session-persistence'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionQueryEngine from '@komova/kmv-session-query'
 import { vi } from 'vitest'
 import {
   RemoteError,
   remoteErrorOf,
   type RemoteResult,
-} from '@deepseek-ai/dsh-typert-protocol'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
+} from '@komova/kmv-typert-protocol'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
 import SessionController from '../src/index.ts'
 import type {
   SessionAttachmentRequest,
@@ -93,7 +93,7 @@ export interface TestSessionRemote {
   control(signal?: AbortSignal): AsyncIterable<SessionControlFrame>
 }
 
-/** Dependencies and policy supplied by a Session Controller unit harness. */
+/** Dependencies and policy supplied by a Session Controller unit komova. */
 export interface TestSessionRemoteDefaults {
   readonly defaultModelSelection: () => AgentModelSelection
   readonly cwd: string
@@ -249,7 +249,7 @@ export async function createServiceBackedSession(ctx: Context, id: SessionId, me
  * @returns the backend's session root directory.
  */
 export async function mountTestPersistence(ctx: Context): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-controller-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-session-controller-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'test-remote.mountTestPersistence()')
   const sessions = join(root, 'sessions')
   await ctx.plugin(JsonlSessionPersistence, { root: sessions, compression: 'none' })
@@ -409,7 +409,7 @@ async function installControllers(
   return controller
 }
 
-/** Build or return the production Session Controller for a direct unit harness. */
+/** Build or return the production Session Controller for a direct unit komova. */
 export async function createSessionTestController(
   ctx: Context,
   defaults: TestSessionRemoteDefaults,

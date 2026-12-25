@@ -1,9 +1,9 @@
 /** Client directory and execution-host projection readers. */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { TestSessions } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { listedWorkingDirectory } from '@deepseek-ai/dsh-util-workspace-path'
+import { Context } from '@komova/cordis'
+import { TestSessions } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import { listedWorkingDirectory } from '@komova/kmv-util-workspace-path'
 
 const sid = (value: string): SessionId => value as SessionId
 

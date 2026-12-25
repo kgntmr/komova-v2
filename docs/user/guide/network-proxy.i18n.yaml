@@ -2,24 +2,24 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/network-proxy.md
-/run-dsh-behind-a-network-proxy:
-  en: 7659888fbb3e2e0d
-  zh: 96c019583f5bf7ab
-/run-dsh-behind-a-network-proxy/export-the-variables:
-  en: 6c92d33cc57ced2a
-  zh: 653b6ffeb4d102b0
-/run-dsh-behind-a-network-proxy/why-your-browser-is-proxied-but-your-terminal-is-not:
-  en: d565b202923482a1
-  zh: 7eb5a36a3d7504d7
-/run-dsh-behind-a-network-proxy/choose-what-stays-direct:
-  en: 307f5b01e6e09661
-  zh: 39eccb0287afc128
-/run-dsh-behind-a-network-proxy/limits-worth-knowing:
-  en: a2d2a969d1a76624
-  zh: 83b06f86d6002275
-/run-dsh-behind-a-network-proxy/what-stays-direct:
-  en: dbd6a75e33d7fea1
-  zh: 34cb96dde642590b
-/run-dsh-behind-a-network-proxy/check-that-it-worked:
-  en: d7455972489f79a8
-  zh: 1e7295e10a211769
+/run-komova-behind-a-network-proxy:
+  en: f676b591c20c07dc
+  zh: 0e178a811a1b9a9f
+/run-komova-behind-a-network-proxy/export-the-variables:
+  en: f8ebaf2b88ca403e
+  zh: 9cfa7dd37d36bf6d
+/run-komova-behind-a-network-proxy/why-your-browser-is-proxied-but-your-terminal-is-not:
+  en: 9fce876141babaff
+  zh: 2146bd54b3952f80
+/run-komova-behind-a-network-proxy/choose-what-stays-direct:
+  en: e8346955a54458fb
+  zh: 75820e0eafe000f8
+/run-komova-behind-a-network-proxy/limits-worth-knowing:
+  en: f2fd73697b0f2610
+  zh: f5b2747565d1de75
+/run-komova-behind-a-network-proxy/what-stays-direct:
+  en: e38893f9b4fbd23c
+  zh: 8fd5235917edd1db
+/run-komova-behind-a-network-proxy/check-that-it-worked:
+  en: 53192d61b24d65d5
+  zh: 5e880b096c56e12a

@@ -4,8 +4,8 @@ import { chmod, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { createConnection, type Socket } from 'node:net'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
-import type { SubprocessHandle, SubprocessOutcome, SubprocessTerminalHandle } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@komova/cordis'
+import type { SubprocessHandle, SubprocessOutcome, SubprocessTerminalHandle } from '@komova/kmv-subprocess'
 import { describe, expect, it, vi } from 'vitest'
 import { RemoteProcesses } from '../src/helper-processes.ts'
 import type { SshProcessId, SshStreamEndpoint } from '../src/schemas.ts'
@@ -22,8 +22,8 @@ const outcome = { exitCode: 0, signal: null }
 const ordinaryRequest = { argv: ['target'], cwd: '/tmp', graceMs: 20, stdio: { stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' } }
 const terminalRequest = { argv: ['target'], cwd: '/tmp', graceMs: 20, terminal: { terminalType: 'dumb', rows: 24, cols: 80 } }
 
-async function harness() {
-  const root = await mkdtemp('/tmp/dsh-ssh-owner-')
+async function komova() {
+  const root = await mkdtemp('/tmp/kmv-ssh-owner-')
   const ctx = new Context()
   const resolve = vi.fn(async () => ({ targetKey: root, displayPath: root }))
   const spawn = vi.fn<(spec: unknown) => SubprocessHandle>()
@@ -87,7 +87,7 @@ function terminal() {
 
 describe.skipIf(process.platform === 'win32')('SSH helper process settlement', () => {
   it('forwards terminal operations and retains a bounded completed-result cache', async () => {
-    const test = await harness()
+    const test = await komova()
     const ids: SshProcessId[] = []
     try {
       for (let index = 0; index < 5; index++) {
@@ -121,7 +121,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('joins a terminal allocated after its start request is cancelled', async () => {
-    const test = await harness()
+    const test = await komova()
     const allocated = Promise.withResolvers<SubprocessTerminalHandle>()
     const entered = Promise.withResolvers<undefined>()
     const child = terminal()
@@ -142,7 +142,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('pipes stdin bytes and distinguishes an unstarted reservation from a completed process', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     test.spawn.mockReturnValue(child.handle)
     try {
@@ -167,7 +167,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('rejects a missing native control descriptor and still reaps the native process', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     child.waitForExit.mockResolvedValue(true)
     test.spawn.mockImplementation(() => {
@@ -188,7 +188,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('closes an unpublished listener when filesystem permissions cannot be established', async () => {
-    const test = await harness()
+    const test = await komova()
     try {
       vi.mocked(chmod).mockRejectedValueOnce(Object.assign(new Error('listener chmod denied'), { code: 'EACCES' }))
       await expect(test.owner.prepare(ordinaryRequest)).rejects.toThrow('listener chmod denied')
@@ -200,7 +200,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('rolls back a reservation whose listener cannot bind', async () => {
-    const test = await harness()
+    const test = await komova()
     try {
       // The reservation directory exists, but a directory occupies its stdout listener path.
       vi.mocked(mkdir).mockImplementationOnce(async (directory, options) => {
@@ -217,7 +217,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('continues collecting while a live snapshot waits for acknowledgement', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     test.spawn.mockReturnValue(child.handle)
     const entered = Promise.withResolvers<undefined>()
@@ -245,7 +245,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('keeps final capture available after the live snapshot transport closes', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     test.spawn.mockReturnValue(child.handle)
     const remoteClosed = Promise.withResolvers<undefined>()
@@ -273,7 +273,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('reports a native cleanup failure instead of claiming quiescence', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     child.waitForExit.mockRejectedValue(new Error('native range no longer observable'))
     test.spawn.mockReturnValue(child.handle)
@@ -287,7 +287,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
 
   it('expires an unused reservation and prevents launch during helper shutdown', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    const test = await harness()
+    const test = await komova()
     try {
       const unused = await test.owner.prepare(ordinaryRequest)
       await vi.advanceTimersByTimeAsync(5000)
@@ -303,7 +303,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('reaps a terminal after its driver rejects completion', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = terminal()
     test.spawnTerminal.mockResolvedValue(child.handle)
     try {
@@ -323,7 +323,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it.each(['terminate', 'close'] as const)('joins a live terminal during %s', async (operation) => {
-    const test = await harness()
+    const test = await komova()
     const child = terminal()
     test.spawnTerminal.mockResolvedValue(child.handle)
     try {
@@ -336,7 +336,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('retains a failed terminal whose native owner cannot confirm cleanup', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = terminal()
     child.terminate.mockRejectedValue(new Error('terminal cleanup is unknown'))
     test.spawnTerminal.mockResolvedValue(child.handle)
@@ -353,7 +353,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it('preserves an ordinary driver failure through direct-result and cleanup observations', async () => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary()
     test.spawn.mockReturnValue(child.handle)
     try {
@@ -369,7 +369,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
 
   it('observes an expired reservation cleanup error without an unhandled rejection', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    const test = await harness()
+    const test = await komova()
     try {
       const run = await test.owner.prepare(ordinaryRequest)
       vi.mocked(rm).mockClear().mockRejectedValueOnce(new Error('temporary directory became unavailable'))
@@ -380,7 +380,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
   })
 
   it.each(['control', 'socket'] as const)('destroys the other control endpoint after a %s failure', async (failed) => {
-    const test = await harness()
+    const test = await komova()
     const child = ordinary(true)
     test.spawn.mockReturnValue(child.handle)
     try {
@@ -400,7 +400,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper process settlement', (
 })
 
 it.skipIf(process.platform === 'win32')('keeps opted-in terminal reservations after root exit until owned cleanup succeeds', async () => {
-  const test = await harness()
+  const test = await komova()
   const child = terminal()
   test.spawnTerminal.mockResolvedValueOnce(child.handle)
   try {

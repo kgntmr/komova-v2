@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type { PropsRenderSlots, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterAll, beforeAll, expect, vi } from 'vitest'
 import {
   ClientRoster, createClientTest, webApp, type TestClient,
-} from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
-import { ok } from '@deepseek-ai/dsh-remote-mock'
-import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@deepseek-ai/dsh-client-locale/src/locale-settings.ts'
-import type { SettingsNamespaceView } from '@deepseek-ai/dsh-settings/types'
-import type { SettingsGeneralItemOwnerProps } from '@deepseek-ai/dsh-client-ui-settings/client'
+} from '@komova/kmv-client-test-runtime/src/assembly/index.ts'
+import { ok } from '@komova/kmv-remote-mock'
+import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@komova/kmv-client-locale/src/locale-settings.ts'
+import type { SettingsNamespaceView } from '@komova/kmv-settings/types'
+import type { SettingsGeneralItemOwnerProps } from '@komova/kmv-client-ui-settings/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotMap {
     'settings.general.group.custom.item': { kind: 'list'; scope: 'root'; owner: SettingsGeneralItemOwnerProps }
   }
@@ -36,7 +36,7 @@ const GROUP_OWNER = 'test-settings-group-owner'
 const ROW_OWNER = 'test-settings-group-rows'
 const CUSTOM_SLOT = 'settings.general.group.custom.item'
 const BUILTIN_IDS = ['general', 'display', 'interaction', 'notifications', 'data', 'updates']
-const ZH_LABELS = ['常规', '会话偏好', '交互与快捷键', '通知', '数据管理', '版本与更新']
+const ZH_LABELS = ['Preferences', 'Chat experience', 'Interaction and shortcuts', 'Notifications', 'Data management', 'Version and updates']
 const EN_LABELS = ['Preferences', 'Chat experience', 'Interaction and shortcuts', 'Notifications', 'Data management', 'Version and updates']
 
 function CustomGroup({ renderSlot }: PropsRuntime<'settings.general.group'> & PropsRenderSlots<typeof CUSTOM_SLOT>) {
@@ -60,7 +60,7 @@ const it = createClientTest({
       apply(ctx: Context) {
         ctx.slots.inject('settings.general.group', () => ctx.slots.register({
           name: 'settings.general.group', id: 'custom', order: 15,
-          label: () => ctx.locale.getSnapshot().active === 'zh' ? '扩展偏好' : 'Extension preferences',
+          label: () => ctx.locale.getSnapshot().active === 'en' ? '扩展偏好' : 'Extension preferences',
           children: { [CUSTOM_SLOT]: { kind: 'list', scope: 'root' } },
         }, CustomGroup))
       },
@@ -105,7 +105,7 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
     autoGenerate: true, applies: 'live', secrets: [], revision: 0,
   }
   mock.remote.settings.describe.mockResolvedValue(ok({
-    writable: true, hasDocument: false, namespaces: [localeView('zh'), welcome],
+    writable: true, hasDocument: false, namespaces: [localeView('en'), welcome],
   }))
   const client = await start()
   await client.ctx.configForms.describe().ensure()
@@ -140,14 +140,14 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
   expect(client.ctx.slots.spec(CUSTOM_SLOT)).toEqual({ kind: 'list', scope: 'root' })
   expect(client.ctx.slots.entries(CUSTOM_SLOT).map(row => row.options.id)).toEqual(['custom-child', 'null-child'])
 
-  fireEvent.click(screen.getByRole('button', { name: '账号菜单' }))
-  fireEvent.click(screen.getByRole('menuitem', { name: '设置' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }))
   const custom = screen.getByRole('region', { name: '扩展偏好' })
   expect(within(custom).getByText('Custom child preference')).toBeTruthy()
-  expect(within(screen.getByRole('region', { name: '常规' })).getByText('Legacy general preference')).toBeTruthy()
-  expect(within(screen.getByRole('region', { name: '会话偏好' })).getByText('Targeted display preference')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Preferences' })).getByText('Legacy general preference')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Chat experience' })).getByText('Targeted display preference')).toBeTruthy()
   expect(screen.getAllByRole('heading', { level: 3 }).map(row => row.textContent))
-    .toEqual(['常规', '扩展偏好', '会话偏好', '交互与快捷键', '通知', '数据管理', '版本与更新'])
+    .toEqual(['Preferences', '扩展偏好', 'Chat experience', 'Interaction and shortcuts', 'Notifications', 'Data management', 'Version and updates'])
 
   let removeShadow = () => {}
   act(() => {

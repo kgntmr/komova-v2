@@ -1,17 +1,17 @@
 /**
  * Model-authored messages to ordinary Web Sessions with runtime-owned sender attribution.
- * @module @deepseek-ai/dsh-tool-session-control
+ * @module @komova/kmv-tool-session-control
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-session-controller'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-subagent'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import type {} from '@komova/kmv-workspace'
 
 /** Cordis plugin name. */
 export const name = 'tool-session-control'
@@ -25,7 +25,7 @@ export type SessionMessageErrorCode =
   | 'SESSION_MESSAGE_SUBAGENT_OWNED'
 
 /** Rejection before the target inbox accepted the message; a retry repeats no accepted delivery. */
-export class SessionMessageError extends HarnessError {
+export class SessionMessageError extends KomovaError {
   override readonly code: SessionMessageErrorCode
 
   /**
@@ -118,7 +118,7 @@ export function apply(ctx: Context): void {
       }
       exec.signal.throwIfAborted()
       assertUnarchived(id)
-      // The source is the agent-message kind dsh-subagent declares. The prefix differs from send_message,
+      // The source is the agent-message kind kmv-subagent declares. The prefix differs from send_message,
       // whose `Agent <name>` senders resolve only inside the recipient's subagent tree.
       const message = createUserMessage({
         content: [{ type: 'text', text: `Session ${caller.id} sent a message: ` }, { type: 'text', text: args.message }],

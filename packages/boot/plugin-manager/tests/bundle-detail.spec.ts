@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { boot, getDshRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import { OFFICIAL_ON_DEMAND_CATALOG } from '@deepseek-ai/dsh-official-bundles'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { Service, type Context } from '@komova/cordis'
+import { boot, getKmvRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@komova/kmv-app-boot'
+import { OFFICIAL_ON_DEMAND_CATALOG } from '@komova/kmv-official-bundles'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import PluginManager, { type Config } from '../src/index.ts'
 import * as operations from '../src/operations.ts'
@@ -44,14 +44,14 @@ async function fixture(config: Config = {}) {
       mkdirSync(join(path, file, '..'), { recursive: true })
       writeFileSync(join(path, file), contents)
     }
-    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+    writeFileSync(join(path, 'package.json'), JSON.stringify({ name, version: '1.0.0', kmv: { bundle: { patch: './cordis.patch.yml' } } }))
   }
   bundle('core', { 'cordis.patch.yml': JSON.stringify([{ insert: [{ id: 'manager', name: 'cordis:manager', config }, { id: 'connection', name: 'cordis:connection' }] }]) })
   bundle('documented', {
     'locale/en.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.md' } }),
     'locale/zh.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.zh.md' } }),
     'guide/DETAIL.md': '---\ntitle: x\n---\n# Documented\n\n![shot](img/shot.svg)\n',
-    'guide/DETAIL.zh.md': '# 有说明\n',
+    'guide/DETAIL.zh.md': '# 有Instructions\n',
     'guide/img/shot.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   })
   bundle('plain', { 'readme.md': '# Plain' })
@@ -74,7 +74,7 @@ async function fixture(config: Config = {}) {
   onTestFinished(() => { registry.mockRestore() })
   const connection = RecordingConnection.current as RecordingConnection
   const image = (query: string) => (connection.routes.get('/api/plugin-manager/detail-file') as (request: Request) => Promise<Response>)(
-    new Request(`http://dsh.local/api/plugin-manager/detail-file?${query}`))
+    new Request(`http://kmv.local/api/plugin-manager/detail-file?${query}`))
   return { manager: ctx.pluginManager, image, connection }
 }
 
@@ -87,7 +87,7 @@ it('reads an installed bundle\'s localized meta.detail file or README from its d
   expect(await manager.readBundleDetail('documented', 'en-US')).toEqual({
     status: 'found', origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Documented\n\n![shot](img/shot.svg)\n',
   })
-  expect(await manager.readBundleDetail('documented', 'zh-CN')).toMatchObject({ origin: 'locale', markdown: '# 有说明\n' })
+  expect(await manager.readBundleDetail('documented', 'en')).toMatchObject({ origin: 'locale', markdown: '# 有Instructions\n' })
   expect(await manager.readBundleDetail('plain', 'en')).toEqual({ status: 'found', origin: 'readme', path: 'readme.md', markdown: '# Plain' })
   expect(await manager.readBundleDetail('bare', 'en')).toEqual({ status: 'none' })
   expect(fetch).not.toHaveBeenCalled()
@@ -128,7 +128,7 @@ it('reads only the named bundle manifest for its detail and images', async () =>
 
 it('reads an offered official bundle from the npm CDNs at its offered version, npmmirror first when asked', async () => {
   const name = OFFICIAL_ON_DEMAND_CATALOG[0]!.packageName
-  const version = getDshRuntimeVersion()
+  const version = getKmvRuntimeVersion()
   const fetch = vi.fn((url: string) => Promise.resolve(url === `https://registry.npmmirror.com/${name}/${version}/files/README.md`
     ? new Response('# Official')
     : url.includes('/files/') ? new Response('missing', { status: 404 }) : Promise.reject(new Error(`unexpected ${url}`))))
@@ -146,7 +146,7 @@ it('reads an offered official bundle from the npm CDNs at its offered version, n
 
 it.each([undefined, { npmFileSources: [] }])('asks the CDNs in configured order unless npmmirror is asked first (%o)', async (options) => {
   const name = OFFICIAL_ON_DEMAND_CATALOG[0]!.packageName
-  const version = getDshRuntimeVersion()
+  const version = getKmvRuntimeVersion()
   const fetch = vi.fn(() => Promise.resolve(new Response('missing', { status: 404 })))
   vi.stubGlobal('fetch', fetch)
   const { manager } = await fixture({ detailNpmFileSources: ['unpkg', 'npmmirror'] })

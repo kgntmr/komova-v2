@@ -5,36 +5,36 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import * as AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ImageAttachmentRef, SaveImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { AttachmentId } from '@deepseek-ai/dsh-attachment'
-import type { ConnectionFetchRoute } from '@deepseek-ai/dsh-client-connection'
-import * as SessionStore from '@deepseek-ai/dsh-session-store'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SessionDataPersisted from '@deepseek-ai/dsh-session-data-persisted'
-import * as SessionProjection from '@deepseek-ai/dsh-session-projection'
-import * as SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
-import * as SessionTitle from '@deepseek-ai/dsh-session-title'
-import * as Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import * as TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import * as Workspace from '@deepseek-ai/dsh-workspace'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import * as AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import type { ImageAttachmentRef, SaveImageAttachment } from '@komova/kmv-attachment'
+import { AttachmentId } from '@komova/kmv-attachment'
+import type { ConnectionFetchRoute } from '@komova/kmv-client-connection'
+import * as SessionStore from '@komova/kmv-session-store'
+import { SessionId } from '@komova/kmv-session'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import * as SessionDataPersisted from '@komova/kmv-session-data-persisted'
+import * as SessionProjection from '@komova/kmv-session-projection'
+import * as SessionProjectionCache from '@komova/kmv-session-projection-cache'
+import * as SessionTitle from '@komova/kmv-session-title'
+import * as Storage from '@komova/kmv-storage'
+import * as StorageDomain from '@komova/kmv-storage-domain'
+import * as StorageJson from '@komova/kmv-storage-json'
+import * as TypertRegistry from '@komova/kmv-typert-registry'
+import * as Workspace from '@komova/kmv-workspace'
 import * as DeepseekChatImport from '../src/index.ts'
 import type { AccountExportSource } from '../src/account-export.ts'
 import { ACCOUNT_PATH, UPLOAD_PATH } from '../src/protocol.ts'
 import { CLIENT, fileHost, finishedTask, scriptedAccount } from './helpers/account-source.ts'
 import type { ExportSessionFile } from '../src/format.ts'
 import type { DeepseekChatImportLine } from '../src/types.ts'
-import type { PeerId, Principal, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { PeerId, Principal, RemoteInvocation } from '@komova/kmv-typert-protocol'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
@@ -68,45 +68,45 @@ function chat(id: string, leafAt: number): ExportSessionFile {
 
 /**
  * Boot the plugin rows through the Loader with stand-ins for the Connection route registry, the attachment store, and,
- * when `account` is given, the DeepSeek account service.
+ * when `account` is given, the Komova account service.
  */
 async function boot(
   saveImage: (input: SaveImageAttachment) => Promise<ImageAttachmentRef> = () => Promise.reject(new Error('unused')),
   account?: AccountExportSource,
 ) {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-deepseek-import-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-deepseek-import-loader-')))
   const workspacePath = join(root, 'project')
   const stagingDirectory = join(root, 'staging')
   await mkdir(workspacePath)
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
-    "- name: '@deepseek-ai/dsh-session-store'",
-    "- name: '@deepseek-ai/dsh-session-persistence-jsonl'",
+    "- name: '@komova/kmv-session-store'",
+    "- name: '@komova/kmv-session-persistence-jsonl'",
     '  config:',
     `    root: ${JSON.stringify(join(root, 'sessions'))}`,
-    "- name: '@deepseek-ai/dsh-storage'",
-    "- name: '@deepseek-ai/dsh-storage-json'",
+    "- name: '@komova/kmv-storage'",
+    "- name: '@komova/kmv-storage-json'",
     '  config:',
     `    root: ${JSON.stringify(join(root, 'storage'))}`,
-    "- name: '@deepseek-ai/dsh-storage-domain'",
+    "- name: '@komova/kmv-storage-domain'",
     '  config:',
     '    backend: json',
-    "- name: '@deepseek-ai/dsh-workspace'",
-    "- name: '@deepseek-ai/dsh-session-data-persisted'",
-    "- name: '@deepseek-ai/dsh-agent'",
-    "- name: '@deepseek-ai/dsh-session-projection'",
-    "- name: '@deepseek-ai/dsh-session-title'",
+    "- name: '@komova/kmv-workspace'",
+    "- name: '@komova/kmv-session-data-persisted'",
+    "- name: '@komova/kmv-agent'",
+    "- name: '@komova/kmv-session-projection'",
+    "- name: '@komova/kmv-session-title'",
     '  config:',
     '    fallbackMaxWords: 8',
     '    fallbackMaxBytes: 80',
     '    maxTitleBytes: 80',
-    "- name: '@deepseek-ai/dsh-session-projection-cache'",
+    "- name: '@komova/kmv-session-projection-cache'",
     '  config:',
     '    writeEveryEvents: 1',
     '    writeIntervalMs: 1000',
-    "- name: '@deepseek-ai/dsh-typert-registry'",
+    "- name: '@komova/kmv-typert-registry'",
     '- id: deepseek-chat-import',
-    "  name: '@deepseek-ai/dsh-deepseek-chat-import'",
+    "  name: '@komova/kmv-deepseek-chat-import'",
     '  config:',
     '    maxSessions: 1',
     '    maxUploadBytes: 4096',
@@ -128,23 +128,23 @@ async function boot(
     },
   } as never)
   context.provide('attachments', { saveImage } as never)
-  if (account !== undefined) context.provide('deepseekAccount', account as never)
+  if (account !== undefined) context.provide('komovaAccount', account as never)
   await context.plugin(Loader)
   context.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlPersistence],
-    ['@deepseek-ai/dsh-storage', Storage],
-    ['@deepseek-ai/dsh-storage-json', StorageJson],
-    ['@deepseek-ai/dsh-storage-domain', StorageDomain],
-    ['@deepseek-ai/dsh-workspace', Workspace],
-    ['@deepseek-ai/dsh-session-data-persisted', SessionDataPersisted],
-    ['@deepseek-ai/dsh-agent', AgentRegistry],
-    ['@deepseek-ai/dsh-session-projection', SessionProjection],
-    ['@deepseek-ai/dsh-session-title', SessionTitle],
-    ['@deepseek-ai/dsh-session-projection-cache', SessionProjectionCache],
-    ['@deepseek-ai/dsh-typert-registry', TypertRegistry],
-    ['@deepseek-ai/dsh-deepseek-chat-import', DeepseekChatImport],
+    ['@komova/kmv-session-store', SessionStore],
+    ['@komova/kmv-session-persistence-jsonl', JsonlPersistence],
+    ['@komova/kmv-storage', Storage],
+    ['@komova/kmv-storage-json', StorageJson],
+    ['@komova/kmv-storage-domain', StorageDomain],
+    ['@komova/kmv-workspace', Workspace],
+    ['@komova/kmv-session-data-persisted', SessionDataPersisted],
+    ['@komova/kmv-agent', AgentRegistry],
+    ['@komova/kmv-session-projection', SessionProjection],
+    ['@komova/kmv-session-title', SessionTitle],
+    ['@komova/kmv-session-projection-cache', SessionProjectionCache],
+    ['@komova/kmv-typert-registry', TypertRegistry],
+    ['@komova/kmv-deepseek-chat-import', DeepseekChatImport],
   ])
   context.loader.internal = {
     version: 'v2',
@@ -214,7 +214,7 @@ it('imports an uploaded archive through the registered route into a chosen Works
   expect(routes.get(UPLOAD_PATH)).toMatchObject({ methods: ['POST'], requestBody: 'streaming' })
   expect(routes.get(ACCOUNT_PATH)).toMatchObject({ methods: ['POST'], requestBody: 'buffered' })
   expect(await lines(await postAccount())).toEqual([{
-    type: 'outcome', outcome: { ok: false, error: { reason: 'signed-out', message: 'the DeepSeek account service is not mounted' } },
+    type: 'outcome', outcome: { ok: false, error: { reason: 'signed-out', message: 'the Komova account service is not mounted' } },
   }])
 
   // An unsupported image type exercises the Host log: it stays a placeholder.

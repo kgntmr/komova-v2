@@ -6,9 +6,9 @@
  * the style bookkeeping whose disposal the runner owns.
  */
 import * as React from 'react'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import { describe, expect, it, vi } from 'vitest'
-import type { CordisDynamicPluginId } from '@deepseek-ai/dsh-api-remotes/client'
+import type { CordisDynamicPluginId } from '@komova/kmv-api-remotes/client'
 import {
   DynamicCordisStyles,
   DYNAMIC_CLIENT_REDIRECTS,
@@ -71,10 +71,10 @@ describe('evaluateClientHalf', () => {
     expect(() => (importer as (ctx: unknown) => unknown)({})).toThrow(/React arrives as the `React` closure symbol/)
   })
 
-  it('teaches the half split on any harness access', async () => {
-    const { plugin } = await run('return () => harness.handle("m", () => {})')
+  it('teaches the half split on any Komova access', async () => {
+    const { plugin } = await run('return () => komova.handle("m", () => {})')
     expect(() => (plugin as (ctx: unknown) => unknown)({}))
-      .toThrow(/harness\.handle belongs to the HOST half/)
+      .toThrow(/komova\.handle belongs to the HOST half/)
   })
 
   it('routes host.call to the runner invoke seam', async () => {

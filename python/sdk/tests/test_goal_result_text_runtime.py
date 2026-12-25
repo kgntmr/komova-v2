@@ -9,7 +9,7 @@ from test_goal_runtime import _completion_steps
 def test_completed_goal_without_assistant_text_returns_empty_result(tmp_path: Path) -> None:
     with _runtime(tmp_path, _completion_steps(_Completion("")),
                   initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         result = runtime.call(session.run, "/goal Finish the task.")
         assert result.final_response == "" and result.finish_reason == "completed"
         assert any(event["type"] == "goal/change" and event["data"]["operation"] == "complete"
@@ -21,7 +21,7 @@ def test_completed_goal_without_assistant_text_returns_empty_result(tmp_path: Pa
 
 def test_blocked_goal_without_assistant_text_returns_empty_result(tmp_path: Path) -> None:
     with _runtime(tmp_path, [_Completion("")], max_goal_rounds=1) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         result = runtime.call(session.run, "/goal Finish the task.")
         assert result.final_response == "" and result.finish_reason == "error"
         assert any(event["type"] == "goal/change" and event["data"]["goal"]["phase"] == "blocked"

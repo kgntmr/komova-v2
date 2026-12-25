@@ -2,14 +2,14 @@ import { existsSync } from 'node:fs'
 import { access, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
+import { pluginRecordOf } from '@komova/kmv-session-store'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { FsError } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { FsError } from '@komova/kmv-fs'
 import WorktreeService from '../src/index.ts'
 import type { RestoreWorktreeRequest } from '../src/index.ts'
-import { contents, forkedAgent, git, harness, hostedAgent, repository, testAgent } from './harness.ts'
+import { contents, forkedAgent, git, komova, hostedAgent, repository, testAgent } from './komova.ts'
 
 let ctx: Context | undefined
 const roots: string[] = []
@@ -29,7 +29,7 @@ async function repo(): Promise<string> {
 describe('creating and entering retained worktrees', () => {
   it('pins HEAD, preserves source edits and index, enters the new branch, and ignores its new pool', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const baseCommit = await git(root, 'rev-parse', 'HEAD')
     await writeFile(join(root, 'tracked.txt'), 'staged\n')
@@ -61,7 +61,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('exits a nested worktree to the worktree it was created in, then to the source checkout, and refuses outside one', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const outer = await ctx.worktrees.create(agent, { name: 'outer' })
     const inner = await ctx.worktrees.create(agent, { name: 'inner' })
@@ -81,7 +81,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('exits a worktree from one of its subdirectories', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await mkdir(join(created.path, 'src'))
@@ -92,7 +92,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('enters an existing worktree of the pool by name, records the entry, and exits to the checkout it entered from', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const path = join(root, '.agents/worktrees/other')
     await git(root, 'worktree', 'add', '-b', 'other', path)
@@ -117,7 +117,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('enters a worktree again after leaving it, reporting its creation on exit, and lets another Session enter it', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await ctx.worktrees.exit(agent)
@@ -138,7 +138,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('enters a detached worktree without a branch, and a nested worktree only from the checkout that holds it', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const detached = join(root, '.agents/worktrees/detached')
     await git(root, 'worktree', 'add', '--detach', detached)
@@ -161,7 +161,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('refuses a name outside the pool, an unregistered directory, and a link that leaves the pool, without moving', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const pool = join(root, '.agents/worktrees')
     await mkdir(join(pool, 'plain'), { recursive: true })
@@ -186,7 +186,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('refuses to create a worktree while the Session\'s tool calls run on an execution host, before running a command', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await hostedAgent(ctx, root, { id: 'build', cwd: '/srv/app' })
     // No child process runs: the refusal precedes every Git command and the directory allocation.
     const spawn = vi.spyOn(ctx.subprocess, 'spawn')
@@ -215,7 +215,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('refuses to enter a worktree while the Session\'s tool calls run on an execution host', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     await git(root, 'worktree', 'add', '-b', 'other', join(root, '.agents/worktrees/other'))
     const agent = await hostedAgent(ctx, root, { id: 'build', cwd: '/srv/app' })
     const spawn = vi.spyOn(ctx.subprocess, 'spawn')
@@ -234,7 +234,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('rejects an entry cancelled before it starts, and every entry after service disposal, without changing the directory', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     await git(root, 'worktree', 'add', '-b', 'other', join(root, '.agents/worktrees/other'))
     await expect(ctx.worktrees.enter(agent, { name: 'other' }, AbortSignal.abort(new Error('caller left')))).rejects.toThrow('caller left')
@@ -247,7 +247,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('rejects an exit cancelled before it starts, and every exit after service disposal, without changing the directory', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await expect(ctx.worktrees.exit(agent, AbortSignal.abort(new Error('caller left')))).rejects.toThrow('caller left')
@@ -260,7 +260,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('reports the prepare stage, then the checkout stage, before each begins', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const phases: string[] = []
 
@@ -280,7 +280,7 @@ describe('creating and entering retained worktrees', () => {
     const baseCommit = await git(root, 'rev-parse', 'HEAD')
     await writeFile(join(root, 'tracked.txt'), 'later\n')
     await git(root, 'commit', '-am', 'later')
-    ctx = await harness(original)
+    ctx = await komova(original)
     const agent = await testAgent(ctx, original)
     await ctx.workingDirectory.set(agent, join(root, 'nested'))
 
@@ -294,7 +294,7 @@ describe('creating and entering retained worktrees', () => {
     const root = await repo()
     await mkdir(join(root, 'checkouts'))
     await writeFile(join(root, 'checkouts/.gitignore'), 'custom\n')
-    ctx = await harness(root, { directory: 'checkouts', namePrefix: 'task-' })
+    ctx = await komova(root, { directory: 'checkouts', namePrefix: 'task-' })
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent)
     expect(created.branch).toMatch(/^task-[0-9a-f]{8}$/)
@@ -304,10 +304,10 @@ describe('creating and entering retained worktrees', () => {
 
   it('names a generated worktree after the UUID in the Session id', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root, 'session-6B1F02C4-61de-44ee-813f-1191894bc2c5')
     const created = await ctx.worktrees.create(agent)
-    expect(created.branch).toMatch(/^dsh-6b1f02c4-[0-9a-f]{4}$/)
+    expect(created.branch).toMatch(/^kmv-6b1f02c4-[0-9a-f]{4}$/)
     expect(created.path).toBe(join(root, '.agents/worktrees', created.branch))
   })
 
@@ -318,7 +318,7 @@ describe('creating and entering retained worktrees', () => {
     await writeFile(join(linked, 'tracked.txt'), 'linked revision\n')
     await git(linked, 'commit', '-am', 'linked revision')
     const baseCommit = await git(linked, 'rev-parse', 'HEAD')
-    ctx = await harness(linked)
+    ctx = await komova(linked)
     const agent = await testAgent(ctx, linked)
 
     const result = await ctx.worktrees.create(agent, { name: 'from-linked' })
@@ -338,7 +338,7 @@ describe('creating and entering retained worktrees', () => {
   it.each(['preflight', 'allocation'] as const)('refuses a regular file at the pool path during %s without replacing it or creating a branch', async (stage) => {
     const root = await repo()
     const pool = join(root, 'checkouts')
-    ctx = await harness(root, { directory: 'checkouts' })
+    ctx = await komova(root, { directory: 'checkouts' })
     const agent = await testAgent(ctx, root)
     if (stage === 'preflight') {
       await writeFile(pool, 'retain this file\n')
@@ -365,7 +365,7 @@ describe('creating and entering retained worktrees', () => {
   it('keeps the resolved commit when HEAD advances before checkout allocation', async () => {
     const root = await repo()
     const baseCommit = await git(root, 'rev-parse', 'HEAD')
-    ctx = await harness(root)
+    ctx = await komova(root)
     const original = ctx.fs.lstat.bind(ctx.fs)
     vi.spyOn(ctx.fs, 'lstat').mockImplementation(async (...args) => {
       const value = await original(...args)
@@ -388,7 +388,7 @@ describe('creating and entering retained worktrees', () => {
     await git(source, 'clone', '--filter=blob:none', '--no-checkout', pathToFileURL(source).href, partial)
     const missing = await git(partial, 'rev-list', '--objects', '--missing=print', 'HEAD')
     expect(missing.split('\n').filter(line => line.startsWith('?'))).toHaveLength(1)
-    ctx = await harness(partial)
+    ctx = await komova(partial)
     const agent = await testAgent(ctx, partial)
 
     await expect(ctx.worktrees.create(agent, { name: 'local-only' })).rejects.toMatchObject({
@@ -401,7 +401,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('aborts pending commands and waits for their settlement before service disposal completes', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const service = ctx.worktrees
     const [fiber] = [...ctx.registry.get(WorktreeService)!.fibers]
     const entered = Promise.withResolvers<AbortSignal>()
@@ -448,7 +448,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('claims one checkout when concurrent callers choose the same new name', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const first = await testAgent(ctx, root, 'first')
     const second = await testAgent(ctx, root, 'second')
     const original = ctx.fs.lstat.bind(ctx.fs)
@@ -475,14 +475,14 @@ describe('creating and entering retained worktrees', () => {
   it('leaves an existing pool without a gitignore unchanged', async () => {
     const root = await repo()
     await mkdir(join(root, '.agents/worktrees'), { recursive: true })
-    ctx = await harness(root)
+    ctx = await komova(root)
     await ctx.worktrees.create(await testAgent(ctx, root), { name: 'topic' })
     expect(await readdir(join(root, '.agents/worktrees'))).toEqual(['topic'])
   })
 
   it('refuses branch or destination reuse and invalid local revisions before changing cwd', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     await git(root, 'branch', 'existing')
     await mkdir(join(root, '.agents/worktrees/occupied'), { recursive: true })
@@ -514,7 +514,7 @@ describe('creating and entering retained worktrees', () => {
     ['a classified failure', new FsError('directory publication failed', 'FS_NOT_FOUND'), { name: 'FsError', code: 'FS_NOT_FOUND' }],
   ])('retains the checkout and branch if publishing the new cwd fails with %s', async (_label, failure, identity) => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     await ctx.workingDirectory.ensure(agent)
     vi.spyOn(ctx.workingDirectory, 'set').mockRejectedValueOnce(failure)
@@ -528,7 +528,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('does not spawn Git when the sandbox refuses the standing workspace-write policy', async () => {
     const root = await repo()
-    ctx = await harness(root, {}, 'workspace-write')
+    ctx = await komova(root, {}, 'workspace-write')
     const agent = await testAgent(ctx, root)
     const failure = new Error('fixture sandbox refused confinement')
     const confine = vi.spyOn(ctx.sandbox, 'confine').mockRejectedValue(failure)
@@ -548,7 +548,7 @@ describe('creating and entering retained worktrees', () => {
     await git(root, 'config', 'core.worktree', root)
     await writeFile(join(root, 'tracked.txt'), 'dirty source\n')
     const config = await contents(join(root, '.git/config'))
-    ctx = await harness(root)
+    ctx = await komova(root)
     const result = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'configured' })
     expect(await contents(join(root, 'tracked.txt'))).toBe('dirty source\n')
     expect(await contents(join(root, '.git/config'))).toBe(config)
@@ -559,16 +559,16 @@ describe('creating and entering retained worktrees', () => {
   it('rejects cancellation and invalid deployment config before allocating a checkout', async () => {
     const root = await repo()
     for (const config of [{ directory: '../escape' }, { namePrefix: '-bad' }, { gitCommand: '' }, { timeoutMs: 0 }]) {
-      await expect(harness(root, config)).rejects.toThrow('worktree:')
+      await expect(komova(root, config)).rejects.toThrow('worktree:')
     }
-    ctx = await harness(root)
+    ctx = await komova(root)
     await expect(ctx.worktrees.create(await testAgent(ctx, root), {}, AbortSignal.abort(new Error('cancelled')))).rejects.toThrow('cancelled')
     expect(await readdir(root)).toEqual(['.git', 'tracked.txt'])
   })
 
   it('refuses truncated Git metadata before allocating a checkout', async () => {
     const root = await repo()
-    ctx = await harness(root, { maxOutputBytes: 1 })
+    ctx = await komova(root, { maxOutputBytes: 1 })
     const agent = await testAgent(ctx, root)
     await expect(ctx.worktrees.create(agent, { name: 'bounded' })).rejects.toMatchObject({
       code: 'WORKTREE_OUTPUT_TOO_LARGE', message: 'worktree command output exceeds maxOutputBytes',
@@ -579,7 +579,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('reports an elapsed command deadline as a timeout', async () => {
     const root = await repo()
-    ctx = await harness(root, { timeoutMs: 20 })
+    ctx = await komova(root, { timeoutMs: 20 })
     const agent = await testAgent(ctx, root)
     vi.spyOn(ctx.subprocess, 'resolveExecutable').mockImplementation((_command, _env, signal) => new Promise((_resolve, reject) => {
       signal?.addEventListener('abort', () => { reject(signal.reason as Error) }, { once: true })
@@ -595,7 +595,7 @@ describe('creating and entering retained worktrees', () => {
     ['a distinct failure', () => new Error('publication failed during cancellation'), 'Error'],
   ])('classifies %s thrown after caller cancellation', async (_label, failure, name) => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     await ctx.workingDirectory.ensure(agent)
     const controller = new AbortController()
@@ -610,7 +610,7 @@ describe('creating and entering retained worktrees', () => {
 
   it('retains a caller cancellation reason when allocation is cancelled before its child starts', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const controller = new AbortController()
     const resolveExecutable = ctx.subprocess.resolveExecutable.bind(ctx.subprocess)
@@ -637,7 +637,7 @@ describe('keeping the tool calls of a Session in a worktree on this machine', ()
 
   it.each(['created', 'entered'] as const)('refuses an execution host while the Session is in a worktree it %s, and selects it after the Session left', async (record) => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const path = join(root, '.agents/worktrees/topic')
     if (record === 'created') {
@@ -678,7 +678,7 @@ describe('keeping the tool calls of a Session in a worktree on this machine', ()
 
   it('moves a Session out of its worktree to a directory outside every recorded worktree with an execution host', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await expect(ctx.workingDirectory.set(agent, root, undefined, host)).resolves.toBe(root)
@@ -693,7 +693,7 @@ describe('keeping the tool calls of a Session in a worktree on this machine', ()
 
   it('refuses an execution host in a fork whose inherited log records the worktree it works in, and selects it after the fork left', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const source = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(source, { name: 'topic' })
     const fork = await forkedAgent(ctx, root, source)
@@ -715,7 +715,7 @@ describe('keeping the tool calls of a Session in a worktree on this machine', ()
 
   it('refuses a move with an execution host whose path reaches a recorded worktree through a symbolic link or a `..` segment', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await mkdir(join(created.path, 'src'))
@@ -741,7 +741,7 @@ describe('keeping the tool calls of a Session in a worktree on this machine', ()
 
   it('refuses nothing once the plugin is unloaded', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await expect(ctx.workingDirectory.setHost(agent, host)).rejects.toMatchObject({ code: 'WORKTREE_HOST_UNSUPPORTED' })
@@ -769,7 +769,7 @@ describe('fetching the remote base branch first', () => {
 
   it('fetches only the chosen branch, without tags, then pins and checks out the fetched commit without an upstream', async () => {
     const { clone, fetched } = await behindClone()
-    ctx = await harness(clone)
+    ctx = await komova(clone)
     const agent = await testAgent(ctx, clone)
     const phases: string[] = []
 
@@ -793,7 +793,7 @@ describe('fetching the remote base branch first', () => {
     // can hold both.
     await git(clone, 'config', 'remote.team.url', join(upstream, 'missing.git'))
     await git(clone, 'config', 'remote.team.fetch', '+refs/heads/*:refs/remotes/team/*')
-    ctx = await harness(clone)
+    ctx = await komova(clone)
     const agent = await testAgent(ctx, clone)
 
     const result = await ctx.worktrees.create(agent, { name: 'forked', from: 'refs/remotes/team/fork/main', fetch: true })
@@ -804,7 +804,7 @@ describe('fetching the remote base branch first', () => {
 
   it('refuses a base that is not a remote-tracking branch of a configured remote', async () => {
     const { clone } = await behindClone()
-    ctx = await harness(clone)
+    ctx = await komova(clone)
     const agent = await testAgent(ctx, clone)
     const phases: string[] = []
     const record = (phase: string): void => { phases.push(phase) }
@@ -824,7 +824,7 @@ describe('fetching the remote base branch first', () => {
   it('reports a failed fetch without creating a branch, a checkout, or the pool', async () => {
     const { upstream, clone } = await behindClone()
     await git(clone, 'remote', 'set-url', 'origin', join(upstream, 'missing.git'))
-    ctx = await harness(clone)
+    ctx = await komova(clone)
     const agent = await testAgent(ctx, clone)
     const phases: string[] = []
 
@@ -861,7 +861,7 @@ describe('restoring removed worktrees', () => {
 
   it('checks the branch out again at its latest commit after removing only its stale registration, without entering the checkout', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     const tip = await commitIn(created.path, 'later.txt')
@@ -888,7 +888,7 @@ describe('restoring removed worktrees', () => {
 
   it('finds the stale registration when the worktree listing exceeds maxOutputBytes', async () => {
     const root = await repo()
-    ctx = await harness(root, { maxOutputBytes: 1_024 })
+    ctx = await komova(root, { maxOutputBytes: 1_024 })
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await ctx.workingDirectory.set(agent, root)
@@ -904,7 +904,7 @@ describe('restoring removed worktrees', () => {
 
   it('creates a deleted branch again at its base commit, without the commits it had gained', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await commitIn(created.path, 'later.txt')
@@ -925,7 +925,7 @@ describe('restoring removed worktrees', () => {
 
   it('refuses a directory that exists before running any command', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     const spawn = vi.spyOn(ctx.subprocess, 'spawn')
@@ -939,7 +939,7 @@ describe('restoring removed worktrees', () => {
 
   it('rejects an unavailable recorded base before allocating files or removing registrations', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const path = join(root, '.agents/worktrees/vanished')
     const request: RestoreWorktreeRequest = { path, branch: 'vanished', baseCommit: 'f'.repeat(40), repositoryRoot: root }
@@ -953,7 +953,7 @@ describe('restoring removed worktrees', () => {
 
   it.each([new Error('caller stopped'), 'caller stopped'])('retains cancellation reason %s when restoration is cancelled before its allocation starts', async (reason) => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await rm(created.path, { recursive: true, force: true })
@@ -976,7 +976,7 @@ describe('restoring removed worktrees', () => {
 
   it('rejects a cancelled restoration, and every restoration after service disposal, before running any command', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const request: RestoreWorktreeRequest = {
       path: join(root, '.agents/worktrees/topic'), branch: 'topic', baseCommit: await git(root, 'rev-parse', 'HEAD'), repositoryRoot: root,
@@ -1000,7 +1000,7 @@ describe('restoring removed worktrees', () => {
 describe('restoration validation', () => {
   it.each(['outside', 'traversal', 'branch', 'unsafe-branch', 'commit', 'root', 'nested-root'] as const)('rejects invalid %s before mutating the repository', async (kind) => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await rm(created.path, { recursive: true, force: true })
@@ -1024,7 +1024,7 @@ describe('restoration validation', () => {
 
   it('preserves a locked missing worktree registration', async () => {
     const root = await repo()
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'topic' })
     await git(root, 'worktree', 'lock', created.path)
@@ -1040,7 +1040,7 @@ describe('restoration validation', () => {
 
 it('rejects a restore path redirected outside the pool by a symlink', async () => {
   const root = await repo()
-  ctx = await harness(root)
+  ctx = await komova(root)
   const agent = await testAgent(ctx, root)
   const created = await ctx.worktrees.create(agent, { name: 'topic' })
   await rm(created.path, { recursive: true, force: true })
@@ -1059,7 +1059,7 @@ it('rejects a restore path redirected outside the pool by a symlink', async () =
 
 it('does not remove a registration when its directory reappears during restoration validation', async () => {
   const root = await repo()
-  ctx = await harness(root)
+  ctx = await komova(root)
   const agent = await testAgent(ctx, root)
   const created = await ctx.worktrees.create(agent, { name: 'topic' })
   await rm(created.path, { recursive: true, force: true })

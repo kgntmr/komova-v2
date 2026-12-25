@@ -1,4 +1,4 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 // The Session panel's background-jobs section driven by a real background
 // bash run: the job row arrives over the job roster stream, expanding it opens
 // the output observation stream, and the row shows the process's real output
@@ -9,11 +9,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent } from '@komova/kmv-agent'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { JobId } from '@komova/kmv-jobs'
+import { brandString } from '@komova/kmv-brand'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,

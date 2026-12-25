@@ -1,7 +1,7 @@
 /** Consent answering: unattended approval of the connection's Agent, or an elicitation round trip. */
 import { describe, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { UserQuestionError, type AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions'
+import type { Agent } from '@komova/kmv-agent'
+import { UserQuestionError, type AskUserQuestionItem } from '@komova/kmv-user-questions'
 import { approveAll, CONSENT_MODES, createConsentAnswerer, elicitAnswer, type ElicitationClient } from '../src/consent.ts'
 
 const approval: AskUserQuestionItem = {
@@ -65,7 +65,7 @@ describe('elicit mode', () => {
     await expect(elicitAnswer(optionless, { id: 'free', question: 'Continue?' }, undefined)).rejects.toThrow('without one of the offered answers: []')
     expect(elicit).toHaveBeenCalledWith('Continue?', [], undefined)
     await expect(elicitAnswer(client({ action: 'accept' }, false).client, approval, undefined)).rejects.toMatchObject({
-      code: 'ELICITATION_UNSUPPORTED', message: expect.stringContaining('DSH_CUA_CONSENT=allow') as string,
+      code: 'ELICITATION_UNSUPPORTED', message: expect.stringContaining('KMV_CUA_CONSENT=allow') as string,
     })
     await expect(elicitAnswer(client({ action: 'later' as 'accept' }).client, approval, undefined)).rejects.toThrow('unknown elicitation action later')
   })

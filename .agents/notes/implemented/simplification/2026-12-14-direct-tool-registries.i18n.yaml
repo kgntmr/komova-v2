@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-12-14-direct-tool-registries.md
 /agent-note-mount-native-and-ptc-tool-registries-directly:
-  en: 1ddd5e4f759c0ce7
-  zh: e6bf80607d4aa760
+  en: 721705d91e9fba82
+  zh: 218d65b725603c0e
 /agent-note-mount-native-and-ptc-tool-registries-directly/problem:
-  en: 66c0789da3326e5e
-  zh: c1841a33e36676bd
+  en: ade5c6c9c11fb924
+  zh: 1f4cfe64fcfc19a3
 /agent-note-mount-native-and-ptc-tool-registries-directly/decision:
-  en: 3c73438d0404b6fe
-  zh: 35d0cfd7ae93e1f5
+  en: 7eb90374b6241bde
+  zh: a091236a457a09d0
 /agent-note-mount-native-and-ptc-tool-registries-directly/alternatives-considered:
   en: c18f651b2b2b014e
   zh: 500727e714175bbc
 /agent-note-mount-native-and-ptc-tool-registries-directly/consequences:
-  en: b19cc3b133f29043
-  zh: 041437d250d3c67a
+  en: bc060969953a4110
+  zh: 993b8b3cc804dcad

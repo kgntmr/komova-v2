@@ -3,16 +3,16 @@
 import type { ComponentProps } from 'react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { SessionId } from '@komova/kmv-session'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { Button } from '@komova/kmv-client-ui-primitives/client'
 import { TeamDisableConfirmation, type TeamDisableConfirmationProps } from '../src/client/TeamDisableConfirmation.tsx'
-import { zh } from '../src/client/locales.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { en } from '../src/client/locales.ts'
+import { brandString } from '@komova/kmv-brand'
 
 vi.mock('../src/client/TeamDisableConfirmation.module.css', () => ({ default: {} }))
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-client-ui-primitives/client')>()
+vi.mock('@komova/kmv-client-ui-primitives/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@komova/kmv-client-ui-primitives/client')>()
   return {
     ...actual,
     // Deliver repeated activations to the form even while its native button would suppress them.
@@ -29,16 +29,16 @@ it('keeps one disable operation pending despite repeated callbacks without optio
   const disableTeam = vi.fn<TeamDisableConfirmationProps['disableTeam']>(() => pending.promise)
   const cancelDisable = vi.fn<TeamDisableConfirmationProps['cancelDisable']>()
   const useDisableRequest: TeamDisableConfirmationProps['useDisableRequest'] = select => select({ sessionId })
-  const props = { useDisableRequest, disableTeam, cancelDisable, t: makeTranslate(zh) } as TeamDisableConfirmationProps
+  const props = { useDisableRequest, disableTeam, cancelDisable, t: makeTranslate(en) } as TeamDisableConfirmationProps
   render(<TeamDisableConfirmation {...props} />)
-  const confirm = screen.getByRole('button', { name: zh['disable.confirm'] })
+  const confirm = screen.getByRole('button', { name: en['disable.confirm'] })
   fireEvent.click(confirm)
   expect(confirm.getAttribute('aria-disabled')).toBe('true')
   fireEvent.click(confirm)
-  fireEvent.click(screen.getByRole('button', { name: zh['disable.cancel'] }))
+  fireEvent.click(screen.getByRole('button', { name: en['disable.cancel'] }))
   expect(disableTeam).toHaveBeenCalledExactlyOnceWith(sessionId)
   expect(cancelDisable).not.toHaveBeenCalled()
-  expect(screen.getByRole('dialog', { name: zh['disable.title'] })).toBeTruthy()
+  expect(screen.getByRole('dialog', { name: en['disable.title'] })).toBeTruthy()
   await act(async () => { pending.resolve(null) })
   expect(cancelDisable).toHaveBeenCalledExactlyOnceWith(sessionId)
 })

@@ -11,15 +11,15 @@
  * completed upload keeps its result for the same idle window so repeating the completion request
  * is idempotent, unless the global completed-result limit evicts the oldest result first.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/viewer-upload
+ * @module @komova/kmv-experimental-liveshare/src/host/viewer-upload
  */
 
 import { randomUUID } from 'node:crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Context } from '@deepseek-ai/cordis'
-import { identityKeyOf, type ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { brandString } from '@komova/kmv-brand'
+import type { Context } from '@komova/cordis'
+import { identityKeyOf, type ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
+import type { SessionId } from '@komova/kmv-session/types'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
 import type { ViewerUploadChunk, ViewerUploadId, ViewerUploadOpenRequest } from '../viewer-channel.ts'
 import { isRecord } from './wire-json.ts'
 

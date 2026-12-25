@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import { syncedConfig } from '@komova/kmv-client-test-runtime'
+import { apply as applyMenus, inject as injectMenus } from '@komova/kmv-client-ui-context-menu/client'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent } from '@testing-library/react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import type {
   ChatSnapshot, StartedToolCall, ToolCallBlock, ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { SlotTestRuntime, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@komova/kmv-client-ui-chat/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { SlotTestRuntime, stubConfigForm } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import type { PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
 import {
   ConversationEventRegistry, ConversationViewRegistry, EMPTY_CONVERSATION_SNAPSHOT, type ConvViewOwnerProps,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { ConversationInteractionRegistry } from '@deepseek-ai/dsh-client-ui-conversation/src/client/conversation/interaction-registry.ts'
-import { en as conversationEn, NS as CONVERSATION_NS, zh as conversationZh } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
-import { apply as applyChat, inject as injectChat } from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { ChatSettings, TranscriptViewMode } from '@deepseek-ai/dsh-client-ui-chat/src/chat-settings.ts'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-client-ui-conversation/client'
+import { ConversationInteractionRegistry } from '@komova/kmv-client-ui-conversation/src/client/conversation/interaction-registry.ts'
+import { en as conversationEn, NS as CONVERSATION_NS } from '@komova/kmv-client-ui-conversation/src/client/locales.ts'
+import { apply as applyChat, inject as injectChat } from '@komova/kmv-client-ui-chat/client'
+import type { ChatSettings, TranscriptViewMode } from '@komova/kmv-client-ui-chat/src/chat-settings.ts'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { apply as applyTool, inject as injectTool } from '../src/client/apply.ts'
 import { toolChatSnapshot } from './tool-fixtures.client.ts'
 
@@ -114,7 +114,7 @@ const ROOT_CHILDREN = {
  */
 async function bench(fixture: { snapshot: ChatSnapshot; running: boolean }, transcriptView?: TranscriptViewMode) {
   const runtime = await SlotTestRuntime.create()
-  runtime.ctx.provide('fileDrag', { actions: { prepare: async () => ({ start: () => true, release: () => {} }), reportFailure: () => {} }, read: () => undefined } satisfies import('@deepseek-ai/cordis').Context['fileDrag'])
+  runtime.ctx.provide('fileDrag', { actions: { prepare: async () => ({ start: () => true, release: () => {} }), reportFailure: () => {} }, read: () => undefined } satisfies import('@komova/cordis').Context['fileDrag'])
   runtimes.push(runtime)
   const ctx = runtime.ctx
   const chat = createSnapshotStore(fixture.snapshot)
@@ -155,7 +155,7 @@ async function bench(fixture: { snapshot: ChatSnapshot; running: boolean }, tran
   runtime.remote.provideNamespaces({ session: {}, desktopFiles: { open } })
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(CONVERSATION_NS, { zh: conversationZh, en: conversationEn })
+  locale.register(CONVERSATION_NS, { en: conversationEn })
   runtime.slots.installLocale(locale)
   runtime.ctx.provide('shortcuts', { catalog: createSnapshotStore([]) })
   await runtime.mount({ inject: [...injectMenus], apply: applyMenus }, syncedConfig({ resolutionTimeoutMs: 1000 }))
@@ -188,7 +188,7 @@ describe('program sub-calls through the real chat machinery', () => {
     const header = call.querySelector('[data-program-call="run_code"] [data-disclosure-row]')!
     expect(header.textContent).toBe('Tool call×2List the notes directory')
     expect(header.querySelector('[data-tone]')).toBeNull()
-    expect(header.querySelector('[data-icon="dsw-icon-hub-outline-regular"]')).not.toBeNull()
+    expect(header.querySelector('[data-icon="kmw-icon-hub-outline-regular"]')).not.toBeNull()
     expect(header.getAttribute('aria-expanded')).toBe('false')
     expect(call.querySelector('[data-variant="code"]')).toBeNull()
     expect(call.querySelector('[data-subcalls]')).toBeNull()
@@ -222,13 +222,13 @@ describe('program sub-calls through the real chat machinery', () => {
     const b = await bench(snapshotWith([codeResult(10, parent)], [read]))
     const header = mountApp(b.runtime).container.querySelector('[data-program-call] [data-disclosure-row]')!
     expect(header.textContent).toBe('Read fileList the notes directory')
-    expect(header.querySelector('[data-icon="dsw-icon-browse-outline-regular"]')).not.toBeNull()
+    expect(header.querySelector('[data-icon="kmw-icon-browse-outline-regular"]')).not.toBeNull()
     expect(header.textContent).not.toContain('×')
 
     const unknown = await bench(snapshotWith([codeResult(10, parent)], [subCall(11, parent, 1, 'mystery', { n: 1 }, 'ok')]))
     const generic = mountApp(unknown.runtime).container.querySelector('[data-program-call] [data-disclosure-row]')!
     expect(generic.textContent).toBe('Tool callList the notes directory')
-    expect(generic.querySelector('[data-icon="dsw-icon-hub-outline-regular"]')).not.toBeNull()
+    expect(generic.querySelector('[data-icon="kmw-icon-hub-outline-regular"]')).not.toBeNull()
   })
 
   it('heads a program call whose sub-calls share an activity with that activity and their count', async () => {
@@ -240,7 +240,7 @@ describe('program sub-calls through the real chat machinery', () => {
     const b = await bench(snapshotWith([], subCalls, [runningCode(parent)]))
     const header = mountApp(b.runtime).container.querySelector('[data-program-call][data-state="running"] [data-disclosure-row]')!
     expect(header.querySelector('[data-shimmer] > :not([inert])')?.textContent).toBe('Read file×2List the notes directory')
-    expect(header.querySelector('[data-icon="dsw-icon-browse-outline-regular"]')).not.toBeNull()
+    expect(header.querySelector('[data-icon="kmw-icon-browse-outline-regular"]')).not.toBeNull()
   })
 
   it('shows the failed state of a program call after its description, with the first error line on the source row', async () => {
@@ -450,7 +450,7 @@ describe('program sub-calls through the real chat machinery', () => {
     openProgramCall(view.container)
     view.getByText('notes/demo.txt').click()
     await vi.waitFor(() => {
-      expect(b.sidebarRight.openResource).toHaveBeenCalledWith('dsh-resource://file/session/s1//w/notes/demo.txt')
+      expect(b.sidebarRight.openResource).toHaveBeenCalledWith('kmv-resource://file/session/s1//w/notes/demo.txt')
     })
     expect(b.open).not.toHaveBeenCalled()
     view.getByText('List notes').click()
@@ -501,7 +501,7 @@ describe('program sub-calls through the real chat machinery', () => {
     expect(listedSubCalls()).toHaveLength(2)
     expect(header.getAttribute('role')).toBeNull()
     expect(header.hasAttribute('aria-expanded')).toBe(false)
-    expect(header.querySelector('[data-icon="dsw-icon-chevron-up-outline-regular"]')).toBeNull()
+    expect(header.querySelector('[data-icon="kmw-icon-chevron-up-outline-regular"]')).toBeNull()
     fireEvent.click(header)
     expect(listedSubCalls()).toHaveLength(2)
 

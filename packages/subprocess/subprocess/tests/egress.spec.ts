@@ -2,8 +2,8 @@ import { createServer, type Server } from 'node:http'
 import { spawn } from 'node:child_process'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { clearedProxyEnv, installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { clearedProxyEnv, installProxyFromEnvironment } from '@komova/kmv-http-proxy'
+import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
 import { scrubbedParentEnv } from '../src/index.ts'
 
 let seen: string[] = []
@@ -47,7 +47,7 @@ afterEach(() => {
   }
 })
 
-/** Run a child Node that fetches, using exactly the environment every harness spawner builds. */
+/** Run a child Node that fetches, using exactly the environment every Komova spawner builds. */
 function childFetch(target: string, env: Record<string, string>): Promise<string> {
   return new Promise((resolve) => {
     const child = spawn(

@@ -1,29 +1,29 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
-import ExecHostRegistry, { type ExecHostTransport } from '@deepseek-ai/dsh-exec-host'
-import { serveConnection } from '@deepseek-ai/dsh-exec-host/src/daemon.ts'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { Context } from '@deepseek-ai/cordis'
+import ExecHostRegistry, { type ExecHostTransport } from '@komova/kmv-exec-host'
+import { serveConnection } from '@komova/kmv-exec-host/src/daemon.ts'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import WorkingDirectory from '@komova/kmv-working-directory'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRegistry from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { FILE_REFERENCE_PROMPT } from '@deepseek-ai/dsh-file-reference'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import ToolRegistry from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { FILE_REFERENCE_PROMPT } from '@komova/kmv-file-reference'
 import LocalFileReferenceService from '../src/index.ts'
 import { WorkspaceFileSearch, readLocalWorkspace } from '../src/search.ts'
 import type { WorkspaceReadRequest } from '../src/list-workspace-entries.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 const roots: string[] = []
 
@@ -32,7 +32,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
 })
 
-async function harness(): Promise<Context> {
+async function komova(): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -51,7 +51,7 @@ async function stubAgent(
   id = 'file-reference-agent',
   includeCwd = true,
 ): Promise<{ agent: Agent; dispose: () => Promise<void> }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-file-reference-service-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-file-reference-service-'))
   roots.push(root)
   await writeFile(join(root, 'README.md'), 'readme')
   const session = await createLiveSession(ctx, { id: brandString<SessionId>(id), meta: includeCwd ? { cwd: root } : {} })
@@ -99,7 +99,7 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('serves the addressed workspace and installs file-reference guidance for existing agents', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const { agent } = await stubAgent(ctx)
     const fiber = ctx.plugin(LocalFileReferenceService, {
       maxResults: 5,
@@ -117,10 +117,10 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('rebuilds completion from the current directory after a Session directory change', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const { agent } = await stubAgent(ctx)
-      const nextRoot = await mkdtemp(join(tmpdir(), 'dsh-file-reference-next-'))
+      const nextRoot = await mkdtemp(join(tmpdir(), 'kmv-file-reference-next-'))
       roots.push(nextRoot)
       await writeFile(join(nextRoot, 'NEXT.md'), 'next')
       await ctx.plugin(LocalFileReferenceService)
@@ -136,7 +136,7 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('starts no read for a lookup whose directory resolves after the plugin unloaded', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const { agent } = await stubAgent(ctx)
       const plugin = ctx.plugin(LocalFileReferenceService)
@@ -155,7 +155,7 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('invalidates cached searches after tool results and disposes them with the agent', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const { agent, dispose } = await stubAgent(ctx)
     const invalidate = vi.spyOn(WorkspaceFileSearch.prototype, 'invalidate')
     const close = vi.spyOn(WorkspaceFileSearch.prototype, 'dispose')
@@ -176,33 +176,33 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('installs guidance for agents announced after the service and validates deployment tunables', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     await ctx.plugin(LocalFileReferenceService)
     const { agent } = await stubAgent(ctx)
     await expect(ctx.fileReferences.list(agent, '', new AbortController().signal))
       .resolves.toEqual([{ path: 'README.md', kind: 'file' }])
 
-    const badResults = await harness()
+    const badResults = await komova()
     expect(() => new LocalFileReferenceService(badResults, { maxResults: 0 })).toThrow('maxResults')
-    const badEntries = await harness()
+    const badEntries = await komova()
     expect(() => new LocalFileReferenceService(badEntries, { maxEntries: 1.5 })).toThrow('maxEntries')
-    const badExclusion = await harness()
+    const badExclusion = await komova()
     expect(() => new LocalFileReferenceService(badExclusion, { excludedDirectories: ['nested/name'] }))
       .toThrow('excludedDirectories')
-    const fractionalResults = await harness()
+    const fractionalResults = await komova()
     expect(() => new LocalFileReferenceService(fractionalResults, { maxResults: 1.5 })).toThrow('maxResults')
-    const zeroEntries = await harness()
+    const zeroEntries = await komova()
     expect(() => new LocalFileReferenceService(zeroEntries, { maxEntries: 0 })).toThrow('maxEntries')
-    const emptyExclusion = await harness()
+    const emptyExclusion = await komova()
     expect(() => new LocalFileReferenceService(emptyExclusion, { excludedDirectories: [''] }))
       .toThrow('excludedDirectories')
-    const backslashExclusion = await harness()
+    const backslashExclusion = await komova()
     expect(() => new LocalFileReferenceService(backslashExclusion, { excludedDirectories: ['nested\\name'] }))
       .toThrow('excludedDirectories')
   })
 
   it('deduplicates lifecycle announcements and falls back to the process cwd', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const fiber = ctx.plugin(LocalFileReferenceService)
     await fiber
     const { agent } = await stubAgent(ctx, 'cwd-fallback', false)
@@ -214,7 +214,7 @@ describe('LocalFileReferenceService', () => {
   })
 
   it('logs rejected prompt cleanup without failing service teardown', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const fiber = ctx.plugin(LocalFileReferenceService)
     await fiber
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -266,7 +266,7 @@ async function mountExecHosts(
 
 /** A checkout an execution host serves, holding one top-level file, one nested file, and hidden and excluded entries. */
 async function checkout(label: string): Promise<string> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-file-reference-exec-host-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-file-reference-exec-host-')))
   roots.push(root)
   await mkdir(join(root, 'src'))
   await mkdir(join(root, '.cache'))
@@ -280,7 +280,7 @@ async function checkout(label: string): Promise<string> {
 
 describe('LocalFileReferenceService on an execution host', () => {
   it('lists the checkout of the execution host without calling workingDirectory.ensure, and restores local once deselected', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       await mountExecHosts(ctx, { build: inProcess })
       const { agent } = await stubAgent(ctx)
@@ -318,7 +318,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('searches another directory or execution host from its own index and cancels in-flight reads on switch', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const unreachable = new Error('host is down')
       await mountExecHosts(ctx, { build: inProcess, down: { open: () => Promise.reject(unreachable) } })
@@ -343,7 +343,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('cancels an in-flight remote read when switching host, directory, or returning to local', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const signals: AbortSignal[] = []
       const pendingRuns: Array<ReturnType<typeof Promise.withResolvers<never>>> = []
@@ -388,13 +388,13 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('returns the entries one registry message holds when a directory or tree exceeds it', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       await mountExecHosts(ctx, { build: inProcess }, 16 * 1024)
       const { agent } = await stubAgent(ctx)
       const remote = await checkout('remote')
       // Names of three-byte characters, so a bound counted in characters would overflow the message.
-      const names = Array.from({ length: 300 }, (_, index) => `文件引用候选-${String(index).padStart(4, '0')}.md`)
+      const names = Array.from({ length: 300 }, (_, index) => `File引用候选-${String(index).padStart(4, '0')}.md`)
       await mkdir(join(remote, 'many'))
       await Promise.all(names.map(name => writeFile(join(remote, 'many', name), '')))
       await ctx.plugin(LocalFileReferenceService, { maxResults: 1000 })
@@ -405,7 +405,7 @@ describe('LocalFileReferenceService on an execution host', () => {
       expect(listed.length).toBeGreaterThan(0)
       expect(listed.length).toBeLessThan(names.length)
       expect(listed).toEqual(names.slice(0, listed.length).map(name => ({ path: `many/${name}`, kind: 'file' })))
-      const indexed = await list('文件引用候选')
+      const indexed = await list('File引用候选')
       expect(indexed.length).toBeGreaterThan(0)
       expect(indexed.length).toBeLessThan(names.length)
     } finally {
@@ -414,7 +414,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('keeps answering bare queries from the index, and fails directory queries, once the registry unloads', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const registry = await mountExecHosts(ctx, { build: inProcess })
       const { agent } = await stubAgent(ctx)
@@ -437,14 +437,14 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('fails with FILE_REFERENCE_HOST_UNAVAILABLE while no execution-host registry is loaded', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const { agent } = await stubAgent(ctx)
       const remote = await checkout('remote')
       await ctx.plugin(LocalFileReferenceService)
       const list = (query: string) => ctx.fileReferences.list(agent, query, new AbortController().signal)
       const unavailable = {
-        name: 'HarnessError',
+        name: 'KomovaError',
         code: 'FILE_REFERENCE_HOST_UNAVAILABLE',
         message: 'file references of execution host "build" are unavailable: no execution host registry is loaded',
       }
@@ -469,7 +469,7 @@ describe('LocalFileReferenceService on an execution host', () => {
     ['succeeds', false],
     ['fails', true],
   ])('waits on unload until the execution host reports a read in flight stopped, when the prompt cleanup %s', async (_outcome, cleanupFails) => {
-    const ctx = await harness()
+    const ctx = await komova()
     const run = Promise.withResolvers<never>()
     run.promise.catch(() => {
       // Each read observes this rejection itself; the handler covers a failure before any read started.
@@ -514,7 +514,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('rejects with the caller\'s abort reason when a lookup is cancelled while the execution host connects', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     try {
       const opening = Promise.withResolvers<undefined>()
       await mountExecHosts(ctx, {
@@ -540,7 +540,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('re-checks the selected execution host after workingDirectory.ensure so a concurrent remote lookup is not disposed', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const statStarted = Promise.withResolvers<undefined>()
     const statRelease = Promise.withResolvers<undefined>()
     const firstRemoteStarted = Promise.withResolvers<undefined>()
@@ -616,7 +616,7 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('does not dispose a cached searcher when an already-aborted lookup resumes from workingDirectory.ensure', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const ensureGate = Promise.withResolvers<string>()
     try {
       await mountExecHosts(ctx, { build: inProcess })
@@ -648,12 +648,12 @@ describe('LocalFileReferenceService on an execution host', () => {
   })
 
   it('reads the current local directory when a direct workspace-root/change moves it during workingDirectory.ensure', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const statStarted = Promise.withResolvers<undefined>()
     const statRelease = Promise.withResolvers<undefined>()
     try {
       const { agent } = await stubAgent(ctx)
-      const nextRoot = await mkdtemp(join(tmpdir(), 'dsh-file-reference-concurrent-local-'))
+      const nextRoot = await mkdtemp(join(tmpdir(), 'kmv-file-reference-concurrent-local-'))
       roots.push(nextRoot)
       await writeFile(join(nextRoot, 'MOVED.md'), 'moved')
       await ctx.plugin(LocalFileReferenceService)

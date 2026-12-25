@@ -3,15 +3,15 @@
  * text the model programs against (the `tools:sdk` prompt section). Sibling of
  * `json-schema.ts` — `projectToolSchema()` (native function calling) and this module (the generated
  * `tools.<name>` SDK API) are two projections of the same definitions.
- * @module @deepseek-ai/dsh-tool-registry-ptc/src/ts-types
+ * @module @komova/kmv-tool-registry-ptc/src/ts-types
  */
 
 import { isDeepStrictEqual } from 'node:util'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import type { PtcProgramFormat } from '@deepseek-ai/dsh-ptc-runtime'
-import { assertSupportedJsonSchema, projectToolSchema } from '@deepseek-ai/dsh-tools'
-import type { JsonSchemaNode, JsonSchemaScalar, ToolDefinition } from '@deepseek-ai/dsh-tools'
-import { ESCALATION_SCHEMA_FIELDS } from '@deepseek-ai/dsh-sandbox'
+import type { ToolSchema } from '@komova/kmv-llm'
+import type { PtcProgramFormat } from '@komova/kmv-ptc-runtime'
+import { assertSupportedJsonSchema, projectToolSchema } from '@komova/kmv-tools'
+import type { JsonSchemaNode, JsonSchemaScalar, ToolDefinition } from '@komova/kmv-tools'
+import { ESCALATION_SCHEMA_FIELDS } from '@komova/kmv-sandbox'
 /** Internal PTC mode projection: the model-facing schema plus the canonical output schema. */
 export interface ToolSdkSchema extends Readonly<ToolSchema> {
   /** Validated canonical value returned by the tool binding. */
@@ -300,7 +300,7 @@ function renderBashExample(schemas: ToolSdkSchema[]): string {
 /**
  * Strip per-call sandbox escalation parameters from an inner PTC tool's object schema
  * when both `sandbox_permissions` and `justification` match the canonical
- * `@deepseek-ai/dsh-sandbox` escalation fields, leaving unrelated tool parameters untouched.
+ * `@komova/kmv-sandbox` escalation fields, leaving unrelated tool parameters untouched.
  * @param parameters - Projected tool parameter schema.
  * @returns Schema copy without the canonical `sandbox_permissions` and `justification` properties.
  */

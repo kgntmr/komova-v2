@@ -1,23 +1,23 @@
 /** Remote contribution and slot registrations of the forge panel. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type { QuoteSummary } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type {} from '@deepseek-ai/dsh-experimental-client-ui-forge/remote'
-import type { ForgeReviewThread } from '@deepseek-ai/dsh-experimental-forge/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type { RemoteHostFacts } from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-session-controller/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type { QuoteSummary } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session-panel/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type { HostObservable } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import type {} from '@komova/kmv-experimental-client-ui-forge/remote'
+import type { ForgeReviewThread } from '@komova/kmv-experimental-forge/types'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { RemoteResult, TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import type {
   ForgeChangeRequestListState, ForgeChangeRequestStatesFrame, ForgeExtensionState, ForgePanelState, ForgeProviderHostsFrame,
 } from '../types.ts'
@@ -45,7 +45,7 @@ import {
 import { HostSettings, type HostForge, type HostSettingsInjected } from './HostSettings.tsx'
 import { HostSettingsForm, type HostSettings as HostSettingsFields } from './host-settings-form.ts'
 import { HostSignInStates } from './host-sign-in.ts'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type ForgePanelKey } from './locales.ts'
+import { en, NS, type ForgePanelKey } from './locales.ts'
 import type { SessionListInjected } from './session-list.ts'
 import { SessionHoverForge } from './SessionHoverForge.tsx'
 import { SessionRowForge } from './SessionRowForge.tsx'
@@ -64,7 +64,7 @@ export const inject = [
 ]
 
 /** The Forge bundle, whose page on the Plugins page lists the rows below. */
-export const FORGE_BUNDLE = '@deepseek-ai/dsh-experimental-forge-bundle'
+export const FORGE_BUNDLE = '@komova/kmv-experimental-forge-bundle'
 
 /**
  * The provider rows of the Forge bundle whose Plugins pages carry a host list. A row's id is also the Loader entry id
@@ -103,7 +103,7 @@ interface SessionStores {
 const AUTO_REFRESH_MIN_MS = 10_000
 
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'forge-panel: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'forge-panel: dictionaries')
   const t = ctx.locale.bind(NS)
   const notices = createNoticeSource()
   /**
@@ -390,7 +390,7 @@ function registerUi(ctx: Context): void {
       reviewQueue: ({ id, signal }) => {
         let queue = store.reviews.get(signal)
         if (queue === undefined) {
-          const records = new ReviewQueue(`dsh.forge-review.tab.v1.${JSON.stringify([sessionId, id])}`)
+          const records = new ReviewQueue(`kmv.forge-review.tab.v1.${JSON.stringify([sessionId, id])}`)
           queue = records
           store.reviews.set(signal, records)
           const clear = (): void => { if (!records.close()) notices.report('review.saveFailed') }

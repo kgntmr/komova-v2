@@ -4,11 +4,11 @@
  * IM plugin calls through `ctx.im`.
  */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createThreadChat, PlatformError, Satori, h } from '@deepseek-ai/cordis-plugin-im-core'
-import type { InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { createThreadChat, PlatformError, Satori, h } from '@komova/cordis-plugin-im-core'
+import type { InboundMessage } from '@komova/cordis-plugin-im-core'
+import { createTextMode, FakeAdapter } from '@komova/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@komova/kmv-session'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImMessageEvent,
   type ImOutcome, type ImSourceInput,
@@ -21,20 +21,20 @@ import { sessionIdOf } from '../src/hosting.ts'
 import { imSessionsDomain } from '../src/sessions.ts'
 import { imDomain } from '../src/state.ts'
 import { ImStore, type ImMessageDraft } from '../src/store.ts'
-import { boot, cleanRoots, COMPOSITION, type SessionsHarness } from './support/sessions-harness.ts'
+import { boot, cleanRoots, COMPOSITION, type SessionsKomova } from './support/sessions-komova.ts'
 
 /** The chat every facade test admits. */
 const CHAT = ImChatKey('fake:bot', 'chat')
 /** The admission rule every boot provides. */
 const SOURCE: ImSourceInput = { id: 'team', bot: 'fake:bot', writable: true }
 
-interface Harness {
-  base: SessionsHarness
+interface Komova {
+  base: SessionsKomova
   service: ImService
   bot: FakeAdapter
 }
 
-const booted: Harness[] = []
+const booted: Komova[] = []
 
 /**
  * Boot one context with the real plugin mounted as the only IM host.
@@ -48,7 +48,7 @@ async function mount(options: {
   maxInputBytes?: number
   platformTimeoutMs?: number
   beforeMount?: (ctx: Context) => Promise<void>
-} = {}): Promise<Harness> {
+} = {}): Promise<Komova> {
   const retryIntervalMs = options.retryIntervalMs ?? 60_000
   const configPatch = {
     retryIntervalMs,
@@ -56,7 +56,7 @@ async function mount(options: {
     ...options.maxInputBytes === undefined ? {} : { maxInputBytes: options.maxInputBytes },
     ...options.platformTimeoutMs === undefined ? {} : { platformTimeoutMs: options.platformTimeoutMs },
   }
-  // `withoutStart` leaves the harness's own sessions host inert: this context hosts exactly one IM service.
+  // `withoutStart` leaves Komova's own sessions host inert: this context hosts exactly one IM service.
   const base = await boot({ withoutStart: true, config: configPatch })
   const ctx = base.ctx
   await ctx.plugin(Satori)
@@ -67,9 +67,9 @@ async function mount(options: {
   await ctx.plugin(ImService, Config(configPatch))
   ctx.im.sources.provide(SOURCE)
   const bot = ctx.bots.find(candidate => candidate instanceof FakeAdapter) as FakeAdapter
-  const harness: Harness = { base, service: ctx.im, bot }
-  booted.push(harness)
-  return harness
+  const komova: Komova = { base, service: ctx.im, bot }
+  booted.push(komova)
+  return komova
 }
 
 /** One inbound platform message from a human sender. */
@@ -104,7 +104,7 @@ function provideByName(ctx: Context, name: string, value: unknown): void {
 }
 
 afterEach(async () => {
-  for (const harness of booted.splice(0)) await harness.base.ctx.fiber.dispose().catch(() => {})
+  for (const komova of booted.splice(0)) await komova.base.ctx.fiber.dispose().catch(() => {})
 })
 
 afterAll(cleanRoots)

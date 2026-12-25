@@ -1,5 +1,5 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { CredentialKey, CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
+import type { Context } from '@komova/cordis'
+import type { CredentialKey, CredentialProvider, CredentialRecord } from '@komova/kmv-credentials'
 
 /** Mutable credential-record double for Connection authentication tests. */
 export class RecordCredentials {

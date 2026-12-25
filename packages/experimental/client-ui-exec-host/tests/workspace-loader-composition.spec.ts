@@ -10,35 +10,35 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include, { parseEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createDetachedSession, registerScopedAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as LocalExecHost from '@deepseek-ai/dsh-exec-host-local'
-import * as ExecHostPolicy from '@deepseek-ai/dsh-exec-host-policy'
-import * as SshConfigExecHost from '@deepseek-ai/dsh-exec-host-ssh-config'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import Include, { parseEntryYaml, type PatchOptions } from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { createDetachedSession, registerScopedAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import * as LocalExecHost from '@komova/kmv-exec-host-local'
+import * as ExecHostPolicy from '@komova/kmv-exec-host-policy'
+import * as SshConfigExecHost from '@komova/kmv-exec-host-ssh-config'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import { ToolCallId } from '@komova/kmv-llm'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import type { SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocess from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ToolFs from '@komova/kmv-tool-fs'
+import * as NativeRoot from '@komova/kmv-tool-registry-native'
+import ToolRuntime from '@komova/kmv-tools'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import ExecHostOptionService from '../src/index.ts'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
-const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-const patches = parseEntryYaml(readFileSync(join(packageRoot, manifest.dsh.bundle.patch), 'utf8')) as PatchOptions[]
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts'))
+const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as { kmv: { bundle: { patch: string } } }
+const patches = parseEntryYaml(readFileSync(join(packageRoot, manifest.kmv.bundle.patch), 'utf8')) as PatchOptions[]
+const daemon = fileURLToPath(import.meta.resolve('@komova/kmv-exec-host/src/daemon-entry.ts'))
 
 let context: Context | undefined
 let root: string | undefined
@@ -57,7 +57,7 @@ afterEach(async () => {
  * @returns the root context, the Sessions' default local directory, the host's directory, and the store.
  */
 async function boot(): Promise<{ ctx: Context; local: string; remote: string; store: string }> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-workspace-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-exec-host-workspace-loader-')))
   const local = join(root, 'local')
   const remote = join(root, 'remote')
   for (const [directory, label] of [[local, 'local'], [remote, 'remote']] as const) {
@@ -100,10 +100,10 @@ async function boot(): Promise<{ ctx: Context; local: string; remote: string; st
     tools: ToolRuntime, agent: AgentRegistry, 'tool-registry-native': NativeRoot, 'fs-local': LocalFileSystem,
     'working-directory': WorkingDirectory, subprocess: LocalSubprocess, sandbox: LocalSandbox, 'sandbox-policy': SandboxPolicy,
     'tool-fs': ToolFs, 'exec-host-local': LocalExecHost,
-    '@deepseek-ai/dsh-exec-host': ExecHostRegistry,
-    '@deepseek-ai/dsh-exec-host-ssh-config': SshConfigExecHost,
-    '@deepseek-ai/dsh-exec-host-policy': ExecHostPolicy,
-    '@deepseek-ai/dsh-client-ui-exec-host': ExecHostOptionService,
+    '@komova/kmv-exec-host': ExecHostRegistry,
+    '@komova/kmv-exec-host-ssh-config': SshConfigExecHost,
+    '@komova/kmv-exec-host-policy': ExecHostPolicy,
+    '@komova/kmv-client-ui-exec-host': ExecHostOptionService,
   })
   await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(file).href, patches: [...layer, ...operator] } })
   await ctx.loader.await()

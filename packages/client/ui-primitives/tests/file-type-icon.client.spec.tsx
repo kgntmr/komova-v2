@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   classifyFileType, fileExtension, FileTypeIcon, type FileTypeKind,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@komova/kmv-client-ui-primitives/client'
 import { classifyCodeFileType } from '../src/client/code-file-types.ts'
 import css from '../src/client/FileTypeIcon.module.css'
 
@@ -102,7 +102,7 @@ describe('FileTypeIcon', () => {
     )
     expect(paints).toContain('currentColor')
     expect(paints.every(value => [
-      'currentColor', 'none', 'var(--dsw-static-neutral-00)', 'var(--dsw-static-neutral-400)',
+      'currentColor', 'none', 'var(--kmw-static-neutral-00)', 'var(--kmw-static-neutral-400)',
     ].includes(value))).toBe(true)
   })
 
@@ -116,13 +116,13 @@ describe('FileTypeIcon', () => {
   it('uses white marks and fold for coloured sheets, with a darker grey fold for other', () => {
     const coloured = render(<FileTypeIcon kind="pdf" />).container
     expect(coloured.querySelector('[data-file-type-mark]')?.getAttribute('color'))
-      .toBe('var(--dsw-static-neutral-00)')
+      .toBe('var(--kmw-static-neutral-00)')
     expect(coloured.querySelector('svg > path:nth-of-type(2)')?.getAttribute('fill'))
-      .toBe('var(--dsw-static-neutral-00)')
+      .toBe('var(--kmw-static-neutral-00)')
 
     const other = render(<FileTypeIcon kind="other" />).container
     expect(other.querySelector('svg > path:nth-of-type(2)')?.getAttribute('fill'))
-      .toBe('var(--dsw-static-neutral-400)')
+      .toBe('var(--kmw-static-neutral-400)')
   })
 
   it('draws one distinct glyph for every category', () => {

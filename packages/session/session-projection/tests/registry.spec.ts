@@ -9,10 +9,10 @@
 
 import {
   checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService, prepareStoredSession, restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-agent-loop-testkit'
+import type { DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { z } from 'zod'
 import {
   buildSessionHeader,
@@ -21,22 +21,22 @@ import {
   SessionLogOffset,
   SessionSeq,
   type SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionStateMeta } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition, ProjectionStateMeta } from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     'test/marks': { marks: string[] }
     'test/stable-view': { marks: string[] }
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     'test/mark': { marks: string[] }
   }
@@ -116,12 +116,12 @@ const cutUnit = (): ProjectionDefinition<'test/cut', number> => ({
   stateVersion: 1,
 })
 
-async function harness(): Promise<{ ctx: Context; session: SessionInterface }> {
+async function komova(): Promise<{ ctx: Context; session: SessionInterface }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
-  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('registry-drive-harness') }) }
+  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('registry-drive-komova') }) }
 }
 
 const mark = (session: SessionInterface, marks: string[]): SessionEvent =>
@@ -206,7 +206,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('drives a registered unit over committed events and snapshots the current value', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     mark(session, ['a'])
     mark(session, ['a', 'b'])
@@ -216,7 +216,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('serves the deprecated snapshotData(data, keys) as getProjections(data, keys)', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     mark(session, ['a'])
     const view = session.readonlyView()
@@ -225,7 +225,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('builds the cell lazily from the full log for a unit registered after events flowed', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     mark(session, ['pre-registration'])
     await ctx.sessionProjections.register(marksUnit())
     expect(ctx.sessionProjections.getProjections(session).values['test/marks']).toEqual({ marks: ['pre-registration'] })
@@ -235,7 +235,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('serves init-derived state and asOfSeq -1 for an empty log', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     const snapshot = ctx.sessionProjections.getProjections(session)
     expect(snapshot.asOfSeq).toBe(-1)
@@ -243,7 +243,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('notifies onChanged with the validated view and the causing seq, and skips same-reference applies', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     const seen: { key: string; value: unknown; seq: SessionSeq; sessionId: string }[] = []
     ctx.sessionProjections.onChanged((changedSession, key, value, seq) => {
@@ -256,7 +256,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('notifies onEventChanged once per event with every changed key in registration order', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     await ctx.sessionProjections.register(countUnit())
     // A distinct but reference-stable view, so the two entries carry different values.
@@ -289,7 +289,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('still delivers the changes made before a later unit throws', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     // A fresh invalid view on every change: its schema parse throws after test/marks was collected.
     await ctx.sessionProjections.register(stableViewUnit(() => ({ marks: 1 }) as never))
@@ -304,7 +304,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('computes views for an event listener alone and stops after its disposer runs', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const view = vi.fn((state: StableViewState) => state.value)
     await ctx.sessionProjections.register(stableViewUnit(view))
     const seen: { keys: readonly string[]; seq: SessionSeq }[] = []
@@ -323,7 +323,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('removes event-level change listeners when their owning fiber unloads (HMR safety)', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     const notifications: (readonly string[])[] = []
     const fiber = await ctx.plugin(Object.assign((inner: Context) => {
@@ -339,7 +339,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('does not compute a view while no change listener exists', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const view = vi.fn((state: StableViewState) => state.value)
     const handle = await ctx.sessionProjections.register(stableViewUnit(view))
 
@@ -351,7 +351,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('publishes the first observed view and suppresses later same-reference views', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const view = vi.fn((state: StableViewState) => state.value)
     await ctx.sessionProjections.register(stableViewUnit(view))
 
@@ -372,7 +372,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('publishes the first view after an unobserved state change', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const view = vi.fn((state: StableViewState) => state.value)
     await ctx.sessionProjections.register(stableViewUnit(view))
     const first: unknown[] = []
@@ -397,7 +397,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('matches every four-state identity sequence across listener gaps and raw-view identities', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const initialState: MarksState = { marks: ['initial'] }
     const stateByEvent = new Map<string, MarksState>()
     const viewByState = new Map<MarksState, MarksView>()
@@ -526,7 +526,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('drives independently per session (cells are per-session watermarks)', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const other = await createLiveSession(ctx, { id: brandString<SessionId>('registry-cell-independent-other') })
     await ctx.sessionProjections.register(marksUnit())
     mark(session, ['one'])
@@ -536,7 +536,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('updates host-only units without publishing them to wire listeners', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     const count = await ctx.sessionProjections.register(countUnit())
     const changedKeys: string[] = []
@@ -553,7 +553,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('shares one unit between registrants of the same key', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
 
     // One definition already serves every session (cells are keyed by
@@ -566,7 +566,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('keeps the unit until the last registrant releases it', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const first = await ctx.sessionProjections.register(marksUnit())
     const second = await ctx.sessionProjections.register(marksUnit())
     mark(session, ['kept'])
@@ -582,7 +582,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('refuses to share a key across a stateVersion change', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.sessionProjections.register(marksUnit())
 
     // The one incompatibility a runtime comparison can name: the versioned
@@ -593,13 +593,13 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('rejects a non-integer or negative stateVersion at register time', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await expect(Promise.resolve(ctx.sessionProjections.register({ ...marksUnit(), stateVersion: -1 }))).rejects.toThrow(/stateVersion/)
     await expect(Promise.resolve(ctx.sessionProjections.register({ ...marksUnit(), stateVersion: 1.5 }))).rejects.toThrow(/stateVersion/)
   })
 
   it('register() disposer releases the key from snapshots and frees it for re-registration', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const dispose = await ctx.sessionProjections.register(marksUnit())
     mark(session, ['cached'])
     await dispose.dispose()
@@ -610,7 +610,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('freezes a released unit: checkpoints keep its last cell while every live face skips it', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
       await inner.sessionProjections.register(marksUnit())
@@ -650,7 +650,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('re-registering a released key refolds the Session instead of continuing the frozen cell', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
       await inner.sessionProjections.register(marksUnit())
     }, { inject: ['sessionProjections'] }))
@@ -668,7 +668,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('removes registrations and change listeners when their owning fiber unloads (HMR safety)', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const notifications: string[] = []
     const fiber = await ctx.plugin(Object.assign(async (inner: Context) => {
       await inner.sessionProjections.register(marksUnit())
@@ -685,7 +685,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('retains readable state during owner teardown', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     let observed: MarksState | undefined
     const fiber = await ctx.plugin(Object.assign(async (inner: Context) => {
@@ -699,7 +699,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('snapshot serves client views and excludes host-only state', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     const count = await ctx.sessionProjections.register(countUnit())
     mark(session, ['a', 'b'])
@@ -711,7 +711,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('snapshot with keys computes only the selected units', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     mark(session, ['a'])
     await ctx.sessionProjections.register(marksUnit())
     const unselectedApply = vi.fn((state: StableViewState) => state)
@@ -721,7 +721,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('snapshot without keys folds host-only units into meta without serving their values', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const event = mark(session, ['a'])
     await ctx.sessionProjections.register(marksUnit())
     const hostApply = vi.fn((state: number) => state + 1)
@@ -736,7 +736,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('snapshot with keys ignores an unselected unit that fails to apply; without keys it reports the stop', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const event = mark(session, ['a'])
     await ctx.sessionProjections.register(marksUnit())
     const failure = new Error('unselected unit failed')
@@ -757,7 +757,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('stops a unit whose transition throws at the accepted prefix while other units keep driving', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     await ctx.sessionProjections.register(marksUnit())
     const failure = new Error('transition failed')
@@ -813,7 +813,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('stops a lazily built unit at the accepted prefix of the full log', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const accepted = mark(session, ['ok'])
     mark(session, ['boom'])
@@ -851,7 +851,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('stops a unit during a read that advances its cell ahead of the drive', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const failure = new Error('read-path fold failed')
     const apply = vi.fn((state: number, event: SessionEvent) => {
@@ -880,7 +880,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('keeps a Host-only stop out of `error` while a client-visible stop sets it, on every read face', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const hostFailure = new Error('host-only unit stopped')
     const wireFailure = new Error('wire unit stopped')
@@ -914,7 +914,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('checkpoints every persisted unit with its stateVersion and per-cell watermark', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     await ctx.sessionProjections.register({ ...countUnit(), stateVersion: 7 })
     const markEvent = mark(session, ['a'])
@@ -927,7 +927,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('checkpoint states are detached clones — mutating them cannot corrupt the watermark cache', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register(marksUnit())
     mark(session, ['a'])
     const rows = checkpointRowsOf(ctx, session)
@@ -940,7 +940,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore folds past each usable row and refolds from init on version mismatch', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const marksApply = vi.fn((state: MarksState, event: SessionEvent): MarksState => (event.type === 'test/mark' ? event.data : state))
     await ctx.sessionProjections.register({ ...marksUnit(), apply: marksApply })
     await ctx.sessionProjections.register(countUnit())
@@ -969,7 +969,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore folds only past each row watermark and serves a current checkpoint without folding', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const marksApply = vi.fn((state: MarksState, event: SessionEvent): MarksState => (event.type === 'test/mark' ? event.data : state))
     await ctx.sessionProjections.register({ ...marksUnit(), apply: marksApply })
     const countApply = vi.fn((state: number, _event: SessionEvent) => state + 1)
@@ -1007,7 +1007,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('refolds from init a version-matching row whose state no longer matches the registered schema', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const apply = vi.fn((state: MarksState, event: SessionEvent): MarksState => (event.type === 'test/mark' ? event.data : state))
     await ctx.sessionProjections.register({ ...marksUnit(), apply })
     const drifted = {
@@ -1026,7 +1026,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore discards a row claiming events past the log end (shrunk log) and refolds from init', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.sessionProjections.register(countUnit())
     const rows = { 'test/count': { ver: 1, seq: SessionSeq(9), val: 10 } }
     // A log crash-repaired down to fewer events: the row overreaches the log end and is discarded.
@@ -1041,7 +1041,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore discards, key by key, a row its unit cannot fold through and refolds that key from init', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const poisoned = new Error('poisoned row')
     // Folding from the stored `poison` state throws; folding from `init` does not.
     const apply = vi.fn((state: MarksState, event: SessionEvent): MarksState => {
@@ -1078,7 +1078,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('keeps a restored row whose folded state the viewSchema rejects, and throws where it is viewed', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     // The state schema accepts any marks; the view rejects a `poison` mark, which only a stored row carries.
     const apply = vi.fn((state: MarksState, event: SessionEvent): MarksState =>
       event.type === 'test/mark' ? { marks: [...state?.marks ?? [], ...event.data.marks] } : state)
@@ -1099,7 +1099,7 @@ describe('SessionProjectionRegistry drive', () => {
     // The State Map checks a row by `stateSchema` and `apply` only: the poisoned row folds through the log and
     // stays the key's state. The view is the definition's own responsibility, so the read that views it throws.
     const provider = ctx.get('sessionData')
-    if (!(provider instanceof MemorySessionDataService)) throw new Error('harness mounts the Memory provider')
+    if (!(provider instanceof MemorySessionDataService)) throw new Error('komova mounts the Memory provider')
     const data = provider.replayDecodedLog(restoreLog(events), { checkpoint: rows })
     expect(apply.mock.calls.map(([state, event]) => [state?.marks, event.seq])).toEqual([[['poison'], 1]])
     expect(data.getState('test/marks')).toEqual({ value: { marks: ['poison', 'last'] }, meta: liveMeta(1) })
@@ -1114,7 +1114,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore stops a key whose fold from init throws and keeps its row at the stopped seq', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const failure = new Error('init fold failed')
     await ctx.sessionProjections.register({
       ...marksUnit(),
@@ -1142,7 +1142,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('fails loud when a unit view violates its own schema (async unit output is unrepresentable)', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     await ctx.sessionProjections.register({
       key: 'test/marks',
       stateSchema: z.object({ marks: z.array(z.string()) }).nullable(),
@@ -1182,7 +1182,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore rejects events that are not contiguous from seq 0', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.sessionProjections.register(countUnit())
     const gapped: SessionEvent[] = [
       { type: 'turn/start', seq: SessionSeq(0), time: 0, data: { turn: 1 } },
@@ -1192,7 +1192,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('restore with an empty log serves the init-derived cut at seq -1', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const marks = await ctx.sessionProjections.register(marksUnit())
     expect(restoreCheckpoint(ctx, {}, restoreLog([]))).toEqual({
       snapshot: { asOfSeq: -1, values: { 'test/marks': { marks: [] } }, meta: { 'test/marks': liveMeta(-1) } },
@@ -1204,7 +1204,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('a repeated read of restored data serves the installed cells without re-applying', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const apply = vi.fn((state: MarksState, event: SessionEvent): MarksState => (event.type === 'test/mark' ? event.data : state))
     await ctx.sessionProjections.register({ ...marksUnit(), apply })
     await ctx.sessionProjections.register(countUnit())
@@ -1213,7 +1213,7 @@ describe('SessionProjectionRegistry drive', () => {
       { type: 'turn/start', seq: SessionSeq(1), time: 1, data: { turn: 1 } },
     ]
     const provider = ctx.get('sessionData')
-    if (!(provider instanceof MemorySessionDataService)) throw new Error('harness mounts the Memory provider')
+    if (!(provider instanceof MemorySessionDataService)) throw new Error('komova mounts the Memory provider')
     const data = provider.replayDecodedLog(restoreLog(events), {
       checkpoint: { 'test/marks': { ver: 1, seq: SessionSeq(1), val: { marks: ['seed'] } } },
     })
@@ -1230,7 +1230,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('drive skips a cell that an earlier session/event listener already advanced', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const apply = vi.fn((state: number, _event: SessionEvent) => state + 1)
     const count = await ctx.sessionProjections.register({ ...countUnit(), apply })
     await ctx.sessionProjections.register(marksUnit())
@@ -1252,7 +1252,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('publishes a batch append once, at its last event, with the batch\'s final values', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const apply = vi.fn(marksUnit().apply)
     await ctx.sessionProjections.register({ ...marksUnit(), apply })
     const changed = vi.fn()
@@ -1273,7 +1273,7 @@ describe('SessionProjectionRegistry drive', () => {
   })
 
   it('publishes a change that a read advanced past before the drive compared it', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const marks = await ctx.sessionProjections.register(marksUnit())
     const changed = vi.fn()
     ctx.sessionProjections.onChanged(changed)

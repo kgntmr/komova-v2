@@ -1,6 +1,6 @@
 /**
- * Browser-only host runtime: the harness Cordis tree inside a dedicated Web Worker.
- * @module @deepseek-ai/dsh-experimental-webworker-runtime
+ * Browser-only host runtime: Komova Cordis tree inside a dedicated Web Worker.
+ * @module @komova/kmv-experimental-webworker-runtime
  */
 export {
   createAlsRuntime,

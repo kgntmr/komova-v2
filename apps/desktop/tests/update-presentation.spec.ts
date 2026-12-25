@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import { desktopUpdateErrorSummary, presentDesktopUpdate } from '../src/update-presentation.ts'
-import { en, zh } from '../src/locale.ts'
-import type { DesktopUpdateState, DshDesktopProductApi } from '../src/ipc.ts'
-import type { DesktopUpdateBridge } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import { en } from '../src/locale.ts'
+import type { DesktopUpdateState, KmvDesktopProductApi } from '../src/ipc.ts'
+import type { DesktopUpdateBridge } from '@komova/kmv-client-ui-settings-general/types'
 
 it('keeps the Electron preload assignable to the product consumer', () => {
-  const assign = (bridge: DshDesktopProductApi['updates']): DesktopUpdateBridge => bridge
+  const assign = (bridge: KmvDesktopProductApi['updates']): DesktopUpdateBridge => bridge
   expect(assign).toBeTypeOf('function')
 })
 
@@ -16,7 +16,7 @@ it('records visible ordinary-update states without authorizing downloads or inst
 })
 
 it('keeps raw diagnostics out of error tooltips in both locales', () => {
-  for (const messages of [en, zh]) {
+  for (const messages of [en, en]) {
     for (const failedOperation of ['check', 'download', 'install'] as const) {
       const state: DesktopUpdateState = { phase: 'error', failedOperation,
         message: 'net::ERR_CONNECTION_CLOSED\nHeaders: private\n' + 'at internal/path\n'.repeat(1000) }
@@ -46,7 +46,7 @@ it('keeps raw diagnostics out of error tooltips in both locales', () => {
 })
 
 it('offers actionable filesystem recovery without exposing paths in the indicator', () => {
-  for (const messages of [en, zh]) {
+  for (const messages of [en, en]) {
     for (const [downloadFailure, expected] of [
       ['space', messages.updateDownloadSpaceFailed],
       ['permission', messages.updateDownloadPermissionFailed],

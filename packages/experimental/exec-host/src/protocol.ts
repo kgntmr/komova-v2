@@ -109,11 +109,11 @@ export function protocolUnsupportedMessage(facts: ProtocolRefusal): string {
   const reason = majorDiffers
     ? 'A connection never mixes protocol majors.'
     : `The daemon does not provide ${missing.join(', ')}.`
-  const older = daemon.protocol.major < host.protocol.major ? 'the daemon' : 'this Harness'
+  const older = daemon.protocol.major < host.protocol.major ? 'the daemon' : 'this Komova'
   const action = majorDiffers
     ? `Upgrade ${older} so both ends speak protocol ${Math.max(daemon.protocol.major, host.protocol.major)}; a transport that installs daemons replaces an older same-major one by itself, and a major difference needs a person.`
     : `Upgrade the daemon to a release that provides ${missing.join(', ')}; a transport that installs daemons replaces an older one by itself.`
-  return `The execution host daemon at ${daemon.path} is version ${daemon.version} speaking protocol ${daemon.protocol.major}.${daemon.protocol.minor} with ${describeCapabilities(daemon.capabilities)}; this Harness is version ${host.version} speaking protocol ${host.protocol.major}.${host.protocol.minor} and requires ${describeCapabilities(host.requires)}. ${reason} ${action}`
+  return `The execution host daemon at ${daemon.path} is version ${daemon.version} speaking protocol ${daemon.protocol.major}.${daemon.protocol.minor} with ${describeCapabilities(daemon.capabilities)}; this Komova instance is version ${host.version} speaking protocol ${host.protocol.major}.${host.protocol.minor} and requires ${describeCapabilities(host.requires)}. ${reason} ${action}`
 }
 
 /**
@@ -263,7 +263,7 @@ export interface RpcLimits {
  * threw, so the requester sees that error's identity.
  */
 export class RemoteRequestError extends Error {
-  /** The remote error's string `code`, such as an errno name or a `HarnessError` code. */
+  /** The remote error's string `code`, such as an errno name or a `KomovaError` code. */
   declare readonly code?: string
 
   /** @param failure - the remote error's name, message and optional code. */

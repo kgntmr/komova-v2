@@ -3,27 +3,27 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, APP_BROWSER_LOCALE } from './support.ts'
 
 it('recognizes a delivered browser session when the pairing result crosses the local deadline', async () => {
   const scaffold = await launchWebScaffold({
-    publicMount: { prefix: '/tools/dsh/' },
+    publicMount: { prefix: '/tools/kmv/' },
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
   })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   try {
-    const owner = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const owner = await browser.newPage({ locale: APP_BROWSER_LOCALE })
     await owner.goto(scaffold.authenticatedUrl)
-    await owner.waitForFunction(() => '__DSH_BOOT__' in window)
-    await openSettings(owner, 'zh')
-    await owner.getByRole('dialog', { name: '设置', exact: true })
-      .getByRole('button', { name: '远程连接', exact: true }).click()
-    const approvals = owner.getByRole('region', { name: '远程连接', exact: true })
-      .getByRole('region', { name: '配对申请', exact: true })
+    await owner.waitForFunction(() => '__KMV_BOOT__' in window)
+    await openSettings(owner, 'en')
+    await owner.getByRole('dialog', { name: 'Settings', exact: true })
+      .getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const approvals = owner.getByRole('region', { name: 'Remote connection', exact: true })
+      .getByRole('region', { name: 'Pairing requests', exact: true })
     await approvals.waitFor()
 
-    const applicant = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+    const applicant = await browser.newPage({ locale: APP_BROWSER_LOCALE })
     const errors: string[] = []
     let creations = 0
     applicant.on('pageerror', error => errors.push(error.message))
@@ -61,21 +61,21 @@ it('recognizes a delivered browser session when the pairing result crosses the l
     })
     expect((await applicant.goto(scaffold.baseUrl))?.status()).toBe(401)
     const created = applicant.waitForResponse(response => new URL(response.url()).pathname.endsWith('/pairing/request'))
-    await applicant.getByRole('button', { name: '申请配对', exact: true }).click()
+    await applicant.getByRole('button', { name: 'Request to pair', exact: true }).click()
     const ticket = await (await created).json() as { expiresInMs: number }
     await applicant.locator('#auth-pair-code').waitFor()
     const code = await applicant.locator('#auth-pair-code').innerText()
     await approvals.getByText(code, { exact: true }).waitFor()
-    await approvals.getByRole('button', { name: '批准', exact: true }).click()
+    await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
     await expect.poll(() => applicant.evaluate(() => document.documentElement.dataset.completionHeld), { timeout: 15_000 }).toBe('true')
 
-    const delivered = (await applicant.context().cookies()).some(cookie => cookie.name.startsWith('dsh-remote-') && cookie.httpOnly)
+    const delivered = (await applicant.context().cookies()).some(cookie => cookie.name.startsWith('kmv-remote-') && cookie.httpOnly)
     const protectedResponse = await applicant.request.get(scaffold.baseUrl)
     const protectedStatus = protectedResponse.status()
     await protectedResponse.dispose()
     expect(delivered).toBe(true)
     expect(protectedStatus).toBe(200)
-    expect(await applicant.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
+    expect(await applicant.evaluate(() => '__KMV_BOOT__' in window)).toBe(false)
 
     await applicant.clock.fastForward(ticket.expiresInMs)
     await expect.poll(() => applicant.evaluate(() => document.documentElement.dataset.sessionCheckStatus)).toBe('200')
@@ -92,11 +92,11 @@ it('recognizes a delivered browser session when the pairing result crosses the l
     await applicant.evaluate(() => { globalThis.dispatchEvent(new Event('release-pairing-completion')) })
     await expect.poll(() => applicant.evaluate(() => document.documentElement.dataset.completionReleased)).toBe('true')
     expect(await applicant.locator('#auth-pair-panel').getAttribute('data-state')).toBe('checking')
-    expect(await applicant.evaluate(() => '__DSH_BOOT__' in window)).toBe(false)
+    expect(await applicant.evaluate(() => '__KMV_BOOT__' in window)).toBe(false)
     expect(creations).toBe(1)
 
     await applicant.evaluate(() => { globalThis.dispatchEvent(new Event('release-session-check')) })
-    await applicant.waitForFunction(() => '__DSH_BOOT__' in window)
+    await applicant.waitForFunction(() => '__KMV_BOOT__' in window)
     expect(applicant.url()).toBe(scaffold.baseUrl)
     expect(creations).toBe(1)
     expect(errors).toEqual([])

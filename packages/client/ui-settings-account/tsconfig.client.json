@@ -43,7 +43,7 @@
       "path": "../ui-theme/tsconfig.client.json"
     },
     {
-      "path": "../../account/deepseek-account"
+      "path": "../../account/komova-account"
     },
     {
       "path": "../ui-settings-models"

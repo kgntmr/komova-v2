@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-remote-api.md
 /cookbook-adding-a-remote-api:
-  en: b7f5d55277b09f8c
-  zh: ac32f8fa6566fb63
+  en: 1edfc2a2c5d13b6c
+  zh: ac66b1c87446a0a0
 /cookbook-adding-a-remote-api/1-declare-the-api:
   en: 59e2a48bf15a8789
   zh: 4c5e469e718a7da1
 /cookbook-adding-a-remote-api/2-declare-the-failures:
-  en: 1083ef8c3a7f88a4
-  zh: c3dee91a1222d217
+  en: 8faeafe6d1e0d549
+  zh: cdd8ca4d3aa1804b
 /cookbook-adding-a-remote-api/3-register-it-on-the-package:
-  en: 8094987f6720ab2c
-  zh: 305c9fee378491cc
+  en: 426d92f2a08a4222
+  zh: bd0cf0a468f4d28c
 /cookbook-adding-a-remote-api/4-consume-it-on-the-client:
   en: ef64e8032d657b24
   zh: f86f1ac03317fbd7
 /cookbook-adding-a-remote-api/5-test-it:
-  en: e9cc8025b9032332
-  zh: d3b290ade3b62462
+  en: ec7f6651171acb75
+  zh: dceacb22c34e3b6b
 /cookbook-adding-a-remote-api/verify:
-  en: e9a191d462935571
-  zh: d906d01236dfa9ff
+  en: 74a3d813859ab764
+  zh: 93e26abc74f65a11

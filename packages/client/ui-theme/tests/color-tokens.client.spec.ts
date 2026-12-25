@@ -46,7 +46,7 @@ function exempt(file: string): boolean {
 function colorViolations(css: string): string[] {
   return parseRules(css).flatMap(rule => rule.declarations
     .filter(([property, value]) => !EXEMPT_PROPERTIES.test(property) && (
-      value.includes('--dsw-static-')
+      value.includes('--kmw-static-')
       || [...value.matchAll(LITERAL_COLOR)].some(([literal = '']) => !transparentLiteral(literal))
     ))
     .map(([property, value]) => `${rule.selectors.join(', ')} { ${property}: ${value} }`))
@@ -57,10 +57,10 @@ const scanned = packageFiles(name => name === 'package.json' || name.endsWith('.
 const stylesheets = scanned.filter(file => file.endsWith('.css'))
 const scripts = scanned.filter(file => /\.tsx?$/.test(file))
 
-/** Package roots outside packages/client whose manifest declares `dsh.client`. */
+/** Package roots outside packages/client whose manifest declares `kmv.client`. */
 const roots = scanned.filter(file => file.endsWith('/package.json')).flatMap((file) => {
-  const manifest = JSON.parse(readFileSync(file, 'utf8')) as { dsh?: { client?: object } }
-  return manifest.dsh?.client === undefined ? [] : [file.slice(0, -'package.json'.length)]
+  const manifest = JSON.parse(readFileSync(file, 'utf8')) as { kmv?: { client?: object } }
+  return manifest.kmv?.client === undefined ? [] : [file.slice(0, -'package.json'.length)]
 })
 
 /** Whether a file is feature source covered by the checks: Client package `src/`, not ui-theme sheets or exemptions. */
@@ -73,31 +73,31 @@ function featureSource(file: string): boolean {
 
 it('rejects static palette steps and literal colors outside box shadows, masks and alpha-0 literals', () => {
   expect(colorViolations(`
-    .a { color: var(--dsw-static-blue-500); }
+    .a { color: var(--kmw-static-blue-500); }
     .b { background: #2C2C2E; }
     .c { border-color: rgb(255 255 255 / 0.55); }
-    .d { --local: color-mix(in srgb, var(--dsw-static-neutral-00) 5%, transparent); }
+    .d { --local: color-mix(in srgb, var(--kmw-static-neutral-00) 5%, transparent); }
     .e { color: rgb(0, 0, 0); }
     .f { fill: white; }
     .g { color: oklch(70% 0.1 250); }
-    .h { color: light-dark(#0f1115, var(--dsw-alias-label-primary)); }
+    .h { color: light-dark(#0f1115, var(--kmw-alias-label-primary)); }
   `)).toEqual([
-    '.a { color: var(--dsw-static-blue-500) }',
+    '.a { color: var(--kmw-static-blue-500) }',
     '.b { background: #2C2C2E }',
     '.c { border-color: rgb(255 255 255 / 0.55) }',
-    '.d { --local: color-mix(in srgb, var(--dsw-static-neutral-00) 5%, transparent) }',
+    '.d { --local: color-mix(in srgb, var(--kmw-static-neutral-00) 5%, transparent) }',
     '.e { color: rgb(0, 0, 0) }',
     '.f { fill: white }',
     '.g { color: oklch(70% 0.1 250) }',
-    '.h { color: light-dark(#0f1115, var(--dsw-alias-label-primary)) }',
+    '.h { color: light-dark(#0f1115, var(--kmw-alias-label-primary)) }',
   ])
   expect(colorViolations(`
-    .a { color: var(--dsw-alias-label-primary); }
+    .a { color: var(--kmw-alias-label-primary); }
     .b { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
     .c { mask-image: linear-gradient(#000, transparent); }
     .d { border-left: 3px solid rgb(255 255 255 / 0); }
     .e { border-color: rgba(0, 0, 0, 0); transition: var(--white-space, none); }
-    .f { --stroke: light-dark(var(--dsw-alias-border-l2), var(--dsw-alias-border-l3)); }
+    .f { --stroke: light-dark(var(--kmw-alias-border-l2), var(--kmw-alias-border-l3)); }
   `)).toEqual([])
 })
 
@@ -111,7 +111,7 @@ it('keeps feature stylesheets on alias tokens', () => {
 it('keeps static palette steps out of feature scripts', () => {
   const files = scripts.filter(file => !file.endsWith('.d.ts') && featureSource(file))
   expect(files.length).toBeGreaterThan(0)
-  expect(files.filter(file => readFileSync(file, 'utf8').includes('--dsw-static-'))).toEqual([])
+  expect(files.filter(file => readFileSync(file, 'utf8').includes('--kmw-static-'))).toEqual([])
 })
 
 it('names an existing file for every exemption', () => {

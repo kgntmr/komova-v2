@@ -3,12 +3,12 @@
  * conversion, workspace-grouped location rendering with `file:`-URI resolution, complete-result
  * capping, and UI presentation. No I/O — a UI may call the presenter on live streaming and on
  * replay, so it depends only on the tool arguments.
- * @module @deepseek-ai/dsh-tool-lsp/render
+ * @module @komova/kmv-tool-lsp/render
  */
 
-import { ToolArgsError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView } from '@deepseek-ai/dsh-tools'
-import type { LspHover, LspLocation, LspOperation, LspPosition } from '@deepseek-ai/dsh-lsp'
+import { ToolArgsError } from '@komova/kmv-tools'
+import type { GenericCallView } from '@komova/kmv-tools'
+import type { LspHover, LspLocation, LspOperation, LspPosition } from '@komova/kmv-lsp'
 import { posix, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -130,7 +130,7 @@ function boundResult(text: string, maxChars: number, label: string): string {
 }
 
 /**
- * Resolve a location URI without applying the harness host's path rules. A valid `file:` URI becomes
+ * Resolve a location URI without applying the Komova host's path rules. A valid `file:` URI becomes
  * workspace-relative when it is under the provider's canonical workspace URI, or a URI-derived
  * absolute path otherwise; malformed and non-`file:` URIs remain verbatim.
  * @param uri - the target URI from the seam.

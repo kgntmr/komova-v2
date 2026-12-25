@@ -377,7 +377,7 @@ ctx.effect(() => ctx.session.registerPublisher(publisherA))
 
 ### 原因
 
-外部系统可以更改字段、状态值或默认值，而不改变 DeepSeek Harness 的行为。在系统交互处处理这些差异，领域代码就能对所有来源应用同一套规则。
+外部系统可以更改字段、状态值或默认值，而不改变 Komova 的行为。在系统交互处处理这些差异，领域代码就能对所有来源应用同一套规则。
 
 ### 反例
 
@@ -457,7 +457,7 @@ export type Upload =
 ### 反例
 
 ```ts
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
 export interface Config {
   target: string
@@ -479,7 +479,7 @@ export const Config = z.object({
 ### 示例
 
 ```ts
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
 export interface Config {
   target: string
@@ -514,7 +514,7 @@ export function lostEffects(config: Config): string[] {
 
 - 没有任何已发布版本接受过的值不是旧值，例如缺失的引用对象、错误的类型或超出范围的数字。它按配置错误失败（[AGENTS.md](../../AGENTS.md)）。
 - Session 日志及其他已发布的 Session 数据遵循[版本与状态规则](../session-format-status.zh.md)。
-- 输出不在本规则范围内。停止产出已发布读取方仍在使用的值属于破坏性变更。把它记录到[升级指南](../../.agents/skills/dsh-create-upgrade-guide/SKILL.md)中。
+- 输出不在本规则范围内。停止产出已发布读取方仍在使用的值属于破坏性变更。把它记录到[升级指南](../../.agents/skills/kmv-create-upgrade-guide/SKILL.md)中。
 
 ### 注解
 
@@ -532,7 +532,7 @@ export function lostEffects(config: Config): string[] {
 
 每一档规定的是结果，不是手段。写入方以什么方式得知效果丢失或不可忽略的值，以及处理不可忽略的值时停到哪一级（单次调用、单个条目、单个插件或整个启动），由作者选择。变更说明写出每类旧值所属的档和所选的手段。如果处理停掉的范围超出受影响的调用或条目，变更说明还要写出范围更小的处理为什么不够。
 
-效果丢失或不可忽略的值属于外部可感知的破坏性变更。把它记录到[升级指南](../../.agents/skills/dsh-create-upgrade-guide/SKILL.md)中。
+效果丢失或不可忽略的值属于外部可感知的破坏性变更。把它记录到[升级指南](../../.agents/skills/kmv-create-upgrade-guide/SKILL.md)中。
 
 ### 检查方式
 

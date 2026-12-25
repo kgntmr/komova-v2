@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "Komova",
+  "short_name": "Komova",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

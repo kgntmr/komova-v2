@@ -1,10 +1,10 @@
 /** Runtime context that tells the model the absolute path of an app plugin's CLI. */
 
 import { posix, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-exec-host-policy'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-system-prompt'
+import type {} from '@komova/kmv-exec-host-policy'
+import type {} from '@komova/kmv-working-directory'
 
 /** What one app plugin states about its CLI. */
 export interface CliPathContext {

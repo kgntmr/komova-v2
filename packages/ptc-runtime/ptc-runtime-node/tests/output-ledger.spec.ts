@@ -1,8 +1,8 @@
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment'
 import { expect, it } from 'vitest'
-import type { PtcOutput, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
+import type { PtcOutput, PtcRunResult } from '@komova/kmv-ptc-runtime'
 import { OutputLedger } from '../src/output-ledger.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 function bytes(result: PtcRunResult): number {
   return Buffer.byteLength(JSON.stringify(result.output.map(block => block.type === 'text' ? block.text : block)))
@@ -31,7 +31,7 @@ it.each([4, 8, 40, 80])('bounds multibyte output and diagnostics without losing 
   expect(success.outputTruncated).toBe(true)
   expect(bytes(success)).toBeLessThanOrEqual(maxBytes)
   for (const kind of ['exception', 'timeout', 'abort', 'protocol', 'worker-exit'] as const) {
-    const failure = ledger.failure(output, { kind, message: '失败🙂'.repeat(50) })
+    const failure = ledger.failure(output, { kind, message: 'Failed🙂'.repeat(50) })
     expect(failure.error?.kind).toBe(kind)
     expect(failure.outputTruncated).toBe(true)
     expect(bytes(failure)).toBeLessThanOrEqual(maxBytes)

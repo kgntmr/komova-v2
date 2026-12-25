@@ -1,14 +1,14 @@
 /** Host registry for model-visible, read-only Cordis capability queries. */
 
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type {} from '@deepseek-ai/dsh-api-gateway'
-import { snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
-import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@deepseek-ai/dsh-tools'
-import type { JsonSchemaNode } from '@deepseek-ai/dsh-tools'
+import { Service } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { KomovaError } from '@komova/kmv-error'
+import type {} from '@komova/kmv-api-gateway'
+import { snapshotJsonValue, type JsonValue } from '@komova/kmv-util-values'
+import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@komova/kmv-tools'
+import type { JsonSchemaNode } from '@komova/kmv-tools'
 import type {
   CordisInspectMethodManifest, CordisInspectPlatform, CordisInspectProviderManifest,
   CordisInspectProviderView, CordisInspectQueryRequest, CordisInspectQueryResolution,
@@ -22,7 +22,7 @@ import type {
  * - `INSPECT_TARGET_NOT_FOUND`: the query names a target, such as a Loader entry, that the provider does not have.
  * - `INSPECT_INVALID_INPUT`: the input violates the method's input schema.
  * - `INSPECT_INVALID_OUTPUT`: the provider returned a non-JSON value or a value outside its output schema.
- * - `INSPECT_CLIENT_UNAVAILABLE`: no Harness page is connected to answer a Client query, or the registry was disposed while it waited.
+ * - `INSPECT_CLIENT_UNAVAILABLE`: no Komova page is connected to answer a Client query, or the registry was disposed while it waited.
  * - `INSPECT_TIMEOUT`: no valid Client response arrived within the query timeout.
  * - `INSPECT_FAILED`: a Host provider failed without its own error code; `cause` is the original error.
  */
@@ -41,7 +41,7 @@ export const INSPECT_ERROR_CODES = [
 export type InspectErrorCode = typeof INSPECT_ERROR_CODES[number]
 
 /** Typed Cordis inspect query failure; `code` is one of {@link INSPECT_ERROR_CODES}. */
-export class InspectError extends HarnessError {
+export class InspectError extends KomovaError {
   override readonly code: InspectErrorCode
 
   constructor(message: string, code: InspectErrorCode, options?: ErrorOptions) {
@@ -74,7 +74,7 @@ interface PendingClientQuery {
   settle(resolution: CordisInspectQueryResolution): void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Host registry for Cordis inspect providers and Client manifest/query routing. */
     cordisInspect: CordisInspectRegistryService
@@ -154,7 +154,7 @@ export class CordisInspectRegistryService extends Service {
    * @returns provider JSON data; Client queries fail fast when Gateway has no live Client
    * and retain only the first observed failure diagnostic for timeout reporting.
    * @throws {InspectError} for an unknown provider or method, invalid input or output, a missing
-   *   Client, a Client timeout, or a Host provider failure without its own `HarnessError`; cancellation
+   *   Client, a Client timeout, or a Host provider failure without its own `KomovaError`; cancellation
    *   rethrows the signal's reason.
    */
   async query(
@@ -178,7 +178,7 @@ export class CordisInspectRegistryService extends Service {
         data = await registration.query(methodName, input, { agent, signal })
       } catch (error) {
         // The cancellation itself passes through for the tool registry to classify as ABORTED.
-        if (error instanceof HarnessError || isCancellation(error, signal)) throw error
+        if (error instanceof KomovaError || isCancellation(error, signal)) throw error
         throw new InspectError(
           `Host Cordis inspect ${providerId}.${methodName} failed: ${error instanceof Error ? error.message : String(error)}`,
           'INSPECT_FAILED', { cause: error },
@@ -239,7 +239,7 @@ export class CordisInspectRegistryService extends Service {
     const gateway = this.ctx.get('typertGateway')
     if (gateway !== undefined && !gateway.hasLiveClient()) {
       throw new InspectError(
-        `Client inspect query ${providerId}.${methodName} has no connected Harness page. Open or reconnect the Harness page, then retry.`,
+        `Client inspect query ${providerId}.${methodName} has no connected Komova page. Open or reconnect the Komova page, then retry.`,
         'INSPECT_CLIENT_UNAVAILABLE',
       )
     }
@@ -277,7 +277,7 @@ export class CordisInspectRegistryService extends Service {
       const pending = this.pending.get(requestId)
       if (pending === undefined) return
       const detail = pending.failure === undefined
-        ? 'Open or reconnect the Harness page, then retry.'
+        ? 'Open or reconnect the Komova page, then retry.'
         : `Client failure: ${pending.failure}`
       pending.settle({
         ok: false,

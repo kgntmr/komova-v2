@@ -38,7 +38,7 @@ export async function prepareWebsiteInstaller(directory: string, manifest: Deskt
     || source.commit !== route.commit || source.runnerName !== route.runnerName || source.target !== route.target
     || source.sourceRef !== route.sourceRef || source.channel !== route.channel
     || source.qualification !== desktopReleaseQualification(route.target)
-    || !/^(?:master|dsh-v[0-9][0-9A-Za-z.-]*)$/u.test(source.sourceRef)) {
+    || !/^(?:master|kmv-v[0-9][0-9A-Za-z.-]*)$/u.test(source.sourceRef)) {
     throw new Error('website installer: build identity or production qualification mismatch')
   }
   const filename = desktopInstallerFilename(source.version, route.target)

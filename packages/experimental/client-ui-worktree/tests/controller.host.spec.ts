@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import WorktreeService, { WorktreeError } from '@deepseek-ai/dsh-experimental-worktree'
-import type { SessionWorktreeState, WorktreeErrorCode } from '@deepseek-ai/dsh-experimental-worktree'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import WorktreeService, { WorktreeError } from '@komova/kmv-experimental-worktree'
+import type { SessionWorktreeState, WorktreeErrorCode } from '@komova/kmv-experimental-worktree'
+import type { SessionId } from '@komova/kmv-session'
 import WorktreeUiController from '../src/index.ts'
 import type { WorktreeUiState } from '../src/index.ts'
-import { commitAt, fixtures, git, queued, rejectionOf, sendPrompt, settle, startTurn } from './harness.ts'
-import type { Bench } from './harness.ts'
+import { commitAt, fixtures, git, queued, rejectionOf, sendPrompt, settle, startTurn } from './komova.ts'
+import type { Bench } from './komova.ts'
 
 const { cleanup, project, plain, open, reader } = fixtures()
 
@@ -23,7 +23,7 @@ const COMMIT: unknown = expect.stringMatching(/^[0-9a-f]{7,}$/)
 
 /** Worktree facts of a Session that has not started, without a request, whose checkout can host a worktree. */
 const EDITABLE = {
-  editable: true, namePrefix: 'dsh-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
+  editable: true, namePrefix: 'kmv-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
   waiting: null, blocker: null,
 }
 

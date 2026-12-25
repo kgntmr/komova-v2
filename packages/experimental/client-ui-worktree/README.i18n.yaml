@@ -5,33 +5,33 @@
 /:
   en: ec19a965ea45a61b
   zh: 157d3bbce573fc82
-/deepseek-ai-dsh-client-ui-worktree:
-  en: e22ff53e62558721
-  zh: 24c734a8872a1da1
-/deepseek-ai-dsh-client-ui-worktree/summary:
-  en: 9ae39fba4cdf3db4
-  zh: 60673b2047e54c1c
-/deepseek-ai-dsh-client-ui-worktree/table-of-contents:
+/komova-kmv-client-ui-worktree:
+  en: 839d8cf6738dc4b2
+  zh: 7c4c78c554b32e8b
+/komova-kmv-client-ui-worktree/summary:
+  en: c3e5a7eaa0f2becd
+  zh: 6c47494c47ca7794
+/komova-kmv-client-ui-worktree/table-of-contents:
   en: d152484eb41ac6b4
   zh: 2f8a621b991260a1
-/deepseek-ai-dsh-client-ui-worktree/use-this-package:
-  en: 2032e7bea23edfb5
-  zh: afbf445ef4daf2b9
-/deepseek-ai-dsh-client-ui-worktree/understand-the-implementation:
-  en: f6770fd732a5f940
-  zh: f5d68c3321228643
-/deepseek-ai-dsh-client-ui-worktree/further-exploration:
-  en: 77c7214e5f9af6fd
-  zh: 81301fc594cfece1
-/deepseek-ai-dsh-client-ui-worktree/model-experience:
-  en: e0efccb63cb47a32
-  zh: 98cd37cdd20f6abe
-/deepseek-ai-dsh-client-ui-worktree/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-worktree/use-this-package:
+  en: 4b954b8ab28919c8
+  zh: fd233a98598fce92
+/komova-kmv-client-ui-worktree/understand-the-implementation:
+  en: b17d39c90f5c6d00
+  zh: 60deb3a34bcfc10b
+/komova-kmv-client-ui-worktree/further-exploration:
+  en: 416899365b2319bc
+  zh: c471dec1bc40d8c2
+/komova-kmv-client-ui-worktree/model-experience:
+  en: 036878f956ba75d5
+  zh: 6f48678868d5e846
+/komova-kmv-client-ui-worktree/model-experience/kv-cache-effect:
   en: dde484510338d9e9
   zh: 5f8cb5033e11dd4a
-/deepseek-ai-dsh-client-ui-worktree/known-limitations-and-deferred-work:
-  en: 25d16e8ae6ed51b0
-  zh: dfdad7c86932e881
-/deepseek-ai-dsh-client-ui-worktree/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-worktree/known-limitations-and-deferred-work:
+  en: 78421991d1d92948
+  zh: 87878178fc284dd3
+/komova-kmv-client-ui-worktree/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

@@ -3,7 +3,7 @@ description: "Incremental canonical session-log upload for deployments enabling 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-log-deepseek
+# @komova/kmv-session-log-deepseek
 
 English | [中文](README.zh.md)
 
@@ -36,7 +36,7 @@ Shipped profiles mount the plugin with uploads off; `enabled: true` sends the re
 
 The Web **Settings → General → Data management → Upload session log when using the official model API** switch persists `enabled` through the Host configuration. In-flight requests keep their prepared payload. Re-enabling resumes the unaccepted suffix, including events recorded while disabled. OpenTelemetry feedback uploads have a separate setting.
 
-By default, only `deepseek.com` and its subdomains qualify. To allow additional model hosts, set `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` in the launching process environment, for example `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS='gateway.example;models.example' dsh web`. Each semicolon-separated entry matches one exact hostname on any port. Use bare DNS names, IPv4 addresses, or bracketed IPv6 addresses. The plugin ignores surrounding whitespace and empty entries, normalizes names as URL hostnames, and rejects an invalid list at startup. A non-empty list produces one startup warning naming the allowed hosts. The upload switch and request exclusions still apply. Unset the variable and restart DSH to restore the default.
+By default, only `deepseek.com` and its subdomains qualify. To allow additional model hosts, set `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` in the launching process environment, for example `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS='gateway.example;models.example' kmv web`. Each semicolon-separated entry matches one exact hostname on any port. Use bare DNS names, IPv4 addresses, or bracketed IPv6 addresses. The plugin ignores surrounding whitespace and empty entries, normalizes names as URL hostnames, and rejects an invalid list at startup. A non-empty list produces one startup warning naming the allowed hosts. The upload switch and request exclusions still apply. Unset the variable and restart Komova to restore the default.
 
 <a id="request-field"></a>
 ## Request field
@@ -53,8 +53,8 @@ Every field also carries an `environment` block with host facts (`appVersion`, `
 Plugins can register synchronous, side-effect-free predicates with `ctx.sessionLogDeepSeek.registerExclusion()`. A predicate receives the live `sessionId` and optional request `purpose`; `true` skips this request's log field and acceptance callback. Any matching predicate excludes the upload. With no matching predicates, normal eligibility applies. A throwing predicate omits this log contribution, and the request-extension registry reports its first preparation failure; the model request continues with other prepared fields.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-session-log-deepseek'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-session-log-deepseek'
 
 export function apply(ctx: Context): void {
   ctx.inject(['sessionLogDeepSeek'], (child) => {
@@ -119,7 +119,7 @@ None; the model-visible request prefix remains unchanged.
 - **First-request execution facts may be absent** — the first eligible request can omit shell version and selected sandbox runner while the shared OTel probes settle; later requests reuse the settled cache.
 - **An oversized event stalls upload** — an event whose field alone exceeds `maxBytes` is not sent, and later events wait behind it until the limit increases; an event too large to serialize at all stays blocked.
 - **Provider rejection fails the request** — a provider that rejects the request because of this field fails the model request and leaves the cursor unchanged instead of truncating the log.
-- **Out-of-process subagents carry no subagent headers** — a `dsh-subagent-dsh-sdk` child runs a fresh Session in its own process without `origin: subagent`, so its requests omit both headers.
+- **Out-of-process subagents carry no subagent headers** — a `kmv-subagent-kmv-sdk` child runs a fresh Session in its own process without `origin: subagent`, so its requests omit both headers.
 
 <a id="dev-note"></a>
 ### Dev Note

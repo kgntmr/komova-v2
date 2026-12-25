@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/claude-code-mods.md
 /claude-code-mods-compatibility:
-  en: e520df3bf44e1160
-  zh: 557956eaf6faf4a7
+  en: 09081dcc4e84c34c
+  zh: 4eabdb23b54495cb
 /claude-code-mods-compatibility/packaging-and-loading:
-  en: 75cf021ce8babaab
-  zh: caa20540f8bce11a
+  en: fce7e60be0316ee4
+  zh: dab0a7f50e5784aa
 /claude-code-mods-compatibility/events:
-  en: cea776ec0063c311
-  zh: 6b8c8b32f2f7ede9
+  en: ea69e8c12277fb3a
+  zh: 1a0fab85d6492e68
 /claude-code-mods-compatibility/the-chain:
   en: 111c186536345342
   zh: 8ddc81c78c05a840
 /claude-code-mods-compatibility/members:
-  en: 11c3d07e9deea30a
-  zh: 3a47a1114869d845
+  en: aa8637899e69f557
+  zh: 0166c2e960734a86
 /claude-code-mods-compatibility/drawing:
   en: 1bd1a60970fcf426
   zh: 8f6a8e069f742fb7
 /claude-code-mods-compatibility/testing:
-  en: 8b3530b79e09a067
-  zh: c041e63f7fd8de5a
+  en: 61f52fa92f980dd4
+  zh: 343cb319de9afe6a
 /claude-code-mods-compatibility/the-example-mods:
   en: b3ef5ea831c5c48f
   zh: fa64186430e7c772

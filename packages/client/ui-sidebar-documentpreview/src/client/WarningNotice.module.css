@@ -4,28 +4,28 @@
 }
 
 .anchor .warning {
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 @media (hover: hover) {
   .anchor .warning:hover {
-    color: var(--dsw-alias-state-warn-label);
+    color: var(--kmw-alias-state-warn-label);
   }
 }
 
 .anchor .warning[aria-expanded='true'] {
-  background: var(--dsw-alias-state-warn-tertiary);
+  background: var(--kmw-alias-state-warn-tertiary);
 }
 
 @media (hover: hover) {
   .anchor .warning:hover {
-    background: var(--dsw-alias-state-warn-tertiary);
+    background: var(--kmw-alias-state-warn-tertiary);
   }
 }
 
 .panel {
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   position: fixed;
   z-index: 100;
   box-sizing: border-box;
@@ -33,11 +33,11 @@
   max-height: calc(100dvh - 24px);
   padding: 16px;
   overflow: auto;
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
   border: 0;
-  border-radius: var(--dsw-radius-lg);
-  box-shadow: var(--dsw-elevation-prominent);
+  border-radius: var(--kmw-radius-lg);
+  box-shadow: var(--kmw-elevation-prominent);
   font-size: 13px;
   line-height: 1.6;
   max-width: calc(100vw - 24px);
@@ -46,7 +46,7 @@
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;
-  position-try-fallbacks: --dsh-notice-window, --dsh-notice-opposite, --dsh-notice-wide-opposite, --dsh-notice-tall, --dsh-notice-viewport;
+  position-try-fallbacks: --kmv-notice-window, --kmv-notice-opposite, --kmv-notice-wide-opposite, --kmv-notice-tall, --kmv-notice-viewport;
   align-self: start;
   justify-self: start;
   height: fit-content;
@@ -69,13 +69,13 @@
 
 .description {
   margin: 8px 0 16px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .count {
   margin: 0 0 6px;
   font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .items {
@@ -87,10 +87,10 @@
 
 .items li {
   padding: 8px 0;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
-@position-try --dsh-notice-window {
+@position-try --kmv-notice-window {
   position-area: none;
   top: max(12px, calc(anchor(bottom) + 8px));
   bottom: 12px;
@@ -101,14 +101,14 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-notice-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-notice-opposite {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: max(12px, calc(anchor(top) + 8px));
   align-self: end;
 }
 
-@position-try --dsh-notice-wide-opposite {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-notice-wide-opposite {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: max(12px, calc(anchor(top) + 8px));
   left: 12px;
   right: 12px;
@@ -116,9 +116,9 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-notice-tall {
+@position-try --kmv-notice-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;
@@ -127,9 +127,9 @@
   justify-self: start;
 }
 
-@position-try --dsh-notice-viewport {
+@position-try --kmv-notice-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

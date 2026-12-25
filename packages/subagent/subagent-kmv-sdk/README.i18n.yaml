@@ -1,0 +1,85 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/subagent/subagent-kmv-sdk/README.md
+/:
+  en: aeade3bfe7b71b4d
+  zh: b7e530b467bfd420
+/komova-kmv-subagent-kmv-sdk:
+  en: 80748f38c988a974
+  zh: 6b0086208625c578
+/komova-kmv-subagent-kmv-sdk/summary:
+  en: a71825e12c164413
+  zh: 9ffad74b312ef491
+/komova-kmv-subagent-kmv-sdk/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/komova-kmv-subagent-kmv-sdk/use-this-package:
+  en: 654d4cbcd06bab9c
+  zh: 81c64645554c8f61
+/komova-kmv-subagent-kmv-sdk/use-this-package/when-to-choose-it:
+  en: 7aa59025c1d0dac3
+  zh: d731a7a692e33ce5
+/komova-kmv-subagent-kmv-sdk/use-this-package/configuration:
+  en: fb51cde6b7f6c644
+  zh: e31a1b2c90f012f9
+/komova-kmv-subagent-kmv-sdk/use-this-package/what-you-get:
+  en: b9ccfa85b40b07eb
+  zh: 4f84e7327b4ff188
+/komova-kmv-subagent-kmv-sdk/use-this-package/failure-and-recovery:
+  en: 87240e89bf585af8
+  zh: e396a52d5fda5050
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation:
+  en: 05d7b0f58d77fb2c
+  zh: 47246585456d9bda
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation/design-concept:
+  en: 480f362f467334d2
+  zh: 0eed60d46b8e3f47
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation/source-map:
+  en: 1bed6c1577997df6
+  zh: 8c99f132377f6ca2
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation/run-flow:
+  en: 6c50e4e8dc5e0698
+  zh: 9d0011e28341bbde
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation/stop-reason-mapping:
+  en: e040a57202916f91
+  zh: 196bf38f0f0db310
+/komova-kmv-subagent-kmv-sdk/understand-the-implementation/process-boundary:
+  en: 82aae1253bbb1b01
+  zh: eda8f885542af88d
+/komova-kmv-subagent-kmv-sdk/further-exploration:
+  en: 970349f5308cc704
+  zh: e364d6e438510af9
+/komova-kmv-subagent-kmv-sdk/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/komova-kmv-subagent-kmv-sdk/model-experience/child-agent-request:
+  en: 05e6180f1498fdf9
+  zh: 2b05d2b97bfa67da
+/komova-kmv-subagent-kmv-sdk/model-experience/child-agent-request/what-the-model-sees:
+  en: 1dff0e8b9967856e
+  zh: ef9124d012acc620
+/komova-kmv-subagent-kmv-sdk/model-experience/child-agent-request/token-effect:
+  en: c0b78d334d5d0a9c
+  zh: 71d1a375a6ab4109
+/komova-kmv-subagent-kmv-sdk/model-experience/child-agent-request/kv-cache-effect:
+  en: ab1a7c0bf70e48cd
+  zh: bd699112b4067e95
+/komova-kmv-subagent-kmv-sdk/model-experience/parent-tool-result-indirectly:
+  en: 75d061c2151624a7
+  zh: 71e58e020b60ff90
+/komova-kmv-subagent-kmv-sdk/model-experience/parent-tool-result-indirectly/what-the-model-sees:
+  en: c343fa554898fff5
+  zh: 8d1c88b22ae7c689
+/komova-kmv-subagent-kmv-sdk/model-experience/parent-tool-result-indirectly/token-effect:
+  en: 4fae54e2ff0c4874
+  zh: 1574bfe874f66a1f
+/komova-kmv-subagent-kmv-sdk/model-experience/parent-tool-result-indirectly/kv-cache-effect:
+  en: f5d5f97a153f7c70
+  zh: 3d6bc05b9eadfbc2
+/komova-kmv-subagent-kmv-sdk/known-limitations-and-deferred-work:
+  en: 22afd276492e821f
+  zh: 5cd6bb3ad2f6f8fa
+/komova-kmv-subagent-kmv-sdk/known-limitations-and-deferred-work/dev-note:
+  en: 04a404ccea615ef3
+  zh: df2d9d901d75f024

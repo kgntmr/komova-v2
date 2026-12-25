@@ -2,15 +2,15 @@
    list of file sections whose headers stick while their lines scroll. */
 .root {
   container: forge-changes / inline-size;
-  --forge-changes-bg: var(--dsw-alias-bg-base);
-  --forge-fill: var(--dsw-alias-card-fill);
-  --forge-diff-empty: color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) 50%, transparent);
+  --forge-changes-bg: var(--kmw-alias-bg-base);
+  --forge-fill: var(--kmw-alias-card-fill);
+  --forge-diff-empty: color-mix(in srgb, var(--kmw-alias-interactive-bg-hover) 50%, transparent);
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   background: var(--forge-changes-bg);
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -29,13 +29,13 @@
   position: relative;
   min-height: 44px;
   padding: 0 8px 0 14px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .headerIcon {
   display: inline-flex;
   flex: none;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* A change request's title with its number: it takes the space the other parts leave, and the title shortens. */
@@ -59,7 +59,7 @@
 
 .headerNumber {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-family: var(--ds-font-family-code);
 }
 
@@ -68,14 +68,14 @@
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .headerArrow {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .header:is([data-header-fold='2'], [data-header-fold='3']) .headerArrow {
@@ -135,7 +135,7 @@
   flex: none;
   align-items: stretch;
   box-sizing: border-box;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 /* Spans the file tree's width with the tree's search inset, and its divider continues the tree's border. */
@@ -146,12 +146,12 @@
   box-sizing: border-box;
   width: var(--forge-tree-width);
   padding: 0 8px;
-  border-inline-end: 0.5px solid var(--dsw-alias-border-l3);
+  border-inline-end: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .toolbar[data-tree='right'] .lensCell {
   order: 1;
-  border-inline-start: 0.5px solid var(--dsw-alias-border-l3);
+  border-inline-start: 0.5px solid var(--kmw-alias-border-l3);
   border-inline-end: 0;
 }
 
@@ -205,26 +205,26 @@
   height: 28px;
   padding: 0 6px 0 8px;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   cursor: pointer;
   font: inherit;
   white-space: nowrap;
 }
 
 .select[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .select:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .select:disabled {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
@@ -256,11 +256,11 @@
 }
 
 .added {
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .deleted {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .tools {
@@ -279,28 +279,28 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: pointer;
 }
 
 .tool[aria-pressed='true'],
 .tool[aria-expanded='true'],
 .tool[data-expanded] {
-  background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .tool:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .tool:disabled {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
@@ -370,9 +370,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
   background: var(--forge-fill);
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .notice > svg {
@@ -428,8 +428,8 @@
   gap: 8px;
   box-sizing: border-box;
   padding: 24px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-secondary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   text-align: center;
 }
 
@@ -437,8 +437,8 @@
    rows. Diffs share R16; clip, unlike hidden, keeps the card from becoming the sticky header's scroll container. */
 .file {
   overflow: clip;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-lg);
   background: var(--forge-changes-bg);
 }
 
@@ -468,9 +468,9 @@
   box-sizing: border-box;
   min-height: 36px;
   padding: 0 4px 0 8px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
   /* The hover tint over the view background stays opaque while code scrolls beneath the sticky header. */
-  background: linear-gradient(var(--dsw-alias-interactive-bg-hover), var(--dsw-alias-interactive-bg-hover)), var(--forge-changes-bg);
+  background: linear-gradient(var(--kmw-alias-interactive-bg-hover), var(--kmw-alias-interactive-bg-hover)), var(--forge-changes-bg);
 }
 
 /* A bare chevron: its rotation shows whether the file is expanded, so it takes no fill in any state. */
@@ -483,15 +483,15 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .fileToggle:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -598,9 +598,9 @@
   box-sizing: border-box;
   height: 24px;
   padding: 0 8px 0 6px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-secondary);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-sm);
+  color: var(--kmw-alias-label-secondary);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -628,7 +628,7 @@
 }
 
 .viewed[data-checked] .viewedMark {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 .viewed[data-disabled] .viewedMark {
@@ -636,24 +636,24 @@
 }
 
 .viewed:has(input:checked) {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .viewed:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 /* While its write is in flight or the host's marks could not be read, the mark keeps its place and shows it cannot change. */
 .viewed[data-disabled],
 .viewed[data-disabled] input {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
 .viewed:has(input:focus-visible) {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -1px;
 }
 
@@ -681,7 +681,7 @@
 @media (hover: hover) {
   @container forge-changes (max-width: 520px) {
     .viewed:hover {
-      background: var(--dsw-alias-interactive-bg-hover);
+      background: var(--kmw-alias-interactive-bg-hover);
     }
   }
 }
@@ -695,7 +695,7 @@
   padding: 0 6px;
   border-radius: 4px;
   background: var(--forge-fill);
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 11px;
   line-height: 18px;
   text-overflow: ellipsis;
@@ -738,7 +738,7 @@
 .code {
   position: relative;
   overflow-x: auto;
-  font: var(--dsw-font-markdown-code-block);
+  font: var(--kmw-font-markdown-code-block);
 }
 
 /* An expanded file the reader has not scrolled near yet: one 22px row (`.line`) per drawn line, so the scroll
@@ -782,7 +782,7 @@
 }
 
 .cell + .cell {
-  border-left: 0.5px solid var(--dsw-alias-border-l3);
+  border-left: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 /* Unwrapped side-by-side cells cut long lines at the column edge. */
@@ -802,7 +802,7 @@
 .number {
   box-sizing: border-box;
   padding-right: 6px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-align: right;
   user-select: none;
 }
@@ -822,15 +822,15 @@
 }
 
 .add {
-  --forge-diff-gutter: var(--dsw-alias-file-diff-added-gutter);
-  --forge-diff-marker: var(--dsw-alias-file-diff-added-marker);
-  background: var(--dsw-alias-file-diff-added-bg);
+  --forge-diff-gutter: var(--kmw-alias-file-diff-added-gutter);
+  --forge-diff-marker: var(--kmw-alias-file-diff-added-marker);
+  background: var(--kmw-alias-file-diff-added-bg);
 }
 
 .del {
-  --forge-diff-gutter: var(--dsw-alias-file-diff-deleted-gutter);
-  --forge-diff-marker: var(--dsw-alias-file-diff-deleted-marker);
-  background: var(--dsw-alias-file-diff-deleted-bg);
+  --forge-diff-gutter: var(--kmw-alias-file-diff-deleted-gutter);
+  --forge-diff-marker: var(--kmw-alias-file-diff-deleted-marker);
+  background: var(--kmw-alias-file-diff-deleted-bg);
 }
 
 .add .number,
@@ -845,7 +845,7 @@
 }
 
 .context .text {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .empty {
@@ -867,7 +867,7 @@
 }
 
 .noteCell + .noteCell {
-  border-left: 0.5px solid var(--dsw-alias-border-l3);
+  border-left: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .noteStack {
@@ -898,8 +898,8 @@
   padding: 0 12px;
   border: 0;
   background: var(--forge-fill);
-  color: var(--dsw-alias-label-tertiary);
-  font-family: var(--dsw-font-family);
+  color: var(--kmw-alias-label-tertiary);
+  font-family: var(--kmw-font-family);
   font-size: 12px;
   line-height: 18px;
   text-align: left;
@@ -911,8 +911,8 @@
 
 @media (hover: hover) {
   .gap:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -938,16 +938,16 @@
   height: 20px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .gapStep:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -959,7 +959,7 @@
 .select:focus-visible,
 .gap:focus-visible,
 .gapStep:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -983,9 +983,9 @@
   height: 20px;
   padding: 0 6px;
   border: 0;
-  border-radius: var(--dsw-radius-xs);
-  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
-  color: var(--dsw-alias-state-business-primary);
+  border-radius: var(--kmw-radius-xs);
+  background: color-mix(in srgb, var(--kmw-alias-state-business-primary) 12%, transparent);
+  color: var(--kmw-alias-state-business-primary);
   font: inherit;
   font-size: 11px;
   line-height: 20px;
@@ -995,12 +995,12 @@
 
 /* Drawn inside the button, since the file title clips what overflows it. */
 .threadCount:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -1px;
 }
 
 @media (hover: hover) {
-  .threadCount:hover { background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 20%, transparent); }
+  .threadCount:hover { background: color-mix(in srgb, var(--kmw-alias-state-business-primary) 20%, transparent); }
 }
 
 /* A view narrower than 480px shows the count alone. */
@@ -1020,25 +1020,25 @@
   height: 28px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.threadsToggle[aria-pressed='true'] { background: var(--dsw-alias-interactive-bg-hover); }
+.threadsToggle[aria-pressed='true'] { background: var(--kmw-alias-interactive-bg-hover); }
 
 @media (hover: hover) {
-  .threadsToggle:hover { background: var(--dsw-alias-interactive-bg-hover); }
+  .threadsToggle:hover { background: var(--kmw-alias-interactive-bg-hover); }
 }
 
 .threadsTotal {
   padding: 0 5px;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
   background: var(--forge-fill);
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 11px;
   line-height: 16px;
 }
@@ -1050,11 +1050,11 @@
   max-width: 720px;
   margin: 10px;
   overflow: hidden;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-layer-1);
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-layer-1);
+  color: var(--kmw-alias-label-primary);
+  font: var(--kmw-font-xs-13);
   white-space: normal;
 }
 
@@ -1065,21 +1065,21 @@
 }
 
 .outdatedAnnotations {
-  border-top: 0.5px solid var(--dsw-alias-border-l3);
-  font-family: var(--dsw-font-family);
+  border-top: 0.5px solid var(--kmw-alias-border-l3);
+  font-family: var(--kmw-font-family);
 }
 
 .outdatedAnnotationsTitle {
   padding: 8px 12px 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
 }
 
 /* Hunks a filter lens folds draw as one row like the collapsed unchanged lines, tinted to tell them apart. */
 .lensFold {
-  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 6%, var(--forge-fill));
-  color: var(--dsw-alias-label-secondary);
+  background: color-mix(in srgb, var(--kmw-alias-state-business-primary) 6%, var(--forge-fill));
+  color: var(--kmw-alias-label-secondary);
 }
 
 .lensFoldText {
@@ -1092,12 +1092,12 @@
 
 .lensFoldAction {
   flex: none;
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 /* A hairline above the first plugin row of a menu, drawn only when a plugin adds one. */
 .menuPlugins:has([role='menuitem']) {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 0.5px solid var(--dsw-alias-border-l3);
+  border-top: 0.5px solid var(--kmw-alias-border-l3);
 }

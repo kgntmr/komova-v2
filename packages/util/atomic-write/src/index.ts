@@ -2,14 +2,14 @@
  * Publishes complete files by sibling rename. Hold the cross-process lock across the entire
  * read-modify-write operation to avoid lost updates. Readers need no lock.
  * @see [Coordinating writers](../README.md#coordinating-writers)
- * @module @deepseek-ai/dsh-atomic-write
+ * @module @komova/kmv-atomic-write
  */
 
 import { createHash, randomBytes } from 'node:crypto'
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 const WINDOWS_TRANSIENT_RENAME_ERRORS: ReadonlySet<string> = new Set(['EACCES', 'EBUSY', 'EPERM'])
 const WINDOWS_RENAME_RETRY_INITIAL_MS = 20
@@ -211,7 +211,7 @@ export interface FileLockOptions {
  * writer still held the lock at the wait deadline and the operation did not
  * start, so the caller may retry after that writer finishes.
  */
-export class FileLockError extends HarnessError {
+export class FileLockError extends KomovaError {
   override readonly code: 'FILE_LOCK_TIMEOUT'
   /** The contended `<filename>.lock` path. */
   readonly lockPath: string

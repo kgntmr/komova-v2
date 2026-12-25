@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { allowAllAccess, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { allowAllAccess, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
 import { act, cleanup, createEvent, fireEvent, render, within } from '@testing-library/react'
 import { useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { GlobalStandardProps, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspacePickerInput } from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { SessionListState, SessionSummary } from '@komova/kmv-api-session-controller/client'
+import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
+import type { GlobalStandardProps, PropsRenderFactories } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { WorkspacePickerInput } from '@komova/kmv-client-ui-workspace/client'
 import { ImportToast, type ImportFailureNotice } from '../src/client/ImportToast.tsx'
 import { ImportSessionsRow } from '../src/client/ImportSessions.tsx'
 import type {
@@ -187,7 +187,7 @@ describe('ImportSessionsRow', () => {
   it('shows the title, the description, and the action that opens the dialog', async () => {
     const { view, readHostLimits } = bench()
     expect(view.getByText('Import DeepSeek chats')).toBeTruthy()
-    expect(view.getByText('Import your chats from your DeepSeek account or from a ZIP export of the DeepSeek website, and continue them in DeepSeek Harness.')).toBeTruthy()
+    expect(view.getByText('Import your chats from your Komova account or from a ZIP export of the DeepSeek website, and continue them in Komova.')).toBeTruthy()
     expect(view.queryByRole('dialog')).toBeNull()
     // Rendering the row sends the Host nothing; opening the import asks once.
     expect(readHostLimits).not.toHaveBeenCalled()
@@ -199,7 +199,7 @@ describe('ImportSessionsRow', () => {
     expect(dropZone(dialog).getAttribute('aria-describedby')).toBe(dialog.getByText('deepseek_data-*.zip, exported from the DeepSeek website').id)
     // The note leads with the exclamation glyph.
     const noteLines = dialog.getByText(ONE_TIME_NOTE).parentElement
-    expect(noteLines?.previousElementSibling?.getAttribute('data-icon')).toBe('dsw-icon-warning-outline-regular')
+    expect(noteLines?.previousElementSibling?.getAttribute('data-icon')).toBe('kmw-icon-warning-outline-regular')
     // The one-time note and the limit sentence are the note's two lines.
     expect([...noteLines?.children ?? []].map(line => line.textContent)).toEqual([ONE_TIME_NOTE, LIMIT_NOTE])
   })
@@ -561,7 +561,7 @@ describe('ImportSessionsRow', () => {
       // The archive input belongs to the upload source only.
       expect(dialog.queryByLabelText('Export file')).toBeNull()
       // Until the profile arrives the card shows skeleton lines instead of a placeholder name.
-      expect(dialog.queryByText('DeepSeek account')).toBeNull()
+      expect(dialog.queryByText('Komova account')).toBeNull()
       expect(dialog.getByRole('tabpanel').querySelector('[aria-busy="true"]')).toBeTruthy()
       await act(async () => { profile.resolve(ADA) })
       expect(dialog.getByText('Ada')).toBeTruthy()
@@ -622,7 +622,7 @@ describe('ImportSessionsRow', () => {
       fireEvent.click(tab(dialog, 'Upload ZIP file'))
       expect(dropZone(dialog)).toBeTruthy()
       fireEvent.click(tab(dialog, 'From account'))
-      expect(dialog.getByText('Sign in to DeepSeek to import your chats directly.')).toBeTruthy()
+      expect(dialog.getByText('Sign in to Komova to import your chats directly.')).toBeTruthy()
       expect(dialog.getByRole('button', { name: 'Import' })).toHaveProperty('disabled', true)
       expect(loadAccount).not.toHaveBeenCalled()
       fireEvent.click(dialog.getByRole('button', { name: 'Sign in' }))
@@ -632,14 +632,14 @@ describe('ImportSessionsRow', () => {
       expect(dialog.queryByRole('button', { name: 'Sign in' })).toBeNull()
       // The sign-in completes elsewhere; the card replaces the prompt.
       setAccount({ signedIn: true })
-      expect(dialog.queryByText('Sign in to DeepSeek to import your chats directly.')).toBeNull()
+      expect(dialog.queryByText('Sign in to Komova to import your chats directly.')).toBeNull()
       expect(dialog.getByRole('button', { name: 'Import' })).toHaveProperty('disabled', false)
       expect(loadAccount).toHaveBeenCalledOnce()
     })
 
     it.each([
-      ['a profile that cannot be read', null, 'DeepSeek account', null],
-      ['a profile without a name', { name: null, contact: 'a***@example.invalid', avatarUrl: null }, 'DeepSeek account', 'a***@example.invalid'],
+      ['a profile that cannot be read', null, 'Komova account', null],
+      ['a profile without a name', { name: null, contact: 'a***@example.invalid', avatarUrl: null }, 'Komova account', 'a***@example.invalid'],
       ['a profile without a contact', { name: 'Ada', contact: null, avatarUrl: null }, 'Ada', null],
     ] as const)('names the account from %s', async (_name, profile, name, contact) => {
       const { view, loadAccount } = bench({ account: SIGNED_IN, loadAccount: () => Promise.resolve(profile) })
@@ -728,8 +728,8 @@ describe('ImportSessionsRow', () => {
     })
 
     it.each([
-      ['signed-out', 'Your DeepSeek sign-in has expired. Sign in again.'],
-      ['no-chat-account', 'The signed-in DeepSeek account has no chat history.'],
+      ['signed-out', 'Your Komova sign-in has expired. Sign in again.'],
+      ['no-chat-account', 'The signed-in Komova account has no chat history.'],
       ['account-request-failed', 'Could not reach DeepSeek. Try again later.'],
       ['export-failed', 'DeepSeek could not export your chats. Try again later.'],
       ['export-timeout', 'The export is not finished yet. Click Import again later to keep waiting for it.'],

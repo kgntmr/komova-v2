@@ -1,14 +1,14 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as PtcToolRegistry from '@komova/kmv-tool-registry-ptc'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import { type ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { createScope } from '@komova/kmv-scope'
+import { renderPrompt } from '@komova/kmv-system-prompt'
+import { type ToolExecutionToken } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
 import ScheduleService, {
   DEFAULT_LIST_LIMIT,
   MAX_LIST_LIMIT,
@@ -17,13 +17,13 @@ import ScheduleService, {
   ScheduleInputError,
   createAfterScheduleRecord,
   formatScheduleLocalTime,
-} from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
-import type { ScheduleCatalogEntry, ScheduleRecord } from '@deepseek-ai/dsh-schedule'
+} from '@komova/kmv-schedule'
+import type { ScheduleId } from '@komova/kmv-schedule/client'
+import type { ScheduleCatalogEntry, ScheduleRecord } from '@komova/kmv-schedule'
 import * as ToolSchedule from '../src/index.ts'
-import { agentFor, boundTask, harness, mountToolSchedule, PromptRuntime, seedTasks } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { agentFor, boundTask, komova, mountToolSchedule, PromptRuntime, seedTasks } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 const TOOL_NAMES = ['schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view']
 const AUTHORIZATION = 'Only create or modify scheduled tasks at the user\'s explicit request; '
@@ -47,7 +47,7 @@ const UPDATE_FIELD = {
   code: 'invalid_selector', message: 'update requires at least one of title, prompt, rrule, target, or active.',
 }
 
-const tests: Awaited<ReturnType<typeof harness>>[] = []
+const tests: Awaited<ReturnType<typeof komova>>[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(NOW)) })
 afterEach(async () => {
   await Promise.all(tests.splice(0).map(test => test.ctx.fiber.dispose()))
@@ -55,8 +55,8 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-async function setup(options: Parameters<typeof harness>[0] = {}, meta?: Parameters<typeof agentFor>[2]) {
-  const test = await harness(options); tests.push(test)
+async function setup(options: Parameters<typeof komova>[0] = {}, meta?: Parameters<typeof agentFor>[2]) {
+  const test = await komova(options); tests.push(test)
   const agent = await agentFor(test.ctx, 'original', meta)
   const scope = await mountToolSchedule(test.ctx, agent)
   return { ...test, agent, scope }
@@ -220,7 +220,7 @@ describe('Schedule model tools', () => {
   })
 
   it('refuses every call dispatched without a caller Agent', async () => {
-    const test = await harness(); tests.push(test)
+    const test = await komova(); tests.push(test)
     await test.ctx.plugin(ToolSchedule)
     for (const [name, args] of CALLS) {
       const result = await executeToolFixture(test.ctx, {
@@ -233,7 +233,7 @@ describe('Schedule model tools', () => {
   })
 
   it('refuses every call from a registered delegated child whose scope mounts the tools', async () => {
-    const test = await harness(); tests.push(test)
+    const test = await komova(); tests.push(test)
     const child = await agentFor(test.ctx, 'delegated-child', { delegationDepth: 1 })
     await registerTestAgent(test.ctx, child)
     await mountToolSchedule(test.ctx, child)
@@ -248,7 +248,7 @@ describe('Schedule model tools', () => {
   })
 
   it('fails with the coded depth error when the caller carries an invalid runtime delegation depth', async () => {
-    const test = await harness(); tests.push(test)
+    const test = await komova(); tests.push(test)
     const caller = { ...await agentFor(test.ctx, 'invalid-depth'), options: { subagentDepth: -1 } }
     await registerTestAgent(test.ctx, caller)
     await mountToolSchedule(test.ctx, caller)

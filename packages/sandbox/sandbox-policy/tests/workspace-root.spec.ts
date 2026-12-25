@@ -5,19 +5,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { createLiveSession, unsupportedInbox, unsupportedModel } from '@komova/kmv-agent-loop-testkit'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import type { Session } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import WorkingDirectoryService from '@komova/kmv-working-directory'
 
 const execute = promisify(execFile)
 
@@ -42,7 +42,7 @@ afterEach(async () => {
 
 /** A scratch directory holding a committed repository and room for checkouts beside it. */
 async function scratch(): Promise<{ base: string; repo: string }> {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'dsh-policy-root-')))
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'kmv-policy-root-')))
   cleanups.push(() => rm(base, { recursive: true, force: true }))
   const repo = join(base, 'repo')
   await mkdir(repo)

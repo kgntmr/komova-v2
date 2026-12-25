@@ -9,7 +9,7 @@ import { EditorView, type Command, type Panel, type ViewUpdate } from '@codemirr
 import {
   SearchQuery, closeSearchPanel, findNext, findPrevious, getSearchQuery, searchPanelOpen, setSearchQuery,
 } from '@codemirror/search'
-import type { IconSymbolId } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { IconSymbolId } from '@komova/kmv-client-ui-primitives/client'
 
 /** Matches counted for the result label; a larger total shows as this limit followed by a plus sign. */
 const COUNT_LIMIT = 10_000
@@ -115,14 +115,14 @@ class FindPanel implements Panel {
     field.setAttribute('data-search-field', '')
     field.append(this.field, ...Object.values(this.options))
     this.count.setAttribute('data-search-count', '')
-    this.prevButton = button('prev', phrase('previous'), icon('dsw-icon-chevron-up-outline-regular'), () => { this.step(-1) })
-    this.nextButton = button('next', phrase('next'), icon('dsw-icon-chevron-down-outline-regular'), () => { this.step(1) })
+    this.prevButton = button('prev', phrase('previous'), icon('kmw-icon-chevron-up-outline-regular'), () => { this.step(-1) })
+    this.nextButton = button('next', phrase('next'), icon('kmw-icon-chevron-down-outline-regular'), () => { this.step(1) })
     this.dom.className = 'cm-search'
     this.dom.append(
       field, this.count,
       this.prevButton,
       this.nextButton,
-      button('close', phrase('close'), icon('dsw-icon-close-outline-regular'), () => { closeSearchPanel(view) }),
+      button('close', phrase('close'), icon('kmw-icon-close-outline-regular'), () => { closeSearchPanel(view) }),
     )
     this.scan()
     this.show()

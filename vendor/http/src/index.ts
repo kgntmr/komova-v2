@@ -1,11 +1,11 @@
-import { Context, Service } from '@deepseek-ai/cordis'
-import { type Awaitable, Binary, defineProperty, type Dict, isNullable } from '@deepseek-ai/cosmokit'
+import { Context, Service } from '@komova/cordis'
+import { type Awaitable, Binary, defineProperty, type Dict, isNullable } from '@komova/cosmokit'
 import { createRequire } from 'node:module'
-import fetchFile from '@deepseek-ai/cordis-fetch-file'
+import fetchFile from '@komova/cordis-fetch-file'
 import type { Dispatcher, RequestInit, WebSocketInit } from 'undici'
-import z from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     http: Http
   }
@@ -217,16 +217,16 @@ export class Http extends Service<Http.Intercept> {
   }
 
   static Config: z<Http.Config> = z.object({
-    timeout: z.natural().role('ms').description('等待请求的最长时间。'),
-    keepAlive: z.boolean().description('是否保持连接。'),
-    proxyAgent: z.string().description('代理服务器地址。'),
+    timeout: z.natural().role('ms').description('Longest wait for a request.'),
+    keepAlive: z.boolean().description('Whether to keep connections alive.'),
+    proxyAgent: z.string().description('Proxy server address.'),
   })
 
   Config: z<Http.Config> = z.object({
-    baseUrl: z.string().description('基础 URL。'),
-    timeout: z.natural().role('ms').description('等待请求的最长时间。'),
-    keepAlive: z.boolean().description('是否保持连接。'),
-    proxyAgent: z.string().description('代理服务器地址。'),
+    baseUrl: z.string().description('Base URL.'),
+    timeout: z.natural().role('ms').description('Longest wait for a request.'),
+    keepAlive: z.boolean().description('Whether to keep connections alive.'),
+    proxyAgent: z.string().description('Proxy server address.'),
   })
 
   public isError = HttpError.is

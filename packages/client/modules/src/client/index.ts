@@ -2,13 +2,13 @@
  * Enrolls the browser module system as ctx.modules. The shell must bootstrap it before Cordis can load
  * plugins. Reuse those same exports for the package's graph entry.
  * @see [Boot manifest injection](../../README.md#boot-manifest-injection)
- * @module @deepseek-ai/dsh-client-modules/client
+ * @module @komova/kmv-client-modules/client
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Loader } from '@deepseek-ai/cordis-plugin-loader'
+import type { Context } from '@komova/cordis'
+import type { Loader } from '@komova/cordis-plugin-loader'
 import { ClientModuleSystem } from './system.ts'
 import { parseBootManifest } from './manifest.ts'
-import type { SyncedConfig, SyncedConfigService } from '@deepseek-ai/dsh-client-config/types'
+import type { SyncedConfig, SyncedConfigService } from '@komova/kmv-client-config/types'
 import type {
   ClientBootstrapModule, ClientModuleCreateOptions, ClientModuleLoader, ClientModuleLoaderTarget,
 } from './manifest.ts'
@@ -17,11 +17,11 @@ export { ClientModuleSystem }
 export { tearDownEntryFiber } from './entry-lifecycle.ts'
 export type { ClientReleaseChange } from './release-change.ts'
 export type { ClientEntries, ClientEntryState } from './entries.ts'
-export { exactPackageSpecifier, parseBootManifest, parseDshClient, stripClientSuffix } from './manifest.ts'
+export { exactPackageSpecifier, parseBootManifest, parseKmvClient, stripClientSuffix } from './manifest.ts'
 export type {
   BootManifest, BootModuleRow, BootPluginRow, ClientBootstrapModule, ClientBundleRegistration, ClientIsolation,
   ClientModuleCreateOptions, ClientModuleLoader, ClientModuleLoaderTarget, ClientModuleRecord,
-  ClientModuleSystemOptions, DshWindow,
+  ClientModuleSystemOptions, KmvWindow,
   WebBootEntry, WebBootGraph, WebBootRelease,
 } from './manifest.ts'
 

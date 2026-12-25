@@ -1,2 +1,2 @@
 /** Resolvable stand-in for the generated `./remote` contribution when this package has no built `lib/`. */
-export default { package: '@deepseek-ai/dsh-cua', descriptors: [] }
+export default { package: '@komova/kmv-cua', descriptors: [] }

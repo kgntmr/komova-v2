@@ -4,24 +4,24 @@ import { copyFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import type { DeviceId, DeviceLifecycleEvent } from '@deepseek-ai/dsh-device-hub/types'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import { brandString } from '@komova/kmv-brand'
+import * as Connection from '@komova/kmv-client-connection'
+import type { DeviceId, DeviceLifecycleEvent } from '@komova/kmv-device-hub/types'
+import WebServer from '@komova/kmv-host-webserver'
 import { expect, it, onTestFinished } from 'vitest'
 import DeviceHub from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@komova/kmv-device-hub/types' {
   interface DeviceKindMap {
     sensor: true
   }
 }
 
 it('binds the Bearer issuer’s Peer to its sensor and withdraws the binding on issuer unload', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-device-hub-issuer-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-device-hub-issuer-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }

@@ -2,30 +2,30 @@
  * Records preset intent even when two presets share settings. Write changed sandbox and approval values
  * through their own setters. Session-only presets cannot become defaults.
  * @see [Write path](../README.md#write-path)
- * @module dsh-permission-presets
+ * @module kmv-permission-presets
  */
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/dsh-agent'
+import type {} from '@komova/kmv-settings'
+import type {} from '@komova/kmv-agent'
 
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@komova/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { CommandDefinitionId } from '@komova/kmv-commands/types'
+import z from '@komova/schemastery'
 import { z as zod } from 'zod'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { SANDBOX_MODES, setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import type { SandboxMode } from '@komova/kmv-sandbox'
+import { SANDBOX_MODES, setSandboxMode } from '@komova/kmv-sandbox-policy'
 // Side-effect type import: declaration-merges `ctx.shell` (the capability fact
 // `sandboxMode` this service reads), without a value dependency on the seam.
-import type {} from '@deepseek-ai/dsh-shell'
-import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import { APPROVAL_POLICIES, setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+import type {} from '@komova/kmv-shell'
+import type { ApprovalPolicy } from '@komova/kmv-user-approval'
+import { APPROVAL_POLICIES, setApprovalPolicy } from '@komova/kmv-user-approval'
 // Type-only: resolves the required projection service and optional settings/command children.
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-commands'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
+import type {} from '@komova/kmv-commands'
 import type {
   PermissionCatalog,
   PermissionPresetSetRequest,
@@ -35,13 +35,13 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     permissionPresets: PermissionPresetService
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * Records the selected preset as durable, log-only user intent. The knob
@@ -268,7 +268,7 @@ export class PermissionPresetService extends TypertRemoteService {
     // activates only when a command registry is composed.
     ctx.inject(['commands'], (commandCtx) => {
       commandCtx.commands.register({
-        definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'),
+        definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'),
         name: 'permission',
         description: 'Switch the permission preset (sandbox mode + approval policy)',
         input: { hint: '<preset>' },

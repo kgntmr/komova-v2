@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/sandbox.md
 /process-sandbox:
-  en: e0d4876306b192c3
-  zh: 63baaa0c79e87deb
+  en: 404fa85ae3944d8b
+  zh: 24b64107d90c4e98
 /process-sandbox/modes-and-enforcement:
-  en: 3e518b62c9bbcd6e
-  zh: d59d4a3830ce7cf6
+  en: 633518cc6d08a3a1
+  zh: a2b2fa3fc1f78fde
 /process-sandbox/per-call-policy:
   en: 2d0ae401221ed167
   zh: 0a20fe2a740dee3c
 /process-sandbox/wrapped-argv-and-classification-dialects:
-  en: 2ba8930762e92e40
-  zh: 220f64da1a9e5d57
+  en: db886363ec005afa
+  zh: b0c5f2c78fd2c73b
 /process-sandbox/provider-and-fail-closed-errors:
-  en: a1f9649b3cde0aca
-  zh: 6708348a70eb2451
+  en: 0613321f09ff4a56
+  zh: a633e312b1e8d664
 /process-sandbox/describing-the-selected-backend:
   en: ca6a659fa155a43f
   zh: 511a10300f7b451d

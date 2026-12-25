@@ -1,7 +1,7 @@
 /* The panel floats in the Chat View's aside layer, a zero-height box across
    the top of the Chat frame that passes pointer events through. The layer
-   inherits the scrollport's --dsh-conversation-viewport-height and
-   --dsh-composer-height and publishes --dsh-chat-aside-gutter, the inline
+   inherits the scrollport's --kmv-conversation-viewport-height and
+   --kmv-composer-height and publishes --kmv-chat-aside-gutter, the inline
    space between the transcript column and the frame's end edge. */
 
 /* The docked panel's inline metrics: 40px clear of the transcript column,
@@ -20,7 +20,7 @@
 /* Whether the Conversation body's largest end reserve covers the docked
    panel's gutter: 1px when it does, otherwise 0. The dock probe is its only
    reader, so the step is derived on the probe itself. */
-@property --dsh-session-panel-reserve-room {
+@property --kmv-session-panel-reserve-room {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
@@ -42,9 +42,9 @@
    main Conversation occurrence can make room; an embedded one, and a Chat
    View outside a Conversation, keep the registered initial 0px. */
 :global([data-conversation-content]:not([data-conversation-variant='embedded'])) .dockProbe {
-  --dsh-session-panel-reserve-room: clamp(
+  --kmv-session-panel-reserve-room: clamp(
     0px,
-    calc((round(nearest, 100cqw, 1px) - var(--dsh-chat-content-width, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
+    calc((round(nearest, 100cqw, 1px) - var(--kmv-chat-content-width, 0px) - var(--kmv-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
     1px
   );
 }
@@ -56,7 +56,7 @@
    (ui-conversation's end reserve) and makes no room when the start gutter
    cannot give it. */
 :global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
-  --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
+  --kmv-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
 }
 
 .panel {
@@ -66,11 +66,11 @@
   box-sizing: border-box;
   width: clamp(
     var(--panel-min-width),
-    calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)),
+    calc(var(--kmv-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)),
     360px
   );
   /* Stops above the composer stack, whose seat fades and takes presses across the body's full width. */
-  max-height: calc(var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px) - 24px);
+  max-height: calc(var(--kmv-conversation-viewport-height, 100dvh) - var(--kmv-composer-height, 152px) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   /* The bar has a place of its own: the content keeps its width whether or not
@@ -78,17 +78,17 @@
      over the panel's own background holds the bar 2px from the edge, as the
      sidebar does, and the track margin keeps the thumb out of the rounded corners. */
   scrollbar-gutter: stable;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
-  --dsh-scrollbar-track-margin: 12px;
-  padding: 6px calc(8px - 2px - var(--dsh-scrollbar-width)) 6px 8px;
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-track-margin: 12px;
+  padding: 6px calc(8px - 2px - var(--kmv-scrollbar-width)) 6px 8px;
   border: 0;
   border-right: 2px solid transparent;
   /* The standard menu tier: a compact summary surface, not an enclosing panel. */
-  border-radius: var(--dsw-radius-lg);
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-1);
-  box-shadow: var(--dsw-elevation-panel);
+  border-radius: var(--kmw-radius-lg);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-1);
+  box-shadow: var(--kmw-elevation-panel);
   pointer-events: auto;
 }
 
@@ -96,9 +96,9 @@
    max-height. Its sections read none of the lengths the Conversation
    publishes, so they reset the heights and the end inset. */
 .panel > .section {
-  --dsh-composer-height: initial;
-  --dsh-conversation-viewport-height: initial;
-  --dsh-chat-end-inset: initial;
+  --kmv-composer-height: initial;
+  --kmv-conversation-viewport-height: initial;
+  --kmv-chat-end-inset: initial;
 }
 
 /* A press that shows or hides the panel plays its entrance or exit: it
@@ -109,11 +109,11 @@
    to another Session or a resized window, carries no mark and does so at
    once. A leaving panel takes no presses. */
 .panel[data-session-panel-motion='enter'] {
-  animation: dsh-session-panel-enter 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: kmv-session-panel-enter 160ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .panel[data-session-panel-motion='exit'] {
-  animation: dsh-session-panel-exit 160ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: kmv-session-panel-exit 160ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   pointer-events: none;
 }
 
@@ -121,7 +121,7 @@
    the transcript, and takes the prominent elevation. */
 .panel[data-session-panel='overlay'] {
   width: min(280px, calc(100% - 2 * var(--panel-edge)));
-  box-shadow: var(--dsw-elevation-prominent);
+  box-shadow: var(--kmw-elevation-prominent);
 }
 
 /* The dock probe tells the plugin whether the docked panel has room without
@@ -140,8 +140,8 @@
   top: 0;
   right: 0;
   width: max(
-    calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),
-    var(--dsh-session-panel-reserve-room)
+    calc(var(--kmv-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),
+    var(--kmv-session-panel-reserve-room)
   );
   max-width: 1px;
   height: 0;
@@ -176,7 +176,7 @@
   left: 6px;
   height: 2px;
   border-radius: 1px;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--kmw-alias-state-business-primary);
   content: '';
   pointer-events: none;
 }
@@ -191,8 +191,8 @@
 
 /* The copy of a title row that follows the pointer during a drag. */
 .dragPreview {
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-layer-1);
+  border-radius: var(--kmw-radius-sm);
+  background: var(--kmw-alias-bg-layer-1);
 }
 
 /* Only the body outlet counts, not the title's actions. A winner may be
@@ -215,7 +215,7 @@
 )) {
   margin-top: 2px;
   padding-top: 8px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 /* Title row: clicking anywhere outside the drag handle or trailing action
@@ -227,7 +227,7 @@
   gap: 6px;
   min-height: 24px;
   padding: 0 6px;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   --section-fold-opacity: 0;
 }
 
@@ -266,7 +266,7 @@
 }
 
 .head:has(> .titleHeading > .headToggle:focus-visible) {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
   --section-fold-opacity: 1;
 }
@@ -278,7 +278,7 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   opacity: var(--section-fold-opacity);
   pointer-events: none;
 }
@@ -313,14 +313,14 @@
 }
 
 .badgeTotal {
-  background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-secondary);
+  background: var(--kmw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* A badge that asks for the reader's attention. */
 .badgeAttention {
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);
-  color: var(--dsw-alias-state-warn-label);
+  background: color-mix(in srgb, var(--kmw-alias-state-warn-primary) 16%, transparent);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 .srOnly {
@@ -361,8 +361,8 @@
 .title {
   min-width: 0;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxs-12);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -403,8 +403,8 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--dsw-radius-xs);
-  color: var(--dsw-alias-label-tertiary);
+  border-radius: var(--kmw-radius-xs);
+  color: var(--kmw-alias-label-tertiary);
   opacity: 0;
   cursor: var(--section-grip-cursor);
   pointer-events: var(--section-grip-pointer-events);
@@ -428,7 +428,7 @@
   }
 
   .grip:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 
   .head:hover:not(:has(> .grip:hover)):not(:has(> .actions :where(button, a, [role='button']):hover)) {
@@ -436,12 +436,12 @@
   }
 }
 
-@keyframes dsh-session-panel-enter {
+@keyframes kmv-session-panel-enter {
   from { opacity: 0; transform: translateX(var(--panel-edge)); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes dsh-session-panel-exit {
+@keyframes kmv-session-panel-exit {
   from { opacity: 1; transform: translateX(0); }
   to { opacity: 0; transform: translateX(var(--panel-edge)); }
 }
@@ -484,9 +484,9 @@
   min-width: 0;
   min-height: 28px;
   padding: 0 6px;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  border-radius: var(--kmw-radius-sm);
+  color: var(--kmw-alias-label-primary);
+  font: var(--kmw-font-xs-13);
 }
 
 .panel :where([data-session-panel-row] > [data-row-part='body']),
@@ -526,7 +526,7 @@
 
 .panel :where([data-session-panel-row]:has(> button[data-row-part='body']:focus-visible)),
 .fold:where(:has(> button[data-row-part='body']:focus-visible)) {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -577,7 +577,7 @@
 .panel :where([data-session-panel-row] [data-row-part='detail']) {
   min-width: 0;
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 17px;
   text-overflow: ellipsis;
@@ -594,7 +594,7 @@
 }
 
 .panel :where([data-session-panel-row] > [data-row-part='trailing']) {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* A 16px column, so the action's 24px target reaches past it without moving the glyph. */
@@ -619,9 +619,9 @@
   margin: -4px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
@@ -635,7 +635,7 @@
     :has(> [data-row-part='menu']:not(:empty)):not(:has(> [data-row-part='menu'] > [data-slot-factory]:only-child:empty))
   )),
   .fold:where(:hover) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 
   .panel :where([data-session-panel-row] > [data-row-part='menu']) {
@@ -647,7 +647,7 @@
   }
 
   .panel :where([data-session-panel-row] > [data-row-part='menu']) button:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -656,7 +656,7 @@
    discloses something else carries aria-expanded too, and its row highlights
    on hover alone. */
 .panel :where([data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])) {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 .panel :where([data-session-panel-row] > [data-row-part='menu']:has([aria-expanded='true'])) {
@@ -664,12 +664,12 @@
 }
 
 .panel :where([data-session-panel-row] > [data-row-part='menu']) button[aria-expanded='true'] {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .panel :where([data-session-panel-row]:has(> button[data-row-part='body']:active)),
 .fold:where(:has(> button[data-row-part='body']:active)) {
-  background: var(--dsw-alias-interactive-bg-active);
+  background: var(--kmw-alias-interactive-bg-active);
 }
 
 /* A list's fold control (data-session-panel-row='fold'): the last row of a
@@ -679,8 +679,8 @@
    the row names start. These rules follow the row rules they adjust, since
    every rule for a part has the same specificity. */
 .fold {
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxs-12);
   font-variant-numeric: tabular-nums;
 }
 
@@ -690,11 +690,11 @@
 }
 
 .fold:where(:has(> button:focus-visible)) {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 @media (hover: hover) {
   .fold:where(:hover) {
-    color: var(--dsw-alias-label-secondary);
+    color: var(--kmw-alias-label-secondary);
   }
 }

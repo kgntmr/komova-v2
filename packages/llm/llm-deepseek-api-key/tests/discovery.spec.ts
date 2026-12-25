@@ -1,16 +1,16 @@
 /** Model discovery requires the API-key route's own credential. */
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import LlmRuntime from '@komova/kmv-llm'
 import { expect, it, vi } from 'vitest'
 import * as ApiKey from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import KomovaAuth from '@komova/kmv-komova-auth'
 
 it.each([undefined, ''])('hides models without an API key: %j', async (key) => {
   vi.stubEnv('DEEPSEEK_API_KEY', key)
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(ApiKey, {})
     expect(await ctx.llm.listModels('deepseek-official')).toEqual([])
   } finally {
@@ -24,7 +24,7 @@ it('advertises configured models with an API key', async () => {
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(ApiKey, { models: [{ id: 'configured-model' }] })
     expect(await ctx.llm.listModels('deepseek-official')).toEqual([
       expect.objectContaining({ provider: 'deepseek-official', id: 'configured-model' }),
@@ -40,7 +40,7 @@ it('reports malformed credentials during discovery under the settings namespace 
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(ApiKey, {})
     const [directory] = ctx.llm.listConfigurableProviders()
     expect(directory?.settingsNs).toBe('llm-deepseek-api-key')
@@ -58,7 +58,7 @@ it('names the Loader entry id in credential diagnostics, as product profiles mou
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin({
       name: ApiKey.name, inject: ApiKey.inject, Config: ApiKey.Config,
       apply: (inner: Context, config: ApiKey.Config) => {
@@ -83,18 +83,18 @@ it('connects its route id, key reference and deployment, so other DeepSeek consu
   const ctx = new Context()
   try {
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     const search = { consumer: 'web-test', accepts: ['api-key'], billing: 'api-key', destination: { path: '/v1/tools/search' } } as const
     const route = await ctx.plugin(ApiKey, { baseURL: 'https://route.deepseek.test/anthropic', apiKeyEnv: 'ROUTE_KEY' })
-    expect(ctx.deepseekAuth.routeKind('deepseek-official')).toBe('api-key')
-    expect(await ctx.deepseekAuth.authorize(search)).toEqual({
+    expect(ctx.komovaAuth.routeKind('deepseek-official')).toBe('api-key')
+    expect(await ctx.komovaAuth.authorize(search)).toEqual({
       kind: 'api-key', endpoint: 'https://route.deepseek.test/v1/tools/search', reference: 'ROUTE_KEY', headers: { authorization: 'Bearer fixture-api-key' },
     })
     vi.stubEnv('ROUTE_KEY', 'invalid\nheader')
-    await expect(ctx.deepseekAuth.authorize(search)).rejects.toThrow('llm-deepseek-api-key: the API key resolved from ROUTE_KEY contains characters')
+    await expect(ctx.komovaAuth.authorize(search)).rejects.toThrow('llm-deepseek-api-key: the API key resolved from ROUTE_KEY contains characters')
     await route.dispose()
-    expect(ctx.deepseekAuth.routeKind('deepseek-official')).toBeUndefined()
-    expect(await ctx.deepseekAuth.authorize(search)).toMatchObject({ endpoint: 'https://api.deepseek.com/v1/tools/search', reference: 'DEEPSEEK_API_KEY' })
+    expect(ctx.komovaAuth.routeKind('deepseek-official')).toBeUndefined()
+    expect(await ctx.komovaAuth.authorize(search)).toMatchObject({ endpoint: 'https://api.deepseek.com/v1/tools/search', reference: 'DEEPSEEK_API_KEY' })
   } finally {
     await ctx.fiber.dispose()
     vi.unstubAllEnvs()
@@ -107,7 +107,7 @@ it('fails a model listing whose credential store cannot be read with the store\'
   try {
     ctx.provide('credentials', { resolve: () => Promise.reject(failure) } as never)
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(ApiKey, { models: [{ id: 'configured-model' }] })
     await expect(ctx.llm.listModels('deepseek-official')).rejects.toBe(failure)
   } finally {

@@ -3,21 +3,21 @@
  * preparation, input/token/time bounds, cancellation, exact auxiliary request
  * logging, and stream assembly. Each provider owns its title wording, length
  * targets and output interpretation.
- * @module @deepseek-ai/dsh-session-title-llm
+ * @module @komova/kmv-session-title-llm
  */
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@komova/kmv-llm/types' {
   interface LlmRequestPurposeMap {
     'session-title': true
   }
 }
 
-import { AuxiliaryModel, type AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { createUserMessage, BlockAssembler, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import { AuxiliaryModel, type AuxiliarySlot } from '@komova/kmv-auxiliary-model'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { createUserMessage, BlockAssembler, KomovaError } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'dsh-session-title-llm': { kind: 'dsh-session-title-llm' } & ContextFormed
   }
@@ -29,15 +29,15 @@ import type {
   GenerateOptions,
   Message,
   ReasoningEffortId,
-} from '@deepseek-ai/dsh-llm'
-import { deadline, MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { assertNever, deepFreeze } from '@deepseek-ai/dsh-util-values'
-import type { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+} from '@komova/kmv-llm'
+import { deadline, MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import { assertNever, deepFreeze } from '@komova/kmv-util-values'
+import type { SessionSeq } from '@komova/kmv-session'
+import type { SessionTitleProviderId } from '@komova/kmv-session-title/types'
 import type {
   SessionTitleModelIdentity,
   SessionTitleProviderRequest,
-} from '@deepseek-ai/dsh-session-title'
+} from '@komova/kmv-session-title'
 
 /** Exact model-visible request recorded before one auxiliary title dispatch. */
 export interface SessionTitleLlmRequestEventData {
@@ -57,7 +57,7 @@ export interface SessionTitleLlmRequestEventData {
   readonly reasoningEffort?: ReasoningEffortId
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /** Log-only pre-dispatch record of one session-title model request. */
     'session/title-llm-request': SessionTitleLlmRequestEventData
@@ -119,7 +119,7 @@ export function resolveSessionTitleLlmConfig(
   const value = candidate as SessionTitleLlmConfig
   for (const key of Object.keys(value)) {
     if (key === 'provider' || key === 'model') {
-      throw new HarnessError('Move provider and model into config.model in the auxiliary-model-session-title entry.',
+      throw new KomovaError('Move provider and model into config.model in the auxiliary-model-session-title entry.',
         'SESSION_TITLE_INVALID_CONFIG')
     }
     if (!CONFIG_KEYS.has(key)) throw new Error(`session-title-llm: unknown config key "${key}"`)
@@ -168,8 +168,7 @@ export function bindSessionTitleModel(ctx: Context, page: 'builtin' | 'bundle' =
   return AuxiliaryModel.bindSlot(ctx, {
     id: 'session-title', defaultModel: 'auxiliary', defaultEffort: 'lowest', notice: 'sessionLog',
     label: {
-      en: 'Session titles', zh: '会话标题', ja: 'セッションのタイトル', de: 'Sitzungstitel',
-      es: 'Títulos de sesión', fr: 'Titres de session', pt: 'Títulos de sessão', ru: 'Названия сессий',
+      en: 'Session titles',
     },
   }, page)
 }

@@ -11,12 +11,12 @@
 
 - insert:
     - id: mcp-oauth-error
-      name: '@deepseek-ai/dsh-mcp-client'
+      name: '@komova/kmv-mcp-client'
       inject: [credentials]
       config:
         transport: streamable-http
         serverName: protected
-        url: !!js process.env.DSH_MCP_DEMO_URL
+        url: !!js process.env.KMV_MCP_DEMO_URL
         oauth:
           credentialKey: mcp-client/snapshot
         expandTemplates: true

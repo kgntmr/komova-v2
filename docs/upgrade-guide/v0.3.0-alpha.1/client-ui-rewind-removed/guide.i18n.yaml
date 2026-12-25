@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.3.0-alpha.1/client-ui-rewind-removed/guide.md
 /:
-  en: 506c5b1b94fb4e91
-  zh: a6e69a8103c62dda
-/deepseek-ai-dsh-client-ui-rewind-removed:
-  en: 9f7a2c923a922c69
-  zh: e8eb5fae2b67d6ef
-/deepseek-ai-dsh-client-ui-rewind-removed/change:
-  en: 0a918e9cc09caaf4
-  zh: c281e762dcc055e3
-/deepseek-ai-dsh-client-ui-rewind-removed/migration:
-  en: 4ec386173494ee95
-  zh: b7f4040ec1ba0cab
+  en: beed8a0a96fdb938
+  zh: da348424ea271ad4
+/komova-kmv-client-ui-rewind-removed:
+  en: 3cc493d56a3e3430
+  zh: 3ac0096fc442a1f9
+/komova-kmv-client-ui-rewind-removed/change:
+  en: c5efec759a870c59
+  zh: 0fd61a511e56eb7b
+/komova-kmv-client-ui-rewind-removed/migration:
+  en: 2797cc1a4d5749d8
+  zh: f0387cbfd3bd01a6

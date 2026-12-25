@@ -1,11 +1,11 @@
 /** AgentHandle disposal must release blocking browser work before waiting for idle. */
 
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
 import { expect, it, vi } from 'vitest'
 import { SessionResources } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 it('closes an owned resource during disposed cancellation before the real Agent reaches idle', async () => {
   const ctx = new Context()
@@ -14,7 +14,7 @@ it('closes an owned resource during disposed cancellation before the real Agent 
   const stopped = Promise.withResolvers<undefined>()
   const releaseClose = Promise.withResolvers<undefined>()
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('browser-disposal') })
   const resources = new SessionResources(ctx, {
     label: 'browser-fixture', exclusive: true,
@@ -54,7 +54,7 @@ it('disposes an initializing browser after its first caller was already user-can
   const rollback = Promise.withResolvers<undefined>()
   let acquisitionAborted = false
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('browser-initialization-disposal') })
   const execute = vi.fn(async () => true)
   const resources = new SessionResources(ctx, {

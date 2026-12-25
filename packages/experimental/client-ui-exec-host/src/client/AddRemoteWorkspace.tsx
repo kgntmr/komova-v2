@@ -5,15 +5,15 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, Modal, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, Modal, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 // Type-only: the `directory.browser.dialog` Factory and its listing contract.
-import type { DirectoryBrowserListing } from '@deepseek-ai/dsh-client-ui-directory-picker-browse/client'
+import type { DirectoryBrowserListing } from '@komova/kmv-client-ui-directory-picker-browse/client'
 // Type-only: the header action list and its owner props.
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import { KomovaError } from '@komova/kmv-error'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-typert-protocol'
 import type { ExecHostOptionHost, ExecHostOptionListing, ExecHostOptionWorkspace } from '../types.ts'
 import { ExecHostConnectDialog } from './ExecHostConnectDialog.tsx'
 import { FolderCloudIcon } from './FolderCloudIcon.tsx'
@@ -230,7 +230,7 @@ function OpenFlow({
   /** List one level of the chosen execution host for the dialog, whose request without a path asks for its start. */
   const listDirectory = useCallback(async (path?: string, signal?: AbortSignal): Promise<DirectoryBrowserListing> => {
     /* v8 ignore next -- the dialog only renders for a chosen execution host */
-    if (host === undefined) throw new HarnessError('no execution host is chosen', DIRECTORY_READ_FAILED)
+    if (host === undefined) throw new KomovaError('no execution host is chosen', DIRECTORY_READ_FAILED)
     const requested = path ?? start
     const answer = await listDirectories(host.handle, requested, signal)
     if (answer.ok) return browserListing(answer.value)
@@ -244,7 +244,7 @@ function OpenFlow({
       setFailed(undefined)
       leave(message)
     }
-    throw new HarnessError(message, DIRECTORY_READ_FAILED, { cause: answer.error })
+    throw new KomovaError(message, DIRECTORY_READ_FAILED, { cause: answer.error })
   }, [host, start, leave, listDirectories, t])
   /** Create the workspace directory of the confirmed directory, then have the header add its workspace. */
   const openDirectory = useCallback((path: string): void => {

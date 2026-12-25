@@ -7,38 +7,38 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createDetachedSession, registerScopedAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as LocalExecHost from '@deepseek-ai/dsh-exec-host-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { createDetachedSession, registerScopedAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import * as LocalExecHost from '@komova/kmv-exec-host-local'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import LocalJobRegistry from '@komova/kmv-jobs-local'
+import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@komova/kmv-llm'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import type { SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocess from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ToolFs from '@komova/kmv-tool-fs'
+import * as NativeRoot from '@komova/kmv-tool-registry-native'
+import LocalAttachmentStore from '@komova/kmv-attachment-local'
+import LocalBashExecutor from '@komova/kmv-bash-local'
+import * as ShellEnv from '@komova/kmv-shell-env'
+import * as ToolBash from '@komova/kmv-tool-bash'
+import * as ToolFsSearch from '@komova/kmv-tool-fs-search'
+import * as ToolJobs from '@komova/kmv-tool-jobs'
+import ToolRuntime, { defineTool } from '@komova/kmv-tools'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import * as ExecHostPolicy from '../src/index.ts'
 import type { AllowedHost } from '../src/index.ts'
 
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@komova/kmv-exec-host/src/daemon-entry.ts'))
 
 /** 1x1 red PNG. */
 const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64')
@@ -120,7 +120,7 @@ interface Booted {
  * @returns the context and the two directories the composition uses.
  */
 async function boot(options: { style?: 'switch' | 'parameter' | 'prefix'; extraHosts?: readonly string[] } = {}): Promise<Booted> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-policy-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-exec-host-policy-loader-')))
   const local = join(root, 'local')
   const remote = join(root, 'remote')
   const { mkdir } = await import('node:fs/promises')
@@ -148,7 +148,7 @@ async function boot(options: { style?: 'switch' | 'parameter' | 'prefix'; extraH
     '- name: cordis:tools',
     '- name: cordis:agent',
     '- name: cordis:llm', '- name: cordis:vision',
-    '- name: cordis:attachments', '  config:', `    dshHome: ${JSON.stringify(join(root, 'home'))}`,
+    '- name: cordis:attachments', '  config:', `    kmvHome: ${JSON.stringify(join(root, 'home'))}`,
     '- name: cordis:fs-local', '  config:', `    cwd: ${JSON.stringify(local)}`,
     '- name: cordis:working-directory', '  config:', `    defaultDirectory: ${JSON.stringify(local)}`,
     '- name: cordis:tool-fs',

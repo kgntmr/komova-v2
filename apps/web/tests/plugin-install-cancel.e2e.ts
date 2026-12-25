@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, type Locator, type Page, type Route } from 'playwright'
 import { expect, it } from 'vitest'
 import { launchWebScaffold, captureStableAria, compareOrRefreshGolden, webSnapshotMode, watchConsole, type WebScaffold } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE } from './support.ts'
+import { APP_BROWSER_LOCALE } from './support.ts'
 
 async function invalidInputStyles(page: Page, input: Locator) {
   const styles = []
@@ -22,11 +22,11 @@ async function invalidInputStyles(page: Page, input: Locator) {
         const style = getComputedStyle(element)
         const probe = document.createElement('span')
         probe.style.display = 'none'
-        probe.style.color = style.getPropertyValue('--dsw-focus-ring-color').trim() || style.getPropertyValue('--dsw-alias-state-business-primary')
+        probe.style.color = style.getPropertyValue('--kmw-focus-ring-color').trim() || style.getPropertyValue('--kmw-alias-state-business-primary')
         element.after(probe)
         try {
           const focusRingColor = getComputedStyle(probe).color
-          probe.style.color = style.getPropertyValue('--dsw-alias-state-error-primary')
+          probe.style.color = style.getPropertyValue('--kmw-alias-state-error-primary')
           return {
             focused: { outline: style.outlineStyle, boxShadow: style.boxShadow, borderColor: style.borderColor },
             focusRingColor,
@@ -58,7 +58,7 @@ async function invalidInputStyles(page: Page, input: Locator) {
 }
 
 it('cancels installation, retries and highlights the enabled plugin at 40% alpha, and recovers unknown results', async () => {
-  const scratch = await mkdtemp(join(tmpdir(), 'dsh-install-cancel-'))
+  const scratch = await mkdtemp(join(tmpdir(), 'kmv-install-cancel-'))
   const overlay = join(scratch, 'cordis.patch.yml')
   await writeFile(overlay, `- id: plugin-manager\n  config: ${JSON.stringify({ pnpmCommand: process.execPath })}\n`)
   let scaffold: WebScaffold | undefined
@@ -69,14 +69,14 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
     const cancellationReply = Promise.withResolvers<undefined>()
     const loseActiveReply = Promise.withResolvers<undefined>()
     try {
-      const profile = join(scaffold.harnessHome, 'profiles', 'scaffold')
+      const profile = join(scaffold.komovaHome, 'profiles', 'scaffold')
       const manifestPath = join(profile, 'package.json')
       const manifest = await readFile(manifestPath, 'utf8')
       const lockPath = join(profile, 'pnpm-lock.yaml')
       await writeFile(lockPath, 'original lockfile\n')
       // Node stands in for the pnpm executable: `view` answers the check that precedes the run,
       // and the same installer owns and stops the real `add` child.
-      await writeFile(join(profile, 'view'), 'console.log(JSON.stringify({ name: process.argv[2], version: "1.0.0", dsh: { bundle: { patch: "./cordis.patch.yml" } } }))\n')
+      await writeFile(join(profile, 'view'), 'console.log(JSON.stringify({ name: process.argv[2], version: "1.0.0", kmv: { bundle: { patch: "./cordis.patch.yml" } } }))\n')
       await writeFile(join(profile, 'add'), `
         import('node:fs').then(fs => {
         fs.writeFileSync('package.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('package.json', 'utf8')), dependencies: { partial: '1.0.0' } }));
@@ -85,7 +85,7 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
         setInterval(() => {}, 1000);
         });
       `)
-      const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: ZH_BROWSER_LOCALE })
+      const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: APP_BROWSER_LOCALE })
       const tripwire = watchConsole(page)
       // Hold request delivery and the real Host's cancellation reply independently.
       // Cancellation reaches the Host before the install it names.
@@ -108,20 +108,20 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       await page.clock.install()
       await page.goto(scaffold.authenticatedUrl)
       await page.waitForSelector('[class*="frame"]')
-      if (await page.getByRole('dialog', { name: '设置' }).count() > 0) await page.keyboard.press('Escape')
-      await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+      if (await page.getByRole('dialog', { name: 'Settings' }).count() > 0) await page.keyboard.press('Escape')
+      await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
       const panel = page.locator('[data-plugin-panel]')
-      await panel.getByRole('button', { name: '添加插件', exact: true }).click()
+      await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
       // The dialog is named after its current screen, so it is found by role alone.
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('textbox').fill('slow-package')
-      await dialog.getByRole('button', { name: /^安装源/ }).click()
+      await dialog.getByRole('button', { name: /^Registry/ }).click()
       const registryMenu = page.locator('[data-install-registry]')
-      const customAddress = registryMenu.getByRole('textbox', { name: '自定义地址', exact: true })
+      const customAddress = registryMenu.getByRole('textbox', { name: 'Custom address', exact: true })
       await customAddress.fill('invalid-registry')
       await page.keyboard.press('Escape')
       await registryMenu.waitFor({ state: 'hidden' })
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
       await customAddress.waitFor({ state: 'visible' })
       await expect.poll(() => customAddress.evaluate(element => document.activeElement === element)).toBe(true)
       expect(await customAddress.getAttribute('aria-invalid')).toBe('true')
@@ -130,7 +130,7 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       await registryMenu.getByRole('radio').first().check()
       await page.keyboard.press('Escape')
       await registryMenu.waitFor({ state: 'hidden' })
-      const packageName = dialog.getByRole('textbox', { name: '包名或地址', exact: true })
+      const packageName = dialog.getByRole('textbox', { name: 'Package name or address', exact: true })
       await packageName.fill('./relative')
       await packageName.press('Enter')
       await expect.poll(() => packageName.getAttribute('aria-invalid')).toBe('true')
@@ -138,27 +138,27 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-cancel/invalid-registry.expected.md', import.meta.url)),
         `${invalidRegistryAria}\n\n${JSON.stringify({ registry: registryStyles, packageName: packageStyles }, null, 2)}`, webSnapshotMode())
       await packageName.fill('slow-package')
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
-      await dialog.getByText('正在准备安装…', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
+      await dialog.getByText('Preparing installation…', { exact: true }).waitFor()
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-cancel/preparing.expected.md', import.meta.url)),
         await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
-      await dialog.getByRole('button', { name: '取消安装并关闭', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Cancel install and close', exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       await cancellationArrived.promise
-      await panel.getByRole('button', { name: '查看安装任务', exact: true }).click()
-      await dialog.getByText('正在停止安装…', { exact: true }).first().waitFor()
+      await panel.getByRole('button', { name: 'View installation', exact: true }).click()
+      await dialog.getByText('Stopping installation…', { exact: true }).first().waitFor()
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
       cancellationReply.resolve(undefined)
-      await page.getByText('安装状态暂未确认，请查看安装任务了解详情。', { exact: true }).waitFor()
-      await panel.getByRole('button', { name: '查看安装任务', exact: true }).click()
-      await dialog.getByText('安装状态尚未确认', { exact: true }).waitFor()
+      await page.getByText('Installation status is unconfirmed. View the installation for details.', { exact: true }).waitFor()
+      await panel.getByRole('button', { name: 'View installation', exact: true }).click()
+      await dialog.getByText('Installation status unconfirmed', { exact: true }).waitFor()
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-cancel/unconfirmed.expected.md', import.meta.url)),
         await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
       await page.locator('[role="presentation"] > [aria-hidden="true"]').click({ position: { x: 5, y: 5 } })
       await dialog.waitFor({ state: 'hidden' })
       delivery.resolve(undefined)
-      await page.getByText('已取消安装，插件未启用，下载的文件可能保留', { exact: true }).waitFor()
+      await page.getByText('Installation cancelled; the plugin is not enabled, and downloaded files may remain', { exact: true }).waitFor()
       expect(await readFile(manifestPath, 'utf8')).toBe(manifest)
       expect(await readFile(lockPath, 'utf8')).toBe('original lockfile\n')
       cancelInstallRoute = route => route.continue()
@@ -174,19 +174,19 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
           activeReplySettled.resolve(undefined)
         }
       }
-      await panel.getByRole('button', { name: '添加插件', exact: true }).click()
+      await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
       await dialog.getByRole('textbox').fill('slow-package')
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
       // The check passed: the running screen names the package and folds pnpm's output behind the details.
-      await dialog.getByText('版本 1.0.0', { exact: true }).waitFor()
-      await dialog.getByRole('button', { name: '查看安装详情', exact: true }).click()
+      await dialog.getByText('Version 1.0.0', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Show install details', exact: true }).click()
       await dialog.getByText('Waiting for package download', { exact: true }).waitFor()
       loseActiveReply.resolve(undefined)
-      await dialog.getByRole('button', { name: '核对安装状态', exact: true }).waitFor()
-      await dialog.getByRole('button', { name: '取消安装', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Check installation status', exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Cancel install', exact: true }).click()
       // The Host's confirmation returns the dialog to the spec and says so in a toast.
       await dialog.getByRole('textbox').waitFor()
-      await page.getByText('已取消安装，插件未启用，下载的文件可能保留', { exact: true }).waitFor()
+      await page.getByText('Installation cancelled; the plugin is not enabled, and downloaded files may remain', { exact: true }).waitFor()
       expect(await readFile(manifestPath, 'utf8')).toBe(manifest)
       expect(await readFile(lockPath, 'utf8')).toBe('original lockfile\n')
       expect(await dialog.getByRole('textbox').inputValue()).toBe('slow-package')
@@ -194,29 +194,29 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       installBundleRoute = route => route.continue()
       const snapshot = (await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd))
         .split(process.execPath).join('{{node}}')
-        .split(scaffold.harnessHome).join('{{harnessHome}}')
+        .split(scaffold.komovaHome).join('{{komovaHome}}')
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-cancel/cancelled.expected.md', import.meta.url)), snapshot, webSnapshotMode())
       // Successful runs leave the dependency in the manifest and the bundle under node_modules.
       await writeFile(join(profile, 'add'), `
         import('node:fs').then(fs => {
         const name = process.argv[2];
         fs.mkdirSync('node_modules/' + name, { recursive: true });
-        fs.writeFileSync('node_modules/' + name + '/package.json', JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }));
+        fs.writeFileSync('node_modules/' + name + '/package.json', JSON.stringify({ name, version: '1.0.0', kmv: { bundle: { patch: './cordis.patch.yml' } } }));
         fs.writeFileSync('node_modules/' + name + '/cordis.patch.yml', '[]\\n');
         fs.writeFileSync('package.json', JSON.stringify({ ...JSON.parse(fs.readFileSync('package.json', 'utf8')), dependencies: { ...JSON.parse(fs.readFileSync('package.json', 'utf8')).dependencies, [name]: '1.0.0' } }));
         console.log('Retry completed');
         });
       `)
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
-      await dialog.getByRole('button', { name: '立即启用', exact: true }).waitFor()
-      await dialog.getByRole('button', { name: '查看安装详情', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Enable now', exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Show install details', exact: true }).click()
       await dialog.getByText('Retry completed', { exact: true }).waitFor()
       expect(JSON.parse(await readFile(manifestPath, 'utf8'))).toMatchObject({ dependencies: { 'slow-package': '1.0.0' } })
       // Freeze the real highlight's expiry timer and CSS first frame independently.
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
       const pausedHighlight = await page.addStyleTag({ content: '[data-plugin-highlight] { animation-play-state: paused !important; }' })
       try {
-        await dialog.getByRole('button', { name: '立即启用', exact: true }).click()
+        await dialog.getByRole('button', { name: 'Enable now', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
         const card = panel.locator('[data-plugin-package="slow-package"][data-plugin-highlight]')
         await card.waitFor({ state: 'visible' })
@@ -245,7 +245,7 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
             if (reducedMotion === 'reduce') {
               expect(style.animationName).toBe('none')
             } else {
-              expect(style.animationName).toContain('dsh-plugin-highlight')
+              expect(style.animationName).toContain('kmv-plugin-highlight')
               expect(style.animationDuration).toBe('2.4s')
             }
             styles.push({ colorScheme, reducedMotion, boxShadow: style.boxShadow, animated: style.animationName !== 'none' })
@@ -260,20 +260,20 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
         await page.emulateMedia({ colorScheme: null, reducedMotion: null })
         await page.clock.resume()
       }
-      await panel.getByRole('button', { name: '添加插件', exact: true }).click()
+      await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
       await dialog.getByRole('textbox').fill('recovered-package')
       installBundleRoute = async (route) => {
         await route.fetch()
         await route.abort('failed')
       }
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
-      await dialog.getByText('未能获取安装结果', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
+      await dialog.getByText('Installation result unavailable', { exact: true }).waitFor()
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-cancel/unknown.expected.md', import.meta.url)),
         await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
       expect(JSON.parse(await readFile(manifestPath, 'utf8'))).toMatchObject({ dependencies: { 'recovered-package': '1.0.0' } })
-      await dialog.getByRole('button', { name: '返回编辑', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Back to editing', exact: true }).click()
       await dialog.getByRole('textbox').fill('another-package')
-      expect(await dialog.getByRole('button', { name: '安装', exact: true }).isEnabled()).toBe(true)
+      expect(await dialog.getByRole('button', { name: 'Install', exact: true }).isEnabled()).toBe(true)
       expect(tripwire.pageErrors).toEqual([])
     } finally {
       delivery.resolve(undefined)

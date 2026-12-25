@@ -1,21 +1,21 @@
 /** Plan projection behavior. */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
-import { checkpointRowsOf, createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import UserQuestionService from '@komova/kmv-user-questions'
+import { brandString } from '@komova/kmv-brand'
+import type { CommandId } from '@komova/kmv-commands/types'
+import PlanModeController from '@komova/kmv-plan-mode'
+import { checkpointRowsOf, createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 interface Bench {
   ctx: Context
@@ -23,7 +23,7 @@ interface Bench {
   values(): Record<string, unknown>
 }
 
-async function harness(withPlanMode: boolean): Promise<Bench> {
+async function komova(withPlanMode: boolean): Promise<Bench> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -34,7 +34,7 @@ async function harness(withPlanMode: boolean): Promise<Bench> {
   await ctx.plugin(UserQuestionService)
   await ctx.plugin(AgentRegistry)
   if (withPlanMode) await ctx.plugin(PlanModeController, { section: 'plan policy' })
-  const session = await createLiveSession(ctx, { id: brandString<SessionId>('plan-projection-harness') })
+  const session = await createLiveSession(ctx, { id: brandString<SessionId>('plan-projection-komova') })
   await registerTestAgent(ctx, { id: session.id, session, status: 'idle', ctx } as Agent)
   return {
     ctx,
@@ -69,12 +69,12 @@ function commitPlanMode(session: Session, active: boolean, turn: number): void {
 
 describe('plan projection unit', () => {
   it('serves inactive/not-pending for the empty log', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     expect(bench.values().plan).toEqual({ active: false, pending: false })
   })
 
   it('a logged /plan selection reads pending until plan/mode records it', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     const commandId = runPlanCommand(bench.session, '', 0)
     expect(bench.values().plan).toEqual({ active: false, pending: true })
     settlePlanCommand(bench.session, commandId, 'success')
@@ -84,7 +84,7 @@ describe('plan projection unit', () => {
   })
 
   it('drops a plan selection when its command settles with an error', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     commitPlanMode(bench.session, true, 0)
     const commandId = runPlanCommand(bench.session, 'off', 0)
     expect(bench.values().plan).toEqual({ active: true, pending: true })
@@ -93,7 +93,7 @@ describe('plan projection unit', () => {
   })
 
   it('folds `off` args and non-plan commands correctly, and a matching selection is not pending', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     commitPlanMode(bench.session, true, 0)
     // Another command's record never touches plan state.
     bench.session.append('command/run', {
@@ -115,13 +115,13 @@ describe('plan projection unit', () => {
   })
 
   it('a /plan message-argument selection targets plan mode', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     runPlanCommand(bench.session, ' sketch the refactor first', 0)
     expect(bench.values().plan).toEqual({ active: false, pending: true })
   })
 
   it('records that plan mode was entered and keeps the record after leaving', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     expect(checkpointRowsOf(bench.ctx, bench.session).plan?.val).toMatchObject({ entered: false })
     commitPlanMode(bench.session, false, 0)
     expect(checkpointRowsOf(bench.ctx, bench.session).plan?.val).toMatchObject({ entered: false })
@@ -132,12 +132,12 @@ describe('plan projection unit', () => {
   })
 
   it('has no plan key when plan-mode is not composed', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     expect('plan' in bench.values()).toBe(false)
   })
 
   it('drops the key when the plan-mode fiber unloads (HMR safety)', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     const fiber = await bench.ctx.plugin(PlanModeController, { section: 'plan policy' })
     expect(bench.values().plan).toEqual({ active: false, pending: false })
     await fiber.dispose()
@@ -145,11 +145,11 @@ describe('plan projection unit', () => {
   })
 
   it('cold replay recovers pending from the log alone (a fresh registry refolds it)', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     runPlanCommand(bench.session, '', 0)
     // A second registry over the same log (the cold-read shape): no service
     // memory involved, the fold alone answers {active:false, pending:true}.
-    const cold = await harness(true)
+    const cold = await komova(true)
     for (const event of bench.session.snapshotEvents()) {
       if (event.type === 'command/run' || event.type === 'command/done' || event.type === 'plan/mode') {
         cold.session.append(event.type, event.data)

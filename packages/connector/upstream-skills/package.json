@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-upstream-skills",
-  "description": "Host Service of CLI app plugins: each plugin registers its entry skill and a pinned directory of the vendor's GitHub repository, and the Service downloads that directory into the DSH cache and lists the entry skill over it",
+  "name": "@komova/kmv-upstream-skills",
+  "description": "Host Service of CLI app plugins: each plugin registers its entry skill and a pinned directory of the vendor's GitHub repository, and the Service downloads that directory into the Komova cache and lists the entry skill over it",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/connector/upstream-skills"
   },
   "type": "module",
@@ -35,19 +35,19 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/kmv-home-paths": "workspace:*",
+    "@komova/kmv-timeout": "workspace:*",
+    "@komova/schemastery": "workspace:~",
     "tar": "^7.5.22",
     "yaml": "^2.4.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-skill": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-skill": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-skill": "workspace:*"
   }
 }

@@ -7,9 +7,9 @@ window.__ModuleLoader__.load({
   id: '@fixture/package-specifiers',
   factory(require) {
     const packages = [
-      ['@deepseek-ai/dsh-client-ui-slots', 'resolveSlotLabel'],
-      ['@deepseek-ai/dsh-client-ui-primitives', 'Button'],
-      ['@deepseek-ai/dsh-client-ui-dockkit', 'DockController'],
+      ['@komova/kmv-client-ui-slots', 'resolveSlotLabel'],
+      ['@komova/kmv-client-ui-primitives', 'Button'],
+      ['@komova/kmv-client-ui-dockkit', 'DockController'],
     ]
     const results = packages.map(([name, exported]) => {
       const root = require(name)

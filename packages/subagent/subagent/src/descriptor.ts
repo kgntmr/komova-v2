@@ -3,17 +3,17 @@
  * the live tree root and honors the header depth and historical composition. Current model choice comes
  * from selection events. On resume, the route supplies its default output budget.
  * @see [Subagent](../../../../docs/subsystems/subagent.md)
- * @module @deepseek-ai/dsh-subagent/descriptor
+ * @module @komova/kmv-subagent/descriptor
  */
 
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionEvent } from '@komova/kmv-session'
+import type { ReasoningEffortId } from '@komova/kmv-llm'
+import type { ToolRestriction } from '@komova/kmv-tools'
 import { SubagentError } from './error.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * Durable identity and lifecycle mode of a session-backed subagent child,

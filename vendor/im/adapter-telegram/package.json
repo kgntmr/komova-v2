@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-adapter-telegram",
+  "name": "@komova/cordis-plugin-im-adapter-telegram",
   "description": "Telegram (bot and user account, MTProto) Adapter for the Satori IM plane",
   "version": "4.0.3-alpha.3",
   "type": "module",
@@ -20,7 +20,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "vendor/im/adapter-telegram"
   },
   "keywords": [
@@ -33,19 +33,19 @@
     "chat"
   ],
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-markdown": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-http": "workspace:~",
+    "@komova/cordis-plugin-im-core": "workspace:~",
+    "@komova/cordis-plugin-im-markdown": "workspace:~",
+    "@komova/satori-element": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@komova/cordis-plugin-http": "workspace:~",
+    "@komova/cordis-plugin-im-core": "workspace:~",
+    "@komova/satori-element": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/schemastery": "workspace:~",
     "@fuman/node": "0.0.23",
     "@mtcute/core": "^0.32.7",
     "@mtcute/wasm": "^0.32.6"

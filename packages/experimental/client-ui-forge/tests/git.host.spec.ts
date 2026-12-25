@@ -1,14 +1,14 @@
 import { access, mkdir, readFile, stat, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { Context } from '@komova/cordis'
+import { SandboxUnavailableError } from '@komova/kmv-sandbox'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
 import { inspectCheckout } from '../src/git.ts'
 import type { GitConfig } from '../src/git.ts'
-import { git, gitContext, plainSession, repository, sandboxRecord, scratch, script } from './harness.ts'
-import type { SandboxRecord } from './harness.ts'
+import { git, gitContext, plainSession, repository, sandboxRecord, scratch, script } from './komova.ts'
+import type { SandboxRecord } from './komova.ts'
 
 const CONFIG: GitConfig = { gitCommand: 'git', gitTimeoutMs: 10_000, graceMs: 500, maxOutputBytes: 1_048_576 }
 const GIT_PREFIX = ['--no-optional-locks', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false']
@@ -20,7 +20,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
 })
 
-async function directory(prefix = 'dsh-forge-git-'): Promise<string> {
+async function directory(prefix = 'kmv-forge-git-'): Promise<string> {
   const { path, remove } = await scratch(prefix)
   cleanups.push(remove)
   return path

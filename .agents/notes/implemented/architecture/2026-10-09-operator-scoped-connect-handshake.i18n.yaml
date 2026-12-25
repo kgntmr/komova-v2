@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-operator-scoped-connect-handshake.md
 /agent-note-peer-scoped-connect-handshake:
-  en: 90137ec146d1a60e
-  zh: 3dbb0c96426beb36
+  en: 8847bc623d0f4d67
+  zh: b0d3769147287046
 /agent-note-peer-scoped-connect-handshake/problem:
   en: 3658160e034e0e58
   zh: 980d922aded8713b
@@ -27,5 +27,5 @@
   en: 81ce03ab4e1fd0d4
   zh: c2729e7e2db56f67
 /agent-note-peer-scoped-connect-handshake/consequences:
-  en: 526811d053c2a058
-  zh: db9a1eec00739e7c
+  en: 001b08071c0bb994
+  zh: d2c3180b53341c68

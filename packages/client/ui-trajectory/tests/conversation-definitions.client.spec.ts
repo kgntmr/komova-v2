@@ -1,16 +1,16 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { describe, expect, it } from 'vitest'
 import type {
   SessionEventLikeEntry, SessionLiveEventEntry,
-} from '@deepseek-ai/dsh-api-session-controller/client'
+} from '@komova/kmv-api-session-controller/client'
 import type {
   ConversationNodeDefinition, ConversationViewDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { ConversationNodeAssembler, inspectRequestPrompt } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
+} from '@komova/kmv-client-ui-conversation/client'
+import { ConversationNodeAssembler, inspectRequestPrompt } from '@komova/kmv-client-ui-conversation/client'
+import type { SessionEvent } from '@komova/kmv-session/types'
 import { inspectSystemPrompt } from '../../ui-conversation/src/client/contract/system-prompt.ts'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import { AssistantStreamAccumulator } from '@komova/kmv-llm/assistant-stream'
+import type { StreamChunk } from '@komova/kmv-llm'
 import { registerTrajectoryAssistantDefinition } from '../src/client/trajectory-assistant-definition.ts'
 import { registerTrajectoryCompactionDefinitions } from '../src/client/trajectory-compaction-definition.ts'
 import type { TrajectorySnapshot } from '../src/client/trajectory-contract.ts'
@@ -255,7 +255,7 @@ describe('Trajectory conversation Definitions', () => {
     (phase) => {
       const steer = {
         id: 'retained-steer', role: 'user',
-        content: [{ type: 'text', text: '你可以直接更新master' }],
+        content: [{ type: 'text', text: '你可以直接Updatemaster' }],
         source: { kind: 'user' },
       }
       const followup = {
@@ -308,7 +308,7 @@ describe('Trajectory conversation Definitions', () => {
         const turns = deriveTrajectoryLayout({ ...current, nodes: current.eventNodes }, t)
         expect(turns.find(turn => turn.turn === 2)?.groups.flatMap(group =>
           group.cells.map(cell => cell.requestOnly ? '[request]' : cell.previewMarkdown).filter(Boolean))).toEqual([
-          '你可以直接更新master',
+          '你可以直接Updatemaster',
           '的worktree，不用绕弯子拉snapshot',
           'Current workspace context.',
           phase === 'waiting' ? '[request]' : 'Both inputs received.',

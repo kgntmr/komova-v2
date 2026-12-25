@@ -3,13 +3,13 @@
  * disposal invalidate pending results so stale reads cannot refill a cleared tab.
  * @see [How it reads](../../README.md#how-it-reads)
  */
-import type { BoundActions } from '@deepseek-ai/dsh-client-store'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { BoundActions } from '@komova/kmv-client-store'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { ReadDocumentBytes, ReadWorkspaceFilePage, SessionFile } from './rpc.ts'
 import type { TextStore } from './store.ts'
 import type { DocumentLoadMode } from './document/registry.ts'
-import type { Resources } from '@deepseek-ai/dsh-client-resources/client'
+import type { Resources } from '@komova/kmv-client-resources/client'
 import { ResourceGroup } from './document/resource-group.ts'
 
 /** The preview's injected business face, as the body receives it. */
@@ -174,7 +174,7 @@ export function textFace(
         if (lifetime.aborted) return
         actions.failed(tabId, Object.assign(
           new Error(error instanceof Error ? error.message : String(error), { cause: error }),
-          { name: 'RemoteError', isDSHRemoteError: true as const, code: 'gateway/internal' as const, details: {} },
+          { name: 'RemoteError', isKMVRemoteError: true as const, code: 'gateway/internal' as const, details: {} },
         ))
       })
     }

@@ -5,8 +5,8 @@
  * accepts through explicit installation or a page transport. Values are whatever the test
  * registers; the only declaration is whether an endpoint is unary or a
  * stream. Browser-safe: no DOM, React, or Node imports, no runtime import
- * from another harness package.
- * @module @deepseek-ai/dsh-remote-mock
+ * from another Komova package.
+ * @module @komova/kmv-remote-mock
  */
 export { RemoteMock, ok } from './remote-mock.ts'
 export type { OpenStreams, RemoteMockOptions, RemoteTable, StreamFilter, UnaryRuleFn } from './remote-mock.ts'

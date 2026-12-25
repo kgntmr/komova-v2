@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { inspect } from 'node:util'
-import { credentialRef, isCredentialKeySegment, isCredentialRefName } from '@deepseek-ai/dsh-credentials'
+import { credentialRef, isCredentialKeySegment, isCredentialRefName } from '@komova/kmv-credentials'
 import { LocalCredentialProvider, parseCredentialsDocument } from '../src/index.ts'
 import {
   CredentialsDocumentError,
@@ -22,12 +22,12 @@ afterEach(async () => {
 })
 
 async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-credentials-recovery-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-credentials-recovery-'))
   cleanups.push(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
 
-function rejection(text: string, filename = '/home/.dsh/.credentials.yaml'): CredentialsDocumentError {
+function rejection(text: string, filename = '/home/.kmv/.credentials.yaml'): CredentialsDocumentError {
   try {
     parseCredentialsDocument(text, filename)
   } catch (error) {
@@ -63,7 +63,7 @@ describe('rejected document', () => {
     const error = rejection(text)
     expect(error.name).toBe('CredentialsDocumentError')
     expect(error.code).toBe('CREDENTIALS_DOCUMENT_INVALID')
-    expect(error.path).toBe('/home/.dsh/.credentials.yaml')
+    expect(error.path).toBe('/home/.kmv/.credentials.yaml')
     expect(error.issue).toEqual(issue)
   })
 
@@ -200,7 +200,7 @@ describe('parseCredentialsDocumentFailure', () => {
     ['records', 'llm-pi-ai/codex', true], ['records', 'a/b', true], ['records', 'codex', false], ['records', 'a/b/c', false],
     ['records', 'A/b', false], ['records', 'a/-b', false], ['records', 'sk-live-abc', false],
   ] as const)('shows a %s entry name %j only when it fits the grammar: %s', (section, key, shown) => {
-    // The patterns repeat the grammar of dsh-credentials; this keeps the two from drifting apart.
+    // The patterns repeat the grammar of kmv-credentials; this keeps the two from drifting apart.
     const segments = key.split('/')
     expect(section === 'refs' ? isCredentialRefName(key) : segments.length === 2 && segments.every(isCredentialKeySegment)).toBe(shown)
     expect(parseCredentialsDocumentFailure({ path: '/x', issue: { kind: 'entry', section, key, line: 4, column: 3 } })).toEqual({
@@ -250,7 +250,7 @@ describe('resetCredentialsDocument', () => {
     const fiber = ctx.plugin(LocalCredentialProvider, { path, watch: false })
     cleanups.push(async () => { await fiber.dispose() })
     await fiber
-    expect(await ctx.credentials.describe(credentialRef('DSH_CRED_RECOVERY_TEST'))).toMatchObject({ configured: false })
+    expect(await ctx.credentials.describe(credentialRef('KMV_CRED_RECOVERY_TEST'))).toMatchObject({ configured: false })
   })
 
   it('keeps an earlier backup made in the same millisecond', async () => {

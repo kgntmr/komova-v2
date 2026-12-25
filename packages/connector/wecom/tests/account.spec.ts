@@ -5,14 +5,14 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import type { Context } from '@komova/cordis'
+import type { ConnectorOperationId } from '@komova/kmv-client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { executableFileName } from '../src/directory.ts'
 import * as Wecom from '../src/index.ts'
 import { WECOM_SKILLS } from '../src/skills.ts'
 import type { WecomOperationKind, WecomState } from '../src/types.ts'
-import { createHost, type CliReply, type ScriptedProcess, type ScriptedSubprocess, type WecomPage } from './harness.ts'
+import { createHost, type CliReply, type ScriptedProcess, type ScriptedSubprocess, type WecomPage } from './komova.ts'
 
 const STATUS = 'auth show'
 const INIT = 'auth init --noninteractive --no-browser'
@@ -175,8 +175,8 @@ describe('WeCom guides a check waits for', () => {
   const published = (): string => join(home, 'cache', 'wecom', `skills-${WECOM_SKILLS.sha256.slice(0, 16)}`)
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-wecom-home-'))
-    vi.stubEnv('DSH_HOME', home)
+    home = await mkdtemp(join(tmpdir(), 'kmv-wecom-home-'))
+    vi.stubEnv('KMV_HOME', home)
     vi.stubGlobal('fetch', (_url: string, init: { signal: AbortSignal }) => archive(init.signal))
   })
 

@@ -2,18 +2,18 @@
  * Validates dictionary and standalone provider profiles. Installed routes inherit catalog defaults. Keep
  * usable models alongside diagnostics on read, but validate every changed profile before saving.
  * @see [Configure provider routes](../README.md#configure-provider-routes)
- * @module dsh-llm-pi-ai/config
+ * @module kmv-llm-pi-ai/config
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@komova/cordis'
 
 import type { CacheRetention, ModelThinkingLevel, Provider, ThinkingBudgets, Transport } from '@earendil-works/pi-ai'
-import z from '@deepseek-ai/schemastery'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
-import type { ResolvedRetryPolicy, RetryPolicyConfig } from '@deepseek-ai/dsh-llm'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
+import z from '@komova/schemastery'
+import { credentialRef } from '@komova/kmv-credentials'
+import type { CredentialRef } from '@komova/kmv-credentials'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import { resolveRetryPolicy, RetryPolicySchema } from '@komova/kmv-llm'
+import type { ResolvedRetryPolicy, RetryPolicyConfig } from '@komova/kmv-llm'
+import { deepEqualJson } from '@komova/kmv-util-values'
 import {
   CACHE_CONTROL_FORMATS,
   CHAT_TEMPLATE_VARS,
@@ -159,7 +159,7 @@ export interface PiAiProviderProfile {
    * to answer instead.
    */
   defaultInput?: PiAiModality[]
-  /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
+  /** Provider request headers, validated against Fetch when the profile resolves; Komova attribution wins reserved names. */
   headers?: Record<string, string>
   /** Provider-neutral pi-ai reasoning level. */
   reasoning?: ModelThinkingLevel
@@ -213,7 +213,7 @@ export interface PiAiProviderProfile {
 /** Validated profile with its route stamped and every adapter-owned default resolved. */
 export interface ResolvedPiAiProviderProfile
   extends Omit<PiAiProviderProfile, 'apiKeyEnv' | 'retryPolicy' | 'models' | 'displayName' | 'requestImageMaxBytes'> {
-  /** Harness route key and the `Models` collection key (the configuration dict key). */
+  /** Komova route key and the `Models` collection key (the configuration dict key). */
   provider: string
   /** Resolved display name for selectors and configuration surfaces. */
   displayName: string
@@ -456,7 +456,7 @@ function rejectRemovedFields(provider: string, source: PiAiProviderProfile): voi
   if ('maxRetries' in legacy || 'maxRetryDelayMs' in legacy) {
     throw new Error(
       `llm-pi-ai: provider "${provider}" sets maxRetries or maxRetryDelayMs, which were removed;`
-      + ' compose agent recovery with dsh-llm-retry',
+      + ' compose agent recovery with kmv-llm-retry',
     )
   }
 }

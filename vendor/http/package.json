@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-http",
+  "name": "@komova/cordis-plugin-http",
   "description": "HTTP client service for Cordis",
   "version": "1.6.3-alpha.3",
   "type": "module",
@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "vendor/http"
   },
   "bugs": {
@@ -39,16 +39,16 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-logger-console": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis-plugin-logger-console": "workspace:~",
+    "@komova/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/cordis-fetch-file": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/cordis-fetch-file": "workspace:~",
+    "@komova/cosmokit": "workspace:~",
+    "@komova/schemastery": "workspace:~",
     "undici": "8.12.4"
   },
   "publishConfig": {

@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 /** What the viewer page's own plugin blocks under its access snapshot, and whose scopes it touches. */
 
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import { apply, inject, viewerSignInHref } from '../src/client/viewer-session-plugin.ts'
 import { publishViewerCapabilities, viewerCapabilities } from '../src/client/viewer-capabilities.ts'
 import { viewerContextFacts } from '../src/client/viewer-context.ts'
 import { viewerStatus, viewerStatusFacts } from '../src/client/viewer-status.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { cleanup, render } from '@testing-library/react'
 import { createElement, createRef } from 'react'
-import { DraftEditor } from '@deepseek-ai/dsh-client-ui-conversation/src/client/input/editor/DraftEditor.tsx'
+import { DraftEditor } from '@komova/kmv-client-ui-conversation/src/client/input/editor/DraftEditor.tsx'
 import {
   provideViewerConnection, provideViewerLocale, provideViewerRemoteAccess, type ViewerRemoteAccess,
 } from './viewer-plugin-services.client.ts'
@@ -22,7 +22,7 @@ const CHILD = 'fx-child' as SessionId
 const OTHER = 'fx-other' as SessionId
 
 interface ViewerTargetWindow {
-  __DSH_LIVESHARE_VIEWER__?: { shareId: string; sessionId: string; basePath?: string }
+  __KMV_LIVESHARE_VIEWER__?: { shareId: string; sessionId: string; basePath?: string }
 }
 
 /** Blocks one Session's composer carries, keyed by the store the plugin wrote. */
@@ -35,7 +35,7 @@ type BlockRecord = { readonly reason: string }
  */
 async function bench(
   initial?: Parameters<typeof provideViewerRemoteAccess>[1],
-  language: 'zh' | 'en' = 'zh',
+  language: 'en' = 'en',
   options: { readonly target?: boolean; readonly missingConversation?: boolean } = {},
 ) {
   const rows = createSnapshotStore<{ byId: Record<string, unknown> }>({ byId: {} })
@@ -71,7 +71,7 @@ async function bench(
   const access = provideViewerRemoteAccess(ctx, initial)
   const connection = provideViewerConnection(ctx)
   if (options.target !== false) {
-    (globalThis as ViewerTargetWindow).__DSH_LIVESHARE_VIEWER__ = {
+    (globalThis as ViewerTargetWindow).__KMV_LIVESHARE_VIEWER__ = {
       shareId: 'share-1',
       sessionId: SHARED,
       basePath: '',
@@ -143,7 +143,7 @@ function listRows(page: Awaited<ReturnType<typeof bench>>, options: { ownFork: b
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  delete (globalThis as ViewerTargetWindow).__DSH_LIVESHARE_VIEWER__
+  delete (globalThis as ViewerTargetWindow).__KMV_LIVESHARE_VIEWER__
   viewerCapabilities.set({ mode: 'view' })
   viewerStatusFacts.set({})
   viewerStatus.set('connecting')
@@ -156,7 +156,7 @@ describe('viewer page state lifetime', () => {
       return Promise.resolve(url.includes('/__liveshare/context')
         ? Response.json({
           ownerDisplayName: 'Owner',
-          dshVersion: '0.1.5-rc.2',
+          kmvVersion: '0.1.5-rc.2',
           viewer: { providerId: 'oidc', subjectId: 'subject-42', displayName: '许翰翔' },
           capabilities: { sessionMode: 'write', online: true },
         })
@@ -168,7 +168,7 @@ describe('viewer page state lifetime', () => {
         expect(viewerCapabilities.getSnapshot().mode).toBe('write')
         expect(viewerContextFacts.getSnapshot()).toMatchObject({
           owner: 'Owner',
-          dshVersion: '0.1.5-rc.2',
+          kmvVersion: '0.1.5-rc.2',
           viewerSubjectId: 'subject-42',
           viewerDisplayName: '许翰翔',
         })
@@ -245,7 +245,7 @@ describe('viewer sign-in return address', () => {
 })
 
 describe('viewer session plugin', () => {
-  for (const [language, dictionary] of [['zh', zh], ['en', en]] as const) {
+  for (const [language, dictionary] of [['en', en], ['en', en]] as const) {
     describe(`readable viewer in ${language}`, () => {
       it('renders localized blocked-composer copy and keeps read navigation available', async () => {
         // The share grants writing but this page's snapshot holds no prompt for it, which is the state a
@@ -300,7 +300,7 @@ describe('viewer session plugin', () => {
       admitted = true
       window.dispatchEvent(new Event('focus'))
       await vi.waitFor(() => { expect(viewerStatus.getSnapshot()).toBe('ready') })
-      expect(page.blocks.get(SHARED)?.reason).toBe(zh['viewer.driveUnavailableNote'])
+      expect(page.blocks.get(SHARED)?.reason).toBe(en['viewer.driveUnavailableNote'])
       expect(document.getElementById('liveshare-viewer-status')?.style.display).toBe('none')
     } finally { await page.fiber.dispose() }
   })
@@ -346,7 +346,7 @@ describe('viewer session plugin', () => {
       expect(page.scopesAsked).not.toContain(OTHER)
       // The share never answered, so this page states that it could not confirm the share's state
       // rather than claiming the read-only fact an answer would have stated.
-      expect(page.blocks.get(SHARED)?.reason).toContain('无法确认该分享的当前状态')
+      expect(page.blocks.get(SHARED)?.reason).toContain('无法Confirm该Share的当前Status')
     } finally {
       await page.fiber.dispose()
     }
@@ -372,7 +372,7 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', sessionModeReason: 'fork-not-permitted' },
       })
       page.access.push({ type: 'upsert', grant: { resource: { kind: 'session', id: CHILD }, actions: [] } })
-      expect(page.blocks.get(CHILD)?.reason).toBe('分享者未允许分支此会话')
+      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this Session')
       expect(page.blocks.get(SHARED)).toBeUndefined()
     } finally {
       await page.fiber.dispose()
@@ -411,8 +411,8 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', sessionModeReason: 'share-stopped' },
       })
       deliverGrants(page.access, {})
-      expect(page.blocks.get(SHARED)?.reason).toBe('分享已停止')
-      expect(page.blocks.get(CHILD)?.reason).toBe('分享已停止')
+      expect(page.blocks.get(SHARED)?.reason).toBe('Sharing stopped')
+      expect(page.blocks.get(CHILD)?.reason).toBe('Sharing stopped')
 
       // Expiry reads the same way. A deployment that cannot fork at all does not make a blocked shared
       // Session claim it is read-only; the missing prompt states sending is unavailable without naming
@@ -420,11 +420,11 @@ describe('viewer session plugin', () => {
       publishViewerCapabilities({
         capabilities: { sessionMode: 'view', sessionModeReason: 'share-expired' },
       })
-      expect(page.blocks.get(SHARED)?.reason).toBe('分享已过期')
+      expect(page.blocks.get(SHARED)?.reason).toBe('The share expired')
       publishViewerCapabilities({
         capabilities: { sessionMode: 'view', sessionModeReason: 'fork-not-implemented' },
       })
-      expect(page.blocks.get(SHARED)?.reason).toBe(zh['viewer.driveUnavailableNote'])
+      expect(page.blocks.get(SHARED)?.reason).toBe(en['viewer.driveUnavailableNote'])
     } finally {
       await page.fiber.dispose()
     }
@@ -445,8 +445,8 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', sessionModeReason: 'viewer-not-authorized' },
       })
       deliverGrants(page.access, {})
-      expect(page.blocks.get(SHARED)?.reason).toBe('你的账号已无权访问该分享')
-      expect(page.blocks.get(CHILD)?.reason).toBe('你的账号已无权访问该分享')
+      expect(page.blocks.get(SHARED)?.reason).toBe('Your account no longer has access to this share')
+      expect(page.blocks.get(CHILD)?.reason).toBe('Your account no longer has access to this share')
     } finally {
       await page.fiber.dispose()
     }
@@ -480,7 +480,7 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', ...(reason === undefined ? {} : { sessionModeReason: reason }) },
       })
       page.access.push({ type: 'remove', resource: { kind: 'session', id: CHILD } })
-      expect(page.blocks.get(CHILD)?.reason).toBe('分享者未允许分支此会话')
+      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this Session')
     } finally { await page.fiber.dispose() }
   })
 
@@ -492,7 +492,7 @@ describe('viewer session plugin', () => {
       listRows(page, { ownFork: true })
       expect(page.blocks.get(CHILD)).toBeUndefined()
       page.access.push({ type: 'remove', resource: { kind: 'session', id: CHILD } })
-      expect(page.blocks.get(CHILD)?.reason).toContain('分享者未允许分支此会话')
+      expect(page.blocks.get(CHILD)?.reason).toContain('The owner does not allow branching this Session')
       page.access.push({ type: 'upsert', grant: { resource: { kind: 'session', id: CHILD }, actions: WRITES } })
       expect(page.blocks.get(CHILD)).toBeUndefined()
       // A list change re-reads the same answers and keeps them.
@@ -515,12 +515,12 @@ describe('viewer session plugin', () => {
       expect(injected.blocks.has(SHARED)).toBe(true)
       expect(injected.blocks.get(SHARED)).toBeUndefined()
       deliverGrants(injected.access, {})
-      await vi.waitFor(() => { expect(injected.blocks.get(SHARED)?.reason).toContain('无法确认该分享的当前状态') })
+      await vi.waitFor(() => { expect(injected.blocks.get(SHARED)?.reason).toContain('无法Confirm该Share的当前Status') })
     } finally { await injected.fiber.dispose() }
     const bare = await bench()
     try {
       bare.rows.set({ byId: { [SHARED]: { id: SHARED } } })
-      await vi.waitFor(() => { expect(bare.blocks.get(SHARED)?.reason).toContain('无法确认该分享的当前状态') })
+      await vi.waitFor(() => { expect(bare.blocks.get(SHARED)?.reason).toContain('无法Confirm该Share的当前Status') })
     } finally { await bare.fiber.dispose() }
   })
 
@@ -546,7 +546,7 @@ describe('viewer session plugin', () => {
       // The snapshot withdraws that Session: its composer returns to read-only at once and states the
       // page's own read-only reason, because the snapshot carries no per-Session refusal code.
       page.access.push({ type: 'remove', resource: { kind: 'session', id: OTHER } })
-      expect(page.blocks.get(OTHER)?.reason).toBe(zh['viewer.readonlyNote'])
+      expect(page.blocks.get(OTHER)?.reason).toBe(en['viewer.readonlyNote'])
       // One withdrawn Session does not narrow what the page holds for the Session it presents.
       expect(page.blocks.get(SHARED)).toBeUndefined()
     } finally {
@@ -570,7 +570,7 @@ describe('viewer session plugin', () => {
       expect(location.reload).toHaveBeenCalledOnce()
 
       // A served document that names no base path points the page at its own origin's root.
-      ;(globalThis as ViewerTargetWindow).__DSH_LIVESHARE_VIEWER__ = { shareId: 'share-1', sessionId: SHARED }
+      ;(globalThis as ViewerTargetWindow).__KMV_LIVESHARE_VIEWER__ = { shareId: 'share-1', sessionId: SHARED }
       viewerStatus.set('reauthenticate')
       await vi.waitFor(() => { expect(bannerAction('sign-in')).toBeDefined() })
       bannerAction('sign-in').click()
@@ -614,7 +614,7 @@ describe('viewer session plugin', () => {
 
   it('addresses no composer when a Session exposes no conversation face', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('the share is not read here'))))
-    const page = await bench(undefined, 'zh', { missingConversation: true })
+    const page = await bench(undefined, 'en', { missingConversation: true })
     try {
       listRows(page, { ownFork: false })
       await vi.waitFor(() => { expect(page.scopesAsked).toContain(SHARED) })
@@ -628,7 +628,7 @@ describe('viewer session plugin', () => {
   it('reads the bare page when the served document names no share', async () => {
     const request = vi.fn((_input: unknown) => Promise.reject(new Error('context unavailable')))
     vi.stubGlobal('fetch', request)
-    const page = await bench(undefined, 'zh', { target: false })
+    const page = await bench(undefined, 'en', { target: false })
     try {
       await vi.waitFor(() => { expect(request).toHaveBeenCalled() })
       // No share and no base path named: the context read asks for the empty share.

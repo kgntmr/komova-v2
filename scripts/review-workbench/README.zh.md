@@ -70,7 +70,7 @@ PR 分支包含 #10803 的合并提交后，工作流才会自动运行。旧分
 gh workflow run review-workbench.yml -f pull_number=123
 ```
 
-默认情况下，独立任务用只有 `deepseek-harness-check` 仓库内容读取权限的 GitHub App 令牌加载当前评审领域。所有变更路径都按领域中明确列名的评审人匹配，不应用免审条件，也不包含仅由通配符推荐的人。任务只将路径和匹配到的 GitHub 登录名存入保留一天的 Actions 产物。若查询失败，工作流会报告失败，并尝试发布不含评审人筛选器的完整比较。
+默认情况下，独立任务用只有 `komova-check` 仓库内容读取权限的 GitHub App 令牌加载当前评审领域。所有变更路径都按领域中明确列名的评审人匹配，不应用免审条件，也不包含仅由通配符推荐的人。任务只将路径和匹配到的 GitHub 登录名存入保留一天的 Actions 产物。若查询失败，工作流会报告失败，并尝试发布不含评审人筛选器的完整比较。
 
 [工作流](../../.github/workflows/review-workbench.yml) 以只读权限运行 PR 最新提交中的生成器。每次只比较一个 PR。符合条件的分支缺少生成器时，生成会失败。使用报告前请检查生成器的改动。报告取决于 PR 作者提交的代码。
 
@@ -94,8 +94,8 @@ pnpm review 123 --fetch --publish
 
 ```sh
 pnpm exec vitest run scripts/review-workbench
-pnpm --filter @deepseek-ai/dsh-review-workbench exec playwright install chromium
-pnpm --filter @deepseek-ai/dsh-review-workbench run test:browser
+pnpm --filter @komova/kmv-review-workbench exec playwright install chromium
+pnpm --filter @komova/kmv-review-workbench run test:browser
 ```
 
-测试使用临时仓库和模拟的 GitHub 响应。HTML 内含 Lucide 图标的许可声明。 这个私有工作区包属于仓库工具，使用独立版本，不随 DSH 版本系列发布。
+测试使用临时仓库和模拟的 GitHub 响应。HTML 内含 Lucide 图标的许可声明。 这个私有工作区包属于仓库工具，使用独立版本，不随 Komova 版本系列发布。

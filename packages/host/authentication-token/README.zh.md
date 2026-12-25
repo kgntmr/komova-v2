@@ -3,7 +3,7 @@ description: "通过默认启动 Token 登录，并使用绑定 authority 的 Co
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-authentication-token
+# @komova/kmv-host-authentication-token
 
 [English](README.md) | 中文
 
@@ -26,7 +26,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用方式
 
-将此函数插件与 Connection 和 Credentials 一同挂载。它还注入由 Connection 插件提供的 `connection:authentication`。存在 WebServer 时提供 HTTP 交换路由；认证 Provider 也能用于没有 Web 监听器的组合。插件通过 `webserver/entry-url` 贡献带签名的 `dsh web` 入口；打印与浏览器打开归 WebApp。包运行入口导出 `name`、`inject`、`Config` 和 `apply`。
+将此函数插件与 Connection 和 Credentials 一同挂载。它还注入由 Connection 插件提供的 `connection:authentication`。存在 WebServer 时提供 HTTP 交换路由；认证 Provider 也能用于没有 Web 监听器的组合。插件通过 `webserver/entry-url` 贡献带签名的 `kmv web` 入口；打印与浏览器打开归 WebApp。包运行入口导出 `name`、`inject`、`Config` 和 `apply`。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -39,7 +39,7 @@ kind: "package-reference"
 
 携带启动 Token query 的根路径请求由原 Token 交换处理：成功的 `GET /` 返回303、写入 Cookie，并重定向到 `./`；无效凭据返回401。其他路径的请求交给其路由 owner。WebApp 就绪后收集入口时，本插件向传入的基地址追加进程 Token，同时保留 authority、路径与其他 query 字段。贡献的入口允许自动打开。Token 不读取 WebApp 服务，也不拥有打印、就绪判断或原生浏览器打开器。
 
-浏览器会把同一 hostname 的 Cookie 发给每个 port，因此该 hostname 下所有已登录 authority 的 Cookie 会出现在同一个 `Cookie` 请求头中。成功的根路径交换因此还会让请求携带的其他 authority 的 Cookie 过期，只保留声明的签发时间最新的 16 个。它只选取符合生成格式的名称，并在不验证签名的情况下读取签发时间，因为其他 Harness home 使用不同的密钥签名。`/connect` 交换不让任何 Cookie 过期。
+浏览器会把同一 hostname 的 Cookie 发给每个 port，因此该 hostname 下所有已登录 authority 的 Cookie 会出现在同一个 `Cookie` 请求头中。成功的根路径交换因此还会让请求携带的其他 authority 的 Cookie 过期，只保留声明的签发时间最新的 16 个。它只选取符合生成格式的名称，并在不验证签名的情况下读取签发时间，因为其他 Komova home 使用不同的密钥签名。`/connect` 交换不让任何 Cookie 过期。
 
 打开有效的启动网址会签发浏览器 Cookie，有效期从此刻起算 `cookieMaxAgeDays` 天。Token 读取名称匹配的第一个 Cookie。如果它对当前 authority 和监听协议有效，Token 就为这份登录续期，否则开启一次独立登录。每份登录首次认证时都取得自己的 Peer，包括只提供请求头的情况。提供请求头和中止信号的请求持有 Peer，直到信号中止。并发请求和打开的连接会继续持有这个 Peer，Cookie 续期后也能复用。Device Hub 挂载或重载时，Token 重新登记活跃的 Peer，已打开的标签页可以继续在原有 WebSocket 上报 presence。
 

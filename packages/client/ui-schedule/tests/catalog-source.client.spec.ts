@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleDeleteResult, ScheduleId, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
+import type { RemoteResult } from '@komova/kmv-api-remotes/client'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { ScheduleDeleteResult, ScheduleId, ScheduleRecord } from '@komova/kmv-schedule/client'
 import { createCatalogSource } from '../src/client/catalog-source.ts'
 
 const id = 'reminder' as ScheduleId
@@ -11,7 +11,7 @@ const row: ScheduleRecord = {
 const failure = { ok: false as const, error: new RemoteError('gateway/internal', 'Unavailable', {}) }
 const ready = (records: ScheduleRecord[]): RemoteResult<ScheduleRecord[]> => ({ ok: true, value: records })
 
-function harness() {
+function komova() {
   let changed = () => {}
   let reset = () => {}
   const changedDisposed = vi.fn()
@@ -43,7 +43,7 @@ async function flushed(): Promise<void> {
 
 describe('Schedule catalog Remote source', () => {
   it('retains an acknowledged creation when its catalog refresh fails and ignores older reads', async () => {
-    const h = harness()
+    const h = komova()
     const older = Promise.withResolvers<RemoteResult<ScheduleRecord[]>>()
     h.list.mockReturnValueOnce(older.promise)
     const dispose = h.source.subscribe(vi.fn())
@@ -60,7 +60,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('does not duplicate a created task the catalog already lists', async () => {
-    const h = harness()
+    const h = komova()
     const listener = vi.fn()
     const dispose = h.source.subscribe(listener)
     await flushed()
@@ -74,7 +74,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('queries on subscription and refreshes on changes and reconnection', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     expect(h.source.getSnapshot().status).toBe('loading')
     await flushed()
@@ -93,7 +93,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('states settled only once an authoritative read has settled', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     // A read still in flight cannot answer for a missing row.
     expect(h.source.getSnapshot()).toMatchObject({ status: 'loading', records: [], settled: false })
@@ -115,7 +115,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('does not state settled when the first read fails', async () => {
-    const h = harness()
+    const h = komova()
     h.list.mockResolvedValueOnce(failure)
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
@@ -126,7 +126,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('counts requested reads and the read that settled the records separately', async () => {
-    const h = harness()
+    const h = komova()
     // The first frame carries no read at all, so a consumer that appears with its
     // own record cannot read an absence yet.
     expect(h.source.getSnapshot()).toMatchObject({ status: 'loading', readRequest: 0, readSettled: 0 })
@@ -156,7 +156,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('issues one read for the mount requests of one task', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     expect(h.source.getSnapshot()).toMatchObject({ status: 'ready', readRequest: 1, readSettled: 1 })
@@ -177,7 +177,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('supersedes the read in flight when the connection moves', async () => {
-    const h = harness()
+    const h = komova()
     const inFlight = Promise.withResolvers<RemoteResult<ScheduleRecord[]>>()
     h.list.mockReturnValueOnce(inFlight.promise)
     const dispose = h.source.subscribe(vi.fn())
@@ -193,7 +193,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('reports Remote and transport failures without presenting an empty success', async () => {
-    const h = harness()
+    const h = komova()
     h.list.mockResolvedValueOnce(failure)
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
@@ -209,7 +209,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('does not accept a read from before reconnect or after unsubscribe', async () => {
-    const h = harness()
+    const h = komova()
     const old = Promise.withResolvers<RemoteResult<ScheduleRecord[]>>()
     h.list.mockReturnValueOnce(old.promise)
     const dispose = h.source.subscribe(vi.fn())
@@ -228,7 +228,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('retains the row while deletion is pending and refreshes after acknowledgement', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     const deleted = Promise.withResolvers<RemoteResult<ScheduleDeleteResult>>()
@@ -248,7 +248,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('does not reuse a read issued before the caller’s ordinal', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     expect(h.source.getSnapshot()).toMatchObject({ readRequest: 1, readSettled: 1 })
@@ -275,7 +275,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('reuses the read in flight for a caller that has not seen it', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
 
@@ -297,7 +297,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('keeps the newer read in flight when an older one settles', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
 
@@ -327,7 +327,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('reads again after an acknowledged deletion instead of joining the in-flight read', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     expect(h.source.getSnapshot()).toMatchObject({ status: 'ready', records: [row] })
@@ -361,7 +361,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('retains records on delete failures and refreshes an already-deleted id', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     h.remove.mockResolvedValueOnce(failure)
@@ -380,7 +380,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it.each(['remote', 'transport'] as const)('settles another deletion as deleted while a %s failure retains its own row', async (mode) => {
-    const h = harness()
+    const h = komova()
     const otherId = 'later-reminder' as ScheduleId
     const rows = [row, { ...row, id: otherId }]
     h.list.mockResolvedValueOnce(ready(rows))
@@ -409,7 +409,7 @@ describe('Schedule catalog Remote source', () => {
   describe.each(['remote', 'transport'] as const)('overlapping deletions with a %s failure', (mode) => {
     it.each(['before acknowledgement', 'during refresh', 'after refresh'] as const)(
       'settles each deletion with its own outcome when the failure lands %s of the successful one', async (order) => {
-        const h = harness()
+        const h = komova()
         const otherId = 'other-reminder' as ScheduleId
         const otherRow = { ...row, id: otherId }
         const failed = Promise.withResolvers<RemoteResult<ScheduleDeleteResult>>()
@@ -468,7 +468,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('retains the records when a deletion fails and subsequent reads fail or reject', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     try {
       await flushed()
@@ -488,7 +488,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('ignores a deletion result after its entry unsubscribed', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     const pending = Promise.withResolvers<RemoteResult<ScheduleDeleteResult>>()
@@ -502,7 +502,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('settles an acknowledged deletion as deleted after its entry unsubscribed', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     const pending = Promise.withResolvers<RemoteResult<ScheduleDeleteResult>>()
@@ -518,7 +518,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('ignores a stale query rejection after a newer query succeeded', async () => {
-    const h = harness()
+    const h = komova()
     const old = Promise.withResolvers<RemoteResult<ScheduleRecord[]>>()
     h.list.mockReturnValueOnce(old.promise)
     const dispose = h.source.subscribe(vi.fn())
@@ -532,7 +532,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('does not publish an old deletion rejection into a remounted catalog', async () => {
-    const h = harness()
+    const h = komova()
     const dispose = h.source.subscribe(vi.fn())
     await flushed()
     const pending = Promise.withResolvers<RemoteResult<ScheduleDeleteResult>>()
@@ -548,7 +548,7 @@ describe('Schedule catalog Remote source', () => {
   })
 
   it('retains shared event subscriptions until the final observer leaves', async () => {
-    const h = harness()
+    const h = komova()
     const first = vi.fn()
     const second = vi.fn()
     const stopFirst = h.source.subscribe(first)

@@ -3,17 +3,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, it } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import AgentRegistry from '@komova/kmv-agent'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import WorkingDirectoryService from '@komova/kmv-working-directory'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
 import WorktreeService from '../src/index.ts'
-import { UnusedSandbox } from './harness.ts'
+import { UnusedSandbox } from './komova.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 })
 
 it('keeps its own instance off the generated Settings pages', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-worktree-settings-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-worktree-settings-'))
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   await omitsGeneratedPage(async (ctx) => {
     await ctx.plugin(PersistedSessionDataService)

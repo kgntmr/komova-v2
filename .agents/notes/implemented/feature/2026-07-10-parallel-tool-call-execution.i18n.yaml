@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-10-parallel-tool-call-execution.md
 /agent-note-parallel-tool-call-execution-by-per-call-safety:
-  en: bbc8567dc50716d1
-  zh: 4ddef348cc74b39c
+  en: 9c9adaf36de01c9c
+  zh: 5981a7bd35e7c03c
 /agent-note-parallel-tool-call-execution-by-per-call-safety/problem:
   en: 41ffece5e72e022f
   zh: e813a3efb9c12646
 /agent-note-parallel-tool-call-execution-by-per-call-safety/decision:
-  en: 532bb7268d9b93ce
-  zh: ad47162233222ab0
+  en: 3cee4ae62f7710a4
+  zh: f7f7569cba26f2ea
 /agent-note-parallel-tool-call-execution-by-per-call-safety/scheduling-and-ordering:
-  en: 2f53c8b7045494ac
-  zh: a0ae901169303eaf
+  en: f52c8922cf70f3fb
+  zh: a00b96e8d4024ec7
 /agent-note-parallel-tool-call-execution-by-per-call-safety/safety-contract:
   en: 16c4ee08b65ead23
   zh: df80d6e49982615b
 /agent-note-parallel-tool-call-execution-by-per-call-safety/configuration-and-declarations:
-  en: 9545a165ba988737
-  zh: eeb3454eb6718d85
+  en: b672a324daa6b0b8
+  zh: cf38766b1cac6153
 /agent-note-parallel-tool-call-execution-by-per-call-safety/verification:
   en: 20d0e1724ebc1247
   zh: baa89694cea135c8
@@ -27,5 +27,5 @@
   en: 17becc038bb7df7c
   zh: 673d9a9bdfa39edf
 /agent-note-parallel-tool-call-execution-by-per-call-safety/consequences:
-  en: bbe22d1b5df90613
-  zh: e95b8c2a8c7a3a5f
+  en: 2ba588d99c143eab
+  zh: 775dd0db20721d7a

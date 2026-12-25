@@ -60,23 +60,23 @@ describe('configLedgerSource', () => {
     b.register('plugins.item', { id: 'bash', label: () => title })
     b.register('plugins.item', { id: 'loop', label: 'Agent loop' })
     b.register('plugins.item.control', { key: 'ui-cua' })
-    b.register('plugins.bundle.config', { key: 'dsh-x' })
-    b.register('plugins.row.config', { key: rowConfigKey('dsh-x', 'row') })
-    b.register('settings.section', { id: 'timeline', label: () => title }, '@scope/dsh-timeline')
+    b.register('plugins.bundle.config', { key: 'kmv-x' })
+    b.register('plugins.row.config', { key: rowConfigKey('kmv-x', 'row') })
+    b.register('settings.section', { id: 'timeline', label: () => title }, '@scope/kmv-timeline')
     b.register('settings.section', { id: 'loose', label: 'Loose' })
 
     expect(source.getSnapshot()).toEqual({
       items: [{ id: 'bash', label: 'Shell' }, { id: 'loop', label: 'Agent loop' }],
       itemControls: new Set(['ui-cua']),
-      bundles: new Set(['dsh-x']),
-      rows: new Set(['dsh-x#row']),
-      sections: [{ id: 'timeline', label: 'Shell', module: '@scope/dsh-timeline' }, { id: 'loose', label: 'Loose' }],
+      bundles: new Set(['kmv-x']),
+      rows: new Set(['kmv-x#row']),
+      sections: [{ id: 'timeline', label: 'Shell', module: '@scope/kmv-timeline' }, { id: 'loose', label: 'Loose' }],
     })
     // A label thunk is re-read when the locale moves, not before.
-    title = '终端'
+    title = 'Terminal'
     expect(source.getSnapshot().items[0]?.label).toBe('Shell')
     b.setLocale()
-    expect(source.getSnapshot().items[0]?.label).toBe('终端')
+    expect(source.getSnapshot().items[0]?.label).toBe('Terminal')
   })
 
   it('lists an entry without a label under an empty title and skips a keyed entry without a key', () => {
@@ -126,9 +126,9 @@ describe('tabLedgerSource', () => {
     const first = source.getSnapshot()
     expect(first).toEqual([{ id: 'discover', label: 'Discover' }, { id: 'unlabelled', label: '' }])
     expect(source.getSnapshot()).toBe(first)
-    label = '发现'
+    label = 'Discover'
     b.setLocale()
-    expect(source.getSnapshot()[0]).toEqual({ id: 'discover', label: '发现' })
+    expect(source.getSnapshot()[0]).toEqual({ id: 'discover', label: 'Discover' })
     off()
     expect(b.listenerCount()).toBe(0)
   })

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { AgentContext, SessionBinding, SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import { FixtureSession, type SessionFixtureSnapshot } from '@deepseek-ai/dsh-client-test-runtime'
-import { SessionId, SessionSeq } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { AgentContext, SessionBinding, SessionListState } from '@komova/kmv-api-session-controller/client'
+import { FixtureSession, type SessionFixtureSnapshot } from '@komova/kmv-client-test-runtime'
+import { SessionId, SessionSeq } from '@komova/kmv-session/types'
 import { afterEach, expect, it, vi } from 'vitest'
 import { installReadingAcknowledgements } from '../src/client/acknowledge.ts'
 import type { SessionReadSnapshot } from '../src/client/model.ts'
@@ -16,7 +16,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-interface HarnessOptions {
+interface KomovaOptions {
   /** Manual reminder of the initial record. */
   readonly manual?: boolean
   /** Completed turn of the initial record, also delivered to the body. */
@@ -27,7 +27,7 @@ interface HarnessOptions {
   readonly ready?: boolean
 }
 
-function harness({ manual = false, completedTurn = 1, selected = true, ready = true }: HarnessOptions = {}) {
+function komova({ manual = false, completedTurn = 1, selected = true, ready = true }: KomovaOptions = {}) {
   const ctx = new Context()
   roots.push(ctx)
   const id = SessionId('viewed')
@@ -84,7 +84,7 @@ function harness({ manual = false, completedTurn = 1, selected = true, ready = t
 }
 
 it('waits for a focused visible main view and an open Session before acknowledging', async () => {
-  const b = harness()
+  const b = komova()
   b.visible.mockReturnValue('hidden')
   await b.paint()
   expect(b.mark).not.toHaveBeenCalled()
@@ -99,7 +99,7 @@ it('waits for a focused visible main view and an open Session before acknowledgi
 })
 
 it('clears a manual reminder after the main view switches to its Session and the body arrives', async () => {
-  const b = harness({ manual: true, selected: false })
+  const b = komova({ manual: true, selected: false })
   b.lifecycle.update((draft) => { draft.openState = 'loading' })
   b.select(true)
   await b.paint()
@@ -110,7 +110,7 @@ it('clears a manual reminder after the main view switches to its Session and the
 })
 
 it('preserves a manual mark made in the open Session until the main view leaves and returns', async () => {
-  const b = harness()
+  const b = komova()
   await b.paint()
   expect(b.mark).toHaveBeenCalledExactlyOnceWith(b.id, 1, false)
   b.record({ readTurn: 1, manualUnread: true })
@@ -123,7 +123,7 @@ it('preserves a manual mark made in the open Session until the main view leaves 
 })
 
 it('preserves a manual reminder when the window regains focus or visibility', async () => {
-  const b = harness()
+  const b = komova()
   await b.paint()
   b.record({ readTurn: 1, manualUnread: true })
   b.focus.mockReturnValue(false)
@@ -136,7 +136,7 @@ it('preserves a manual reminder when the window regains focus or visibility', as
 })
 
 it('treats the initial selection as an entry and clears its manual reminder once a late baseline arrives', async () => {
-  const b = harness({ manual: true, ready: false })
+  const b = komova({ manual: true, ready: false })
   await b.paint()
   expect(b.mark).not.toHaveBeenCalled()
   b.record({ manualUnread: true })
@@ -145,7 +145,7 @@ it('treats the initial selection as an entry and clears its manual reminder once
 })
 
 it('does not treat a replaced binding for the same Session as an entry', async () => {
-  const b = harness()
+  const b = komova()
   await b.paint()
   b.record({ readTurn: 1, manualUnread: true })
   b.rebind()
@@ -154,13 +154,13 @@ it('does not treat a replaced binding for the same Session as an entry', async (
 })
 
 it('acknowledges an earlier manual mark before any turn has completed', async () => {
-  const b = harness({ manual: true, completedTurn: 0 })
+  const b = komova({ manual: true, completedTurn: 0 })
   await b.paint()
   expect(b.mark).toHaveBeenCalledExactlyOnceWith(b.id, 0, true)
 })
 
 it('does not read a new completion before its content arrives, or after disposal', async () => {
-  const b = harness()
+  const b = komova()
   b.record({ completedTurn: 2, readTurn: 1 })
   await b.paint()
   expect(b.mark).not.toHaveBeenCalled()
@@ -170,7 +170,7 @@ it('does not read a new completion before its content arrives, or after disposal
 })
 
 it('acknowledges later body progress without clearing manual unread again', async () => {
-  const b = harness({ manual: true, completedTurn: 0 })
+  const b = komova({ manual: true, completedTurn: 0 })
   await b.paint()
   expect(b.mark).toHaveBeenCalledTimes(1)
   b.body(1)
@@ -180,7 +180,7 @@ it('acknowledges later body progress without clearing manual unread again', asyn
 })
 
 it('retains unread after acknowledgement failure and retries on a new view entry', async () => {
-  const b = harness()
+  const b = komova()
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   b.mark.mockRejectedValueOnce(new Error('offline'))
   await b.paint()
@@ -198,7 +198,7 @@ it('retains unread after acknowledgement failure and retries on a new view entry
 })
 
 it('does not acknowledge an unselected or unknown record and tolerates unrelated list updates', async () => {
-  const b = harness()
+  const b = komova()
   const selected = b.list.getSnapshot()
   b.list.set({ ...selected, byId: {} })
   window.dispatchEvent(new Event('focus'))
@@ -214,7 +214,7 @@ it('does not acknowledge an unselected or unknown record and tolerates unrelated
 })
 
 it('waits for the body to reach the completed turn before acknowledging', async () => {
-  const b = harness()
+  const b = komova()
   b.record({ completedTurn: 2, readTurn: 1 })
   await b.paint()
   expect(b.mark).not.toHaveBeenCalled()
@@ -224,7 +224,7 @@ it('waits for the body to reach the completed turn before acknowledging', async 
 })
 
 it('preserves a manual mark received while the entered Session is loading', async () => {
-  const b = harness()
+  const b = komova()
   b.lifecycle.update((draft) => { draft.openState = 'loading' })
   b.record({ manualUnread: true })
   await b.paint()
@@ -237,7 +237,7 @@ it('preserves a manual mark received while the entered Session is loading', asyn
 })
 
 it('keeps a pending entry across window blur and clears after the body loads', async () => {
-  const b = harness({ manual: true })
+  const b = komova({ manual: true })
   b.lifecycle.update((draft) => { draft.openState = 'loading' })
   await b.paint()
   b.focus.mockReturnValue(false)
@@ -250,7 +250,7 @@ it('keeps a pending entry across window blur and clears after the body loads', a
 })
 
 it('retains an entry while a natural acknowledgement is pending', async () => {
-  const b = harness()
+  const b = komova()
   let resolve!: () => void
   b.mark.mockImplementationOnce(() => new Promise<void>((settle) => { resolve = settle }))
   await b.paint()
@@ -267,7 +267,7 @@ it('retains an entry while a natural acknowledgement is pending', async () => {
 })
 
 it('drops an entry after another client clears the manual reminder', async () => {
-  const b = harness({ manual: true })
+  const b = komova({ manual: true })
   b.lifecycle.update((draft) => { draft.openState = 'loading' })
   b.record({ manualUnread: false })
   b.record({ manualUnread: true })
@@ -277,7 +277,7 @@ it('drops an entry after another client clears the manual reminder', async () =>
 })
 
 it('acknowledges a completed turn only after the body advances to the next turn', async () => {
-  const b = harness()
+  const b = komova()
   b.record({ completedTurn: 2, readTurn: 1 })
   const start = (turn: number) => { b.session.eventSource.replace([{ type: 'event', event: {
     type: 'turn/start', seq: SessionSeq(turn), time: 0, data: { turn },

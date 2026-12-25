@@ -6,9 +6,9 @@ import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
-import { ModuleLoader } from '@deepseek-ai/cordis-plugin-loader'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
+import { Context, LoggerLevel } from '@komova/cordis'
+import { ModuleLoader } from '@komova/cordis-plugin-loader'
+import WebServer from '@komova/kmv-host-webserver'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { packageAssetReference } from '../src/assets.ts'
 import { ClientModuleRegistry } from '../src/index.ts'
@@ -50,7 +50,7 @@ afterEach(async () => {
 
 /** Own one fresh temporary directory per test. */
 function fixtureRoot(): string {
-  root ??= realpathSync(mkdtempSync(join(tmpdir(), 'dsh-client-assets-')))
+  root ??= realpathSync(mkdtempSync(join(tmpdir(), 'kmv-client-assets-')))
   return root
 }
 
@@ -67,7 +67,7 @@ function writeClientPackage(packageName: string, exports: Record<string, string 
   writeFile(join(pkgRoot, 'package.json'), JSON.stringify({
     name: packageName,
     exports: { '.': './lib/index.js', './client': './lib/client.js', './package.json': './package.json', ...exports },
-    dsh: { client: { platform: 'web' } },
+    kmv: { client: { platform: 'web' } },
   }))
   writeFile(join(pkgRoot, 'lib', 'index.js'), 'export default {}\n')
   writeFile(join(pkgRoot, 'lib', 'client.js'), 'module.exports = {}\n')
@@ -82,7 +82,7 @@ function writeFixture(): string {
   writeFile(join(assets, 'photo.png'), PNG)
   writeFile(join(assets, 'nested', 'a b.webp'), WEBP)
   // `*` is covered by the reference unit test; Windows cannot create it on disk.
-  writeFile(join(assets, "whale(2x)!'.png"), PNG)
+  writeFile(join(assets, "sample(2x)!'.png"), PNG)
   writeFile(join(assets, 'notes.txt'), 'text\n')
   writeFile(join(assets, 'folder.png', 'inner.png'), PNG)
   writeFile(join(assets, 'private', 'hidden.png'), PNG)
@@ -216,8 +216,8 @@ describe('package asset route', () => {
     const nested = await both(assetUrl(ASSETS_ID, 'nested/a b.webp'))
     expect([nested.status, nested.headers.etag, nested.body]).toEqual([200, '"nested/a%20b.webp"', WEBP])
     // The reference encodes the characters an unquoted CSS url() rejects; the route decodes them back.
-    const special = await both(assetUrl(ASSETS_ID, "whale(2x)!'.png"))
-    expect([special.status, special.headers.etag, special.body]).toEqual([200, '"whale%282x%29%21%27.png"', PNG])
+    const special = await both(assetUrl(ASSETS_ID, "sample(2x)!'.png"))
+    expect([special.status, special.headers.etag, special.body]).toEqual([200, '"sample%282x%29%21%27.png"', PNG])
     // The revision lives in the emitted name; a query does not select content.
     expect((await both(`${assetUrl(ASSETS_ID, 'photo.png')}?rev=anything`)).body).toEqual(PNG)
   })

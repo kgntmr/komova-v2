@@ -1,5 +1,5 @@
-/** Feishu questionnaire context: Harness build and reported environment. */
-import type { AccountUserId } from '@deepseek-ai/dsh-deepseek-account/types'
+/** Contact page address, with the build and environment facts a questionnaire asks for. */
+import type { AccountUserId } from '@komova/kmv-komova-account/types'
 import type { ContactConfig } from '../contact-config.ts'
 
 /**
@@ -17,13 +17,15 @@ export function contactUrl(config: ContactConfig, context: {
   pixelRatio: number
 }): string {
   const url = new URL(config.contactFormUrl)
+  // Account and device facts go only to a questionnaire that was set up for them.
+  if (config.contactSource === '') return url.href
   const ratio = Number.isFinite(context.pixelRatio) ? context.pixelRatio : 1
   const width = Math.round(context.width * ratio)
   const height = Math.round(context.height * ratio)
   const deviceInfo = [context.deviceInfo]
   if (width > 0 && height > 0) deviceInfo.push(`screen_resolution=${width}x${height}`)
   const fields = {
-    uid: context.uid, source: config.contactSource, harness_version: context.version,
+    uid: context.uid, source: config.contactSource, komova_version: context.version,
     device_info: deviceInfo.filter(Boolean).join('; '),
   }
   for (const [name, value] of Object.entries(fields)) {

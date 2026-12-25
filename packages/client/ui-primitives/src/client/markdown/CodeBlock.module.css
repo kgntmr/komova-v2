@@ -2,17 +2,17 @@
    stay on the existing shiki `--shiki-*` sheet (not Prism highlight.css). */
 
 .block {
-  --dsl-code-block-banner-background-color: var(--dsw-alias-markdown-code-block-banner);
-  --dsl-code-block-border-radius: var(--dsw-radius-lg);
-  /* Local 11/18 instead of the shared --dsw-font-xs-13: the banner scales
+  --dsl-code-block-banner-background-color: var(--kmw-alias-markdown-code-block-banner);
+  --dsl-code-block-border-radius: var(--kmw-radius-lg);
+  /* Local 11/18 instead of the shared --kmw-font-xs-13: the banner scales
      with the markdown 0.875 ladder without shrinking every other xs-13 use. */
-  --dsl-code-block-banner-font: 11px/18px var(--dsw-font-family);
-  --dsl-code-block-content-font: var(--dsw-font-markdown-code-block);
-  --dsl-code-block-background: var(--dsw-alias-markdown-code-block);
+  --dsl-code-block-banner-font: 11px/18px var(--kmw-font-family);
+  --dsl-code-block-content-font: var(--kmw-font-markdown-code-block);
+  --dsl-code-block-background: var(--kmw-alias-markdown-code-block);
 
   position: relative;
   margin: 16px 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   background: var(--dsl-code-block-background);
   border-radius: var(--dsl-code-block-border-radius);
 }
@@ -25,7 +25,7 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  background-color: var(--dsw-alias-bg-base);
+  background-color: var(--kmw-alias-bg-base);
   border-top-left-radius: var(--dsl-code-block-border-radius);
   border-top-right-radius: var(--dsl-code-block-border-radius);
 }
@@ -43,7 +43,7 @@
 }
 
 .infostring {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-family: var(--ds-font-family-code);
   font-size: 11px;
   line-height: 18px;
@@ -101,7 +101,7 @@
 }
 
 .plain {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .card :where(pre) {
@@ -138,7 +138,7 @@
   position: absolute;
   inset-inline-start: 0;
   width: var(--dsl-code-block-line-number-width);
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-align: end;
   content: counter(source-line);
   user-select: none;
@@ -175,13 +175,13 @@
 }
 
 .diffAdd {
-  background: var(--dsw-alias-file-diff-added-bg);
-  box-shadow: inset 3px 0 0 var(--dsw-alias-file-diff-added-marker);
+  background: var(--kmw-alias-file-diff-added-bg);
+  box-shadow: inset 3px 0 0 var(--kmw-alias-file-diff-added-marker);
 }
 
 .diffDel {
-  background: var(--dsw-alias-file-diff-deleted-bg);
-  box-shadow: inset 3px 0 0 var(--dsw-alias-file-diff-deleted-marker);
+  background: var(--kmw-alias-file-diff-deleted-bg);
+  box-shadow: inset 3px 0 0 var(--kmw-alias-file-diff-deleted-marker);
 }
 
 .diffMarker {
@@ -189,21 +189,21 @@
 }
 
 .diffAdd .diffMarker {
-  color: var(--dsw-alias-file-diff-added-marker);
+  color: var(--kmw-alias-file-diff-added-marker);
 }
 
 .diffDel .diffMarker {
-  color: var(--dsw-alias-file-diff-deleted-marker);
+  color: var(--kmw-alias-file-diff-deleted-marker);
 }
 
 .diffContext {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .diffHunk {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .diffMeta {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }

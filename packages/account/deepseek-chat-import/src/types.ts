@@ -1,8 +1,8 @@
 /** Browser-safe wire types of the DeepSeek chat export importer. */
 
-import type {} from '@deepseek-ai/dsh-typert-protocol'
+import type {} from '@komova/kmv-typert-protocol'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** Only the owner may import; every other principal is refused. */
     'deepseekChatImport/owner-only': {}
@@ -19,11 +19,11 @@ export type DeepseekChatImportFailureReason =
   | 'no-conversations'
   | 'workspace-not-found'
   | 'busy'
-  /** No DeepSeek account is signed in, or the sign-in ended during the import. */
+  /** No Komova account is signed in, or the sign-in ended during the import. */
   | 'signed-out'
   /** The signed-in account has never used DeepSeek chat. */
   | 'no-chat-account'
-  /** A request to the DeepSeek account API failed. */
+  /** A request to the Komova account API failed. */
   | 'account-request-failed'
   /** The server could not write the export. */
   | 'export-failed'
@@ -66,7 +66,7 @@ export interface DeepseekChatImportLimits {
   maxUploadBytes: number
   /** Most Sessions one import writes, choosing the conversations updated most recently. */
   maxSessions: number
-  /** Whether the Host has the DeepSeek account service, which the account import asks for the export. */
+  /** Whether the Host has the Komova account service, which the account import asks for the export. */
   account: boolean
 }
 

@@ -3,56 +3,56 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sdk/protocol/README.md
 /:
-  en: f7e65364dfe462b8
-  zh: 20d2b8f84f10f681
-/deepseek-ai-dsh-sdk-protocol:
-  en: dee270a439f6cd2d
-  zh: 44f5ec584c476872
-/deepseek-ai-dsh-sdk-protocol/summary:
-  en: 8813bd2a0bf7a55a
-  zh: 07d880c01d13f904
-/deepseek-ai-dsh-sdk-protocol/table-of-contents:
+  en: 6d39c227e384b5bf
+  zh: 11027b572b3cc4f1
+/komova-kmv-sdk-protocol:
+  en: 501063bee7f3ba64
+  zh: e05b7c5b3a39f04f
+/komova-kmv-sdk-protocol/summary:
+  en: cd3e1ef4aac6d8f9
+  zh: 6f3e56c018ef4988
+/komova-kmv-sdk-protocol/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-sdk-protocol/use-this-package:
-  en: 4e8a8a89c1e2c0c3
-  zh: 68b555e03ed73374
-/deepseek-ai-dsh-sdk-protocol/use-this-package/framing-and-transport:
+/komova-kmv-sdk-protocol/use-this-package:
+  en: 90fc45d0780baa27
+  zh: 4ebb1596cc975e6b
+/komova-kmv-sdk-protocol/use-this-package/framing-and-transport:
   en: be53c71505c0d1b4
   zh: 6210dee577715539
-/deepseek-ai-dsh-sdk-protocol/use-this-package/the-sdk-methods:
-  en: 1f5508edb3f18e23
-  zh: 936ac36c1fb44d55
-/deepseek-ai-dsh-sdk-protocol/use-this-package/native-user-questions:
+/komova-kmv-sdk-protocol/use-this-package/the-sdk-methods:
+  en: bc2775b41d5d673c
+  zh: d588f37b44e53b82
+/komova-kmv-sdk-protocol/use-this-package/native-user-questions:
   en: 65ea66231b17b6cf
   zh: 8e1c57d0c27f842f
-/deepseek-ai-dsh-sdk-protocol/use-this-package/payload-semantics:
-  en: 3cf5d4ffbaf37f69
-  zh: 23c4450e31c91d67
-/deepseek-ai-dsh-sdk-protocol/understand-the-implementation:
+/komova-kmv-sdk-protocol/use-this-package/payload-semantics:
+  en: 18622925c460b4af
+  zh: c26825448f9e4b61
+/komova-kmv-sdk-protocol/understand-the-implementation:
   en: a11b136d8296deda
   zh: 85081da5be53c9e1
-/deepseek-ai-dsh-sdk-protocol/understand-the-implementation/design-concept:
+/komova-kmv-sdk-protocol/understand-the-implementation/design-concept:
   en: bc4b8dfc36ed4565
   zh: 6a707eff1a4bbf2f
-/deepseek-ai-dsh-sdk-protocol/understand-the-implementation/source-map:
+/komova-kmv-sdk-protocol/understand-the-implementation/source-map:
   en: b62c1e92501ebc93
   zh: d1ac1a11653e97ed
-/deepseek-ai-dsh-sdk-protocol/understand-the-implementation/frame-dispatch:
+/komova-kmv-sdk-protocol/understand-the-implementation/frame-dispatch:
   en: eaf7d095810481c8
   zh: 92767f908500be5e
-/deepseek-ai-dsh-sdk-protocol/further-exploration:
-  en: f8c31cd1ed16a4a5
-  zh: 1669ef35992231a5
-/deepseek-ai-dsh-sdk-protocol/model-experience:
+/komova-kmv-sdk-protocol/further-exploration:
+  en: bf6e8e9a746cfe8e
+  zh: 7d5741a591db6961
+/komova-kmv-sdk-protocol/model-experience:
   en: 1c3205c59385b059
   zh: 9198a341567beca0
-/deepseek-ai-dsh-sdk-protocol/model-experience/kv-cache-effect:
+/komova-kmv-sdk-protocol/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 696d26adaf4eda6d
-/deepseek-ai-dsh-sdk-protocol/known-limitations-and-deferred-work:
-  en: 7146ace77de7e19c
-  zh: 5eb747177357bb54
-/deepseek-ai-dsh-sdk-protocol/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-sdk-protocol/known-limitations-and-deferred-work:
+  en: dbe49ca58f286fe9
+  zh: f785012ca646afb2
+/komova-kmv-sdk-protocol/known-limitations-and-deferred-work/dev-note:
   en: 951fa06249790ac1
   zh: da66e7f53df3ab00

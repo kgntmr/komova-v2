@@ -2,11 +2,11 @@
  * Implements DeepSeek's published v41 image-token calculation with a 14-pixel patch grid and 3:1
  * downsampling per axis. The per-image cap is 1024 tokens. Reported usage remains authoritative.
  * @see [Streaming with thinking and images](../README.md#streaming-with-thinking-and-images)
- * @module dsh-llm-deepseek/image-tokens
+ * @module kmv-llm-deepseek/image-tokens
  */
 
-import { longEdgeDimensions } from '@deepseek-ai/dsh-attachment'
-import type { ProjectedDimensions } from '@deepseek-ai/dsh-attachment'
+import { longEdgeDimensions } from '@komova/kmv-attachment'
+import type { ProjectedDimensions } from '@komova/kmv-attachment'
 /** Vision patch edge in pixels. */
 const PATCH_SIZE = 14
 /** Per-axis patch-to-token downsampling ratio. */
@@ -113,7 +113,7 @@ function sameResize(a: GridResize, b: GridResize): boolean {
 }
 
 /**
- * Dimensions the harness sends so the provider keeps the whole image: the
+ * Dimensions Komova sends so the provider keeps the whole image: the
  * source itself when its patch-padded grid fits the token cap, otherwise the
  * source aspect ratio at the solved grid's long edge. The provider pads the
  * short edge to whole patches on its side. Rounding the aspect-preserving

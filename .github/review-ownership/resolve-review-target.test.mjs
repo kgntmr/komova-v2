@@ -4,8 +4,8 @@ import test from 'node:test'
 import { reviewTargetFromEvent, reviewTargetOutput } from './resolve-review-target.mjs'
 import { HEAD_SHA, pullRequestEvent } from './review-fixtures.mjs'
 
-const repository = { full_name: 'deepseek-harness/deepseek-harness' }
-const pull = ({ state = 'open', draft = false, base = { ref: 'release/dsh-1.2.3' } } = {}) => ({
+const repository = { full_name: 'komova/komova' }
+const pull = ({ state = 'open', draft = false, base = { ref: 'release/kmv-1.2.3' } } = {}) => ({
   number: 42,
   state,
   draft,
@@ -15,7 +15,7 @@ const pull = ({ state = 'open', draft = false, base = { ref: 'release/dsh-1.2.3'
 })
 
 const readApiFor = expectedPull => async (path) => {
-  assert.equal(path, '/repos/deepseek-harness/deepseek-harness/pulls/42')
+  assert.equal(path, '/repos/komova/komova/pulls/42')
   return expectedPull
 }
 
@@ -43,7 +43,7 @@ test('resolves the current pull request target from every machine workflow event
     assert.deepEqual(await reviewTargetFromEvent({ event, readApi: readApiFor(pull()) }), {
       number: 42,
       headSha: HEAD_SHA,
-      baseBranch: 'release/dsh-1.2.3',
+      baseBranch: 'release/kmv-1.2.3',
       author: 'author',
       draft: false,
     })

@@ -2,10 +2,10 @@
  * Exposes native selection or in-app directory browsing through capability().kind. Consumers must hide the
  * picker for unknown kinds.
  * @see [The capability contract](../README.md#the-capability-contract)
- * @module @deepseek-ai/dsh-host-directory-picker
+ * @module @komova/kmv-host-directory-picker
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import type { DirectoryListing } from './types.ts'
 
 export type { DirectoryEntry, DirectoryListing } from './types.ts'
@@ -81,7 +81,7 @@ export class DirectoryPickerError extends Error {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     directoryPicker: DirectoryPicker
   }

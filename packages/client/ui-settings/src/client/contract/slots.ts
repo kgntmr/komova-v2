@@ -4,9 +4,9 @@
  * @see [Filling the settings slots](../../../README.md#filling-the-settings-slots)
  */
 
-import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-slots/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotFactoryMap {
     /**
      * One `settings.section` entry, rendered wherever a surface shows that

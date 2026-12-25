@@ -1,12 +1,12 @@
 /** The `--json` run projection: commit-point emission, ordering, bounding, and disposal. */
 
 import { describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type { Session, SessionEvent } from '@komova/kmv-session'
 import { boundJsonLine, MAX_STRING_BYTES, projectJsonRun, type JsonProjectionOptions } from '../src/json-stream.ts'
 
-interface ProjectionHarness {
+interface ProjectionKomova {
   readonly lines: string[]
   readonly projection: ReturnType<typeof projectJsonRun>
   readonly agent: Agent
@@ -65,11 +65,11 @@ function toolResult(
 }
 
 /** Drive the projector through a minimal Context and Agent double. */
-function harness(
+function komova(
   options: JsonProjectionOptions = {},
   agentId = 'session-1',
   cwd: string | null = '/',
-): ProjectionHarness {
+): ProjectionKomova {
   const lines: string[] = []
   const sessionListeners = new Set<(session: unknown, event: SessionEvent) => void>()
   const ctx = {
@@ -96,12 +96,12 @@ function harness(
 
 describe('--json projection', () => {
   it('opens with the session event before any observed event', () => {
-    const test = harness()
+    const test = komova()
     expect(test.parsed()).toEqual([{ type: 'session', sessionId: 'session-1', cwd: '/' }])
   })
 
   it('defaults the reported cwd and the per-string cap', () => {
-    const test = harness({}, 'session-1', null)
+    const test = komova({}, 'session-1', null)
     expect(test.parsed()[0]).toEqual({ type: 'session', sessionId: 'session-1', cwd: process.cwd() })
     test.emitSession(assistantMessage([{ type: 'text', text: 'x'.repeat(9000) }]))
     expect(test.parsed()[1]?.truncated).toBe(true)
@@ -109,7 +109,7 @@ describe('--json projection', () => {
   })
 
   it('reports turn and step boundaries with the turn-end reason', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession({ type: 'turn/start', data: { turn: 1 } } as unknown as SessionEvent)
     test.emitSession({ type: 'step/start', data: { turn: 1, step: 1 } } as unknown as SessionEvent)
     test.emitSession({
@@ -124,7 +124,7 @@ describe('--json projection', () => {
   })
 
   it('projects committed reasoning and text in content order', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(assistantMessage([
       { type: 'reasoning', text: 'think' },
       { type: 'tool-call', id: 'c1', name: 'bash', arguments: '{}' },
@@ -137,7 +137,7 @@ describe('--json projection', () => {
   })
 
   it('ignores a discarded attempt so retried content never reaches the stream', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession({
       type: 'assistant/attempt',
       data: { turn: 1, step: 1, stream: [] },
@@ -147,7 +147,7 @@ describe('--json projection', () => {
   })
 
   it('attaches step usage to step_end and omits it when absent', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession({ type: 'step/end', data: { turn: 1, step: 1 } } as unknown as SessionEvent)
     test.emitSession(assistantMessage([{ type: 'text', text: 'x' }], { inputTokens: 3, outputTokens: 4 }))
     test.emitSession({ type: 'step/end', data: { turn: 1, step: 2 } } as unknown as SessionEvent)
@@ -160,7 +160,7 @@ describe('--json projection', () => {
   })
 
   it('reports tool results as completed or errored and keeps the final event last', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(toolResult('c1', [{ type: 'text', text: 'a.txt' }]))
     test.emitSession({
       type: 'tool/result',
@@ -184,13 +184,13 @@ describe('--json projection', () => {
   })
 
   it('skips a compaction replacement of an older tool result', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(toolResult('old', [{ type: 'text', text: 'history' }], { op: 'replace', startSeq: 1, endSeq: 2 }))
     expect(test.parsed().map(event => event.type)).toEqual(['session'])
   })
 
   it('keeps structured failure identity and bounds reviewer detail', () => {
-    const test = harness({ maxStringBytes: 32 })
+    const test = komova({ maxStringBytes: 32 })
     const event = toolResult('denied', [{ type: 'text', text: 'body was not executed' }])
     if (event.type !== 'tool/result') throw new Error('expected a tool result')
     event.data.message = { ...event.data.message, isError: true }
@@ -204,7 +204,7 @@ describe('--json projection', () => {
   })
 
   it('keeps non-JSON tool arguments raw and bounds nested values', () => {
-    const test = harness({ maxStringBytes: 11 }, 's1')
+    const test = komova({ maxStringBytes: 11 }, 's1')
     test.emitSession({
       type: 'tool/call',
       data: { turn: 1, step: 1, callId: 'raw', name: 'bash', arguments: 'not json' },
@@ -231,7 +231,7 @@ describe('--json projection', () => {
   })
 
   it('keeps raw arguments that JSON cannot round-trip, such as an overflowing number', () => {
-    const test = harness({}, 's1')
+    const test = komova({}, 's1')
     test.emitSession({
       type: 'tool/call',
       data: { turn: 1, step: 1, callId: 'inf', name: 'bash', arguments: '{"n":1e400}' },
@@ -240,7 +240,7 @@ describe('--json projection', () => {
   })
 
   it('keeps a literal __proto__ key and bounds over-long object keys', () => {
-    const proto = harness({ maxStringBytes: 32 }, 's1')
+    const proto = komova({ maxStringBytes: 32 }, 's1')
     proto.emitSession({
       type: 'tool/call',
       data: {
@@ -255,7 +255,7 @@ describe('--json projection', () => {
     expect(Object.keys(protoInput)).toEqual(['__proto__', 'a'])
     expect(protoInput['__proto__']).toEqual({ polluted: true })
 
-    const longKey = harness({ maxStringBytes: 8 }, 's1')
+    const longKey = komova({ maxStringBytes: 8 }, 's1')
     longKey.emitSession({
       type: 'tool/call',
       data: {
@@ -272,13 +272,13 @@ describe('--json projection', () => {
   })
 
   it('drops a split trailing multibyte character when truncating', () => {
-    const test = harness({ maxStringBytes: 5 }, 's1')
+    const test = komova({ maxStringBytes: 5 }, 's1')
     test.emitSession(assistantMessage([{ type: 'text', text: 'ééé' }]))
     expect(test.parsed()[1]).toEqual({ type: 'text', text: 'éé', truncated: true })
   })
 
   it('normalizes empty tool arguments to an empty object like the executor', () => {
-    const test = harness({}, 's1')
+    const test = komova({}, 's1')
     test.emitSession({
       type: 'tool/call',
       data: { turn: 1, step: 1, callId: 'empty', name: 'bash', arguments: '' },
@@ -326,7 +326,7 @@ describe('--json projection', () => {
   })
 
   it('sums retried attempt usage into the step total and drops an unshared bucket', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(attemptWithUsage({ inputTokens: 10, outputTokens: 2, totalTokens: 12, cacheReadTokens: 4 }))
     test.emitSession(assistantMessage(
       [{ type: 'text', text: 'ok' }],
@@ -340,7 +340,7 @@ describe('--json projection', () => {
   })
 
   it('sums every optional bucket both attempts report', () => {
-    const test = harness()
+    const test = komova()
     const sample = {
       inputTokens: 2, outputTokens: 1, totalTokens: 3,
       cacheReadTokens: 1, cacheWriteTokens: 1, reasoningTokens: 1,
@@ -357,7 +357,7 @@ describe('--json projection', () => {
   })
 
   it('drops a bucket only the later attempt reports', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(attemptWithUsage({ inputTokens: 1, outputTokens: 1 }))
     test.emitSession(attemptWithUsage({ inputTokens: 1, outputTokens: 1, cacheWriteTokens: 2 }))
     test.emitSession(stepEnd())
@@ -367,7 +367,7 @@ describe('--json projection', () => {
   })
 
   it('reads a message usage sample from its stream when the field is absent', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession({
       type: 'assistant/message',
       data: {
@@ -386,7 +386,7 @@ describe('--json projection', () => {
   })
 
   it('omits the step total when a later attempt reports no usage sample', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(attemptWithUsage({ inputTokens: 7, outputTokens: 3 }))
     test.emitSession(assistantMessage([{ type: 'text', text: 'ok' }]))
     test.emitSession(stepEnd())
@@ -394,7 +394,7 @@ describe('--json projection', () => {
   })
 
   it('omits the step total when an earlier attempt reports no usage sample', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession({
       type: 'assistant/attempt',
       data: { turn: 1, step: 1, stream: [] },
@@ -405,31 +405,31 @@ describe('--json projection', () => {
   })
 
   it('omits the step total when no attempt reports a usage sample', () => {
-    const test = harness()
+    const test = komova()
     test.emitSession(stepEnd())
     expect(test.parsed().at(-1)).toEqual({ type: 'status', phase: 'step_end', turn: 1, step: 1 })
   })
 
   it('writes the terminal final event without bounding its answer', () => {
-    const test = harness({ maxStringBytes: 4 })
+    const test = komova({ maxStringBytes: 4 })
     test.projection.finish('abcdefgh')
     expect(test.parsed().at(-1)).toEqual({ type: 'final', sessionId: 'session-1', reason: null, text: 'abcdefgh' })
   })
 
   it('retains the durable completion reason and exact identity in the final record', () => {
-    const test = harness({ maxStringBytes: 4 }, 'session-exact')
+    const test = komova({ maxStringBytes: 4 }, 'session-exact')
     test.projection.finish('answer', { kind: 'completed' })
     expect(test.parsed().at(-1)).toEqual({ type: 'final', sessionId: 'session-exact', reason: { kind: 'completed' }, text: 'answer' })
   })
 
   it('reports an interrupted task separately from its earlier assistant text', () => {
-    const test = harness()
+    const test = komova()
     test.projection.finish('I will start by reading the files.', { kind: 'aborted', reason: { kind: 'user' } })
     expect(test.parsed().at(-1)).toMatchObject({ reason: { kind: 'aborted', reason: { kind: 'user' } } })
   })
 
   it('ignores events from another Session and stops writing after dispose', () => {
-    const test = harness()
+    const test = komova()
     test.emitRawSession({}, assistantMessage([{ type: 'text', text: 'foreign' }]))
     test.projection.dispose()
     test.emitSession(assistantMessage([{ type: 'text', text: 'late' }]))

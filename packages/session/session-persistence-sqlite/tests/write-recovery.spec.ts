@@ -1,18 +1,18 @@
 /** First-write lease failures and cancellation through published Session events. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionStore } from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { SessionId } from '@komova/kmv-session'
+import { SessionStore } from '@komova/kmv-session-store'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import * as plugin from '../src/index.ts'
 import { SessionWriteLease } from '../src/lease.ts'
 import { sessionDir } from '../../session-persistence-jsonl/src/format.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-write-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-session-write-recovery-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() }

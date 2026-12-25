@@ -1,16 +1,16 @@
 /** Session Remote owner: cold reads, explicit Agent commands, and live control state. */
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { errorChain, type MessageSource } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepseek-ai/dsh-typert-protocol'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
+import type { Agent } from '@komova/kmv-agent'
+import { Context, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { errorChain, type MessageSource } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-client-file-upload'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionObservation } from '@komova/kmv-session-query'
+import { Remote, RemoteError, TypertRemoteService, principalOf } from '@komova/kmv-typert-protocol'
+import { canonicalClientTimeZone } from '@komova/kmv-util-time'
+import { assertNever } from '@komova/kmv-util-values'
+import type {} from '@komova/kmv-api-remote-access'
 import {
   ApiSessionAgentController,
   type ApiSessionAgentResult,
@@ -63,7 +63,7 @@ export type { ForkPlan, ForkPlanner, ForkSetupHook } from './commands.ts'
 export type { ForkCut } from './fork-cut.ts'
 export { SessionSkillCatalog } from './skill-catalog.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Host Session business API and Remote namespace owner. */
     sessionController: SessionController

@@ -39,7 +39,7 @@ changes:
 <a id="compatibility"></a>
 ## 兼容性
 
-已有记录仍然有效。缺少该值表示适配器收到的是请求自身的上限，或者写入该记录的版本不报告调低后的上限。没有任何读取方从日志里的这个字段推导行为：请求组装、回放、恢复和投影都不读取它，`dsh-compaction-basic` 只从刚结束的那次尝试的实时 `agent/request-finish` 负载里读取它。旧读取方把它当作不透明数据保留：`expandAssistantStream` 原样返回原始 `chunk` 记录里的流块，agent loop 和压缩摘要器只读取 `max-tokens` 原因的 `kind`。
+已有记录仍然有效。缺少该值表示适配器收到的是请求自身的上限，或者写入该记录的版本不报告调低后的上限。没有任何读取方从日志里的这个字段推导行为：请求组装、回放、恢复和投影都不读取它，`kmv-compaction-basic` 只从刚结束的那次尝试的实时 `agent/request-finish` 负载里读取它。旧读取方把它当作不透明数据保留：`expandAssistantStream` 原样返回原始 `chunk` 记录里的流块，agent loop 和压缩摘要器只读取 `max-tokens` 原因的 `kind`。
 
 <a id="verification"></a>
 ## 验证

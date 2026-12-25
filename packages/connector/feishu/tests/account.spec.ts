@@ -1,11 +1,11 @@
 /** Account operations over a scripted lark-cli: checks, app linking, sign-in, sign-out, cancellation, and the Plugins page wiring. */
 import { rm } from 'node:fs/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import type { Context } from '@komova/cordis'
+import type { ConnectorOperationId } from '@komova/kmv-client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Feishu from '../src/index.ts'
 import type { FeishuAppId, FeishuOperationKind, FeishuState } from '../src/types.ts'
-import { createHost, type CliReply, type FeishuPage, type ScriptedProcess, type ScriptedSubprocess } from './harness.ts'
+import { createHost, type CliReply, type FeishuPage, type ScriptedProcess, type ScriptedSubprocess } from './komova.ts'
 
 const APP = 'cli_a' as FeishuAppId
 const STATUS = 'auth status --verify --json'

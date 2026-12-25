@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/agent-creation-registry/guide.md
 /:
-  en: 341cd9d9566db7f2
-  zh: c0d9f688bd499de2
+  en: dd20e59e814d8c62
+  zh: d469aa0bbed56a38
 /agent-creation-and-launcher-identities-move-to-ctx-agents:
-  en: 99b8b92ca4c0514d
-  zh: ca8afb71c3a2efc9
+  en: 935d03bae5cfa17b
+  zh: cff8943ce12b1e87
 /agent-creation-and-launcher-identities-move-to-ctx-agents/change:
-  en: d2815ef2e4990eac
-  zh: b27731fbef2147f8
+  en: bca8fa567c4b5fe5
+  zh: ae8caa62de7f7b02
 /agent-creation-and-launcher-identities-move-to-ctx-agents/migration:
-  en: 19ad3ddbc3e38302
-  zh: 2d10638c042b2a42
+  en: 20ae062edb71da94
+  zh: 3c2196c674e7a047

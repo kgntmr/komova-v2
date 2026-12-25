@@ -1,20 +1,20 @@
 /** Real Agent inboxes keep one queued delivery per Host task across a runtime restart and a running Goal round. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import GoalService from '@deepseek-ai/dsh-goal'
-import * as goalRoundDriver from '@deepseek-ai/dsh-goal-round-driver'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import GoalService from '@komova/kmv-goal'
+import * as goalRoundDriver from '@komova/kmv-goal-round-driver'
+import { createUserMessage, LlmAdapter } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import { expect, it, vi } from 'vitest'
 import type { ScheduleId } from '../src/types.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { MIN_DELIVERY_INTERVAL_MS, ScheduleRuntime } from '../src/runtime.ts'
 import type { ScheduleTask } from '../src/storage.ts'
-import { seededTask } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { seededTask } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const LIMITS = { retention: { days: 30, records: 200 }, newSessionIntervalMs: 3_600_000 }
 
@@ -40,7 +40,7 @@ it('requeues a still-queued delivery after restart instead of enqueuing another 
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx)
-    const loop = await mountAgentLoopTestHarness(ctx)
+    const loop = await mountAgentLoopTestKomova(ctx)
     const agent = await loop.create(brandString<SessionId>('delivery-owner'))
     // Maintenance holds model execution while the production followup still records inbox input.
     const releaseMaintenance = Promise.withResolvers<undefined>()
@@ -132,7 +132,7 @@ it('holds every recovered batch member before the real driver claims their share
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx)
-    const loop = await mountAgentLoopTestHarness(ctx)
+    const loop = await mountAgentLoopTestKomova(ctx)
     const adapter = new HangingAdapter()
     ctx.llm.registerAdapter(['mock'], adapter)
     const agent = await loop.create(brandString<SessionId>('batch-owner'), { provider: 'mock', model: 'mock' })

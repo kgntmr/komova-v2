@@ -23,7 +23,7 @@ const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/sessio
 const READING_EXPECTED = fileURLToPath(new URL('./expected/read-aloud/reading.expected.md', import.meta.url))
 const MODE = webSnapshotMode()
 const KEY = 'sk-read-aloud-e2e'
-const KEY_REFERENCE = 'DSH_READ_ALOUD_E2E_KEY'
+const KEY_REFERENCE = 'KMV_READ_ALOUD_E2E_KEY'
 
 /** Four sentences of about six seconds each: with a five-second target every sentence is one segment. */
 const SENTENCES = [
@@ -109,7 +109,7 @@ describe.skipIf(MODE === 'record')('web e2e: paced read-aloud of a settled reply
   beforeAll(async () => {
     services = await synthesisDouble()
     process.env[KEY_REFERENCE] = KEY
-    root = await mkdtemp(join(tmpdir(), 'dsh-web-read-aloud-'))
+    root = await mkdtemp(join(tmpdir(), 'kmv-web-read-aloud-'))
     const overlay = join(root, 'read-aloud.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', services.origin))
     scaffold = await launchWebScaffold({
@@ -201,16 +201,16 @@ describe.skipIf(MODE === 'record')('web e2e: paced read-aloud of a settled reply
   it('states how reading is billed and links the speech synthesis guide in the bundle details', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-read-aloud-details'))
     await page.getByRole('button', { name: 'Plugins', exact: true }).click()
-    const card = page.locator('[data-plugin-package="@deepseek-ai/dsh-read-aloud-bundle"]')
+    const card = page.locator('[data-plugin-package="@komova/kmv-read-aloud-bundle"]')
     await card.getByRole('button').first().click()
     const guide = page.getByRole('link', { name: 'Speech synthesis guide', exact: true })
     await guide.waitFor({ timeout: 15_000 })
     expect(await guide.getAttribute('href')).toBe('https://api-docs.deepseek.com/guides/tts')
-    const billing = 'Reading aloud uses DeepSeek cloud speech synthesis, billed per submitted character to your DeepSeek account or API '
+    const billing = 'Reading aloud uses DeepSeek cloud speech synthesis, billed per submitted character to your Komova account or API '
       + 'key. A reply is submitted one segment at a time, and stopping a reading submits no further segments.'
     expect(await page.getByText(billing, { exact: true }).count()).toBe(1)
     // A credential is configured, so the details carry no sign-in prompt.
-    expect(await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('button', { name: 'Sign in to Komova', exact: true }).count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 

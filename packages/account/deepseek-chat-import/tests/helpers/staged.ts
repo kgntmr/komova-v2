@@ -10,7 +10,7 @@ import { onTestFinished } from 'vitest'
  * @returns its absolute path.
  */
 export async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-chat-import-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-chat-import-'))
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   return directory
 }
@@ -21,7 +21,7 @@ export async function temporaryDirectory(): Promise<string> {
  * @returns the open descriptor.
  */
 export async function archiveFile(bytes: Uint8Array): Promise<number> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-chat-import-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-chat-import-'))
   const file = await open(join(directory, 'export.zip'), 'w+')
   onTestFinished(async () => {
     await file.close()

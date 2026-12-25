@@ -1,26 +1,26 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionHeader } from '@komova/kmv-session'
+import { SessionAlreadyOwnedError } from '@komova/kmv-session-persistence'
+import type { SessionObservation } from '@komova/kmv-session-query'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiSessionAgentController,
   ApiSessionCwdConflict,
 } from '../src/agent.ts'
 import { attachStoredSession, installSessionReadTestServices, mountTestPersistence, storeSession } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const roots: Context[] = []
 
@@ -32,7 +32,7 @@ afterEach(async () => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-async function harness(): Promise<{ ctx: Context; agents: ApiSessionAgentController }> {
+async function komova(): Promise<{ ctx: Context; agents: ApiSessionAgentController }> {
   const ctx = new Context()
   roots.push(ctx)
   await ctx.plugin(TypertRegistry)
@@ -101,7 +101,7 @@ describe('ApiSession identity failures', () => {
 
 describe('ApiSession Agent lookup and recovery', () => {
   it('resumes directly from a retained observation and rejects an invalid observed header', async () => {
-    const { ctx, agents } = await harness()
+    const { ctx, agents } = await komova()
     const meta = header('observed-resume')
     const resumed = unpublishedAgent(ctx, meta)
     const resume = vi.spyOn(ctx.agents, 'resume').mockResolvedValue({
@@ -123,7 +123,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('projects live Agent contexts and maps missing cold identities through Typert lookup failures', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const live = await agent(ctx, header('live'))
     await registerTestAgent(ctx, live)
     const host = ctx.typert.contexts.getHost('agent')
@@ -134,7 +134,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('returns raced ordinary Agents and ownership failures after resume throws', async () => {
-    const ordinary = await harness()
+    const ordinary = await komova()
     const ordinaryMeta = await storeSession(ordinary.ctx, header('ordinary-race'))
     // The raced winner publishes the stored log live, as another resume of the same Session would.
     vi.spyOn(ordinary.ctx.agents, 'resume').mockImplementation(async () => {
@@ -146,7 +146,7 @@ describe('ApiSession Agent lookup and recovery', () => {
     expect(resolved).toEqual({ agent: ordinary.ctx.agents.get(ordinaryMeta.id) })
 
     // A retained observation of an ordinary Session races with a subagent child created under its id.
-    const child = await harness()
+    const child = await komova()
     const childMeta = header('child-race')
     vi.spyOn(child.ctx.agents, 'resume').mockImplementation(async () => {
       await agent(child.ctx, { ...childMeta, parentSession: brandString<SessionId>('parent'), origin: 'subagent' })
@@ -158,12 +158,12 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('reports not-found and ordinary resume failures without fabricating an Agent', async () => {
-    const missing = await harness()
+    const missing = await komova()
     await expect(missing.agents.resolveAgent(brandString<SessionId>('missing'))).resolves.toMatchObject({
       error: { code: 'session/not-found' },
     })
 
-    const failed = await harness()
+    const failed = await komova()
     const meta = await storeSession(failed.ctx, header('failed'))
     vi.spyOn(failed.ctx.agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
     await expect(failed.agents.resolveAgent(meta.id)).resolves.toMatchObject({
@@ -172,7 +172,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('identifies a held Session writer without classifying other resume failures as contention', async () => {
-    const { ctx, agents } = await harness()
+    const { ctx, agents } = await komova()
     const meta = await storeSession(ctx, header('owned-session'))
     const resume = vi.spyOn(ctx.agents, 'resume').mockRejectedValue(new SessionAlreadyOwnedError(meta.id))
     await expect(agents.resolveAgent(meta.id)).resolves.toMatchObject({
@@ -189,7 +189,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('retains resume diagnostics for a Session the backend stores', async () => {
-    const { ctx, agents } = await harness()
+    const { ctx, agents } = await komova()
     const meta = header('stored-resume')
     await createLiveSession(ctx, { id: meta.id, meta })
     vi.spyOn(ctx.agents, 'resume').mockRejectedValue(new Error('factory unavailable'))
@@ -199,7 +199,7 @@ describe('ApiSession Agent lookup and recovery', () => {
   })
 
   it('requires projected observations before activation', async () => {
-    const { agents } = await harness()
+    const { agents } = await komova()
     const meta = header('unprojected-observation')
     const observed = {
       source: 'prepared',
@@ -218,7 +218,7 @@ describe('ApiSession Agent lookup and recovery', () => {
 
 describe('ApiSession creation', () => {
   it('rejects a resume that subagent routing adopts before publication', async () => {
-    const child = await harness()
+    const child = await komova()
     const childMeta = header('resume-child-race')
     // The preset resolution of a retained observation overlaps with a subagent child created under its id.
     child.ctx.provide('agentPresets', {
@@ -234,8 +234,8 @@ describe('ApiSession creation', () => {
   })
 
   it('surfaces directory creation failure', async () => {
-    const { agents } = await harness()
-    const parent = mkdtempSync(join(tmpdir(), 'dsh-session-controller-file-'))
+    const { agents } = await komova()
+    const parent = mkdtempSync(join(tmpdir(), 'kmv-session-controller-file-'))
     tempDirs.push(parent)
     const file = join(parent, 'file')
     writeFileSync(file, 'not a directory')

@@ -7,26 +7,26 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionFollowFrame } from '@deepseek-ai/dsh-api-session-controller/types'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { type SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionFollowFrame } from '@komova/kmv-api-session-controller/types'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import {
   apply as sessionStatsApply, inject as sessionStatsInject, name as sessionStatsName,
-} from '@deepseek-ai/dsh-session-stats'
+} from '@komova/kmv-session-stats'
 import {
   apply as turnOutlineApply, inject as turnOutlineInject, name as turnOutlineName,
-} from '@deepseek-ai/dsh-session-turn-outline'
+} from '@komova/kmv-session-turn-outline'
 import {
   apply as toolTodoApply, Config as toolTodoConfig, inject as toolTodoInject, name as toolTodoName,
-} from '@deepseek-ai/dsh-tool-todo'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
+} from '@komova/kmv-tool-todo'
+import TokenMeter from '@komova/kmv-token-meter'
 import { createSessionTestRemote } from './test-remote.ts'
 
 const SUMMARY_EXCLUDED_KEYS = ['turnOutline', 'sessionStats', 'todos', 'imageLimits', 'contextPressure', 'contextBreakdown'] as const
@@ -61,7 +61,7 @@ async function opening(
  * wire unit. The tool plugin needs a tool registry; the list path never
  * executes a tool, so a registration sink is enough.
  */
-async function harness(): Promise<{ ctx: Context; sessionContext: Context }> {
+async function komova(): Promise<{ ctx: Context; sessionContext: Context }> {
   const ctx = new Context()
   ownedContexts.add(ctx)
   await ctx.plugin(SessionStore)
@@ -97,7 +97,7 @@ async function seedSession(ctx: Context): Promise<{ id: SessionId }> {
 
 describe('session.list summary payload', () => {
   it('carries every registered wire key except the summary-excluded units', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const { id } = await seedSession(ctx)
     const session = ctx.sessions.get(id)
     if (session === undefined) throw new Error('session was not created')
@@ -120,7 +120,7 @@ describe('session.list summary payload', () => {
   })
 
   it('keeps the excluded units on an opened Session\'s follow snapshot', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const { id } = await seedSession(ctx)
     const session = ctx.sessions.get(id)
     if (session === undefined) throw new Error('session was not created')
@@ -137,7 +137,7 @@ describe('session.list summary payload', () => {
   })
 
   it('drops the excluded units from the list while a Session is still attached', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const { id } = await seedSession(ctx)
     // Two consecutive pulls: a refresh must not reintroduce a dropped unit.
     for (const attempt of [0, 1]) {

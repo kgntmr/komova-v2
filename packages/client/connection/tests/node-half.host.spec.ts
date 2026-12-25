@@ -2,14 +2,14 @@
 import { EventEmitter, once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
 import { PassThrough, Readable } from 'node:stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
-import type { IndexInjection, WebServer, WebRoute, WebUpgradeRoute } from '@deepseek-ai/dsh-host-webserver'
+import type { AttachmentStore } from '@komova/kmv-attachment'
+import type { CredentialProvider } from '@komova/kmv-credentials'
+import type { IndexInjection, WebServer, WebRoute, WebUpgradeRoute } from '@komova/kmv-host-webserver'
 import {
   API_PATH,
   Config,
@@ -23,8 +23,8 @@ import {
 } from '../src/index.ts'
 import { DEFAULT_MAX_REQUEST_BODY_BYTES } from '../src/http-bridge.ts'
 import { provideBrowserCredentials } from './browser-credentials.ts'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
-import { BrowserAuth } from '@deepseek-ai/dsh-host-authentication-token/src/browser-auth.ts'
+import * as Token from '@komova/kmv-host-authentication-token'
+import { BrowserAuth } from '@komova/kmv-host-authentication-token/src/browser-auth.ts'
 
 /** The Peer an index render speaks for; this listener reads no field of it. */
 const PAGE_PEER = { principal: { kind: 'owner' } } as Parameters<WebServer['renderIndex']>[1]
@@ -307,7 +307,7 @@ describe('connection node half', () => {
     const routes: WebRoute[] = []
     const upgrades: WebUpgradeRoute[] = []
     provideBrowserCredentials(ctx)
-    const fiber = await mountConnection(ctx, { trustedHosts: ['harness.example'] })
+    const fiber = await mountConnection(ctx, { trustedHosts: ['komova.example'] })
     try {
       await fiber.await()
       const connection = ctx.get('connection') as HostConnectionHandle
@@ -388,8 +388,8 @@ describe('connection node half', () => {
   it('reports allowsRemoteAuthorities from validated trustedHosts only', async () => {
     const cases: { trustedHosts: string[]; expected: boolean }[] = [
       { trustedHosts: ['127.0.0.1', 'localhost', '[::1]'], expected: false },
-      { trustedHosts: ['harness.example'], expected: true },
-      { trustedHosts: ['127.0.0.1', 'harness.example'], expected: true },
+      { trustedHosts: ['komova.example'], expected: true },
+      { trustedHosts: ['127.0.0.1', 'komova.example'], expected: true },
     ]
     for (const { trustedHosts, expected } of cases) {
       const deployment = await mounted({ trustedHosts })
@@ -424,7 +424,7 @@ describe('connection node half', () => {
     const ctx = new Context()
     provideBrowserCredentials(ctx)
     ctx.provide('webServer', fakeHttpServer(ctx, routes, upgrades) as WebServer)
-    await expect(mountConnection(ctx, { trustedHosts: ['harness.internal/path'] })).rejects.toThrow(/not a bare host\[:port\] authority/)
+    await expect(mountConnection(ctx, { trustedHosts: ['komova.internal/path'] })).rejects.toThrow(/not a bare host\[:port\] authority/)
     expect(routes).toHaveLength(0)
     expect(upgrades).toHaveLength(0)
   })
@@ -443,7 +443,7 @@ describe('connection node half', () => {
     const { routes, dispose } = await mounted()
     const { response, state } = fakeResponse()
     await routes[0]!.handler(fakeRequest({
-      host: 'harness.example', origin: 'http://harness.example', 'sec-fetch-site': 'same-origin',
+      host: 'komova.example', origin: 'http://komova.example', 'sec-fetch-site': 'same-origin',
     }), response)
     expect(state.status).toBe(403)
     expect(state.body).toBe('forbidden')
@@ -451,22 +451,22 @@ describe('connection node half', () => {
   })
 
   it('requires the same browser session for every method on every trusted authority', async () => {
-    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['harness.example'] })
+    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['komova.example'] })
     const methods = [
       'desktopFiles/open',
       'llm/discoverModels', 'skills/list', 'agentPresets/list',
     ]
     for (const method of methods) {
       const denied = fakeResponse()
-      await routes[0]!.handler(fakeRequest({ host: 'harness.example' }, `${API_PATH}/${method}`), denied.response)
+      await routes[0]!.handler(fakeRequest({ host: 'komova.example' }, `${API_PATH}/${method}`), denied.response)
       expect([method, denied.state.status, denied.state.body]).toEqual([method, 401, 'unauthorized'])
     }
 
-    const cookie = await browserCookie(ctx, 'harness.example')
+    const cookie = await browserCookie(ctx, 'komova.example')
     for (const method of methods) {
       const allowed = fakeResponse()
       await routes[0]!.handler(
-        fakeRequest({ host: 'harness.example', cookie }, `${API_PATH}/${method}`),
+        fakeRequest({ host: 'komova.example', cookie }, `${API_PATH}/${method}`),
         allowed.response,
       )
       expect([method, allowed.state.status]).toEqual([method, 404])
@@ -479,7 +479,7 @@ describe('connection node half', () => {
   })
 
   it('passes loopback and declared-authority requests through to the bridge', async () => {
-    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['harness.example:3080', '192.168.1.5'] })
+    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['komova.example:3080', '192.168.1.5'] })
     // Loopback, no browser markers (curl shape): the fence passes; the carrier
     // answers 404 for a GET unary path — proof the bridge ran.
     const loopback = fakeResponse()
@@ -497,25 +497,25 @@ describe('connection node half', () => {
     // Declared public authority, same-origin browser shape.
     const declared = fakeResponse()
     await routes[0]!.handler(fakeRequest({
-      host: 'harness.example:3080',
-      origin: 'http://harness.example:3080',
+      host: 'komova.example:3080',
+      origin: 'http://komova.example:3080',
       'sec-fetch-site': 'same-origin',
-      cookie: await browserCookie(ctx, 'harness.example:3080'),
+      cookie: await browserCookie(ctx, 'komova.example:3080'),
     }), declared.response)
     expect(declared.state.status).toBe(404)
     await dispose()
   })
 
   it('shares its configured trust and authentication policy with sibling routes', async () => {
-    const { ctx, connection, dispose } = await mounted({ trustedHosts: ['harness.example'] })
+    const { ctx, connection, dispose } = await mounted({ trustedHosts: ['komova.example'] })
     const loopback = fakeRequest({ host: '127.0.0.1:3080' })
-    const declared = fakeRequest({ host: 'harness.example' })
+    const declared = fakeRequest({ host: 'komova.example' })
 
     expect(connection.admit(loopback)).toEqual({ rejection: 401 })
     expect(connection.admit(declared)).toEqual({ rejection: 401 })
     expect(connection.admit(fakeRequest({
-      host: 'harness.example',
-      cookie: await browserCookie(ctx, 'harness.example'),
+      host: 'komova.example',
+      cookie: await browserCookie(ctx, 'komova.example'),
     }))).toHaveProperty('peer')
     await dispose()
   })
@@ -574,7 +574,7 @@ describe('connection node half', () => {
     const routes: WebRoute[] = []
     provideBrowserCredentials(ctx)
     ctx.provide('webServer', fakeHttpServer(ctx, routes, []) as WebServer)
-    const fiber = await mountConnection(ctx, { trustedHosts: ['harness.example'] })
+    const fiber = await mountConnection(ctx, { trustedHosts: ['komova.example'] })
     await fiber.await()
     const connection = ctx.get('connection') as HostConnectionHandle
     const calls: unknown[] = []
@@ -645,8 +645,8 @@ describe('connection node half', () => {
     )
     const declared = fakeResponse()
     await route.handler(fakePost({
-      host: 'harness.example',
-      cookie: await browserCookie(ctx, 'harness.example'),
+      host: 'komova.example',
+      cookie: await browserCookie(ctx, 'komova.example'),
     }, '/api/goals/create', request), declared.response)
     expect(declared.state.status).toBe(200)
     await removeAuthenticated()
@@ -654,7 +654,7 @@ describe('connection node half', () => {
   })
 
   it('admits every trusted, authenticated request as the owner browser Peer and hands each call that Peer', async () => {
-    const { ctx, connection, routes, dispose } = await mounted({ trustedHosts: ['harness.example'] })
+    const { ctx, connection, routes, dispose } = await mounted({ trustedHosts: ['komova.example'] })
     const peers: PeerScope[] = []
     const remove = connection.rpc.intercept(
       '/api',
@@ -703,7 +703,7 @@ describe('connection node half', () => {
     const routes: WebRoute[] = []
     provideBrowserCredentials(ctx)
     ctx.provide('webServer', fakeHttpServer(ctx, routes, []) as WebServer)
-    const fiber = await mountConnection(ctx, { trustedHosts: ['harness.example'] })
+    const fiber = await mountConnection(ctx, { trustedHosts: ['komova.example'] })
     await fiber.await()
     const connection = ctx.get('connection') as HostConnectionHandle
     const remove = connection.rpc.handle('/rpc', async (endpoint) => {
@@ -711,9 +711,9 @@ describe('connection node half', () => {
       return { ok: true, value: null }
     })
     const route = routes.find(candidate => candidate.path === '/rpc')!
-    const harnessHeaders = {
-      host: 'harness.example',
-      cookie: await browserCookie(ctx, 'harness.example'),
+    const komovaHeaders = {
+      host: 'komova.example',
+      cookie: await browserCookie(ctx, 'komova.example'),
     }
 
     const denied = fakeResponse()
@@ -721,11 +721,11 @@ describe('connection node half', () => {
     expect(denied.state).toMatchObject({ status: 403, body: 'forbidden' })
 
     const unauthenticated = fakeResponse()
-    await route.handler(fakePost({ host: 'harness.example' }, '/rpc/goals/create', {}), unauthenticated.response)
+    await route.handler(fakePost({ host: 'komova.example' }, '/rpc/goals/create', {}), unauthenticated.response)
     expect(unauthenticated.state).toMatchObject({ status: 401, body: 'unauthorized' })
 
     const methodMismatch = fakeResponse()
-    await route.handler(fakePost(harnessHeaders, '/rpc/goals/create', {
+    await route.handler(fakePost(komovaHeaders, '/rpc/goals/create', {
       type: 'client-request', rpcId: 'rpc-bad', method: 'other', payload: {},
     }), methodMismatch.response)
     expect(JSON.parse(String(methodMismatch.state.body))).toMatchObject({
@@ -734,12 +734,12 @@ describe('connection node half', () => {
     })
 
     for (const [request, status] of [
-      [fakeRequest(harnessHeaders, '/rpc/goals/create'), 404],
-      [fakePost(harnessHeaders, '/outside/goals/create', {}), 404],
-      [fakePost(harnessHeaders, '/rpc/goals//create', {}), 404],
-      [fakeRawPost(harnessHeaders, '/rpc/goals/create', '{}'), 415],
-      [fakeRawPost({ ...harnessHeaders, 'content-type': 'text/plain' }, '/rpc/goals/create', '{}'), 415],
-      [fakeRawPost({ ...harnessHeaders, 'content-type': 'application/json; charset=utf-8' }, '/rpc/goals/create', '{'), 400],
+      [fakeRequest(komovaHeaders, '/rpc/goals/create'), 404],
+      [fakePost(komovaHeaders, '/outside/goals/create', {}), 404],
+      [fakePost(komovaHeaders, '/rpc/goals//create', {}), 404],
+      [fakeRawPost(komovaHeaders, '/rpc/goals/create', '{}'), 415],
+      [fakeRawPost({ ...komovaHeaders, 'content-type': 'text/plain' }, '/rpc/goals/create', '{}'), 415],
+      [fakeRawPost({ ...komovaHeaders, 'content-type': 'application/json; charset=utf-8' }, '/rpc/goals/create', '{'), 400],
     ] as const) {
       const response = fakeResponse()
       await route.handler(request, response.response)
@@ -752,7 +752,7 @@ describe('connection node half', () => {
       [null, 'invalid-request'],
     ] as const) {
       const response = fakeResponse()
-      await route.handler(fakePost(harnessHeaders, '/rpc/goals/create', body), response.response)
+      await route.handler(fakePost(komovaHeaders, '/rpc/goals/create', body), response.response)
       expect(JSON.parse(String(response.state.body))).toMatchObject({
         rpcId,
         result: { ok: false, error: { code: 'gateway/bad-request' } },
@@ -760,7 +760,7 @@ describe('connection node half', () => {
     }
 
     const failed = fakeResponse()
-    await route.handler(fakePost(harnessHeaders, '/rpc/fail', {
+    await route.handler(fakePost(komovaHeaders, '/rpc/fail', {
       type: 'client-request', rpcId: 'rpc-fail', method: 'fail', payload: {},
     }), failed.response)
     expect(failed.state).toMatchObject({ status: 500, body: 'handler failure: Error: handler broke' })
@@ -1039,7 +1039,7 @@ describe('connection node half over a real HTTP server', () => {
   it('requires authentication uniformly over a real HTTP request', async () => {
     // A real IncomingMessage pins the exploit boundary: a client-controlled
     // Host naming loopback passes the rebinding fence but never authenticates.
-    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['harness.example'] })
+    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['komova.example'] })
     const { port, close } = await serve(routes)
     try {
       const methods = [
@@ -1051,13 +1051,13 @@ describe('connection node half over a real HTTP server', () => {
       ]
       for (const method of methods) {
         expect([method, await call(port, method, 'localhost')]).toEqual([method, 401])
-        expect([method, await call(port, method, 'harness.example')]).toEqual([method, 401])
+        expect([method, await call(port, method, 'komova.example')]).toEqual([method, 401])
       }
       expect(await call(port, 'settings/openSettingsDocument', 'other.example')).toBe(403)
 
-      const declaredCookie = await browserCookie(ctx, 'harness.example')
+      const declaredCookie = await browserCookie(ctx, 'komova.example')
       for (const method of methods) {
-        expect([method, await call(port, method, 'harness.example', declaredCookie)]).toEqual([method, 404])
+        expect([method, await call(port, method, 'komova.example', declaredCookie)]).toEqual([method, 404])
       }
       const loopbackAuthority = `127.0.0.1:${String(port)}`
       expect(await call(

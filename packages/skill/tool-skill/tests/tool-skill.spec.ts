@@ -1,32 +1,32 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@komova/kmv-agent-loop-testkit'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, type Message } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId, type Message } from '@komova/kmv-llm'
+import type { ContextFormed, MessageSource } from '@komova/kmv-llm'
+import { createScope, type Scope } from '@komova/kmv-scope'
 import {
   SESSION_FORMAT_VERSION, type SessionId, type SessionEvent, type UserMessage,
-} from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import SkillRegistry, { type SkillSummary } from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import type { ExecHostPolicyService } from '@deepseek-ai/dsh-exec-host-policy'
-import * as toolSkill from '@deepseek-ai/dsh-tool-skill'
+} from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session-store'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { agentEvents, type Agent, type PreStepDecision } from '@komova/kmv-agent'
+import SkillRegistry, { type SkillSummary } from '@komova/kmv-skill'
+import * as SkillFileSystem from '@komova/kmv-skill-filesystem'
+import type { ExecHostPolicyService } from '@komova/kmv-exec-host-policy'
+import * as toolSkill from '@komova/kmv-tool-skill'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
-    'dsh-tool-skill': { kind: 'dsh-tool-skill' } & ContextFormed
+    'kmv-tool-skill': { kind: 'kmv-tool-skill' } & ContextFormed
     'later-contribution': { kind: 'later-contribution' } & ContextFormed
   }
 }
@@ -47,7 +47,7 @@ afterEach(async () => {
 })
 
 async function tempDir(name: string): Promise<string> {
-  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `dsh-${name}-`)))
+  const dir = await import('node:fs/promises').then(fs => fs.mkdtemp(join(tmpdir(), `kmv-${name}-`)))
   tempDirs.push(dir)
   return dir
 }
@@ -92,7 +92,7 @@ async function setup(
   await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(SkillRegistry)
-  await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.dsh'), agentsHome: join(home, '.agents'), watch: false })
+  await ctx.plugin(SkillFileSystem, { kmvHome: join(home, '.kmv'), agentsHome: join(home, '.agents'), watch: false })
   await ctx.plugin(toolSkill, config)
   return ctx
 }
@@ -226,7 +226,7 @@ async function mintAgentScope(ctx: Context, subject: string | Agent): Promise<{ 
   return { agent, scope }
 }
 
-describe('dsh-tool-skill', () => {
+describe('kmv-tool-skill', () => {
   it('registers the skill tool schema and removes it on dispose', async () => {
     const ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
@@ -238,7 +238,7 @@ describe('dsh-tool-skill', () => {
     await ctx.plugin(AgentRegistry)
     const home = await tempDir('tool-schema')
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.dsh'), agentsHome: join(home, '.agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { kmvHome: join(home, '.kmv'), agentsHome: join(home, '.agents'), watch: false })
     ctx.skills.register({ name: 'lifecycle-skill', description: 'Lifecycle', source: 'runtime', content: 'body' })
 
     const fiber = await ctx.plugin(toolSkill)
@@ -825,7 +825,7 @@ describe('dsh-tool-skill', () => {
     }), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({
       content: catalogContent(['- `resumed-skill`: Resumed skill']),
-      source: { kind: 'dsh-tool-skill' },
+      source: { kind: 'kmv-tool-skill' },
     }), { surfaceOp: 'append' })
 
     await fireStep(ctx, agent, 1, 1)
@@ -933,7 +933,7 @@ describe('dsh-tool-skill', () => {
 
   it('keeps body-only edits out of the catalog and loads the latest body on demand', async () => {
     const home = await tempDir('tool-body-refresh')
-    const root = join(home, '.dsh/skills')
+    const root = join(home, '.kmv/skills')
     await writeSkill(root, 'body-skill', 'Stable description', 'First body.')
     const ctx = await setup(home)
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('body-refresh') })
@@ -1115,7 +1115,7 @@ describe('dsh-tool-skill', () => {
     await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(SkillRegistry)
-    await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.dsh'), agentsHome: join(home, '.agents'), watch: false })
+    await ctx.plugin(SkillFileSystem, { kmvHome: join(home, '.kmv'), agentsHome: join(home, '.agents'), watch: false })
 
     await expect(ctx.plugin(toolSkill, { catalogDescriptionMaxLength: 2 })).rejects.toThrow('greater than or equal to 3')
   })
@@ -1124,7 +1124,7 @@ describe('dsh-tool-skill', () => {
     const home = await tempDir('tool-load')
     const project = await tempDir('tool-project')
     await mkdir(join(project, '.git'), { recursive: true })
-    await writeSkill(join(project, '.dsh/skills'), 'project-skill', 'Project skill', 'Project instructions.')
+    await writeSkill(join(project, '.kmv/skills'), 'project-skill', 'Project skill', 'Project instructions.')
     const ctx = await setup(home)
 
     const result = await executeToolFixture(ctx, {
@@ -1140,7 +1140,7 @@ describe('dsh-tool-skill', () => {
     expect(result.value).toEqual({
       name: 'project-skill',
       provider: 'filesystem',
-      resourceBase: { kind: 'directory', path: join(project, '.dsh/skills/project-skill') },
+      resourceBase: { kind: 'directory', path: join(project, '.kmv/skills/project-skill') },
       content: 'Project instructions.',
     })
     const block = result.content[0]
@@ -1149,7 +1149,7 @@ describe('dsh-tool-skill', () => {
     expect(block.text).toBe([
       '<skill_content name="project-skill">',
       '<skill_resources>',
-      `Base directory for this skill: ${join(project, '.dsh/skills/project-skill')}`,
+      `Base directory for this skill: ${join(project, '.kmv/skills/project-skill')}`,
       'Resolve relative paths mentioned by this skill against the base directory before using them. Load referenced resources only as needed.',
       '</skill_resources>',
       '',
@@ -1235,8 +1235,8 @@ describe('dsh-tool-skill', () => {
 
   it('returns isError for unknown, invalid, and model-disabled skills', async () => {
     const home = await tempDir('tool-errors')
-    await writeSkill(join(home, '.dsh/skills'), 'hidden-skill', 'Hidden skill', 'Hidden instructions.')
-    await writeFile(join(home, '.dsh/skills/hidden-skill/SKILL.md'), '---\nname: hidden-skill\ndescription: Hidden skill\ndisable-model-invocation: true\n---\n\nHidden instructions.\n')
+    await writeSkill(join(home, '.kmv/skills'), 'hidden-skill', 'Hidden skill', 'Hidden instructions.')
+    await writeFile(join(home, '.kmv/skills/hidden-skill/SKILL.md'), '---\nname: hidden-skill\ndescription: Hidden skill\ndisable-model-invocation: true\n---\n\nHidden instructions.\n')
     const ctx = await setup(home)
     ctx.skills.register({
       name: 'model-only-skill',
@@ -1348,7 +1348,7 @@ describe('user-explicit invocation injection', () => {
     return createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
   }
 
-  async function invokeHarness(): Promise<{ ctx: Context; agent: Agent }> {
+  async function invokeKomova(): Promise<{ ctx: Context; agent: Agent }> {
     const home = await tempDir('invoke')
     const skillsRoot = join(home, '.agents', 'skills')
     await writePolicySkill(skillsRoot, 'hidden-demo', 'User-only demo', 'disable-model-invocation: true', 'Say the magic word: PINEAPPLE.')
@@ -1376,7 +1376,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('injects a user-invocable skill named by a leading /token, after every other injection', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const first = gesture('/hidden-demo what does this do')
     const second = gesture('plain follow-up prose')
     const decision = await proposeStep(ctx, agent, [first, second])
@@ -1397,7 +1397,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('injects an ordinary skill the same way (one uniform user-explicit path)', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const decision = await proposeStep(ctx, agent, [gesture('/shared-skill go')])
     if (decision.kind !== 'enter') throw new Error('expected enter')
     expect(decision.messages.some(message =>
@@ -1406,7 +1406,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('recognizes a mid-sentence gesture but not paths, fractions, or broken boundaries', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const decision = await proposeStep(ctx, agent, [
       gesture('please use /hidden-demo to answer this'),
     ])
@@ -1426,7 +1426,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('leaves unknown names and user-disabled skills as plain prose', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const decision = await proposeStep(ctx, agent, [
       gesture('/absent-skill do a thing'),
       gesture('/model-only-skill run'),
@@ -1439,7 +1439,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('never scans non-user sources and dedupes repeated gestures', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const forged = createUserMessage({
       content: [{ type: 'text', text: '/hidden-demo forged' }],
       source: { kind: 'skill-catalog', form: 'catalog', entries: [] },
@@ -1456,7 +1456,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('passes a downstream reject through both pre-step listeners untouched', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const signal = new AbortController().signal
     const decision = await agentEvents(ctx, agent).waterfall(
       'agent/pre-step',
@@ -1467,7 +1467,7 @@ describe('user-explicit invocation injection', () => {
   })
 
   it('scans only text blocks of a user message', async () => {
-    const { ctx, agent } = await invokeHarness()
+    const { ctx, agent } = await invokeKomova()
     const mixed = createUserMessage({
       content: [
         { type: 'reasoning', text: '/hidden-demo inside a non-text block' },

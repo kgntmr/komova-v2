@@ -1,8 +1,8 @@
-import { Context } from '@deepseek-ai/cordis'
-import * as ProgressUpdates from '@deepseek-ai/dsh-progress-updates'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@komova/cordis'
+import * as ProgressUpdates from '@komova/kmv-progress-updates'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
 import { expect, it } from 'vitest'
 
 it('adds progress guidance while the plugin is mounted', async () => {

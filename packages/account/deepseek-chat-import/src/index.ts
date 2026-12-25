@@ -1,26 +1,26 @@
 /**
  * Host plugin importing a DeepSeek chat export (chat.deepseek.com
- * `deepseek_data-*.zip`) as stored DSH Sessions in a chosen Workspace. The
+ * `deepseek_data-*.zip`) as stored Komova Sessions in a chosen Workspace. The
  * browser uploads the archive, or the Host obtains it from the signed-in
- * DeepSeek account. The archive is staged in an unnamed file of the staging
+ * Komova account. The archive is staged in an unnamed file of the staging
  * directory while it is imported.
- * @module @deepseek-ai/dsh-deepseek-chat-import
+ * @module @komova/kmv-deepseek-chat-import
  */
 
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import { principalOf, Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import type {} from '@deepseek-ai/dsh-session-data'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import type {} from '@deepseek-ai/dsh-workspace'
-import type { EnvironmentStore, Workspace, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+import type { Context } from '@komova/cordis'
+import Schema from '@komova/schemastery'
+import { principalOf, Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-attachment'
+import type {} from '@komova/kmv-client-connection'
+import type {} from '@komova/kmv-komova-account'
+import type {} from '@komova/kmv-session-data'
+import type {} from '@komova/kmv-session-persistence'
+import type {} from '@komova/kmv-workspace'
+import type { EnvironmentStore, Workspace, WorkspaceId } from '@komova/kmv-workspace/types'
 import { importDeepseekChatExport } from './importer.ts'
 import type { DeepseekChatImportWorkspace } from './importer.ts'
 import { ACCOUNT_PATH, UPLOAD_PATH } from './protocol.ts'
@@ -77,7 +77,7 @@ function importTarget(environments: EnvironmentStore, workspace: Workspace | und
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Import routes and Remote limits of the DeepSeek chat export importer. */
     deepseekChatImport: DeepseekChatImportService
@@ -94,7 +94,7 @@ export default class DeepseekChatImportService extends TypertRemoteService {
     maxUploadBytes: Schema.natural().min(1).default(5 * 1024 * 1024 * 1024)
       .description('Largest export archive, in bytes, one upload or account download may carry.'),
     // The system temporary directory can be memory-backed, so the shipped composition names a directory on disk.
-    stagingDirectory: Schema.string().default(join(tmpdir(), 'dsh-deepseek-chat-import'))
+    stagingDirectory: Schema.string().default(join(tmpdir(), 'kmv-deepseek-chat-import'))
       .description('Directory an archive is staged in while it is imported; it needs free space for one archive of maxUploadBytes. '
         + 'The staged file has no name, and its bytes are freed when the import ends or the Host process exits.'),
     maxEntryBytes: Schema.natural().min(1).default(256 * 1024 * 1024)
@@ -146,7 +146,7 @@ export default class DeepseekChatImportService extends TypertRemoteService {
         fetch: createAccountRoute({
           ...handler,
           // The account service is optional and may be replaced, so each request reads the one mounted now.
-          account: () => ctx.get('deepseekAccount'),
+          account: () => ctx.get('komovaAccount'),
           pollIntervalMs: config.exportPollIntervalMs,
           waitTimeoutMs: config.exportWaitTimeoutMs,
         }),
@@ -165,7 +165,7 @@ export default class DeepseekChatImportService extends TypertRemoteService {
    * may import, so every other principal is refused.
    * @param signal - Client cancellation or Remote withdrawal.
    * @returns the largest accepted archive size, the most Sessions one import writes, and whether the Host can import
-   * from the DeepSeek account.
+   * from the Komova account.
    * @throws {RemoteError} `deepseekChatImport/owner-only` for a caller that is not the owner.
    */
   @Remote
@@ -177,7 +177,7 @@ export default class DeepseekChatImportService extends TypertRemoteService {
     return {
       maxUploadBytes: this.config.maxUploadBytes,
       maxSessions: this.config.maxSessions,
-      account: this.ctx.get('deepseekAccount') !== undefined,
+      account: this.ctx.get('komovaAccount') !== undefined,
     }
   }
 

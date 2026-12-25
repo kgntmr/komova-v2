@@ -1,16 +1,16 @@
 /** Array-backed Session data and its integration with Session construction. */
-import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context, symbols } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import { Context, symbols } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, Session as SessionInterface, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { CheckSessionLogResult, Session as SessionInterface, SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
 import {
   appendInheritedSeedMarker, ArraySessionData, buildForkCreation, ReadonlyArraySessionData, SESSION_DATA_READONLY,
   SESSION_DATA_SERVICE_UNAVAILABLE, SessionDataService,
-} from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
+} from '@komova/kmv-session-data'
+import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@komova/kmv-session-data'
+import SessionStore, { Session } from '@komova/kmv-session-store'
 
 const id = (raw: string): SessionId => brandString<SessionId>(raw)
 
@@ -98,7 +98,7 @@ describe('ArraySessionData', () => {
     expect(ctx.get('sessionData')).toBeUndefined()
     // The retained instance still answers, but it has expired with its plugin.
     const expired = {
-      name: 'HarnessError',
+      name: 'KomovaError',
       code: SESSION_DATA_SERVICE_UNAVAILABLE,
       message: 'session "unresolved" data needs a live "sessionData" service; this one has unloaded',
     }
@@ -196,7 +196,7 @@ describe('ArraySessionData', () => {
     const full = readonly.snapshotEvents()
     expect(eventCount(readonly)).toBe(2)
     expect(() => { readonly.append(turn(2)) }).toThrow(expect.objectContaining({
-      name: 'HarnessError', code: SESSION_DATA_READONLY, message: 'session "read-only" data is read-only',
+      name: 'KomovaError', code: SESSION_DATA_READONLY, message: 'session "read-only" data is read-only',
     }))
     expect(() => { readonly.append([]) }).toThrow(expect.objectContaining({ code: SESSION_DATA_READONLY }))
     expect(readonly.seq).toBe(2)

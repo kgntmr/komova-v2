@@ -4,15 +4,15 @@
  */
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import type { ProfileContext } from '@komova/kmv-app-boot'
+import { renderContextSections } from '@komova/kmv-system-prompt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cliPathContextText } from '@deepseek-ai/dsh-cli-account/src/context.ts'
+import { cliPathContextText } from '@komova/kmv-cli-account/src/context.ts'
 import * as Dingtalk from '../src/index.ts'
 import { DINGTALK_PACKAGE } from '../src/presentation.ts'
 import { DWS_RELEASE, executableFileName } from '../src/release.ts'
-import { closeHost, createHost, type DingtalkHost, type ScriptedSubprocess } from './harness.ts'
+import { closeHost, createHost, type DingtalkHost, type ScriptedSubprocess } from './komova.ts'
 
 /** `binDir` and `skillsDir` download nothing, so the release prefix is never requested. */
 const CONFIG = { releaseUrls: ['https://releases.invalid/download'], releaseTimeoutMs: 5_000 }
@@ -41,8 +41,8 @@ describe('DingTalk plugin', () => {
     expect(catalog.map(skill => `${skill.provider}/${skill.source}/${skill.name}`)).toEqual(['dingtalk/bundled/dingtalk'])
 
     const entry = await ctx.skills.get('dingtalk')
-    expect(entry?.content).toContain('`dws` 由钉钉插件下载，按当前 runtime context 给出的绝对路径运行，不要直接按名称运行')
-    expect(entry?.content).toContain('不要运行 `dws skill setup`')
+    expect(entry?.content).toContain('`dws` 由DingTalkPluginsDownload，按当前 runtime context 给出的绝对路径Run，不要直接按NameRun')
+    expect(entry?.content).toContain('不要Run `dws skill setup`')
     expect(entry?.resourceBase?.kind).toBe('directory')
     const base = entry?.resourceBase?.kind === 'directory' ? entry.resourceBase.path : ''
     expect(base).toMatch(/[\\/]cache[\\/]dingtalk[\\/]skill-[0-9a-f]{16}[\\/]dingtalk$/u)

@@ -1,20 +1,20 @@
 /**
- * `@deepseek-ai/dsh-im` — platform-neutral IM host. The core stores admitted messages, runs the `im/message`
+ * `@komova/kmv-im` — platform-neutral IM host. The core stores admitted messages, runs the `im/message`
  * waterfall, hosts sessions, publishes outbound messages with durable receipts, tracks session turn activity, and
  * drives output renderers. It never renders platform output itself: routing strategies, session commands, and output
  * renderers are separate plugins; the dispatchers (a rule's `dispatch`) only receive what
  * every routing listener passed on. Plugins add admission rules at run time through `ctx.im.sources.provide`.
  */
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { PlatformError, toText } from '@deepseek-ai/cordis-plugin-im-core'
+import { Service, type Context } from '@komova/cordis'
+import { PlatformError, toText } from '@komova/cordis-plugin-im-core'
 import type {
   Bot, ChatRef, Fragment, MembersPage, SendResult, StreamOptions,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import type {} from '@deepseek-ai/dsh-storage-domain'
+} from '@komova/cordis-plugin-im-core'
+import type { UserMessage } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-attachment'
+import type {} from '@komova/kmv-session-persistence'
+import type {} from '@komova/kmv-storage-domain'
 import type {
   ImApi, ImChat, ImChatKey, ImConfig, ImFormatOptions, ImHistory, ImMarkdownApi, ImMessage, ImMessageEvent,
   ImMessageStream, ImResolveChatRequest, ImSendOptions, ImSendResult, ImSessionRecord, ImSourceConfig, ImStatus,
@@ -42,7 +42,7 @@ export type * from './api.ts'
 export { ImError } from './error.ts'
 export type { ImMediaFileItem, ImMediaItem, ImMediaKind, ImMediaRef } from './media.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Durable IM intake, the `im/message` waterfall, hosted sessions, outbound publication, and output renderers. */
     im: ImService
@@ -55,7 +55,7 @@ interface Composition {
 }
 
 /**
- * The Loader of a context, when one composed it. `dsh-im` does not depend on the Loader package, so the service is
+ * The Loader of a context, when one composed it. `kmv-im` does not depend on the Loader package, so the service is
  * looked up by name and recognised by the one method it needs.
  * @param ctx - the context the IM host runs in.
  * @returns the Loader, or undefined for a context composed by hand.

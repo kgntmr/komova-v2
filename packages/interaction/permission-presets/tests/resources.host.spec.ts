@@ -1,11 +1,11 @@
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import type { InvocationDescriptor } from '@deepseek-ai/dsh-typert-protocol'
-import { AUTO_PRESET, type PermissionPresetSetRequest } from '@deepseek-ai/dsh-permission-presets'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { brandString } from '@komova/kmv-brand'
+import { Context } from '@komova/cordis'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
+import type { InvocationDescriptor } from '@komova/kmv-typert-protocol'
+import { AUTO_PRESET, type PermissionPresetSetRequest } from '@komova/kmv-permission-presets'
+import { type SessionId } from '@komova/kmv-session'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { callResources } from '../../../api/gateway/src/access.ts'
 import { resolveSessionResource } from '../../../api/session-controller/src/session-resource.ts'
@@ -20,7 +20,7 @@ async function mounted(): Promise<Context> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(TypertRegistry)
   ctx.provide('shell', {
     sandboxMode: 'workspace-write',
@@ -36,7 +36,7 @@ async function mounted(): Promise<Context> {
 /**
  * Install the Session Controller's own `session` resource default with the
  * resolver it registers. Mounting the whole Session Controller would drag its
- * entire dependency web into this harness, while this registration is the one
+ * entire dependency web into this Komova instance, while this registration is the one
  * Host-side step that names the resource; the controller's own suite covers
  * the rest of it.
  * @param ctx - context holding the live Typert registry.

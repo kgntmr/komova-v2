@@ -1,11 +1,11 @@
 /** The `cua-session-apps` resource: the live applications a Session operated on through Computer Use. */
-import type { ResourceProvider } from '@deepseek-ai/dsh-client-resources/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { ResourceProvider } from '@komova/kmv-client-resources/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError, remoteErrorOf } from '@komova/kmv-typert-protocol'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
 import type { CuaSessionApp } from '../access-types.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface ResourceProtocolMap {
     /**
      * Live applications a Session operated on through Computer Use. Addresses come from
@@ -15,7 +15,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-const PREFIX = 'dsh-resource://cua-session-apps/'
+const PREFIX = 'kmv-resource://cua-session-apps/'
 
 /**
  * Address of one Session's live Computer Use applications.

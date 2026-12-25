@@ -230,10 +230,10 @@ it.each(['primary', 'secondary'] as const)('reports non-dismiss %s actions and k
   const onOpenAccount = vi.fn()
   const onCtaClicked = vi.fn()
   const content = (chinese: boolean) => notification('notice', {
-    title: chinese ? '产品公告' : 'Product news', body: chinese ? '新功能已上线' : 'New features',
+    title: chinese ? 'Product公告' : 'Product news', body: chinese ? '新功能已上线' : 'New features',
     actions: [
-      { label: chinese ? '查看余额' : 'View balance', style, target: { type: 'app_route', name: 'account' } },
-      { label: chinese ? '知道了' : 'Got it', style, target: { type: 'dismiss' } },
+      { label: chinese ? 'Inspect余额' : 'View balance', style, target: { type: 'app_route', name: 'account' } },
+      { label: 'Got it', style, target: { type: 'dismiss' } },
     ],
   })
   const tree = (chinese: boolean) => <>
@@ -249,11 +249,11 @@ it.each(['primary', 'secondary'] as const)('reports non-dismiss %s actions and k
   expect(onCtaClicked).toHaveBeenCalledExactlyOnceWith('notice')
   expect(onDismiss).not.toHaveBeenCalled()
   view.rerender(tree(true))
-  expect(screen.getByRole('button', { name: '查看余额' })).toBe(button)
+  expect(screen.getByRole('button', { name: 'Inspect余额' })).toBe(button)
   expect(document.activeElement).toBe(button)
   await presentFrames()
   expect(onShown).toHaveBeenCalledExactlyOnceWith('notice')
-  fireEvent.click(screen.getByRole('button', { name: '知道了' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
   expect(onDismiss).toHaveBeenCalledExactlyOnceWith('notice')
   expect(onCtaClicked).toHaveBeenCalledOnce()
 })

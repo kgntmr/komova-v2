@@ -1,5 +1,5 @@
-import { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
-import type { ChangeRequestSnapshot, ForgeFailure, ForgeReviewData } from '@deepseek-ai/dsh-experimental-forge'
+import { changeRequestKey } from '@komova/kmv-experimental-forge'
+import type { ChangeRequestSnapshot, ForgeFailure, ForgeReviewData } from '@komova/kmv-experimental-forge'
 import { describe, expect, it } from 'vitest'
 import { GlabMissingError } from '../src/glab.ts'
 import type { GlabOutput } from '../src/glab.ts'
@@ -566,7 +566,7 @@ describe('GitLab provider writes', () => {
     })
     await expect(subject.rerunChecks(merge(6), { headSha: sha('a') }, signal)).resolves.toBeUndefined()
     await expect(subject.requestReviews(merge(6), { reviewers: [{ kind: 'user', login: 'zhou' }] }, signal)).resolves.toBeUndefined()
-    await expect(subject.reviewerCandidates(merge(6), 'zh', signal)).resolves.toEqual([{ login: 'zhou', name: 'Zhou', avatarUrl: null, suggested: false }])
+    await expect(subject.reviewerCandidates(merge(6), 'en', signal)).resolves.toEqual([{ login: 'zhou', name: 'Zhou', avatarUrl: null, suggested: false }])
     await expect(subject.updateBranch(merge(6), { method: 'rebase', headSha: sha('a') }, signal)).resolves.toBeUndefined()
     expect(calls.filter(call => call.args.includes('-X')).map(call => call.args.slice(3, 6))).toEqual([
       ['-X', 'POST', 'projects/group%2Fsub%2Fapp/pipelines/77/retry'], ['-X', 'PUT', `${mrPath(6)}/rebase`],

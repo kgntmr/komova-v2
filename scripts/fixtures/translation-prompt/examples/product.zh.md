@@ -2,7 +2,7 @@
 
 [English](product.md) | 中文
 
-Acme Agent 是一款开源 agent harness（智能体框架），用于自动化仓库日常事务。
+Acme Agent 是一款开源 agent app（智能体框架），用于自动化仓库日常事务。
 
 本段包含供示例使用的中性占位文本。
 

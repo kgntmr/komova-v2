@@ -1,19 +1,19 @@
-import { createUserMessage, expandAssistantStream } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, expandAssistantStream } from '@komova/kmv-llm'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import type { MockLlmBehavior, MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import type { MockLlmBehavior, MockLlmServer } from '@komova/kmv-llm-mock-server'
+import { startMockLlmServer } from '@komova/kmv-llm-mock-server'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import * as Retry from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { brandString } from '@komova/kmv-brand'
 
 let context: Context | undefined
 const servers: Promise<MockLlmServer>[] = []
@@ -48,14 +48,14 @@ function start(
   return server
 }
 
-async function harness(
+async function komova(
   baseURL: string,
   options: { streamIdleTimeoutMs?: number; initialDelayMs?: number } = {},
 ): Promise<Context> {
   vi.stubEnv('DEEPSEEK_API_KEY', 'mock-key')
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(LlmDeepSeek, {
     baseURL,
     streamIdleTimeoutMs: options.streamIdleTimeoutMs ?? 1_000,
@@ -104,7 +104,7 @@ async function unusedPort(): Promise<number> {
 describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
   it('recovers from a true refused connection after the endpoint starts during backoff', async () => {
     const port = await unusedPort()
-    context = await harness(`http://127.0.0.1:${port}`, { initialDelayMs: 100 })
+    context = await komova(`http://127.0.0.1:${port}`, { initialDelayMs: 100 })
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-refused'), {
       provider: 'deepseek-official',
       model: 'mock-model',
@@ -139,7 +139,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
       disconnectDelayMs: 20,
       successText: 'recovered response',
     })
-    context = await harness(server.baseURL)
+    context = await komova(server.baseURL)
     const agent = await context.agentLoop.create(brandString<SessionId>(`wire-${behavior}`), {
       provider: 'deepseek-official',
       model: 'mock-model',
@@ -170,7 +170,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
       apiKey: 'mock-key',
       successText: 'recovered from empty',
     })
-    context = await harness(server.baseURL)
+    context = await komova(server.baseURL)
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-empty'), {
       provider: 'deepseek-official',
       model: 'mock-model',
@@ -198,7 +198,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
       partialText: 'discarded clean eof',
       chunkSize: 100,
     })
-    context = await harness(server.baseURL)
+    context = await komova(server.baseURL)
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-partial-eof'), {
       provider: 'deepseek-official',
       model: 'mock-model',
@@ -245,7 +245,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
     phase = 'mounting context'
     // This crosses the real HTTP idle timer, so leave scheduler slack between
     // the stalled attempt and the mock server's immediate successful response.
-    context = await harness(server.baseURL, { streamIdleTimeoutMs: 1_000 })
+    context = await komova(server.baseURL, { streamIdleTimeoutMs: 1_000 })
     phase = 'creating agent'
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-stall'), {
       provider: 'deepseek-official',
@@ -281,7 +281,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
         { status: 200, headers: { 'content-type': 'text/event-stream' } },
       ))
     })
-    context = await harness(server.baseURL, { streamIdleTimeoutMs: 1_000 })
+    context = await komova(server.baseURL, { streamIdleTimeoutMs: 1_000 })
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-ignored-abort'), {
       provider: 'deepseek-official',
       model: 'mock-model',
@@ -300,7 +300,7 @@ describe('bounded retry through the real DeepSeek HTTP/SSE adapter', () => {
     const server = await start(['connection_reset', 'connection_reset', 'connection_reset'], {
       apiKey: 'mock-key',
     })
-    context = await harness(server.baseURL)
+    context = await komova(server.baseURL)
     const agent = await context.agentLoop.create(brandString<SessionId>('wire-exhausted'), {
       provider: 'deepseek-official',
       model: 'mock-model',

@@ -1,7 +1,7 @@
 /** Real client plugin fixture: settings slot separator combinations. */
 window.__ModuleLoader__.load({
   id: "@fixture/settings-slots-grouped",
-  meta() { return { stylesheets: { "repro.css": { text: () => ".slot-repro-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }\n.slot-repro-copy { min-width: 0; }\n.slot-repro-detail { font-size: 12px; color: var(--dsw-alias-label-secondary); }\n.slot-repro-bordered { border-bottom: 0.5px solid var(--dsw-alias-border-l2); }\n.slot-repro-internal { border-top: 0.5px solid var(--dsw-alias-border-l2); }" } } } },
+  meta() { return { stylesheets: { "repro.css": { text: () => ".slot-repro-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; font-size: 14px; line-height: 22px; color: var(--kmw-alias-label-primary); }\n.slot-repro-copy { min-width: 0; }\n.slot-repro-detail { font-size: 12px; color: var(--kmw-alias-label-secondary); }\n.slot-repro-bordered { border-bottom: 0.5px solid var(--kmw-alias-border-l2); }\n.slot-repro-internal { border-top: 0.5px solid var(--kmw-alias-border-l2); }" } } } },
   factory(require) {
     const React = require("react")
     const h = React.createElement

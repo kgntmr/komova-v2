@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, LoggerLevel } from '@deepseek-ai/cordis'
+import { Context, LoggerLevel } from '@komova/cordis'
 import DeepSeekLlmApiExtensionRegistry from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-deepseek-llm-api-extensions/types' {
+declare module '@komova/kmv-deepseek-llm-api-extensions/types' {
   interface DeepSeekLlmApiExtensionMap {
     test_alpha: { readonly value: string }
     test_beta: readonly number[]
@@ -22,7 +22,7 @@ afterEach(async () => {
   await Promise.all(contexts.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-async function harness(): Promise<Context> {
+async function komova(): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
@@ -31,7 +31,7 @@ async function harness(): Promise<Context> {
 
 describe('DeepSeekLlmApiExtensionRegistry', () => {
   it('prepares detached fields and accepts every provider exactly once', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const first = vi.fn()
     const second = vi.fn()
     const mutable = { value: 'original' }
@@ -60,7 +60,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('preserves the prepared result as an acceptance method receiver', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const result = {
       value: { value: 'receiver' },
       accepted: 0,
@@ -76,7 +76,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('rejects duplicate fields and releases ownership with the registering fiber', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = ctx.extend()
     const dispose = owner.deepseekLlmApiExtensions.register('test_alpha', {
       prepare: () => ({ value: { value: 'one' } }),
@@ -94,7 +94,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('settles every acceptance callback before reporting one or several failures', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const later = vi.fn()
     ctx.deepseekLlmApiExtensions.register('test_alpha', {
       prepare: () => ({
@@ -116,7 +116,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('reports a single acceptance failure verbatim and omits an undefined contribution', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const failure = new Error('single failure')
     ctx.deepseekLlmApiExtensions.register('test_alpha', {
       prepare: () => ({ value: { value: 'x' }, accept: () => { throw failure } }),
@@ -128,7 +128,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('rejects invalid field names and omits a failing field, warning once', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warnings: unknown[][] = []
     ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
     expect(() => ctx.deepseekLlmApiExtensions.register('' as 'test_alpha', {
@@ -151,7 +151,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   })
 
   it('stops waiting for a provider that ignores request cancellation', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const controller = new AbortController()
     const started = Promise.withResolvers<undefined>()
     ctx.deepseekLlmApiExtensions.register('test_alpha', {
@@ -171,7 +171,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
   }, 500)
 
   it('does not log a provider failure caused by request cancellation', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warnings: unknown[][] = []
     ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
     const controller = new AbortController()
@@ -190,7 +190,7 @@ describe('DeepSeekLlmApiExtensionRegistry', () => {
 
 describe('DeepSeekLlmApiExtensionRegistry headers', () => {
   it('computes registered headers per request and releases ownership with the registering fiber', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = ctx.extend()
     const dispose = owner.deepseekLlmApiExtensions.registerHeader('x-deepseek-harness-test-alpha', { value: request => request.sessionId })
     ctx.deepseekLlmApiExtensions.registerHeader('x-deepseek-harness-test-beta', {
@@ -210,10 +210,10 @@ describe('DeepSeekLlmApiExtensionRegistry headers', () => {
   })
 
   it.each([
-    'x-dsh-session-type', 'x-dsh-auth-token', 'x-deepseek-harness-', 'X-Deepseek-Harness-Test',
+    'x-kmv-session-type', 'x-dsh-auth-token', 'x-deepseek-harness-', 'X-Deepseek-Harness-Test',
     'x-deepseek-harness-test-', 'x-deepseek-harness-test--alpha', 'x-deepseek-harness-test_alpha',
   ])('rejects the malformed header name %j', async (name) => {
-    const ctx = await harness()
+    const ctx = await komova()
     expect(() => ctx.deepseekLlmApiExtensions.registerHeader(name as 'x-deepseek-harness-test-alpha', { value: () => 'x' }))
       .toThrow(/must be a lowercase x-deepseek-harness- name/)
   })
@@ -221,13 +221,13 @@ describe('DeepSeekLlmApiExtensionRegistry headers', () => {
   it.each([
     'x-deepseek-harness-user-id', 'x-deepseek-harness-session-id', 'x-deepseek-harness-compact',
   ])('reserves the built-in header %s at registration', async (name) => {
-    const ctx = await harness()
+    const ctx = await komova()
     expect(() => ctx.deepseekLlmApiExtensions.registerHeader(name as 'x-deepseek-harness-test-alpha', { value: () => 'x' }))
       .toThrow(/reserved by the adapter/)
   })
 
   it('omits a failing header or a value HTTP cannot carry verbatim, warning once per header', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warnings: unknown[][] = []
     ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
     const failure = new Error('header failed')

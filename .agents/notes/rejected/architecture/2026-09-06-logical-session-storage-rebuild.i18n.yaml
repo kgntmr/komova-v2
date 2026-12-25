@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/architecture/2026-09-06-logical-session-storage-rebuild.md
 /agent-note-logical-session-and-storage-rebuild:
-  en: 5dfc8933423f8b9d
-  zh: be42d4ec057ea1dd
+  en: 939da0fc3b239b6c
+  zh: 3068da4565f01f76
 /agent-note-logical-session-and-storage-rebuild/problem:
   en: fe3de6c728124b77
   zh: a28e89b8fee09662
@@ -27,8 +27,8 @@
   en: 81fc51ad0abe4f65
   zh: a9dad4cb9d5905a1
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/enforcement-and-completion:
-  en: ca6c3e02033b0d01
-  zh: 54a89a7e47c2d282
+  en: b544f5ffa5e74f2e
+  zh: 9910f37ece649f31
 /agent-note-logical-session-and-storage-rebuild/destination-architecture:
   en: e0b4199ec0d5a669
   zh: abc06df82b3f357e
@@ -39,11 +39,11 @@
   en: d61edd7e232bcb44
   zh: f9065dd60d49bc13
 /agent-note-logical-session-and-storage-rebuild/compatibility-and-non-goals:
-  en: c1196933c91e466f
-  zh: 18c6b54d4569ca9c
+  en: 02466c703104fb9a
+  zh: 57840c4177d7f05d
 /agent-note-logical-session-and-storage-rebuild/references:
-  en: 3a8115fc089df4dc
-  zh: 155a6514bb296018
+  en: b7089fcfe0174519
+  zh: 61e88526cf33c14f
 /agent-note-logical-session-and-storage-rebuild/alternatives-considered:
   en: 4bc014b676d93c13
   zh: 1e0a04856da60bb0

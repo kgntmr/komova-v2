@@ -1,12 +1,12 @@
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { fixtureLive, fixturePrepared } from './fixtures.ts'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { Scope, ScopeKey } from '@deepseek-ai/dsh-scope'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createScope, scopeOf } from '@komova/kmv-scope'
+import type { Scope, ScopeKey } from '@komova/kmv-scope'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId } from '@komova/kmv-session'
 
 const testId = (value: string): SessionId => brandString<SessionId>(value)
 

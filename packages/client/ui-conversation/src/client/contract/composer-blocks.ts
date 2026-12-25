@@ -1,5 +1,5 @@
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { SessionId } from '@komova/kmv-session/types'
 
 /** Why one session's composer is inert. */
 export interface ComposerBlock {

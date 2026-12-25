@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session-persistence-sqlite",
-  "description": "SQLite Session event storage backend for the DeepSeek Harness",
+  "name": "@komova/kmv-session-persistence-sqlite",
+  "description": "SQLite Session event storage backend for the Komova",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/session/session-persistence-sqlite"
   },
   "type": "module",
@@ -34,30 +34,30 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-loader-smoke": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v3-to-v4": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/schemastery": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session-format": "workspace:*",
+    "@komova/kmv-session-format-v3-to-v4": "workspace:*",
     "zod": "4.6.6",
-    "@deepseek-ai/node-addon-system": "workspace:~",
+    "@komova/node-addon-system": "workspace:~",
     "p-limit": "7.3.3",
     "koffi": "3.1.1",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@komova/kmv-util-values": "workspace:*"
   }
 }

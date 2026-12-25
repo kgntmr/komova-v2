@@ -1,6 +1,6 @@
-/** DeepSeek Files API identifiers. @module dsh-llm-deepseek/file-id */
+/** DeepSeek Files API identifiers. @module kmv-llm-deepseek/file-id */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { Branded } from '@komova/kmv-brand'
 
 /** Opaque identifier returned by the DeepSeek Files API. */
 export type DeepSeekFileId = Branded<'DeepSeekFileId'>

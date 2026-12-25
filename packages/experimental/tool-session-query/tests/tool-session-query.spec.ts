@@ -1,14 +1,14 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, type ToolCallId, HarnessError , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@deepseek-ai/dsh-timeout'
-import * as TimeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context, type Fiber } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { createUserMessage, type ToolCallId, KomovaError , createMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@komova/kmv-timeout'
+import * as TimeoutPolicy from '@komova/kmv-tool-call-timeout-policy'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
@@ -17,10 +17,10 @@ import {
   type SessionEvent,
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import SessionQueryEngine, {
   SessionQueryError,
   type SessionSearchCursor,
@@ -33,14 +33,14 @@ import SessionQueryEngine, {
   type SessionSearchPage,
   type SessionSearchRequest,
   type SessionTitleObservationResult,
-} from '@deepseek-ai/dsh-session-query'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Config as ToolSessionQueryConfig } from '@deepseek-ai/dsh-tool-session-query'
-import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-session-query'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { type ToolExecutionResult } from '@komova/kmv-tools'
+import type { Config as ToolSessionQueryConfig } from '@komova/kmv-tool-session-query'
+import * as ToolSessionQuery from '@komova/kmv-tool-session-query'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -1691,7 +1691,7 @@ describe('search paging, prior-history bounds, titles, and cancellation', () => 
   it('preserves base results when a title read fails, annotates the code, and logs the full error', async () => {
     const mounted = await mount()
     const hit = await createSession(mounted.ctx, 'hit', '/work')
-    const failure = new HarnessError('title backend failed', 'TITLE_BACKEND')
+    const failure = new KomovaError('title backend failed', 'TITLE_BACKEND')
     FakeQuery.titles.set(hit.id, failure)
     FakeQuery.sessionSearch = () => Promise.resolve({ items: [sessionHit(hit.id, '/work')] })
     const warn = vi.spyOn(mounted.ctx.logger, 'warn').mockImplementation(() => undefined)
@@ -1700,7 +1700,7 @@ describe('search paging, prior-history bounds, titles, and cancellation', () => 
     expect(text(result)).toContain('untitled (title unavailable: SESSION_QUERY_TOOL_FAILED)')
     expect(JSON.stringify(result)).not.toContain('title backend failed')
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('title backend failed'))
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('HarnessError'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('KomovaError'))
   })
 
   it('reports unknown title failures and preserves an Error without a stack', async () => {
@@ -1804,7 +1804,7 @@ describe('search paging, prior-history bounds, titles, and cancellation', () => 
   it('does not downgrade an authorization failure returned by title observation', async () => {
     const mounted = await mount()
     const hit = await createSession(mounted.ctx, 'unauthorized-title-error', '/work')
-    const failure = new HarnessError(
+    const failure = new KomovaError(
       'title observation became unauthorized',
       'SESSION_QUERY_TOOL_UNAUTHORIZED',
     )

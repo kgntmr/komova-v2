@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-23-independent-session-forks.md
 /agent-note-ordinary-forks-have-no-durable-creator-relationship:
-  en: 543a84d51e8aea24
-  zh: 24aeec7c3cdf5900
+  en: ece98d8baa5c5382
+  zh: 29af4677d902103a
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/problem:
   en: d2edaafdd83e5974
   zh: 57ce9ad368c404c2
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/decision:
-  en: ab0abd9a85056513
-  zh: 500f56c4b291dd03
+  en: 7ace74830b7e2baa
+  zh: 495293d5c6d36377
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/compatibility:
-  en: 8393e8526f927134
-  zh: c957cbde9dc6712d
+  en: 011903efca7cca6b
+  zh: b4d9d750fa2869fb
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/alternatives-considered:
   en: 748aa21283186e02
   zh: 51d3b0207b250784
 /agent-note-ordinary-forks-have-no-durable-creator-relationship/consequences:
-  en: cbc5d493a91410d0
-  zh: 76a18fb092cf699d
+  en: d5b335058ac35fcc
+  zh: 09773ee1dd1dfd76

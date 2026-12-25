@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 const prefix = 'package/native/bin/win-x64/'
 const manifestName = 'cua-helper.json'
-const executable = 'dsh-cua-windows.exe'
+const executable = 'kmv-cua-windows.exe'
 const digest = z.string().regex(/^[a-f0-9]{64}$/u)
 const manifest = z.object({
   schemaVersion: z.literal(1), commit: z.string().regex(/^[a-f0-9]{40}$/u), platform: z.literal('windows'), architecture: z.literal('x64'),

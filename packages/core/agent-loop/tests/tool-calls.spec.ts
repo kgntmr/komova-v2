@@ -2,37 +2,37 @@
  * Exercises scheduler ordering and cancellation with deterministic gated tools.
  * ACP expected outputs own transcript-facing coverage.
  */
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
+import { ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import * as PtcToolRegistry from '@komova/kmv-tool-registry-ptc'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, StreamChunk  } from '@deepseek-ai/dsh-llm'
-import { SessionEvent, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH, type PostToolDecision, type PreToolDecision } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId, StreamChunk  } from '@komova/kmv-llm'
+import { SessionEvent, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import LlmRuntime from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH, type PostToolDecision, type PreToolDecision } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcRunRequest, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { PtcRuntime } from '@komova/kmv-ptc-runtime'
+import type { PtcRunRequest, PtcRunResult } from '@komova/kmv-ptc-runtime'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'p': { kind: 'p' } & ContextFormed
   }
 }
 
-async function harness(adapter: MockAdapter, maxParallelToolCalls?: number) {
+async function komova(adapter: MockAdapter, maxParallelToolCalls?: number) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -130,7 +130,7 @@ describe('tool-call scheduler: grouping and barriers', () => {
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }, { id: 'c3', name: 'p', args: { id: '3' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -152,7 +152,7 @@ describe('tool-call scheduler: grouping and barriers', () => {
       ]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'r', description: 'read', parameters: { id: { type: 'string', required: true } },
       isConcurrencySafe: () => true,
@@ -178,7 +178,7 @@ describe('tool-call scheduler: grouping and barriers', () => {
       ]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const replacement = gatedExclusiveTool('x')
     const disposeSafe = ctx.tools.register(defineContentToolFixture({
       name: 'x',
@@ -215,7 +215,7 @@ describe('tool-call scheduler: grouping and barriers', () => {
       ]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter, 2)
+    const ctx = await komova(adapter, 2)
     const initial = gatedParallelTool('x')
     const replacement = gatedExclusiveTool('x')
     const disposeInitial = ctx.tools.register(initial.tool)
@@ -246,7 +246,7 @@ describe('tool-call scheduler: model-order results despite out-of-order settleme
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -269,7 +269,7 @@ describe('tool-call scheduler: model-order results despite out-of-order settleme
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -294,7 +294,7 @@ describe('tool-call scheduler: rolling pool honors maxParallelToolCalls', () => 
       multiCall(Array.from({ length: 12 }, (_, n) => ({ id: `c${n}`, name: 'overlap', args: {} }))),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter, loopLimit)
+    const ctx = await komova(adapter, loopLimit)
     onTestFinished(() => ctx.fiber.dispose())
     let active = 0
     let peak = 0
@@ -319,15 +319,15 @@ describe('tool-call scheduler: rolling pool honors maxParallelToolCalls', () => 
   })
 
   it.each([0, 1.5])('rejects an invalid per-call concurrency override %s', async (maxParallelToolCalls) => {
-    const ctx = await harness(new MockAdapter([]))
+    const ctx = await komova(new MockAdapter([]))
     onTestFinished(() => ctx.fiber.dispose())
     await expect(ctx.tools.execute({ calls: [], signal: new AbortController().signal, maxParallelToolCalls }))
       .rejects.toThrow('maxParallelToolCalls must be a positive integer')
   })
 
   it('rejects invalid global maxParallelToolCalls config at plugin load', async () => {
-    await expect(harness(new MockAdapter([]), 0)).rejects.toThrow()
-    await expect(harness(new MockAdapter([]), 1.5)).rejects.toThrow()
+    await expect(komova(new MockAdapter([]), 0)).rejects.toThrow()
+    await expect(komova(new MockAdapter([]), 1.5)).rejects.toThrow()
   })
 
   it('starts at most the cap, replenishing as calls settle', async () => {
@@ -335,7 +335,7 @@ describe('tool-call scheduler: rolling pool honors maxParallelToolCalls', () => 
       multiCall([1, 2, 3, 4].map(n => ({ id: `c${n}`, name: 'p', args: { id: String(n) } }))),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter, 2)
+    const ctx = await komova(adapter, 2)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -367,7 +367,7 @@ describe('tool-call scheduler: rolling pool honors maxParallelToolCalls', () => 
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter, 1)
+    const ctx = await komova(adapter, 1)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -418,7 +418,7 @@ describe('tool-call scheduler: ordered middleware and additional contexts', () =
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }, { id: 'c3', name: 'p', args: { id: '3' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const pre: string[] = []
@@ -441,7 +441,7 @@ describe('tool-call scheduler: ordered middleware and additional contexts', () =
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter, 2)
+    const ctx = await komova(adapter, 2)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     ctx.on('tools/post-execute', async (exec, _result): Promise<PostToolDecision> =>
@@ -473,7 +473,7 @@ describe('tool-call scheduler: ordered middleware and additional contexts', () =
       ]),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const post: string[] = []
@@ -517,7 +517,7 @@ describe('tool-call scheduler: abort handling', () => {
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('should never be requested'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -548,7 +548,7 @@ describe('tool-call scheduler: abort handling', () => {
       multiCall([{ id: 'c1', name: 'p', args: { id: '1' } }, { id: 'c2', name: 'p', args: { id: '2' } }]),
       textResponse('should never be requested'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
@@ -580,7 +580,7 @@ describe('tool-call scheduler: abort handling', () => {
       multiCall([1, 2, 3, 4].map(n => ({ id: `c${n}`, name: 'p', args: { id: String(n) } }))),
       textResponse('after wake'),
     ])
-    const ctx = await harness(adapter, 2)
+    const ctx = await komova(adapter, 2)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     ctx.on('tools/post-execute', async (exec, _result, next): Promise<PostToolDecision> => ({
@@ -652,7 +652,7 @@ describe('tool-call scheduler: abort handling', () => {
       ]),
       textResponse('should never be requested'),
     ])
-    const ctx = await harness(adapter, 2)
+    const ctx = await komova(adapter, 2)
     const gated = gatedParallelTool('p')
     const exclusive: string[] = []
     ctx.tools.register(gated.tool)
@@ -696,7 +696,7 @@ describe('tool-call scheduler: failure quiescence', () => {
       ]),
       textResponse('continued'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     onTestFinished(() => ctx.fiber.dispose())
     const executed: string[] = []
     ctx.tools.register(defineContentToolFixture({
@@ -781,7 +781,7 @@ describe('tool-call scheduler: failure quiescence', () => {
 
   it('preserves the scheduler error when recording recovery results also fails', async () => {
     const adapter = new MockAdapter([multiCall([{ id: 'c1', name: 'p', args: {} }])])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     onTestFinished(() => ctx.fiber.dispose())
     const failure = new Error('prepare failed')
     const recoveryFailure = new Error('recovery result rejected')
@@ -814,7 +814,7 @@ describe('tool-call scheduler: failure quiescence', () => {
       multiCall([{ id: 'shared', name: 'p', args: {} }]),
       textResponse('second agent done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const enteredDispatch = Promise.withResolvers<undefined>()
     const releaseDispatch = Promise.withResolvers<undefined>()
     onTestFinished(async () => {
@@ -874,7 +874,7 @@ describe('tool-call scheduler: failure quiescence', () => {
         { id: 'c3', name: 'p', args: { id: '3' } },
       ]),
     ])
-    const ctx = await harness(adapter, 3)
+    const ctx = await komova(adapter, 3)
     const gated = gatedParallelTool('p')
     ctx.tools.register(gated.tool)
     // The pipeline contains expected failures as results; replace its stages
@@ -943,7 +943,7 @@ describe('tool-call scheduler: failure quiescence', () => {
 describe('PTC mode native-tool denial through the agent loop', () => {
   /** A minimal in-process PTC runtime for test purposes — never actually runs. */
   class FakePtcRuntime extends PtcRuntime {
-    resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+    resolve(request: import('@komova/kmv-ptc-runtime').PtcRunRequest): import('@komova/kmv-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
     readonly language = 'typescript'
     readonly isolation = 'fake' as const
@@ -952,7 +952,7 @@ describe('PTC mode native-tool denial through the agent loop', () => {
     }
   }
 
-  async function ptcModeHarness(adapter: MockAdapter) {
+  async function ptcModeKomova(adapter: MockAdapter) {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(SessionStore)
@@ -993,7 +993,7 @@ describe('PTC mode native-tool denial through the agent loop', () => {
       ],
     ])
 
-    const ctx = await ptcModeHarness(adapter)
+    const ctx = await ptcModeKomova(adapter)
     ctx.tools.register(tool)
 
     const agent = await ctx.agentLoop.create(brandString<SessionId>('code-native'), { provider: 'mock', model: 'mock' })

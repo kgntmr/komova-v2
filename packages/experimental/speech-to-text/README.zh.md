@@ -3,7 +3,7 @@ description: "具名实验性转写 Provider 及取消操作的所有权。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-speech-to-text
+# @komova/kmv-experimental-speech-to-text
 
 [English](README.md) | 中文
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 
 提供方通过 `downloadSources` 公布准备阶段可用的源。`prepare(id, options)` 为单次任务转发可选的 `downloadSource`；提供方校验选择，并拒绝在准备期间改源。省略时沿用提供方策略。下载源选择不属于持久化的识别偏好。
 
-Provider 通过 `SpeechPreparationState` 发布就绪状态；带 `sign-in-required` 的 `unavailable` 表示在用户登录 DeepSeek 或配置 DeepSeek API Key 之前拒绝录音。可预期的识别失败抛出 `SpeechTranscriptionError`，消费者按其中的 `SpeechFailureCode` 本地化提示；错误消息只作为 Host 诊断信息。
+Provider 通过 `SpeechPreparationState` 发布就绪状态；带 `sign-in-required` 的 `unavailable` 表示在用户登录 Komova 或配置 DeepSeek API Key 之前拒绝录音。可预期的识别失败抛出 `SpeechTranscriptionError`，消费者按其中的 `SpeechFailureCode` 本地化提示；错误消息只作为 Host 诊断信息。
 
 -----
 

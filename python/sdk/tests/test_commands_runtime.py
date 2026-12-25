@@ -1,7 +1,7 @@
 """Exercise Session commands through Python and the real sdk profile with a local model.
 
-The default carrier is the repository's built dsh CLI. Set
-DSH_COMMANDS_TEST_RUNTIME=installed to run these same cases against the imported
+The default carrier is the repository's built kmv CLI. Set
+KMV_COMMANDS_TEST_RUNTIME=installed to run these same cases against the imported
 SDK wheel and its bundled runtime, including from outside the repository.
 """
 
@@ -23,18 +23,18 @@ from typing import Callable, Iterator, TypeVar
 import pytest
 from pydantic import BaseModel
 
-from deepseek_harness.models import CommandExecution
-from deepseek_harness import DeepSeekHarness, Notification, RunResult, Session
-from deepseek_harness.client import UserQuestionHandler
+from komova.models import CommandExecution
+from komova import Komova, Notification, RunResult, Session
+from komova.client import UserQuestionHandler
 
 
 _WAIT_SECONDS = 30
 _SESSION_ID = "commands-runtime"
 _MODEL = "deepseek-v4-flash"
-_HISTORY_MARKER = "DSH_COMMANDS_OLD_USER_INPUT"
+_HISTORY_MARKER = "KMV_COMMANDS_OLD_USER_INPUT"
 _FIRST_REPLY = "SDK_COMPACT_READY"
-_CHECKPOINT = "## Primary Request and Intent\n- DSH_COMMANDS_CHECKPOINT: retain the earlier task."
-_CONTINUE_PROMPT = "DSH_COMMANDS_CONTINUE: answer using the retained checkpoint."
+_CHECKPOINT = "## Primary Request and Intent\n- KMV_COMMANDS_CHECKPOINT: retain the earlier task."
+_CONTINUE_PROMPT = "KMV_COMMANDS_CONTINUE: answer using the retained checkpoint."
 _CONTINUE_REPLY = "SDK_COMPACT_OK"
 _T = TypeVar("_T")
 
@@ -227,23 +227,23 @@ def test_model_server_accepts_cancelled_file_upload(monkeypatch: pytest.MonkeyPa
     assert model.captured() == []
 
 
-def _dsh_bin() -> str | None:
-    mode = os.environ.get("DSH_COMMANDS_TEST_RUNTIME", "built")
+def _kmv_bin() -> str | None:
+    mode = os.environ.get("KMV_COMMANDS_TEST_RUNTIME", "built")
     if mode == "installed":
         return None
     if mode != "built":
-        raise ValueError("DSH_COMMANDS_TEST_RUNTIME must be built or installed")
+        raise ValueError("KMV_COMMANDS_TEST_RUNTIME must be built or installed")
     repo = Path(__file__).resolve().parents[3]
     node = shutil.which("node")
     binary = repo / "apps/cli/lib/bin.js"
     if node is None or not binary.is_file():
-        pytest.skip("requires Node and built dsh CLI, or DSH_COMMANDS_TEST_RUNTIME=installed")
+        pytest.skip("requires Node and built kmv CLI, or KMV_COMMANDS_TEST_RUNTIME=installed")
     return str(binary)
 
 
 @dataclass
 class _Runtime:
-    harness: DeepSeekHarness
+    komova: Komova
     model: _ModelServer
     workers: ThreadPoolExecutor
     logs: Path
@@ -258,7 +258,7 @@ class _WaitResult(BaseModel):
 
 def _wait_activity(runtime: _Runtime, session: Session) -> None:
     # Command completion does not own the model activity that its native handler starts.
-    runtime.call(runtime.harness.client.request, "session/wait", {"sessionId": session.id}, response_model=_WaitResult)
+    runtime.call(runtime.komova.client.request, "session/wait", {"sessionId": session.id}, response_model=_WaitResult)
 
 
 @contextmanager
@@ -284,24 +284,24 @@ def _runtime(
         with patch.open("a", encoding="utf-8") as extra:
             extra.write(f"- id: goal\n  config:\n    defaultMaxGoalRounds: {max_goal_rounds}\n")
     patches = (patch,) if capture_patch is None else (patch, capture_patch.resolve())
-    dsh_bin = _dsh_bin()
+    kmv_bin = _kmv_bin()
     with _ModelServer(completions) as model_server, ThreadPoolExecutor(max_workers=2) as workers:
-        harness = DeepSeekHarness(
-            cwd=str(workspace), runtime_cwd=str(workspace), dsh_home=str(home),
-            dsh_bin=dsh_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
+        komova = Komova(
+            cwd=str(workspace), runtime_cwd=str(workspace), kmv_home=str(home),
+            kmv_bin=kmv_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
             base_url=model_server.url, api_key="keyless-commands-runtime",
             initialize_timeout_seconds=60, request_timeout_seconds=20, shutdown_timeout_seconds=20,
             on_user_question=on_user_question,
-            env={"DSH_PERMISSION_MODE": initial_permission,
-                 "DSH_TELEMETRY_DISABLED": "1", "DSH_TOOLS_MODE": "native"},
+            env={"KMV_PERMISSION_MODE": initial_permission,
+                 "KMV_TELEMETRY_DISABLED": "1", "KMV_TOOLS_MODE": "native"},
         )
         try:
-            harness.start()
-            yield _Runtime(harness, model_server, workers, logs)
+            komova.start()
+            yield _Runtime(komova, model_server, workers, logs)
         finally:
             # Also covers failed initialization: release HTTP, close the client, then join callers.
             model_server.release_all()
-            harness.close()
+            komova.close()
 
 
 def _read_events(root: Path, *, live: bool = False, session_id: str = _SESSION_ID) -> list[dict]:
@@ -379,14 +379,14 @@ def _wait_command_done(next_notification: Callable[[], Notification]) -> dict:
 
 def test_compact_without_history_returns_without_a_model_turn(tmp_path: Path) -> None:
     with _runtime(tmp_path, []) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        observer = runtime.harness.client.subscribe_session_notifications(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
+        observer = runtime.komova.client.subscribe_session_notifications(_SESSION_ID)
         try:
             execution = runtime.call(session.run, " \n/压缩\t ")
             done = runtime.call(_wait_command_done, observer.next)
         except BaseException:
             # Wake a timed-out observer before unregistering its otherwise blocking queue.
-            runtime.harness.close()
+            runtime.komova.close()
             raise
         finally:
             observer.close()
@@ -404,9 +404,9 @@ def test_compact_without_history_returns_without_a_model_turn(tmp_path: Path) ->
 
 
 def test_compact_rejects_busy_agent_before_the_model_is_released(tmp_path: Path) -> None:
-    response = _Completion("DSH_COMMANDS_BUSY_REPLY", blocked=True)
+    response = _Completion("KMV_COMMANDS_BUSY_REPLY", blocked=True)
     with _runtime(tmp_path, [response]) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         running = runtime.workers.submit(
             session.run, "Hold this request while compaction is attempted.",
         )
@@ -436,7 +436,7 @@ def run_compaction_scenario(tmp_path: Path, *, capture_patch: Path | None = None
         tmp_path, [_Completion(_FIRST_REPLY), summary_response, _Completion(_CONTINUE_REPLY)],
         capture_patch=capture_patch,
     ) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         # The replaced span is deliberately larger than the framed summary.
         prompt = _HISTORY_MARKER + "\n" + "Keep the original request only in the stored history. " * 256
         first_result = runtime.call(session.run, prompt)
@@ -515,7 +515,7 @@ def test_unknown_slash_and_compact_arguments_follow_the_plain_prompt_path(tmp_pa
     prompts = ["/sdk-unregistered-command-fixture", "/compact extra"]
     replies = ["SDK_UNKNOWN_SLASH_REPLY", "SDK_COMPACT_ARGUMENTS_REPLY"]
     with _runtime(tmp_path, [_Completion(text) for text in replies]) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         for prompt, reply in zip(prompts, replies):
             result = runtime.call(session.run, prompt)
             assert isinstance(result, RunResult)
@@ -531,12 +531,12 @@ def test_unknown_slash_and_compact_arguments_follow_the_plain_prompt_path(tmp_pa
 
 
 def test_unimplemented_slash_remains_plain_text_without_recording_feedback(tmp_path: Path) -> None:
-    input_text = "/feedback DSH_FEEDBACK_TEXT_INPUT"
-    following = "DSH_AFTER_PLAN_TEXT_INPUT"
-    reply_before = "DSH_FEEDBACK_TEXT_REPLY"
-    reply = "DSH_AFTER_PLAN_TEXT_REPLY"
+    input_text = "/feedback KMV_FEEDBACK_TEXT_INPUT"
+    following = "KMV_AFTER_PLAN_TEXT_INPUT"
+    reply_before = "KMV_FEEDBACK_TEXT_REPLY"
+    reply = "KMV_AFTER_PLAN_TEXT_REPLY"
     with _runtime(tmp_path, [_Completion(reply_before), _Completion(reply)]) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         first = runtime.call(session.run, input_text)
         assert isinstance(first, RunResult)
         assert first.final_response == reply_before
@@ -565,7 +565,7 @@ def _assert_request_permission(request: dict, sandbox: str, approval: str) -> No
         if text.startswith("<system-reminder>\nThe following information describes your current session")
     ]
     assert contexts, "model request has no runtime-context snapshot"
-    assert f"Current DSH file policy: {sandbox}." in contexts[-1]
+    assert f"Current Komova file policy: {sandbox}." in contexts[-1]
     assert (_ASK_POLICY if approval == "ask" else _NEVER_POLICY) in contexts[-1]
 
 
@@ -583,9 +583,9 @@ def _permission_command(runtime: _Runtime, session: Session, preset: str) -> Com
 def test_permission_changes_only_the_selected_session_and_retains_prompt_semantics(tmp_path: Path) -> None:
     completions = [_Completion(f"PERMISSION_REPLY_{index}") for index in range(9)]
     with _runtime(tmp_path, completions, initial_permission="workspace-write") as runtime:
-        main = runtime.harness.start_session(_SESSION_ID)
-        other = runtime.harness.start_session("permission-other")
-        initial_config = dict(runtime.harness.config.env)
+        main = runtime.komova.start_session(_SESSION_ID)
+        other = runtime.komova.start_session("permission-other")
+        initial_config = dict(runtime.komova.config.env)
         for session, text in [(main, "Initial main policy; do not use tools."),
                               (other, "Initial other policy; do not use tools.")]:
             assert isinstance(runtime.call(session.run, text), RunResult)
@@ -607,12 +607,12 @@ def test_permission_changes_only_the_selected_session_and_retains_prompt_semanti
         assert restored.result.kind == "success"
         assert isinstance(runtime.call(main.run, "Switched-back policy; do not use tools."), RunResult)
 
-        for session in [other, runtime.harness.start_session("permission-new")]:
+        for session in [other, runtime.komova.start_session("permission-new")]:
             assert isinstance(runtime.call(session.run, "Report your own policy; do not use tools."), RunResult)
-        runtime.call(runtime.harness.client.session_prompt, main.id, [{"type": "text", "text": "/permission danger-full-access"}])
+        runtime.call(runtime.komova.client.session_prompt, main.id, [{"type": "text", "text": "/permission danger-full-access"}])
         _wait_activity(runtime, main)
         assert isinstance(runtime.call(main.run, "/permission"), RunResult)
-        assert runtime.harness.config.env == initial_config
+        assert runtime.komova.config.env == initial_config
 
         requests = runtime.model.captured()
         assert len(requests) == 9
@@ -653,7 +653,7 @@ def test_running_permission_change_keeps_the_native_extra_step_and_notifications
     first = _Completion("PERMISSION_FIRST_DONE", blocked=True)
     second = _Completion("PERMISSION_SWITCH_SEEN")
     with _runtime(tmp_path, [first, second], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         observing = runtime.workers.submit(session.run, "Wait for the policy change, then finish without tools.")
         assert first.entered.wait(_WAIT_SECONDS), runtime.model.failures
         execution = _permission_command(runtime, session, "danger-full-access")
@@ -671,7 +671,7 @@ def test_running_permission_change_keeps_the_native_extra_step_and_notifications
         _assert_request_permission(requests[1], "danger-full-access", "never")
         assert requests[0]["system"] == requests[1]["system"]
         assert requests[0]["tools"] == requests[1]["tools"]
-        assert runtime.harness.config.env["DSH_PERMISSION_MODE"] == "workspace-write"
+        assert runtime.komova.config.env["KMV_PERMISSION_MODE"] == "workspace-write"
     events = _read_events(runtime.logs)
     _command_pair(events, execution, "permission")
     [notice] = [event["data"]["content"] for event in _of_type(events, "user/message")
@@ -687,23 +687,23 @@ def test_running_permission_change_keeps_the_native_extra_step_and_notifications
 
 def test_resumed_permission_survives_different_launch_defaults(tmp_path: Path) -> None:
     with _runtime(tmp_path, [], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         execution = _permission_command(runtime, session, "read-only")
         assert execution.result.kind == "success"
         assert runtime.model.captured() == []
     saved = _permission_facts(_read_events(runtime.logs))
     with _runtime(tmp_path, [_Completion("RESUMED_PERMISSION")], initial_permission="danger-full-access") as resumed:
-        session = resumed.call(resumed.harness.resume_session, _SESSION_ID)
+        session = resumed.call(resumed.komova.resume_session, _SESSION_ID)
         assert isinstance(resumed.call(session.run, "Report the restored policy without using tools."), RunResult)
         [request] = resumed.model.captured()
         _assert_request_permission(request, "read-only", "ask")
-        assert resumed.harness.config.env["DSH_PERMISSION_MODE"] == "danger-full-access"
+        assert resumed.komova.config.env["KMV_PERMISSION_MODE"] == "danger-full-access"
     assert _permission_facts(_read_events(resumed.logs)) == saved
 
 
 def test_resume_permission_override_applies_before_tools_and_survives_restart(tmp_path: Path) -> None:
     with _runtime(tmp_path, [], initial_permission="workspace-write") as original:
-        session = original.harness.start_session(_SESSION_ID)
+        session = original.komova.start_session(_SESSION_ID)
         assert _permission_command(original, session, "workspace-write").result.kind == "success"
     saved = _permission_facts(_read_events(original.logs))
     target = tmp_path / "resumed-write.txt"
@@ -713,7 +713,7 @@ def test_resume_permission_override_applies_before_tools_and_survives_restart(tm
     ]
     with _runtime(tmp_path, completions, initial_permission="workspace-write") as resumed:
         session = resumed.call(
-            resumed.harness.resume_session, _SESSION_ID, {"permission_mode": "danger-full-access"},
+            resumed.komova.resume_session, _SESSION_ID, {"permission_mode": "danger-full-access"},
         )
         assert resumed.model.captured() == [], "resume must not send new model input"
         result = resumed.call(session.run, "Write the marker, then finish.")
@@ -721,7 +721,7 @@ def test_resume_permission_override_applies_before_tools_and_survives_restart(tm
         assert target.read_text(encoding="utf-8") == "resumed with full access"
         for request in resumed.model.captured():
             _assert_request_permission(request, "danger-full-access", "never")
-        assert resumed.harness.config.env["DSH_PERMISSION_MODE"] == "workspace-write"
+        assert resumed.komova.config.env["KMV_PERMISSION_MODE"] == "workspace-write"
     facts = _permission_facts(_read_events(resumed.logs))
     assert facts[:len(saved)] == saved
     assert facts[len(saved):] == [
@@ -730,7 +730,7 @@ def test_resume_permission_override_applies_before_tools_and_survives_restart(tm
         {"type": "approval/policy", "data": {"policy": "never"}},
     ]
     with _runtime(tmp_path, [_Completion("STILL_FULL")], initial_permission="workspace-write") as again:
-        session = again.call(again.harness.resume_session, _SESSION_ID)
+        session = again.call(again.komova.resume_session, _SESSION_ID)
         assert again.call(session.run, "Continue without tools.").final_response == "STILL_FULL"
         _assert_request_permission(again.model.captured()[0], "danger-full-access", "never")
     assert _permission_facts(_read_events(again.logs)) == facts

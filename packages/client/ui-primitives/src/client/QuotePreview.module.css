@@ -7,15 +7,15 @@
   margin: 0;
   padding: 0;
   vertical-align: baseline;
-  color: var(--dsw-alias-state-business-primary);
-  font-size: var(--dsh-content-font-size, 14px);
-  line-height: calc(20px + var(--dsh-content-font-delta, 0px));
+  color: var(--kmw-alias-state-business-primary);
+  font-size: var(--kmv-content-font-size, 14px);
+  line-height: calc(20px + var(--kmv-content-font-delta, 0px));
 }
 
 .popoverText {
   display: block;
   padding: 8px 10px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   line-height: 20px;
   overflow-wrap: anywhere;
@@ -32,7 +32,7 @@
 }
 
 .inlineBody {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .summary {
@@ -45,16 +45,16 @@
 }
 
 .summaryTitle {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
   overflow-wrap: anywhere;
 }
 
 .summaryDetail {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .summaryBody {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

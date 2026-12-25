@@ -1,9 +1,9 @@
 /** Sends, reads, signals and release over a scripted Agent terminal on a fake clock. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AgentTerminalError } from '@deepseek-ai/dsh-api-terminal-controller'
-import { TerminalError } from '@deepseek-ai/dsh-terminal'
-import type { TerminalSendResult } from '@deepseek-ai/dsh-terminal'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import { AgentTerminalError } from '@komova/kmv-api-terminal-controller'
+import { TerminalError } from '@komova/kmv-terminal'
+import type { TerminalSendResult } from '@komova/kmv-terminal'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
 import { POLICY_CHANGED, PanelTerminalSession, TAKEN_OVER, changedWithin, modelError, samePolicy, statusOf } from '../src/session.ts'
 import { FakeTerminal, SHELL_PID } from './fake.ts'
 
@@ -170,10 +170,10 @@ describe('incremental output', () => {
     terminal.output('', 'w')
     terminal.trim(2)
     expect(send.readOutput()).toEqual({ delta: '', truncated: true })
-    terminal.output('', '终端输出', '$')
+    terminal.output('', 'TerminalOutput', '$')
     terminal.foreground = { processGroupId: SHELL_PID, inputWaiting: false }
     await vi.advanceTimersByTimeAsync(1000)
-    expect(await send.done).toMatchObject({ viewport: '输出\n$', truncated: true })
+    expect(await send.done).toMatchObject({ viewport: 'Output\n$', truncated: true })
   })
 })
 

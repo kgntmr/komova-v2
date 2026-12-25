@@ -2,13 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RetryId } from '@deepseek-ai/dsh-llm-retry/types'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { brandString } from '@komova/kmv-brand'
+import type { RetryId } from '@komova/kmv-llm-retry/types'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import type {} from '../src/index.ts'
 
 const dirs: string[] = []
@@ -21,7 +21,7 @@ async function backend(): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
-  const root = await mkdtemp(join(tmpdir(), 'dsh-llm-retry-jsonl-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-llm-retry-jsonl-'))
   dirs.push(root)
   await ctx.plugin(JsonlSessionPersistence, { root })
   return ctx

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { streamJobRows } from '../src/rows.ts'
-import { harness, next, registerAgent, startJob, wait } from './host-harness.ts'
+import { komova, next, registerAgent, startJob, wait } from './host-komova.ts'
 
 const ROWS = { flushMs: 5 }
 
 describe('streamJobRows', () => {
   it('opens with the visible set and re-sends it after each coalesced lifecycle burst', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const alice = await registerAgent(ctx, 'alice')
     const bob = await registerAgent(ctx, 'bob')
     startJob(ctx, { label: 'shared' })
@@ -34,7 +34,7 @@ describe('streamJobRows', () => {
   })
 
   it('follows progress, stopping, and registration commits', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const alice = await registerAgent(ctx, 'alice')
     const job = startJob(ctx, { label: 'first', owner: alice.id, slowStop: true })
     const abort = new AbortController()
@@ -53,7 +53,7 @@ describe('streamJobRows', () => {
   })
 
   it('drops an owner\'s rows when its lifecycle ends, keeping the unowned set', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const alice = await registerAgent(ctx, 'alice')
     startJob(ctx, { label: 'shared' })
     startJob(ctx, { label: 'mine', owner: alice.id })
@@ -72,7 +72,7 @@ describe('streamJobRows', () => {
   })
 
   it('stops cleanly on abort while idle and refuses an already-aborted signal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     startJob(ctx, { label: 'idle' })
     const abort = new AbortController()
     const iterator = streamJobRows(ctx.jobs, { sessionId: 'nobody' as never }, ROWS, abort.signal)[Symbol.asyncIterator]()
@@ -88,7 +88,7 @@ describe('streamJobRows', () => {
   })
 
   it('omits attached foreground jobs until they detach', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const alice = await registerAgent(ctx, 'alice')
     const attached = startJob(ctx, { label: 'foreground', owner: alice.id, attached: true })
     const abort = new AbortController()

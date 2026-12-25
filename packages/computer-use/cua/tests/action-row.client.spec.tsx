@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /** The `cua` row names the action in every state, states a failed or stopped outcome, and opens to the logged call or the screenshot. */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { CuaActionRow, type CuaActionRowProps, type CuaHostView } from '../src/client/actions/ActionRow.tsx'
 import { en } from '../src/client/actions/locales.ts'
-import type { MessageImagesContentInput } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { MessageImagesContentInput } from '@komova/kmv-client-ui-conversation/client'
 
 afterEach(cleanup)
 
@@ -149,17 +149,17 @@ it.each([
   ['{"method":"teleport","params":{}}', 'sparkle'],
 ])('marks %s with the %s glyph', (argsRaw, glyph) => {
   const view = render(<CuaActionRow {...props(settled({}, argsRaw))} />)
-  expect(root(view).querySelector('svg')?.getAttribute('data-icon')).toBe(`dsw-icon-${glyph}-regular`)
+  expect(root(view).querySelector('svg')?.getAttribute('data-icon')).toBe(`kmw-icon-${glyph}-regular`)
 })
 
 it('keeps the action glyph while the call is prepared and dispatched', () => {
   const view = render(<CuaActionRow {...props(preparing(PartialArguments.fromText('{"method":"screenshot","params":{')))} />)
   const glyph = () => root(view).querySelector('svg')?.getAttribute('data-icon')
-  expect(glyph()).toBe('dsw-icon-screenshot-outline-regular')
+  expect(glyph()).toBe('kmw-icon-screenshot-outline-regular')
   view.rerender(<CuaActionRow {...props(preparing(PartialArguments.fromText('{')))} />)
-  expect(glyph()).toBe('dsw-icon-sparkle-regular')
+  expect(glyph()).toBe('kmw-icon-sparkle-regular')
   view.rerender(<CuaActionRow {...props(started())} />)
-  expect(glyph()).toBe('dsw-icon-cursor-outline-regular')
+  expect(glyph()).toBe('kmw-icon-cursor-outline-regular')
 })
 
 it('shows a dispatched call as the action in progress', () => {

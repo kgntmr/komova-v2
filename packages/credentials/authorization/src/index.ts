@@ -3,12 +3,12 @@
  * and credential write. The service owns the attempt lifecycle and relays notices and prompts to the
  * initiating UI.
  * @see [Registering a flow](../README.md#registering-a-flow)
- * @module @deepseek-ai/dsh-authorization
+ * @module @komova/kmv-authorization
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { Context, Service } from '@komova/cordis'
+import type { CredentialKey, CredentialRecord } from '@komova/kmv-credentials'
+import { KomovaError } from '@komova/kmv-error'
 
 import type {
   AuthorizationEntry, AuthorizationMethod, AuthorizationNotice, AuthorizationOutcome, AuthorizationPrompt,
@@ -20,7 +20,7 @@ export type {
   AuthorizationPromptOption, AuthorizationSettlement, AuthorizationStatus,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     authorization: AuthorizationService
   }
@@ -39,7 +39,7 @@ declare module '@deepseek-ai/cordis' {
 }
 
 /** Stable error taxonomy for authorization failures. */
-export class AuthorizationError extends HarnessError {
+export class AuthorizationError extends KomovaError {
   constructor(message: string, code: string, options?: ErrorOptions) {
     super(message, code, options)
     this.name = 'AuthorizationError'

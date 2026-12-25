@@ -17,17 +17,17 @@
 
 import { performance } from 'node:perf_hooks'
 import { it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionEventLike, SessionEventLikeEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
-import { ConversationNodeAssembler } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import type { SessionEventLike, SessionEventLikeEntry } from '@komova/kmv-api-session-controller/client'
+import { SessionSeq } from '@komova/kmv-session/types'
+import type { SessionEvent } from '@komova/kmv-session/types'
+import { ConversationNodeAssembler } from '@komova/kmv-client-ui-conversation/client'
 import type {
   ConversationLocation, ConversationMatch, ConversationNodeContext, ConversationNodeDefinition,
   ConversationStartMatch, ConversationViewDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@komova/kmv-client-ui-conversation/client'
 import { CALL_LIMIT, foldEvent, stepMetrics } from '../src/client/stats-fold.ts'
 import type { StatsSnapshot, StatsStepState, StatsViewNode } from '../src/client/stats-contract.ts'
 import { registerStatsDefinitions } from '../src/client/stats-definition.ts'

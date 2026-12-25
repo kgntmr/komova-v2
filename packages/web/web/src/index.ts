@@ -4,12 +4,12 @@
  * be usable; without one, exactly one usable provider is required, except that a search prefers the
  * usable DeepSeek provider assigned to the route of the model request it serves, so selection never
  * depends on registration order.
- * @module @deepseek-ai/dsh-web
+ * @module @komova/kmv-web
  */
 
-import { Context, type Volatile } from '@deepseek-ai/cordis'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+import { Context, type Volatile } from '@komova/cordis'
+import { Remote, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import z from '@komova/schemastery'
 import type {
   WebFetchProvider,
   WebFetchRequest,
@@ -38,7 +38,7 @@ export type {
   WebSearchSource,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     web: WebRuntime
   }
@@ -55,7 +55,7 @@ interface Selection<P> {
 }
 
 /** Provider routes of the DeepSeek API-key and account models. */
-const DEEPSEEK_MODEL_ROUTES: ReadonlySet<string> = new Set(['deepseek-official', 'deepseek-account'])
+const DEEPSEEK_MODEL_ROUTES: ReadonlySet<string> = new Set(['deepseek-official', 'komova-account'])
 
 /**
  * Search provider preferred for a model request on a DeepSeek model route while none is configured: DeepSeek
@@ -95,7 +95,7 @@ export interface WebRuntimeConfig {
  *   `WEB_PROVIDER_CONFIGURED_UNAVAILABLE`.
  * - No search id configured, and the provider assigned to the route of the model request
  *   the search serves is usable → that provider: `deepseek-official` (Messages search) on the
- *   `deepseek-official` and `deepseek-account` routes, `deepseek-search-api` on every other
+ *   `deepseek-official` and `komova-account` routes, `deepseek-search-api` on every other
  *   route and outside a model request.
  * - No id configured, exactly one registered usable provider → that provider.
  * - No id configured, multiple usable providers → `WEB_PROVIDER_AMBIGUOUS`.
@@ -104,7 +104,7 @@ export interface WebRuntimeConfig {
 export class WebRuntime extends TypertRemoteService {
   /**
    * Provider selection config. Operational env overrides feed the SAME fields:
-   * `$DSH_WEB_SEARCH_PROVIDER` / `$DSH_WEB_FETCH_PROVIDER` are equivalent to
+   * `$KMV_WEB_SEARCH_PROVIDER` / `$KMV_WEB_FETCH_PROVIDER` are equivalent to
    * `searchProvider` / `fetchProvider` and are NOT a hidden priority chain.
    */
   static Config = z.object({
@@ -119,8 +119,8 @@ export class WebRuntime extends TypertRemoteService {
 
   constructor(ctx: Context, private readonly config: WebRuntimeConfig) {
     super(ctx, 'web')
-    this.searchProviderEnv = process.env.DSH_WEB_SEARCH_PROVIDER
-    this.fetchProviderEnv = process.env.DSH_WEB_FETCH_PROVIDER
+    this.searchProviderEnv = process.env.KMV_WEB_SEARCH_PROVIDER
+    this.fetchProviderEnv = process.env.KMV_WEB_FETCH_PROVIDER
   }
 
   /**

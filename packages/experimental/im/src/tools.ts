@@ -5,16 +5,16 @@
  */
 import { createHash } from 'node:crypto'
 import { basename, extname } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { h, type Element, type MembersPage } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import { defineTool, type ToolRunContext } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { FsError, type FileSystem, type FsInfo, type FsTarget } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-sandbox'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@komova/cordis'
+import { h, type Element, type MembersPage } from '@komova/cordis-plugin-im-core'
+import type { Agent } from '@komova/kmv-agent'
+import type { ContentBlock } from '@komova/kmv-llm'
+import { defineTool, type ToolRunContext } from '@komova/kmv-tools'
+import type {} from '@komova/kmv-system-prompt'
+import { FsError, type FileSystem, type FsInfo, type FsTarget } from '@komova/kmv-fs'
+import type {} from '@komova/kmv-sandbox'
+import type { SandboxPolicyService } from '@komova/kmv-sandbox-policy'
+import type {} from '@komova/kmv-working-directory'
 import {
   splitKey, type ImApi, type ImChat, type ImChatAccessKind, type ImChatAccessPurpose, type ImChatKey,
   type ImConfig, type ImHistory, type ImMessage, type ImMessageKey, type ImOutputs, type ImSendResult,
@@ -147,7 +147,7 @@ export function applyTools(ctx: Context, im: ImToolHost, config: ImConfig): void
 
   ctx.tools.register(defineTool({
     name: 'im_read_image',
-    description: 'Read the image of one media label such as [图片 #12.1] and see it.',
+    description: 'Read the image of one media label such as [image #12.1] and see it.',
     parameters: imReadImageParameters,
     output: {
       schema: imReadImageOutput,
@@ -190,7 +190,7 @@ export function applyTools(ctx: Context, im: ImToolHost, config: ImConfig): void
     }
     scoped.tools.register(defineTool({
       name: 'im_read_file',
-      description: 'Save the file of one media label such as [文件 #12.2 report.pdf] into your workspace and get the '
+      description: 'Save the file of one media label such as [file #12.2 report.pdf] into your workspace and get the '
         + 'path to open with your file tools.',
       parameters: imReadFileParameters,
       output: { schema: imReadFileOutput, render },
@@ -628,11 +628,11 @@ function guidance(im: ImToolHost, record: ImSessionRecord, config: ImConfig): st
       + 'before a later step failed. The report line names what the platform could not render natively.')
     parts.push('A publication carries only what you pass it: im_send and im_reply publish their own text and inline '
       + 'images, and im_send_file publishes the file at the path you name.')
-    parts.push('To notify one person, write the mention in your markdown: <at user_id="ou_…">张三</at>. It addresses'
-      + ' the platform user id and shows the name, and plain "@张三" text notifies nobody. im_members lists the people'
+    parts.push('To notify one person, write the mention in your markdown: <at user_id="ou_…">Alex</at>. It addresses'
+      + ' the platform user id and shows the name, and plain "@Alex" text notifies nobody. im_members lists the people'
       + ' of a chat with that exact markdown for each of them, and a read message reports the ids it mentioned.')
   }
-  parts.push('Media arrives as a label such as [图片 #12.1] or [文件 #12.2 report.pdf]; im_read_image with an image id '
+  parts.push('Media arrives as a label such as [image #12.1] or [file #12.2 report.pdf]; im_read_image with an image id '
     + 'shows exactly that image of the chat, and im_read_file with any media id saves that element into your workspace '
     + 'and returns the path to open with your file tools. An image or file in the message you were handed already '
     + 'arrives with the text.')

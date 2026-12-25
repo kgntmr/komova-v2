@@ -1,7 +1,7 @@
 - menu:
-  - text: "将 #9 合并到 main"
-  - menuitem "压缩合并 把全部提交压缩成一个提交"
-  - menuitem "创建合并提交 保留全部提交，并新增一个合并提交"
-  - menuitem "变基合并 把提交逐个变基到 main"
+  - text: "将 #9 合 and 到 main"
+  - menuitem "Compact合 and  Combine every commit into one"
+  - menuitem "Create合 and Submit 保留All commits， and Added一个MergeSubmit"
+  - menuitem "Rebase and merge 把Submit逐个变基到 main"
   - separator
-  - menuitem "提交已更新，请重新检查后再打开合并菜单" [disabled]
+  - menuitem "New commits arrived. Review them before reopening the merge menu." [disabled]

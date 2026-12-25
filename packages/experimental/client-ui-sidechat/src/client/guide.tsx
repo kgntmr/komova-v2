@@ -1,12 +1,12 @@
 /** Right-Sidebar Start (guide) entry card and fixed-palette blue artwork for side conversations. */
 import { useCallback, type ReactNode } from 'react'
-import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { ShortcutKeys, type IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SidebarRightPlacement } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ShortcutCatalogEntry, ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import { ShortcutKeys, type IconProps } from '@komova/kmv-client-ui-primitives/client'
+import type { SidebarRightPlacement } from '@komova/kmv-client-ui-sidebar-right/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type { InjectFace, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import css from './views.module.css'
 
 /** Global shortcut command identifier for branching the on-screen Session into a side conversation. */

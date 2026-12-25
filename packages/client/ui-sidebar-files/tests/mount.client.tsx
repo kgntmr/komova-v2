@@ -6,28 +6,28 @@
  * measures reports a width the spec sets, because jsdom lays nothing out.
  */
 import { useSyncExternalStore } from 'react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import type { ReactNode } from 'react'
 import { render } from '@testing-library/react'
 import type { RenderResult } from '@testing-library/react'
 import { onTestFinished, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-import { sessionSnapshot, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ResponsiveStandardProps, ThemeStandardProps } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SidebarRightTabActions, SidebarRightTabInfo, SidebarRightTabParams } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type { SessionSnapshot } from '@komova/kmv-api-session-controller/client'
+import { sessionSnapshot, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
+import type { ResponsiveStandardProps, ThemeStandardProps } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { SidebarRightTabActions, SidebarRightTabInfo, SidebarRightTabParams } from '@komova/kmv-client-ui-sidebar-right/client'
 import { TreeFixture } from './tree-fixture.client.tsx'
 import type { FileTreeInput } from '../src/client/FileTree.tsx'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { FactoryComponentPropsOf } from '@komova/kmv-client-ui-slots/client'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
 import { filesFace } from '../src/client/face.ts'
 import type { FilesInjected } from '../src/client/face.ts'
 import { FileNavigator } from '../src/client/FileNavigator.tsx'
 import { FilesBody } from '../src/client/FilesBody.tsx'
 import type { FilesBodyProps } from '../src/client/FilesBody.tsx'
 import { NavigatorToggle } from '../src/client/NavigatorToggle.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { WorkspaceSearchPreferenceBook } from '../src/client/search-preferences.ts'
 import { createFilesStore } from '../src/client/store.ts'
 import type { FilesStoreInstance } from '../src/client/store.ts'
@@ -72,7 +72,7 @@ export interface Placement {
 
 /** What a spec holds after mounting: the rendered view and every hand on the tree. */
 export interface Mounted {
-  readonly shared: ReturnType<typeof harness>['shared']
+  readonly shared: ReturnType<typeof komova>['shared']
   readonly view: RenderResult
   readonly instance: FilesStoreInstance
   readonly script: ScriptedList
@@ -104,7 +104,7 @@ export interface Mounted {
 }
 
 /** One store instance, one face, one owner share. */
-function harness(placement: Placement, controller: AbortController, book: WorkspaceSearchPreferenceBook) {
+function komova(placement: Placement, controller: AbortController, book: WorkspaceSearchPreferenceBook) {
   const instance = createFilesStore().create()
   const script = scriptedList()
   const searches = scriptedSearch()
@@ -147,14 +147,14 @@ function harness(placement: Placement, controller: AbortController, book: Worksp
     sidebar: { expanded: true, fullscreen: false },
     panel: { id: PANE, isFloating: placement.isFloating ?? false },
     tab: {
-      id: placement.tabId, kind: 'files', contentId: placement.contentId, title: zh['type.label'], visible: true,
+      id: placement.tabId, kind: 'files', contentId: placement.contentId, title: en['type.label'], visible: true,
       navigation: { address: placement.contentId, params: placement.params, revision: 1 },
       signal: placement.signal,
       actions: tabActions, refreshShortcut: placement.refreshShortcut,
     },
   })
   const { hooks, keyedHooks, ...members } = face
-  const t = makeTranslate(zh)
+  const t = makeTranslate(en)
   const onOpen = vi.fn<(address: string) => void>()
   const openMenu = vi.fn<NonNullable<Parameters<typeof contextMenuHook>[0]>>()
   const own = {
@@ -192,7 +192,7 @@ function harness(placement: Placement, controller: AbortController, book: Worksp
 
 /**
  * Report the spec's row width for the rows a navigator measures: the
- * preview's row this harness draws, and the files page's content row.
+ * preview's row this Komova draws, and the files page's content row.
  * @param recordObservers - capture navigator notifications; page specs may provide their own observers.
  * @returns independently controlled row measurements and fullscreen media changes.
  */
@@ -274,7 +274,7 @@ type NavigatorProps = FactoryComponentPropsOf<'sidebar.files.navigator'>
 
 /**
  * Complete the shared Factory props without the occurrence's `page` input.
- * @param shared - the harness's typed data, hooks, actions, and copy.
+ * @param shared - Komova's typed data, hooks, actions, and copy.
  * @returns props shared by the navigator and its toggle.
  */
 function factoryProps(
@@ -285,8 +285,8 @@ function factoryProps(
 
 /**
  * The framework-injected kit the files page receives, of which it reads only
- * the part `harness` builds.
- * @param shared - the harness props with the page's Factory renderer.
+ * the part `komova` builds.
+ * @param shared - Komova props with the page's Factory renderer.
  * @returns the page's declared props.
  */
 function bodyProps(shared: object): FilesBodyProps {
@@ -303,13 +303,13 @@ function bodyProps(shared: object): FilesBodyProps {
  */
 function mount(
   given: Omit<Placement, 'tabId' | 'signal'>,
-  draw: (shared: ReturnType<typeof harness>['shared']) => ReactNode,
+  draw: (shared: ReturnType<typeof komova>['shared']) => ReactNode,
   recordObservers = false,
   book: WorkspaceSearchPreferenceBook = memoryBook(),
 ): Mounted {
   const controller = new AbortController()
   const placement: Placement = { ...given, tabId: TAB, signal: controller.signal }
-  const { shared, ...hands } = harness(placement, controller, book)
+  const { shared, ...hands } = komova(placement, controller, book)
   const { row, viewport } = measureRows(recordObservers)
   const element = (): ReactNode => <div data-test-row>{draw(shared)}</div>
   const view = render(element())

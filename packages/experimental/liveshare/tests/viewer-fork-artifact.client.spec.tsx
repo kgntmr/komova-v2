@@ -13,7 +13,7 @@ import type { ViewerInputFixture } from './viewer-input-fixture.client.ts'
 import { installViewerRelay } from './viewer-relay.client.ts'
 
 /** The generated contribution is a build artifact; the mount boundary is what this face test covers. */
-vi.mock('@deepseek-ai/dsh-experimental-liveshare/remote', () => ({ default: { package: '@deepseek-ai/dsh-experimental-liveshare', methods: {} } }))
+vi.mock('@komova/kmv-experimental-liveshare/remote', () => ({ default: { package: '@komova/kmv-experimental-liveshare', methods: {} } }))
 
 let inputFixture: ViewerInputFixture | undefined
 let owner: FixtureWorld | undefined
@@ -47,7 +47,7 @@ function contextAnswer(mode: { readonly sessionMode: string; readonly sessionMod
     shareId: 'share-1',
     sessionId: 'fx-alpha',
     ownerDisplayName: 'Owner',
-    dshVersion: '0.1.5-rc.2+fixture',
+    kmvVersion: '0.1.5-rc.2+fixture',
     capabilities: {
       readOnly: true,
       ...mode,
@@ -148,7 +148,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
     // The shipped Tooltip listens for pointer events; a hover dispatched as a mouse event never raises
     // its bubble, so the ceiling statement would stay unread.
     await act(async () => { fireEvent.pointerEnter(mark) })
-    expect(await screen.findByText('Forked from “Fixture 历史会话”')).toBeDefined()
+    expect(await screen.findByText('Forked from “Fixture HistorySession”')).toBeDefined()
     await act(async () => { fireEvent.pointerLeave(mark) })
     expect(screen.getAllByRole('button', { name: 'Send message' }).length).toBeGreaterThan(0)
     // Prompting the branch is not reconfiguring it: the child gets no preset seat and no session
@@ -190,7 +190,7 @@ describe('Assembled liveshare viewer page branching a share', () => {
     expect(owner.history('fx-alpha').some(event => event.type === 'user/message'
       && Reflect.get(event.data.source, 'rpcId') === request.requestId)).toBe(false)
     await act(async () => { owner?.completeReply(childId) })
-    const replyText = `回声：${userText}。这是 fixture 的流式回复，用于验证打字机增长与定稿切换。`
+    const replyText = `回声：${userText}。这是 fixture 的流式Reply，用于验证打字机增长与定稿切换。`
     await waitFor(() => { expect(document.body.textContent).toContain(replyText) }, { timeout: 15_000 })
 
     await act(async () => { fireEvent.click(sourceRow) })

@@ -1,9 +1,9 @@
 /** First-party Host inspect providers that the runner registers into its inspection registry. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import { getKmvRuntimeVersion } from '@komova/kmv-app-boot'
+import { projectToolSchema } from '@komova/kmv-tools'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { EVENT_API, queryEventApi, queryServiceApi } from './api-catalog.ts'
 import { queryLiveConfig } from './inspect-config.ts'
 import { InspectError, type HostCordisInspectProviderRegistration } from './inspect-registry.ts'
@@ -32,7 +32,7 @@ const CONFIG_OUTPUT = {
   description: 'One directory page of live entries with patch ids, Config status, total, and nextOffset, or one entry\'s projected JSON Schema with shared definitions, omission acceptance, and projection limitations.',
 } as const
 const RUNTIME_OUTPUT = {
-  description: 'Object whose version field is the exact running DSH version.',
+  description: 'Object whose version field is the exact running Komova version.',
 } as const
 const HOST_EVENTS = EVENT_API.filter(event => !event.name.startsWith('cordis/'))
 
@@ -69,9 +69,9 @@ export function hostInspectProviders(ctx: Context): HostCordisInspectProviderReg
     ),
     registration(
       'Runtime',
-      'Running DSH version, the version that plugin engines.dsh ranges and DSH peer dependencies are checked against.',
+      'Running Komova version, the version that plugin engines.kmv ranges and Komova peer dependencies are checked against.',
       'getVersion',
-      () => ({ version: getDshRuntimeVersion() }),
+      () => ({ version: getKmvRuntimeVersion() }),
       undefined,
       RUNTIME_OUTPUT,
     ),

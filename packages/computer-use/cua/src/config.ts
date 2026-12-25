@@ -1,7 +1,7 @@
 /** Schemastery fields for platform-specific native CUA configuration. */
-import Schema from '@deepseek-ai/schemastery'
-import NodePtcRuntime, { type Config as NodeRuntimeConfig } from '@deepseek-ai/dsh-ptc-runtime-node'
-import { PtcToolRegistry, type Config as PtcToolRegistryConfig } from '@deepseek-ai/dsh-tool-registry-ptc'
+import Schema from '@komova/schemastery'
+import NodePtcRuntime, { type Config as NodeRuntimeConfig } from '@komova/kmv-ptc-runtime-node'
+import { PtcToolRegistry, type Config as PtcToolRegistryConfig } from '@komova/kmv-tool-registry-ptc'
 
 /** Resource bounds for the dedicated CUA program runtime and its nested tool calls. */
 export interface CuaStandaloneRunCodeConfig {

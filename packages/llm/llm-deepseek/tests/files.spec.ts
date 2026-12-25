@@ -1,10 +1,10 @@
 /** Messages file-reference admission, bounded recovery and request-wide inline fallback. */
-import type { AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
+import type { AnonymousUserId } from '@komova/kmv-anonymous-user-id'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import type { ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { createAssistantMessage, createToolResultMessage, LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
+import type { ImageAttachmentRef, RequestImageAttachment } from '@komova/kmv-attachment'
+import { createAssistantMessage, createToolResultMessage, LlmError, type ToolCallId } from '@komova/kmv-llm'
 import type { DeepSeekFileId } from '../src/file-id.ts'
 import { DeepSeekFileStore } from '../src/file-store.ts'
 import { resolveAdapterOptions } from '../src/config.ts'
@@ -28,7 +28,7 @@ function body(init: RequestInit | undefined): string {
   return init.body
 }
 const rejected = (message: string, status = 400) => new Response(JSON.stringify({ error: { type: 'invalid_request_error', message } }), { status })
-function harness(config: Config = {}, revoked?: AbortSignal) {
+function komova(config: Config = {}, revoked?: AbortSignal) {
   const ensureUploaded = vi.fn<DeepSeekFileStore['ensureUploaded']>(async image => ({
     record: { fileId: brandString<DeepSeekFileId>(image.attachment.attachmentId === ref.attachmentId ? 'file-a' : 'file-b') }, uploaded: false,
   } as Awaited<ReturnType<DeepSeekFileStore['ensureUploaded']>>))
@@ -52,7 +52,7 @@ describe('Messages Files requests', () => {
   it.each([undefined, 1] as const)('bounds concurrent uploads and preserves wire order with concurrency %s', async (limit) => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness(limit === undefined ? {} : { fileUploadConcurrency: limit })
+    const h = komova(limit === undefined ? {} : { fileUploadConcurrency: limit })
     const images = ['a', 'b', 'c', 'd'].map(digit => ({ ...ref, attachmentId: brandString<AttachmentId>(`sha256:${digit.repeat(64)}`) }))
     const gates = images.map(() => ({ started: Promise.withResolvers<undefined>(), finish: Promise.withResolvers<undefined>() }))
     const resolve = h.ensureUploaded.getMockImplementation()!
@@ -82,7 +82,7 @@ describe('Messages Files requests', () => {
   it('cancels sibling uploads and leaves queued images for inline fallback', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     const images = ['a', 'b', 'c', 'd'].map(digit => ({ ...ref, attachmentId: brandString<AttachmentId>(`sha256:${digit.repeat(64)}`) }))
     const aborted = Promise.withResolvers<undefined>()
     const succeed = h.ensureUploaded.getMockImplementation()!
@@ -106,7 +106,7 @@ describe('Messages Files requests', () => {
   it('keeps nested tool-result images in order and sends only Files ids with the beta header', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     const callId = brandString<ToolCallId>('image-tool')
     const messages = [user(), createAssistantMessage({ source: { provider: 'deepseek-official', model }, content: [{ type: 'tool-call', id: callId, name: 'read_image', arguments: '{}' }] }),
       createToolResultMessage({ callId, isError: false, content: [{ type: 'image', attachment: ref }, { type: 'image', attachment: ref }] })]
@@ -130,7 +130,7 @@ describe('Messages Files requests', () => {
   it('invalidates the named stale id once and prepares extensions for each HTTP attempt', async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(rejected('file-a expired')).mockImplementation(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     await chunks(h.adapter.stream(request([ref, second])))
     expect(h.invalidate).toHaveBeenCalledExactlyOnceWith([{ variantId: version(ref).variantId, fileId: 'file-a' }], expect.objectContaining({}))
     expect(fetchImpl).toHaveBeenCalledTimes(2)
@@ -144,7 +144,7 @@ describe('Messages Files requests', () => {
     })
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(stale).mockRejectedValueOnce(new TypeError('network down'))
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     await expect(chunks(h.adapter.stream(request()))).rejects.toHaveProperty('failure', { message: 'DeepSeek Messages transport failed', code: 'TRANSPORT' })
     expect(fetchImpl).toHaveBeenCalledTimes(2)
   })
@@ -152,7 +152,7 @@ describe('Messages Files requests', () => {
   it('invalidates all referenced mappings when the provider identifies no particular stale id, then fails after one retry', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => rejected('file id not found'))
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     await expect(chunks(h.adapter.stream(request([ref, second])))).rejects.toMatchObject({ code: 'INVALID_REQUEST' })
     expect(fetchImpl).toHaveBeenCalledTimes(2)
     expect(h.invalidate.mock.calls.map(call => call[0].length)).toEqual([2, 2])
@@ -162,7 +162,7 @@ describe('Messages Files requests', () => {
   it('attributes normalized-image rejection without retrying its bytes as inline', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => rejected('invalid image file-a'))
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     await expect(chunks(h.adapter.stream(request()))).rejects.toMatchObject({ code: 'INVALID_REQUEST', message: expect.stringContaining('message 1, image 1') as string })
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     expect(h.invalidate).not.toHaveBeenCalled()
@@ -171,7 +171,7 @@ describe('Messages Files requests', () => {
   it('switches every retained image to inline after a partial upload failure', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness()
+    const h = komova()
     h.ensureUploaded
       .mockResolvedValueOnce({ record: { fileId: brandString<DeepSeekFileId>('file-a') }, uploaded: true } as Awaited<ReturnType<DeepSeekFileStore['ensureUploaded']>>)
       .mockRejectedValueOnce(new LlmError('quota exhausted', 'FILES_API'))
@@ -186,7 +186,7 @@ describe('Messages Files requests', () => {
   it('applies the tighter inline byte budget only after Files resolution fails', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness({
+    const h = komova({
       maxInlineRequestImageBytes: 4, inlineImageOffloadByteQuantum: 1, maxImagesPerRequest: 2, imageOffloadCountQuantum: 1,
     })
     const original = request([ref, second])
@@ -208,7 +208,7 @@ describe('Messages Files requests', () => {
 
   it('reads and prices only the retained occurrences selected by the logged offload', async () => {
     vi.stubGlobal('fetch', async () => success())
-    const h = harness({ maxRequestFilesBytes: 3, imageOffloadByteQuantum: 1, maxImagesPerRequest: 2, imageOffloadCountQuantum: 1 })
+    const h = komova({ maxRequestFilesBytes: 3, imageOffloadByteQuantum: 1, maxImagesPerRequest: 2, imageOffloadCountQuantum: 1 })
     const images = [{ type: 'image' as const, attachment: ref, offloaded: true as const }, { type: 'image' as const, attachment: second }]
     await chunks(h.adapter.stream(options({ model, messages: [{ ...user(), content: images }] })))
     expect(h.readImageRequest).toHaveBeenCalledExactlyOnceWith(second, expect.anything(), expect.any(AbortSignal))
@@ -221,7 +221,7 @@ describe('Messages Files requests', () => {
   ])('requires durable offload of repeated occurrences before upload for %j', async (config) => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness(config)
+    const h = komova(config)
     const original = request([ref, ref])
     const saved = JSON.stringify(original.messages)
     await expect(chunks(h.adapter.stream(original))).rejects.toMatchObject({ failure: { code: 'IMAGE_OFFLOAD_REQUIRED', offloadImages: 1 } })
@@ -232,7 +232,7 @@ describe('Messages Files requests', () => {
   })
 
   it('uses exact prepared bytes when the durable reference fits the Files budget', async () => {
-    const h = harness({ maxRequestFilesBytes: 3, imageOffloadByteQuantum: 1, imageOffloadCountQuantum: 1 })
+    const h = komova({ maxRequestFilesBytes: 3, imageOffloadByteQuantum: 1, imageOffloadCountQuantum: 1 })
     h.readImageRequest.mockResolvedValue({ ...version(ref), bytes: 4, data: Uint8Array.of(1, 2, 3, 4) })
     await expect(chunks(h.adapter.stream(request()))).rejects.toMatchObject({ failure: { code: 'IMAGE_OFFLOAD_REQUIRED', offloadImages: 1 } })
     expect(h.ensureUploaded).not.toHaveBeenCalled()
@@ -255,7 +255,7 @@ describe('Messages Files requests', () => {
   it('falls back when the Files deadline expires but never converts caller cancellation into another request', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
-    const h = harness({ filesApiTimeoutMs: 20 })
+    const h = komova({ filesApiTimeoutMs: 20 })
     let entered!: () => void
     let resolveStarted = new Promise<void>((resolve) => { entered = resolve })
     h.ensureUploaded.mockImplementation(async (_version, _connection, _policy, signal) => new Promise((_resolve, reject) => {
@@ -281,7 +281,7 @@ describe('Messages Files requests', () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => success())
     vi.stubGlobal('fetch', fetchImpl)
     const withdrawn = new AbortController()
-    const h = harness({}, withdrawn.signal)
+    const h = komova({}, withdrawn.signal)
     const uploading = Promise.withResolvers<undefined>()
     h.ensureUploaded.mockImplementation(async (_version, _connection, _policy, signal) => new Promise((_resolve, reject) => {
       signal!.addEventListener('abort', () => { reject(new Error('upload aborted', { cause: signal!.reason })) }, { once: true })

@@ -5,27 +5,27 @@
  * replacement or header change explains the difference.
  */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { EpochHeader, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { EpochHeader, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionStore, { canonicalHeader } from '@komova/kmv-session-store'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'outer-wrapper': { kind: 'outer-wrapper' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
@@ -33,11 +33,11 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
-async function harness(adapter: MockAdapter, persona = 'stable base') {
-  return harnessRoutes([['mock', adapter]], persona)
+async function komova(adapter: MockAdapter, persona = 'stable base') {
+  return komovaRoutes([['mock', adapter]], persona)
 }
 
-async function harnessRoutes(
+async function komovaRoutes(
   adapters: readonly (readonly [provider: string, adapter: MockAdapter])[],
   persona = 'stable base',
 ) {
@@ -96,7 +96,7 @@ describe('request stability across the loop', () => {
       toolCallResponse('c2', 'echo', { text: 'two' }, 'second'),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     registerEcho(ctx)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
@@ -118,7 +118,7 @@ describe('request stability across the loop', () => {
 
   it('a later turn append-extends the previous turn (one conversation, one log)', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -134,7 +134,7 @@ describe('request stability across the loop', () => {
 
   it('starts a new request series only when the admitted step explicitly asks for one', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/pre-step', async ({ turn }, next) => {
       const decision = await next()
@@ -155,7 +155,7 @@ describe('request stability across the loop', () => {
 
   it('retains the explicit series boundary when that request also changes its header', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/pre-step', async ({ turn }, next) => {
       const decision = await next()
@@ -184,7 +184,7 @@ describe('request stability across the loop', () => {
 
   it('keeps the series declaration when an outer listener rebuilds the enter decision', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     // Context-appending wrapper in the tool-cordis / session-reference shape:
     // it rebuilds the downstream decision, so it must spread it to keep fields
@@ -224,7 +224,7 @@ describe('request stability across the loop', () => {
       defaultEffort: brandString<ReasoningEffortId>('high'),
     }
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')], reasoning)
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('effort'), { provider: 'mock', model: 'mock' })
     send(agent, 'first')
     await waitForIdle(ctx, agent)
@@ -254,7 +254,7 @@ describe('request stability across the loop', () => {
       ['replacement', brandString<ReasoningEffortId>('high')],
     ] as const) {
       const resumedAdapter = new MockAdapter([textResponse('resumed')], reasoning)
-      const resumedCtx = await harness(resumedAdapter)
+      const resumedCtx = await komova(resumedAdapter)
       const data = await resumedCtx.sessionData.create(
         brandString<SessionId>(`effort-${model}`), undefined, { seed: structuredClone(agent.session.snapshotEvents()) },
       )
@@ -277,7 +277,7 @@ describe('request stability across the loop', () => {
 
   it('logs an adapter-owned maxTokens default before dispatch', async () => {
     const adapter = new MockAdapter([textResponse('bounded')], undefined, 256_000)
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('adapter-max-tokens'), {
       provider: 'mock',
       model: 'mock',
@@ -296,7 +296,7 @@ describe('request stability across the loop', () => {
   it('rematerializes the selected adapter maxTokens default after a provider switch', async () => {
     const deepseek = new MockAdapter([textResponse('deepseek')], undefined, 256_000)
     const other = new MockAdapter([textResponse('other')], undefined, 8_192)
-    const ctx = await harnessRoutes([
+    const ctx = await komovaRoutes([
       ['deepseek', deepseek],
       ['other', other],
     ])
@@ -323,7 +323,7 @@ describe('request stability across the loop', () => {
   it('preserves an explicit agent maxTokens cap across a provider switch', async () => {
     const deepseek = new MockAdapter([textResponse('deepseek')], undefined, 256_000)
     const other = new MockAdapter([textResponse('other')], undefined, 8_192)
-    const ctx = await harnessRoutes([
+    const ctx = await komovaRoutes([
       ['deepseek', deepseek],
       ['other', other],
     ])
@@ -419,7 +419,7 @@ describe('request stability across the loop', () => {
         })
       }
     }([])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('reasoning-dispose'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -446,7 +446,7 @@ describe('request stability across the loop', () => {
           return Promise.reject(failure)
         }
       }([])
-      const ctx = await harness(adapter)
+      const ctx = await komova(adapter)
       const agent = await ctx.agentLoop.create(brandString<SessionId>(`reasoning-${kind}`), {
         provider: 'mock',
         model: 'mock',
@@ -505,7 +505,7 @@ describe('request stability across the loop', () => {
 
   it('a compaction replace rewrites the resend, and the log explains it', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request', async ({ turn }, next) => {
       const config = await next()
@@ -545,7 +545,7 @@ describe('request stability across the loop', () => {
       () => { throw LlmError.fromFailure({ message: 'request is too large', code: 'CONTEXT_LENGTH' }) },
       textResponse('recovered'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('same-step-compaction'), {
       provider: 'mock',
       model: 'mock',
@@ -577,7 +577,7 @@ describe('request stability across the loop', () => {
 
   it('a new section appends without changing the request header', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -607,7 +607,7 @@ describe('request stability across the loop', () => {
   it('on an in-history route a system-prompt change appends after the cached history under the same header', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three'), textResponse('four')])
     adapter.systemPromptUpdate = 'in-history'
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -643,7 +643,7 @@ describe('request stability across the loop', () => {
   it('explicit series starts preserve sections and append only changed text', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three'), textResponse('four')])
     adapter.systemPromptUpdate = 'in-history'
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     let startSeries = false
     ctx.on('agent/pre-step', async (_payload, next) => {
@@ -692,7 +692,7 @@ describe('request stability across the loop', () => {
   it('appends new guidance when compaction preserves the admitted system nodes', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
     adapter.systemPromptUpdate = 'in-history'
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -723,7 +723,7 @@ describe('request stability across the loop', () => {
   it('a tool-schema change updates its header without consolidating sections', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
     adapter.systemPromptUpdate = 'in-history'
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -744,7 +744,7 @@ describe('request stability across the loop', () => {
 
   it('an inject() during the agent/request waterfall joins the NEXT request (the step/start boundary)', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let injected = false
@@ -772,7 +772,7 @@ describe('request stability across the loop', () => {
 
   it('a mutation attempt on the frozen request content throws into the step (loud, not silent)', async () => {
     const adapter = new MockAdapter([textResponse('one')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('llm/stream', (options, next) => {
@@ -796,7 +796,7 @@ describe('request stability across the loop', () => {
 
   it('a fresh loop instance over a seeded log anchors with a resume snapshot and stays cache-aligned', async () => {
     const adapter = new MockAdapter([textResponse('one')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('gen1'), { provider: 'mock', model: 'mock' })
     send(agent, 'first')
     await waitForIdle(ctx, agent)
@@ -804,7 +804,7 @@ describe('request stability across the loop', () => {
     // Second generation: a new agent whose session is seeded with the first
     // one's full log (the resume/fork path).
     const adapter2 = new MockAdapter([textResponse('two')])
-    const ctx2 = await harness(adapter2)
+    const ctx2 = await komova(adapter2)
     const data = await ctx2.sessionData.create(
       brandString<SessionId>('gen2-session'),
       undefined,
@@ -828,7 +828,7 @@ describe('request stability across the loop', () => {
 
   it('a delegating listener cannot mutate the seed through next() — the fold stays log-true', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('agent/request', async (_payload, next) => {
@@ -862,7 +862,7 @@ describe('request stability across the loop', () => {
       textResponse('done'),
       textResponse('after change'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     registerEcho(ctx)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
@@ -928,7 +928,7 @@ describe('request/context capacity records', () => {
 
   it('records capacity once and skips it while the route is unchanged', async () => {
     const adapter = capacityAdapter({ mock: 128_000 }, [textResponse('a'), textResponse('b')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('capacity-dedup'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'first')
@@ -950,7 +950,7 @@ describe('request/context capacity records', () => {
       { small: 64_000, large: 256_000 },
       [textResponse('a'), textResponse('b')],
     )
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('capacity-switch'), { provider: 'mock', model: 'small' })
 
     send(agent, 'first')
@@ -965,7 +965,7 @@ describe('request/context capacity records', () => {
   })
 
   it('records and deduplicates a route whose adapter advertises no capacity', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('a'), textResponse('b')]))
+    const ctx = await komova(new MockAdapter([textResponse('a'), textResponse('b')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('capacity-absent'), { provider: 'mock', model: 'mock' })
     send(agent, 'first')
     await waitForIdle(ctx, agent)
@@ -978,7 +978,7 @@ describe('request/context capacity records', () => {
 
   it('clears a previous capacity when the next route advertises none', async () => {
     const adapter = capacityAdapter({ known: 64_000 }, [textResponse('a'), textResponse('b')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('capacity-clear'), { provider: 'mock', model: 'known' })
     send(agent, 'first')
     await waitForIdle(ctx, agent)

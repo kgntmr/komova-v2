@@ -13,6 +13,6 @@ description: "执行主机的 SSH 连接现在会在 10 秒后超时，除非将
 
 ## 迁移
 
-1. 对于显式配置的 SSH 执行主机，在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 的 `exec-host-ssh` 行上，将 `connectTimeoutMs` 设为最慢连接所需的毫秒数。对于 `exec-host-ssh-config` 贡献的别名，在该提供方的行上设置 `ssh.connectTimeoutMs`。设为 60000 可恢复此前对 SSH 连接尝试的等待时间。
+1. 对于显式配置的 SSH 执行主机，在 `$KMV_HOME/profiles/<profile>/cordis.patch.yml` 的 `exec-host-ssh` 行上，将 `connectTimeoutMs` 设为最慢连接所需的毫秒数。对于 `exec-host-ssh-config` 贡献的别名，在该提供方的行上设置 `ssh.connectTimeoutMs`。设为 60000 可恢复此前对 SSH 连接尝试的等待时间。
 2. 从该目标的 OpenSSH 配置文件中移除 `ConnectTimeout`，或把它的值移到提供方设置中；提供方的命令行选项优先。
 3. 再次连接到该主机，例如添加其文件夹或在该主机上运行工具调用，确认连接能够打开。如果仍然超时，请调高该值。

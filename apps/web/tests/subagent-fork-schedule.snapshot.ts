@@ -3,19 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SubagentPromptRequestId } from '@deepseek-ai/dsh-subagent'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import { parseSessionLog, prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { brandString } from '@komova/kmv-brand'
+import type { SubagentPromptRequestId } from '@komova/kmv-subagent'
+import { createUserMessage, type ContentBlock } from '@komova/kmv-llm'
+import { parseSessionLog, prepareSessionSnapshotFixtureForComparison } from '@komova/kmv-llm-replay'
+import type { Session } from '@komova/kmv-session'
 import {
   fixtureContext, normalizeSessionSnapshots, normalizedSystemPrompts, normalizedToolSchemas,
   formatSystemPromptSnapshot, parseToolSchemasSnapshot, redactSessionSnapshotIds, refreshFixtureReplacements,
   scrubSessionSnapshot, stabilizeFixtureMessageIds, stabilizeRefreshLog, tokenizeSessionFixtureCwd,
-} from '@deepseek-ai/dsh-session-snapshot'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-schedule'
-import type {} from '@deepseek-ai/dsh-subagent'
+} from '@komova/kmv-session-snapshot'
+import type {} from '@komova/kmv-api-session-controller'
+import type {} from '@komova/kmv-schedule'
+import type {} from '@komova/kmv-subagent'
 import {
   fixtureUserPrompts, launchWebScaffold, normalizeWebSessionVolatiles, rawSessionLog, readPersistedEvents,
   recordedSessionFixturePath, selectedSessionFixture, webSnapshotMode,
@@ -163,7 +163,7 @@ async function assertSubagentSessions(
     expected = redactSessionSnapshotIds(stabilizeFixtureMessageIds(raw.map((log, index) =>
       tokenizeSessionFixtureCwd(scrubSessionSnapshot(stabilizeRefreshLog(
         prepareSessionSnapshotFixtureForComparison(log), expected[index]!, replacements, context,
-      ))).split(scaffold.harnessHome).join('{{harnessHome}}')), expected))
+      ))).split(scaffold.komovaHome).join('{{komovaHome}}')), expected))
     await Promise.all(expected.map((log, index) => writeFile(
       recordedSessionFixturePath(paths[index]!, sessions[index]!.header.version), log,
     )))

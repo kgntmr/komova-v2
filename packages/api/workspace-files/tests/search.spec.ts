@@ -2,23 +2,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { mountSearchSubprocess } from './search-harness.ts'
+import { mountSearchSubprocess } from './search-komova.ts'
 import type { WorkspaceFileSearchRequest, WorkspaceFileSearchResult } from '../src/index.ts'
-import { failureOf, openWorkspace, signal, type Caps, type Harness } from './harness.ts'
+import { failureOf, openWorkspace, signal, type Caps, type Komova } from './komova.ts'
 
-let harness: Harness
+let komova: Komova
 let workspace: string
 
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-files-search-')
-  await mountSearchSubprocess(harness)
-  workspace = harness.workspace
+  komova = await openWorkspace('kmv-workspace-files-search-')
+  await mountSearchSubprocess(komova)
+  workspace = komova.workspace
 })
 
 afterEach(async () => {
   vi.restoreAllMocks()
-  await harness.ctx.fiber.dispose()
-  await harness.dispose()
+  await komova.ctx.fiber.dispose()
+  await komova.dispose()
 })
 
 /** Create empty files, and their parent directories, at workspace-relative paths. */
@@ -41,7 +41,7 @@ const search = (
   caps?: Caps,
   abort: AbortSignal = signal(),
 ): Promise<WorkspaceFileSearchResult> =>
-  harness.endpoint(caps).search(harness.scope, {
+  komova.endpoint(caps).search(komova.scope, {
     query,
     excludedPaths: options.excludedPaths ?? [],
     includeHidden: options.includeHidden ?? false,
@@ -80,11 +80,11 @@ describe('workspaceFiles.search — matching', () => {
 
   it('reports a missing workspace root as not found and a file root as not a directory', async () => {
     await files('root-file')
-    const service = harness.endpoint()
+    const service = komova.endpoint()
     const request = { query: 'a', excludedPaths: [], includeHidden: false, respectGitignore: false }
-    const missing = await failureOf(service.search({ ...harness.scope, workspaceRoot: join(workspace, 'gone') }, request, signal()))
+    const missing = await failureOf(service.search({ ...komova.scope, workspaceRoot: join(workspace, 'gone') }, request, signal()))
     expect(missing.code).toBe('workspace-file/not-found')
-    const file = await failureOf(service.search({ ...harness.scope, workspaceRoot: join(workspace, 'root-file') }, request, signal()))
+    const file = await failureOf(service.search({ ...komova.scope, workspaceRoot: join(workspace, 'root-file') }, request, signal()))
     expect(file).toMatchObject({ code: 'workspace-file/not-directory', details: { kind: 'file' } })
   })
 })

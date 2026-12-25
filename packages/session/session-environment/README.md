@@ -3,13 +3,13 @@ description: "Record the saved environment a Session follows, keep its other dir
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-environment
+# @komova/kmv-session-environment
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Record and apply the saved environment a Session follows. A Session's log names the environment in `environment/change`, the Session event this package declares, and the workspace registry stores the environment's directories. When a turn starts, this plugin records the environment of a Session whose log names none and lists the environment's directories; it lets `workspace-write` modify files under the ones that can be used, and lists the same directories in the model context. The `dsh-base` bundle mounts it.
+Record and apply the saved environment a Session follows. A Session's log names the environment in `environment/change`, the Session event this package declares, and the workspace registry stores the environment's directories. When a turn starts, this plugin records the environment of a Session whose log names none and lists the environment's directories; it lets `workspace-write` modify files under the ones that can be used, and lists the same directories in the model context. The `kmv-base` bundle mounts it.
 
 ## Table of Contents
 
@@ -25,10 +25,10 @@ Record and apply the saved environment a Session follows. A Session's log names 
 <a id="use-this-package"></a>
 ## Use this package
 
-A profile built on `dsh-base` already has this plugin. Another composition mounts it beside `agents`, `fs`, `sandboxPolicy`, `sessionProjections`, and `systemPrompt` providers; it has no configuration.
+A profile built on `kmv-base` already has this plugin. Another composition mounts it beside `agents`, `fs`, `sandboxPolicy`, `sessionProjections`, and `systemPrompt` providers; it has no configuration.
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-environment'
+- name: '@komova/kmv-session-environment'
 ```
 
 The [workspace registry](../../workspace/workspace/README.md) is optional, and it stores the directories. Where it is mounted, the plugin follows its saved environments; elsewhere, such as a headless run that resumes a stored Session, a Session keeps the record in its log and has no other directory.
@@ -126,7 +126,7 @@ The stable system prompt is unaffected. A registration that is added or removed 
 - **Deleted environments and compositions without a workspace registry** — the log stores the environment's id, not its directories. A Session whose workspace was deleted, and a Session opened by a profile that mounts no registry, have no other directory.
 - **Remote execution hosts** — an environment's directories are local paths and apply to calls that run on this machine.
 - **One environment per Session** — nothing makes a Session follow another environment once its log names one.
-- **Out-of-process children** — a child Agent that runs in another DSH process through the SDK receives only its working directory, not the parent's environment record.
+- **Out-of-process children** — a child Agent that runs in another Komova process through the SDK receives only its working directory, not the parent's environment record.
 - **Subagents whose creator is not live** — a subagent whose first turn starts while its creator has no live Agent records nothing then and has no other directory.
 - **Sessions without an Agent** — only Sessions of live Agents receive registrations.
 

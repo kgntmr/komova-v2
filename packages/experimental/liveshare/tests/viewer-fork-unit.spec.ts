@@ -1,7 +1,7 @@
 /** Fork orchestration: identity, replay, enforcement, and branch annotations. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
 import type { ForkRecord } from '../src/host/fork-registry.ts'
 import { createViewerFork } from '../src/host/viewer-fork.ts'
 import type { ForkShareState } from '../src/host/fork-policy.ts'
@@ -41,7 +41,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
 
-function harness(options: {
+function komova(options: {
   readonly share?: ForkShareState | undefined
   readonly answer?: ViewerAnswer | (() => Promise<ViewerAnswer>)
   readonly enforce?: () => Promise<(() => void) | undefined>
@@ -96,7 +96,7 @@ function harness(options: {
 
 describe('fork preparation and admission', () => {
   it('reports a failed cold-child preparation and falls back without a registry', async () => {
-    const h = harness()
+    const h = komova()
     h.prepareChild.mockRejectedValue(new Error('activation failed'))
     await expect(h.fork.prepareColdChild('child-1', viewer, { ok: false, code: 'fork-ceiling-uninstalled', message: 'cold' }))
       // oxlint-disable-next-line typescript/no-unsafe-assignment -- typed test doubles and mock calls.
@@ -116,16 +116,16 @@ describe('fork preparation and admission', () => {
   })
 
   it('refuses a fork for a missing, refusing, or undecidable share', async () => {
-    const missing = harness({ share: undefined })
+    const missing = komova({ share: undefined })
     await expect(missing.fork.answerFork('share-1', '/api/session/fork', body(), viewer))
       .resolves.toEqual({ status: 404, body: { error: 'share-not-found' } })
 
-    const refusing = harness()
+    const refusing = komova()
     refusing.lifecycle.shareRefusal.mockReturnValue({ status: 403, body: { error: 'share-stopped' } })
     await expect(refusing.fork.answerFork('share-1', '/api/session/fork', body(), viewer))
       .resolves.toEqual({ status: 403, body: { error: 'share-stopped' } })
 
-    const forbidden = harness({ share: { ...SHARE, allowsFork: false } })
+    const forbidden = komova({ share: { ...SHARE, allowsFork: false } })
     await expect(forbidden.fork.answerFork('share-1', '/api/session/fork', body(), viewer))
       // oxlint-disable-next-line typescript/no-unsafe-assignment -- typed test doubles and mock calls.
       .resolves.toMatchObject({ status: 403, body: { error: expect.any(String), message: expect.any(String) } })
@@ -133,7 +133,7 @@ describe('fork preparation and admission', () => {
   })
 
   it('creates once for an unidentified request and forwards its envelope unchanged', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.fork.answerFork('share-1', '/api/session/fork', body(), viewer)).resolves.toMatchObject({ status: 200 })
     expect(h.forks.reserveOperation).not.toHaveBeenCalled()
     expect(h.forks.recordOperation).not.toHaveBeenCalled()
@@ -148,7 +148,7 @@ describe('fork preparation and admission', () => {
   })
 
   it('refuses a body that names no Session instead of dispatching an unrecorded fork', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.fork.answerFork('share-1', '/api/session/fork', { payload: { args: { request: {} } } }, viewer))
       .resolves.toEqual({
         status: 400,
@@ -158,7 +158,7 @@ describe('fork preparation and admission', () => {
   })
 
   it('refuses a viewer fork that sets an origin before reserving or dispatching it', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.fork.answerFork('share-1', '/api/session/fork', body({ origin: 'side' }), viewer))
       .resolves.toEqual({ status: 400, body: { error: 'fork-origin-unsupported', message: 'a viewer fork cannot set an origin' } })
     expect(h.forks.reserveOperation).not.toHaveBeenCalled()
@@ -166,7 +166,7 @@ describe('fork preparation and admission', () => {
   })
 
   it('refuses a body naming a child without a bound operation identity', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.fork.answerFork('share-1', '/api/session/fork', body({ childSessionId: 'child-9' }), viewer))
       .resolves.toMatchObject({ status: 403, body: { error: 'fork-identity-required' } })
     expect(h.dispatch).not.toHaveBeenCalled()
@@ -179,7 +179,7 @@ describe('fork identity and replay', () => {
   })
 
   it('creates once, records the child, and replays its answer for a retry', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 200, body: { result: { value: { sessionId: 'child-1' } } } })
     expect(h.forks.reserveOperation).toHaveBeenCalledWith(expect.any(String), 3)
@@ -195,14 +195,14 @@ describe('fork identity and replay', () => {
   })
 
   it('answers a recorded child whose limits were never confirmed as an enforcement failure', async () => {
-    const h = harness()
+    const h = komova()
     h.forks.operationOf.mockReturnValue({ childSessionId: 'child-1', boundary: 3, ready: false, status: 503, body: {} })
     await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 503, body: { error: 'fork-enforcement-failed' } })
   })
 
   it('refuses a retry that names another boundary', async () => {
-    const h = harness()
+    const h = komova()
     h.forks.operationOf.mockReturnValue({ childSessionId: 'child-1', boundary: 2, ready: true, status: 200, body: {} })
     await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 409, body: { error: 'fork-operation-conflict' } })
@@ -210,7 +210,7 @@ describe('fork identity and replay', () => {
 
   it('joins an in-flight request with the same boundary and conflicts on another', async () => {
     let release: ((answer: ViewerAnswer) => void) | undefined
-    const h = harness({ answer: () => new Promise<ViewerAnswer>((resolve) => { release = resolve }) })
+    const h = komova({ answer: () => new Promise<ViewerAnswer>((resolve) => { release = resolve }) })
     const first = h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer)
     // Yield so the first request binds its in-flight entry.
     await Promise.resolve()
@@ -223,7 +223,7 @@ describe('fork identity and replay', () => {
   })
 
   it('creates when a reservation exists but its child never did', async () => {
-    const h = harness()
+    const h = komova()
     h.forks.operationOf.mockReturnValue({ childSessionId: '', boundary: 3, ready: false, status: 0, body: undefined })
     await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 200 })
@@ -231,13 +231,13 @@ describe('fork identity and replay', () => {
   })
 
   it('records a child whose enforcement failed and answers that failure', async () => {
-    const h = harness({ enforce: async () => { throw new Error('no tools') } })
+    const h = komova({ enforce: async () => { throw new Error('no tools') } })
     await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 503, body: { error: 'fork-enforcement-failed' } })
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('fork limits failed'))
     expect(h.forks.recordOperation).toHaveBeenCalledWith(expect.objectContaining({ ready: false, status: 503 }))
 
-    const plain = harness({ enforce: async () => { throw 'plain failure' } })
+    const plain = komova({ enforce: async () => { throw 'plain failure' } })
     await expect(plain.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer))
       .resolves.toMatchObject({ status: 503 })
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('plain failure'))
@@ -250,7 +250,7 @@ describe('fork identity and replay', () => {
       { status: 200, body: { result: { ok: false } } },
       { status: 200, body: 'not a record' },
     ] as ViewerAnswer[]) {
-      const h = harness({ answer })
+      const h = komova({ answer })
       await expect(h.fork.answerFork('share-1', '/api/session/fork', operationBody('op-1'), viewer)).resolves.toEqual(answer)
       expect(h.forks.record).not.toHaveBeenCalled()
     }
@@ -264,7 +264,7 @@ describe('branch annotations', () => {
   })
 
   it('annotates only this reader own branch rows', () => {
-    const h = harness({ child })
+    const h = komova({ child })
     const annotated = h.fork.annotateSessionList(
       listAnswer({ sessionId: 'child-1', projections: { kind: 'sequenced', asOfSeq: 2 } }), 'share-1', viewer,
     )
@@ -284,14 +284,14 @@ describe('branch annotations', () => {
   })
 
   it('adds cached hints to a row the owner served without a block', () => {
-    const h = harness({ child })
+    const h = komova({ child })
     const annotated = h.fork.annotateSessionList(listAnswer({ sessionId: 'child-1' }), 'share-1', viewer)
     const item = (annotated.body as { result: { value: { items: Record<string, unknown>[] } } }).result.value.items[0]!
     expect(item.projections).toMatchObject({ kind: 'cached', asOfSeq: 0 })
   })
 
   it('leaves answers it cannot annotate unchanged', () => {
-    const h = harness({ child })
+    const h = komova({ child })
     for (const answer of [
       { status: 500, body: {} },
       { status: 200, body: 'not a record' },
@@ -305,7 +305,7 @@ describe('branch annotations', () => {
   })
 
   it('resolves lineage only for the share and viewer that created the child', () => {
-    const h = harness({ child })
+    const h = komova({ child })
     expect(h.fork.lineageFor('share-1', 'child-1', viewer)).toBeDefined()
     expect(h.fork.lineageFor('share-2', 'child-1', viewer)).toBeUndefined()
     expect(h.fork.lineageFor('share-1', 'child-1', other)).toBeUndefined()
@@ -320,7 +320,7 @@ describe('branch annotations', () => {
   })
 
   it('annotates follow snapshots and control baselines frame by frame', async () => {
-    const h = harness({ child })
+    const h = komova({ child })
     const frames = async function* (): AsyncGenerator {
       yield 'primitive'
       yield { type: 'delta' }

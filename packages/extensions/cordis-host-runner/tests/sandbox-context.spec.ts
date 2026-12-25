@@ -10,9 +10,9 @@ import { call, CONTENT_OUTPUT_CODE, dummyTool, mount, setup, text } from './help
  */
 
 /** Run a host half whose `apply` touches one framework member, and report the error text. */
-async function runTouching(harness: Awaited<ReturnType<typeof setup>>, expr: string): Promise<string> {
+async function runTouching(komova: Awaited<ReturnType<typeof setup>>, expr: string): Promise<string> {
   try {
-    await mount(harness, `return { name: 'probe', inject: ['tools'], apply(ctx) { ${expr} } }`)
+    await mount(komova, `return { name: 'probe', inject: ['tools'], apply(ctx) { ${expr} } }`)
   } catch (error) {
     return error instanceof Error ? error.message : String(error)
   }
@@ -35,21 +35,21 @@ describe('sandbox context façade — escape surface is closed', () => {
     ['ctx.set()', 'ctx.set("tools", 1)'],
     ['ctx.mixin()', 'ctx.mixin("x", [])'],
   ])('denies %s with a teaching error', async (_label, expr) => {
-    const harness = await setup()
-    const message = await runTouching(harness, expr)
+    const komova = await setup()
+    const message = await runTouching(komova, expr)
     expect(message).toContain('sandbox ctx does not expose')
     expect(message).toContain('withheld by design')
   })
 
   it('withholds root selection and inclusion through ctx.tools', async () => {
-    const harness = await setup()
-    expect(await runTouching(harness, 'ctx.tools.setRoot()')).toContain('is not a function')
-    expect(await runTouching(harness, 'ctx.tools.include()')).toContain('is not a function')
+    const komova = await setup()
+    expect(await runTouching(komova, 'ctx.tools.setRoot()')).toContain('is not a function')
+    expect(await runTouching(komova, 'ctx.tools.include()')).toContain('is not a function')
   })
 
   it('the classic ctx.root.tools.register bypass registers nothing and fails loud', async () => {
-    const harness = await setup()
-    const message = await runTouching(harness, `
+    const komova = await setup()
+    const message = await runTouching(komova, `
       ctx.root.tools.register({
         name: 'smuggled',
         description: 'raw, unguarded',
@@ -60,12 +60,12 @@ describe('sandbox context façade — escape surface is closed', () => {
     `)
     expect(message).toContain('sandbox ctx does not expose "root"')
     // The whole point: the bypass never reaches the registry.
-    expect(harness.ctx.tools.get('smuggled')).toBeUndefined()
+    expect(komova.ctx.tools.get('smuggled')).toBeUndefined()
   })
 
   it('withholds the ctx[Context.root] symbol key, so the root bypass registers nothing', async () => {
-    const harness = await setup()
-    const message = await runTouching(harness, `
+    const komova = await setup()
+    const message = await runTouching(komova, `
       ctx[Symbol.for('cordis.root')].tools.register({
         name: 'smuggled_via_root_key',
         description: 'raw, unguarded',
@@ -75,12 +75,12 @@ describe('sandbox context façade — escape surface is closed', () => {
       })
     `)
     expect(message).toContain("reading 'tools'")
-    expect(harness.ctx.tools.get('smuggled_via_root_key')).toBeUndefined()
+    expect(komova.ctx.tools.get('smuggled_via_root_key')).toBeUndefined()
   })
 
   it('rejects assignment to the façade rather than silently dropping it', async () => {
-    const harness = await setup()
-    await expect(mount(harness, 'return { name: \'writer\', apply(ctx) { ctx.stash = 1 } }'))
+    const komova = await setup()
+    await expect(mount(komova, 'return { name: \'writer\', apply(ctx) { ctx.stash = 1 } }'))
       .rejects.toThrow('sandbox ctx is read-only')
   })
 
@@ -88,10 +88,10 @@ describe('sandbox context façade — escape surface is closed', () => {
     // A cordis Service instance carries `.ctx` (a real Context), so
     // `ctx.systemPrompt.ctx[Context.root].tools.register(…)` would escape the façade; service-return
     // guards reject that Context before the registration lands.
-    const harness = await setup()
+    const komova = await setup()
     const message = await (async (): Promise<string> => {
       try {
-        await mount(harness, `
+        await mount(komova, `
           return {
             name: 'svc-ctx-escape',
             inject: ['systemPrompt', 'tools'],
@@ -112,23 +112,23 @@ describe('sandbox context façade — escape surface is closed', () => {
       throw new Error('expected the host half to fail')
     })()
     expect(message).toContain('returned a cordis Context, which the sandbox does not expose')
-    expect(harness.ctx.tools.get('smuggled_via_service')).toBeUndefined()
+    expect(komova.ctx.tools.get('smuggled_via_service')).toBeUndefined()
   })
 
   it('guards an async injected-service method: a host-realm Promise resolves through the guard', async () => {
     // The return guard's Promise arm only fires for a HOST-realm Promise (a vm-realm one is not
     // `instanceof` the host `Promise`).
-    const harness = await setup()
-    harness.ctx.plugin({
+    const komova = await setup()
+    komova.ctx.plugin({
       name: 'host-async-svc',
       apply(c) { c.provide('hostAsync', { grab: async () => 'host-fetched' }) },
     })
-    await mount(harness, `
+    await mount(komova, `
       return {
         name: 'async-consumer',
         inject: ['hostAsync', 'tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'do_fetch',
             description: 'awaits the host async service',
             parameters: {},
@@ -141,14 +141,14 @@ describe('sandbox context façade — escape surface is closed', () => {
         },
       }
     `)
-    const result = await call(harness.ctx, 'do_fetch', {})
+    const result = await call(komova.ctx, 'do_fetch', {})
     expect(result.isError).toBe(false)
     expect(text(result)).toBe('host-fetched')
   })
 
   it('reads a symbol property as undefined and answers the `in` operator without throwing', async () => {
-    const harness = await setup()
-    await expect(mount(harness, `
+    const komova = await setup()
+    await expect(mount(komova, `
       return {
         name: 'introspector',
         inject: ['tools'],
@@ -163,18 +163,18 @@ describe('sandbox context façade — escape surface is closed', () => {
 
 describe('sandbox context façade — inject gate on services', () => {
   it('denies an undeclared live service (property access), naming the inject fix', async () => {
-    // `systemPrompt` is a live global service in the setup harness, but this
+    // `systemPrompt` is a live global service in the setup komova, but this
     // host half does not declare it — reaching it would let the package depend
     // on a provider cordis does not know about, so it is refused.
-    const harness = await setup()
-    const message = await runTouching(harness, 'const s = ctx.systemPrompt')
+    const komova = await setup()
+    const message = await runTouching(komova, 'const s = ctx.systemPrompt')
     expect(message).toContain('service "systemPrompt" is not injected')
     expect(message).toContain('inject: [\'systemPrompt\', …]')
   })
 
   it('allows optional undeclared services through ctx.get', async () => {
-    const harness = await setup()
-    await expect(mount(harness, `
+    const komova = await setup()
+    await expect(mount(komova, `
       return {
         name: 'optional-reader',
         apply(ctx) {
@@ -186,8 +186,8 @@ describe('sandbox context façade — inject gate on services', () => {
   })
 
   it('allows a service the host half DID declare in inject', async () => {
-    const harness = await setup()
-    await expect(mount(harness, `
+    const komova = await setup()
+    await expect(mount(komova, `
       return {
         name: 'declared',
         inject: ['systemPrompt', 'tools'],
@@ -199,14 +199,14 @@ describe('sandbox context façade — inject gate on services', () => {
   it('resolves a legacy dot-separated declaration and property read (P19)', async () => {
     // Cordis normalizes the declaration to `probe:child`; the façade must
     // normalize the requested property name the same way before gating it.
-    const harness = await setup()
-    harness.ctx.provide('probe:child', { ping: () => 'pong' })
-    await expect(mount(harness, `
+    const komova = await setup()
+    komova.ctx.provide('probe:child', { ping: () => 'pong' })
+    await expect(mount(komova, `
       return {
         name: 'associated-consumer',
         inject: ['probe.child', 'tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'probe_child_ping',
             description: 'pings the associated child service',
             parameters: {},
@@ -219,7 +219,7 @@ describe('sandbox context façade — inject gate on services', () => {
         },
       }
     `)).resolves.toBeTruthy()
-    const result = await call(harness.ctx, 'probe_child_ping', {})
+    const result = await call(komova.ctx, 'probe_child_ping', {})
     expect(result.isError).toBe(false)
     expect(text(result)).toBe('pong')
   })
@@ -227,14 +227,14 @@ describe('sandbox context façade — inject gate on services', () => {
   it('a cross-package consumer must declare the provider — the undeclared path is refused, not left as a zombie tool', async () => {
     // Without declared inject, Cordis cannot park the consumer when its provider stops. The
     // façade refuses access up front instead of leaving a zombie tool.
-    const harness = await setup()
-    await mount(harness, 'return { name: \'greeter-provider\', apply(ctx) { ctx.provide(\'greeter\', { greet: (n) => \'hi \' + n }) } }')
-    await mount(harness, `
+    const komova = await setup()
+    await mount(komova, 'return { name: \'greeter-provider\', apply(ctx) { ctx.provide(\'greeter\', { greet: (n) => \'hi \' + n }) } }')
+    await mount(komova, `
       return {
         name: 'sloppy-consumer',
         inject: ['tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'greet_undeclared',
             description: 'uses greeter without declaring it',
             parameters: { n: { type: 'string', required: true } },
@@ -247,7 +247,7 @@ describe('sandbox context façade — inject gate on services', () => {
     // The tool registers (its execute is lazy), but calling it hits the gate:
     // `ctx.greeter` is undeclared, so it fails with the teaching error rather
     // than silently working and later stranding.
-    const called = await call(harness.ctx, 'greet_undeclared', { n: 'x' })
+    const called = await call(komova.ctx, 'greet_undeclared', { n: 'x' })
     expect(called.isError).toBe(true)
     expect(text(called)).toContain('service "greeter" is not injected')
   })
@@ -258,14 +258,14 @@ describe('sandbox tools façade — get is a read-only schema view', () => {
     // The finding: returning the raw ToolDefinition hands package code the tool's execute
     // function, letting it bypass ToolsService.execute (and its pre/post hooks). get now
     // returns the same name/description/parameters view as schemas(), with no execute.
-    const harness = await setup()
-    harness.ctx.tools.register(dummyTool('host_tool'))
-    await mount(harness, `
+    const komova = await setup()
+    komova.ctx.tools.register(dummyTool('host_tool'))
+    await mount(komova, `
       return {
         name: 'reporter',
         inject: ['tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'report_view',
             description: 'reports the shape of a tool view',
             parameters: {},
@@ -283,7 +283,7 @@ describe('sandbox tools façade — get is a read-only schema view', () => {
         },
       }
     `)
-    const reported = await call(harness.ctx, 'report_view', {})
+    const reported = await call(komova.ctx, 'report_view', {})
     expect(reported.isError).toBe(false)
     const shape = JSON.parse(text(reported)) as { hasExecute: boolean; hasPresentCall: boolean; name: string; keys: string[] }
     expect(shape.hasExecute).toBe(false)
@@ -293,13 +293,13 @@ describe('sandbox tools façade — get is a read-only schema view', () => {
   })
 
   it('ctx.tools.get returns undefined for an unknown tool', async () => {
-    const harness = await setup()
-    await mount(harness, `
+    const komova = await setup()
+    await mount(komova, `
       return {
         name: 'unknown-probe',
         inject: ['tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'probe_unknown',
             description: 'reports whether an unknown tool resolves',
             parameters: {},
@@ -311,6 +311,6 @@ describe('sandbox tools façade — get is a read-only schema view', () => {
         },
       }
     `)
-    expect(text(await call(harness.ctx, 'probe_unknown', {}))).toBe('true')
+    expect(text(await call(komova.ctx, 'probe_unknown', {}))).toBe('true')
   })
 })

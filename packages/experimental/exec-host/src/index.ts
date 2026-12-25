@@ -7,12 +7,12 @@
  * execution hosts; each run of a definition names the handle it runs in.
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import schema from '@deepseek-ai/schemastery'
+import { Context, Service } from '@komova/cordis'
+import schema from '@komova/schemastery'
 import { isAbsolute } from 'node:path'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import { KomovaError } from '@komova/kmv-llm'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
 import { ExecHostError, SANDBOX_UNAVAILABLE } from './errors.ts'
 import { ExecHostHandle } from './handle.ts'
 import { copyOnPeer } from './copy.ts'
@@ -112,7 +112,7 @@ export type ExecHostDefineOptions<T, H extends ExecHostHandlers = Record<never, 
  * @param args - arguments, copied by structured clone.
  * @param options - cancellation, how a cancellation settles, trust confirmation and the sandbox policy of this run.
  * @returns the validated result. Rejects with a {@link ExecHostError} whose code names the failure class,
- * a transport's own `HarnessError`, or, without `awaitStop`, the caller's abort reason.
+ * a transport's own `KomovaError`, or, without `awaitStop`, the caller's abort reason.
  */
 export type ExecHostRunner<A extends ExecHostValue, T> = (handle: ExecHostHandle, args: A, options: {
   /** Cancellation; aborts `env.signal` in the daemon and the run's host handler calls, and never rolls back completed remote effects. */
@@ -199,7 +199,7 @@ interface ActiveRun {
   readonly signal: AbortSignal
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context { execHosts: ExecHostRegistry }
 
   interface Events {
@@ -363,7 +363,7 @@ export class ExecHostRegistry extends Service {
       return { remotePath: request.remotePath }
     } catch (cause) {
       signal.throwIfAborted()
-      if (cause instanceof HarnessError) throw cause
+      if (cause instanceof KomovaError) throw cause
       throw new ExecHostError(`File copy for execution host "${handle}" failed: ${asError(cause).message}`, 'EXEC_HOST_COPY_FAILED', { cause })
     } finally {
       this.copies.delete(copying)
@@ -395,7 +395,7 @@ export class ExecHostRegistry extends Service {
    * that throws is logged without affecting the open.
    * @returns the daemon's platform, working directory, canonical home directory, and sandbox capability.
    * @throws {ExecHostError} `EXEC_HOST_UNREACHABLE` when the daemon cannot be reached, `EXEC_HOST_DISPOSED`
-   * after disposal, and a transport's own `HarnessError`.
+   * after disposal, and a transport's own `KomovaError`.
    */
   async capabilities(
     handle: ExecHostHandle, options: { readonly signal: AbortSignal; readonly progress?: ExecHostOpenProgressReporter },
@@ -482,7 +482,7 @@ export class ExecHostRegistry extends Service {
     } catch (error) {
       if (retry && error instanceof ConnectionLostError) return undefined
       if (options.signal.aborted) throw options.awaitStop === true ? runStopped(id, false, error) : error
-      if (error instanceof HarnessError) throw error
+      if (error instanceof KomovaError) throw error
       throw unreachable(error)
     } finally {
       this.leave(entry, waiter)

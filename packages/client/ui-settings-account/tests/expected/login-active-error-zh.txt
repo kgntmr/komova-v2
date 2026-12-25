@@ -1,1 +1,1 @@
-登录失败操作未完成，请重试。取消重新登录
+Could not sign inCould not complete the operation. Try again.CancelSign in again

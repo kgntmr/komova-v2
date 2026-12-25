@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-theme",
-  "description": "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --dsw-* token styles and Appearance settings row",
+  "name": "@komova/kmv-client-ui-theme",
+  "description": "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --kmw-* token styles and Appearance settings row",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/ui-theme"
   },
   "type": "module",
@@ -27,15 +27,15 @@
     "./brand-font.css": "./lib/styles/brand-font.css",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-shortcuts",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-api-remotes"
+        "@komova/kmv-client-connection",
+        "@komova/kmv-client-locale",
+        "@komova/kmv-client-shortcuts",
+        "@komova/kmv-client-ui-renderer",
+        "@komova/kmv-client-ui-settings",
+        "@komova/kmv-api-remotes"
       ],
       "platform": "web",
       "immediately": true
@@ -43,24 +43,24 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-api-remotes": "workspace:*",
+    "@komova/kmv-client-connection": "workspace:*",
+    "@komova/kmv-client-locale": "workspace:*",
+    "@komova/kmv-client-shortcuts": "workspace:*",
+    "@komova/kmv-client-store": "workspace:*",
+    "@komova/kmv-client-test-runtime": "workspace:*",
+    "@komova/kmv-client-ui-primitives": "workspace:*",
+    "@komova/kmv-client-ui-renderer": "workspace:*",
+    "@komova/kmv-client-ui-settings": "workspace:*",
+    "@komova/kmv-client-ui-slots": "workspace:*",
+    "@komova/kmv-host-webserver": "workspace:*",
     "react": "^19.3.1",
     "clsx": "^2.0.0",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@komova/kmv-settings": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -77,6 +77,6 @@
     "watch": "tsdown --watch"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/schemastery": "workspace:~"
   }
 }

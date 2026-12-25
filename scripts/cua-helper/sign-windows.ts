@@ -14,9 +14,9 @@ async function main(): Promise<void> {
   const root = resolve(import.meta.dirname, '../..')
   const desktop = join(root, 'apps/desktop')
   const directory = join(root, 'dist/cua-helper-win-x64')
-  const executable = join(directory, 'dsh-cua-windows.exe')
-  const environment = loadDesktopPackageEnvironment('win32', { ...process.env, DSH_PACKAGING_PRESET: 'production' })
-  const certificateFile = environment.DSH_DESKTOP_WINDOWS_CER_FILE
+  const executable = join(directory, 'kmv-cua-windows.exe')
+  const environment = loadDesktopPackageEnvironment('win32', { ...process.env, KMV_PACKAGING_PRESET: 'production' })
+  const certificateFile = environment.KMV_DESKTOP_WINDOWS_CER_FILE
   if (!certificateFile) throw new Error('Windows CUA signing requires the Desktop release certificate')
   const thumbprint = new X509Certificate(await readFile(certificateFile)).fingerprint.replaceAll(':', '')
   const run = createPackagingRun(join(desktop, '.desktop-build/packaging-runs'), {
@@ -24,16 +24,16 @@ async function main(): Promise<void> {
   })
   const record = (event: object): void => { recordPackagingEvent(run.directory, event) }
   // signWindowsCode records its enumeration and inspection phases in the run this variable names.
-  const previousDirectory = process.env.DSH_DESKTOP_PACKAGING_RUN_DIR
-  process.env.DSH_DESKTOP_PACKAGING_RUN_DIR = run.directory
+  const previousDirectory = process.env.KMV_DESKTOP_PACKAGING_RUN_DIR
+  process.env.KMV_DESKTOP_PACKAGING_RUN_DIR = run.directory
   try {
     await withWindowsSigningStage({ stage: 'cua-helper-win-x64', record }, async () => {
       await run.run('preflight:windows-signing', process.execPath,
         ['--import', 'tsx/esm', join(desktop, 'scripts/windows-signing-preflight.ts')],
         { cwd: desktop, env: environment, timeoutMs: 60_000 })
       const sign = createWindowsTokenSigner({
-        certificateFile, runDirectory: run.directory, signTool: environment.DSH_DESKTOP_WINDOWS_SIGNTOOL,
-        keyContainer: environment.DSH_DESKTOP_WINDOWS_KEY_CONTAINER, tokenPin: environment.DSH_DESKTOP_WINDOWS_TOKEN_PIN,
+        certificateFile, runDirectory: run.directory, signTool: environment.KMV_DESKTOP_WINDOWS_SIGNTOOL,
+        keyContainer: environment.KMV_DESKTOP_WINDOWS_KEY_CONTAINER, tokenPin: environment.KMV_DESKTOP_WINDOWS_TOKEN_PIN,
       })
       await signWindowsCode(directory, { sign, thumbprint, record })
       // The shared signer preserves valid third-party signatures. The entry point must belong to this release.
@@ -44,13 +44,13 @@ async function main(): Promise<void> {
       record({ type: 'cua-helper-verified', ...signature })
     })
   } catch (error) {
-    const secrets = [environment.DSH_DESKTOP_WINDOWS_TOKEN_PIN ?? '', environment.DSH_DESKTOP_WINDOWS_KEY_CONTAINER ?? '']
+    const secrets = [environment.KMV_DESKTOP_WINDOWS_TOKEN_PIN ?? '', environment.KMV_DESKTOP_WINDOWS_KEY_CONTAINER ?? '']
     process.stderr.write(`${packagingErrorDetails(error, secrets)}\n`)
     run.finish(false)
     throw new Error(`Windows CUA signing failed. See ${run.directory}/events.jsonl`)
   } finally {
-    if (previousDirectory === undefined) delete process.env.DSH_DESKTOP_PACKAGING_RUN_DIR
-    else process.env.DSH_DESKTOP_PACKAGING_RUN_DIR = previousDirectory
+    if (previousDirectory === undefined) delete process.env.KMV_DESKTOP_PACKAGING_RUN_DIR
+    else process.env.KMV_DESKTOP_PACKAGING_RUN_DIR = previousDirectory
   }
   run.finish(true)
 }

@@ -1,20 +1,20 @@
 /**
  * Data management row of General settings that imports DeepSeek chats into a chosen Workspace, from the signed-in
- * DeepSeek account or from an export archive uploaded from the browser.
+ * Komova account or from an export archive uploaded from the browser.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react'
 import clsx from 'clsx'
 import {
   Button, fileSizeText, FileTypeIcon, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconFolderCloseRegular,
   IconUploadOutlineMedium, IconUserOutlineRegular, IconWarningOutlineRegular, Modal, SegmentedTabs,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type {} from '@komova/kmv-api-session-controller/client'
+import { workspaceDisplayTitle } from '@komova/kmv-api-workspace-controller/default-workspace'
+import type { WorkspaceId } from '@komova/kmv-workspace/types'
 import type { DeepseekChatImportFailureReason, DeepseekChatImportResult } from '../types.ts'
 import type { ImportProgress } from './upload.ts'
 import css from './ImportSessions.module.css'
@@ -40,7 +40,7 @@ export type DeepseekChatImportOutcome =
 export interface DeepseekChatImportAccountSource {
   /** The Host can ask the account for an export and this page has the account UI. */
   readonly offered: boolean
-  /** A DeepSeek account sign-in is stored. */
+  /** A Komova account sign-in is stored. */
   readonly signedIn: boolean
   /** This page can open the sign-in dialog. */
   readonly canSignIn: boolean
@@ -77,7 +77,7 @@ export interface DeepseekChatImportInjected {
   readonly loadAccount: () => Promise<DeepseekChatImportAccount | null>
   /** Show a localized import or file-selection failure in the application toast. @param text - failure description. */
   readonly reportError: (text: string) => void
-  /** Open the DeepSeek sign-in dialog. */
+  /** Open the Komova sign-in dialog. */
   readonly signIn: () => void
   /**
    * Format a moment in the active language, as a date and a time of day.
@@ -568,7 +568,7 @@ function AccountPortrait({ avatarUrl, loading }: { avatarUrl: string | null; loa
 /**
  * What the chosen source would import.
  * @param source - the selected source.
- * @param signedIn - whether a DeepSeek account is signed in.
+ * @param signedIn - whether a Komova account is signed in.
  * @param card - the account's name, contact, and picture as its card shows them.
  * @param file - the chosen archive, or null before one is chosen.
  * @returns the origin, or null while the account is signed out or no archive is chosen.

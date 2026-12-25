@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/office-tools-renamed-document/guide.md
 /:
-  en: e4dc42b8eaeb8ba4
-  zh: 7754a24fde73bb24
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools:
-  en: 2f035ba61a470c44
-  zh: cc9d078574f1ee60
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools/change:
-  en: 0ffd06a2084ac7a0
-  zh: b6c33cdb732e0af2
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools/migration:
-  en: 325f3cf957017d20
-  zh: 871e8ab52b6fdb0c
+  en: 0dc049b59ba0f5aa
+  zh: 29e6a55058b6207a
+/kmv-tool-office-becomes-kmv-tool-document-with-document-tools:
+  en: 6923ed74f49063de
+  zh: d9fa2b5e9b8aab21
+/kmv-tool-office-becomes-kmv-tool-document-with-document-tools/change:
+  en: a976488202a699b7
+  zh: ea92898a86861cd3
+/kmv-tool-office-becomes-kmv-tool-document-with-document-tools/migration:
+  en: 17ec460866cb395e
+  zh: 70715bde29d14bab

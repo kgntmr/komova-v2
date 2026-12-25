@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 import {
   checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService,
-  mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
+  mountAgentLoopTestDependencies, mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import { Context } from '@komova/cordis'
 import {
   type SessionEvent,
   SessionId,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+} from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import type { SandboxMode } from '@komova/kmv-sandbox'
+import type { ApprovalPolicy } from '@komova/kmv-user-approval'
 import PermissionPresetService, {
   AUTO_PRESET, CUSTOM_PRESET,
-} from '@deepseek-ai/dsh-permission-presets'
+} from '@komova/kmv-permission-presets'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const configurations = new WeakMap<Context, Awaited<ReturnType<typeof liveConfig>>>()
 
@@ -41,7 +41,7 @@ async function mounted(options: {
     await ctx.plugin(SessionStore)
   } else {
     await mountAgentLoopTestDependencies(ctx)
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
   }
   ctx.provide('shell', {
     sandboxMode: 'bashDefault' in options ? options.bashDefault : 'workspace-write',
@@ -74,7 +74,7 @@ async function mountedStore(options: { approvalDefault?: ApprovalPolicy | undefi
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   ctx.provide('shell', {
     sandboxMode: 'workspace-write',
     resolve() { throw new Error('permission tests do not execute bash') },
@@ -412,7 +412,7 @@ describe('new-session default', () => {
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
     await mountAgentLoopTestDependencies(ctx)
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
     ctx.provide('shell', {
       sandboxMode: 'workspace-write',
       resolve() { throw new Error('permission tests do not execute bash') },
@@ -434,7 +434,7 @@ describe('new-session default', () => {
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
     await mountAgentLoopTestDependencies(ctx)
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
     ctx.provide('shell', {
       sandboxMode: 'workspace-write',
       resolve() { throw new Error('permission tests do not execute bash') },

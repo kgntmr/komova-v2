@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-windows-file-tool-directory-grants.md
 /agent-note-windows-additional-directory-grants-stay-in-file-tools:
-  en: aea9858c74dfd36e
-  zh: 4064573838d6000f
+  en: 02a33d650245099f
+  zh: 1e8cb4f9f7e5220f
 /agent-note-windows-additional-directory-grants-stay-in-file-tools/problem:
-  en: da14bde7ed3eae49
-  zh: 6aad2181b2756b50
+  en: 56208f8afe28e15a
+  zh: c814a259b1ae66c3
 /agent-note-windows-additional-directory-grants-stay-in-file-tools/decision:
-  en: acec40cda6036f2c
-  zh: 149c9eecb9863643
+  en: c16bce769ad9fae5
+  zh: e351cfe76334832d
 /agent-note-windows-additional-directory-grants-stay-in-file-tools/alternatives-considered:
   en: 09d6cceef8004a65
   zh: e9009eb5bbae1d87

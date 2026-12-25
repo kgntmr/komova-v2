@@ -3,7 +3,7 @@ description: "Sign in through the default launch token and retain browser access
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-authentication-token
+# @komova/kmv-host-authentication-token
 
 English | [中文](README.zh.md)
 
@@ -26,7 +26,7 @@ Open the tokenized launch URL to sign a browser Cookie, then continue accessing 
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this function plugin beside Connection and Credentials. It also injects `connection:authentication`, which the Connection plugin provides. A WebServer adds HTTP exchange routes; the authentication provider also works in compositions without a Web listener. The plugin contributes a signed `dsh web` entry through `webserver/entry-url`; WebApp owns printing and browser opening. The package's runtime entry exports `name`, `inject`, `Config`, and `apply`.
+Mount this function plugin beside Connection and Credentials. It also injects `connection:authentication`, which the Connection plugin provides. A WebServer adds HTTP exchange routes; the authentication provider also works in compositions without a Web listener. The plugin contributes a signed `kmv web` entry through `webserver/entry-url`; WebApp owns printing and browser opening. The package's runtime entry exports `name`, `inject`, `Config`, and `apply`.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -39,7 +39,7 @@ Configure `printUrl` and `openBrowser` on the WebApp runtime, not this plugin. A
 
 A root request carrying the launch-token query is handled by the original token exchange: successful `GET /` returns 303 with a Cookie and redirects to `./`; invalid credentials return 401. Requests on other paths continue to their route owner. When WebApp collects entries after readiness, this plugin appends its process token to the supplied base URL while preserving its authority, path, and other query fields. The contributed entry is eligible for automatic opening. Token neither reads WebApp services nor owns printing, readiness, or the native browser opener.
 
-Browsers send one hostname's Cookies to every port, so the Cookies of all signed-in authorities on that hostname travel in one `Cookie` request header. A successful root exchange therefore also expires the other authorities' Cookies its request carries, except the 16 with the latest claimed issue time. It selects only names of the generated form and reads the issue time without verifying the signature, because another Harness home signs with a different secret. `/connect` exchanges expire nothing.
+Browsers send one hostname's Cookies to every port, so the Cookies of all signed-in authorities on that hostname travel in one `Cookie` request header. A successful root exchange therefore also expires the other authorities' Cookies its request carries, except the 16 with the latest claimed issue time. It selects only names of the generated form and reads the issue time without verifying the signature, because another Komova home signs with a different secret. `/connect` exchanges expire nothing.
 
 Opening a valid launch URL issues a browser Cookie valid for another `cookieMaxAgeDays`. Token renews the login when the first Cookie with the expected name is valid for this authority and protocol. Otherwise it starts a separate login. Each login gets its own Peer on first authentication, including requests that supply only headers. A request with headers and an abort signal holds its Peer until the signal ends. Overlapping requests and open connections keep the Peer alive and reuse it across Cookie renewal. If Device Hub mounts or reloads, Token registers its active Peers so open tabs can report presence on their existing WebSockets.
 

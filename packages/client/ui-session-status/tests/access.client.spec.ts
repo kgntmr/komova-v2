@@ -1,12 +1,12 @@
 /** The reading stream follows the current Peer's access to `sessionStatus/follow`. */
-import { Context } from '@deepseek-ai/cordis'
-import type { AccessEffect, RemoteEndpoint } from '@deepseek-ai/dsh-api-remote-access/client'
-import { whenAllowed } from '@deepseek-ai/dsh-api-remote-access/src/client/when-allowed.ts'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionPendingInteraction } from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@komova/cordis'
+import type { AccessEffect, RemoteEndpoint } from '@komova/kmv-api-remote-access/client'
+import { whenAllowed } from '@komova/kmv-api-remote-access/src/client/when-allowed.ts'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { TestRemote } from '@komova/kmv-client-test-runtime'
+import type { SessionPendingInteraction } from '@komova/kmv-client-ui-session/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { afterEach, expect, it, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
 import type { UiSessionStatus } from '../src/client/status.ts'
@@ -53,7 +53,7 @@ const record = (id: string): SessionReadState => ({
   sessionId: id as SessionId, completedTurn: 1, failed: false, readTurn: 0, manualUnread: false,
 })
 
-async function harness(initiallyAllowed: boolean, driven = false) {
+async function komova(initiallyAllowed: boolean, driven = false) {
   const ctx = new Context()
   roots.push(ctx)
   const opened: AbortSignal[] = []
@@ -97,7 +97,7 @@ async function harness(initiallyAllowed: boolean, driven = false) {
 }
 
 it('opens no reading stream and reports nothing while the Peer may not follow reading records', async () => {
-  const b = await harness(false)
+  const b = await komova(false)
   await new Promise(resolve => setTimeout(resolve, 0))
   expect(b.requested).toEqual(['sessionStatus/follow'])
   expect(b.opened).toEqual([])
@@ -107,7 +107,7 @@ it('opens no reading stream and reports nothing while the Peer may not follow re
 })
 
 it('starts the stream when access is granted and stops it when access is revoked', async () => {
-  const b = await harness(false)
+  const b = await komova(false)
   b.allowed.set(true)
   await vi.waitFor(() => { expect(b.ready()).toBe(true) })
   expect(b.opened).toHaveLength(1)
@@ -121,7 +121,7 @@ it('starts the stream when access is granted and stops it when access is revoked
 })
 
 it('discards frames a revoked stream still delivers and leaves reading unavailable', async () => {
-  const b = await harness(true, true)
+  const b = await komova(true, true)
   const first = b.streams[0]!
   first.push({ type: 'baseline', items: [] })
   await vi.waitFor(() => { expect(b.ready()).toBe(true) })
@@ -138,7 +138,7 @@ it('discards frames a revoked stream still delivers and leaves reading unavailab
 })
 
 it('keeps a quick re-grant\'s records and readiness while the revoked stream drains', async () => {
-  const b = await harness(true, true)
+  const b = await komova(true, true)
   const first = b.streams[0]!
   first.push({ type: 'baseline', items: [] })
   await vi.waitFor(() => { expect(b.ready()).toBe(true) })

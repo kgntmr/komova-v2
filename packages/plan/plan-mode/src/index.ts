@@ -2,27 +2,27 @@
  * Commits plan selections only on accepted steps. Retries reuse the same assembly. Leaving plan mode keeps
  * the exit tool available and never changes sandbox or approval policy.
  * @see [Durable state and step-boundary appends](../README.md#durable-state-and-step-boundary-appends)
- * @module @deepseek-ai/dsh-plan-mode
+ * @module @komova/kmv-plan-mode
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context, Service } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
 import { z as zod } from 'zod'
 import type { ZodType } from 'zod'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import { UserQuestionError, type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
-import type { CommandDefinitionId, CommandId } from '@deepseek-ai/dsh-commands'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { Session, UserMessage } from '@komova/kmv-session'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import { AgentToolRegistry } from '@komova/kmv-tools/pipeline'
+import { UserQuestionError, type AskUserQuestionAnswer } from '@komova/kmv-user-questions'
+import type { CommandDefinitionId, CommandId } from '@komova/kmv-commands'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-session-projection'
+import type { ProjectionDefinition, ProjectionHandle } from '@komova/kmv-session-projection'
 import type { PlanProjection, PlanUnitState } from './types.ts'
 import { PlanModeError } from './error.ts'
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'plan-mode': { kind: 'plan-mode' } & ContextFormed
   }
@@ -30,7 +30,7 @@ declare module '@deepseek-ai/dsh-llm' {
 export type * from './types.ts'
 export { PlanModeError, type PlanModeErrorCode } from './error.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * Whether plan mode is in force from this point on: log-only, non-surface,
@@ -41,7 +41,7 @@ declare module '@deepseek-ai/dsh-session/types' {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     planMode: PlanModeController
   }
@@ -224,7 +224,7 @@ export class PlanModeController extends Service {
       try {
         narration = this.onBoundary(agent.session)
       } catch (error) {
-        ctx.logger.warn('dsh-plan-mode: failed to append selected plan mode at step start: %o', error)
+        ctx.logger.warn('kmv-plan-mode: failed to append selected plan mode at step start: %o', error)
         return decision
       }
       this.offerExit(agent)
@@ -232,7 +232,7 @@ export class PlanModeController extends Service {
         ? decision
         : { ...decision, messages: [...decision.messages, narration] }
     })
-    ctx.effect(() => () => { disposed = true }, 'dsh-plan-mode: close service lifetime')
+    ctx.effect(() => () => { disposed = true }, 'kmv-plan-mode: close service lifetime')
     ctx.on('agent/created', ({ agent }) => { this.offerExit(agent) })
     // A blank Session's preset change moves its live Agent into this service's scope without a creation event.
     ctx.on('session/event', (session, event) => {
@@ -244,7 +244,7 @@ export class PlanModeController extends Service {
     // The command child activates only when a command registry is composed.
     ctx.inject(['commands'], (commandCtx) => {
       commandCtx.commands.register({
-        definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'),
+        definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'),
         name: 'plan',
         description: 'Enter or leave plan mode',
         input: { hint: '[off|message]', attachments: true },
@@ -395,7 +395,7 @@ export class PlanModeController extends Service {
         title: 'Plan review',
         content: result.content,
       }),
-    })), 'dsh-plan-mode: exit tool')
+    })), 'kmv-plan-mode: exit tool')
     // Including after registration lets a name conflict fail this service at load.
     ctx.tools.include(this.exitTool)
     // Agents created before this service loaded receive no creation event.

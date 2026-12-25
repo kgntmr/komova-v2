@@ -1,8 +1,8 @@
-- dialog "确认启用自动审查（实验）？":
-  - heading "确认启用自动审查（实验）？" [level=2]
-  - button "关闭"
-  - paragraph: 自动审查不使用沙箱。每次原生工具调用和 PTC 内层调用前，都会由与当前 agent 相同的模型进行审查；审查拒绝的调用由你批准或拒绝。此功能仍属实验性，可能误放行或误拒绝，并会消耗额外 token。
-  - checkbox "我已了解这些风险，并愿意继续"
-  - text: 我已了解这些风险，并愿意继续
-  - button "取消"
-  - button "启用自动审查" [disabled]
+- dialog "Enable Auto review (experimental)?":
+  - heading "Enable Auto review (experimental)?" [level=2]
+  - button "Close"
+  - paragraph: Auto review不使用Sandbox。每次原生Tool call和 PTC 内层Calls前，都会由与当前 agent 相同的Model进行审查；审查Deny的Calls由你Approve或Deny。此功能仍属Experimental. You can 能误放行或误Deny， and 会消耗额外 token。
+  - checkbox "我已了解这些风险， and 愿意Continue"
+  - text: 我已了解这些风险， and 愿意Continue
+  - button "Cancel"
+  - button "Enable Auto review" [disabled]

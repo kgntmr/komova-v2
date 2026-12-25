@@ -13,7 +13,7 @@ it.each(['turn-tail-actions', 'goal-multi-turn-actions', 'present'] as const)(
     onTestFinished(() => scaffold.close())
     if (scenario === 'present') {
       await writeFile(join(scaffold.workspaceCwd, 'report.txt'), 'DELIVERED_REPORT\n')
-      await writeFile(join(scaffold.workspaceCwd, '说明.txt'), 'DELIVERED_NOTE\n')
+      await writeFile(join(scaffold.workspaceCwd, 'Instructions.txt'), 'DELIVERED_NOTE\n')
     }
     const fixture = await selectedSessionFixture(fileURLToPath(
       new URL(`../../../snapshots/web/${scenario}/session.v3.jsonl`, import.meta.url),
@@ -37,7 +37,7 @@ it.each(['turn-tail-actions', 'goal-multi-turn-actions', 'present'] as const)(
       await process.click()
       for (const fontSize of [10, 14, 22]) {
         await scaffold.ctx.settings.update('ui-theme', { fontSize })
-        await expect.poll(() => page.evaluate(() => document.body.style.getPropertyValue('--dsh-content-font-size')))
+        await expect.poll(() => page.evaluate(() => document.body.style.getPropertyValue('--kmv-content-font-size')))
           .toBe(`${String(fontSize)}px`)
         const group = page.locator('[data-process-activity]:visible').first()
         expect(await process.evaluate(element => element.getBoundingClientRect().top))

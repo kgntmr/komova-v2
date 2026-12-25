@@ -4,29 +4,29 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionHeader } from '@komova/kmv-session'
+import type { SessionPersistenceSnapshot } from '@komova/kmv-session-persistence'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import SessionProjectionCache, {
   checkpointRecord,
   projectionCacheDomainSpec,
   type CheckpointRecord,
-} from '@deepseek-ai/dsh-session-projection-cache'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import { subagentCatalogProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/catalog.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+} from '@komova/kmv-session-projection-cache'
+import { titleProjectionDefinition } from '@komova/kmv-session-title'
+import Storage from '@komova/kmv-storage'
+import * as StorageDomain from '@komova/kmv-storage-domain'
+import * as StorageJson from '@komova/kmv-storage-json'
+import { subagentCatalogProjectionDefinition } from '@komova/kmv-subagent/src/catalog.ts'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { attachStoredSession, createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -45,8 +45,8 @@ afterEach(async () => {
   }
 })
 
-async function harness(withPersistence = true) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-projection-discovery-'))
+async function komova(withPersistence = true) {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-projection-discovery-'))
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -74,10 +74,10 @@ async function harness(withPersistence = true) {
   return { ctx, root, controller }
 }
 
-type Harness = Awaited<ReturnType<typeof harness>>
+type Komova = Awaited<ReturnType<typeof komova>>
 
 async function stored(
-  fixture: Harness,
+  fixture: Komova,
   id: SessionId,
   fields: Partial<Pick<SessionHeader, 'createdAt' | 'parentSession' | 'origin' | 'isSeeded'>> = {},
   version = SESSION_FORMAT_VERSION,
@@ -98,7 +98,7 @@ async function stored(
 }
 
 async function seedCache(
-  fixture: Harness,
+  fixture: Komova,
   header: SessionHeader,
   catalog: 'child' | 'empty' | 'absent',
   matchingIdentity = true,
@@ -158,7 +158,7 @@ async function seedCache(
 
 describe('Session projection discovery', () => {
   it('defers V3 migration without reading child bodies or publishing a successor', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('parent'), {}, 3)
     const child = await stored(fixture, brandString<SessionId>('child'), { origin: 'subagent', parentSession: parent.header.id, createdAt: 20 }, 3)
     const grandchild = await stored(fixture, brandString<SessionId>('grandchild'), { origin: 'subagent', parentSession: child.header.id, createdAt: 30 }, 3)
@@ -184,7 +184,7 @@ describe('Session projection discovery', () => {
   })
 
   it.each(['child', 'empty'] as const)('serves a valid %s catalog cache when migration is required', async (catalog) => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('cached-parent'), {}, 3)
     const cache = await seedCache(fixture, parent.header, catalog)
     const list = vi.spyOn(fixture.ctx.sessionQuery, 'listSessions').mockRejectedValue(new Error('unexpected fallback'))
@@ -200,7 +200,7 @@ describe('Session projection discovery', () => {
   })
 
   it('serves other cached hints without inventing a missing catalog', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('title-parent'), {}, 3)
     await stored(fixture, brandString<SessionId>('title-child'), { origin: 'subagent', parentSession: parent.header.id })
     const cache = await seedCache(fixture, parent.header, 'absent')
@@ -213,7 +213,7 @@ describe('Session projection discovery', () => {
   })
 
   it('returns no hints from an unrelated cache identity', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('recreated-parent'), {}, 3)
     await seedCache(fixture, parent.header, 'child', false)
     await expect(fixture.controller.projections({ sessionId: parent.header.id }, new AbortController().signal)).resolves.toEqual({
@@ -222,14 +222,14 @@ describe('Session projection discovery', () => {
   })
 
   it.each([true, false])('returns null for an absent Session (persistence mounted: %s)', async (withPersistence) => {
-    const fixture = await harness(withPersistence)
+    const fixture = await komova(withPersistence)
     const list = vi.spyOn(fixture.ctx.sessionQuery, 'listSessions')
     await expect(fixture.controller.projections({ sessionId: brandString<SessionId>('missing') }, new AbortController().signal)).resolves.toBeNull()
     expect(list).not.toHaveBeenCalled()
   })
 
   it('reads a current-format cold catalog from disk when its cache is absent', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('current-cold'))
     const event = {
       type: 'subagent/catalog', seq: 0, time: 1,
@@ -251,7 +251,7 @@ describe('Session projection discovery', () => {
   })
 
   it('reports read-prepared historical files as migration-required until a successor is published', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('prepared-cold'), {}, 3)
     const observation = await fixture.ctx.sessionQuery.observeSession(parent.header.id)
     observation[Symbol.dispose]()
@@ -269,7 +269,7 @@ describe('Session projection discovery', () => {
   })
 
   it('reads sequenced projections after write publication replaces the disk format status', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('published-cold'), {}, 3)
     using observation = await fixture.ctx.sessionQuery.observeSession(parent.header.id)
     const expected = { asOfSeq: observation.projections?.asOfSeq, values: observation.projections?.values }
@@ -297,7 +297,7 @@ describe('Session projection discovery', () => {
   })
 
   it('reports unsupported current-format events instead of deferring migration', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('corrupt-current'))
     await writeFile(parent.path, `${parent.bytes}${JSON.stringify({ type: 'missing/plugin-event', seq: 0, time: 1, data: {} })}\n`)
     await expect(fixture.controller.projections({ sessionId: parent.header.id }, new AbortController().signal))
@@ -305,7 +305,7 @@ describe('Session projection discovery', () => {
   })
 
   it('reports unavailable projections from an otherwise readable observation', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('without-projections'))
     using source = await fixture.ctx.sessionQuery.observeSession(parent.header.id)
     const { projections: _projections, ...observation } = source
@@ -316,7 +316,7 @@ describe('Session projection discovery', () => {
   })
 
   it.each([false, true])('returns the observation not-found result without a second live lookup (attached: %s)', async (attached) => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('missing-after-preflight'))
     const snapshot = await fixture.ctx.sessionPersistence.stat(parent.header.id)
     vi.spyOn(fixture.ctx.sessionPersistence, 'stat')
@@ -332,7 +332,7 @@ describe('Session projection discovery', () => {
   })
 
   it('serves the live registry cut instead of a conflicting cached hint', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const live = await createLiveSession(fixture.ctx, { id: brandString<SessionId>('live'), meta: { cwd: fixture.root } })
     live.append('turn/start', { turn: 1 })
     const { asOfSeq, values } = fixture.ctx.sessionProjections.getProjections(live)
@@ -347,7 +347,7 @@ describe('Session projection discovery', () => {
   })
 
   it.each([true, false])('uses migration preflight before observing a Session attached during stat (stored header present: %s)', async (present) => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('stat-race'), {}, 3)
     const snapshot = await fixture.ctx.sessionPersistence.stat(parent.header.id)
     const entered = Promise.withResolvers<undefined>()
@@ -372,7 +372,7 @@ describe('Session projection discovery', () => {
   })
 
   it('reports target metadata I/O failures instead of an empty result', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('failed-metadata'))
     const failure = new Error('target metadata unavailable')
     vi.spyOn(fixture.ctx.sessionPersistence, 'stat').mockRejectedValue(failure)
@@ -381,7 +381,7 @@ describe('Session projection discovery', () => {
   })
 
   it('honors cancellation while waiting for target metadata', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('cancelled-metadata'))
     const snapshot = await fixture.ctx.sessionPersistence.stat(parent.header.id)
     const entered = Promise.withResolvers<undefined>()
@@ -405,7 +405,7 @@ describe('Session projection discovery', () => {
   })
 
   it('rejects an already-cancelled read before metadata access', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const stat = vi.spyOn(fixture.ctx.sessionPersistence, 'stat')
     await expect(fixture.controller.projections({ sessionId: brandString<SessionId>('cancelled') }, AbortSignal.abort()))
       .rejects.toMatchObject({ code: 'gateway/cancelled' })
@@ -413,7 +413,7 @@ describe('Session projection discovery', () => {
   })
 
   it('preserves Remote failures while reading the migration cache metadata', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const parent = await stored(fixture, brandString<SessionId>('typed-failures'), {}, 3)
     const failure = new RemoteError('gateway/internal', 'metadata failure', {})
     vi.spyOn(fixture.ctx.sessionPersistence, 'stat').mockRejectedValueOnce(failure)
@@ -421,7 +421,7 @@ describe('Session projection discovery', () => {
   })
 
   it('rejects an empty identity without querying metadata', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const stat = vi.spyOn(fixture.ctx.sessionPersistence, 'stat')
     await expect(fixture.controller.projections({ sessionId: brandString<SessionId>('') }, new AbortController().signal))
       .rejects.toMatchObject({ code: 'gateway/bad-request' })

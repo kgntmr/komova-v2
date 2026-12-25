@@ -1,41 +1,41 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PROTOCOL_VERSION } from '@agentclientprotocol/sdk'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { makeBridgeHarness, type BridgeHarness } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent } from '@komova/kmv-agent'
+import type { StreamChunk } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { makeBridgeKomova, type BridgeKomova } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 describe('ACP connection ownership', () => {
-  let harness: BridgeHarness | undefined
+  let komova: BridgeKomova | undefined
   let releaseBlockedDisposal: (() => void) | undefined
 
   afterEach(async () => {
-    const bridge = harness
-    harness = undefined
+    const bridge = komova
+    komova = undefined
     releaseBlockedDisposal?.()
     releaseBlockedDisposal = undefined
     await bridge?.dispose()
   })
 
   it('disposal cancels a running prompt and awaits agent teardown', async () => {
-    harness = await makeBridgeHarness({ script: ['hang'] })
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
-    const prompt = harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] })
+    komova = await makeBridgeKomova({ script: ['hang'] })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const agent = komova.ctx.agents.get(brandString<SessionId>(sessionId))!
+    const prompt = komova.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] })
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
 
-    await harness.acpFiber.dispose()
+    await komova.acpFiber.dispose()
     await expect(prompt).resolves.toEqual({ stopReason: 'cancelled' })
     expect(agent.status).toBe('idle')
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('disposal drains asynchronous assistant image delivery before releasing sessions', async () => {
     const script: StreamChunk[][] = []
-    harness = await makeBridgeHarness({ script })
-    const ref = await harness.attachments!.saveImage({ data: Uint8Array.of(4), mediaType: 'image/png' })
+    komova = await makeBridgeKomova({ script })
+    const ref = await komova.attachments!.saveImage({ data: Uint8Array.of(4), mediaType: 'image/png' })
     script.push([
       { type: 'block-start', index: 0, blockType: 'image' },
       { type: 'block-end', index: 0, block: { type: 'image', attachment: ref } },
@@ -43,66 +43,66 @@ describe('ACP connection ownership', () => {
     ])
     const readStarted = Promise.withResolvers<undefined>()
     const releaseRead = Promise.withResolvers<undefined>()
-    harness.attachments!.beforeRead = () => {
+    komova.attachments!.beforeRead = () => {
       readStarted.resolve(undefined)
       return releaseRead.promise
     }
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const prompt = harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'show it' }] })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const prompt = komova.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'show it' }] })
     await readStarted.promise
 
     let disposed = false
-    const disposal = harness.acpFiber.dispose().finally(() => { disposed = true })
+    const disposal = komova.acpFiber.dispose().finally(() => { disposed = true })
     await Promise.resolve()
     expect(disposed).toBe(false)
 
     releaseRead.resolve(undefined)
     await disposal
     await expect(prompt).resolves.toEqual({ stopReason: 'cancelled' })
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('drains continuable subagents before disposing its own sessions', async () => {
-    harness = await makeBridgeHarness()
+    komova = await makeBridgeKomova()
     const order: string[] = []
     let drainedParents: readonly Agent[] = []
     // A continuable Activation outlives the turn that started it, so the bridge
     // must release that forest before the agents whose runtime it depends on.
-    harness.ctx.provide('subagents', {
+    komova.ctx.provide('subagents', {
       drainDescendants: (parents: readonly Agent[]) => {
         drainedParents = parents
         order.push('drained')
         return Promise.resolve()
       },
     } as never)
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
-    harness.ctx.on('agent/disposed', () => { order.push('agent disposed') })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const agent = komova.ctx.agents.get(brandString<SessionId>(sessionId))!
+    komova.ctx.on('agent/disposed', () => { order.push('agent disposed') })
 
-    await harness.acpFiber.dispose()
+    await komova.acpFiber.dispose()
 
     expect(order).toEqual(['drained', 'agent disposed'])
     expect(drainedParents).toEqual([agent])
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('cancels its own prompt before awaiting the descendant drain', async () => {
-    harness = await makeBridgeHarness({ script: ['hang'] })
+    komova = await makeBridgeKomova({ script: ['hang'] })
     const order: string[] = []
     const release = Promise.withResolvers<undefined>()
-    harness.ctx.provide('subagents', {
+    komova.ctx.provide('subagents', {
       drainDescendants: async () => {
         order.push('drain started')
         await release.promise
         order.push('drain finished')
       },
     } as never)
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
-    void harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const agent = komova.ctx.agents.get(brandString<SessionId>(sessionId))!
+    void komova.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
     const cancel = agent.cancel.bind(agent)
     let cancelObserved = false
@@ -114,42 +114,42 @@ describe('ACP connection ownership', () => {
       cancel(...args)
     })
 
-    const disposal = harness.acpFiber.dispose()
+    const disposal = komova.acpFiber.dispose()
     // A drain can block on persistence, so the bridge's own turn must already be
     // cancelled rather than running for its whole duration.
     await vi.waitFor(() => { expect(order).toContain('drain started') })
     expect(order).toEqual(['parent cancelled', 'drain started'])
     release.resolve(undefined)
     await disposal
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('reports a failed continuable drain and still disposes its sessions', async () => {
-    harness = await makeBridgeHarness()
+    komova = await makeBridgeKomova()
     const warnings: string[] = []
-    harness.ctx.logger.warn = (message: string) => { warnings.push(message) }
-    harness.ctx.provide('subagents', {
+    komova.ctx.logger.warn = (message: string) => { warnings.push(message) }
+    komova.ctx.provide('subagents', {
       drainDescendants: () => Promise.reject(new Error('activation teardown failed')),
     } as never)
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
 
-    await harness.acpFiber.dispose()
+    await komova.acpFiber.dispose()
 
     // A stuck descendant must not strand the bridge's own teardown.
     expect(warnings.some(warning => warning.includes('subagent teardown failed'))).toBe(true)
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('awaits every owned session disposal and reports nested failure reasons', async () => {
-    harness = await makeBridgeHarness()
-    const create = harness.ctx.agents.create.bind(harness.ctx.agents)
+    komova = await makeBridgeKomova()
+    const create = komova.ctx.agents.create.bind(komova.ctx.agents)
     const releaseSecond = Promise.withResolvers<undefined>()
     const warnings: string[] = []
     let created = 0
     let secondStarted = false
-    harness.ctx.logger.warn = (message: string) => { warnings.push(message) }
-    const createSpy = vi.spyOn(harness.ctx.agents, 'create').mockImplementation(async (options) => {
+    komova.ctx.logger.warn = (message: string) => { warnings.push(message) }
+    const createSpy = vi.spyOn(komova.ctx.agents, 'create').mockImplementation(async (options) => {
       const handle = await create(options)
       const originalDispose = handle.dispose.bind(handle)
       if (created++ === 0) {
@@ -169,11 +169,11 @@ describe('ACP connection ownership', () => {
       }
       return handle
     })
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const first = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const second = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const first = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const second = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
 
-    await harness.closeClientTransport()
+    await komova.closeClientTransport()
     await vi.waitFor(() => { expect(secondStarted).toBe(true) })
     expect(warnings.some(warning => warning.includes('connection-close teardown failed'))).toBe(false)
 
@@ -184,31 +184,31 @@ describe('ACP connection ownership', () => {
           'ACP agent teardown failed for 1 session(s): '
           + 'first session cleanup failed [scope cleanup failed: sqlite busy; hook cleanup failed]',
         ))).toBe(true)
-      expect(harness!.ctx.agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
-      expect(harness!.ctx.agents.get(brandString<SessionId>(second.sessionId))).toBeUndefined()
+      expect(komova!.ctx.agents.get(brandString<SessionId>(first.sessionId))).toBeUndefined()
+      expect(komova!.ctx.agents.get(brandString<SessionId>(second.sessionId))).toBeUndefined()
     })
 
     createSpy.mockRestore()
-    const disposed = harness
-    harness = undefined
+    const disposed = komova
+    komova = undefined
     await disposed.dispose().catch(() => undefined)
   })
 
   it('an ACP-only reload rejects new sessions before creating an orphan', async () => {
-    harness = await makeBridgeHarness()
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    await harness.acpFiber.dispose()
-    await expect(harness.client.newSession({ cwd: process.cwd(), mcpServers: [] }))
+    komova = await makeBridgeKomova()
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    await komova.acpFiber.dispose()
+    await expect(komova.client.newSession({ cwd: process.cwd(), mcpServers: [] }))
       .rejects.toThrow(/disposed/)
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    expect(komova.ctx.agents.list()).toHaveLength(0)
   })
 
   it.each([
     ['a client disconnect', 'closeClientTransport'],
     ['a failed client transport', 'abortClientTransport'],
   ] as const)('%s disposes its session without plugin disposal', async (_name, disconnect) => {
-    harness = await makeBridgeHarness({ script: ['hang'] })
-    const bridge = harness
+    komova = await makeBridgeKomova({ script: ['hang'] })
+    const bridge = komova
     const create = bridge.ctx.agents.create.bind(bridge.ctx.agents)
     const disposalStarted = Promise.withResolvers<undefined>()
     const releaseDisposal = Promise.withResolvers<undefined>()
@@ -258,21 +258,21 @@ describe('ACP connection ownership', () => {
   })
 
   it('disconnect and plugin disposal share one quiescence boundary', async () => {
-    harness = await makeBridgeHarness({ script: ['hang'] })
-    await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
-    const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
-    const agent = harness.ctx.agents.get(brandString<SessionId>(sessionId))!
-    void harness.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
+    komova = await makeBridgeKomova({ script: ['hang'] })
+    await komova.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
+    const { sessionId } = await komova.client.newSession({ cwd: process.cwd(), mcpServers: [] })
+    const agent = komova.ctx.agents.get(brandString<SessionId>(sessionId))!
+    void komova.client.prompt({ sessionId, prompt: [{ type: 'text', text: 'go' }] }).catch(() => {})
     await vi.waitFor(() => { expect(agent.status).toBe('running') })
 
-    await Promise.all([harness.closeClientTransport(), harness.acpFiber.dispose()])
+    await Promise.all([komova.closeClientTransport(), komova.acpFiber.dispose()])
     expect(agent.status).toBe('idle')
-    expect(harness.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
+    expect(komova.ctx.agents.get(brandString<SessionId>(sessionId))).toBeUndefined()
   })
 
   it('disposing a session-less bridge is idempotent', async () => {
-    harness = await makeBridgeHarness()
-    await Promise.all([harness.acpFiber.dispose(), harness.acpFiber.dispose()])
-    expect(harness.ctx.agents.list()).toHaveLength(0)
+    komova = await makeBridgeKomova()
+    await Promise.all([komova.acpFiber.dispose(), komova.acpFiber.dispose()])
+    expect(komova.ctx.agents.list()).toHaveLength(0)
   })
 })

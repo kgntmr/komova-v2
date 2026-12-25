@@ -6,7 +6,7 @@ import {
   normalizeIdentity,
   requireIdentityTenant,
   type IdentityActor,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 
 const actor: IdentityActor = {
   providerId: 'example',

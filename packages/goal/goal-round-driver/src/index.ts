@@ -1,17 +1,17 @@
 /**
  * Same-session goal-round driver over public agent, session, and goal services.
- * @module @deepseek-ai/dsh-goal-round-driver
+ * @module @komova/kmv-goal-round-driver
  */
 
 import { isDeepStrictEqual } from 'node:util'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { GoalMessageSource, GoalRef, GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
+import { FiberState } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import type { GoalMessageSource, GoalRef, GoalView } from '@komova/kmv-goal'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContentBlock, MessageId, MessageSource } from '@komova/kmv-llm'
+import type { Session, SessionEvent, UserMessage } from '@komova/kmv-session'
+import type {} from '@komova/kmv-subagent'
 import { renderGoalRoundPrompt } from './prompt.ts'
 
 export { renderGoalRoundPrompt } from './prompt.ts'

@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 /** Icon sprite: default symbols, theme replacements, replacement validation, and disposal. */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import { ICON_SYMBOLS } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ThemeSettings } from '@deepseek-ai/dsh-client-ui-theme/client'
-import { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
+import { Context } from '@komova/cordis'
+import { stubConfigForm } from '@komova/kmv-client-test-runtime'
+import { ICON_SYMBOLS } from '@komova/kmv-client-ui-primitives/client'
+import type { ThemeSettings } from '@komova/kmv-client-ui-theme/client'
+import { ThemeRuntime } from '@komova/kmv-client-ui-theme/client'
 import { installIconSprite } from '../src/client/icon-sprite.ts'
 
-const SEARCH = 'dsw-icon-search-outline-regular'
-const TWO_TONE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" class="x"><circle cx="8" cy="8" r="6" fill="var(--dsw-alias-link)"/><path d="M4 8h8" stroke="currentColor"/></svg>'
+const SEARCH = 'kmw-icon-search-outline-regular'
+const TWO_TONE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" class="x"><circle cx="8" cy="8" r="6" fill="var(--kmw-alias-link)"/><path d="M4 8h8" stroke="currentColor"/></svg>'
 
 async function mount() {
   const ctx = new Context()
   const theme = new ThemeRuntime(ctx, stubConfigForm<ThemeSettings>().scope)
   const fiber = ctx.plugin({ apply(scope) { installIconSprite(scope, theme.getTheme().active.icons) } })
   await fiber.await()
-  const sprite = (): SVGSVGElement | null => document.querySelector('svg[data-dsh-icon-sprite]')
+  const sprite = (): SVGSVGElement | null => document.querySelector('svg[data-kmv-icon-sprite]')
   const symbol = (id: string): Element | null => sprite()?.querySelector(`symbol[id="${id}"]`) ?? null
   return { ctx, theme, fiber, sprite, symbol }
 }
@@ -33,20 +33,20 @@ describe('icon sprite', () => {
     expect(sprite()).toBeNull()
   })
 
-  it.each([SEARCH, 'dsw-icon-remote-connection-outline-medium'] as const)('replaces %s independently and restores its default when the theme leaves', async (id) => {
+  it.each([SEARCH, 'kmw-icon-remote-connection-outline-medium'] as const)('replaces %s independently and restores its default when the theme leaves', async (id) => {
     const { theme, fiber, symbol } = await mount()
-    const gear = symbol('dsw-icon-settings-outline-medium')
+    const gear = symbol('kmw-icon-settings-outline-medium')
     const dispose = theme.register({ id: 'skin', colorScheme: 'dark', tokens: {}, icons: { [id]: TWO_TONE } })
     theme.setTheme('skin')
     const replaced = symbol(id)!
     expect(replaced.getAttribute('viewBox')).toBe('0 0 16 16')
     expect(replaced.hasAttribute('width') || replaced.hasAttribute('class')).toBe(false)
-    expect(replaced.querySelector('circle')?.getAttribute('fill')).toBe('var(--dsw-alias-link)')
-    expect(symbol('dsw-icon-settings-outline-medium')).toBe(gear)
-    const untouched = symbol('dsw-icon-plus-outline-regular')
+    expect(replaced.querySelector('circle')?.getAttribute('fill')).toBe('var(--kmw-alias-link)')
+    expect(symbol('kmw-icon-settings-outline-medium')).toBe(gear)
+    const untouched = symbol('kmw-icon-plus-outline-regular')
     theme.setTheme('light')
     expect(symbol(id)?.querySelector('circle')).toBeNull()
-    expect(symbol('dsw-icon-plus-outline-regular')).toBe(untouched)
+    expect(symbol('kmw-icon-plus-outline-regular')).toBe(untouched)
     dispose()
     await fiber.dispose()
   })
@@ -55,7 +55,7 @@ describe('icon sprite', () => {
     const { theme, fiber } = await mount()
     const reject = (icons: Record<string, unknown>) => () => theme.register({ id: 'x', colorScheme: 'light', tokens: {}, icons })
     const svg = (body: string, root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"') => `<svg ${root}>${body}</svg>`
-    expect(reject({ 'dsw-icon-nope': TWO_TONE })).toThrow(/"dsw-icon-nope" is not an ICON_SYMBOLS id/)
+    expect(reject({ 'kmw-icon-nope': TWO_TONE })).toThrow(/"kmw-icon-nope" is not an ICON_SYMBOLS id/)
     expect(reject({ toString: TWO_TONE })).toThrow(/is not an ICON_SYMBOLS id/)
     expect(reject({ [SEARCH]: 1 })).toThrow(/SVG document string/)
     expect(reject({ [SEARCH]: '<svg><path></svg>' })).toThrow(/not a well-formed SVG-namespace/)
@@ -63,7 +63,7 @@ describe('icon sprite', () => {
     expect(reject({ [SEARCH]: '<g xmlns="http://www.w3.org/2000/svg"/>' })).toThrow(/not a well-formed SVG-namespace/)
     expect(reject({ [SEARCH]: svg('<path/>', 'xmlns="http://www.w3.org/2000/svg" width="16"') })).toThrow(/needs a viewBox/)
     expect(reject({ [SEARCH]: svg('<style>path{fill:red}</style>') })).toThrow(/<style> or <script>/)
-    expect(reject({ [SEARCH]: svg('<mask id="root"/>') })).toThrow(/element id "root" must start with "dsw-icon-search-outline-regular-"/)
+    expect(reject({ [SEARCH]: svg('<mask id="root"/>') })).toThrow(/element id "root" must start with "kmw-icon-search-outline-regular-"/)
     expect(reject({ [SEARCH]: svg(`<g id="${SEARCH}"/>`) })).toThrow(/must start with/)
     expect(theme.getTheme().themes.map(t => t.id)).toEqual(['light', 'dark'])
     await fiber.dispose()

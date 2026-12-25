@@ -3,7 +3,7 @@
  * platform catalog), the write that validates against it, and the same stored selection reaching the
  * `share-viewer` policy that decides each viewer call.
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,12 +13,12 @@ import RemoteAccessService, {
   type RemoteAccessAction,
   type RemoteAccessFrame,
   type RemoteAccessGrant,
-} from '@deepseek-ai/dsh-api-remote-access'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
-import type { RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import type { TunnelRegistrationToken, TunnelWorkerEvent } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import { identityKeyOf } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-api-remote-access'
+import { Peer } from '@komova/kmv-client-connection'
+import type { RemoteInvocation } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import type { TunnelRegistrationToken, TunnelWorkerEvent } from '@komova/kmv-experimental-liveshare-protocol'
+import { identityKeyOf } from '@komova/kmv-experimental-liveshare-protocol'
 import type { BundleTitleBundle, BundleTitleSource } from '../src/host/bundle-titles.ts'
 import * as ShareHost from '../src/host/share-host.ts'
 import { apply, type Config } from '../src/host/share-host.ts'
@@ -55,7 +55,7 @@ const CATALOG = {
 const GLOBAL = { kind: 'global' } as const
 const READ_ONLY = { kind: 'deny', reason: 'liveshare/read-only' }
 /** A core profile bundle, so the components its rows mount are never offered. */
-const CORE_BUNDLE = '@deepseek-ai/dsh-base'
+const CORE_BUNDLE = '@komova/kmv-base'
 /** A plugin manager that reports no bundle: every component groups by its namespace. */
 const NO_BUNDLES: BundleTitleSource = { listBundles: async () => [] }
 /** Longest wait for an access frame the case expects; a frame that never comes fails the case. */
@@ -97,7 +97,7 @@ async function settle(): Promise<void> {
  * @param services - Services provided before the host mounts; by default a plugin manager reporting no bundle.
  * @returns The mounted host and the calls these cases make against it.
  */
-async function harness(services: Readonly<Record<string, unknown>> = { pluginManager: NO_BUNDLES }) {
+async function komova(services: Readonly<Record<string, unknown>> = { pluginManager: NO_BUNDLES }) {
   const directory = mkdtempSync(join(tmpdir(), 'liveshare-capabilities-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   const file = join(directory, 'owner.json')
@@ -225,7 +225,7 @@ function pendingListing() {
 
 describe('owner endpoint selection over the platform catalog', () => {
   it('offers the registered catalog endpoints and exposes one only after the owner selects it', async () => {
-    const host = await harness()
+    const host = await komova()
     expect(host.ctx.liveshareShares.capabilities().capabilities).toEqual([CATALOG])
     expect(host.decide('mekGit/getGraph')).toEqual({ kind: 'deny', reason: 'liveshare/read-only' })
     const accepted = await host.setCapabilities([
@@ -240,7 +240,7 @@ describe('owner endpoint selection over the platform catalog', () => {
   })
 
   it('withdraws exposure at once when the owner clears the selection', async () => {
-    const host = await harness()
+    const host = await komova()
     await host.setCapabilities([{ plugin: 'mekGit', mode: 'all' }])
     expect(host.decide('mekGit/getGraph')).toEqual({ kind: 'allow' })
     const cleared = await host.setCapabilities([])
@@ -250,7 +250,7 @@ describe('owner endpoint selection over the platform catalog', () => {
   })
 
   it('refuses an endpoint the catalog does not offer, naming it', async () => {
-    const host = await harness()
+    const host = await komova()
     await expect(host.setCapabilities([
       { plugin: 'mekGit', mode: 'selected', endpoints: ['mekGit/unknown'] },
     ]))
@@ -259,13 +259,13 @@ describe('owner endpoint selection over the platform catalog', () => {
   })
 
   it('refuses a plugin the catalog does not name', async () => {
-    const host = await harness()
+    const host = await komova()
     await expect(host.setCapabilities([{ plugin: 'gone', mode: 'all' }]))
       .rejects.toMatchObject({ code: 'liveshareShares/unknown-plugin' })
   })
 
   it('keeps the previous selection when a later submission is refused', async () => {
-    const host = await harness()
+    const host = await komova()
     await host.setCapabilities([{ plugin: 'mekGit', mode: 'all' }])
     await expect(host.setCapabilities([
       { plugin: 'mekGit', mode: 'selected', endpoints: ['mekGit/unknown'] },
@@ -275,7 +275,7 @@ describe('owner endpoint selection over the platform catalog', () => {
   })
 
   it('opens every offered method when the global switch is all', async () => {
-    const host = await harness()
+    const host = await komova()
     const accepted = await host.setCapabilities([], 'all')
     expect(accepted.viewerPluginAccess).toBe('all')
     expect(host.decide('mekGit/getGraph')).toEqual({ kind: 'allow' })
@@ -284,20 +284,20 @@ describe('owner endpoint selection over the platform catalog', () => {
   })
 
   it('refuses an unknown global switch', async () => {
-    const host = await harness()
+    const host = await komova()
     await expect(host.setCapabilities([], 'maybe' as never))
       .rejects.toMatchObject({ code: 'liveshareShares/invalid-capabilities' })
   })
 
   it('refuses a share this host does not hold', async () => {
-    const host = await harness()
+    const host = await komova()
     await expect(host.setCapabilities([], undefined, 'missing')).rejects.toMatchObject({ code: 'liveshareShares/share-not-found' })
   })
 })
 
 describe('reader decisions over the platform offer', () => {
   it('decides without reading a file, even while the offer is rebuilt for a package no bundle title names', async () => {
-    const host = await harness()
+    const host = await komova()
     await host.setCapabilities([], 'all')
     clearFilesystemCalls()
     // A registration changes the registry, so the next decision rebuilds the offer.
@@ -314,7 +314,7 @@ describe('reader decisions over the platform offer', () => {
   })
 
   it('pushes the reader snapshot when a method registers or withdraws after the share exposed every method', async () => {
-    const host = await harness()
+    const host = await komova()
     await host.setCapabilities([], 'all')
     const reader = host.follow()
     expect(globalActions(await reader.next())).not.toContain('mekLate/read')
@@ -328,7 +328,7 @@ describe('reader decisions over the platform offer', () => {
   })
 
   it('groups the offer under the bundle that mounts a component once the bundle titles arrive', async () => {
-    const host = await harness({
+    const host = await komova({
       pluginManager: {
         listBundles: async () => [{ name: '@fixture/git-bundle', meta: { title: 'Git' }, rows: [{ moduleName: '@fixture/platform' }] }],
       },
@@ -345,7 +345,7 @@ describe('reader decisions over the platform offer', () => {
 
 describe('the plugin manager report the offer waits for', () => {
   it('offers no plugin method before a plugin manager reports its bundles, then leaves core components out', async () => {
-    const host = await harness({})
+    const host = await komova({})
     host.ctx.typert.register(endpointContribution('@fixture/core', ['coreThing/run']))
     await host.setCapabilities([], 'all')
     expect(host.catalog()).toEqual([])
@@ -371,7 +371,7 @@ describe('the plugin manager report the offer waits for', () => {
   })
 
   it('regroups an offer it already read when another plugin manager reports different bundles', async () => {
-    const host = await harness({})
+    const host = await komova({})
     const first = await mountPluginManager(host.ctx, async () => [
       { name: '@fixture/git-bundle', meta: { title: 'Git' }, rows: [{ moduleName: '@fixture/platform' }] },
     ])
@@ -394,7 +394,7 @@ describe('the plugin manager report the offer waits for', () => {
   it('applies nothing from a listing whose plugin manager went away before it answered', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     onTestFinished(() => { warn.mockRestore() })
-    const host = await harness({})
+    const host = await komova({})
     const answered = pendingListing()
     const answeredManager = await mountPluginManager(host.ctx, () => answered.promise)
     await answeredManager.dispose()
@@ -441,7 +441,7 @@ describe('the plugin manager report the offer waits for', () => {
   it('reports a plugin manager that cannot list its bundles and offers no plugin method', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     onTestFinished(() => { warn.mockRestore() })
-    const host = await harness({ pluginManager: { listBundles: async () => { throw new Error('bundle listing failed') } } })
+    const host = await komova({ pluginManager: { listBundles: async () => { throw new Error('bundle listing failed') } } })
     await host.setCapabilities([], 'all')
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('bundle listing failed'))
     expect(host.catalog()).toEqual([])

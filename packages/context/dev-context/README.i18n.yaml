@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/context/dev-context/README.md
+/:
+  en: 6b7f706139703f20
+  zh: 5c3b420f5e9d3a46
+/komova-kmv-dev-context:
+  en: ddb48baa00707c1f
+  zh: 62f4da4a4a683dca
+/komova-kmv-dev-context/summary:
+  en: 59cc70648ae78d0c
+  zh: 656fc19a30b7a943
+/komova-kmv-dev-context/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/komova-kmv-dev-context/use-this-package:
+  en: 53df596c1b9980a2
+  zh: c3ab3f35036f74d6
+/komova-kmv-dev-context/use-this-package/what-the-model-gets:
+  en: 7d0d324c5fa921be
+  zh: 5b905faaee80ec2f
+/komova-kmv-dev-context/use-this-package/sessions-from-earlier-releases:
+  en: d810950db5118265
+  zh: d20e3965fa78e0f8
+/komova-kmv-dev-context/understand-the-implementation:
+  en: 2d21fa2aad5a729d
+  zh: cfbfada0eb647435
+/komova-kmv-dev-context/understand-the-implementation/design-concept:
+  en: ecdd00bfd6f45d3b
+  zh: 0ca35f0bcc99285e
+/komova-kmv-dev-context/understand-the-implementation/source-map:
+  en: 4696b6c3a1f91f96
+  zh: 3a56d257ec768a5e
+/komova-kmv-dev-context/understand-the-implementation/main-flow:
+  en: 55c4cdd475f9f851
+  zh: ac4fb96e7be88810
+/komova-kmv-dev-context/further-exploration:
+  en: e87dd40ce29e03bf
+  zh: 3c88b12f1fe2a2f2
+/komova-kmv-dev-context/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui:
+  en: 414f2a509f414cd6
+  zh: d96af158c6dc2f27
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui/what-the-model-sees:
+  en: 29a376f0b3ebf253
+  zh: 9b4b575aca4bc619
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui/what-the-model-sees/system-prompt-paragraphs:
+  en: c6c9fa4caf6f2f30
+  zh: f501149c17c0ea60
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui/what-the-model-sees/runtime-context-lines:
+  en: 37680cbe3eaabef5
+  zh: 8c1b432ddf7d20b5
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui/token-effect:
+  en: 2c629df08d801b36
+  zh: 437d43a9c5fdc68a
+/komova-kmv-dev-context/model-experience/komova-checkout-and-web-gui/kv-cache-effect:
+  en: e8f89a14bd36dae0
+  zh: bd4ec43e07e234c9
+/komova-kmv-dev-context/known-limitations-and-deferred-work:
+  en: 6fbd9a480a9249c8
+  zh: 9a7077eab0826ce0
+/komova-kmv-dev-context/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

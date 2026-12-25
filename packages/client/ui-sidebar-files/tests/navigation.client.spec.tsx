@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /** Target-tab navigation through the real files face, store, and snapshot sources. */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SidebarRightTabNavigation } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SidebarRightTabNavigation } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import { filesFace } from '../src/client/face.ts'
 import type { ListWorkspaceDirectory, WatchWorkspaceDirectory } from '../src/client/face.ts'
 import type { SearchWorkspace } from '../src/client/search-workspace.ts'
@@ -28,7 +28,7 @@ interface TestTab {
 }
 
 /** Own DOM, browser measurement substitutes, and tab lifetimes within one test. */
-function harness() {
+function komova() {
   const instance = createFilesStore().create(SESSION)
   const tabs = new Map<TabId, TestTab>()
   const releases: (() => void)[] = []
@@ -149,7 +149,7 @@ describe('files navigator target navigation', () => {
     ['restored revision zero', 0, true],
     ['newly opened revision one', 1, false],
   ] as const)('applies the initial open choice for %s', (_name, revision, expectedOpen) => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, revision)
     h.shown(LEFT, true)
     h.draw(LEFT, tab, 399)
@@ -158,7 +158,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('closes its own filled tree on every reveal, returning tree focus to its toggle', async () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A)
     h.shown(LEFT, true)
     const drawing = h.draw(LEFT, tab, 399)
@@ -174,7 +174,7 @@ describe('files navigator target navigation', () => {
   })
 
   it.each([false, true])('changes only target B while source A is open=%s', async (sourceOpen) => {
-    const h = harness()
+    const h = komova()
     const a = h.tab(A)
     const b = h.tab(B)
     h.shown(LEFT, sourceOpen)
@@ -199,7 +199,7 @@ describe('files navigator target navigation', () => {
     [800, 399, false],
     [399, 800, true],
   ] as const)('waits for inactive B to draw at its new width (%s -> %s)', async (oldWidth, newWidth, expectedOpen) => {
-    const h = harness()
+    const h = komova()
     const b = h.tab(B)
     h.shown(LEFT, true)
     const previous = h.draw(LEFT, b, oldWidth)
@@ -223,7 +223,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('consumes navigation while hidden, so manually showing the tree does not answer it again', () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.shown(LEFT, false)
     h.attach(LEFT, tab)
@@ -239,7 +239,7 @@ describe('files navigator target navigation', () => {
   })
 
   it.each(['remount', 'tab switch', 'pane move'] as const)('does not repeat a consumed revision after %s', (transition) => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.shown(LEFT, true)
     const previous = h.draw(LEFT, tab, 800)
@@ -265,7 +265,7 @@ describe('files navigator target navigation', () => {
   })
 
   it.each([400, 560, 900])('does not close for navigation at row width %s or replay it on a later resize', (width) => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A)
     h.shown(LEFT, true)
     const drawing = h.draw(LEFT, tab, width)
@@ -281,7 +281,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('closes at a fullscreen viewport even when the row is wide', () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.viewport.matches = true
     h.shown(LEFT, true)
@@ -291,7 +291,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('leaves a non-closable files page open despite navigation and a filled row', () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.viewport.matches = true
     h.shown(LEFT, true)
@@ -303,7 +303,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('waits for the first current row rather than consuming revision one without a drawing', () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.shown(LEFT, true)
     h.attach(LEFT, tab)
@@ -313,7 +313,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('does not move content focus into a tree closed by its first pending navigation', async () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A, 1)
     h.shown(LEFT, true)
     h.attach(LEFT, tab)
@@ -324,7 +324,7 @@ describe('files navigator target navigation', () => {
   })
 
   it('unsubscribes on tab abort and leaves its surviving drawing and focus unchanged', async () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(A)
     h.shown(LEFT, true)
     const drawing = h.draw(LEFT, tab, 399)
@@ -339,7 +339,7 @@ describe('files navigator target navigation', () => {
     expect(document.activeElement).toBe(drawing.file)
   })
   it('waits for a navigator without a containing row before answering navigation', () => {
-    const h = harness()
+    const h = komova()
     const tab = h.tab(B)
     h.attach(RIGHT, tab)
     h.shown(RIGHT, true)

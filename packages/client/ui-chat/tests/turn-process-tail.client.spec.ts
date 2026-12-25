@@ -1,14 +1,14 @@
 /** Turn-node Locations and Assistant messages across partial windows and transient retirement. */
 import { describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage, type LlmAttemptId, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createToolResultMessage, type LlmAttemptId, type ToolCallId } from '@komova/kmv-llm'
+import { AssistantStreamAccumulator } from '@komova/kmv-llm/assistant-stream'
+import { SessionSeq, type SessionEvent } from '@komova/kmv-session/types'
 import type {
   SessionAssistantSettlementEntry, SessionEventLikeEntry, SessionLiveEventEntry, SessionTransientEventEntry,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import { ConversationNodeAssembler } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
+} from '@komova/kmv-api-session-controller/client'
+import { ConversationNodeAssembler } from '@komova/kmv-client-ui-conversation/client'
+import type { ChatSnapshot } from '@komova/kmv-client-ui-chat/client'
 import { assistantDefinition } from '../src/client/conversation-nodes/assistant.ts'
 import { chatViewDefinition } from '../src/client/conversation-nodes/chat-snapshot-builder.ts'
 import { turnProcessDefinition } from '../src/client/conversation-nodes/turn-process.ts'
@@ -42,7 +42,7 @@ function stream() {
   return [...accumulator.snapshot()]
 }
 
-function harness(entries: readonly SessionEventLikeEntry[], hasMore = true) {
+function komova(entries: readonly SessionEventLikeEntry[], hasMore = true) {
   const assembler = new ConversationNodeAssembler(
     { entries: () => [assistantDefinition, turnProcessDefinition, turnTailDefinition], fallbackEntry: () => undefined },
     { entries: () => [chatViewDefinition] },
@@ -58,7 +58,7 @@ function harness(entries: readonly SessionEventLikeEntry[], hasMore = true) {
 
 describe('Turn nodes in partial windows', () => {
   it('retains Step Locations and the Assistant message through message settlement, replay, and prepend', () => {
-    const value = harness(deltas)
+    const value = komova(deltas)
     const committed: SessionAssistantSettlementEntry = { type: 'event', event: {
       type: 'assistant/message', seq: SessionSeq(3), time: 3_000, surfaceOp: 'append', data: {
         turn: 1, step: 1, stream: stream(),
@@ -90,7 +90,7 @@ describe('Turn nodes in partial windows', () => {
         .toMatchObject({ kind: 'step', turn: { turn: 1 }, step: { step: 1 } })
     }
     value.assembler.settleAssistant(attemptId, committed)
-    const replay = harness([committed, ...closing]).read()
+    const replay = komova([committed, ...closing]).read()
     const settled = value.read()
     expect(settled.order).toEqual(replay.order)
     for (const kind of ['turn-process', 'turn-tail']) {
@@ -113,7 +113,7 @@ describe('Turn nodes in partial windows', () => {
   })
 
   it.each(['attempt', 'uncommitted'] as const)('retains a missing-start footer after %s stream retirement', (kind) => {
-    const value = harness(deltas)
+    const value = komova(deltas)
     // The Turn end can arrive before the Assistant end frame that retires its live chunks.
     value.assembler.append(entry({ type: 'turn/end', seq: SessionSeq(4), time: 4_000,
       data: { turn: 1, reason: { kind: 'completed' } } }))

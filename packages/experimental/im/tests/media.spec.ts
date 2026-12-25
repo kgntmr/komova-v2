@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { createThreadChat, h, normalize, type Element, type UserRef } from '@deepseek-ai/cordis-plugin-im-core'
+import type { Context } from '@komova/cordis'
+import { createThreadChat, h, normalize, type Element, type UserRef } from '@komova/cordis-plugin-im-core'
 import { ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImConfig, type ImMessage } from '../src/api.ts'
 import { ImError } from '../src/error.ts'
 import type { HostResolver } from '../src/media-source.ts'
@@ -108,7 +108,7 @@ function config(overrides: Partial<ImConfig['media']> = {}): ImConfig {
     retryIntervalMs: 5000, platformTimeoutMs: 30000, compositionWarnMs: 30000,
     media: { download: true, maxBytes: 1048576, maxItems: 9, timeoutMs: 30000, source: { file: false, internal: false }, ...overrides },
     send: { maxMediaBytes: 1048576, operationTimeoutMs: 30000 },
-    tools: { readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im' },
+    tools: { readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im' },
   }
 }
 
@@ -126,14 +126,14 @@ describe('mediaRefs', () => {
       h('p', '看这张 ', h('img', { src: 'https://cdn/1.png', alt: '猫' })),
       h('p', h('img', { src: 'https://cdn/2.png' })),
       h('file', { src: 'https://cdn/report.pdf', name: 'report.pdf' }),
-      h('audio', { src: 'https://cdn/voice.opus', name: '语音.opus' }),
+      h('audio', { src: 'https://cdn/voice.opus', name: 'Speech.opus' }),
       h('video', { src: 'https://cdn/clip.mp4', name: 'clip.mp4' }),
     )
     expect(mediaRefs(message(content))).toEqual([
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 1, kind: 'image', src: 'https://cdn/1.png', name: '猫' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 2, kind: 'image', src: 'https://cdn/2.png' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 3, kind: 'file', src: 'https://cdn/report.pdf', name: 'report.pdf' },
-      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 4, kind: 'audio', src: 'https://cdn/voice.opus', name: '语音.opus' },
+      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 4, kind: 'audio', src: 'https://cdn/voice.opus', name: 'Speech.opus' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 5, kind: 'video', src: 'https://cdn/clip.mp4', name: 'clip.mp4' },
     ])
   })
@@ -166,23 +166,23 @@ describe('mediaLabel', () => {
     ({ message: 'b|m' as never, chat: 'b|c' as never, seq, index, kind, src: 's', ...name ? { name } : {} })
 
   it('labels every kind by its stable id and supports qualified message-id labels', () => {
-    expect(mediaLabel(ref('image'))).toBe('[图片 #12.1]')
-    expect(mediaLabel(ref('file', 'report.pdf', 12, 2))).toBe('[文件 #12.2 report.pdf]')
-    expect(mediaLabel(ref('audio', '语音.opus'))).toBe('[语音 #12.1 语音.opus]')
-    expect(mediaLabel(ref('video', 'clip.mp4', 7, 3))).toBe('[视频 #7.3 clip.mp4]')
+    expect(mediaLabel(ref('image'))).toBe('[image #12.1]')
+    expect(mediaLabel(ref('file', 'report.pdf', 12, 2))).toBe('[file #12.2 report.pdf]')
+    expect(mediaLabel(ref('audio', 'Speech.opus'))).toBe('[audio #12.1 Speech.opus]')
+    expect(mediaLabel(ref('video', 'clip.mp4', 7, 3))).toBe('[video #7.3 clip.mp4]')
     expect(mediaLabel({ ...ref('image'), message: ImMessageKey('lark:cli_a', 'om_root') }, true))
-      .toBe('[图片 #lark:cli_a|om_root.1]')
+      .toBe('[image #lark:cli_a|om_root.1]')
     expect(mediaLabel({ ...ref('file', 'report.pdf', 12, 2), message: ImMessageKey('lark:cli_a', 'om_root') }, true))
-      .toBe('[文件 #lark:cli_a|om_root.2 report.pdf]')
+      .toBe('[file #lark:cli_a|om_root.2 report.pdf]')
     expect(mediaLabel({ ...ref('image'), message: ImMessageKey('telegram:bot', '42') }, true))
-      .toBe('[图片 #telegram:bot|42.1]')
+      .toBe('[image #telegram:bot|42.1]')
   })
 
   it('collapses whitespace and bounds a long name', () => {
-    expect(mediaLabel(ref('file', 'a\n b\t c '))).toBe('[文件 #12.1 a b c]')
-    expect(mediaLabel(ref('file', '   '))).toBe('[文件 #12.1]')
-    expect(mediaLabel(ref('file', 'x'.repeat(50)))).toBe(`[文件 #12.1 ${'x'.repeat(39)}…]`)
-    expect(mediaLabel(ref('file', '😀'.repeat(41)))).toBe(`[文件 #12.1 ${'😀'.repeat(39)}…]`)
+    expect(mediaLabel(ref('file', 'a\n b\t c '))).toBe('[file #12.1 a b c]')
+    expect(mediaLabel(ref('file', '   '))).toBe('[file #12.1]')
+    expect(mediaLabel(ref('file', 'x'.repeat(50)))).toBe(`[file #12.1 ${'x'.repeat(39)}…]`)
+    expect(mediaLabel(ref('file', '😀'.repeat(41)))).toBe(`[file #12.1 ${'😀'.repeat(39)}…]`)
   })
 })
 
@@ -443,7 +443,7 @@ const imageMessage = (seq: number): ImMessage =>
 const mixedMessage = (seq: number): ImMessage =>
   message(media(h('p', h('img', { src: 'https://cdn/1.png' }), h('file', { src: 'https://cdn/r.pdf' }))), seq)
 const fileMessage = (seq: number): ImMessage =>
-  message(media(h('p', '看报告 ', h('file', { src: 'https://cdn/r.pdf', name: 'r.pdf' }))), seq)
+  message(media(h('p', '看Reports ', h('file', { src: 'https://cdn/r.pdf', name: 'r.pdf' }))), seq)
 
 /** A store over one fixed history, with the doubles a read scenario needs. */
 function storeWith(

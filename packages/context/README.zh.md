@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-context 组提供不定义任何工具、为每次请求添加模型可见上下文的插件。工作区指令文件成为指引，`@file` 提及提供路径补全，其他会话可以作为有界快照被引用，模型还能看到自己的工作目录、当前时间与 agent（智能体）的 tmux 位置。`dsh-base` 默认挂载 `agent-instructions` 与 `working-directory-context`。标准、PTC 与 Creator 预设以及默认 SDK profile 渲染 `progress-updates`，引导 agent 简短汇报进展。工作区指令与会话引用以用户角色消息的形式进入会话历史，因此与其他对话内容一样持久保留、可回放、可压缩。
+context 组提供不定义任何工具、为每次请求添加模型可见上下文的插件。工作区指令文件成为指引，`@file` 提及提供路径补全，其他会话可以作为有界快照被引用，模型还能看到自己的工作目录、当前时间与 agent（智能体）的 tmux 位置。`kmv-base` 默认挂载 `agent-instructions` 与 `working-directory-context`。标准、PTC 与 Creator 预设以及默认 SDK profile 渲染 `progress-updates`，引导 agent 简短汇报进展。工作区指令与会话引用以用户角色消息的形式进入会话历史，因此与其他对话内容一样持久保留、可回放、可压缩。
 
 ## 目录
 
@@ -32,7 +32,7 @@ context 组提供不定义任何工具、为每次请求添加模型可见上下
 | [`time-context/`](time-context/README.zh.md) | 每个步骤的当前时间、浏览器时区与经过时长 | — |
 | [`latest-reminder/`](latest-reminder/README.zh.md) | 每一轮的日期、星期、平台与语言，使用 DeepSeek 聊天应用的 reminder 格式 | — |
 | [`tmux-context/`](tmux-context/README.zh.md) | agent 所在的 tmux 会话、窗口与窗格位置 | — |
-| [`harness-dev-context/`](harness-dev-context/README.zh.md) | 以运行时上下文给出 harness checkout 与 Web GUI URL，使系统提示词跨进程保持稳定 | — |
+| [`dev-context/`](dev-context/README.zh.md) | 以运行时上下文给出 komova checkout 与 Web GUI URL，使系统提示词跨进程保持稳定 | — |
 | [`working-directory-context/`](working-directory-context/README.zh.md) | 验证会话的工作目录，默认将其作为运行时上下文提供 | — |
 
 -----

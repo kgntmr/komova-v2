@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-cot-translation-bundle",
+  "name": "@komova/kmv-experimental-cot-translation-bundle",
   "description": "Experimental machine translation of expanded reasoning",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/cot-translation-bundle"
   },
   "type": "module",
@@ -37,18 +37,18 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-experimental-translator": "workspace:*",
-    "@deepseek-ai/dsh-experimental-client-ui-cot-translation": "workspace:*"
+    "@komova/kmv-experimental-translator": "workspace:*",
+    "@komova/kmv-experimental-client-ui-cot-translation": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
     "js-yaml": "^4.3.2"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

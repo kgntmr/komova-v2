@@ -4,20 +4,20 @@
  * reads and the resource write through the registry; creating and deleting a
  * record are package-private, and the registry orders them with the writes of
  * the workspace that owns the record.
- * @module @deepseek-ai/dsh-workspace/src/environments
+ * @module @komova/kmv-workspace/src/environments
  */
 
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { KvTable } from '@deepseek-ai/dsh-storage-domain'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
+import type { KvTable } from '@komova/kmv-storage-domain'
 import { realpathNormalize } from './paths.ts'
 import type { EnvironmentRecord } from './spec.ts'
 import type { DirectoryResource, Environment, EnvironmentId, EnvironmentResource, EnvironmentStore } from './types.ts'
 
 /** An environment read or write named an id the registry holds no record for. Code `ENVIRONMENT_UNKNOWN`. */
-export class EnvironmentUnknownError extends HarnessError {
+export class EnvironmentUnknownError extends KomovaError {
   /**
    * @param environmentId - The unknown environment id.
    */
@@ -30,7 +30,7 @@ export class EnvironmentUnknownError extends HarnessError {
  * An environment write gave no directory, the same directory twice, or a path that is not an existing directory.
  * Code `ENVIRONMENT_RESOURCES_INVALID`.
  */
-export class EnvironmentResourcesInvalidError extends HarnessError {
+export class EnvironmentResourcesInvalidError extends KomovaError {
   /**
    * @param message - Which directory was refused and why.
    * @param options - The filesystem failure, when one caused the refusal.

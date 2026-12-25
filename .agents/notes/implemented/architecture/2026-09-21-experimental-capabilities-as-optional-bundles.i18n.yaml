@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-21-experimental-capabilities-as-optional-bundles.md
 /agent-note-ship-experimental-capabilities-as-optional-bundles:
-  en: 9ec3d64c70d601b6
-  zh: c85722cfc7bf70df
+  en: 510d6fb2b916da3f
+  zh: 33b30e87a46cdbf6
 /agent-note-ship-experimental-capabilities-as-optional-bundles/problem:
   en: 2ba6c43b20a3d347
   zh: 5647179ddaa38ad9
 /agent-note-ship-experimental-capabilities-as-optional-bundles/decision:
-  en: 272f2a83fa7e6d7d
-  zh: bf904f0eef24d012
+  en: 116b1ecac7866551
+  zh: a657d9230cbcd9e3
 /agent-note-ship-experimental-capabilities-as-optional-bundles/alternatives-considered:
-  en: d6f40bf02df37ab7
-  zh: e5b85ce9d41e8754
+  en: 1c543ee5b2619282
+  zh: 563a57ea0a5577ed
 /agent-note-ship-experimental-capabilities-as-optional-bundles/consequences:
-  en: c41080d2cf69c04f
-  zh: 434a898d77e6d112
+  en: 0b2e8c335fbf361d
+  zh: dc2a5452a9db87cf

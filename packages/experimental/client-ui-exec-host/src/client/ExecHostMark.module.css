@@ -6,7 +6,7 @@
   flex: 0 1000000 auto;
   align-items: center;
   min-width: 24.5px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-weight: 400;
 }
 
@@ -60,5 +60,5 @@
   width: 0.5px;
   height: 12px;
   margin: 0 2px 0 6px;
-  background: var(--dsw-alias-border-l3);
+  background: var(--kmw-alias-border-l3);
 }

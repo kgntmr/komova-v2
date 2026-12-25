@@ -1,17 +1,17 @@
 /**
- * Command dispatch of session-commands: one class over the IM session host, the dsh command registry, the agent
+ * Command dispatch of session-commands: one class over the IM session host, the kmv command registry, the agent
  * registry, and durable command receipts (`im_session_commands`). Each handled command persists its first reply and
  * session list before calling `event.reply`, so a redelivery after a transient `store.settle` failure or restart
  * replays the original reply instead of recomputing against mutated session state.
  */
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Fragment } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-commands'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@deepseek-ai/dsh-im'
+import type { Context } from '@komova/cordis'
+import type { Fragment } from '@komova/cordis-plugin-im-core'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-commands'
+import type { SessionId } from '@komova/kmv-session'
+import { defineDomain, domainTable, type Domain } from '@komova/kmv-storage-domain'
+import type { ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@komova/kmv-im'
 import type { SessionCommandsConfig } from './config.ts'
 import {
   describeAge, fill, stringsOf, type BuiltinCommandName, type SessionCommandStrings,
@@ -23,7 +23,7 @@ export const BUILTIN_ORDER: readonly BuiltinCommandName[] = ['stop', 'clear', 'n
 export const BY = 'session-commands'
 
 const BUILTINS: ReadonlySet<string> = new Set<string>(BUILTIN_ORDER)
-/** Owner and key prefix of a source's shared dispatcher session (`@deepseek-ai/dsh-im`). */
+/** Owner and key prefix of a source's shared dispatcher session (`@komova/kmv-im`). */
 const DISPATCHER_OWNER = 'dispatcher'
 const DISPATCHER_KEY_PREFIX = 'im:dispatcher:'
 
@@ -65,7 +65,7 @@ export type ImSessionCommandsDomain = Domain<typeof imSessionCommandsDomain>
 
 /**
  * Answers the commands the plugin owns (`/stop`, `/clear`, `/new`, `/status`, `/help`) and forwards configured names
- * to the dsh command registry, persisting and replaying each handled message's first reply and outcome.
+ * to the kmv command registry, persisting and replaying each handled message's first reply and outcome.
  *
  * One instance per plugin row; `handle` is its `im/message` waterfall listener.
  */
@@ -304,7 +304,7 @@ export class SessionCommands {
     return { reply: lines.join('\n'), sessions: [primary.sessionId] }
   }
 
-  /** A passthrough name: run the registered dsh command against the chat's primary session. */
+  /** A passthrough name: run the registered kmv command against the chat's primary session. */
   private async forward(
     records: ImSessionRecord[],
     name: string,

@@ -1,16 +1,16 @@
 /** Remote connection settings registration; invitation credentials stay in this plugin's memory. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import remoteConnectionRemote from '@deepseek-ai/dsh-client-remote-connection/remote'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import { writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-device-hub/client'
+import type { Context } from '@komova/cordis'
+import type { ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
+import remoteConnectionRemote from '@komova/kmv-client-remote-connection/remote'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import { writeClipboard } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-device-hub/client'
 import { deviceLocales } from './device-locales.ts'
 import { DeviceSection } from './DeviceSection.tsx'
 import { DeviceOperations } from './device-operations.ts'
@@ -23,12 +23,12 @@ import { RemoteConnectionSettings } from './RemoteConnectionSettings.tsx'
 import { PairingApproval } from './pairing-approval.ts'
 import { requestsResource } from './pairing-resource.ts'
 import { PairingToast, type PairingInjected } from './PairingRequests.tsx'
-import { en, zh, ja, es, fr, de, ru, pt, type RemoteConnectionLocaleKey } from './locales.ts'
+import { en, type RemoteConnectionLocaleKey } from './locales.ts'
 
 export type { RemoteConnectionContentProps, RemoteConnectionExtensionProps } from './slots.ts'
 export type { RemoteConnectionState } from './remote-connection-controller.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Remote connection settings copy. */
     remoteConnection: RemoteConnectionLocaleKey
@@ -45,8 +45,8 @@ export const inject = ['slots', 'locale', 'remote', 'remoteAccess', 'resources',
  */
 export async function apply(ctx: Context): Promise<void> {
   await ctx.remote.$mount(remoteConnectionRemote)
-  if ('dshDesktop' in globalThis) return
-  ctx.effect(() => ctx.locale.register('remoteConnection', { en, zh, ja, es, fr, de, ru, pt }), 'remote-connection: dictionaries')
+  if ('kmvDesktop' in globalThis) return
+  ctx.effect(() => ctx.locale.register('remoteConnection', { en }), 'remote-connection: dictionaries')
   let loginLink: LoginLinkController | undefined
   function checkOnFailure<Args extends unknown[], T>(call: (...args: Args) => Promise<RemoteResult<T>>) {
     return async (...args: Args): Promise<RemoteResult<T>> => {

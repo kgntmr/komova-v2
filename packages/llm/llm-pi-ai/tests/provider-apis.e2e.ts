@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
+import { Context } from '@komova/cordis'
+import { AttachmentStore } from '@komova/kmv-attachment'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
 import type {
   ImageAttachmentLimits,
   ImageAttachmentRef,
@@ -10,11 +10,11 @@ import type {
   RequestImageAttachment,
   SaveImageAttachment,
   StoredImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { Message, ToolSchema } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
+} from '@komova/kmv-attachment'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import type { Message, ToolSchema } from '@komova/kmv-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
 import type { PiAiReplayResponse } from '../src/replay.ts'
 import { assemble, type AssembledResult } from './assemble.ts'
 
@@ -27,18 +27,18 @@ interface ProviderCase {
   headers?: Record<string, string>
 }
 
-const openAIBaseURL = process.env.DSH_PI_AI_OPENAI_BASE_URL
+const openAIBaseURL = process.env.KMV_PI_AI_OPENAI_BASE_URL
 const azureOpenAIKey = process.env.AZURE_OPENAI_API_KEY
 // Strictly ANTHROPIC_*: the DeepSeek endpoint does not serve the anthropic-messages
 // protocol, so falling back to DEEPSEEK_API_KEY turns the keyless skip into a 404.
 const anthropicApiKey = process.env.ANTHROPIC_API_KEY
-const anthropicBaseURL = process.env.DSH_PI_AI_ANTHROPIC_BASE_URL
+const anthropicBaseURL = process.env.KMV_PI_AI_ANTHROPIC_BASE_URL
 
 const providerCases: ProviderCase[] = [
   {
     provider: 'openai',
     api: 'openai-responses',
-    model: process.env.DSH_PI_AI_OPENAI_MODEL ?? 'gpt-5.5',
+    model: process.env.KMV_PI_AI_OPENAI_MODEL ?? 'gpt-5.5',
     ...azureOpenAIKey
       ? { apiKey: azureOpenAIKey, headers: { 'api-key': azureOpenAIKey, Authorization: '' } }
       : {},
@@ -47,7 +47,7 @@ const providerCases: ProviderCase[] = [
   {
     provider: 'anthropic',
     api: 'anthropic-messages',
-    model: process.env.DSH_PI_AI_ANTHROPIC_MODEL ?? 'claude-opus-4-8',
+    model: process.env.KMV_PI_AI_ANTHROPIC_MODEL ?? 'claude-opus-4-8',
     ...anthropicApiKey === undefined ? {} : { apiKey: anthropicApiKey },
     ...anthropicBaseURL === undefined ? {} : { baseURL: anthropicBaseURL },
   },
@@ -55,7 +55,7 @@ const providerCases: ProviderCase[] = [
 
 const contexts: Context[] = []
 
-async function harness(image?: StoredImageAttachment): Promise<Context> {
+async function komova(image?: StoredImageAttachment): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
@@ -172,7 +172,7 @@ for (const profile of providerCases) {
     `llm-pi-ai ${profile.provider} e2e (${profile.api})`,
     () => {
       it('streams text with usage and native replay metadata', async () => {
-        const ctx = await harness()
+        const ctx = await komova()
         const result = await assemble(ctx, {
           provider: profile.provider,
           model: profile.model,
@@ -188,7 +188,7 @@ for (const profile of providerCases) {
       })
 
       it('round-trips a tool call with provider-native replay metadata', async () => {
-        const ctx = await harness()
+        const ctx = await komova()
         const prompt = ask('Use lookup_code with code "blue". Do not answer without calling the tool.')
         const first = await assemble(ctx, {
           provider: profile.provider,
@@ -239,7 +239,7 @@ for (const profile of providerCases) {
             height: 256,
             name: 'qr-code.png',
           }
-          const ctx = await harness({ ref, data })
+          const ctx = await komova({ ref, data })
           const result = await assemble(ctx, {
             provider: profile.provider,
             model: profile.model,

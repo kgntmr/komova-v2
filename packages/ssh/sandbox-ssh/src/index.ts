@@ -1,7 +1,7 @@
 /** Remote argv wrapper that selects and applies the sandbox on the SSH host. */
-import { SANDBOX_RUNNERS, SandboxProvider, SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, SandboxBackendDescription, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-ssh'
+import { SANDBOX_RUNNERS, SandboxProvider, SandboxUnavailableError } from '@komova/kmv-sandbox'
+import type { ConfinedArgv, SandboxBackendDescription, SandboxPolicy } from '@komova/kmv-sandbox'
+import type {} from '@komova/kmv-ssh'
 import { z } from 'zod'
 
 const descriptionSchema = z.object({ runner: z.enum(SANDBOX_RUNNERS), enforcement: z.enum(['full', 'partial']) }).strict().nullable()

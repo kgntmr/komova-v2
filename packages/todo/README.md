@@ -32,8 +32,8 @@ The todo group gives agents a session-level task list to plan with: add tasks, m
 ## Related documentation
 
 - [Todo subsystem](../../docs/subsystems/todo.md) — the `todo/write` event payload, ownership rules, and `TodoItem`.
-- [Generated tool catalog](../../docs/tool-catalog.md#deepseek-aidsh-tool-todo) — the `todo_write` schema the model receives.
-- [Generated configuration catalog](../../docs/config-catalog.md#deepseek-aidsh-tool-todo) — every accepted config field, including `reminder`.
+- [Generated tool catalog](../../docs/tool-catalog.md#komovakmv-tool-todo) — the `todo_write` schema the model receives.
+- [Generated configuration catalog](../../docs/config-catalog.md#komovakmv-tool-todo) — every accepted config field, including `reminder`.
 
 -----
 

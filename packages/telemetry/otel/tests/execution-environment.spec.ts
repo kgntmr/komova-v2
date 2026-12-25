@@ -1,8 +1,8 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SandboxBackendDescription, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { ShellProgram } from '@deepseek-ai/dsh-shell'
-import type { SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
+import type { SandboxBackendDescription, SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import type { ShellProgram } from '@komova/kmv-shell'
+import type { SubprocessOutcome } from '@komova/kmv-subprocess'
 import OTel, { type Config } from '../src/index.ts'
 import { FakePolicy, FakeSandbox, FakeShell, FakeSubprocess, FakeWorkingDirectory, makeSession, probeHandle } from './execution-environment-fakes.ts'
 

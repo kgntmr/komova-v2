@@ -2,9 +2,9 @@
 /** Side conversation activity projection and island icon tests. */
 import { describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionListState, SessionSummary } from '@komova/kmv-api-session-controller/client'
+import type { SessionStatusSnapshot } from '@komova/kmv-client-ui-session-status/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { sidechatActivities, SidechatActivityIcon, sidechatDotState } from '../src/client/section.tsx'
 
 function side(id: string, updatedAt: number, extra: Partial<SessionSummary> = {}): SessionSummary {
@@ -30,7 +30,7 @@ describe('sidechatActivities', () => {
   it('renders the 16px activity icon for the Session island', () => {
     const iconView = render(<SidechatActivityIcon />)
     const svg = iconView.container.querySelector('svg')!
-    expect(svg.getAttribute('data-icon')).toBe('dsw-icon-queue-outline-regular')
+    expect(svg.getAttribute('data-icon')).toBe('kmw-icon-queue-outline-regular')
     expect(svg.getAttribute('width')).toBe('16')
     iconView.unmount()
   })

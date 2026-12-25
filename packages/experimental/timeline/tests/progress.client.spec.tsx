@@ -2,14 +2,14 @@
 import { cloneElement } from 'react'
 import type { ReactElement } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { TranslateNS } from '@komova/kmv-client-ui-slots/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatProgress, Progress } from '../src/client/Progress.tsx'
 import { en, dictionaries } from '../src/client/locales.ts'
 import { patchSchema } from '../src/records.ts'
 import { measureAll, patchTasks } from '../src/tasks.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@komova/kmv-client-ui-primitives/client', () => ({
   Tooltip: ({
     children,
     label,
@@ -160,7 +160,7 @@ describe('progress display precision', () => {
 
   it('uses the short Chinese count and percentage for each work state', () => {
     const parts = measureAll(activeTasks(2), true).get(null)?.parts
-    const chinese: Readonly<Record<string, string>> = dictionaries.zh
+    const chinese: Readonly<Record<string, string>> = dictionaries.en
     const translate: TranslateNS<'timeline'> = (key, params) =>
       (chinese[key] ?? key).replace(/\{(\w+)\}/gu, (match: string, name: string) =>
         typeof params?.[name] === 'number' || typeof params?.[name] === 'string' ? `${params[name]}` : match,
@@ -168,10 +168,10 @@ describe('progress display precision', () => {
     render(<Progress value={0} status="active" label="Progress" parts={parts} t={translate} />)
     const bar = screen.getByRole('progressbar')
     expect(bar.getAttribute('aria-valuetext')).toBe(
-      '0 项已完成的工作 (0.00%)\n2 项进行中的工作 (100.00%)\n0 项待开始的工作 (0.00%)\n0 项阻塞的工作 (0.00%)',
+      'Completed work: 0 (0.00%)\n2 项Active的工作 (100.00%)\n0 项Pending的工作 (0.00%)\n0 项阻塞的工作 (0.00%)',
     )
     fireEvent.mouseEnter(segment(bar, 'active'))
-    expect(bar.getAttribute('data-tooltip')).toBe('2 项进行中的工作 (100.00%)')
+    expect(bar.getAttribute('data-tooltip')).toBe('Active work: 2 (100.00%)')
   })
 
   it.each([5, 6, 7])('shows a bounded list after 0.5 seconds for %s tasks', (count) => {

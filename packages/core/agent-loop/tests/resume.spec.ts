@@ -1,32 +1,32 @@
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import * as PtcRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { PtcRuntime } from '@komova/kmv-ptc-runtime'
+import * as PtcRegistry from '@komova/kmv-tool-registry-ptc'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createMessage, createUserMessage } from '@komova/kmv-llm'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { appendFile, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, buildSessionHeader, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { ToolsService } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { SessionAlreadyExistsError, type SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import LlmRuntime from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { buildForkSeed, buildSessionHeader, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@komova/kmv-session'
+import SessionStore, { Session } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import type { SessionEvent } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { ToolsService } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { SessionAlreadyExistsError, type SessionHandle } from '@komova/kmv-session-persistence'
 
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'tool-bash': { kind: 'tool-bash' } & ContextFormed
   }
@@ -40,13 +40,13 @@ function text(message: { content: readonly { type: string; text?: string }[] }):
   return message.content.flatMap(block => block.type === 'text' && block.text !== undefined ? [block.text] : []).join('')
 }
 
-async function persistentHarness(adapter: MockAdapter): Promise<{ ctx: Context; root: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-resume-'))
+async function persistentKomova(adapter: MockAdapter): Promise<{ ctx: Context; root: string }> {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-resume-'))
   dirs.push(root)
-  return { ctx: await mountPersistentHarness(root, adapter), root }
+  return { ctx: await mountPersistentKomova(root, adapter), root }
 }
 
-async function mountPersistentHarness(root: string, adapter: MockAdapter, compression?: 'none'): Promise<Context> {
+async function mountPersistentKomova(root: string, adapter: MockAdapter, compression?: 'none'): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -91,7 +91,7 @@ async function readStoredEvents(ctx: Context, sessionId: SessionId): Promise<rea
 }
 
 async function persistSession(sessionId: SessionId): Promise<string> {
-  const { ctx, root } = await persistentHarness(new MockAdapter([]))
+  const { ctx, root } = await persistentKomova(new MockAdapter([]))
   // Persistence deliberately has no artifact for a truly empty session. A
   // balanced completed turn is the smallest resumable log and avoids running
   // the model merely to construct this lifecycle fixture.
@@ -138,7 +138,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('normalizes a non-Error resume publication failure for rollback and releases the write handle', async () => {
     const sessionId = brandString<SessionId>('unknown-resume-failure-s')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const failure = { source: 'resume' }
     ctx.on('session/created', () => throwUnknown(failure))
 
@@ -156,7 +156,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('createAgent uses the caller-supplied sessionId (not ${id}-session)', async () => {
     const adapter = new MockAdapter([textResponse('hi')])
-    const { ctx } = await persistentHarness(adapter)
+    const { ctx } = await persistentKomova(adapter)
     const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('custom-session'), meta: { cwd: '/w' } })
     expect(agent.session.id).toBe('custom-session')
     expect(agent.session.header.cwd).toBe('/w')
@@ -165,7 +165,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('createAgent rejects a duplicate identity without orphaning a session', async () => {
     const adapter = new MockAdapter([textResponse('hi')])
-    const { ctx } = await persistentHarness(adapter)
+    const { ctx } = await persistentKomova(adapter)
     const sessionId = brandString<SessionId>('sess-a')
     await ctx.agents.create({ sessionId })
     await expect(ctx.agents.create({ sessionId })).rejects.toThrow(/already exists/)
@@ -178,7 +178,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
       { type: 'turn/end', seq: SessionSeq(1), time: 2, data: { turn: 1, reason: { kind: 'completed' } } },
     ]
-    const { ctx } = await persistentHarness(new MockAdapter([textResponse('stored')]))
+    const { ctx } = await persistentKomova(new MockAdapter([textResponse('stored')]))
     const sessionId = brandString<SessionId>('durable-create')
     const handle = await ctx.agents.createFromData(
       await ctx.sessionData.create(sessionId, { cwd: '/w' }, { seed }),
@@ -202,7 +202,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a rejecting final writer close releases the registries, then rejects disposal', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
+    const { ctx } = await persistentKomova(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('drain-close-fails')
     const handle = await ctx.agents.create({ sessionId })
     const persisted = await ctx.sessionPersistence.open(sessionId, 'read')
@@ -230,7 +230,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('combines a machine-teardown failure with a close failure into one rejection', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
+    const { ctx } = await persistentKomova(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('drain-both-fail')
     const handle = await ctx.agents.create({ sessionId })
     const stored = [...(ctx.sessionPersistence as unknown as {
@@ -250,7 +250,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('agent dispose releases write ownership of its stored session', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([textResponse('hi')]))
+    const { ctx } = await persistentKomova(new MockAdapter([textResponse('hi')]))
     const sessionId = brandString<SessionId>('ownership-release')
     const handle = await ctx.agents.create({ sessionId })
 
@@ -268,7 +268,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a stored-session create failure rolls the fresh identity back', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('create-backend-fail')
     vi.spyOn(ctx.sessionPersistence, 'create').mockRejectedValueOnce(new Error('backend create failed'))
 
@@ -283,7 +283,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a seed append failure closes the fresh write handle and rethrows', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('seed-append-fail')
     const seed: SessionEvent[] = [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
@@ -312,7 +312,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
 
   it('stores setup events exactly once after Session creation completes', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('setup-event-feed')
     const pending = createUserMessage({ content: [{ type: 'text', text: 'setup context' }], source: { kind: 'user' } })
     const seen: SessionEvent[] = []
@@ -341,7 +341,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a setup failure retains stored constructor history and releases the write handle', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('setup-fail-history')
     const seed: SessionEvent[] = [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
@@ -363,7 +363,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('reports write handle close failures and preserves the initialization error', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => undefined)
     const originalCreate = ctx.sessionPersistence.create.bind(ctx.sessionPersistence)
     const closeSpies: Array<{ mockRestore: () => void }> = []
@@ -390,7 +390,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a reentrant abort during scope construction waits for a rejecting handle close', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('scope-abort-close-reject')
     const originalCreate = ctx.sessionPersistence.create.bind(ctx.sessionPersistence)
     const spies: Array<{ mockRestore: () => void }> = []
@@ -428,7 +428,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('config create rollback swallows a rejecting close after a publish failure', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('config-publish-close-reject')
     const originalCreate = ctx.sessionPersistence.create.bind(ctx.sessionPersistence)
     const spies: Array<{ mockRestore: () => void }> = []
@@ -457,7 +457,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('a seed append failure swallows a rejecting handle close', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const sessionId = brandString<SessionId>('seed-append-close-reject')
     const seed: SessionEvent[] = [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
@@ -485,7 +485,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('a resume read failure swallows a rejecting handle close during rollback', async () => {
     const sessionId = brandString<SessionId>('resume-read-close-reject')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const originalOpen = ctx.sessionPersistence.open.bind(ctx.sessionPersistence)
     const spies: Array<{ mockRestore: () => void }> = []
     ctx.sessionPersistence.open = async (id, access, options) => {
@@ -505,7 +505,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('resume cannot crash-repair a turn owned by a live agent', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([textResponse('unused')]))
+    const { ctx } = await persistentKomova(new MockAdapter([textResponse('unused')]))
     const sessionId = brandString<SessionId>('live-resume-race')
     const first = (await ctx.agents.create({ sessionId })).agent
     first.session.append('turn/start', { turn: 1 })
@@ -528,7 +528,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume appends interrupted-turn closers durably through the handle', async () => {
     // Lifecycle 1: store an interrupted log — an open turn with no turn/end.
     const sessionId = brandString<SessionId>('interrupted-resume')
-    const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
+    const { ctx: ctx1, root } = await persistentKomova(new MockAdapter([]))
     await seedStoredSession(ctx1, sessionId, [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
     ])
@@ -538,7 +538,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     // Lifecycle 2: resume repairs the tail and stores the repair durably.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([]))
     const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     expect(handle.agent.session.snapshotEvents().map(event => event.type))
       .toEqual(['turn/start', 'turn/end', 'session/end-seed'])
@@ -553,7 +553,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it.each([false, true])('resumes interrupted input once, including input already returned (%s)', async (alreadyReturned) => {
     // Lifecycle 1: a queued prompt was claimed, the process exited during preparation.
     const sessionId = brandString<SessionId>('interrupted-claim-resume')
-    const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
+    const { ctx: ctx1, root } = await persistentKomova(new MockAdapter([]))
     const lost = createUserMessage({ content: [{ type: 'text', text: 'lost to the exit' }], source: { kind: 'user' } })
     const later = createUserMessage({ content: [{ type: 'text', text: 'queued later' }], source: { kind: 'user' } })
     const seed: SessionEvent[] = [
@@ -569,7 +569,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     // Lifecycle 2: the repair closes the Turn interrupted; the return follows, visible at agent/created.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('ran lost'), textResponse('ran later'), textResponse('ran wake')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('ran lost'), textResponse('ran later'), textResponse('ran wake')]))
     const seenAtCreated: string[][] = []
     ctx2.on('agent/created', ({ agent }) => { seenAtCreated.push(agent.inbox.nextTurn.map(message => text(message))) })
     const handle = await ctx2.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
@@ -591,7 +591,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // The parent crashed after claiming a prompt, and a later write open stored the interrupted closers,
     // so the fork inherits a stored turn/end that leaves the claim as interrupted.
     const parentId = brandString<SessionId>('crashed-parent')
-    const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
+    const { ctx: ctx1, root } = await persistentKomova(new MockAdapter([]))
     const claimed = createUserMessage({ content: [{ type: 'text', text: 'claimed by the parent' }], source: { kind: 'user' } })
     const queued = createUserMessage({ content: [{ type: 'text', text: 'still queued in the parent' }], source: { kind: 'user' } })
     const stored: SessionEvent[] = [
@@ -625,7 +625,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await forkData.close()
     await ctx1.fiber.dispose()
 
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([]))
     const handle = await ctx2.agents.resume({ resumeSessionId: storedForkId, agentOptions: { provider: 'mock', model: 'mock' } })
     expect(handle.agent.inbox.nextTurn.map(message => text(message))).toEqual(['still queued in the parent'])
     expect(handle.agent.session.snapshotEvents().filter(event => event.type === 'agent/inbox/spliced')).toHaveLength(2)
@@ -635,7 +635,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('resume closes an interrupted tool call durably: tool/result, step/end, turn/end', async () => {
     const sessionId = brandString<SessionId>('interrupted-tool-resume')
-    const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
+    const { ctx: ctx1, root } = await persistentKomova(new MockAdapter([]))
     await seedStoredSession(ctx1, sessionId, [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
       { type: 'step/start', seq: SessionSeq(1), time: 1, data: { turn: 1, step: 1 } },
@@ -652,7 +652,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     ] as SessionEvent[])
     await ctx1.fiber.dispose()
 
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([]))
     const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     await handle.dispose()
 
@@ -674,9 +674,9 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('resume over a torn physical tail continues from the committed prefix', async () => {
     const sessionId = brandString<SessionId>('torn-tail-resume')
-    const root = await mkdtemp(join(tmpdir(), 'dsh-resume-torn-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-resume-torn-'))
     dirs.push(root)
-    const ctx1 = await mountPersistentHarness(root, new MockAdapter([]), 'none')
+    const ctx1 = await mountPersistentKomova(root, new MockAdapter([]), 'none')
     await seedStoredSession(ctx1, sessionId, [
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
     ])
@@ -689,7 +689,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     // Resume truncates the torn tail under its write open, then appends the
     // closers immediately after the committed prefix — no gap, no fragment.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([]), 'none')
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([]), 'none')
     const handle = await ctx2.agents.resume({ resumeSessionId: sessionId })
     expect(handle.agent.session.snapshotEvents().map(event => event.type))
       .toEqual(['turn/start', 'turn/end', 'session/end-seed'])
@@ -703,7 +703,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('createAgent works without meta (no cwd)', async () => {
     const adapter = new MockAdapter([textResponse('hi')])
-    const { ctx } = await persistentHarness(adapter)
+    const { ctx } = await persistentKomova(adapter)
     const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('nometa-session') })
     expect(agent.session.id).toBe('nometa-session')
     expect(agent.session.header.cwd).toBeUndefined()
@@ -713,7 +713,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume of a session with no cwd carries an undefined cwd header', async () => {
     // Lifecycle 1: create a no-cwd session and run a turn.
     const adapter1 = new MockAdapter([textResponse('a')])
-    const { ctx: ctx1, root } = await persistentHarness(adapter1)
+    const { ctx: ctx1, root } = await persistentKomova(adapter1)
     const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('nocwd-sess') })
     h1.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, h1.agent)
@@ -722,7 +722,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     // Lifecycle 2: resume it; the header cwd stays undefined (no-cwd branch).
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('b')]))
     const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('nocwd-sess') })).agent
     expect(a2.session.header.cwd).toBeUndefined()
     await ctx2.fiber.dispose()
@@ -731,7 +731,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('agent/created fires "startup" for createAgent and "resume" for resume()', async () => {
     // Lifecycle 1: a fresh createAgent announces creation with source 'startup'.
     const adapter1 = new MockAdapter([textResponse('a')])
-    const { ctx: ctx1, root } = await persistentHarness(adapter1)
+    const { ctx: ctx1, root } = await persistentKomova(adapter1)
     const sources1: string[] = []
     ctx1.on('agent/created', ({ source }) => void sources1.push(source))
     const h1 = await ctx1.agents.create({ sessionId: brandString<SessionId>('start-sess') })
@@ -742,7 +742,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     // Lifecycle 2: resuming the persisted session announces creation 'resume'.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('b')]))
     const sources2: string[] = []
     ctx2.on('agent/created', ({ source }) => void sources2.push(source))
     await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('start-sess') })
@@ -753,7 +753,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume announces the Session before setup and the composed Agent afterward', async () => {
     const sessionId = brandString<SessionId>('resume-setup-success')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const order: string[] = []
@@ -816,7 +816,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     // carries it, so the next resume reads it back without re-marking.
     const sessionId = brandString<SessionId>('resume-suffix-durable')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const first = await ctx.agents.resume({ resumeSessionId: sessionId })
     await first.dispose()
 
@@ -835,7 +835,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('successful resume disposal retires its caller-owned transaction effects', async () => {
     const sessionId = brandString<SessionId>('resume-retired-effects-s')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const handle = await ctx.agents.resume({
       resumeSessionId: sessionId,
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -850,7 +850,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it.each(['reject', 'abort'] as const)('preserves restored inbox messages when setup fails: %s', async (failure) => {
     const sessionId = brandString<SessionId>('resume-inbox-' + failure)
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const pending = createUserMessage({ content: [{ type: 'text', text: 'queued before restart' }], source: { kind: 'user' } })
     await seedStoredSession(ctx, sessionId, [{
       type: 'agent/inbox/spliced', seq: SessionSeq(0), time: 1,
@@ -881,7 +881,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume setup rejection disposes the announced Session and releases the identity', async () => {
     const sessionId = brandString<SessionId>('resume-setup-reject')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const published: string[] = []
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('session/disposed', () => void published.push('session/disposed'))
@@ -910,7 +910,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume setup commit rejection disposes the announced Session and releases the identity', async () => {
     const sessionId = brandString<SessionId>('resume-setup-commit-reject')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const published: string[] = []
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('session/disposed', () => void published.push('session/disposed'))
@@ -938,7 +938,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('owner unload aborts resume setup and cannot publish the Agent after the callback settles', async () => {
     const sessionId = brandString<SessionId>('resume-setup-owner-unload')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const published: string[] = []
@@ -974,7 +974,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('owner unload aborts a never-settling persistence open, releases the identity, and blocks late publication', async () => {
     const sessionId = brandString<SessionId>('resume-load-owner-unload')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const lateOpen = Promise.withResolvers<SessionHandle>()
     const openStarted = Promise.withResolvers<undefined>()
     const originalOpen = ctx.sessionPersistence.open.bind(ctx.sessionPersistence)
@@ -1074,7 +1074,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
       { type: 'turn/end', seq: SessionSeq(1), time: 2, data: { turn: 1, reason: { kind: 'completed' } } },
     ]
-    const { ctx: ctx1, root } = await persistentHarness(new MockAdapter([]))
+    const { ctx: ctx1, root } = await persistentKomova(new MockAdapter([]))
     const forked = await ctx1.agents.createFromData(await ctx1.sessionData.create(brandString<SessionId>('forked-sess'), {
       cwd: '/w', parentSession: brandString<SessionId>('parent-sess'), isSeeded: true, delegationDepth: 1,
     }, {
@@ -1084,7 +1084,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await forked.dispose()
     await ctx1.fiber.dispose()
 
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('b')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('b')]))
     const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('forked-sess') })).agent
     expect(a2.session.header.parentSession).toBe('parent-sess')
     expect(a2.session.header.cwd).toBe('/w')
@@ -1102,7 +1102,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   // two-process e2e.
   it.skipIf(process.platform === 'win32')('a pending idle inject() survives persist + resume without a synthetic turn', async () => {
     const adapter1 = new MockAdapter([textResponse('answer')])
-    const { ctx: ctx1, root } = await persistentHarness(adapter1)
+    const { ctx: ctx1, root } = await persistentKomova(adapter1)
     const a1 = (await ctx1.agents.create({ sessionId: brandString<SessionId>('inject-sess'), meta: { cwd: '/w' }, agentOptions: { provider: 'mock', model: 'mock' } })).agent
     a1.followup(createUserMessage({ content: [{ type: 'text', text: 'q' }], source: { kind: 'user' } }))
     await waitForIdle(ctx1, a1)
@@ -1118,7 +1118,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
     // Lifecycle 2: resume; the injected context is still pending and becomes
     // model-visible when the next turn admits it.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('next')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('next')]))
     const stored = await readStoredEvents(ctx2, brandString<SessionId>('inject-sess'))
     expect(stored.some(event => event.type === 'agent/inbox/spliced')).toBe(true)
     expect(JSON.stringify(stored)).toContain('background job 42 finished')
@@ -1140,7 +1140,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       { type: 'block-end', index: 1, block: { type: 'tool-call', id: brandString<ToolCallId>('pending'), name: 'probe', arguments: '{}' } },
       { type: 'finish', reason: { kind: 'tool-calls' } },
     ]])
-    const { ctx: first, root } = await persistentHarness(firstAdapter)
+    const { ctx: first, root } = await persistentKomova(firstAdapter)
     let next: Context | undefined
     try {
       first.tools.register(defineContentToolFixture({
@@ -1163,7 +1163,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       await first.fiber.dispose()
 
       const nextAdapter = new MockAdapter([textResponse('continued after failure')])
-      next = await mountPersistentHarness(root, nextAdapter)
+      next = await mountPersistentKomova(root, nextAdapter)
       const stored = await readStoredEvents(next, sessionId)
       expect(stored.filter(event => event.type === 'tool/result').map(event => [
         event.data.message.toolCallId, event.data.error?.code,
@@ -1207,7 +1207,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   it('resume reloads a persisted session: history + turn numbering continue, no duplicate seqs', async () => {
     // Lifecycle 1: run one full turn, persisting it.
     const adapter1 = new MockAdapter([textResponse('first answer')])
-    const { ctx: ctx1, root } = await persistentHarness(adapter1)
+    const { ctx: ctx1, root } = await persistentKomova(adapter1)
     const h1 = await ctx1.agents.create({
       sessionId: brandString<SessionId>('sess-resume'), meta: { cwd: '/w' }, agentOptions: { provider: 'mock', model: 'mock' },
     })
@@ -1222,7 +1222,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx1.fiber.dispose()
 
     // Lifecycle 2: a brand-new context over the SAME root; resume the session.
-    const ctx2 = await mountPersistentHarness(root, new MockAdapter([textResponse('second answer')]))
+    const ctx2 = await mountPersistentKomova(root, new MockAdapter([textResponse('second answer')]))
 
     const a2 = (await ctx2.agents.resume({ resumeSessionId: brandString<SessionId>('sess-resume') })).agent
     // The resumed session carries the prior history…
@@ -1262,7 +1262,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
       .map(text)
 
     const model = new MockAdapter(Array.from({ length: 4 }, () => textResponse('ok')))
-    const { ctx, root } = await persistentHarness(model)
+    const { ctx, root } = await persistentKomova(model)
     const id = brandString<SessionId>('persistent-parent')
     try {
       await ctx.plugin(RetainedRuntime)
@@ -1286,7 +1286,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     } finally { await ctx.fiber.dispose() }
 
     const resumedModel = new MockAdapter([textResponse('resumed'), textResponse('continued')])
-    const restarted = await mountPersistentHarness(root, resumedModel)
+    const restarted = await mountPersistentKomova(root, resumedModel)
     try {
       await restarted.plugin(RetainedRuntime)
       const { agent } = await restarted.agents.resume({ resumeSessionId: id, setup: ptc })
@@ -1310,7 +1310,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
   })
 
   it('resume rejects when session persistence is not configured', async () => {
-    // A harness WITHOUT the persistence plugin.
+    // A komova WITHOUT the persistence plugin.
     const adapter = new MockAdapter([textResponse('x')])
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
@@ -1331,7 +1331,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
 describe('creation and resume cancellation edges', () => {
   it('rejects create() with a pre-aborted signal, including a non-Error reason', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
 
     const errorReason = new AbortController()
     errorReason.abort(new Error('caller gave up'))
@@ -1356,7 +1356,7 @@ describe('creation and resume cancellation edges', () => {
   })
 
   it('a non-Error abort reason arriving during setup is wrapped for the caller', async () => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const controller = new AbortController()
     const setupEntered = Promise.withResolvers<undefined>()
     const setupGate = Promise.withResolvers<undefined>()
@@ -1380,7 +1380,7 @@ describe('creation and resume cancellation edges', () => {
   })
 
   it.each(['setup', 'commit'] as const)('rejects when %s synchronously aborts its caller signal', async (phase) => {
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const controller = new AbortController()
 
     const created = vi.fn()
@@ -1411,7 +1411,7 @@ describe('creation and resume cancellation edges', () => {
   it('resume with a pre-aborted caller signal rejects out of the load race', async () => {
     const sessionId = brandString<SessionId>('resume-pre-aborted')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const controller = new AbortController()
     controller.abort(new Error('resume abandoned'))
 
@@ -1436,13 +1436,13 @@ describe('creation and resume cancellation edges', () => {
   it('an abort landing between crash repair and publication refuses resume, normalized', async () => {
     const run = async (suffix: string, reason: unknown): Promise<unknown> => {
       const sessionId = brandString<SessionId>(`late-abort-${suffix}`)
-      const { ctx: seedCtx, root } = await persistentHarness(new MockAdapter([]))
+      const { ctx: seedCtx, root } = await persistentKomova(new MockAdapter([]))
       await seedStoredSession(seedCtx, sessionId, [
         { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } },
       ])
       await seedCtx.fiber.dispose()
 
-      const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+      const ctx = await mountPersistentKomova(root, new MockAdapter([]))
       const controller = new AbortController()
       const originalOpen = ctx.sessionPersistence.open.bind(ctx.sessionPersistence)
       let handleClose: ReturnType<typeof vi.fn> | undefined
@@ -1477,7 +1477,7 @@ describe('creation and resume cancellation edges', () => {
 
   it('an aborted create reports a warning when its late write handle fails to close', async () => {
     const sessionId = brandString<SessionId>('create-abandoned-handle')
-    const { ctx } = await persistentHarness(new MockAdapter([]))
+    const { ctx } = await persistentKomova(new MockAdapter([]))
     const lateCreate = Promise.withResolvers<SessionHandle>()
     const createStarted = Promise.withResolvers<undefined>()
     ctx.sessionPersistence.create = () => {
@@ -1504,7 +1504,7 @@ describe('creation and resume cancellation edges', () => {
   it('closes the resume write handle when the loop becomes inactive before setup', async () => {
     const sessionId = brandString<SessionId>('resume-loop-inactive-after-open')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const loop = ctx.agentLoop as unknown as {
       ownership: { isActive: () => boolean }
     }
@@ -1532,7 +1532,7 @@ describe('creation and resume cancellation edges', () => {
   it('factory teardown during a hung resume open rejects promptly and closes the late handle', async () => {
     const sessionId = brandString<SessionId>('resume-loop-teardown')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const gate = Promise.withResolvers<SessionHandle>()
     const openStarted = Promise.withResolvers<undefined>()
     ctx.sessionPersistence.open = () => {
@@ -1561,7 +1561,7 @@ describe('resume failure edges', () => {
   it('a non-Error mid-open abort reason is wrapped for the resume caller', async () => {
     const sessionId = brandString<SessionId>('resume-string-mid-abort')
     const root = await persistSession(sessionId)
-    const ctx = await mountPersistentHarness(root, new MockAdapter([]))
+    const ctx = await mountPersistentKomova(root, new MockAdapter([]))
     const gate = Promise.withResolvers<never>()
     gate.promise.catch(() => undefined)
     const openStarted = Promise.withResolvers<undefined>()

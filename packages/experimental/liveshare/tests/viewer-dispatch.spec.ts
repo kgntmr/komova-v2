@@ -6,7 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
 import {
   createViewerDispatch,
   requestedAddressSession,
@@ -84,7 +84,7 @@ interface DepsStub {
   readAsset?: Mock
 }
 
-interface Harness {
+interface Komova {
   readonly dispatch: ReturnType<typeof createViewerDispatch>
   readonly deps: DepsStub
   readonly lifecycle: Record<string, Mock>
@@ -98,7 +98,7 @@ interface Harness {
   readonly openings: Map<string, Record<string, unknown>>
 }
 
-function harness(): Harness {
+function komova(): Komova {
   const streams = new Map<string, Record<string, unknown>>()
   const openings = new Map<string, Record<string, unknown>>()
   const handler = {
@@ -172,7 +172,7 @@ function stream(id: number, overrides: Record<string, unknown> = {}): Record<str
 
 describe('owner dispatch', () => {
   it('answers an owner call through the shared fetch handler', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.dispatchCall('/api/session/list', { a: 1 }, 'share-1', viewer)).resolves.toEqual({
       status: 200, body: { result: { ok: true, value: { ok: true } } },
     })
@@ -183,7 +183,7 @@ describe('owner dispatch', () => {
   })
 
   it('answers unavailable when the host has no Connection or Peer', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.connection!.createSharedFetchHandler.mockReturnValue(undefined)
     await expect(h.dispatch.dispatchCall('/api/session/list', {}, 'share-1', viewer))
       .resolves.toEqual({ status: 503, body: { error: 'viewer-read-unavailable' } })
@@ -195,21 +195,21 @@ describe('owner dispatch', () => {
   })
 
   it('reports an answer that is not JSON instead of failing the relay request', async () => {
-    const h = harness()
+    const h = komova()
     h.handler.fetch.mockResolvedValue(new Response('not json', { status: 200 }))
     await expect(h.dispatch.dispatchCall('/api/session/list', {}, 'share-1', viewer))
       .resolves.toEqual({ status: 200, body: { error: 'invalid-owner-response' } })
   })
 
   it('reports an empty owner answer as an invalid response', async () => {
-    const h = harness()
+    const h = komova()
     h.handler.fetch.mockResolvedValue(new Response('', { status: 200 }))
     await expect(h.dispatch.dispatchCall('/api/session/list', {}, 'share-1', viewer))
       .resolves.toEqual({ status: 200, body: { error: 'invalid-owner-response' } })
   })
 
   it('explains an owner-only route instead of leaving the viewer with a generic response', async () => {
-    const h = harness()
+    const h = komova()
     h.handler.fetch.mockResolvedValue(new Response('forbidden', { status: 403 }))
     await expect(h.dispatch.dispatchCall('/api/timeline/watch', {}, 'share-1', viewer))
       .resolves.toEqual({
@@ -222,7 +222,7 @@ describe('owner dispatch', () => {
   })
 
   it('names the plugin that registered an owner-only custom RPC channel', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.pluginNameOfChannel!.mockReturnValue('timeline')
     h.handler.fetch.mockResolvedValue(new Response('not found', { status: 404 }))
     await expect(h.dispatch.dispatchCall('/timeline/locale?lang=zh', {}, 'share-1', viewer)).resolves.toEqual({
@@ -237,7 +237,7 @@ describe('owner dispatch', () => {
   })
 
   it('leaves a refused path without a channel prefix unnamed', async () => {
-    const h = harness()
+    const h = komova()
     h.handler.fetch.mockResolvedValue(new Response('not found', { status: 404 }))
     await expect(h.dispatch.dispatchCall('/', {}, 'share-1', viewer)).resolves.toEqual({
       status: 404,
@@ -250,7 +250,7 @@ describe('owner dispatch', () => {
   })
 
   it('forwards the caller signal and refuses a call already aborted', async () => {
-    const h = harness()
+    const h = komova()
     const controller = new AbortController()
     await h.dispatch.dispatchCall('/api/session/list', {}, 'share-1', viewer, controller.signal)
     expect((h.handler.fetch.mock.calls[0]?.[0] as Request).signal).toBeDefined()
@@ -263,13 +263,13 @@ describe('owner dispatch', () => {
 
 describe('ordinary viewer calls', () => {
   it('dispatches a list call and annotates the reader branches', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', call('/api/session/list'), viewer)).resolves.toMatchObject({ status: 200 })
     expect(h.fork.annotateSessionList).toHaveBeenCalledWith(expect.objectContaining({ status: 200 }), 'share-1', viewer)
   })
 
   it('answers a share that no longer exists before dispatch', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.sharedSessionIds.mockReturnValue(undefined)
     await expect(h.dispatch.answer('share-1', call('/api/session/list'), viewer))
       .resolves.toEqual({ status: 404, body: { error: 'share-not-found' } })
@@ -277,7 +277,7 @@ describe('ordinary viewer calls', () => {
   })
 
   it('refuses before and after the owner dispatch', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!.mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', call('/api/session/list'), viewer)).resolves.toEqual(refused)
     expect(h.handler.fetch).not.toHaveBeenCalled()
@@ -288,14 +288,14 @@ describe('ordinary viewer calls', () => {
   })
 
   it('classifies a normalized fork path and forwards it to fork orchestration', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', call('/api/session/./fork?x=1'), viewer))
       .resolves.toEqual({ status: 200, body: { fork: true } })
     expect(h.fork.answerFork).toHaveBeenCalledWith('share-1', '/api/session/fork?x=1', {}, viewer, expect.any(AbortSignal))
   })
 
   it('dispatches a path the page base cannot resolve and a path outside the api', async () => {
-    const h = harness()
+    const h = komova()
     await h.dispatch.answer('share-1', call('http://[::1'), viewer)
     await h.dispatch.answer('share-1', call('/api/session/./list?x=1'), viewer)
     await h.dispatch.answer('share-1', call('session/list'), viewer)
@@ -310,7 +310,7 @@ describe('ordinary viewer calls', () => {
 
 describe('source Session writes', () => {
   it('refuses a source write when the share is gone or its state refuses', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('session-1')), viewer))
       .resolves.toMatchObject({ status: 200 })
     expect(h.deps.prepareSource).not.toHaveBeenCalled()
@@ -327,7 +327,7 @@ describe('source Session writes', () => {
   })
 
   it('returns a policy refusal that is not about the missing layer', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.accessRefusal!.mockReturnValue({ status: 403, body: { error: 'not-writable' }, reason: 'not-writable' })
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('session-1')), viewer))
       .resolves.toMatchObject({ body: { error: 'not-writable' } })
@@ -335,7 +335,7 @@ describe('source Session writes', () => {
   })
 
   it('prepares a cold source Session and dispatches once the layer is installed', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(unavailable)
       .mockReturnValueOnce(undefined)
@@ -347,7 +347,7 @@ describe('source Session writes', () => {
   })
 
   it('reports a preparation that failed and still left no usable layer', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.prepareSource!.mockRejectedValue(new Error('boom'))
     h.deps.sourceRefusal!.mockReturnValue('operator-confined')
     h.lifecycle.accessRefusal!
@@ -363,7 +363,7 @@ describe('source Session writes', () => {
   })
 
   it('omits the reason when the host recorded none for a failed preparation', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.prepareSource!.mockRejectedValue(new Error('boom'))
     h.deps.sourceRefusal!.mockReturnValue(undefined)
     h.lifecycle.accessRefusal!.mockReturnValueOnce(unavailable).mockReturnValueOnce(unavailable)
@@ -373,7 +373,7 @@ describe('source Session writes', () => {
   })
 
   it('returns the layer refusal found after preparation', async () => {
-    const h = harness()
+    const h = komova()
     const after = { status: 403, body: { error: 'other' }, reason: 'other' }
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(unavailable)
@@ -383,7 +383,7 @@ describe('source Session writes', () => {
   })
 
   it('refuses a write whose share state ended during preparation or dispatch', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.accessRefusal!.mockReturnValueOnce(unavailable).mockReturnValueOnce(undefined).mockReturnValueOnce(undefined)
     h.lifecycle.shareRefusal!
       .mockReturnValueOnce(undefined) // before
@@ -400,7 +400,7 @@ describe('source Session writes', () => {
   })
 
   it('rejects a write whose layer disappears while the owner answers', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.sourceRefusal!.mockReturnValue('layer-absent')
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(unavailable) // before
@@ -415,7 +415,7 @@ describe('source Session writes', () => {
   })
 
   it('omits the post-dispatch reason when the host recorded none', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.sourceRefusal!.mockReturnValue(undefined)
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(unavailable) // before
@@ -435,7 +435,7 @@ describe('source Session writes', () => {
   })
 
   it('uses the post-dispatch refusal when the share stopped while the owner answered', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!
       .mockReturnValueOnce(undefined) // after preparation
       .mockReturnValueOnce(refused) // after dispatch
@@ -446,7 +446,7 @@ describe('source Session writes', () => {
 
 describe('source Session cancels', () => {
   it('dispatches the cancel to the owner’s Gateway under the source-write rule', async () => {
-    const h = harness()
+    const h = komova()
 
     await expect(h.dispatch.answer('share-1', call('/api/session/cancel', envelope('session-1')), viewer))
       .resolves.toEqual({ status: 200, body: { result: { ok: true, value: { ok: true } } } })
@@ -460,7 +460,7 @@ describe('source Session cancels', () => {
   })
 
   it('refuses a cancel whose share state ended before or during admission refresh', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!.mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', call('/api/session/cancel', envelope('session-1')), viewer))
       .resolves.toEqual(refused)
@@ -473,7 +473,7 @@ describe('source Session cancels', () => {
   })
 
   it('answers unavailable when the host cannot dispatch the cancel', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.connection!.createSharedFetchHandler.mockReturnValue(undefined)
     await expect(h.dispatch.answer('share-1', call('/api/session/cancel', envelope('session-1')), viewer))
       .resolves.toEqual({ status: 503, body: { error: 'viewer-read-unavailable' } })
@@ -482,14 +482,14 @@ describe('source Session cancels', () => {
 
 describe('viewer child writes', () => {
   it('dispatches a prompt that names no Session', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('child-1')), viewer))
       .resolves.toMatchObject({ status: 200 })
     expect(h.deps.forks?.allowsPrompt).toHaveBeenCalledWith('child-1', viewer)
   })
 
   it('dispatches a child write body that names no Session and a child cancel', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', {}), viewer))
       .resolves.toMatchObject({ status: 200 })
     await expect(h.dispatch.answer('share-1', call('/api/session/cancel', envelope('child-1')), viewer))
@@ -499,7 +499,7 @@ describe('viewer child writes', () => {
   })
 
   it('refuses a child write on a stopped share or a policy refusal', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!.mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('child-1')), viewer)).resolves.toEqual(refused)
 
@@ -509,7 +509,7 @@ describe('viewer child writes', () => {
   })
 
   it('prepares a cold child whose limit is missing, then dispatches it', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.forks!.allowsPrompt.mockReturnValue({ ok: false, code: 'fork-ceiling-uninstalled', message: 'cold' })
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('child-1')), viewer))
       .resolves.toMatchObject({ status: 200 })
@@ -518,7 +518,7 @@ describe('viewer child writes', () => {
   })
 
   it('refuses a child whose preparation was refused or whose share state changed', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.forks!.allowsPrompt.mockReturnValue({ ok: false, code: 'fork-ceiling-uninstalled', message: 'cold' })
     h.fork.prepareColdChild!.mockResolvedValue({ ok: false, code: 'fork-limit-unavailable', message: 'no limit' })
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('child-1')), viewer))
@@ -530,7 +530,7 @@ describe('viewer child writes', () => {
   })
 
   it('refuses a child whose access changed while preparation ran', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(undefined) // snapshot
       .mockReturnValueOnce({ status: 403, body: { error: 'viewer-not-authorized' }, reason: 'viewer-not-authorized' })
@@ -539,7 +539,7 @@ describe('viewer child writes', () => {
   })
 
   it('falls back to the policy refusal for a host without a fork registry', async () => {
-    const h = harness()
+    const h = komova()
     delete h.deps.forks
     delete h.deps.prepareChild
     await expect(h.dispatch.answer('share-1', call('/api/session/prompt', envelope('child-1')), viewer))
@@ -547,7 +547,7 @@ describe('viewer child writes', () => {
   })
 
   it('refuses at the last admission check before dispatch', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.accessRefusal!
       .mockReturnValueOnce(undefined) // snapshot
       .mockReturnValueOnce(undefined) // racing check uses accessRefusal once more
@@ -559,7 +559,7 @@ describe('viewer child writes', () => {
 
 describe('viewer streams', () => {
   it('refuses an open for a missing share, a refusing share, or no gateway', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.sharedSessionIds.mockReturnValue(undefined)
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 1, endpoint: 'session/follow', payload: {} }, viewer))
       .resolves.toEqual({ status: 404, body: { error: 'share-not-found' } })
@@ -575,7 +575,7 @@ describe('viewer streams', () => {
   })
 
   it('refuses a stream id held by another viewer', async () => {
-    const h = harness()
+    const h = komova()
     h.streams.set('share-1:1', stream(1, { actor: other }))
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 1, endpoint: 'session/follow', payload: {} }, viewer))
       .resolves.toMatchObject({ status: 403, body: { ok: false, error: { code: 'liveshare/read-only' } } })
@@ -594,14 +594,14 @@ describe('viewer streams', () => {
   })
 
   it('refuses an open for a viewer without a Peer', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.peerFor!.mockReturnValue(undefined)
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 1, endpoint: 'session/follow', payload: {} }, viewer))
       .resolves.toEqual({ status: 503, body: { error: 'viewer-read-unavailable' } })
   })
 
   it('registers a follow stream with branch frames', async () => {
-    const h = harness()
+    const h = komova()
     h.fork.withLineageFrames!.mockImplementation((
       _values: unknown, _endpoint: string, _requested: string | undefined, lineageOf: (id: string) => unknown,
     ) => {
@@ -618,7 +618,7 @@ describe('viewer streams', () => {
   })
 
   it('relays a non-follow stream with its own iterator', async () => {
-    const h = harness()
+    const h = komova()
     h.gateway.open.mockResolvedValue((async function* () { yield 1 })())
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 6, endpoint: 'session/events', payload: {} }, viewer))
       .resolves.toEqual({ status: 200, body: { opened: true } })
@@ -626,7 +626,7 @@ describe('viewer streams', () => {
   })
 
   it('describes each stream cause shape without payload data', async () => {
-    const h = harness()
+    const h = komova()
     const aborted = Object.assign(new Error('stopped'), { name: 'AbortError' })
     for (const cause of [aborted, { code: 'E_LIMIT', message: 'too large' }, { code: 'E_ONLY' }, { message: 'message only' }, 7]) {
       h.gateway.open.mockRejectedValue(cause)
@@ -640,7 +640,7 @@ describe('viewer streams', () => {
   })
 
   it('reports a stream that failed to open and logs a debug open', async () => {
-    const h = harness()
+    const h = komova()
     h.gateway.open.mockRejectedValue(new Error('open failed'))
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 1, endpoint: 'session/control', payload: {} }, viewer))
       .resolves.toEqual({ status: 200, body: { failure: { code: 'Error: open failed', message: 'Error: open failed', details: {} } } })
@@ -652,7 +652,7 @@ describe('viewer streams', () => {
   })
 
   it('cancels an opening whose caller aborted and releases the opened iterator', async () => {
-    const h = harness()
+    const h = komova()
     const controller = new AbortController()
     const returned = vi.fn(async () => ({ done: true, value: undefined }))
     // oxlint-disable-next-line typescript/no-misused-promises -- typed test doubles and mock calls.
@@ -666,7 +666,7 @@ describe('viewer streams', () => {
   })
 
   it('refuses a share that stopped while a failed open was in flight', async () => {
-    const h = harness()
+    const h = komova()
     h.gateway.open.mockRejectedValue(new Error('open failed'))
     h.lifecycle.shareRefusal!.mockReturnValueOnce(undefined).mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 7, endpoint: 'session/follow', payload: {} }, viewer))
@@ -674,7 +674,7 @@ describe('viewer streams', () => {
   })
 
   it('releases an opened iterator without a return method, or whose return rejects', async () => {
-    const h = harness()
+    const h = komova()
     const controller = new AbortController()
     // oxlint-disable-next-line typescript/no-misused-promises -- typed test doubles and mock calls.
     h.gateway.open.mockImplementation(async () => {
@@ -700,7 +700,7 @@ describe('viewer streams', () => {
   })
 
   it('aborts before the open when the caller already left, even without a stream to release', async () => {
-    const h = harness()
+    const h = komova()
     h.gateway.open.mockRejectedValue(new Error('open failed'))
     const controller = new AbortController()
     controller.abort(new Error('already left'))
@@ -709,7 +709,7 @@ describe('viewer streams', () => {
   })
 
   it('answers a share that stopped while its stream opened', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!.mockReturnValueOnce(undefined).mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', { op: 'stream-open', id: 4, endpoint: 'session/follow', payload: {} }, viewer))
       .resolves.toEqual(refused)
@@ -717,7 +717,7 @@ describe('viewer streams', () => {
 
   it('answers a missing stream, a stream of another viewer, and a refused share', async () => {
     vi.stubEnv('LIVESHARE_DEBUG_READS', '1')
-    const h = harness()
+    const h = komova()
     await expect(h.dispatch.answer('share-1', { op: 'stream-next', id: 9 }, viewer))
       .resolves.toEqual({ status: 404, body: { error: 'stream-not-found' } })
 
@@ -733,7 +733,7 @@ describe('viewer streams', () => {
   })
 
   it('releases a stream whose share stopped before the poll and accepts a caller signal', async () => {
-    const h = harness()
+    const h = komova()
     h.streams.set('share-1:1', stream(1))
     h.lifecycle.shareRefusal!.mockReturnValueOnce(undefined).mockReturnValueOnce(refused)
     const controller = new AbortController()
@@ -743,7 +743,7 @@ describe('viewer streams', () => {
   })
 
   it('polls with the caller signal combined with the stream signal', async () => {
-    const h = harness()
+    const h = komova()
     const values = ['v']
     const yielding = stream(1)
     yielding.iterator = {
@@ -756,7 +756,7 @@ describe('viewer streams', () => {
   })
 
   it('answers a failure, an end, and a value batch', async () => {
-    const h = harness()
+    const h = komova()
     const failing = stream(2)
     failing.iterator = { next: async () => { throw new Error('stream failed') } }
     h.streams.set('share-1:2', failing)
@@ -782,7 +782,7 @@ describe('viewer streams', () => {
   })
 
   it('returns a refusal without releasing an id another stream now owns', async () => {
-    const h = harness()
+    const h = komova()
     const original = stream(1)
     const replacement = stream(1)
     h.streams.set('share-1:1', original)
@@ -795,7 +795,7 @@ describe('viewer streams', () => {
   })
 
   it('stops a batch whose stream was replaced after the drain', async () => {
-    const h = harness()
+    const h = komova()
     const values = ['a']
     const yielding = stream(1)
     yielding.iterator = {
@@ -808,7 +808,7 @@ describe('viewer streams', () => {
   })
 
   it('rejects a poll whose caller aborted while the iterator was pending', async () => {
-    const h = harness()
+    const h = komova()
     h.streams.set('share-1:1', stream(1, { pending: new Promise<IteratorResult<unknown>>(() => {}) }))
     const controller = new AbortController()
     const answer = h.dispatch.answer('share-1', { op: 'stream-next', id: 1 }, viewer, controller.signal)
@@ -819,7 +819,7 @@ describe('viewer streams', () => {
   })
 
   it('bounds a batch at the stream batch maximum', async () => {
-    const h = harness()
+    const h = komova()
     const endless = stream(1)
     endless.iterator = { next: async () => ({ done: false, value: 'v' }) }
     h.streams.set('share-1:1', endless)
@@ -828,7 +828,7 @@ describe('viewer streams', () => {
   })
 
   it('reports a poll that answered late and one whose stream was replaced', async () => {
-    const h = harness()
+    const h = komova()
     let clock = 0
     // Every reading advances past the late threshold; the pair around the poll is adjacent.
     vi.spyOn(Date, 'now').mockImplementation(() => { clock += 13_000; return clock })
@@ -845,7 +845,7 @@ describe('viewer streams', () => {
 
   it('releases an opening reservation by cancel and logs a debug cancel', async () => {
     vi.stubEnv('LIVESHARE_DEBUG_READS', '1')
-    const h = harness()
+    const h = komova()
     h.openings.set('share-1:1', { shareId: 'share-1', actor: viewer, controller: new AbortController() })
     await expect(h.dispatch.answer('share-1', { op: 'stream-cancel', id: 1 }, viewer))
       .resolves.toEqual({ status: 200, body: { cancelled: true } })
@@ -853,7 +853,7 @@ describe('viewer streams', () => {
   })
 
   it('releases a stream on cancel, refusing another viewer', async () => {
-    const h = harness()
+    const h = komova()
     h.streams.set('share-1:1', stream(1, { actor: other }))
     await expect(h.dispatch.answer('share-1', { op: 'stream-cancel', id: 1 }, viewer))
       .resolves.toMatchObject({ status: 403 })
@@ -865,7 +865,7 @@ describe('viewer streams', () => {
   })
 
   it('aborts an in-flight call when the caller leaves', async () => {
-    const h = harness()
+    const h = komova()
     // oxlint-disable-next-line typescript/no-misused-promises -- typed test doubles and mock calls.
     h.handler.fetch.mockImplementation(async (request: Request) => {
       await new Promise<void>((resolve) => { request.signal.addEventListener('abort', () => { resolve() }) })
@@ -882,7 +882,7 @@ describe('viewer streams', () => {
 
 describe('page assets', () => {
   it('serves the document without the manifest link and logs debug reads', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.debug = true
     const answer = await h.dispatch.answer('share-1', { op: 'asset', path: '' }, viewer)
     expect(answer.status).toBe(200)
@@ -892,14 +892,14 @@ describe('page assets', () => {
   })
 
   it('leaves a non-200 document answer unchanged', async () => {
-    const h = harness()
+    const h = komova()
     const answer = { status: 500, body: { error: 'read-failed' } }
     h.deps.readAsset!.mockResolvedValue(answer)
     await expect(h.dispatch.answer('share-1', { op: 'asset', path: '' }, viewer)).resolves.toBe(answer)
   })
 
   it('leaves a document without a manifest link unchanged', async () => {
-    const h = harness()
+    const h = komova()
     const bytes = Buffer.from('<html>\n</html>').toString('base64')
     h.deps.readAsset!.mockResolvedValue({ status: 200, body: { contentType: 'text/html', base64: bytes } })
     await expect(h.dispatch.answer('share-1', { op: 'asset', path: '' }, viewer))
@@ -907,7 +907,7 @@ describe('page assets', () => {
   })
 
   it('refuses an asset path the page does not serve', async () => {
-    const h = harness()
+    const h = komova()
     for (const path of ['assets/app.js.map', 'other.txt', 'assets/app.js%2Emap']) {
       await expect(h.dispatch.answer('share-1', { op: 'asset', path }, viewer))
         .resolves.toEqual({ status: 404, body: { error: 'asset-not-found' } })
@@ -917,7 +917,7 @@ describe('page assets', () => {
   })
 
   it('serves a top-level file and a source-map query without admitting the map', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.readAsset!.mockResolvedValue({ status: 200, body: { contentType: 'image/svg+xml', base64: '' } })
     await h.dispatch.answer('share-1', { op: 'asset', path: 'favicon.svg?v=1' }, viewer)
     await h.dispatch.answer('share-1', { op: 'asset', path: 'assets/app.js.map&rev=1' }, viewer)
@@ -925,7 +925,7 @@ describe('page assets', () => {
   })
 
   it('measures each served body shape for the debug byte count', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.debug = true
     for (const body of [
       'not an asset at all',
@@ -944,7 +944,7 @@ describe('page assets', () => {
   })
 
   it('answers unavailable without an asset reader or Peer, and refuses a stopped share', async () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.shareRefusal!.mockReturnValueOnce(refused)
     await expect(h.dispatch.answer('share-1', { op: 'asset', path: '' }, viewer)).resolves.toEqual(refused)
 
@@ -959,7 +959,7 @@ describe('page assets', () => {
   })
 
   it('logs a debug call and a debug stream open', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.debug = true
     await h.dispatch.answer('share-1', call('/api/session/list'), viewer)
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('viewer read share=share-1'))
@@ -968,7 +968,7 @@ describe('page assets', () => {
   })
 
   it('logs a refused debug read and rejects an unknown operation loudly', async () => {
-    const h = harness()
+    const h = komova()
     h.deps.debug = true
     h.lifecycle.shareRefusal!.mockReturnValueOnce(refused)
     await h.dispatch.answer('share-1', { op: 'asset', path: '' }, viewer)
@@ -990,7 +990,7 @@ describe('stream polling bounds', () => {
   it('holds a pending pull for its window', async () => {
     vi.useFakeTimers()
     try {
-      const h = harness()
+      const h = komova()
       h.streams.set('share-1:1', stream(1, { pending: new Promise<IteratorResult<unknown>>(() => {}) }))
       const answer = h.dispatch.answer('share-1', { op: 'stream-next', id: 1 }, viewer)
       await vi.advanceTimersByTimeAsync(10_000)

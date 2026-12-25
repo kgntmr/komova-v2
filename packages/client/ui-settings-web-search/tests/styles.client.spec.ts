@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const page = read('../src/client/WebSearchCard.module.css')
-/** The global sheets that define `--dsw-*` tokens: the design palette and the base scale. */
+/** The global sheets that define `--kmw-*` tokens: the design palette and the base scale. */
 const theme = ['design-platform.css', 'base.css'].map(name => read(`../../ui-theme/src/styles/${name}`)).join('\n')
 
 describe('WebSearchCard stylesheet', () => {
   it('references only defined theme tokens', () => {
-    const used = [...new Set([...page.matchAll(/var\((--dsw-[\w-]+)/g)].map(match => match[1]!))]
+    const used = [...new Set([...page.matchAll(/var\((--kmw-[\w-]+)/g)].map(match => match[1]!))]
     expect(used.length).toBeGreaterThan(0)
     expect(used.filter(token => !theme.includes(`${token}:`))).toEqual([])
   })
@@ -27,6 +27,6 @@ describe('WebSearchCard stylesheet', () => {
   })
 
   it('sets the settings below the provider menu on a gray panel', () => {
-    expect(page).toMatch(/\.panel \{[^}]*background: var\(--dsw-alias-bg-module-platform\);/)
+    expect(page).toMatch(/\.panel \{[^}]*background: var\(--kmw-alias-bg-module-platform\);/)
   })
 })

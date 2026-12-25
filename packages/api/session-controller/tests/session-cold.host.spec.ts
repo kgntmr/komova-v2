@@ -3,33 +3,33 @@
  * metadata-only listing, Agent-free history reads, subagent ownership
  * isolation, and prompt failure mapping.
  */
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { AgentModel, modelSelectionProjectionDefinition } from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 
-import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { subagentIdentityProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/projection.ts'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import { createUserMessage, type MessageId } from '@deepseek-ai/dsh-llm'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
+import { brandString } from '@komova/kmv-brand'
+import { Context } from '@komova/cordis'
+import SessionStore from '@komova/kmv-session-store'
+import AgentRegistry from '@komova/kmv-agent'
+import { subagentIdentityProjectionDefinition } from '@komova/kmv-subagent/src/projection.ts'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import { createUserMessage, type MessageId } from '@komova/kmv-llm'
+import { snapshotSubagentDescriptor } from '@komova/kmv-subagent'
 import {
-  createInboxStub, createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
+  createInboxStub, createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent, Inbox } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
+} from '@komova/kmv-agent-loop-testkit'
+import type { Agent, Inbox } from '@komova/kmv-agent'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
+import AttachmentStore from '@komova/kmv-attachment'
 import type { SessionPromptRequest, SessionRequestId } from '../src/types.ts'
 import {
   type SessionPersistenceRevision,
   type SessionPersistenceSnapshot,
   type SessionHandle, SessionAccess,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@komova/kmv-session-persistence'
 import {
   createSessionTestRemote,
   mountTestPersistence,
@@ -359,7 +359,7 @@ describe('Remote Agent and Session lookup policy', () => {
   it('resumes a cold session before mutating a restored queue row', async () => {
     const ctx = new Context()
     await mountAgentLoopTestDependencies(ctx)
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
     const sessionId = sid('session-cold-queue-mutation')
     const meta = header(sessionId, 1000)
     const message = createUserMessage({
@@ -445,7 +445,7 @@ describe('Remote Agent and Session lookup policy', () => {
       list: () => Promise.resolve([meta]),
       inspect,
     })
-    const resumedSession = { id: sessionId, header: meta, events: [] } as unknown as import('@deepseek-ai/dsh-session').Session
+    const resumedSession = { id: sessionId, header: meta, events: [] } as unknown as import('@komova/kmv-session').Session
     const resumedAgent = { id: sessionId, session: resumedSession, status: 'idle', ctx } as Agent
     const release = Promise.withResolvers<undefined>()
     const resume = vi.spyOn(ctx.agents, 'resume').mockImplementation(async () => {

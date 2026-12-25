@@ -1,16 +1,16 @@
 /** Real Agent, skills, card service and projections with a controlled profile manager. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import ActionCards, { type ActionCardId } from '@deepseek-ai/dsh-action-cards'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { BundleInfo, ChangeResult, InstallBundleOptions, ListBundlesOptions } from '@deepseek-ai/dsh-plugin-manager/types'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import Skills from '@komova/kmv-skill'
+import * as SkillTool from '@komova/kmv-tool-skill'
+import RemoteAccess from '@komova/kmv-api-remote-access'
+import ActionCards, { type ActionCardId } from '@komova/kmv-action-cards'
+import type { Agent } from '@komova/kmv-agent'
+import type { BundleInfo, ChangeResult, InstallBundleOptions, ListBundlesOptions } from '@komova/kmv-plugin-manager/types'
 import * as PluginRecommendations from '../src/index.ts'
 
 export const ACTION = 'enable_official_plugin'
@@ -18,7 +18,7 @@ export const ACTION = 'enable_official_plugin'
 export const bundle: BundleInfo = {
   name: 'official-search', official: true, optional: true, availability: 'installation',
   enabled: false, installed: false, removable: false, rows: [], overrides: [],
-  meta: { title: { en: 'Search', zh: '搜索' }, description: 'Search past conversations.' },
+  meta: { title: { en: 'Search' }, description: 'Search past conversations.' },
 }
 export const cardId = brandString<ActionCardId>('card-plugin-1')
 export const proposal = { title: 'Search', brief: 'Search your conversation history.', details: { name: bundle.name } }
@@ -58,7 +58,7 @@ export async function fixture(profile = 'web') {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(RemoteAccess)
   await ctx.plugin(Skills)
   await ctx.plugin(SkillTool)

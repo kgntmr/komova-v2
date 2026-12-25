@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-24-session-deletion.md
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal:
-  en: 57670f10c6bd15a4
-  zh: 9ee6ab9ee77ced7c
+  en: 73a3a869bfa87f3c
+  zh: c48c421b032279ef
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal/problem:
-  en: b0a213c23be76b83
-  zh: d99c6a5e4934daa7
+  en: 6351d3ca93551f3c
+  zh: 384e1c74b27e6e7a
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal/proposal:
-  en: 8b8cdf20fd7c9c44
-  zh: e922a8317436261e
+  en: c628e0cbb2b2d0e2
+  zh: 6bc98483a83f2c1e
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal/alternatives-considered:
   en: bc34314b15bedb51
   zh: de62190ece386e84
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal/acceptance-criteria:
-  en: 867a751eaf9f6a86
-  zh: 748117b0e03e56b1
+  en: b8d9e94835d7c055
+  zh: 22ed70e5a9b5de29
 /agent-note-deleting-stored-sessions-independently-of-workspace-removal/risks:
   en: 4f94a84de00a3e62
   zh: b4633febce8a9346

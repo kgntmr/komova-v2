@@ -17,7 +17,7 @@
         "val": {
           "first": {
             "seq": 7,
-            "text": "请只回复一个词：pong"
+            "text": "请只Reply一个词：pong"
           },
           "count": 2,
           "lastSeq": 58
@@ -121,13 +121,13 @@
             {
               "turn": 1,
               "seq": 4,
-              "prompt": "请只回复一个词：pong",
+              "prompt": "请只Reply一个词：pong",
               "response": "pong"
             },
             {
               "turn": 2,
               "seq": 55,
-              "prompt": "请只回复一个词：pong2",
+              "prompt": "请只Reply一个词：pong2",
               "response": "pong2"
             }
           ],

@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { platform } from 'node:os'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { runLoaderSmoke, LOADER_SMOKE_TEST_TIMEOUT_MS } from '@deepseek-ai/dsh-loader-smoke'
+import { runLoaderSmoke, LOADER_SMOKE_TEST_TIMEOUT_MS } from '@komova/kmv-loader-smoke'
 
 it('adds real system metadata to the existing event through Loader and OTLP', async () => {
   const driver = resolve(import.meta.dirname, 'fixtures/environment.host.ts')
@@ -17,7 +17,7 @@ it('adds real system metadata to the existing event through Loader and OTLP', as
   await runLoaderSmoke({
     label: 'Desktop environment attributes', tempDirPrefix: 'product-environment-',
     binScript: driver, libBinScript: driver,
-    env: { DSH_TELEMETRY_DISABLED: '', DSH_TELEMETRY_MODE: 'PRODUCT' },
+    env: { KMV_TELEMETRY_DISABLED: '', KMV_TELEMETRY_MODE: 'PRODUCT' },
     configPath: resolve(import.meta.dirname, 'fixtures/environment.patch.yml'),
     tsconfigPath: resolve(import.meta.dirname, '../../../../tsconfig.base.json'),
     inspect: async (cwd) => { captured = JSON.parse(await readFile(resolve(cwd, 'captures.json'), 'utf8')) },

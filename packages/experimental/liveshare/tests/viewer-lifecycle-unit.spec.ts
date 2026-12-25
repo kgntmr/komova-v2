@@ -1,7 +1,7 @@
 /** Viewer lifecycle: calls, peers, streams, sweeps, and share teardown. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
 import { createViewerLifecycle, VIEWER_STREAM_IDLE_TTL_MS } from '../src/host/viewer-lifecycle.ts'
 import type { OpenStream } from '../src/host/viewer-lifecycle.ts'
 
@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function harness(options: { readonly connection?: boolean; readonly admitted?: boolean; readonly forkState?: unknown } = {}) {
+function komova(options: { readonly connection?: boolean; readonly admitted?: boolean; readonly forkState?: unknown } = {}) {
   const peers: Array<{ signal: AbortSignal; dispose: () => Promise<void> }> = []
   const connection = options.connection === false
     ? undefined
@@ -48,24 +48,24 @@ function harness(options: { readonly connection?: boolean; readonly admitted?: b
 
 describe('share and access refusals', () => {
   it('reports a stopped or expired share before viewer admission', () => {
-    const stopped = harness({ forkState: { stopped: true, viewerAdmitted: true, allowsFork: false } })
+    const stopped = komova({ forkState: { stopped: true, viewerAdmitted: true, allowsFork: false } })
     expect(stopped.lifecycle.shareRefusal('share-1', viewer)).toMatchObject({ status: 403, body: { error: 'share-stopped' } })
-    const expired = harness({ forkState: { expiresAt: '2000-01-01T00:00:00Z', viewerAdmitted: true, allowsFork: false } })
+    const expired = komova({ forkState: { expiresAt: '2000-01-01T00:00:00Z', viewerAdmitted: true, allowsFork: false } })
     expect(expired.lifecycle.shareRefusal('share-1', viewer)).toMatchObject({ body: { error: 'share-expired' } })
   })
 
   it('reports a viewer whose grant ended and invents no refusal without a state', () => {
-    const revoked = harness({ admitted: false })
+    const revoked = komova({ admitted: false })
     expect(revoked.lifecycle.shareRefusal('share-1', viewer))
       .toMatchObject({ status: 403, body: { error: 'viewer-not-authorized' } })
-    expect(harness({ admitted: true }).lifecycle.shareRefusal('share-1', viewer)).toBeUndefined()
-    expect(harness().lifecycle.shareRefusal('share-1', viewer)).toBeUndefined()
-    const live = harness({ forkState: { stopped: false, viewerAdmitted: true, allowsFork: false } })
+    expect(komova({ admitted: true }).lifecycle.shareRefusal('share-1', viewer)).toBeUndefined()
+    expect(komova().lifecycle.shareRefusal('share-1', viewer)).toBeUndefined()
+    const live = komova({ forkState: { stopped: false, viewerAdmitted: true, allowsFork: false } })
     expect(live.lifecycle.shareRefusal('share-1', viewer)).toBeUndefined()
   })
 
   it('reads the policy write refusal and composes the trusted state', () => {
-    const h = harness({ admitted: true })
+    const h = komova({ admitted: true })
     expect(h.lifecycle.accessRefusal('share-1', viewer, 'session/prompt', 'session-1', true))
       .toMatchObject({ status: 403, reason: 'not-writable', body: { error: 'not-writable' } })
     expect(h.lifecycle.accessRefusal('share-1', viewer, 'session/cancel', 'session-1', true)).toBeUndefined()
@@ -78,7 +78,7 @@ describe('share and access refusals', () => {
 
 describe('calls, peers, and admission refreshes', () => {
   it('tracks a refresh around one call and stops on end', async () => {
-    const h = harness()
+    const h = komova()
     const controller = new AbortController()
     const call = h.lifecycle.beginCall('share-1', viewer, controller, controller.signal)
     await h.lifecycle.refreshAdmission('share-1', controller.signal)
@@ -87,7 +87,7 @@ describe('calls, peers, and admission refreshes', () => {
   })
 
   it('cancels calls and streams a share or viewer lost access to', () => {
-    const h = harness({ admitted: false })
+    const h = komova({ admitted: false })
     const controller = new AbortController()
     const call = h.lifecycle.beginCall('share-1', viewer, controller, controller.signal)
     h.lifecycle.recheckAdmission('share-1')
@@ -102,7 +102,7 @@ describe('calls, peers, and admission refreshes', () => {
   })
 
   it('cancels only the calls of the share and viewer it names', () => {
-    const h = harness({ admitted: false })
+    const h = komova({ admitted: false })
     const mine = new AbortController()
     const otherViewer = new AbortController()
     const otherShare = new AbortController()
@@ -121,15 +121,15 @@ describe('calls, peers, and admission refreshes', () => {
   })
 
   it('hands out one peer per share and reader and replaces a disposed one', () => {
-    const h = harness()
+    const h = komova()
     const first = h.lifecycle.peerFor('share-1', viewer)!
     expect(h.lifecycle.peerFor('share-1', viewer)).toBe(first)
     expect(h.lifecycle.peerFor('share-1', other)).not.toBe(first)
-    expect(harness({ connection: false }).lifecycle.peerFor('share-1', viewer)).toBeUndefined()
+    expect(komova({ connection: false }).lifecycle.peerFor('share-1', viewer)).toBeUndefined()
   })
 
   it('disposes the peers that match and reports a failed disposal', async () => {
-    const h = harness()
+    const h = komova()
     const first = h.lifecycle.peerFor('share-1', viewer)!
     const second = h.lifecycle.peerFor('share-1', other)!
     // oxlint-disable-next-line typescript/unbound-method -- typed test doubles and mock calls.
@@ -141,7 +141,7 @@ describe('calls, peers, and admission refreshes', () => {
     await Promise.resolve()
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('viewer peer disposal failed'))
 
-    const plain = harness()
+    const plain = komova()
     const plainPeer = plain.lifecycle.peerFor('share-1', viewer)!
     // oxlint-disable-next-line typescript/unbound-method -- typed test doubles and mock calls.
     vi.mocked(plainPeer.dispose).mockRejectedValueOnce('plain failure')
@@ -154,7 +154,7 @@ describe('calls, peers, and admission refreshes', () => {
 describe('streams and the idle sweep', () => {
   it('releases an idle stream, aborts it, and stops the sweep when none remain', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const abandoned = stream({ lastPolledAt: Date.now() - VIEWER_STREAM_IDLE_TTL_MS - 1 })
     h.lifecycle.registerStream(abandoned)
     vi.advanceTimersByTime(VIEWER_STREAM_IDLE_TTL_MS + 30_000)
@@ -168,7 +168,7 @@ describe('streams and the idle sweep', () => {
   })
 
   it('releases an opening and its stream, and reports whether a reservation was current', () => {
-    const h = harness()
+    const h = komova()
     const reservation = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
     h.lifecycle.reserveOpening('share-1', 3, reservation)
     expect(h.lifecycle.openingOf('share-1', 3)).toBe(reservation)
@@ -189,7 +189,7 @@ describe('streams and the idle sweep', () => {
 
   it('releases an idle stream whose iterator refuses to close', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const stubborn = stream({
       lastPolledAt: Date.now() - VIEWER_STREAM_IDLE_TTL_MS - 1,
       iterator: { next: async () => ({ done: false, value: 1 }), return: async () => { throw new Error('return failed') } },
@@ -200,7 +200,7 @@ describe('streams and the idle sweep', () => {
   })
 
   it('releases the opening and stream a revoked share had in flight', () => {
-    const h = harness({ admitted: false })
+    const h = komova({ admitted: false })
     const reservation = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
     h.lifecycle.reserveOpening('share-1', 8, reservation)
     const held = stream({ id: 9 })
@@ -211,7 +211,7 @@ describe('streams and the idle sweep', () => {
     expect(h.lifecycle.streamOf('share-1', 9)).toBeUndefined()
 
     // An admitted share keeps its in-flight work, and a second reservation is left alone.
-    const admitted = harness({ admitted: true })
+    const admitted = komova({ admitted: true })
     admitted.lifecycle.peerFor('share-1', viewer)
     const kept = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
     const elsewhere = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
@@ -220,7 +220,7 @@ describe('streams and the idle sweep', () => {
     admitted.lifecycle.recheckAdmission('share-1')
     expect(kept.controller.signal.aborted).toBe(false)
 
-    const mixed = harness({ admitted: false })
+    const mixed = komova({ admitted: false })
     mixed.lifecycle.peerFor('share-1', viewer)
     const first = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
     const second = { shareId: 'share-1', actor: viewer, controller: new AbortController() }
@@ -232,7 +232,7 @@ describe('streams and the idle sweep', () => {
   })
 
   it('reports whether a stream is still current', () => {
-    const h = harness()
+    const h = komova()
     const held = stream()
     h.lifecycle.registerStream(held)
     expect(h.lifecycle.streamIsCurrent('share-1', 1, held)).toBe(true)
@@ -244,7 +244,7 @@ describe('streams and the idle sweep', () => {
 
 describe('teardown', () => {
   it('closes one share calls, streams, peers, and the enforcement its children hold', () => {
-    const h = harness()
+    const h = komova()
     const callController = new AbortController()
     h.lifecycle.beginCall('share-1', viewer, callController, callController.signal)
     const held = stream({ iterator: { next: async () => ({ done: false, value: 1 }), return: async () => { throw new Error('return failed') } } })
@@ -270,7 +270,7 @@ describe('teardown', () => {
   })
 
   it('closes only one viewer streams and reports how many were released', () => {
-    const h = harness()
+    const h = komova()
     const mine = stream({ id: 1, iterator: { next: async () => ({ done: false, value: 1 }), return: async () => { throw new Error('return failed') } } })
     const theirs = stream({ id: 2, actor: other })
     h.lifecycle.registerStream(mine)
@@ -288,13 +288,13 @@ describe('teardown', () => {
   })
 
   it('closes a fresh reader without a sweep timer', () => {
-    const h = harness()
+    const h = komova()
     h.lifecycle.close()
     h.lifecycle.close()
   })
 
   it('disposes every resource the reader holds', () => {
-    const h = harness()
+    const h = komova()
     const callController = new AbortController()
     h.lifecycle.beginCall('share-1', viewer, callController, callController.signal)
     h.lifecycle.registerStream(stream({

@@ -1,5 +1,5 @@
 /** Provider-neutral speech synthesis inputs, audio facts, and registration metadata. */
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { Branded } from '@komova/kmv-brand'
 
 /** Configured identity of one synthesis provider. */
 export type SynthesisProviderId = Branded<'SynthesisProviderId'>
@@ -24,7 +24,7 @@ export interface SynthesisProviderInfo {
 }
 
 /**
- * Why a provider refuses text until the user acts. `sign-in-required`: neither a DeepSeek account sign-in nor a
+ * Why a provider refuses text until the user acts. `sign-in-required`: neither a Komova account sign-in nor a
  * DeepSeek API key is available.
  */
 export type SynthesisUnavailableReason = 'sign-in-required'

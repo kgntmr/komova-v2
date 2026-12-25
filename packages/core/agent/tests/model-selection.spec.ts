@@ -1,21 +1,21 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   agentEvents,
   installModelSelection,
   type Agent,
   type AgentOptions,
   type ModelSelection,
-} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq, type EpochHeader } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ReasoningEffortId, type UserMessage } from '@komova/kmv-llm'
+import { type SessionId, SessionLogOffset, SessionSeq, type EpochHeader } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import {
   checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService, restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-agent-loop-testkit'
+import type { DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 import { AgentModel, modelSelectionProjectionDefinition } from '../src/model-selection.ts'
 
 const INITIAL = { provider: 'alpha', model: 'a0' }
@@ -25,7 +25,7 @@ const INPUT = createUserMessage({
   source: { kind: 'user' },
 })
 
-async function harness(options: AgentOptions = INITIAL) {
+async function komova(options: AgentOptions = INITIAL) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -76,7 +76,7 @@ async function preStep(
 
 describe('Session model selection', () => {
   it('uses initial options only until a selection or request is recorded and returns detached values', async () => {
-    const h = await harness({})
+    const h = await komova({})
     expect(h.current()).toBeUndefined()
     h.agent.options.provider = 'alpha'
     expect(h.current()).toBeUndefined()
@@ -99,7 +99,7 @@ describe('Session model selection', () => {
   })
 
   it('retires only a matching pending selection and reconstructs it from the log', async () => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     const selected = { provider: 'beta', model: 'b1', reasoningEffort: brandString<ReasoningEffortId>('high') }
     h.record(selected)
@@ -127,7 +127,7 @@ describe('Session model selection', () => {
   })
 
   it('leaves adapter-defaulted reasoning unselected while retaining explicit effort', async () => {
-    const h = await harness()
+    const h = await komova()
     const selected = { provider: 'beta', model: 'b1' }
     h.record(selected)
     h.header({ ...selected, reasoningEffort: brandString<ReasoningEffortId>('high') }, { reasoningEffort: true })
@@ -139,7 +139,7 @@ describe('Session model selection', () => {
   })
 
   it('reuses fold state for duplicate recorded selections and unrelated events', async () => {
-    const h = await harness()
+    const h = await komova()
     const selected = { provider: 'beta', model: 'b1' }
     h.record(selected)
     const state = h.state()
@@ -149,7 +149,7 @@ describe('Session model selection', () => {
   })
 
   it('replaces the complete selection and clears an omitted explicit effort', async () => {
-    const h = await harness()
+    const h = await komova()
     h.record({ ...INITIAL, reasoningEffort: brandString<ReasoningEffortId>('high') })
     h.record(INITIAL)
     expect(h.current()).toEqual(INITIAL)
@@ -159,7 +159,7 @@ describe('Session model selection', () => {
   })
 
   it.each([true, false])('inherits model records before a fork records its choice (subagent: %s)', async (subagent) => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     const inheritedSelection = { provider: 'parent', model: 'pending', reasoningEffort: brandString<ReasoningEffortId>('high') }
     h.record(inheritedSelection)
@@ -186,7 +186,7 @@ describe('Session model selection', () => {
   })
 
   it('rebuilds subagent selection from missing or old checkpoints and replays a suffix from the current checkpoint', async () => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     const inheritedSelection = { provider: 'parent', model: 'pending' }
     h.record(inheritedSelection)
@@ -227,7 +227,7 @@ describe('Session model selection', () => {
 
 describe('installModelSelection()', () => {
   it('announces the fixed step route, preserves request-series declarations, and repeats before a header commits', async () => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     installModelSelection(h.ctx)
     h.record({ provider: 'alpha', model: 'future' })
@@ -246,7 +246,7 @@ describe('installModelSelection()', () => {
   })
 
   it('places the notice after the input and before a context snapshot', async () => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     installModelSelection(h.ctx)
     const context = createUserMessage({
@@ -259,7 +259,7 @@ describe('installModelSelection()', () => {
   })
 
   it('does not announce initial, same-route, effort-only, rejected, aborted, or disposed steps', async () => {
-    const h = await harness()
+    const h = await komova()
     const dispose = installModelSelection(h.ctx)
     await expect(preStep(h.agent, INITIAL)).resolves.toMatchObject({ messages: [INPUT] })
     h.header(INITIAL)
@@ -277,7 +277,7 @@ describe('installModelSelection()', () => {
   })
 
   it('preserves empty no-call decisions and announces an empty tool continuation', async () => {
-    const h = await harness()
+    const h = await komova()
     h.header(INITIAL)
     installModelSelection(h.ctx)
     const selected = { provider: 'alpha', model: 'a1' }

@@ -10,7 +10,7 @@
 
 - insert:
     - id: computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@komova/kmv-computer-use'
     - id: cua-run-code-fixture
       name: '../../session/cua-run-code/provider.mjs'
       config:
@@ -21,4 +21,4 @@
     - id: capture-window-target
       name: './capture-window-target.mjs'
       config:
-        path: !!js dshHomePath('window-target.json')
+        path: !!js kmvHomePath('window-target.json')

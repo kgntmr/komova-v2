@@ -1,15 +1,15 @@
 /**
  * Instruction-file discovery and bounded, abort-aware provider reads.
  *
- * @module @deepseek-ai/dsh-agent-instructions/files
+ * @module @komova/kmv-agent-instructions/files
  */
 
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
-import type { FileSystem, FsInfo, FsTarget, FsVersion } from '@deepseek-ai/dsh-fs'
-import { AGENTS_HOME_DIR_NAME, DSH_HOME_DIR_NAME, agentsHomeDisplay, dshHomeDisplay } from '@deepseek-ai/dsh-home-paths'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { FileSystem, FsInfo, FsTarget, FsVersion } from '@komova/kmv-fs'
+import { AGENTS_HOME_DIR_NAME, KMV_HOME_DIR_NAME, agentsHomeDisplay, kmvHomeDisplay } from '@komova/kmv-home-paths'
+import { assertNever } from '@komova/kmv-util-values'
 import { resolveConfig, resolveDiscoveryConfig, type ResolvedConfig, type ResolvedDiscoveryConfig } from './config.ts'
 import { trimmedInstructionDigest } from './digest.ts'
 import {
@@ -65,10 +65,10 @@ export interface ProbedInstructionFile extends InstructionFile {
 interface DiscoverOptions {
   cwd: string
   /**
-   * Already-resolved harness home. The plugin resolves it once at mount and
+   * Already-resolved Komova home. The plugin resolves it once at mount and
    * passes it down so reconciliation and baseline loading cannot disagree.
    */
-  dshHome?: string
+  kmvHome?: string
   /**
    * Already-resolved shared agents root. The plugin resolves it once at mount
    * and passes it down so reconciliation and baseline loading cannot disagree.
@@ -105,7 +105,7 @@ export function instructionFileKey(absolutePath: string, host: string | undefine
 }
 
 /**
- * List the user-global instruction files in the home directory of an execution host: `.dsh/AGENTS.md`, then
+ * List the user-global instruction files in the home directory of an execution host: `.kmv/AGENTS.md`, then
  * `.agents/AGENTS.md`, in the path form of that host's platform.
  * @param home - canonical home directory that the execution host's daemon reports.
  * @param platform - the daemon machine's `process.platform`.
@@ -113,7 +113,7 @@ export function instructionFileKey(absolutePath: string, host: string | undefine
  */
 export function executionHostHomeFiles(home: string, platform: string): string[] {
   const path = platform === 'win32' ? win32 : posix
-  return [DSH_HOME_DIR_NAME, AGENTS_HOME_DIR_NAME].map(root => path.join(home, root, USER_GLOBAL_FILE))
+  return [KMV_HOME_DIR_NAME, AGENTS_HOME_DIR_NAME].map(root => path.join(home, root, USER_GLOBAL_FILE))
 }
 
 interface UserGlobalRoot {
@@ -126,9 +126,9 @@ interface UserGlobalRoot {
 }
 
 /**
- * Ordered user-global instruction roots: the harness home, then the shared
+ * Ordered user-global instruction roots: the Komova home, then the shared
  * agents root. Both contribute the fixed {@link USER_GLOBAL_FILE} candidate and
- * form one candidate group, so a file that matches the harness-home content
+ * form one candidate group, so a file that matches the komova-home content
  * renders once.
  * @param config - normalized discovery configuration.
  * @returns the roots in model precedence order.
@@ -137,7 +137,7 @@ function userGlobalRoots(config: ResolvedDiscoveryConfig): UserGlobalRoot[] {
   return USER_GLOBAL_DIRECTORIES.map((directory) => {
     switch (directory) {
       case USER_GLOBAL_DIRECTORY:
-        return { directory, home: config.dshHome, display: dshHomeDisplay(config.dshHome) }
+        return { directory, home: config.kmvHome, display: kmvHomeDisplay(config.kmvHome) }
       case AGENTS_GLOBAL_DIRECTORY:
         return { directory, home: config.agentsHome, display: agentsHomeDisplay(config.agentsHome) }
       /* v8 ignore next -- USER_GLOBAL_DIRECTORIES is closed; this arm only makes adding a label a compile error. */
@@ -440,7 +440,7 @@ async function discoverInstructionFiles(
  * Discover host-visible user-global and root-to-cwd instruction candidates.
  * All present candidates in each directory are returned; trimmed-content
  * duplicates are collapsed later, once content is read.
- * @param options - cwd, resolved harness home, root marker, and candidate configuration.
+ * @param options - cwd, resolved Komova home, root marker, and candidate configuration.
  * @returns path-deduplicated instruction candidates in model precedence order.
  * @throws the original root-marker metadata error or cancellation reason when
  * discovery cannot identify the project root.
@@ -491,7 +491,7 @@ async function readBounded(
  * the same candidate group. Different groups never collapse even when identical;
  * within one group the earliest candidate in discovery order is kept and its
  * original bytes are rendered. The user-global files form one group: this
- * machine's harness home and shared agents root, then the two in the home
+ * machine's komova home and shared agents root, then the two in the home
  * directory of an execution host, so a later user-global file matching earlier
  * content collapses behind it, and a copy on this machine is the one kept. A candidate
  * that symlinks a sibling resolves to the same content and collapses here like

@@ -5,25 +5,25 @@
  * one source byte before the service runs, so a cached result never answers a call that cannot read the source.
  * Converted files stay in the Office kit's private output store; the model copies them into the workspace with the
  * shell, so these tools write no workspace file.
- * @module @deepseek-ai/dsh-tool-document
+ * @module @komova/kmv-tool-document
  */
 
 import { basename } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { AttachmentError, type ImageAttachmentRef, type ImageMediaType } from '@deepseek-ai/dsh-attachment'
-import { FsError, type FsInfo, type FsTarget } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-llm'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-skill'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { OfficeSourceKey } from '@deepseek-ai/dsh-office-kit/types'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import { AttachmentError, type ImageAttachmentRef, type ImageMediaType } from '@komova/kmv-attachment'
+import { FsError, type FsInfo, type FsTarget } from '@komova/kmv-fs'
+import type {} from '@komova/kmv-llm'
+import { SubagentError } from '@komova/kmv-subagent'
+import type {} from '@komova/kmv-skill'
+import { brandString } from '@komova/kmv-brand'
+import type { OfficeSourceKey } from '@komova/kmv-office-kit/types'
 import { OfficeKitError, type OfficeDocumentExtension, type OfficeImageInputExtension, type OfficeKit,
-  type OfficeKitSource, type DocumentRenderer, type OfficeWorkbookExtension } from '@deepseek-ai/dsh-office-kit'
-import { defineTool, ToolContextUnavailableError, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import type {} from '@deepseek-ai/dsh-working-directory'
+  type OfficeKitSource, type DocumentRenderer, type OfficeWorkbookExtension } from '@komova/kmv-office-kit'
+import { defineTool, ToolContextUnavailableError, type ToolExecution } from '@komova/kmv-tools'
+import { AgentToolRegistry } from '@komova/kmv-tools/pipeline'
+import type {} from '@komova/kmv-working-directory'
 import { checkParameterNames, checkRenderArguments, checkConversionArguments, extensionOf, inputFamily, OUTPUT_FORMATS,
   RECALCULATION_FORMATS,
   type OfficeRenderArgs, type OfficeConvertArgs, type OfficeRecalculateArgs, type OfficeFamily, type OfficeOperationName,

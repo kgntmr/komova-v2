@@ -142,7 +142,7 @@ describe('portable task-tree checkpoints', () => {
     expect(() => Checkpoint.fromJson(value)).toThrow()
   })
   it('bounds UTF-8 file bytes and ignores only inert optional metadata', () => {
-    expect(() => Checkpoint.fromString('中'.repeat(CHECKPOINT_BYTES / 2))).toThrow('2 MiB')
+    expect(() => Checkpoint.fromString('Medium'.repeat(CHECKPOINT_BYTES / 2))).toThrow('2 MiB')
     expect(
       Checkpoint.fromJson({ ...checkpoint, metadata: { futureDescription: 'Informational only.' } }).toJson(),
     ).not.toHaveProperty('metadata')

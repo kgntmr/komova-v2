@@ -1,5 +1,5 @@
 /** Provider-owned identifiers for registered execution hosts. */
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { brandString, type Branded } from '@komova/kmv-brand'
 import { z } from 'zod'
 
 /** Stable provider-owned registry key; display names do not identify an execution host. */

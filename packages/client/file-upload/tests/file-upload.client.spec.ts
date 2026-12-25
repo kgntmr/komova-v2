@@ -1,5 +1,5 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session/types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply } from '../src/client/index.ts'
 import { fileUploadWorker, FileUploadRuntime } from '../src/client/runtime.ts'
@@ -7,11 +7,11 @@ import type { FileUploadBody } from '../src/client/contract.ts'
 import type { ClientFileUploadHooks } from '../src/types.ts'
 
 interface UploadGlobal {
-  __DSH_FILE_UPLOAD__?: ClientFileUploadHooks
+  __KMV_FILE_UPLOAD__?: ClientFileUploadHooks
 }
 
 afterEach(() => {
-  delete (globalThis as UploadGlobal).__DSH_FILE_UPLOAD__
+  delete (globalThis as UploadGlobal).__KMV_FILE_UPLOAD__
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -41,9 +41,9 @@ describe('file upload worker body', () => {
     fileUploadWorker(scope, () => xhr)
     const body = new Blob(['large'])
     scope.onmessage?.({
-      data: { url: 'https://harness.test/upload', body, headers: { 'content-type': 'application/octet-stream' } },
+      data: { url: 'https://komova.test/upload', body, headers: { 'content-type': 'application/octet-stream' } },
     } as never)
-    expect(xhr.open).toHaveBeenCalledWith('POST', 'https://harness.test/upload')
+    expect(xhr.open).toHaveBeenCalledWith('POST', 'https://komova.test/upload')
     expect(xhr.withCredentials).toBe(true)
     expect(xhr.setRequestHeader).toHaveBeenCalledWith('content-type', 'application/octet-stream')
     expect(xhr.send).toHaveBeenCalledWith(body)
@@ -86,7 +86,7 @@ describe('file upload worker body', () => {
       },
     })
     fileUploadWorker(scope, () => { throw new Error('XHR must not handle streams') }, fetch)
-    scope.onmessage?.({ data: { url: 'https://harness.test/upload', body, headers: { 'x-test': 'yes' } } } as never)
+    scope.onmessage?.({ data: { url: 'https://komova.test/upload', body, headers: { 'x-test': 'yes' } } } as never)
     await vi.waitFor(() => {
       expect(posted).toEqual([
         { kind: 'progress', loaded: 2 },
@@ -215,7 +215,7 @@ describe('file upload service', () => {
   it('uses a page-owned Host fetch for Blob and ReadableStream bodies', async () => {
     const fetch = vi.fn((_url: string | URL, _init?: RequestInit) =>
       Promise.resolve(new Response('accepted', { status: 202 })))
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = { fetch }
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = { fetch }
     const ctx = new Context()
     const fiber = ctx.plugin(FileUploadRuntime)
     await fiber
@@ -238,7 +238,7 @@ describe('file upload service', () => {
 
   it('mounts through the plugin entry with a document-relative route', async () => {
     const fetch = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })))
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = { fetch }
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = { fetch }
     const ctx = new Context()
     const fiber = ctx.plugin({ apply })
     await fiber
@@ -272,7 +272,7 @@ describe('file upload service', () => {
       constructor(readonly url: string, readonly options: WorkerOptions) { FakeWorker.last = this }
     }
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('document', { baseURI: 'https://harness.test/mount/' })
+    vi.stubGlobal('document', { baseURI: 'https://komova.test/mount/' })
     const ctx = new Context()
     const fiber = ctx.plugin(FileUploadRuntime)
     await fiber
@@ -284,7 +284,7 @@ describe('file upload service', () => {
     expect(created).toHaveBeenCalledOnce()
     expect(revoked).toHaveBeenCalledWith('blob:worker')
     expect(worker.postMessage).toHaveBeenCalledWith({
-      url: 'https://harness.test/mount/api/upload', body: blob, headers: {},
+      url: 'https://komova.test/mount/api/upload', body: blob, headers: {},
     })
     worker.onmessage?.({ data: { kind: 'progress', loaded: 4, total: 5 } } as MessageEvent)
     worker.onmessage?.({ data: { kind: 'progress', loaded: 6 } } as MessageEvent)
@@ -311,7 +311,7 @@ describe('file upload service', () => {
       constructor() { FakeWorker.last = this }
     }
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('document', { baseURI: 'https://harness.test/mount/' })
+    vi.stubGlobal('document', { baseURI: 'https://komova.test/mount/' })
     const ctx = new Context()
     const fiber = ctx.plugin(FileUploadRuntime)
     await fiber
@@ -337,7 +337,7 @@ describe('file upload service', () => {
       constructor() { FakeWorker.all.push(this) }
     }
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('document', { baseURI: 'https://harness.test/mount/' })
+    vi.stubGlobal('document', { baseURI: 'https://komova.test/mount/' })
     const ctx = new Context()
     const fiber = ctx.plugin(FileUploadRuntime)
     await fiber
@@ -402,7 +402,7 @@ describe('Session-addressed file upload', () => {
         },
       }), { status: 200 }))
     })
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = { fetch }
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = { fetch }
     const { fiber, service } = await scopedService()
     const signal = new AbortController().signal
     const file = new Blob(['data'])
@@ -447,7 +447,7 @@ describe('Session-addressed file upload', () => {
   })
 
   it('rejects malformed background results', async () => {
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = {
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = {
       fetch: () => Promise.resolve(new Response(null, { status: 413 })),
     }
     const rejected = await scopedService()
@@ -466,7 +466,7 @@ describe('Session-addressed file upload', () => {
       { ok: true, value: { receiptId: 'r', file: { attachmentId: 'a', name: 'x', bytes: -1 } } },
     ]
     for (const body of bodies) {
-      ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = {
+      ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = {
         fetch: () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 })),
       }
       const malformed = await scopedService()
@@ -475,7 +475,7 @@ describe('Session-addressed file upload', () => {
       await malformed.fiber.dispose()
     }
 
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = {
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = {
       fetch: () => Promise.resolve(new Response(JSON.stringify({
         ok: false,
         error: { code: 'session/attachment-invalid', message: 'denied', details: { reason: 'NOPE' } },
@@ -501,7 +501,7 @@ describe('Session-addressed file upload', () => {
     const fetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({
       ok: true, value: { receiptId: 'receipt-2', image },
     }), { status: 200 })))
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = { fetch }
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = { fetch }
     const { fiber, service } = await scopedService()
     const file = new Blob(['data'], { type: 'image/png' })
     await expect(service.uploadImage(SESSION_ID, file, 'image/png', 'shot.png')).resolves.toEqual({
@@ -514,7 +514,7 @@ describe('Session-addressed file upload', () => {
     await fiber.dispose()
 
     const plain = { attachmentId: 'image-2', mediaType: 'image/webp', bytes: 1, width: 1, height: 1 }
-    ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = {
+    ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = {
       fetch: () => Promise.resolve(new Response(JSON.stringify({
         ok: true, value: { receiptId: 'receipt-4', image: plain },
       }), { status: 200 })),
@@ -532,7 +532,7 @@ describe('Session-addressed file upload', () => {
       { receiptId: 'receipt-3', image: { ...image, name: 3 } },
       { receiptId: 'receipt-3', image: { ...image, originalDimensions: { width: 1 } } },
     ]) {
-      ;(globalThis as UploadGlobal).__DSH_FILE_UPLOAD__ = {
+      ;(globalThis as UploadGlobal).__KMV_FILE_UPLOAD__ = {
         fetch: () => Promise.resolve(new Response(JSON.stringify({ ok: true, value: malformed }), { status: 200 })),
       }
       const rejected = await scopedService()

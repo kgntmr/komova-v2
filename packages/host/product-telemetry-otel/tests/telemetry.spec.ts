@@ -1,9 +1,9 @@
-import OTel from '@deepseek-ai/dsh-otel'
+import OTel from '@komova/kmv-otel'
 import { createServer, type IncomingHttpHeaders } from 'node:http'
 import { once } from 'node:events'
 import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { SeverityNumber } from '@opentelemetry/api-logs'
 import ProductTelemetry, { Config } from '../src/index.ts'
 
@@ -152,7 +152,7 @@ describe('explicit product telemetry', () => {
 
   it.each([
     { endpoint: 'broken' }, { endpoint: 'ftp://collector.test/logs' },
-    { channel: '' }, { channel: 'bad\nchannel' }, { channel: '中文' }, { timeoutMillis: 0 },
+    { channel: '' }, { channel: 'bad\nchannel' }, { channel: 'English' }, { timeoutMillis: 0 },
     { maxExportBatchSize: 0 }, { maxExportBatchSize: 2, maxQueueSize: 1 },
     { maxQueueSize: -1 }, { scheduledDelayMillis: 0 }, { exportTimeoutMillis: Infinity },
     { shutdownTimeoutMillis: 2_147_483_648 },

@@ -32,7 +32,7 @@ const COMPOSER_PANELS = PANELS.filter(panel => /(?:ContextMeter|stat-dialog|Mode
  * @returns Panel markup for the synthetic page.
  */
 const mountPanel = (panel: (typeof PANELS)[number], attributes: string, content: string) => {
-  const card = `<div id="panel" class="${panel.classes}" ${attributes} style="${panel.file.includes('ModelSelect') ? '--dsh-model-anchor' : 'position-anchor'}: --probe">${content}</div>`
+  const card = `<div id="panel" class="${panel.classes}" ${attributes} style="${panel.file.includes('ModelSelect') ? '--kmv-model-anchor' : 'position-anchor'}: --probe">${content}</div>`
   return /(?:ModelSelect|ContextMeter)/.test(panel.file) ? `<div data-document-portal style="display: contents">${card}</div>` : card
 }
 

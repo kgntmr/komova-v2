@@ -4,7 +4,7 @@
   gap: 8px;
   font-size: 14px;
   line-height: 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   cursor: pointer;
 }
 
@@ -21,16 +21,16 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-xs);
-  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-xs);
+  background: var(--kmw-alias-bg-layer-1);
   cursor: inherit;
 }
 
 .checkbox input:checked,
 .checkbox input:indeterminate {
-  border-color: var(--dsw-alias-button-primary-fill);
-  background: var(--dsw-alias-button-primary-fill);
+  border-color: var(--kmw-alias-button-primary-fill);
+  background: var(--kmw-alias-button-primary-fill);
 }
 
 .mark {
@@ -42,7 +42,7 @@
   height: 12px;
   visibility: hidden;
   pointer-events: none;
-  color: var(--dsw-alias-label-primary-foreground);
+  color: var(--kmw-alias-label-primary-foreground);
 }
 
 .checkbox input:checked:not(:indeterminate) + .mark {
@@ -58,7 +58,7 @@
   border-radius: 1px;
   visibility: hidden;
   pointer-events: none;
-  background: var(--dsw-alias-label-primary-foreground);
+  background: var(--kmw-alias-label-primary-foreground);
 }
 
 .checkbox input:indeterminate ~ .dash {
@@ -77,7 +77,7 @@
 }
 
 .checkbox input:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 

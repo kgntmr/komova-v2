@@ -2,12 +2,12 @@
  * Concrete agent-loop plugin: creates scoped ReactLoopAgents, publishes them
  * through the agent/session registries, and owns their ordered teardown.
  *
- * @module @deepseek-ai/dsh-agent-loop
+ * @module @komova/kmv-agent-loop
  */
-import type { Volatile } from '@deepseek-ai/cosmokit'
+import type { Volatile } from '@komova/cosmokit'
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, FiberState, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
 import type {
   Agent,
   AgentFactory,
@@ -17,14 +17,14 @@ import type {
   AgentStartRequest,
   SessionStartSource,
   ModelSelectionProjectionState,
-} from '@deepseek-ai/dsh-agent'
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import { SessionPreparation } from '@deepseek-ai/dsh-session-store'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-agent'
+import { modelSelectionProjectionDefinition } from '@komova/kmv-agent'
+import type { Session, SessionHeader, SessionId } from '@komova/kmv-session'
+import type { SessionData } from '@komova/kmv-session-data'
+import { SessionPreparation } from '@komova/kmv-session-store'
+import type {} from '@komova/kmv-system-prompt'
+import type {} from '@komova/kmv-tools'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
 import { ReactLoopAgent } from './agent.ts'
 import { inboxProjectionDefinition, type InboxProjectionState } from './inbox.ts'
 import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from './constants.ts'
@@ -137,7 +137,7 @@ interface AgentInitializationOptions {
   readonly signal?: AbortSignal | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     agentLoop: AgentLoop
   }
@@ -429,7 +429,7 @@ export class AgentLoop extends Service {
     const { ctx } = this.runtime
     const { sessionId, signal } = request
     if (request.kind === 'resume' && ctx.get('sessionPersistence') === undefined) {
-      throw new Error('cannot resume: session persistence is not configured (load a dsh-session-persistence backend)')
+      throw new Error('cannot resume: session persistence is not configured (load a kmv-session-persistence backend)')
     }
     const ownerAbort = new AbortController()
     const fused = AbortSignal.any([

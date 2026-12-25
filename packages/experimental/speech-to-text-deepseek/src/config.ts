@@ -1,9 +1,9 @@
 /** Deployment configuration for DeepSeek speech recognition and its one explicit resolve step. */
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import type { SpeechProviderId } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
+import z from '@komova/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import type { SpeechProviderId } from '@komova/kmv-experimental-speech-to-text/types'
 
-/** Registration id and the limits of one recognition request; `ctx.deepseekAuth` supplies the endpoint and credential. */
+/** Registration id and the limits of one recognition request; `ctx.komovaAuth` supplies the endpoint and credential. */
 export interface Config {
   /** Unique registration id; `speech-to-text` selects this exact id. */
   providerId: string

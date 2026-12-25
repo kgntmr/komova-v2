@@ -1,13 +1,13 @@
 /** Browser-safe panel state, Remote error codes, and Host configuration of the forge panel. */
 
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import type {} from '@komova/kmv-typert-protocol'
+import type { Branded } from '@komova/kmv-brand'
 import type {
   ChangeRequestRef, ChangeRequestSnapshot, ChangeRequestState, ChangeRequestSummary, ChangeRequestUpdate, ForgeCommit, ForgeDescription,
   ForgeFailure, ForgeReadiness, ForgeRepository, ForgeViewerFilter, ForgeViewerOrder,
-} from '@deepseek-ai/dsh-experimental-forge/types'
-import type { SessionChangeRequest } from '@deepseek-ai/dsh-experimental-forge-session/types'
-import type { MissingSessionWorktree, SessionWorktree, SessionWorktreeRestoration } from '@deepseek-ai/dsh-experimental-worktree/types'
+} from '@komova/kmv-experimental-forge/types'
+import type { SessionChangeRequest } from '@komova/kmv-experimental-forge-session/types'
+import type { MissingSessionWorktree, SessionWorktree, SessionWorktreeRestoration } from '@komova/kmv-experimental-worktree/types'
 
 /** Git facts for the checkout that contains the Session's current directory. */
 export interface ForgeCheckout {
@@ -297,7 +297,7 @@ export interface ForgeDiffHunk {
 export type ForgeDiffStatus = 'added' | 'deleted' | 'modified' | 'renamed'
 
 /**
- * Review layer of a changed file: the layer the repository's root `.gitattributes` names with `dsh-review-layer`, else
+ * Review layer of a changed file: the layer the repository's root `.gitattributes` names with `kmv-review-layer`, else
  * `test` for a file it marks `linguist-generated`, else the first of `testPaths`, `interfacePaths`, and the built-in
  * test and interface rules that the path matches, else `implementation`.
  */
@@ -597,7 +597,7 @@ export interface Config {
   reviewPageSize?: number
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** No registered provider serves the change request URL. */
     'forgePanel/unrecognized-url': Record<string, never>

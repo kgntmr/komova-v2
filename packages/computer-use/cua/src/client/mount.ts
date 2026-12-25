@@ -1,20 +1,20 @@
 /** Optional Computer Use controls mounted through existing plugin-page and overlay slots. */
 import { createElement, type ReactNode } from 'react'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-cua/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-resources/client'
-import type {} from '@deepseek-ai/dsh-client-shortcuts/client'
-import { IconCursorOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-cua/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-resources/client'
+import type {} from '@komova/kmv-client-shortcuts/client'
+import { IconCursorOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-session-panel/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { ComposerChainProps } from '@komova/kmv-client-ui-conversation/client'
 import { ApplicationApproval, selectApplicationApproval } from './ApplicationApproval.tsx'
 import { FirstUseNotice, selectFirstUseNotice } from './FirstUseNotice.tsx'
 import { appIconResource } from './app-icon-resource.ts'
@@ -24,9 +24,9 @@ import { readNativePlatforms } from './native-provider.ts'
 import { PermissionToast, type CuaPreferences } from './PermissionPanel.tsx'
 import { sessionAppsResource } from './session-apps-resource.ts'
 import { COMPUTER_USE_ACTIVITY_ID, observeSessionAppsActivity } from './app-activity.ts'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type CuaPermissionLocaleKey } from './locales.ts'
+import { en, NS, type CuaPermissionLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Native permission controls and application consent. */
     cuaPermissions: CuaPermissionLocaleKey
@@ -50,7 +50,7 @@ function CuaActivityIcon(): ReactNode {
 export async function mountCuaPermissions(ctx: Context, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
   const transport = ctx.plugin(async (owner) => { await owner.remote.$mount(contribution) })
   const ui = ctx.inject(['remote:cuaAccess', 'remote:pluginInventory', 'slots', 'locale'], (ctx) => {
-    ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }))
+    ctx.effect(() => ctx.locale.register(NS, { en }))
     const t = ctx.locale.bind(NS)
     const controller = new PermissionController(ctx.remote.cuaAccess, () => ctx.locale.getSnapshot().active, async () => {
       const result = await readNativePlatforms(ctx.remote.pluginInventory)
@@ -111,7 +111,6 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     }, ComputerUseSettings))
     ctx.slots.inject('plugins.item.preview', () => ctx.slots.register({
       name: 'plugins.item.preview', key: 'ui-cua', locale: NS,
-      inject: () => ({ chinese: () => ctx.locale.getSnapshot().active === 'zh' }),
     }, ComputerUsePreview))
     ctx.slots.inject('plugins.item.control', () => ctx.slots.register({
       name: 'plugins.item.control', key: 'ui-cua', locale: NS, inject: () => control,

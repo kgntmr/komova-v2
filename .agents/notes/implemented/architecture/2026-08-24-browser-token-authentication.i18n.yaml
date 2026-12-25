@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-24-browser-token-authentication.md
 /agent-note-browser-launch-token-authentication:
-  en: 7ab4daa548c2b5a7
-  zh: 33a76129efc2079a
+  en: da528ef67a5f8354
+  zh: 88686fd4991b82da
 /agent-note-browser-launch-token-authentication/problem:
   en: 01293500639c9d79
   zh: 6d19e4843955c811
 /agent-note-browser-launch-token-authentication/decision:
-  en: 73b68b061743a2cc
-  zh: 1165b900dbc5c0ae
+  en: 84ff3378b1686b1e
+  zh: 9bdc63261ad13921
 /agent-note-browser-launch-token-authentication/verification:
-  en: 99022b3decf8b596
-  zh: 8ff360a934ccfe5c
+  en: 0526c2673fe7e089
+  zh: f9ac9f2e4de713a8
 /agent-note-browser-launch-token-authentication/alternatives-considered:
-  en: d0da9be3e5135dc4
-  zh: c581fbce7fc7d81b
+  en: d176e59207cec51a
+  zh: 4e9c0a494ad49857
 /agent-note-browser-launch-token-authentication/consequences:
-  en: d1fdde68b5c058c7
-  zh: bf212f092ce58060
+  en: e3edb3c7fbcf6803
+  zh: 4f2d33ba66da0c3d

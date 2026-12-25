@@ -5,48 +5,48 @@
 /:
   en: a1503331d3f35516
   zh: fcb8e5220ff732e1
-/deepseek-ai-dsh-cua-macos:
-  en: e65083a66c5b443f
-  zh: a04be335a0054143
-/deepseek-ai-dsh-cua-macos/summary:
-  en: edb9818e51a8ef09
-  zh: 12d4088d9c3b9fb9
-/deepseek-ai-dsh-cua-macos/table-of-contents:
-  en: 99f658fd899bdda6
-  zh: e2f25fa656cba592
-/deepseek-ai-dsh-cua-macos/use-this-package:
-  en: 07110e0706619f8c
-  zh: 83b431633eed7af5
-/deepseek-ai-dsh-cua-macos/use-this-package/connect-an-external-execution-environment:
-  en: 1a663f6629624b2b
-  zh: 639e9c365916ec7f
-/deepseek-ai-dsh-cua-macos/understand-the-implementation:
-  en: ae26094236275d47
-  zh: 0c2441d1c66cd6a9
-/deepseek-ai-dsh-cua-macos/further-exploration:
-  en: ff9fac614001a98f
-  zh: 329678941154aaea
-/deepseek-ai-dsh-cua-macos/model-experience:
+/komova-kmv-cua-macos:
+  en: 99254229a4ab23e2
+  zh: dd88916d74b6dcd2
+/komova-kmv-cua-macos/summary:
+  en: 235e5b67a2847c4a
+  zh: 5f7880ceaa6bbfca
+/komova-kmv-cua-macos/table-of-contents:
+  en: 7db1dd8002d98b67
+  zh: 36df75dcbd572099
+/komova-kmv-cua-macos/use-this-package:
+  en: 6f5d0a1cdd6dc98d
+  zh: 676fceb5cbff7888
+/komova-kmv-cua-macos/use-this-package/connect-an-external-execution-environment:
+  en: aba433c5df2fb795
+  zh: f0037181ab64a20e
+/komova-kmv-cua-macos/understand-the-implementation:
+  en: 1dd9a5b0f3690e8d
+  zh: a5209162eb57615c
+/komova-kmv-cua-macos/further-exploration:
+  en: 302364d1a1203525
+  zh: 949c9e476dc8f216
+/komova-kmv-cua-macos/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-cua-macos/model-experience/native-application-operations:
+/komova-kmv-cua-macos/model-experience/native-application-operations:
   en: ab7cba4a42334ab9
   zh: f77cd9d84624b6c2
-/deepseek-ai-dsh-cua-macos/model-experience/native-application-operations/what-the-model-sees:
-  en: 9e8bc8ef059dec93
-  zh: 44aef0200866439b
-/deepseek-ai-dsh-cua-macos/model-experience/native-application-operations/what-the-model-sees/ptc-operation-guidance-verbatim:
+/komova-kmv-cua-macos/model-experience/native-application-operations/what-the-model-sees:
+  en: 8d615c58307c95eb
+  zh: c1c248f31c456d28
+/komova-kmv-cua-macos/model-experience/native-application-operations/what-the-model-sees/ptc-operation-guidance-verbatim:
   en: 9142df90fd94ef91
   zh: cad17384c7f7452b
-/deepseek-ai-dsh-cua-macos/model-experience/native-application-operations/token-effect:
+/komova-kmv-cua-macos/model-experience/native-application-operations/token-effect:
   en: c452e6f52d6a09af
   zh: b3fb247f69a1ef11
-/deepseek-ai-dsh-cua-macos/model-experience/native-application-operations/kv-cache-effect:
+/komova-kmv-cua-macos/model-experience/native-application-operations/kv-cache-effect:
   en: a2c9acb5a4320dda
   zh: e8d1586af60215c4
-/deepseek-ai-dsh-cua-macos/known-limitations-and-deferred-work:
-  en: 1bc965942d4d9134
-  zh: 5f2a824e375e4b7c
-/deepseek-ai-dsh-cua-macos/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-cua-macos/known-limitations-and-deferred-work:
+  en: 5f89a411dcc6130a
+  zh: 1a7eb51f841b17ed
+/komova-kmv-cua-macos/known-limitations-and-deferred-work/dev-note:
   en: b836f01bd0bceb4a
   zh: 8122fa08b2aa95fa

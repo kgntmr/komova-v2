@@ -1,9 +1,9 @@
 /** Client-side Workspace state model shared by Remote transport and UI projection. */
 
-import { notifySubscribers } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-api-workspace-controller/remote'
-import { isRemoteFailure } from '@deepseek-ai/dsh-api-gateway/client'
-import type { RemoteFailure, RemoteResult, TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
+import { notifySubscribers } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-api-workspace-controller/remote'
+import { isRemoteFailure } from '@komova/kmv-api-gateway/client'
+import type { RemoteFailure, RemoteResult, TypertClientRemote } from '@komova/kmv-typert-protocol'
 import type {
   EnvironmentId,
   EnvironmentResourcesCheckRequest,

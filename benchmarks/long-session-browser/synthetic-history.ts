@@ -1,12 +1,12 @@
 /** Synthetic current-generation history and paced reply for browser measurements. */
-import type { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createSystemMessage, createUserMessage, createToolResultMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type { Context } from '@komova/cordis'
+import { createUnpublishedSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createSystemMessage, createUserMessage, createToolResultMessage, type ToolCallId } from '@komova/kmv-llm'
+import type { StreamChunk } from '@komova/kmv-llm'
+import { AssistantStreamAccumulator } from '@komova/kmv-llm/assistant-stream'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-title'
 
 /** Closed turns in the browser history workload. */
 export const HISTORY_TURNS = 240

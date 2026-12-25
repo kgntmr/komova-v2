@@ -1,14 +1,14 @@
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import * as ModelSlot from '@deepseek-ai/dsh-auxiliary-model/slot'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import * as ModelSlot from '@komova/kmv-auxiliary-model/slot'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { Context } from '@deepseek-ai/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import LlmRuntime, { createUserMessage, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -17,15 +17,15 @@ async function memoryFixtureContext(): Promise<Context> {
   await fixtureCtx.plugin(MemorySessionDataService)
   return fixtureCtx
 }
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionTitleProviderId } from '@komova/kmv-session-title/types'
 import SessionTitleService, {
   type SessionTitleUserMessage,
-} from '@deepseek-ai/dsh-session-title'
-import * as providerPlugin from '@deepseek-ai/dsh-session-title-all-prompts-llm'
+} from '@komova/kmv-session-title'
+import * as providerPlugin from '@komova/kmv-session-title-all-prompts-llm'
 
 class RecordingAdapter extends LlmAdapter {
   readonly requests: GenerateOptions[] = []
@@ -84,16 +84,16 @@ const SYSTEM_WITH_TITLE = `${SYSTEM_BASE}\n${[
   'Change the title only when the messages materially change or expand the main topic or task so that the existing title is no longer accurate.',
 ].join('\n')}`
 
-interface Harness {
+interface Komova {
   ctx: Context
   adapter: RecordingAdapter
 }
 
-async function harness(
+async function komova(
   inherit = false,
   script: readonly StreamChunk[] = ALL_TITLE_SCRIPT,
   reasoningEfforts?: readonly string[],
-): Promise<Harness> {
+): Promise<Komova> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(LlmRuntime)
@@ -141,7 +141,7 @@ function revisionInput(currentTitle: string, messages: readonly SessionTitleUser
 
 describe('all-messages LLM title provider', () => {
   it('anchors currentTitle only for an accepted provider title and keeps initial generation otherwise', async () => {
-    const { ctx, adapter } = await harness()
+    const { ctx, adapter } = await komova()
 
     const fallbackSession = await createLiveSession(ctx, { id: brandString<SessionId>('all-source-fallback') })
     const fallbackMessage = appendHumanPrompt(fallbackSession, '阳台种番茄和罗勒')
@@ -154,7 +154,7 @@ describe('all-messages LLM title provider', () => {
 
     const userSession = await createLiveSession(ctx, { id: brandString<SessionId>('all-source-user') })
     const userMessage = appendHumanPrompt(userSession, '阳台种番茄和罗勒')
-    ctx.sessionTitle.rename(userSession, '用户标题')
+    ctx.sessionTitle.rename(userSession, 'USER标题')
     await ctx.sessionTitle.refresh(userSession)
     const userOptions = adapter.requests.at(-1)!
     expect(textOf(userOptions)).toBe(initialInput([{ seq: userMessage.seq, text: '阳台种番茄和罗勒' }]))
@@ -170,13 +170,13 @@ describe('all-messages LLM title provider', () => {
     const foreignSession = await createLiveSession(ctx, { id: brandString<SessionId>('all-source-foreign') })
     const foreignMessage = appendHumanPrompt(foreignSession, '阳台种番茄和罗勒')
     foreignSession.append('session/title', {
-      title: '前一个提供方标题',
+      title: '前一个Provider标题',
       messageSeqs: [foreignMessage.seq],
       source: { kind: 'provider', provider: brandString<SessionTitleProviderId>('previous-provider') },
     })
     await ctx.sessionTitle.refresh(foreignSession)
     const foreignOptions = adapter.requests.at(-1)!
-    expect(textOf(foreignOptions)).toBe(revisionInput('前一个提供方标题', [
+    expect(textOf(foreignOptions)).toBe(revisionInput('前一个Provider标题', [
       { seq: foreignMessage.seq, text: '阳台种番茄和罗勒' },
     ]))
     expect(foreignOptions.system).toBe(SYSTEM_WITH_TITLE)
@@ -193,7 +193,7 @@ describe('all-messages LLM title provider', () => {
     })
     seeded.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
 
-    const { ctx, adapter } = await harness(true)
+    const { ctx, adapter } = await komova(true)
     const session = await createLiveSession(ctx, {
       id: brandString<SessionId>('all-plugin'),
       seed: seeded.snapshotEvents(),
@@ -252,7 +252,7 @@ describe('all-messages LLM title provider', () => {
   })
 
   it('selects the route least supported reasoning effort for its own model calls', async () => {
-    const { ctx, adapter } = await harness(false, ALL_TITLE_SCRIPT, ['low', 'high'])
+    const { ctx, adapter } = await komova(false, ALL_TITLE_SCRIPT, ['low', 'high'])
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('all-floor-effort') })
     appendHumanPrompt(session, 'first prompt')
 
@@ -268,7 +268,7 @@ describe('all-messages LLM title provider', () => {
     [['Fix *args* handling'], 'Fix *args* handling'],
     [['*args'], '*args'],
   ])('takes the title from the first non-empty output line %j', async (deltas, title) => {
-    const { ctx } = await harness(false, [
+    const { ctx } = await komova(false, [
       { type: 'block-start', index: 0, blockType: 'text' },
       ...deltas.map((text): StreamChunk => ({ type: 'text-delta', index: 0, text })),
       { type: 'finish', reason: { kind: 'stop' } },
@@ -282,7 +282,7 @@ describe('all-messages LLM title provider', () => {
   })
 
   it('rejects tool-calls and max-tokens termination even when the blocks contain only text', async () => {
-    const toolCalls = await harness(false, [
+    const toolCalls = await komova(false, [
       { type: 'block-start', index: 0, blockType: 'text' },
       { type: 'text-delta', index: 0, text: 'Title from text' },
       { type: 'finish', reason: { kind: 'tool-calls' } },
@@ -291,7 +291,7 @@ describe('all-messages LLM title provider', () => {
     appendHumanPrompt(toolCallsSession, 'first prompt')
     await expect(toolCalls.ctx.sessionTitle.refresh(toolCallsSession)).rejects.toThrow(/output must contain text only/)
 
-    const maxTokens = await harness(false, [
+    const maxTokens = await komova(false, [
       { type: 'block-start', index: 0, blockType: 'text' },
       { type: 'text-delta', index: 0, text: 'Partial title' },
       { type: 'finish', reason: { kind: 'max-tokens' } },
@@ -302,7 +302,7 @@ describe('all-messages LLM title provider', () => {
   })
 
   it('rejects tool-call blocks and a successful response with no text', async () => {
-    const tool = await harness(false, [
+    const tool = await komova(false, [
       { type: 'block-start', index: 0, blockType: 'tool-call' },
       { type: 'tool-call-delta', index: 0, id: brandString<ToolCallId>('title-tool'), name: 'unexpected', argumentsDelta: '{}' },
       { type: 'finish', reason: { kind: 'stop' } },
@@ -311,7 +311,7 @@ describe('all-messages LLM title provider', () => {
     appendHumanPrompt(toolSession, 'first prompt')
     await expect(tool.ctx.sessionTitle.refresh(toolSession)).rejects.toThrow(/output must contain text only/)
 
-    const reasoning = await harness(false, [
+    const reasoning = await komova(false, [
       { type: 'block-start', index: 0, blockType: 'reasoning' },
       { type: 'reasoning-delta', index: 0, text: 'no final title' },
       { type: 'finish', reason: { kind: 'stop' } },
@@ -333,12 +333,12 @@ describe('all-messages LLM title provider', () => {
   })
 
   it('preserves an accepted title unchanged when the model returns it verbatim', async () => {
-    const { ctx, adapter } = await harness(false, [
+    const { ctx, adapter } = await komova(false, [
       { type: 'text-delta', index: 0, text: '阳台种番茄与罗勒' },
       { type: 'finish', reason: { kind: 'stop' } },
     ])
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('all-stability') })
-    const first = appendHumanPrompt(session, '我想在阳台种番茄和罗勒，请给入门建议。')
+    const first = appendHumanPrompt(session, '我想在阳台种番茄和罗勒，请给入门Suggested。')
     await ctx.sessionTitle.refresh(session)
     expect(ctx.sessionTitle.get(session)?.title).toBe('阳台种番茄与罗勒')
 

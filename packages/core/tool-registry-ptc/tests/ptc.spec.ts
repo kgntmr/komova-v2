@@ -1,40 +1,40 @@
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type { ToolExecutionInput } from '@deepseek-ai/dsh-tools'
-import * as PtcRegistryPlugin from '@deepseek-ai/dsh-tool-registry-ptc'
+import type { ScopeKey } from '@komova/kmv-scope'
+import type { ToolExecutionInput } from '@komova/kmv-tools'
+import * as PtcRegistryPlugin from '@komova/kmv-tool-registry-ptc'
 import { PtcToolRegistry, CodeRunFailedError, CodeResetFailedError } from '../src/index.ts'
 import { createRunCodeTransport } from '../src/ptc.ts'
 import { PtcCalls } from '../src/ptc-calls.ts'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import SandboxPolicy, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { ESCALATION_SCHEMA_FIELDS } from '@deepseek-ai/dsh-sandbox'
+import { NativeToolRegistry } from '@komova/kmv-tool-registry-native'
+import SandboxPolicy, { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import { ESCALATION_SCHEMA_FIELDS } from '@komova/kmv-sandbox'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, HarnessError, type ToolCallId  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { Scope } from '@deepseek-ai/dsh-scope'
-import SystemPrompt, { renderPrompt, type PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import { PtcImage, PtcRuntime, PtcRuntimeError, PtcInspectableValue } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcRunFailure, PtcRunRequest, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, defineTool, projectToolSchema, type ToolHostId, type ToolHostTarget } from '@deepseek-ai/dsh-tools'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { AgentToolRegistry, ToolStep, ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { defineContentToolFixture, executeDefinitionFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { JsonSchemaNode, PostToolDecision, ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Agent, AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
-import type { SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@komova/kmv-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, KomovaError, type ToolCallId  } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { AttachmentId } from '@komova/kmv-attachment'
+import type { ToolSchema } from '@komova/kmv-llm'
+import { createScope } from '@komova/kmv-scope'
+import type { Scope } from '@komova/kmv-scope'
+import SystemPrompt, { renderPrompt, type PromptAssembly } from '@komova/kmv-system-prompt'
+import { PtcImage, PtcRuntime, PtcRuntimeError, PtcInspectableValue } from '@komova/kmv-ptc-runtime'
+import type { PtcRunFailure, PtcRunRequest, PtcRunResult } from '@komova/kmv-ptc-runtime'
+import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, defineTool, projectToolSchema, type ToolHostId, type ToolHostTarget } from '@komova/kmv-tools'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import { AgentToolRegistry, ToolStep, ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
+import { defineContentToolFixture, executeDefinitionFixture } from '@komova/kmv-tool-testkit'
+import type { JsonSchemaNode, PostToolDecision, ToolDefinition, ToolExecutionResult } from '@komova/kmv-tools'
+import type { Agent, AgentCancelCause } from '@komova/kmv-agent'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@komova/kmv-user-approval'
+import type { SessionEvent, SessionEventMap } from '@komova/kmv-session'
+import type { JsonValue } from '@komova/kmv-util-values'
+import SessionProjections from '@komova/kmv-session-projection'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'order-probe': { kind: 'order-probe' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
@@ -53,7 +53,7 @@ const testToolSignal = new AbortController().signal
 
 /** A scriptable in-repo PtcRuntime: each test sets `behavior` to drive the bindings however it needs. */
 class FakeRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@komova/kmv-ptc-runtime').PtcRunRequest): import('@komova/kmv-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language: string
   readonly isolation = 'fake'
@@ -2305,7 +2305,7 @@ describe('the run_code dispatch bridge', () => {
     expect(first.text).toBe(`Error: code run failed (${kind}): fixture failure\nCaptured output:\nbefore failure\nOutput was truncated.`)
   })
 
-  it('CodeRunFailedError is a HarnessError with the CODE_RUN_FAILED code', () => {
+  it('CodeRunFailedError is a KomovaError with the CODE_RUN_FAILED code', () => {
     const error = new CodeRunFailedError('boom')
     expect(error.code).toBe('CODE_RUN_FAILED')
     expect(error.name).toBe('CodeRunFailedError')
@@ -2434,7 +2434,7 @@ describe('the run_code dispatch bridge', () => {
 
       expect(result.isError).toBe(true)
       expect(result.content).toEqual([{
-        type: 'text', text: 'Error: dsh-tools: run_code with an Agent requires workingDirectory',
+        type: 'text', text: 'Error: kmv-tools: run_code with an Agent requires workingDirectory',
       }])
       expect(result.error?.info).toEqual({ name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' })
       expect(runtime.lastRequest).toBeUndefined()
@@ -2963,7 +2963,7 @@ describe('per-agent presentation', () => {
   })
 
   it('inherits a STANDING preset scope\'s mode down the chain, agents beside it unaffected', async () => {
-    const { bindScopeParent } = await import('@deepseek-ai/dsh-scope')
+    const { bindScopeParent } = await import('@komova/kmv-scope')
     const { ctx, systemPrompt } = await setup({ mode: 'native' })
     const calls = registerEcho(ctx)
     // The preset's standing scope declares once; the agent only PARENTS to it
@@ -3270,7 +3270,7 @@ describe('PTC standing file policy and sandbox outcomes', () => {
       await ctx.plugin(ConfinedFakeRuntime)
       const result = await runCode(ctx, 'return 1')
       expect(result.isError).toBe(true)
-      expect(result.content).toEqual([{ type: 'text', text: 'Error: dsh-tools: confined PTC runtime requires sandboxPolicy' }])
+      expect(result.content).toEqual([{ type: 'text', text: 'Error: kmv-tools: confined PTC runtime requires sandboxPolicy' }])
       expect(result.error?.info).toEqual({ name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' })
       expect((ctx.ptcRuntime as ConfinedFakeRuntime).lastRequest).toBeUndefined()
     } finally { await ctx.fiber.dispose() }
@@ -3493,7 +3493,7 @@ describe('per-program execution controls', () => {
     const { ctx, agent, runtime, execute } = await controlledSetup()
     try {
       let observedParentMode: string | undefined
-      let observedParentToken: import('@deepseek-ai/dsh-tools').ToolExecutionToken | undefined
+      let observedParentToken: import('@komova/kmv-tools').ToolExecutionToken | undefined
       let approvalCount = 0
       const observedSchemas: Record<string, unknown> = {}
       ctx.on('tools/pre-execute', (exec, next) => {
@@ -4080,14 +4080,14 @@ describe('per-program execution controls', () => {
       const onApproval = vi.fn(() => Promise.resolve<ApprovalOutcome>('allowed-once'))
       ctx.on('approval/request', onApproval)
 
-      vi.spyOn(execHosts, 'capabilities').mockRejectedValueOnce(new HarnessError('ssh handshake failed', 'SSH_HANDSHAKE_FAILED'))
+      vi.spyOn(execHosts, 'capabilities').mockRejectedValueOnce(new KomovaError('ssh handshake failed', 'SSH_HANDSHAKE_FAILED'))
       const rejectedRun = await execute({
         sandbox_permissions: 'workspace-write',
         justification: 'Need remote write',
       }, testToolSignal, { id: hostId })
       expect(rejectedRun.isError).toBe(true)
       expect(rejectedRun.isError ? rejectedRun.error?.info : undefined).toEqual({
-        name: 'HarnessError',
+        name: 'KomovaError',
         code: 'SSH_HANDSHAKE_FAILED',
       })
       expect(rejectedRun.isError ? rejectedRun.error?.message : '').toContain('ssh handshake failed')
@@ -4580,6 +4580,6 @@ it('keeps the latest idle release tracked when a prior workspace-root release fa
   expect(release).toHaveBeenCalledTimes(1)
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@komova/kmv-system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }

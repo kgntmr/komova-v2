@@ -1,16 +1,16 @@
 [
   {
-    "message": "dsh 命令已安装。",
+    "message": "The kmv command is installed.",
     "buttons": [
-      "关闭",
-      "修复",
-      "移除"
+      "Close",
+      "Repair",
+      "Remove"
     ]
   },
   {
-    "message": "dsh 命令已安装。",
+    "message": "The kmv command is installed.",
     "buttons": [
-      "关闭"
+      "Close"
     ]
   }
 ]

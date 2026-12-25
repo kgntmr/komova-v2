@@ -5,20 +5,20 @@ import * as nodePath from 'node:path'
 import {
   type ExecHostCapabilities, type ExecHostContext, type ExecHostDefineOptions, type ExecHostFunction,
   type ExecHostHandlers, type ExecHostInfo, type ExecHostRunner, type ExecHostValue,
-} from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+} from '@komova/kmv-exec-host'
+import { KomovaError } from '@komova/kmv-error'
 
 /** Message limits of the stand-in connection. */
 const LIMITS = { maxMessageBytes: 64 * 1024 }
 
 /**
- * The failure a daemon connection reports for an execution-host function that threw: a harness error whose `remote` field names
+ * The failure a daemon connection reports for an execution-host function that threw: a komova error whose `remote` field names
  * the thrown error, which the execution-host file operations map back to a file-system code.
  * @param remote - name, message, and code of the error the execution-host function threw.
  * @returns the run failure the connection raises.
  */
-export function runFailure(remote: { readonly name: string; readonly message: string; readonly code?: string }): HarnessError {
-  return Object.assign(new HarnessError(remote.message, 'EXEC_HOST_RUN_FAILED'), { remote })
+export function runFailure(remote: { readonly name: string; readonly message: string; readonly code?: string }): KomovaError {
+  return Object.assign(new KomovaError(remote.message, 'EXEC_HOST_RUN_FAILED'), { remote })
 }
 
 /** A run confined by nothing: the stand-in runs a directory read, which only reads. */

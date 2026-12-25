@@ -3,14 +3,14 @@
 import { bindSubagentActivation, dropActivation } from './manager-internals.ts'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { carrierKeyOf } from '@deepseek-ai/dsh-scope'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError, type ReasoningEffortId } from '@komova/kmv-llm'
+import { carrierKeyOf } from '@komova/kmv-scope'
 import SubagentRuntime, {
   foldSubagentDescriptor,
   snapshotSubagentDescriptor,
@@ -25,9 +25,9 @@ import SubagentRuntime, {
   type SubagentRun,
   type SubagentRunEndInfo,
   type SubagentStartRequest,
-} from '@deepseek-ai/dsh-subagent'
-import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-subagent'
+import { type SessionId, type SessionEvent } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 
 function fakeParent(id = 'parent-1'): Agent {
   return { id: brandString<SessionId>(id) } as Agent
@@ -548,9 +548,9 @@ describe('SubagentRuntime', () => {
     expect(warnings.some(message => message.includes('<unrenderable thrown value>'))).toBe(true)
   })
 
-  it('SubagentError participates in the harness error taxonomy', () => {
+  it('SubagentError participates in Komova error taxonomy', () => {
     const error = new SubagentError('boom', 'NO_PROVIDER')
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(KomovaError)
     expect(error.name).toBe('SubagentError')
     expect(error.code).toBe('NO_PROVIDER')
   })

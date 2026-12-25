@@ -15,11 +15,11 @@ import {
   type TunnelRegistrationToken,
   type TunnelWorkerCommand,
   type TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 
 type RequestEvent = Extract<TunnelWorkerEvent, { type: 'share-rpc-request' }>
 
-async function harness() {
+async function komova() {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 })
   const sockets: WebSocket[] = []
   const wireFrames: Record<string, unknown>[] = []
@@ -103,7 +103,7 @@ async function harness() {
 
 describe('Gateway request correlation', () => {
   it('drops Alice’s late response after reconnect gives Bob the same Relay id', async () => {
-    const h = await harness()
+    const h = await komova()
     try {
       const oldSocket = await h.connect()
       const alice = await h.request(oldSocket, 'alice')
@@ -129,7 +129,7 @@ describe('Gateway request correlation', () => {
   })
 
   it('propagates Relay cancel and isolates id reuse on the same socket', async () => {
-    const h = await harness()
+    const h = await komova()
     try {
       const socket = await h.connect()
       const alice = await h.request(socket, 'alice')
@@ -147,7 +147,7 @@ describe('Gateway request correlation', () => {
   })
 
   it('cancels removed-share work without touching an equal id on another share', async () => {
-    const h = await harness()
+    const h = await komova()
     try {
       const first = await h.connect('share-a')
       const second = await h.connect('share-b')
@@ -174,14 +174,14 @@ describe('Gateway request correlation', () => {
   })
 
   it('drops a prior worker process response when its replacement receives the same share and id', async () => {
-    const old = await harness()
+    const old = await komova()
     let alice: RequestEvent
     try {
       alice = await old.request(await old.connect(), 'alice')
     } finally {
       await old.close()
     }
-    const replacement = await harness()
+    const replacement = await komova()
     try {
       const socket = await replacement.connect()
       const bob = await replacement.request(socket, 'bob')
@@ -197,7 +197,7 @@ describe('Gateway request correlation', () => {
   })
 
   it('requires matching token, share, and id without consuming the legitimate response', async () => {
-    const h = await harness()
+    const h = await komova()
     try {
       const socket = await h.connect()
       const alice = await h.request(socket, 'alice')

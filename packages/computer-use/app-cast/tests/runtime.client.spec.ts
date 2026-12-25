@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 /** Client capture subscription and dismissal without native pixels. */
-import type {} from '@deepseek-ai/dsh-app-cast/remote'
+import type {} from '@komova/kmv-app-cast/remote'
 import { afterEach, expect, test, vi } from 'vitest'
-import { RemoteMock, ok, openStream } from '@deepseek-ai/dsh-remote-mock'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { RemoteMock, ok, openStream } from '@komova/kmv-remote-mock'
+import { brandString } from '@komova/kmv-brand'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { SessionId } from '@komova/kmv-session/types'
 import { AppCastClient } from '../src/client/runtime.ts'
 import type { AppCastId, AppCastState } from '../src/types.ts'
 

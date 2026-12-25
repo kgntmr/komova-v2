@@ -3,56 +3,56 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/base/README.md
 /:
-  en: 21c1b63e74134d34
-  zh: 78c69828d5930a86
-/deepseek-ai-dsh-base:
-  en: 501b1b61d4739d2a
-  zh: 5faba14f2480be3b
-/deepseek-ai-dsh-base/summary:
-  en: 5c15f68a65aadc7d
-  zh: 7ac9ace622e161ae
-/deepseek-ai-dsh-base/table-of-contents:
+  en: 66b003e06713c565
+  zh: 272ab28d469b0bf0
+/komova-kmv-base:
+  en: 1b454d5a118b887c
+  zh: c293141270d7e846
+/komova-kmv-base/summary:
+  en: bc2fce26a0dfb03b
+  zh: c7347c2a494ae173
+/komova-kmv-base/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-base/use-this-package:
-  en: 4c0d7045f95ff79c
-  zh: 456bb24bd1d35db1
-/deepseek-ai-dsh-base/use-this-package/a-minimal-custom-profile:
-  en: 0f971f7ac7c09139
-  zh: ceb866da681c709c
-/deepseek-ai-dsh-base/use-this-package/what-you-get:
-  en: ec3ffe7e36aeed0f
-  zh: df83c3bc3ebfd100
-/deepseek-ai-dsh-base/use-this-package/shell-tools-per-platform:
+/komova-kmv-base/use-this-package:
+  en: dbefb855d4c39a4a
+  zh: 7883e852db4e3acf
+/komova-kmv-base/use-this-package/a-minimal-custom-profile:
+  en: 5b88c995b7b7a1a1
+  zh: 14f54467bdd027ec
+/komova-kmv-base/use-this-package/what-you-get:
+  en: 66f21f56db7416e6
+  zh: 0c3b2c902e061176
+/komova-kmv-base/use-this-package/shell-tools-per-platform:
   en: 2dce12f82d6ee955
   zh: d4599eb899a3cd88
-/deepseek-ai-dsh-base/use-this-package/changing-the-defaults:
-  en: a28ee430cc4d7e9e
-  zh: facaab74e9a5daeb
-/deepseek-ai-dsh-base/understand-the-implementation:
+/komova-kmv-base/use-this-package/changing-the-defaults:
+  en: 05e8f87ed57ebbaa
+  zh: 5e2e21ca1fe0a4f1
+/komova-kmv-base/understand-the-implementation:
   en: 094cfca8e26a0042
   zh: de435e3e38420c01
-/deepseek-ai-dsh-base/understand-the-implementation/composition-mechanics:
+/komova-kmv-base/understand-the-implementation/composition-mechanics:
   en: bf6267d845f3d5a4
   zh: b4178abe3f411a2e
-/deepseek-ai-dsh-base/understand-the-implementation/platform-gating:
-  en: 8c2444fa7b237783
-  zh: 82002a8b9ddf5942
-/deepseek-ai-dsh-base/understand-the-implementation/source-map:
+/komova-kmv-base/understand-the-implementation/platform-gating:
+  en: 4b98a70df4a51532
+  zh: e8d4e8fd7e6dc2ab
+/komova-kmv-base/understand-the-implementation/source-map:
   en: a8efda71d444155e
   zh: c8221593709fbb99
-/deepseek-ai-dsh-base/further-exploration:
-  en: 86807f7d86c8be46
-  zh: 5eecee1893dea022
-/deepseek-ai-dsh-base/model-experience:
+/komova-kmv-base/further-exploration:
+  en: c2ece0d4275ac565
+  zh: f7d97be75ea6780f
+/komova-kmv-base/model-experience:
   en: f6c4d2609b5f4bb6
   zh: 869a9565a133fb01
-/deepseek-ai-dsh-base/model-experience/kv-cache-effect:
+/komova-kmv-base/model-experience/kv-cache-effect:
   en: e6e907c99df7cd0a
   zh: f19f2f84a5f95177
-/deepseek-ai-dsh-base/known-limitations-and-deferred-work:
-  en: ce8558ab18184bf2
-  zh: 3b3fb98cf1bd4652
-/deepseek-ai-dsh-base/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-base/known-limitations-and-deferred-work:
+  en: 32dc14ede98e4ee3
+  zh: acb1f36779089faf
+/komova-kmv-base/known-limitations-and-deferred-work/dev-note:
   en: ca037cb236aa841a
   zh: e06f3899be43b572

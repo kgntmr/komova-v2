@@ -1,5 +1,5 @@
 import { memoryContext } from './context.ts'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { fixtureSession } from './fixtures.ts'
 /**
  * Property-based tests for the Session event log (the property-testing Agent Note).
@@ -12,11 +12,11 @@ import { fixtureSession } from './fixtures.ts'
 
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEventMap, SessionEventType, SurfaceIntent } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId , createMessage, createToolResultMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionEventMap, SessionEventType, SurfaceIntent } from '@komova/kmv-session'
+import { Session } from '@komova/kmv-session-store'
 
 // Each arbitrary supplies its own surface intent; `build` must not synthesize
 // one or the property would fail to exercise malformed fixture choices.

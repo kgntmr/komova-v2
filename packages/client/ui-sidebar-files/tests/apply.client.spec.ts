@@ -9,12 +9,12 @@
  * what makes a reload safe.
  */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { SidebarRightTabRegistry } from '@deepseek-ai/dsh-client-ui-sidebar-right/src/client/tab-registry.ts'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { ShortcutCommand } from '@komova/kmv-client-shortcuts/client'
+import { SidebarRightTabRegistry } from '@komova/kmv-client-ui-sidebar-right/src/client/tab-registry.ts'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { FILES_ID, FILES_KIND } from '../src/client/definition.tsx'
 import type { FilesInjected } from '../src/client/face.ts'
 import { apply, inject } from '../src/client/index.ts'
@@ -24,7 +24,7 @@ import { FileNavigator } from '../src/client/FileNavigator.tsx'
 import { FilesBody } from '../src/client/FilesBody.tsx'
 import { FilesTitle } from '../src/client/FilesTitle.tsx'
 import { NavigatorToggle } from '../src/client/NavigatorToggle.tsx'
-import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { createFilesStore } from '../src/client/store.ts'
 
 interface Recorded {
@@ -247,7 +247,7 @@ describe('ui-sidebar-files apply', () => {
     expect(definition?.title('sidebar://files')).toBe('type.label')
     expect(definition?.guide?.map(entry => [entry.order, entry.title(), entry.description?.()]))
       .toEqual([[10, 'guide.title', 'guide.description']])
-    expect(dictionaries.get('sidebarFiles')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
+    expect(dictionaries.get('sidebarFiles')).toEqual({ en })
     // The seat key is the implementation's id, not the kind: an extension may
     // take the kind over, and the seat must still find this body.
     expect(registered.map(entry => [entry.name, entry.key, entry.locale])).toEqual([

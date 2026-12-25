@@ -3,8 +3,8 @@ import { createServer } from 'node:http'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { FiberState } from '@deepseek-ai/cordis'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { FiberState } from '@komova/cordis'
+import { Komova } from '@komova/kmv-sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { z } from 'zod'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
@@ -42,15 +42,15 @@ async function fixture(test: TestContext) {
     { id: 'hmr', disabled: false },
     { insert: [{ id: 'fiber-status-observer', name: observer, config: { output: statusFile } }] },
   ]))
-  const harness = new DeepSeekHarness({
-    cwd: root, processCwd: root, dshHome: join(root, 'home'), model: 'deepseek-v4-pro', patches: [patch],
+  const komova = new Komova({
+    cwd: root, processCwd: root, kmvHome: join(root, 'home'), model: 'deepseek-v4-pro', patches: [patch],
     env: profileEnvironment(root, `http://127.0.0.1:${address.port}`),
   })
-  const abort = (): void => { void harness.close() }
+  const abort = (): void => { void komova.close() }
   test.signal.addEventListener('abort', abort, { once: true })
   test.onTestFinished(async () => {
     test.signal.removeEventListener('abort', abort)
-    try { await harness.close() }
+    try { await komova.close() }
     finally {
       await new Promise<void>((resolve, reject) => server.close((error) => {
         if (error === undefined) resolve()
@@ -62,12 +62,12 @@ async function fixture(test: TestContext) {
   /** Every recorded status change, oldest first. */
   const statuses = async () => (await readFile(statusFile, 'utf8')).split('\n').filter(line => line.length > 0)
     .map(line => statusSchema.parse(JSON.parse(line)))
-  return { root, harness, requests, statuses, profilePatch: join(root, 'home/profiles/sdk/cordis.patch.yml') }
+  return { root, komova, requests, statuses, profilePatch: join(root, 'home/profiles/sdk/cordis.patch.yml') }
 }
 
 it('applies a persona edit to a running Session without restarting a plugin', async (test) => {
-  const { harness, requests, statuses, profilePatch } = await fixture(test)
-  const session = harness.session('persona')
+  const { komova, requests, statuses, profilePatch } = await fixture(test)
+  const session = komova.session('persona')
   expect((await session.run('first')).finalResponse).toBe('done')
   const before = (await statuses()).length
 
@@ -84,8 +84,8 @@ it('applies a persona edit to a running Session without restarting a plugin', as
 })
 
 it('keeps the handshake and the Session while a sandbox policy edit reloads the working-directory service', async (test) => {
-  const { root, harness, statuses, profilePatch } = await fixture(test)
-  const session = harness.session('sandbox')
+  const { root, komova, statuses, profilePatch } = await fixture(test)
+  const session = komova.session('sandbox')
   expect((await session.run('first')).finalResponse).toBe('done')
   const cwd = await session.getWorkingDirectory()
   const before = (await statuses()).length
@@ -105,8 +105,8 @@ it('keeps the handshake and the Session while a sandbox policy edit reloads the 
 })
 
 it('applies identity, runtime-context and tool-order edits to a running Session without restarting a plugin', async (test) => {
-  const { harness, requests, statuses, profilePatch } = await fixture(test)
-  const session = harness.session('switches')
+  const { komova, requests, statuses, profilePatch } = await fixture(test)
+  const session = komova.session('switches')
   expect((await session.run('first')).finalResponse).toBe('done')
   const before = (await statuses()).length
   const firstTool = (): unknown => z.object({ name: z.string() }).parse(requests.at(-1)!.tools[0]).name
@@ -116,7 +116,7 @@ it('applies identity, runtime-context and tool-order edits to a running Session 
     '- id: system-prompt',
     '  config:',
     '    personaPrefix: You are a coding agent powered by the {{model}} model.',
-    '    includeHarnessIdentity: false',
+    '    includeKomovaIdentity: false',
     '    includeRuntimeContext: false',
     "    toolOrder: ['read', '<unlisted-tools>']",
     '',
@@ -127,7 +127,7 @@ it('applies identity, runtime-context and tool-order edits to a running Session 
     expect((await session.run('next')).finalResponse).toBe('done')
     return firstTool()
   }, { timeout: 30_000, interval: 250 }).toBe('read')
-  expect(requests.at(-1)!.system).toBe(`${requests[0]!.system}\n\nThe earlier instructions from harness:identity no longer apply.`)
+  expect(requests.at(-1)!.system).toBe(`${requests[0]!.system}\n\nThe earlier instructions from komova:identity no longer apply.`)
   const unloaded = (await statuses()).slice(before).filter(status => status.state === UNLOADING).map(status => status.name)
   for (const name of ['SystemPrompt', 'ToolsService', 'AgentLoop', 'sdk-jsonrpc-server']) expect(unloaded).not.toContain(name)
 })

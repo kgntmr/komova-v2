@@ -4,20 +4,20 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek'
-import { inlineImages } from '@deepseek-ai/dsh-llm-deepseek/src/images.ts'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createAssistantMessage, createToolResultMessage, createUserMessage, projectOffloadedImages, offloadedImageText, IMAGE_OFFLOAD_REQUIRED_CODE, LlmAdapter, LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { isReplacementSurfaceEvent, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import type { Agent } from '@komova/kmv-agent'
+import BasicCompactionEngine from '@komova/kmv-compaction-basic'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { ImageVariantId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import { resolveAdapterOptions } from '@komova/kmv-llm-deepseek'
+import { inlineImages } from '@komova/kmv-llm-deepseek/src/images.ts'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { createAssistantMessage, createToolResultMessage, createUserMessage, projectOffloadedImages, offloadedImageText, IMAGE_OFFLOAD_REQUIRED_CODE, LlmAdapter, LlmError, type ToolCallId } from '@komova/kmv-llm'
+import type { ContentBlock, GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import { isReplacementSurfaceEvent, type SessionId } from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session'
 import * as offload from '../src/index.ts'
 
 type ScriptEntry = StreamChunk[] | (() => never)
@@ -65,7 +65,7 @@ function offloadRequired(offloadImages: number): () => never {
   }
 }
 
-async function harness(adapter: ScriptedAdapter): Promise<Context> {
+async function komova(adapter: ScriptedAdapter): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   await mountAgentLoopTestDependencies(ctx)
@@ -108,9 +108,9 @@ function decisions(session: Session) {
   return session.snapshotEvents().filter(event => event.type === 'image/offload')
 }
 
-async function summaryHarness(script: ScriptEntry[]) {
+async function summaryKomova(script: ScriptEntry[]) {
   const adapter = new ScriptedAdapter(script)
-  const ctx = await harness(adapter)
+  const ctx = await komova(adapter)
   await ctx.plugin(TokenMeter)
   const compact = new BasicCompactionEngine(ctx, { auto: false, summarizationProvider: 'mock', summarizationModel: 'summary' })
   const agent = await ctx.agentLoop.create(brandString<SessionId>('summary-offload'), { provider: 'mock', model: 'mock' })
@@ -129,13 +129,13 @@ async function seedImages(agent: Agent, names: string[]) {
 
 describe('summary image offload', () => {
   it.each([new Error('summary failed'), new LlmError('no count', IMAGE_OFFLOAD_REQUIRED_CODE)])('delegates unhandled summary errors: %s', async (error) => {
-    const { ctx, agent } = await summaryHarness([])
+    const { ctx, agent } = await summaryKomova([])
     expect(ctx.waterfall('compaction/summary-error', { session: agent.session, sourceEventSeqs: [], error }, () => false)).toBe(false)
     expect(decisions(agent.session)).toEqual([])
   })
 
   it('recovers real summary image preparation with a tighter budget and fresh pricing', async () => {
-    const { compact, agent, adapter } = await summaryHarness([textResponse('answer'), textResponse('checkpoint')])
+    const { compact, agent, adapter } = await summaryKomova([textResponse('answer'), textResponse('checkpoint')])
     const span = await seedImages(agent, ['first', 'second'])
     adapter.serializeSummary = true
     const result = await compact.compactNow(agent, new AbortController().signal)
@@ -155,7 +155,7 @@ describe('summary image offload', () => {
   })
 
   it('offloads only the selected summary span and stops after exhausting its images', async () => {
-    const { compact, agent, adapter } = await summaryHarness([
+    const { compact, agent, adapter } = await summaryKomova([
       textResponse('before'), textResponse('selected'), textResponse('after'),
       offloadRequired(1), offloadRequired(1), offloadRequired(1),
     ])
@@ -175,7 +175,7 @@ describe('summary image offload', () => {
   })
 
   it('preserves omission when a subsequent summary failure is terminal', async () => {
-    const { compact, agent, adapter } = await summaryHarness([
+    const { compact, agent, adapter } = await summaryKomova([
       textResponse('answer'), offloadRequired(1), () => { throw new LlmError('provider outage', 'SERVER') },
     ])
     await seedImages(agent, ['first'])
@@ -188,7 +188,7 @@ describe('summary image offload', () => {
   it('does not record a decision after cancellation during a failed summary', async () => {
     const controller = new AbortController()
     const reason = new Error('cancel summary')
-    const { compact, agent, adapter } = await summaryHarness([
+    const { compact, agent, adapter } = await summaryKomova([
       textResponse('answer'), () => { controller.abort(reason); return offloadRequired(1)() },
     ])
     await seedImages(agent, ['first'])
@@ -198,7 +198,7 @@ describe('summary image offload', () => {
   })
 
   it('does not retry when cancellation follows a durable omission', async () => {
-    const { ctx, compact, agent, adapter } = await summaryHarness([textResponse('answer'), offloadRequired(1)])
+    const { ctx, compact, agent, adapter } = await summaryKomova([textResponse('answer'), offloadRequired(1)])
     await seedImages(agent, ['first'])
     const controller = new AbortController()
     const reason = new Error('cancel after offload')
@@ -209,7 +209,7 @@ describe('summary image offload', () => {
   })
 
   it('rejects a concurrently changed selection before recording omission', async () => {
-    const { compact, agent, adapter } = await summaryHarness([textResponse('answer')])
+    const { compact, agent, adapter } = await summaryKomova([textResponse('answer')])
     const selected = await seedImages(agent, ['first'])
     adapter.script.push(() => {
       agent.session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'replacement' }], source: { kind: 'user' } }), {
@@ -226,7 +226,7 @@ describe('summary image offload', () => {
 describe('compaction-image-offload', () => {
   it('cancelling at failed-attempt settlement preserves images for later turns', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(1), textResponse('continued')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-cancel-before-record'), { provider: 'mock', model: 'mock' })
     ctx.on('session/event', (session, event) => {
       if (session === agent.session && event.type === 'assistant/attempt') agent.cancel({ kind: 'user' })
@@ -247,7 +247,7 @@ describe('compaction-image-offload', () => {
 
   it('cancelling after an image omission stops retry and retains the committed selection', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(1), textResponse('continued')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-cancel-after-record'), { provider: 'mock', model: 'mock' })
     ctx.on('session/event', (session, event) => {
       if (session === agent.session && event.type === 'image/offload') agent.cancel({ kind: 'user' })
@@ -268,7 +268,7 @@ describe('compaction-image-offload', () => {
 
   it('logs one exact image selection and retries without replacing the message', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(2), textResponse('sent')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-required'), { provider: 'mock', model: 'mock' })
     const delegated: string[] = []
     ctx.on('agent/request-finish', ({ reason }, next) => {
@@ -306,7 +306,7 @@ describe('compaction-image-offload', () => {
 
   it('counts the adapter prefix in request order after a surface replacement', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(2), textResponse('sent')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-reordered'), { provider: 'mock', model: 'mock' })
     // An empty-content assistant node derives no message and carries no occurrence.
     agent.session.append('assistant/message', {
@@ -341,7 +341,7 @@ describe('compaction-image-offload', () => {
 
   it('offloads a tool-result image and leaves later images untouched', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(1), textResponse('sent')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-tool-result'), { provider: 'mock', model: 'mock' })
     const emptyCallId = brandString<ToolCallId>('empty')
     const callId = brandString<ToolCallId>('shot')
@@ -403,7 +403,7 @@ describe('compaction-image-offload', () => {
 
   it('advances across consecutive failures and preserves the first request snapshot', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(1), offloadRequired(1), textResponse('sent')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-repeat'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({
       content: [image('first'), image('second'), image('third')], source: { kind: 'user' },
@@ -442,7 +442,7 @@ describe('compaction-image-offload', () => {
     const adapter = new ScriptedAdapter([() => {
       throw new LlmError('provider outage', 'SERVER')
     }])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-other-failure'), { provider: 'mock', model: 'mock' })
     const delegated: string[] = []
     ctx.on('agent/request-finish', ({ reason }, next) => {
@@ -457,7 +457,7 @@ describe('compaction-image-offload', () => {
 
   it('delegates IMAGE_OFFLOAD_REQUIRED once nothing remains to offload', async () => {
     const adapter = new ScriptedAdapter([offloadRequired(1)])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('offload-exhausted'), { provider: 'mock', model: 'mock' })
     const delegated: string[] = []
     ctx.on('agent/request-finish', ({ reason }, next) => {

@@ -6,7 +6,7 @@
 
 本地下载和强更弹窗证据与生产后端联调、视觉验收、已安装应用升级分开记录。运行 [Desktop README](../README.zh.md) 中的命令可生成新的隔离报告。
 
-已安装应用验收可显式启用 `DSH_DESKTOP_UPDATE_JOURNAL_DIR`，使用安装目录树之外、两个版本共同保留的绝对路径。每个主进程将已安装版本、状态转换和人工操作标记刷新到单独的 JSONL 文件。原始诊断和请求数据被排除；存储错误会向上传播。单元与主入口测试覆盖日志记录；所选版本组合的结果通过[真实安装升级专项手测](#verification-installed)确认。
+已安装应用验收可显式启用 `KMV_DESKTOP_UPDATE_JOURNAL_DIR`，使用安装目录树之外、两个版本共同保留的绝对路径。每个主进程将已安装版本、状态转换和人工操作标记刷新到单独的 JSONL 文件。原始诊断和请求数据被排除；存储错误会向上传播。单元与主入口测试覆盖日志记录；所选版本组合的结果通过[真实安装升级专项手测](#verification-installed)确认。
 
 ## 目录
 
@@ -24,7 +24,7 @@
 
 产品行为与限制见[故障恢复与诊断](../docs/diagnostics/README.zh.md)。
 
-使用可丢弃的 profile、独立的 Electron `userData` 和实际打包客户端。构造最小本地组合包：`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`，需要执行代码时再加入插件模块，然后打成可本地安装的 `.tgz`。这些包会故意使应用出错，不得发布或安装到日常 profile。
+使用可丢弃的 profile、独立的 Electron `userData` 和实际打包客户端。构造最小本地组合包：`package.json` 的 `kmv.bundle.patch` 指向 `cordis.patch.yml`，需要执行代码时再加入插件模块，然后打成可本地安装的 `.tgz`。这些包会故意使应用出错，不得发布或安装到日常 profile。
 
 分别构造模块导入异常、插件初始化异常、`appReady` 后的异步异常，以及 Host 非零退出。用 patch 禁用 `agent`、`session`、`llm`、`tools` 提供者，检查服务缺失诊断。跨重启场景通过 `pluginManager` 选入该组合包，再重启同一 profile。运行期场景须实际观察客户端就绪；`appReady` 不代表窗口已经显示。
 
@@ -54,7 +54,7 @@ pnpm exec tsc -b apps/desktop/tsconfig.host.json
 apps/desktop/.desktop-build/targets/mac-arm64/electron/Electron.app/Contents/MacOS/Electron apps/desktop/tests/fixtures/update-overlay-visibility.mjs
 ```
 
-夹具使用独立 profile，在 `.desktop-build/qualification/update-overlay-*` 下写入 `result.json`。它检查可见和隐藏的父窗口、不创建原生子窗口、父窗口可见性通知后独立对照窗口仍保留焦点，以及销毁父窗口时的视图和输入清理。它不使用网络、产品登录或 dsh Host。这项验证覆盖窗内承载方式，不覆盖完整的首次登录或安装流程。
+夹具使用独立 profile，在 `.desktop-build/qualification/update-overlay-*` 下写入 `result.json`。它检查可见和隐藏的父窗口、不创建原生子窗口、父窗口可见性通知后独立对照窗口仍保留焦点，以及销毁父窗口时的视图和输入清理。它不使用网络、产品登录或 kmv Host。这项验证覆盖窗内承载方式，不覆盖完整的首次登录或安装流程。
 
 <a id="verification-interactive"></a>
 
@@ -73,7 +73,7 @@ Host、客户端与 Desktop 产物构建完成后，在 Windows 仓库根目录�
 ### 准备本轮验证
 
 1. 记录平台、架构、源码版本、起始版本、目标版本和预期行为。安装测试使用允许升级的版本组合；相同或更低版本用于拒绝更新的测试。已有构建和产物获取方式见[打包指南](../packaging/README.zh.md)。
-2. 确认本轮影响的安装和数据范围。优先使用专用系统账户或虚拟机，或具有独立身份和数据路径的测试应用；只复制应用目录不能隔离安装注册信息或用户数据。记录实际应用、用户数据、Harness home 和更新缓存路径；两个版本必须使用同一份测试数据。测试分发 URL 本身也不提供这种隔离。替换前保留已有安装和数据。
+2. 确认本轮影响的安装和数据范围。优先使用专用系统账户或虚拟机，或具有独立身份和数据路径的测试应用；只复制应用目录不能隔离安装注册信息或用户数据。记录实际应用、用户数据、Komova home 和更新缓存路径；两个版本必须使用同一份测试数据。测试分发 URL 本身也不提供这种隔离。替换前保留已有安装和数据。
 3. 改变更新源之前，先启动起始版本并确认工作区可用。创建可辨认的测试会话和设置，供升级后核对。保存原更新配置，记录清理缓存等仅为测试进行的改动。
 
 ### 将应用指向本地更新源

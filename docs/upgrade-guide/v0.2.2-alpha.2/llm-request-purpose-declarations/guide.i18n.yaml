@@ -6,11 +6,11 @@
   en: 0a5cfa851101f3e9
   zh: 1c8e0e437718d4e2
 /declare-auxiliary-llm-request-purposes:
-  en: 5d5e1b6cb5b9c95e
-  zh: 11cf31babb07da28
+  en: d53fc721c4e914d9
+  zh: fa29e01ec3f44704
 /declare-auxiliary-llm-request-purposes/change:
-  en: 0682a43eb52792fd
-  zh: 954b186cc66fdb08
+  en: e42efa65f1022797
+  zh: 6c14d2f462d67b9b
 /declare-auxiliary-llm-request-purposes/migration:
-  en: eae671d1e185ecbf
-  zh: c042a276a1a7ad17
+  en: 60e8a58c8696beed
+  zh: 987ce6449a938cdb

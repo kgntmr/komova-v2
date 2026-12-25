@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from komova import Komova
 
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "examples/goal.py"
@@ -67,17 +67,17 @@ for line in sys.stdin:
         raise AssertionError(method)
 ''', encoding="utf-8")
     example = runpy.run_path(str(_EXAMPLE))
-    harnesses: list[DeepSeekHarness] = []
+    komovaes: list[Komova] = []
 
-    def configured_harness(**options: object) -> DeepSeekHarness:
-        harness = DeepSeekHarness(
+    def configured_komova(**options: object) -> Komova:
+        komova = Komova(
             **options, _launch_args=(sys.executable, str(peer), pending, str(observed)),
             initialize_timeout_seconds=10, shutdown_timeout_seconds=10,
         )
-        harnesses.append(harness)
-        return harness
+        komovaes.append(komova)
+        return komova
 
-    monkeypatch.setitem(example["main"].__globals__, "DeepSeekHarness", configured_harness)
+    monkeypatch.setitem(example["main"].__globals__, "Komova", configured_komova)
     if pending == "interrupt":
         entered = threading.Event()
         display = example["display"]
@@ -96,7 +96,7 @@ for line in sys.stdin:
         monkeypatch.setitem(example["main"].__globals__, "display", observe)
         monkeypatch.setitem(example["main"].__globals__, "ThreadPoolExecutor", InterruptedExecutor)
     timeout = "1" if pending in {"command", "activity"} else "10"
-    monkeypatch.setattr(sys, "argv", [str(_EXAMPLE), "--dsh-home", str(tmp_path / "home"),
+    monkeypatch.setattr(sys, "argv", [str(_EXAMPLE), "--kmv-home", str(tmp_path / "home"),
                                      "--workspace", str(tmp_path), "--timeout-seconds", timeout, "Finish this task"])
     with ThreadPoolExecutor(max_workers=1) as workers:
         execution = workers.submit(example["main"])
@@ -113,10 +113,10 @@ for line in sys.stdin:
             else:
                 execution.result(timeout=30)
         finally:
-            for harness in harnesses:
-                harness.close()
-    [harness] = harnesses
-    assert harness.client._proc is None
+            for komova in komovaes:
+                komova.close()
+    [komova] = komovaes
+    assert komova.client._proc is None
     frames = [json.loads(line) for line in observed.read_text(encoding="utf-8").splitlines()]
     assert [frame["method"] for frame in frames] == ["initialize", "session/query", "shutdown"]
     if pending == "complete":
@@ -130,7 +130,7 @@ def test_goal_example_rejects_unbounded_or_nonpositive_timeout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], timeout: str,
 ) -> None:
     example = runpy.run_path(str(_EXAMPLE))
-    monkeypatch.setattr(sys, "argv", [str(_EXAMPLE), "--dsh-home", str(tmp_path / "home"),
+    monkeypatch.setattr(sys, "argv", [str(_EXAMPLE), "--kmv-home", str(tmp_path / "home"),
                                      f"--timeout-seconds={timeout}", "Finish this task"])
     with pytest.raises(SystemExit) as error:
         example["main"]()

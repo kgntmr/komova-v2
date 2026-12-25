@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-subagent-tool-owned-communication.md
 /agent-note-subagent-tools-own-communication-guidance:
-  en: 0bd031aa81fbc18d
-  zh: c530e980826698ed
+  en: 4d30f7f24bbc6886
+  zh: 7135a52866cf3dfa
 /agent-note-subagent-tools-own-communication-guidance/problem:
   en: ac391b569d2bc7e9
   zh: a95f613aa2b330b8
 /agent-note-subagent-tools-own-communication-guidance/decision:
-  en: d83310e85ffcb3cf
-  zh: eb1f069948399d93
+  en: 3926e56daafa67a4
+  zh: 382bf483b7700770
 /agent-note-subagent-tools-own-communication-guidance/alternatives-considered:
   en: c55d44c6414e0c4c
   zh: 9fa2ab31843e259b

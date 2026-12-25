@@ -17,7 +17,7 @@ Session 的目录在其生命周期内会移动：`enter_worktree`、`exit_workt
 **每个引用从写下时起就携带绝对路径。**读取方不再推断引用写下时所在的目录。
 
 - `ui:deliverable-file-references` 指引要求模型为 Markdown 链接与图片的目标使用绝对路径。
-- `fileAddressFor` 把绝对路径写进 `dsh-resource://file/session/…` 地址：绝对路径原样保留，相对路径与调用方已知的目录拼接。已打开的 tab 在其存续期间只指向一个文件。
+- `fileAddressFor` 把绝对路径写进 `kmv-resource://file/session/…` 地址：绝对路径原样保留，相对路径与调用方已知的目录拼接。已打开的 tab 在其存续期间只指向一个文件。
 - 从 `@` 列表选中的文件或文件夹写成绝对路径的 mention。Desktop 中拖入或粘贴的文件保留 shell 报告的绝对路径。
 - 仍然到达 Client 的相对路径按 Session 的当前目录解析：模型未遵循指引写下的、在 `@` 之后手打的，或在本决策之前写下的。链接、图片与右键菜单动作共用这一基准目录。
 

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-translator",
+  "name": "@komova/kmv-experimental-translator",
   "description": "Machine translation with reusable Session results",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/translator"
   },
   "type": "module",
@@ -37,43 +37,43 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-auxiliary-model": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-timeout": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-data": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-auxiliary-model": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-launch-environment": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-session-log-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-query-sqlite": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-auxiliary-model": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-timeout": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-data": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-persistence": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-launch-environment": "workspace:*",
+    "@komova/kmv-llm-deepseek-api-key": "workspace:*",
+    "@komova/kmv-llm-komova-account": "workspace:*",
+    "@komova/kmv-komova-account": "workspace:*",
+    "@komova/kmv-deepseek-llm-api-extensions": "workspace:*",
+    "@komova/kmv-session-log-deepseek": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-session-query-sqlite": "workspace:*",
+    "@komova/kmv-komova-auth": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-auxiliary-model": "workspace:*"
   }
 }

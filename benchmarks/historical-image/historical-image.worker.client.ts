@@ -1,12 +1,12 @@
 /** Compiled worker for decoding one stored Conversation image through the production Client Session. */
 
 import { performance } from 'node:perf_hooks'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import type { SessionRemote } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionAttachmentValue } from '@deepseek-ai/dsh-api-session-controller/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ImageAttachmentRef } from '@komova/kmv-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import type { SessionRemote } from '@komova/kmv-api-session-controller/client'
+import type { SessionAttachmentValue } from '@komova/kmv-api-session-controller/types'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session/types'
 // The Client Session class has no plain-Node export; only this adapter is bundled.
 import { Session } from '../../packages/api/session-controller/src/client/sessions/session.ts'
 import type { SessionRemotes } from '../../packages/api/session-controller/src/client/sessions/remotes.ts'
@@ -90,8 +90,8 @@ function positiveInteger(value: string | undefined, name: string): number {
 }
 
 assertBuiltBenchmarkRuntime(import.meta.url, {
-  '@deepseek-ai/dsh-util-crypto': import.meta.resolve('@deepseek-ai/dsh-util-crypto'),
-  '@deepseek-ai/dsh-util-workspace-path': import.meta.resolve('@deepseek-ai/dsh-util-workspace-path'),
+  '@komova/kmv-util-crypto': import.meta.resolve('@komova/kmv-util-crypto'),
+  '@komova/kmv-util-workspace-path': import.meta.resolve('@komova/kmv-util-workspace-path'),
 })
 const [bytesArgument, samplesArgument] = process.argv.slice(2)
 const bytes = positiveInteger(bytesArgument, 'bytes')

@@ -54,7 +54,7 @@ internal sealed class WindowFeedback
             if (Hint != null && HintSource != null) return Hint;
             Hint = new WindowHint(onHintSwap);
             HintSource = new HwndSource(
-                new HwndSourceParameters("DSH window hint")
+                new HwndSourceParameters("Komova window hint")
                 {
                     WindowStyle = unchecked((int)0x80000000),
                     ExtendedWindowStyle = 0x08000000 | 0x80 | 0x20,
@@ -98,7 +98,7 @@ internal sealed class WindowFeedback
             Pointer = new FeedbackPointer();
             PointerRoot.Children.Add(Pointer);
             PointerSource = new HwndSource(
-                new HwndSourceParameters("DSH window pointer")
+                new HwndSourceParameters("Komova window pointer")
                 {
                     WindowStyle = unchecked((int)0x80000000),
                     ExtendedWindowStyle = 0x08000000 | 0x80 | 0x20,

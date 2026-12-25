@@ -13,7 +13,7 @@ The built-in `ui-cua` entry now defaults `enabled` to `true`; the plugin loads o
 
 ## Migration
 
-1. To keep computer use off in a profile, set the switch in that profile's `cordis.patch.yml` or in `$DSH_HOME/cordis.patch.yml`:
+1. To keep computer use off in a profile, set the switch in that profile's `cordis.patch.yml` or in `$KMV_HOME/cordis.patch.yml`:
 
    ```yaml
    - id: ui-cua
@@ -22,4 +22,4 @@ The built-in `ui-cua` entry now defaults `enabled` to `true`; the plugin loads o
    ```
 
 2. Or turn off **Computer use** under **Plugins → Built-in plugin settings**, which records the same value in the active profile.
-3. Restart DSH and confirm the **Computer use** switch is off and the model receives no `cua` or `cua_run_code` tools.
+3. Restart Komova and confirm the **Computer use** switch is off and the model receives no `cua` or `cua_run_code` tools.

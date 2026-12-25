@@ -1,23 +1,23 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-workspace'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session } from '@komova/kmv-session'
+import type {} from '@komova/kmv-workspace'
 import { describe, expect, it } from 'vitest'
 import { ArchivedSessionGate } from '../src/archived-session-gate.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-interface Harness {
+interface Komova {
   ctx: Context
   archived: SessionId[]
 }
 
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -61,7 +61,7 @@ const proposed = (ctx: Context, agent: Agent) => ctx.waterfall(
 
 describe('Archived-session gate', () => {
   it('rejects a proposed step for an archived session and lets others through', async () => {
-    const { ctx, archived } = await harness()
+    const { ctx, archived } = await komova()
     const hidden = await liveAgent(ctx, await createLiveSession(ctx, { id: brandString<SessionId>('hidden') }))
     const visible = await liveAgent(ctx, await createLiveSession(ctx, { id: brandString<SessionId>('visible') }))
     archived.push(hidden.id)
@@ -72,7 +72,7 @@ describe('Archived-session gate', () => {
   })
 
   it('rejects steps of subagent descendants of an archived session, at any depth, but not of its forks', async () => {
-    const { ctx, archived } = await harness()
+    const { ctx, archived } = await komova()
     const root = await liveAgent(ctx, await createLiveSession(ctx, { id: brandString<SessionId>('archived-root') }))
     const child = await liveAgent(ctx, await createLiveSession(ctx, {
       id: brandString<SessionId>('woken-child'),
@@ -104,7 +104,7 @@ describe('Archived-session gate', () => {
   })
 
   it('terminates on a damaged lineage that loops', async () => {
-    const { ctx, archived } = await harness()
+    const { ctx, archived } = await komova()
     const first = await createLiveSession(ctx, { id: brandString<SessionId>('gate-loop-a'), meta: { parentSession: brandString<SessionId>('gate-loop-b'), origin: 'subagent' } })
     const second = await createLiveSession(ctx, { id: brandString<SessionId>('gate-loop-b'), meta: { parentSession: first.id, origin: 'subagent' } })
     const agent = await liveAgent(ctx, first)

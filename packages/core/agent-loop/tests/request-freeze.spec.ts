@@ -1,26 +1,26 @@
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
+import { modelSelectionProjectionDefinition } from '@komova/kmv-agent'
 /** Request immutability through the real loop, including adopted restore graphs. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import * as values from '@deepseek-ai/dsh-util-values'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import type { Agent } from '@komova/kmv-agent'
+import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@komova/kmv-agent-loop-testkit'
+import LlmRuntime from '@komova/kmv-llm'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionStore from '@komova/kmv-session-store'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import ToolRuntime from '@komova/kmv-tools'
+import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@komova/kmv-llm'
+import type { GenerateOptions, ToolSchema } from '@komova/kmv-llm'
+import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import * as values from '@komova/kmv-util-values'
 import { inboxProjectionDefinition } from '../src/inbox.ts'
 import { ReactLoopAgent } from '../src/agent.ts'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -33,7 +33,7 @@ afterEach(async () => {
 })
 
 /** The AgentLoop prerequisites over the Memory provider, whose decoded-log replay adopts the restored event graph without copying. */
-async function harness(adapter?: MockAdapter): Promise<{ ctx: Context; loopCtx: Context }> {
+async function komova(adapter?: MockAdapter): Promise<{ ctx: Context; loopCtx: Context }> {
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await ctx.plugin(LlmRuntime)
@@ -62,7 +62,7 @@ function expectFrozen(value: unknown): void {
 
 describe('loop-owned request freezing', () => {
   it('adopts restored identities, freezes nested messages at dispatch, and leaves event wrappers mutable', async () => {
-    const { ctx, loopCtx } = await harness(new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three'), textResponse('four')]))
+    const { ctx, loopCtx } = await komova(new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three'), textResponse('four')]))
     const id = brandString<SessionId>('restored-freeze')
     const seed = await createUnpublishedSession(ctx, { id })
     seed.append('user/message', createUserMessage({
@@ -160,7 +160,7 @@ describe('loop-owned request freezing', () => {
   })
 
   it('retries freezing an identity whose previous traversal failed', async () => {
-    const { ctx } = await harness(new MockAdapter([textResponse('done')]))
+    const { ctx } = await komova(new MockAdapter([textResponse('done')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('freeze-failure'), { provider: 'mock', model: 'mock' })
     const message = agent.session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'history' }], source: { kind: 'user' },
@@ -187,7 +187,7 @@ describe('loop-owned request freezing', () => {
 
   it.each([true, false])('freezes each local header with an adapter present: %s', async (registered) => {
     const adapter = registered ? new MockAdapter([textResponse('one'), textResponse('two')]) : undefined
-    const { ctx } = await harness(adapter)
+    const { ctx } = await komova(adapter)
     const schemas: ToolSchema[][] = []
     const stops: string[][] = []
     ctx.systemPrompt.tools(() => {
@@ -229,7 +229,7 @@ describe('loop-owned request freezing', () => {
   })
 
   it('keeps the live request signal mutable and observes cancellation after dispatch', async () => {
-    const { ctx } = await harness(new MockAdapter(['hang']))
+    const { ctx } = await komova(new MockAdapter(['hang']))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('cancel-freeze'), { provider: 'mock', model: 'mock' })
     const started = Promise.withResolvers<GenerateOptions>()
     ctx.on('llm/stream', (request, next) => { started.resolve(request); return next() })

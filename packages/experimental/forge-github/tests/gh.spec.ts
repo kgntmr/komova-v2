@@ -25,7 +25,7 @@ async function asOnWindows(): Promise<void> {
 }
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-forge-gh-'))
+  root = await mkdtemp(join(tmpdir(), 'kmv-forge-gh-'))
 })
 
 afterEach(async () => {
@@ -57,7 +57,7 @@ async function fakeGh(): Promise<string> {
 describe.skipIf(process.platform === 'win32')('gh runner', () => {
   it('delivers review JSON through stdin without interpreting shell syntax', async () => {
     const run = ghRunner({ ghCommand: await fakeGh(), timeoutMs: 5_000, maxOutputBytes: 10_000 })
-    const body = JSON.stringify({ body: 'Check `$(secret)`\n检查边界' })
+    const body = JSON.stringify({ body: 'Check `$(secret)`\nChecks边界' })
     await expect(run(['input'], new AbortController().signal, body)).resolves.toEqual({ exitCode: 0, stdout: body, stderr: '' })
   })
 
@@ -122,13 +122,13 @@ describe.skipIf(process.platform === 'win32')('gh runner', () => {
   })
 
   it('reports a bare name whose file on PATH lacks the execute permission as a failed start, not as missing', async () => {
-    await writeFile(join(root, 'dsh-forge-github-spec-plain-gh'), '')
+    await writeFile(join(root, 'kmv-forge-github-spec-plain-gh'), '')
     vi.stubEnv('PATH', `${root}:/usr/bin:/bin`)
 
-    const refused = ghRunner({ ghCommand: 'dsh-forge-github-spec-plain-gh', timeoutMs: 5_000, maxOutputBytes: 1_000 })(['auth', 'status'], new AbortController().signal)
+    const refused = ghRunner({ ghCommand: 'kmv-forge-github-spec-plain-gh', timeoutMs: 5_000, maxOutputBytes: 1_000 })(['auth', 'status'], new AbortController().signal)
 
     await expect(refused).rejects.not.toBeInstanceOf(GhMissingError)
-    await expect(refused).rejects.toThrow('gh could not start: spawn dsh-forge-github-spec-plain-gh EACCES')
+    await expect(refused).rejects.toThrow('gh could not start: spawn kmv-forge-github-spec-plain-gh EACCES')
   })
 })
 
@@ -213,7 +213,7 @@ describe('gh runner missing tool on Windows', () => {
   const signal = new AbortController().signal
 
   it.each([
-    ['a bare name', (): string => 'dsh-forge-github-spec-absent-gh'],
+    ['a bare name', (): string => 'kmv-forge-github-spec-absent-gh'],
     ['a path', (): string => join(root, 'absent-gh')],
   ])('reports %s that names no file as missing before any process starts', async (_, command) => {
     await asOnWindows()

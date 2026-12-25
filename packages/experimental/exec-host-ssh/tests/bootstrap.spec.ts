@@ -27,7 +27,7 @@ interface Metadata {
 const metadata: Metadata = {
   version: '1.2.3-test', protocol: { major: 1, minor: 0 }, capabilities: [], node: '^24.22.3 || >=26.13.1',
 }
-const banner = (value: object): string => `// dsh-exec-host-daemon ${JSON.stringify(value)}\n`
+const banner = (value: object): string => `// kmv-exec-host-daemon ${JSON.stringify(value)}\n`
 const artifact = (value: Metadata): string => `${banner(value)}throw new Error('daemon source must never execute during bootstrap')\n`
 const digestOf = (source: string | Uint8Array): string => createHash('sha256').update(source).digest('hex')
 const bundleOf = (value: Metadata): DaemonBundle => {
@@ -92,7 +92,7 @@ describe('SSH daemon bootstrap', () => {
   }
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(join(tmpdir(), 'dsh-bootstrap-'))
+    root = await fs.mkdtemp(join(tmpdir(), 'kmv-bootstrap-'))
     destination = { cwd: root, path: destinationPath(join(root, 'bin')) }
     // The host test runner may use an older engine; only remote version fixtures change.
     const preload = join(root, 'supported.cjs')
@@ -129,7 +129,7 @@ describe('SSH daemon bootstrap', () => {
     await fs.appendFile(join(root, 'supported.cjs'), `require('node:os').homedir = () => ${JSON.stringify(root)};\n`)
     const remote = { ...settings, host: config.host, node: config.node }
     const { daemonPath: destination } = await bootstrapDaemon(run, remote, bundle, release, active())
-    expect(destination).toBe(join(root, '.cache', 'dsh', 'daemon', 'daemon-1.js'))
+    expect(destination).toBe(join(root, '.cache', 'kmv', 'daemon', 'daemon-1.js'))
     expect(await fs.readFile(destination, 'utf8')).toBe(bundle.source)
   })
 
@@ -142,7 +142,7 @@ describe('SSH daemon bootstrap', () => {
       await bootstrapDaemon(run, remote, first, release, active()), await bootstrapDaemon(run, remote, second, release, active()),
     ]
     expect([older, newer]).toEqual([
-      join(root, '.cache', 'dsh', 'daemon', 'daemon-1.js'), join(root, '.cache', 'dsh', 'daemon', 'daemon-2.js'),
+      join(root, '.cache', 'kmv', 'daemon', 'daemon-1.js'), join(root, '.cache', 'kmv', 'daemon', 'daemon-2.js'),
     ])
     expect(await fs.readFile(older, 'utf8')).toBe(first.source)
     expect(await fs.readFile(newer, 'utf8')).toBe(second.source)
@@ -158,7 +158,7 @@ describe('SSH daemon bootstrap', () => {
       { version: '0.9.0', protocol: { major: 1, minor: 0 } },
       // A patch difference is not an upgrade: the installed daemon keeps running.
       { version: '1.2.4-test', protocol: { major: 1, minor: 0 } },
-      // A newer minor covers the capabilities this release requires, so a rolled-back Harness still works.
+      // A newer minor covers the capabilities this release requires, so a rolled-back Komova still works.
       { version: '1.3.0', protocol: { major: 1, minor: 1 }, capabilities: ['later'] },
     ]
     for (const value of installed) {
@@ -204,11 +204,11 @@ describe('SSH daemon bootstrap', () => {
     [
       'an older', bundleOf({ ...metadata, version: '2.0.0', protocol: { major: 2, minor: 0 } }),
       { version: '1.0.0', protocol: { major: 1, minor: 7 }, capabilities: [] }, 'provides no capabilities',
-      'Upgrade the Harness that installed this daemon to protocol 2',
+      'Upgrade Komova that installed this daemon to protocol 2',
     ],
     [
       'a newer', bundle, { version: '2.0.0', protocol: { major: 2, minor: 0 }, capabilities: ['later'] }, 'provides capabilities later',
-      'Upgrade this Harness to one that speaks protocol 2',
+      'Upgrade this Komova instance to one that speaks protocol 2',
     ],
   ])('refuses %s protocol major without replacing the file', async (_name, local, existing, provided, action) => {
     const source = await publish(existing)
@@ -233,12 +233,12 @@ describe('SSH daemon bootstrap', () => {
   it('refuses the single-integer protocol daemon of an earlier release at a shared daemonPath without replacing it', async () => {
     await fs.mkdir(join(root, "daemon folder's path"))
     // The banner of release 0.2.3-alpha.3, which installs at `daemon.js` and speaks protocol 3.
-    const source = `// dsh-environment-daemon ${JSON.stringify({ version: '0.2.3-alpha.3', protocol: 3, node: metadata.node })}\nprocess.exit(99)\n`
+    const source = `// kmv-environment-daemon ${JSON.stringify({ version: '0.2.3-alpha.3', protocol: 3, node: metadata.node })}\nprocess.exit(99)\n`
     await fs.writeFile(config.daemonPath, source)
     const refusal = bootstrapDaemon(run, config, bundle, release, active())
     await expect(refusal).rejects.toMatchObject({ name: 'SshExecHostError', code: 'EXEC_HOST_DAEMON_UPGRADE_REQUIRED' })
     await expect(refusal).rejects.toThrow(
-      `SSH daemon bootstrap on test-box: ${config.daemonPath} holds daemon version 0.2.3-alpha.3 speaking single-integer protocol 3, which releases before protocol 1.0 use; this Harness speaks protocol 1.0 and never replaces it. Upgrade the Harness that installed it to a release that speaks protocol 1, or configure a distinct daemonPath for each Harness; remove the file after inspection only when no Harness uses it.`,
+      `SSH daemon bootstrap on test-box: ${config.daemonPath} holds daemon version 0.2.3-alpha.3 speaking single-integer protocol 3, which releases before protocol 1.0 use; this Komova instance speaks protocol 1.0 and never replaces it. Upgrade Komova that installed it to a release that speaks protocol 1, or configure a distinct daemonPath for each Komova instance; remove the file after inspection only when no Komova instance uses it.`,
     )
     expect(calls.map(call => call.input)).toEqual([undefined])
     expect(await fs.readFile(config.daemonPath, 'utf8')).toBe(source)
@@ -280,7 +280,7 @@ describe('SSH daemon bootstrap', () => {
   })
 
   it('refuses to execute bytes replaced after bootstrap', async () => {
-    const executableSource = `// dsh-exec-host-daemon ${JSON.stringify(metadata)}\nprocess.stdout.write('original')\n`
+    const executableSource = `// kmv-exec-host-daemon ${JSON.stringify(metadata)}\nprocess.stdout.write('original')\n`
     const executableBundle = { ...bundle, source: executableSource, digest: digestOf(executableSource) }
     await bootstrapDaemon(run, config, executableBundle, release, active())
     const command = remoteCommand({ ...config, digest: executableBundle.digest, ripgrep: undefined })
@@ -313,8 +313,8 @@ describe('SSH daemon bootstrap', () => {
     ['an empty capability name', banner({ ...metadata, capabilities: ['later', ''] })],
     ['a repeated capability name', banner({ ...metadata, capabilities: ['later', 'later'] })],
     ['a missing version', banner({ ...metadata, version: '' })],
-    ['invalid JSON', '// dsh-exec-host-daemon {\n'],
-    ['missing metadata line ending', `// dsh-exec-host-daemon ${JSON.stringify(metadata)}`],
+    ['invalid JSON', '// kmv-exec-host-daemon {\n'],
+    ['missing metadata line ending', `// kmv-exec-host-daemon ${JSON.stringify(metadata)}`],
   ])('preserves a preexisting daemon with %s', async (_name, existing) => {
     await fs.mkdir(join(root, "daemon folder's path"))
     await fs.writeFile(config.daemonPath, existing)
@@ -797,11 +797,11 @@ fs.openSync = function(file, ...args) {
 
   it.each([
     'unrecognized\n',
-    '// dsh-exec-host-daemon {\n',
+    '// kmv-exec-host-daemon {\n',
     banner({ ...metadata, protocol: 1 }),
     banner({ ...metadata, capabilities: ['later', 'later'] }),
-    `// dsh-exec-host-daemon ${JSON.stringify(metadata)}`,
-    `// dsh-exec-host-daemon ${' '.repeat(4097)}\n`,
+    `// kmv-exec-host-daemon ${JSON.stringify(metadata)}`,
+    `// kmv-exec-host-daemon ${' '.repeat(4097)}\n`,
   ])('rejects a missing or invalid local daemon banner', async (invalid) => {
     vi.spyOn(fs, 'readFile').mockResolvedValueOnce(invalid)
     await expect(loadDaemon()).rejects.toMatchObject({ code: 'EXEC_HOST_SSH_BOOTSTRAP_FAILED' })

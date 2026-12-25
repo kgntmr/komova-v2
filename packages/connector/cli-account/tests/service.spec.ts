@@ -1,14 +1,14 @@
 /** `ctx.cliAccounts` registers a plugin's CLI and account in one call and withdraws both when that plugin unloads. */
-import { Context } from '@deepseek-ai/cordis'
-import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountEntry } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt, { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@komova/cordis'
+import ConnectorAccounts from '@komova/kmv-client-ui-connector-account'
+import type { ConnectorAccountEntry } from '@komova/kmv-client-ui-connector-account/types'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt, { renderContextSections } from '@komova/kmv-system-prompt'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cliPathContextText } from '../src/context.ts'
 import CliAccounts, { type CliAccountHandle, type CliAccountRegistration } from '../src/index.ts'
-import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './harness.ts'
+import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './komova.ts'
 
 interface Account { readonly state: 'unchecked' | 'not-installed' | 'signed-out' | 'signed-in' }
 type Kind = 'check' | 'connect'
@@ -17,7 +17,6 @@ type Command = 'status' | 'login'
 
 const DICTIONARIES = {
   en: { title: 'Fixture account', hint: 'Shared with the terminal.', connect: 'Connect', connected: 'Connected', disconnected: 'Not connected', failed: 'Sign in from a terminal.' },
-  zh: { title: '演示账号', hint: '与终端共用。', connect: '连接', connected: '已连接', disconnected: '未连接', failed: '请在终端登录。' },
 }
 type Key = keyof typeof DICTIONARIES.en
 type Registration = CliAccountRegistration<Account, Kind, Phase, Command, Key>
@@ -28,7 +27,7 @@ const CLI = { product: 'Fixture', program: PROGRAM, executable: EXECUTABLE }
 const CLI_CONTEXT = { name: 'fixture:cli', text: cliPathContextText(CLI, process.platform) }
 
 /** One dictionary key as the page receives it. */
-const both = (key: Key) => ({ en: DICTIONARIES.en[key], zh: DICTIONARIES.zh[key] })
+const both = (key: Key) => ({ en: DICTIONARIES.en[key] })
 
 const COPY = { title: both('title'), hint: both('hint'), activation: { title: both('title'), body: both('hint'), connect: both('connect') } }
 const CONNECTED = { phase: 'connected', status: both('connected'), buttons: [], notes: [] }

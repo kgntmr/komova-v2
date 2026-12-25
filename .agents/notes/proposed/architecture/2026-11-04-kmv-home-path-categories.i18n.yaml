@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for 2026-11-04-kmv-home-path-categories.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-04-kmv-home-path-categories.md
+/agent-note-komova-home-path-categories:
+  en: 8f6cb649bba98bbf
+  zh: d10b4ea561b529e0
+/agent-note-komova-home-path-categories/problem:
+  en: f580fda912815484
+  zh: d5c9172995d96a80
+/agent-note-komova-home-path-categories/proposal:
+  en: 52e00e8c845dc106
+  zh: 0b00c672814e1021
+/agent-note-komova-home-path-categories/proposal/path-helper:
+  en: da4340d992004036
+  zh: c21ba5df3b0e80c6
+/agent-note-komova-home-path-categories/proposal/conventional-top-level-entries:
+  en: b4c577f7fdd43261
+  zh: 5787c0952f76cdad
+/agent-note-komova-home-path-categories/proposal/other-existing-entries:
+  en: 4602b395d1b58ddb
+  zh: b20fdd3908b2f4ab
+/agent-note-komova-home-path-categories/proposal/outside-the-home:
+  en: 00ec34fce5bbdc9e
+  zh: f13125f7c019b038
+/agent-note-komova-home-path-categories/alternatives-considered:
+  en: 09a30c8a777c465a
+  zh: df7965db5cb8f3b9
+/agent-note-komova-home-path-categories/acceptance-criteria:
+  en: 63597e4080fec999
+  zh: 2d8373eac3847c11
+/agent-note-komova-home-path-categories/risks:
+  en: aa70b3a0243a1853
+  zh: 64c74b62d3a42472

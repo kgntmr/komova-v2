@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/instruction-home-override/guide.md
 /:
-  en: 7081d888aedd32d2
-  zh: 167263e5e4e514cc
-/instruction-loading-resolves-one-harness-home:
-  en: b308584aa55910bd
-  zh: 910cc6b2b7f9b3ea
-/instruction-loading-resolves-one-harness-home/change:
-  en: afd003587be927b4
-  zh: 15dcd2ec55a5c968
-/instruction-loading-resolves-one-harness-home/migration:
-  en: 483d23f92ad84a8c
-  zh: 3c2648ebf2156b34
+  en: 466d75f335e35219
+  zh: 45e7ef3490f598d3
+/instruction-loading-resolves-one-komova-home:
+  en: 2c4bc5936b26e916
+  zh: e82a30f5d48d5e66
+/instruction-loading-resolves-one-komova-home/change:
+  en: cf9d348c9d745ae2
+  zh: abdd722154f9db59
+/instruction-loading-resolves-one-komova-home/migration:
+  en: e0f827b504397634
+  zh: daa7b001a0c06b0e

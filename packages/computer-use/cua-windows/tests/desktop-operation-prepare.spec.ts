@@ -1,17 +1,17 @@
 /** Opt-in real Windows `prepare` frames through the native helper and a private fixture window. */
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { Context } from '@deepseek-ai/cordis'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { NativeClient, type NativePrepare, type NativePrepareObserver } from '@deepseek-ai/dsh-cua/native-client'
-import { AppResult, StateResult } from '@deepseek-ai/dsh-cua/protocol'
+import { Context } from '@komova/cordis'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import { NativeClient, type NativePrepare, type NativePrepareObserver } from '@komova/kmv-cua/native-client'
+import { AppResult, StateResult } from '@komova/kmv-cua/protocol'
 import { expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
 import { Config } from '../src/index.ts'
 import { WindowsNativeRuntime } from '../src/native-runtime.ts'
 
-const helperPath = process.env.DSH_CUA_DESKTOP_TEST_HELPER
-const fixturePath = process.env.DSH_CUA_DESKTOP_TEST_FIXTURE
+const helperPath = process.env.KMV_CUA_DESKTOP_TEST_HELPER
+const fixturePath = process.env.KMV_CUA_DESKTOP_TEST_FIXTURE
 const FixtureState = z.object({
   client: z.object({ width: z.number(), height: z.number() }),
   window: z.string(), clicks: z.number().int(), text: z.string(), button: z.object({ x: z.number(), y: z.number() }),

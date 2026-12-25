@@ -72,7 +72,7 @@
   box-sizing: border-box;
   height: 38px;
   padding: 0 6px 0 16px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 /* Match the trailing icon box above, retaining its internal glyph whitespace. */
@@ -102,10 +102,10 @@
   align-items: center;
   margin: 0;
   padding: 6px 10px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
-  background: var(--dsw-alias-bg-layer-2);
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--kmw-alias-bg-layer-2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
 }
 
 .body {
@@ -120,11 +120,11 @@
   overflow-anchor: none;
   /* The notice and retry surfaces in this sheet are elevated, so the file body's
      scroller rebinds the thumb indirection in a complete pair. */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
-  color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  font-family: var(--dsw-font-mono, ui-monospace, monospace);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
+  color: var(--kmw-alias-label-primary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
+  font-family: var(--kmw-font-mono, ui-monospace, monospace);
   line-height: 1.6;
   white-space: pre;
 }
@@ -142,7 +142,7 @@
 }
 
 .body:has([data-pdf-preview]) {
-  background: var(--dsw-alias-bg-document-preview);
+  background: var(--kmw-alias-bg-document-preview);
 }
 
 .wrap {
@@ -162,7 +162,7 @@
 /* One page of lines; pages abut so the file reads as one. */
 .page {
   margin: 0;
-  font: var(--dsw-font-markdown-code-block);
+  font: var(--kmw-font-markdown-code-block);
   white-space: inherit;
 }
 
@@ -178,7 +178,7 @@
 .lineMark {
   position: absolute;
   left: 0;
-  background: var(--dsw-alias-interactive-bg-hover-accent);
+  background: var(--kmw-alias-interactive-bg-hover-accent);
   pointer-events: none;
   animation: line-mark-fade 2s ease-in forwards;
 }
@@ -207,9 +207,9 @@
   box-sizing: border-box;
   height: 100%;
   padding: 0 24px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  font-family: var(--dsw-font-family);
+  color: var(--kmw-alias-label-secondary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
+  font-family: var(--kmw-font-family);
   line-height: 1.6;
   text-align: center;
   white-space: normal;
@@ -235,18 +235,18 @@
   align-items: center;
   height: 32px;
   padding: 0 14px 0 12px;
-  color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-primary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   font-family: inherit;
   background: transparent;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-md);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .retry:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -262,8 +262,8 @@
   align-items: center;
   margin: 0;
   padding: 6px 10px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-secondary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   line-height: 1.6;
   white-space: normal;
 }
@@ -285,19 +285,19 @@
 
 .action {
   padding: 4px 10px;
-  color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  font-family: var(--dsw-font, inherit);
+  color: var(--kmw-alias-label-primary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
+  font-family: var(--kmw-font, inherit);
   white-space: normal;
-  background: var(--dsw-alias-bg-layer-2);
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
+  background: var(--kmw-alias-bg-layer-2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-sm);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .action:hover {
-    background: var(--dsw-alias-bg-layer-3);
+    background: var(--kmw-alias-bg-layer-3);
   }
 }
 
@@ -306,25 +306,25 @@
   display: block;
   margin: 8px 10px;
   padding: 4px 10px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
-  font-family: var(--dsw-font, inherit);
+  font-family: var(--kmw-font, inherit);
   white-space: normal;
-  background: var(--dsw-alias-bg-layer-2);
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
+  background: var(--kmw-alias-bg-layer-2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-sm);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .more:hover:not(:disabled) {
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-bg-layer-3);
+    color: var(--kmw-alias-label-primary);
+    background: var(--kmw-alias-bg-layer-3);
   }
 }
 
 .more:disabled {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 
@@ -339,11 +339,11 @@
   width: 28px;
   height: 28px;
   padding: 6px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   line-height: 1;
   background: transparent;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   cursor: pointer;
 }
 
@@ -354,14 +354,14 @@
 
 @media (hover: hover) {
   .tool:hover {
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .tool[data-textpreview-tool='auto-refresh'][aria-pressed='true'] {
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 .viewerTool {
   flex: none;
@@ -369,7 +369,7 @@
   max-width: 160px;
   padding: 0 6px;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;

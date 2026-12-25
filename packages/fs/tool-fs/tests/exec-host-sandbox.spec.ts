@@ -11,26 +11,26 @@ import * as fsPromises from 'node:fs/promises'
 import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
 import ExecHostRegistry, {
   ExecHostError, type ExecHostCapabilities, type ExecHostContext, type ExecHostDefineOptions,
   type ExecHostFunction, type ExecHostHandlers, type ExecHostRunner, type ExecHostSandbox, type ExecHostValue,
-} from '@deepseek-ai/dsh-exec-host'
-import { FileSystem } from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolHostId, type ToolHostTarget, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { executeDefinitionFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+} from '@komova/kmv-exec-host'
+import { FileSystem } from '@komova/kmv-fs'
+import * as FsPolicy from '@komova/kmv-fs-observation-policy'
+import type { ToolCallId } from '@komova/kmv-llm'
+import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@komova/kmv-sandbox'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import ApprovalService, { type ApprovalOutcome } from '@komova/kmv-user-approval'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { type ToolHostId, type ToolHostTarget, type ToolExecutionResult } from '@komova/kmv-tools'
+import { executeDefinitionFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { provideWorkingDirectoryFixture } from '@komova/kmv-agent-loop-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import * as ToolFs from '@komova/kmv-tool-fs'
 import { sessionAgent } from './session-fixture.ts'
 
 const buildHost = brandString<ToolHostId>('build-host')
@@ -130,7 +130,7 @@ class FakeExecHosts extends ExecHostRegistry {
       if (this.deniesMutations && WRITES.has(op)) {
         const message = `cannot ${op} a file: sandbox mode "${sandbox?.mode ?? 'read-only'}" does not allow it`
         throw new ExecHostError(message, 'EXEC_HOST_RUN_FAILED', {
-          // The daemon artifact cannot load the harness error class, so a sandbox failure crosses under its own name.
+          // The daemon artifact cannot load Komova error class, so a sandbox failure crosses under its own name.
           remote: { name: 'SandboxError', message, code: 'SANDBOX_DENIED' },
         })
       }
@@ -257,7 +257,7 @@ function writeRuns(sandbox: SandboxExecutionPolicy | undefined): Run[] {
 }
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-exec-host-fs-sandbox-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'kmv-exec-host-fs-sandbox-')))
 })
 
 afterEach(async () => {

@@ -4,11 +4,11 @@
  * satisfies it.
  */
 // Type-only: the `runtime-context` member of MessageSourceMap.
-import type {} from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type MessageId, type MessageSource } from '@deepseek-ai/dsh-llm'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId, SurfaceOp } from '@deepseek-ai/dsh-session'
+import type {} from '@komova/kmv-agent-loop'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type MessageId, type MessageSource } from '@komova/kmv-llm'
+import { SessionSeq } from '@komova/kmv-session'
+import type { SessionEvent, SessionId, SurfaceOp } from '@komova/kmv-session'
 import { describe, expect, it } from 'vitest'
 import { forkUnavailableMessage, resolveForkBoundary, type ForkCut } from '../src/fork-cut.ts'
 

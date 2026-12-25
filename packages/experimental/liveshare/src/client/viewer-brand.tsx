@@ -1,20 +1,20 @@
 /**
  * The viewer page's brand row: the sidebar's own mark and name seats carry the share.
  *
- * The page renders the normal client UI, so its identity belongs where every DSH page keeps one —
+ * The page renders the normal client UI, so its identity belongs where every Komova page keeps one —
  * the expanded sidebar's brand row — instead of a floating banner. The mark stays the shipped
- * Harness logo; the name seat becomes the way home and states, compactly, who shared this Session
- * and which DSH built it. The Relay's own release stays a detail on that link rather than a second
+ * Komova logo; the name seat becomes the way home and states, compactly, who shared this Session
+ * and which Komova built it. The Relay's own release stays a detail on that link rather than a second
  * identifier in the page's chrome.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-brand
+ * @module @komova/kmv-experimental-liveshare/src/client/viewer-brand
  */
 
 import { useSyncExternalStore, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { FishLogo } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import { KomovaMark } from '@komova/kmv-client-ui-primitives/client'
+import type { SidebarBrandMarkOwnerProps } from '@komova/kmv-client-ui-sidebar/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
 import { NS } from './locales.ts'
 import { identitySubjectLabel } from '../owner-identity.ts'
 import { viewerContextFacts } from './viewer-context.ts'
@@ -37,7 +37,7 @@ export const inject: readonly string[] = ['slots']
 
 /** Window global the shell installs for the share this page presents. */
 interface ViewerTargetWindow {
-  __DSH_LIVESHARE_VIEWER__?: {
+  __KMV_LIVESHARE_VIEWER__?: {
     readonly shareId: string
     readonly sessionId: string
     readonly basePath: string
@@ -53,23 +53,23 @@ function useViewerContextFacts(): ReturnType<typeof viewerContextFacts.getSnapsh
 }
 
 /**
- * Render the mark slot: the shipped Harness logo at the shell's requested size.
+ * Render the mark slot: the shipped Komova logo at the shell's requested size.
  * @param props - Host-supplied mark presentation.
- * @returns the Harness mark.
+ * @returns the Komova mark.
  */
 export function ViewerBrandMark({ size }: SidebarBrandMarkOwnerProps): ReactNode {
-  return <FishLogo size={size} />
+  return <KomovaMark size={size} />
 }
 
 /**
- * Render the name slot: LiveShare, its owner, and the owner's DSH version, linked to the page's
+ * Render the name slot: LiveShare, its owner, and the owner's Komova version, linked to the page's
  * share directory. The Relay's release rides the same link's tooltip so a long identifier stays
  * readable on demand instead of widening the row.
  * @param props - The framework-injected translate seat for this package's copy.
  * @returns the viewer's brand content.
  */
 export function ViewerBrandName({ t }: PropsLocale<typeof NS>): ReactNode {
-  const target = (globalThis as ViewerTargetWindow).__DSH_LIVESHARE_VIEWER__
+  const target = (globalThis as ViewerTargetWindow).__KMV_LIVESHARE_VIEWER__
   const basePath = target?.basePath ?? ''
   const facts = useViewerContextFacts()
   // The share's own identity data names its owner: a verified subject without a display name is
@@ -79,11 +79,11 @@ export function ViewerBrandName({ t }: PropsLocale<typeof NS>): ReactNode {
       ? t('viewer.picker.ownerUnknown')
       : t('viewer.picker.subjectLabel', { label: identitySubjectLabel(facts.ownerSubjectId) }))
   const ownerLine = t('viewer.sharedByShort', { owner })
-  const version = facts.dshVersion === undefined
+  const version = facts.kmvVersion === undefined
     ? undefined
     // Inline, the chip states the release the owner runs. Build metadata and the Relay's own
     // release stay on the link's tooltip, so a long identifier never widens the row.
-    : `${t('viewer.picker.version')} ${facts.dshVersion.replace(/\+.*$/u, '')}`
+    : `${t('viewer.picker.version')} ${facts.kmvVersion.replace(/\+.*$/u, '')}`
   const relay = facts.relay === undefined ? undefined : t('viewer.relayVersion', { release: facts.relay })
   return (
     <a
@@ -92,7 +92,7 @@ export function ViewerBrandName({ t }: PropsLocale<typeof NS>): ReactNode {
       aria-label={t('viewer.home')}
       title={[
         ownerLine,
-        facts.dshVersion === undefined ? undefined : `${t('viewer.picker.version')} ${facts.dshVersion}`,
+        facts.kmvVersion === undefined ? undefined : `${t('viewer.picker.version')} ${facts.kmvVersion}`,
         relay,
       ].filter(value => value !== undefined).join(' · ')}
     >

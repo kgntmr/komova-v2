@@ -1,12 +1,12 @@
 import { createRequire } from 'node:module'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import OTel from '../src/index.ts'
 import { createServer, type IncomingHttpHeaders } from 'node:http'
 import { once } from 'node:events'
 import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 import type { SessionLogBatch, SessionLogBatchEvent } from '../src/session-log-batch.ts'
 import type { SessionLogReporter } from '../src/session-log.ts'
 
@@ -62,7 +62,7 @@ async function collector() {
 
 function reporter(endpoint: string): SessionLogReporter {
   const sender = ctx.otel.createSessionLogReporter({
-    scope: { name: '@deepseek-ai/dsh-session-telemetry-otel', version: (createRequire(import.meta.url)('../package.json') as { version: string }).version },
+    scope: { name: '@komova/kmv-session-telemetry-otel', version: (createRequire(import.meta.url)('../package.json') as { version: string }).version },
     exporter: { url: endpoint, timeoutMillis: 1000 },
     resourceAttributes: { 'service.name': 'session-batch-test' },
     processor: { scheduledDelayMillis: 60000 },
@@ -147,7 +147,7 @@ it('serializes every event envelope and surface metadata into the events array',
       seq: SessionSeq(7),
       time: 1_800_000_000_000,
       surfaceOp: { op: 'replace', startSeq: SessionSeq(3), endSeq: SessionSeq(5) },
-      data: { content: [{ type: 'text', text: '中文\n"quote"\\path 😀' }], nested: { items: [null, true, false, 0, 1.5] } },
+      data: { content: [{ type: 'text', text: 'English\n"quote"\\path 😀' }], nested: { items: [null, true, false, 0, 1.5] } },
     },
     { type: 'tool/result', seq: SessionSeq(8), time: 1_800_000_000_001, surfaceOp: 'append', data: { ok: false } },
     { type: 'turn/end', seq: SessionSeq(9), time: 1_800_000_000_002, data: { turn: 1, reason: { kind: 'completed' } } },

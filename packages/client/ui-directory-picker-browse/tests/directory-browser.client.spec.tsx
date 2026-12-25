@@ -9,7 +9,7 @@ afterEach(cleanup)
 
 const HOME = '/home/u'
 const DOCS = `${HOME}/Documents`
-const HARNESS = `${DOCS}/harness`
+const KOMOVA = `${DOCS}/komova`
 
 /**
  * Listing fake over a tiny fixed tree; unknown paths reject like the Host.
@@ -62,18 +62,18 @@ function listingFor(path?: string): DirectoryBrowserListing {
         { name: 'u', path: HOME, hidden: false },
         { name: 'Documents', path: DOCS, hidden: false },
       ],
-      entries: [{ name: 'harness', path: HARNESS, hidden: false }],
+      entries: [{ name: 'komova', path: KOMOVA, hidden: false }],
       truncated: false,
     },
-    [HARNESS]: {
-      path: HARNESS,
+    [KOMOVA]: {
+      path: KOMOVA,
       home: HOME,
       crumbs: [
         { name: '/', path: '/', hidden: false },
         { name: 'home', path: '/home', hidden: false },
         { name: 'u', path: HOME, hidden: false },
         { name: 'Documents', path: DOCS, hidden: false },
-        { name: 'harness', path: HARNESS, hidden: false },
+        { name: 'komova', path: KOMOVA, hidden: false },
       ],
       entries: [],
       truncated: false,
@@ -182,7 +182,7 @@ describe('DirectoryBrowser', () => {
     const selectedRow = within(level!).getByRole('listitem')
     expect(selectedRow.textContent).toBe('Documents')
     expect(rowButton(selectedRow).getAttribute('aria-current')).toBe('true')
-    expect(within(preview!).getByRole('listitem').textContent).toBe('harness')
+    expect(within(preview!).getByRole('listitem').textContent).toBe('komova')
     expect(b.listDirectory).toHaveBeenLastCalledWith(DOCS, expect.any(AbortSignal))
     expect(within(screen.getByRole('navigation')).getByRole('button', { name: 'Documents' })).toBeTruthy()
   })
@@ -193,10 +193,10 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(rowButton(screen.getByRole('listitem')))
     await waitFor(() => { expect(columns()).toHaveLength(2) })
     fireEvent.click(rowButton(within(columns()[1]!).getByRole('listitem')))
-    await waitFor(() => { expect(screen.getByRole('button', { name: 'harness' })).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'komova' })).toBeTruthy() })
     const [level] = columns()
     const selectedRow = within(level!).getByRole('listitem')
-    expect(selectedRow.textContent).toBe('harness')
+    expect(selectedRow.textContent).toBe('komova')
     expect(rowButton(selectedRow).getAttribute('aria-current')).toBe('true')
   })
 
@@ -240,7 +240,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(rowButton(screen.getByRole('listitem')))
     await waitFor(() => { expect(columns()).toHaveLength(2) })
     fireEvent.click(rowButton(within(columns()[1]!).getByRole('listitem')))
-    await waitFor(() => { expect(screen.getByRole('button', { name: 'harness' })).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'komova' })).toBeTruthy() })
     // Jumping to the Documents crumb is a step BACK one pane, not a
     // collapse: Documents stays selected in the home level, its children
     // stay on the right.
@@ -250,7 +250,7 @@ describe('DirectoryBrowser', () => {
     })
     expect(columns()).toHaveLength(2)
     expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
   })
 
   it('a navigation to the filesystem root keeps the single wide level', async () => {
@@ -292,7 +292,7 @@ describe('DirectoryBrowser', () => {
       // The wait bound expires: the target commits alone — editor closed,
       // single-pane DOCS level.
       await act(async () => { vi.advanceTimersByTime(200) })
-      expect(screen.getByRole('listitem').textContent).toBe('harness')
+      expect(screen.getByRole('listitem').textContent).toBe('komova')
       expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
       expect(columns()).toHaveLength(1)
       // A newer jump aborts the pending parent leg ON THE WIRE, not merely
@@ -338,14 +338,14 @@ describe('DirectoryBrowser', () => {
       // single-pane DOCS frame ever renders.
       await act(async () => { settlers.get(DOCS)!(listingFor(DOCS)) })
       expect(screen.getByLabelText('browser.editPath', { selector: 'input' })).toBeTruthy()
-      expect(screen.queryByText('harness')).toBeNull()
+      expect(screen.queryByText('komova')).toBeNull()
       // The parent leg settles inside the wait bound: one commit straight to
       // the two-pane landing, editor closed.
       await act(async () => { settlers.get(HOME)!(listingFor(HOME)) })
       expect(columns()).toHaveLength(2)
       expect(rowButton(within(columns()[0]!).getByRole('listitem')).getAttribute('aria-current')).toBe('true')
       expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
-      expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+      expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
       expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
       // The wait-bound timer firing after the landing is a no-op.
       await act(async () => { vi.advanceTimersByTime(200) })
@@ -375,7 +375,7 @@ describe('DirectoryBrowser', () => {
       // The parent leg outlives PARENT_LEG_WAIT_MS: the target lands alone.
       await act(async () => { vi.advanceTimersByTime(1) })
       expect(columns()).toHaveLength(1)
-      expect(screen.getByRole('listitem').textContent).toBe('harness')
+      expect(screen.getByRole('listitem').textContent).toBe('komova')
       expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
       // The late parent leg still upgrades the landing in place, exactly as
       // if it had made the bound. (Reopening the editor meanwhile would
@@ -384,7 +384,7 @@ describe('DirectoryBrowser', () => {
       await act(async () => { settlers.get(HOME)!(listingFor(HOME)) })
       expect(columns()).toHaveLength(2)
       expect(rowButton(within(columns()[0]!).getByRole('listitem')).getAttribute('aria-current')).toBe('true')
-      expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+      expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     } finally {
       vi.useRealTimers()
     }
@@ -405,7 +405,7 @@ describe('DirectoryBrowser', () => {
       fireEvent.keyDown(input, { key: 'Escape' })
       await act(async () => { vi.advanceTimersByTime(200) })
       expect(columns()).toHaveLength(1)
-      expect(screen.queryByText('harness')).toBeNull()
+      expect(screen.queryByText('komova')).toBeNull()
       expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
       expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
     } finally {
@@ -521,7 +521,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'browser.editPath' }))
     fireEvent.change(screen.getByLabelText<HTMLInputElement>('browser.editPath'), { target: { value: DOCS } })
     fireEvent.keyDown(screen.getByLabelText('browser.editPath'), { key: 'Enter' })
-    await waitFor(() => { expect(screen.getByRole('listitem').textContent).toBe('harness') })
+    await waitFor(() => { expect(screen.getByRole('listitem').textContent).toBe('komova') })
     // The upgrade would orphan the selection (no source row): it stays off.
     await act(async () => {})
     expect(columns()).toHaveLength(1)
@@ -652,7 +652,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.keyDown(screen.getByLabelText('browser.editPath'), { key: 'Enter' })
     // The target listed fine; the failed parent leg neither blocks the
     // landing nor surfaces an error for a level nobody asked to see.
-    await waitFor(() => { expect(screen.getByRole('listitem').textContent).toBe('harness') })
+    await waitFor(() => { expect(screen.getByRole('listitem').textContent).toBe('komova') })
     expect(columns()).toHaveLength(1)
     expect(screen.queryByRole('alert')).toBeNull()
   })
@@ -688,7 +688,7 @@ describe('DirectoryBrowser', () => {
     // in its parent level, its own children on the right.
     await waitFor(() => { expect(columns()).toHaveLength(2) })
     expect(rowButton(within(columns()[0]!).getByRole('listitem')).getAttribute('aria-current')).toBe('true')
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     // The submitted navigation unmounted the focused input; focus parks on the
     // crumb edit zone that replaced it, on the frame after the commit on a loaded runner.
     await waitFor(() => {
@@ -752,7 +752,7 @@ describe('DirectoryBrowser', () => {
     // RIGHT pane (the selection's children).
     expect(input.value).toBe(`${DOCS}/`)
     fireEvent.change(input, { target: { value: `${DOCS}/h` } })
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     // The child pane already lists that directory: no scan follows, and both
     // panes stay.
     const settled = b.listDirectory.mock.calls.length
@@ -761,7 +761,7 @@ describe('DirectoryBrowser', () => {
     expect(columns()).toHaveLength(2)
     // A miss releases the right pane's filter rather than emptying it.
     fireEvent.change(input, { target: { value: `${DOCS}/zzz` } })
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
     // Erasing back into the parent's own path re-lands on it rather than
     // filtering the LEFT pane: the level being typed is always the last pane,
@@ -786,7 +786,7 @@ describe('DirectoryBrowser', () => {
     await waitFor(() => { expect(columns()).toHaveLength(2) })
     expect(b.listDirectory).toHaveBeenCalledWith(`${DOCS}/`, expect.anything())
     expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     // Still editing: the panes moved under the draft, the editor stayed.
     expect(screen.getByLabelText<HTMLInputElement>('browser.editPath').value).toBe(`${DOCS}/h`)
     // Typing on inside a level the panes already list costs no scan at all:
@@ -804,8 +804,8 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'browser.editPath' }))
     const input = screen.getByLabelText<HTMLInputElement>('browser.editPath')
     // Two levels down: the typed level on the right, its parent on the left.
-    fireEvent.change(input, { target: { value: `${HARNESS}/` } })
-    await waitFor(() => { expect(within(columns()[0]!).getByText('harness')).toBeTruthy() })
+    fireEvent.change(input, { target: { value: `${KOMOVA}/` } })
+    await waitFor(() => { expect(within(columns()[0]!).getByText('komova')).toBeTruthy() })
     expect(columns()).toHaveLength(2)
     expect(within(columns()[1]!).queryAllByRole('listitem')).toHaveLength(0)
     // Erasing back to the parent's own path re-lands on it: the level being
@@ -814,7 +814,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.change(input, { target: { value: `${DOCS}/ha` } })
     await waitFor(() => { expect(within(columns()[0]!).getByText('Documents')).toBeTruthy() })
     expect(columns()).toHaveLength(2)
-    expect(within(columns()[1]!).getAllByRole('listitem').map(item => item.textContent)).toEqual(['harness'])
+    expect(within(columns()[1]!).getAllByRole('listitem').map(item => item.textContent)).toEqual(['komova'])
     expect(b.listDirectory).toHaveBeenCalledWith(`${DOCS}/`, expect.anything())
   })
 
@@ -885,7 +885,7 @@ describe('DirectoryBrowser', () => {
     expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
     expect(columns()).toHaveLength(2)
     expect(within(columns()[0]!).getByText('Documents')).toBeTruthy()
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
     expect(screen.getByRole('navigation').textContent).toContain('Documents')
     const open = screen.getByRole<HTMLButtonElement>('button', { name: 'browser.open' })
     expect(open.disabled).toBe(false)
@@ -916,7 +916,7 @@ describe('DirectoryBrowser', () => {
     expect(screen.getByText('Documents')).toBeTruthy()
     await act(async () => { landParent() })
     await waitFor(() => { expect(columns()).toHaveLength(2) })
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
   })
 
   it('walks the panes back up when erased segments leave the listed levels', async () => {
@@ -954,12 +954,12 @@ describe('DirectoryBrowser', () => {
     // A further tail keystroke supersedes the in-flight scan; the panes must
     // still follow, not sit on the stale level until a separator is typed.
     fireEvent.change(input, { target: { value: `${DOCS}/ha` } })
-    await waitFor(() => { expect(screen.getByText('harness')).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByText('komova')).toBeTruthy() })
   })
 
   it('follows the draft again after an edit releases a failed submission hold', async () => {
     const listDirectory = vi.fn(async (path?: string) => {
-      if (path === HARNESS) throw new Error('target unreadable')
+      if (path === KOMOVA) throw new Error('target unreadable')
       return listingFor(path)
     })
     mount({ listDirectory })
@@ -967,14 +967,14 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'browser.editPath' }))
     const input = screen.getByLabelText<HTMLInputElement>('browser.editPath')
     // Submitting inside the debounce window holds the pending scan back.
-    fireEvent.change(input, { target: { value: HARNESS } })
+    fireEvent.change(input, { target: { value: KOMOVA } })
     fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('target unreadable') })
     // Correcting only the final segment leaves the directory part unchanged;
     // the edit must still release the hold and re-arm the wait.
-    fireEvent.change(input, { target: { value: `${HARNESS}x` } })
+    fireEvent.change(input, { target: { value: `${KOMOVA}x` } })
     await waitFor(() => { expect(listDirectory).toHaveBeenCalledWith(`${DOCS}/`, expect.anything()) })
-    await waitFor(() => { expect(screen.getByText('harness')).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByText('komova')).toBeTruthy() })
   })
 
   it('re-parks focus on the editor when a landed scan unmounts the focused row', async () => {
@@ -984,12 +984,12 @@ describe('DirectoryBrowser', () => {
     const input = screen.getByLabelText<HTMLInputElement>('browser.editPath')
     // Two levels down, so the walk replaces the LEFT pane the focused row
     // lives in (a landing that re-lists the same level reuses its rows).
-    fireEvent.change(input, { target: { value: `${HARNESS}/` } })
+    fireEvent.change(input, { target: { value: `${KOMOVA}/` } })
     // The keyboard path: focus Tabbed onto a row of the level about to be
     // replaced. Without a re-park it would fall to body, outside a Modal that
     // has no focus trap.
     rowButton(screen.getByRole('listitem')).focus()
-    await waitFor(() => { expect(within(columns()[0]!).getByText('harness')).toBeTruthy() })
+    await waitFor(() => { expect(within(columns()[0]!).getByText('komova')).toBeTruthy() })
     // The refocus effect is passive, so it can run after the commit that shows the landed level.
     await waitFor(() => { expect(document.activeElement).toBe(input) })
   })
@@ -1011,19 +1011,19 @@ describe('DirectoryBrowser', () => {
     const listDirectory = vi.fn(async (path?: string) => {
       // The submitted leg never settles, so the debounce window elapses with
       // the navigation still owning the view.
-      if (path === HARNESS) return await new Promise<DirectoryBrowserListing>(() => {})
+      if (path === KOMOVA) return await new Promise<DirectoryBrowserListing>(() => {})
       return listingFor(path)
     })
     mount({ listDirectory })
     await waitFor(() => { expect(screen.getByRole('listitem')).toBeTruthy() })
     fireEvent.click(screen.getByRole('button', { name: 'browser.editPath' }))
     const input = screen.getByLabelText<HTMLInputElement>('browser.editPath')
-    fireEvent.change(input, { target: { value: HARNESS } })
+    fireEvent.change(input, { target: { value: KOMOVA } })
     fireEvent.keyDown(input, { key: 'Enter' })
     await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 400) }) })
     // Only the initial home listing and the submitted path — the draft's
     // directory part was never scanned behind the navigation's back.
-    expect(listDirectory.mock.calls.map(call => call[0])).toEqual([undefined, HARNESS])
+    expect(listDirectory.mock.calls.map(call => call[0])).toEqual([undefined, KOMOVA])
   })
 
   it('discards draft-following scans that a newer edit superseded', async () => {
@@ -1160,7 +1160,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.mouseDown(row)
     fireEvent.click(row)
     expect(screen.queryByLabelText('browser.editPath', { selector: 'input' })).toBeNull()
-    await waitFor(() => { expect(document.activeElement?.textContent).toBe('harness') })
+    await waitFor(() => { expect(document.activeElement?.textContent).toBe('komova') })
     expect(document.activeElement?.getAttribute('aria-current')).toBe('true')
   })
 
@@ -1370,7 +1370,7 @@ describe('DirectoryBrowser', () => {
     expect(listDirectory).toHaveBeenCalledTimes(1)
     listDirectory.mockImplementation(async (path?: string) => listingFor(path))
     fireEvent.keyDown(input, { key: 'Enter' })
-    await waitFor(() => { expect(screen.getByText('harness')).toBeTruthy() })
+    await waitFor(() => { expect(screen.getByText('komova')).toBeTruthy() })
   })
 
   it('falls back to the thrown message for an invalid RPC error payload', async () => {
@@ -1409,13 +1409,13 @@ describe('DirectoryBrowser', () => {
     await waitFor(() => { expect(b.listDirectory).toHaveBeenLastCalledWith(DOCS, expect.any(AbortSignal)) })
     fireEvent.click(screen.getByRole('button', { name: 'browser.newFolder' }))
     const nameInput = screen.getByLabelText('browser.folderName')
-    fireEvent.change(nameInput, { target: { value: '新建' } })
+    fireEvent.change(nameInput, { target: { value: 'New' } })
     fireEvent.compositionStart(nameInput)
     fireEvent.keyDown(nameInput, { key: 'Enter' })
     expect(b.createDirectory).not.toHaveBeenCalled()
     fireEvent.compositionEnd(nameInput)
     fireEvent.keyDown(nameInput, { key: 'Enter' })
-    await waitFor(() => { expect(b.createDirectory).toHaveBeenCalledWith(DOCS, '新建') })
+    await waitFor(() => { expect(b.createDirectory).toHaveBeenCalledWith(DOCS, 'New') })
   })
 
   it('surfaces a two-pane navigation failure as an alert below the columns', async () => {
@@ -1461,7 +1461,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.keyDown(input, { key: 'Escape' })
     // The cancelled navigation settling late must not jump the view to DOCS.
     await act(async () => { pending.shift()!(listingFor(DOCS)) })
-    expect(screen.queryByText('harness')).toBeNull()
+    expect(screen.queryByText('komova')).toBeNull()
     expect(screen.getByText('Documents')).toBeTruthy()
     expect(screen.queryByRole('status')).toBeNull()
   })
@@ -1481,7 +1481,7 @@ describe('DirectoryBrowser', () => {
     fireEvent.change(input, { target: { value: `${DOCS}/har` } })
     await act(async () => { pending.shift()!(listingFor(DOCS)) })
     expect(screen.getByLabelText<HTMLInputElement>('browser.editPath').value).toBe(`${DOCS}/har`)
-    expect(screen.queryByText('harness')).toBeNull()
+    expect(screen.queryByText('komova')).toBeNull()
   })
 
   it('keeps an intact selection preview when a path edit is cancelled', async () => {
@@ -1749,12 +1749,12 @@ describe('DirectoryBrowser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'browser.home' }))
     fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Documents' }))
     // The newer jump lands two-pane: Documents selected at home, children right.
-    await waitFor(() => { expect(within(columns()[1]!).getByText('harness')).toBeTruthy() })
+    await waitFor(() => { expect(within(columns()[1]!).getByText('komova')).toBeTruthy() })
     resolveSlow(listingFor(undefined))
     await new Promise(settle => setTimeout(settle, 0))
     // The stale home listing did not replace the newer Documents landing.
     expect(columns()).toHaveLength(2)
-    expect(within(columns()[1]!).getByText('harness')).toBeTruthy()
+    expect(within(columns()[1]!).getByText('komova')).toBeTruthy()
   })
 
   it('names the create target by its path when the level reports no crumbs', async () => {

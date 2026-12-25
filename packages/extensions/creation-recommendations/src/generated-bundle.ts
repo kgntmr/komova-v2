@@ -4,10 +4,10 @@ import { dirname, extname, isAbsolute, join, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { parseDocument } from 'yaml'
 import { resolve as resolvePackageEntry } from 'resolve.exports'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { KomovaError } from '@komova/kmv-llm'
 
 /** Invalid generated output never changes the profile. */
-export class CreationRecommendationError extends HarnessError {}
+export class CreationRecommendationError extends KomovaError {}
 
 const RUNTIME_EXTENSIONS = ['.js', '.mjs', '.cjs']
 
@@ -15,7 +15,7 @@ const RUNTIME_EXTENSIONS = ['.js', '.mjs', '.cjs']
  * @param directory - Package root. A symbolic link cannot serve as the root.
  * @param name - Host-reserved package name.
  * @returns after package identity, insert-only rows, built entries, the built `./client` entry of a package declaring
- * `dsh.client`, and portable links have been checked; does not execute code.
+ * `kmv.client`, and portable links have been checked; does not execute code.
  */
 export async function validateGeneratedBundle(directory: string, name: string): Promise<void> {
   const root = await lstat(directory).catch((cause: unknown) => {
@@ -28,9 +28,9 @@ export async function validateGeneratedBundle(directory: string, name: string): 
   const manifest = z.looseObject({
     name: z.literal(name), version: z.string().min(1),
     main: z.string().optional(), exports: z.unknown().optional(),
-    dsh: z.object({ bundle: z.object({ patch: z.literal('./cordis.patch.yml') }), client: z.looseObject({}).optional() }),
+    kmv: z.object({ bundle: z.object({ patch: z.literal('./cordis.patch.yml') }), client: z.looseObject({}).optional() }),
   }).parse(JSON.parse(await readFile(manifestPath, 'utf8')))
-  const patchPath = await containedFile(directory, manifest.dsh.bundle.patch)
+  const patchPath = await containedFile(directory, manifest.kmv.bundle.patch)
   const document = parseDocument(await readFile(patchPath, 'utf8'), { schema: 'core', customTags: [] })
   if (document.errors.length || document.warnings.length) throw new Error('Generated patches must use plain YAML without custom tags or includes.')
   const patch = z.array(z.object({
@@ -52,8 +52,8 @@ export async function validateGeneratedBundle(directory: string, name: string): 
     const entry = await containedFile(directory, target)
     if (!(await lstat(entry)).isFile()) throw new Error(`The runtime entry for ${row.name} must be a built file.`)
   }
-  // The client module system loads `exports["./client"]` for every package declaring `dsh.client`.
-  if (manifest.dsh.client !== undefined && !(await isBuiltFile(directory, exportedEntry(manifest, name + '/client')))) {
+  // The client module system loads `exports["./client"]` for every package declaring `kmv.client`.
+  if (manifest.kmv.client !== undefined && !(await isBuiltFile(directory, exportedEntry(manifest, name + '/client')))) {
     throw new Error('Build and export the "./client" entry before installation.')
   }
   await validateLinks(await realpath(directory), directory)

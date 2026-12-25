@@ -349,7 +349,7 @@ describe('single-dollar inline math', () => {
   it.each([
     ['Einstein wrote $E = mc^2$.', ['E = mc^2']],
     ['$x$', ['x']],
-    ['中文$x^2$中文', ['x^2']],
+    ['English$x^2$English', ['x^2']],
     ['($x$), "$y$", $z$: and the $n$-th', ['x', 'y', 'z', 'n']],
     ['**$x$** and $a*b*c$ and ${}_a b_{}$', ['x', 'a*b*c', '{}_a b_{}']],
     ['$a$ and $b$', ['a', 'b']],

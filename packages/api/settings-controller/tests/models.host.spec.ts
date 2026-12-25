@@ -1,12 +1,12 @@
 /** Model Remote catalog projection and account default-model initialization. */
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@komova/kmv-llm'
 import type {
   GenerateOptions, LlmModelInfo, LlmModelReasoningInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 import { ModelController } from '../src/models.ts'
 import { configurationFixture } from '../../../settings/settings/tests/configuration-fixture.ts'
 import type { ModelCatalogSelection } from '../src/types.ts'
@@ -163,7 +163,7 @@ describe('models catalog', () => {
     const { ctx, models } = await boot()
     ctx.llm.registerAdapter(['plain'], new CatalogAdapter('Plain', [
       { provider: 'plain', id: 'plain-model', name: 'Plain Model' },
-      { provider: 'plain', id: 'badged-model', name: 'Badged Model', badge: { text: { en: 'New', zh: '新' }, tone: 'info' } },
+      { provider: 'plain', id: 'badged-model', name: 'Badged Model', badge: { text: { en: 'New' }, tone: 'info' } },
     ]))
     ctx.llm.registerAdapter(['described-reasoning'], new CatalogAdapter('Described Reasoning', [
       { provider: 'described-reasoning', id: 'reasoning-model', name: 'Reasoning Model' },
@@ -181,7 +181,7 @@ describe('models catalog', () => {
       expect(catalog.groups).toEqual([
         { id: 'plain', name: 'Plain', models: [
           { id: 'plain-model', name: 'Plain Model' },
-          { id: 'badged-model', name: 'Badged Model', badge: { text: { en: 'New', zh: '新' }, tone: 'info' } },
+          { id: 'badged-model', name: 'Badged Model', badge: { text: { en: 'New' }, tone: 'info' } },
         ] },
         {
           id: 'described-reasoning',
@@ -237,21 +237,21 @@ describe('models initializeDefaultModel', () => {
     { outcome: 'keeps the default when another API key is configured', configuredKey: true, saved: { provider: 'removed', model: 'saved' }, replaced: false },
     {
       outcome: 'keeps a listed account model with its effort', configuredKey: false, replaced: false,
-      saved: { provider: 'deepseek-account', model: 'second-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
+      saved: { provider: 'komova-account', model: 'second-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
     },
     {
       outcome: 'replaces an account model the account no longer lists', configuredKey: false, replaced: true,
-      saved: { provider: 'deepseek-account', model: 'delisted-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
+      saved: { provider: 'komova-account', model: 'delisted-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
     },
   ])('account login $outcome', async ({ configuredKey, saved, replaced }) => {
     const describe = vi.fn(async () => ({ configured: configuredKey, writable: true }))
     const { ctx, models } = await bootConfigured({ describe })
-    ctx.effect(() => ctx.llm.registerAdapter(['deepseek-account'], new CatalogAdapter('Account', [
-      { provider: 'deepseek-account', id: 'first-model', name: 'First' },
-      { provider: 'deepseek-account', id: 'second-model', name: 'Second' },
+    ctx.effect(() => ctx.llm.registerAdapter(['komova-account'], new CatalogAdapter('Account', [
+      { provider: 'komova-account', id: 'first-model', name: 'First' },
+      { provider: 'komova-account', id: 'second-model', name: 'Second' },
     ], REASONING)))
     ctx.effect(() => ctx.llm.registerConfigurableProviders([
-      { provider: 'deepseek-account', displayName: 'Account', settingsNs: 'account', settingsPath: [] },
+      { provider: 'komova-account', displayName: 'Account', settingsNs: 'account', settingsPath: [] },
       { provider: 'removed-model-provider', displayName: 'Custom', settingsNs: 'first', settingsPath: ['providers', 'custom'] },
     ]))
     vi.spyOn(ctx.settings, 'describe').mockReturnValue([{
@@ -262,20 +262,20 @@ describe('models initializeDefaultModel', () => {
     await models.initializeDefaultModel()
     expect(describe).toHaveBeenCalledWith('CUSTOM_API_KEY')
     expect(ctx.agentDefaultModel.currentSelection()).toEqual(replaced
-      ? { provider: 'deepseek-account', model: 'first-model', reasoningEffort: 'high' }
+      ? { provider: 'komova-account', model: 'first-model', reasoningEffort: 'high' }
       : saved)
   })
 
   it('initializes the account model without reasoning metadata and rejects an empty account catalog', async () => {
     const { ctx, models } = await bootConfigured({ describe: vi.fn() })
-    const dispose = ctx.llm.registerAdapter(['deepseek-account'], new CatalogAdapter('Account', [
-      { provider: 'deepseek-account', id: 'basic', name: 'Basic' },
+    const dispose = ctx.llm.registerAdapter(['komova-account'], new CatalogAdapter('Account', [
+      { provider: 'komova-account', id: 'basic', name: 'Basic' },
     ]))
     await models.initializeDefaultModel()
-    expect(ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'deepseek-account', model: 'basic' })
+    expect(ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'komova-account', model: 'basic' })
     dispose()
     await expect(models.initializeDefaultModel()).rejects.toMatchObject({
-      code: 'models/provider-models-unavailable', details: { provider: 'deepseek-account' },
+      code: 'models/provider-models-unavailable', details: { provider: 'komova-account' },
     })
   })
 })

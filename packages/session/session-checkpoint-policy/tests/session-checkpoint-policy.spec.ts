@@ -1,29 +1,29 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import LlmRuntime, { type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { agentEvents, type Agent } from '@komova/kmv-agent'
+import LlmRuntime, { type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@komova/kmv-tools'
 import * as checkpointPolicy from '../src/index.ts'
 
 const contexts: Context[] = []
 
 /** Mount the JSONL backend on a temporary root the context's disposal removes, so every live Session of the test is stored. */
 async function mountPersistence(ctx: Context): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-checkpoint-policy-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-checkpoint-policy-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'session-checkpoint-policy.spec mountPersistence()')
   await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
 }

@@ -2,21 +2,21 @@
  * Desktop Office native preview mount. The entry module supplies the generated
  * `officePreview` Remote contribution, so specs mount a fake one.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-frame-forwarding/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
+import type { Context } from '@komova/cordis'
+import type { RemoteResult, TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-frame-forwarding/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-sidebar-documentpreview/client'
 import { OfficePreviewClient } from './service.ts'
 import { PresentationAction } from './PresentationAction.tsx'
 import { createPresentationStore } from './presentation-store.ts'
 import { Preview } from './Preview.tsx'
 import { RetainedViews } from './RetainedViews.tsx'
-import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Default Office preview controls. */ desktopOffice: import('./locales.ts').OfficeKey
   }
@@ -42,7 +42,7 @@ async function register(ctx: Context): Promise<void> {
   if (!unwrap(availability).local) return
   const office = new OfficePreviewClient(ctx, frames)
   const presentationStore = createPresentationStore()
-  ctx.effect(() => ctx.locale.register('desktopOffice', { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register('desktopOffice', { en }))
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay', id: 'office.retained-views', inject: () => ({ hooks: { views: office.views } }),
   }, RetainedViews)))

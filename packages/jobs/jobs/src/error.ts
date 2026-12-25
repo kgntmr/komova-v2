@@ -1,6 +1,6 @@
 /** Machine-routable background-job failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Every {@link JobError} code:
@@ -25,7 +25,7 @@ export const JOB_ERROR_CODES = [
 export type JobErrorCode = typeof JOB_ERROR_CODES[number]
 
 /** Background-job failure carrying a stable {@link JobErrorCode}. */
-export class JobError extends HarnessError {
+export class JobError extends KomovaError {
   override readonly code: JobErrorCode
 
   /**

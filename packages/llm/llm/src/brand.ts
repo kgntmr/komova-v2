@@ -1,16 +1,16 @@
 /**
- * dsh-llm's owned branded ids: tool-call correlation and provider request
+ * kmv-llm's owned branded ids: tool-call correlation and provider request
  * diagnostics.
  *
  * The `Branded<B>` primitive and stateless constructor live in
- * `@deepseek-ai/dsh-brand` so every owner of a cross-boundary id can brand it
- * without depending on dsh-llm; see that package's README for the
+ * `@komova/kmv-brand` so every owner of a cross-boundary id can brand it
+ * without depending on kmv-llm; see that package's README for the
  * nominal-typing policy.
  *
- * @module @deepseek-ai/dsh-llm/src/brand.ts
+ * @module @komova/kmv-llm/src/brand.ts
  */
 
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { brandString, type Branded } from '@komova/kmv-brand'
 
 /** Stable identity carried by one message across inbox, log, and model-request boundaries. */
 export type MessageId = Branded<'MessageId'>

@@ -13,9 +13,9 @@ import { join } from 'node:path'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { TIMED_WAIT_PARAMETER } from '@deepseek-ai/dsh-user-questions'
+import type { SessionEvent } from '@komova/kmv-session'
+import type { SessionId } from '@komova/kmv-session/types'
+import { TIMED_WAIT_PARAMETER } from '@komova/kmv-user-questions'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -649,13 +649,13 @@ describe('web e2e: resident question composer round trip', () => {
       signal: controller.signal,
       questions: [{
         id: 'reasoning',
-        header: '确认思考等级',
-        question: '选择 HF provider 的思考等级？',
+        header: 'ConfirmThink等级',
+        question: '选择 HF provider 的Think等级？',
         options: [
-          { label: '高（high）', description: '倾向更充分的推理，通常更慢、消耗更多 token，需模型支持。' },
-          { label: '中（medium）', description: '平衡推理深度与速度；需模型支持。' },
-          { label: '低（low）', description: '优先速度与较低 token 消耗；需模型支持。' },
-          { label: '先查看当前配置', description: '先确认 HF provider 的模型及其支持的思考参数，再决定。' },
+          { label: '高（high）', description: '倾向更充分的Reasoning，通常更慢、消耗More token，需Model支持。' },
+          { label: '中（medium）', description: '平衡Reasoning深度与速度；需Model支持。' },
+          { label: '低（low）', description: '优先速度与较低 token 消耗；需Model支持。' },
+          { label: '先Inspect当前配置', description: '先Confirm HF provider 的Model及其支持的ThinkPayload，再决定。' },
         ],
       }],
     })
@@ -665,7 +665,7 @@ describe('web e2e: resident question composer round trip', () => {
     let completed = false
     try {
       await page.setViewportSize({ width: 1328, height: 720 })
-      await composer.getByRole('heading', { name: '选择 HF provider 的思考等级？' }).waitFor()
+      await composer.getByRole('heading', { name: '选择 HF provider 的Think等级？' }).waitFor()
       expect(await composer.getByRole('heading').evaluate(readCopy))
         .toEqual({ lines: 1, clipped: false, overflows: false, toggle: undefined })
       expect(await composer.getByRole('button', { name: 'Expand', exact: true }).count()).toBe(0)
@@ -1058,7 +1058,7 @@ describe('web e2e: resident question composer round trip', () => {
       // The dragged width is a persisted preference; dropping it and resizing republishes the default.
       const cleanup = await Promise.allSettled([
         outcome,
-        page.evaluate(() => { localStorage.removeItem('dsh.conversation.contentWidth') })
+        page.evaluate(() => { localStorage.removeItem('kmv.conversation.contentWidth') })
           .then(() => page.setViewportSize(original)),
       ])
       if (bodyCompleted) {

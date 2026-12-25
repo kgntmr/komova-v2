@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.2/komova-account-model-catalog/guide.md
+/:
+  en: 9136e304a3c3e621
+  zh: 45fafd4da0ff49a5
+/komova-account-models-come-from-the-account-listing:
+  en: f95db3d9fe44337a
+  zh: b16d33a7cd220df2
+/komova-account-models-come-from-the-account-listing/change:
+  en: bf7682b4758bd99b
+  zh: 60ce5ca16fefbda2
+/komova-account-models-come-from-the-account-listing/migration:
+  en: 8f138573c8c6adbe
+  zh: 0371d289a718eb6e

@@ -2,63 +2,63 @@
   "dialogs": [
     {
       "type": "info",
-      "title": "管理 dsh 命令",
-      "message": "将 dsh 命令添加到终端。",
-      "detail": "安装位置：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+      "title": "Manage kmv Command",
+      "message": "Add the kmv command to your terminal.",
+      "detail": "Install位置：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd",
       "buttons": [
-        "安装",
-        "取消"
+        "Install",
+        "Cancel"
       ],
       "defaultId": 0,
       "cancelId": 1
     },
     {
       "type": "info",
-      "title": "管理 dsh 命令",
-      "message": "dsh 命令已安装。",
-      "detail": "安装位置：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd\n\n当前 dsh 命令：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+      "title": "Manage kmv Command",
+      "message": "The kmv command is installed.",
+      "detail": "Install位置：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd\n\n当前 kmv 命令：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd",
       "buttons": [
-        "关闭",
-        "修复",
-        "移除"
+        "Close",
+        "Repair",
+        "Remove"
       ],
       "defaultId": 0,
       "cancelId": 0
     },
     {
       "type": "info",
-      "title": "管理 dsh 命令",
-      "message": "dsh 命令需要修复。",
-      "detail": "安装位置：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+      "title": "Manage kmv Command",
+      "message": "The kmv command needs repair.",
+      "detail": "Install位置：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd",
       "buttons": [
-        "关闭",
-        "修复",
-        "移除"
+        "Close",
+        "Repair",
+        "Remove"
       ],
       "defaultId": 0,
       "cancelId": 0
     },
     {
       "type": "warning",
-      "title": "管理 dsh 命令",
-      "message": "dsh 命令已安装。",
-      "detail": "安装位置：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd\n\n当前 dsh 命令：C:\\Program Files\\nodejs\\dsh.cmd\n\n另一个 dsh 的优先级更高。请调整 PATH 顺序，或使用上方安装位置的完整路径运行。",
+      "title": "Manage kmv Command",
+      "message": "The kmv command is installed.",
+      "detail": "Install位置：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd\n\n当前 kmv 命令：C:\\Program Files\\nodejs\\kmv.cmd\n\nAnother kmv takes precedence. Adjust your PATH or use the full installation path shown above.",
       "buttons": [
-        "关闭",
-        "修复",
-        "移除"
+        "Close",
+        "Repair",
+        "Remove"
       ],
       "defaultId": 0,
       "cancelId": 0
     },
     {
       "type": "info",
-      "title": "管理 dsh 命令",
-      "message": "将 dsh 命令添加到终端。",
-      "detail": "安装位置：C:\\Users\\user\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd\n\n无法确认 shell 中的命令。别名或另一个 dsh 安装可能具有更高优先级。",
+      "title": "Manage kmv Command",
+      "message": "Add the kmv command to your terminal.",
+      "detail": "Install位置：C:\\Users\\user\\AppData\\Local\\Programs\\Komova\\resources\\runtime\\cli\\bin\\kmv.cmd\n\nYour shell command could not be verified. An alias or another kmv installation may take precedence.",
       "buttons": [
-        "安装",
-        "取消"
+        "Install",
+        "Cancel"
       ],
       "defaultId": 0,
       "cancelId": 1

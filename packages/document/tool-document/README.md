@@ -3,7 +3,7 @@ description: "Skill-activated Office tools for viewing document pages, convertin
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-document
+# @komova/kmv-tool-document
 
 English | [中文](README.zh.md)
 
@@ -25,15 +25,15 @@ After an Office skill loads, the model gains three tools. `document_render` retu
 <a id="use-this-package"></a>
 ## Use this package
 
-The [Web bundle](../../bundle/web-app/README.md) and the [SDK bundle](../../bundle/sdk-app/README.md) mount this plugin with `office-kit` in Desktop, ordinary `dsh web`, and the SDK; in the Web bundle the `standard` and `ptc` agent presets include it and the `minimal` preset does not. Loading any configured [Office skill](../../skill/skill-office/README.md) activates all three tools from the next model step, whether loaded by a model `skill` call, a nested PTC call, or direct user invocation such as `/office`. Failed loads and other skills do not activate them. Calls before activation return `UNKNOWN_TOOL`.
+The [Web bundle](../../bundle/web-app/README.md) and the [SDK bundle](../../bundle/sdk-app/README.md) mount this plugin with `office-kit` in Desktop, ordinary `kmv web`, and the SDK; in the Web bundle the `standard` and `ptc` agent presets include it and the `minimal` preset does not. Loading any configured [Office skill](../../skill/skill-office/README.md) activates all three tools from the next model step, whether loaded by a model `skill` call, a nested PTC call, or direct user invocation such as `/office`. Failed loads and other skills do not activate them. Calls before activation return `UNKNOWN_TOOL`.
 
-Activation matches only the skill names listed in `activationSkills`, so mount [`@deepseek-ai/dsh-skill-office`](../../skill/skill-office/README.md) or another provider that registers skills with those names; without one, the three tools never appear.
+Activation matches only the skill names listed in `activationSkills`, so mount [`@komova/kmv-skill-office`](../../skill/skill-office/README.md) or another provider that registers skills with those names; without one, the three tools never appear.
 
 The tools read the Office kit service at each call. When Kit is missing, calls fail with the service's `unavailable` message; while the service is absent, calls fail with `The document converter is unavailable.` Every `unavailable` failure tells the model to inform the user, or to retry later when the cause may be temporary, such as a full output store or a service being unloaded, without substituting system soffice, npx, or another converter. When the call named `renderer: poppler`, the hint instead says `Omit renderer, or choose libreoffice.`
 
 ```yaml
-- name: '@deepseek-ai/dsh-office-kit'
-- name: '@deepseek-ai/dsh-tool-document'
+- name: '@komova/kmv-office-kit'
+- name: '@komova/kmv-tool-document'
   config:
     maxImages: 20
 ```
@@ -50,7 +50,7 @@ A render applies the lower of each field and the attachment store's correspondin
 
 Inputs resolve against the Session working directory and use the filesystem backend's read authority, as `read` and Office previews do, so files outside the workspace are readable. The input extension selects the document family. `document_convert` accepts Word, Excel, and PowerPoint documents: Word exports to pdf, docx, odt, or txt; Excel to pdf, xlsx, ods, or csv; PowerPoint to pdf, pptx, or odp. CSV export requires a worksheet name for a workbook with several sheets. `document_recalculate` accepts xls, xlsx, and ods workbooks and requires xlsx or ods output. `document_render` also accepts PDF. Its optional `renderer` selects `libreoffice` or `poppler` exclusively; `poppler` renders PDF only, so the tool refuses it for other inputs with `INVALID_ARGS` before any filesystem access. Without `renderer`, the Office kit uses the first available renderer of its [`renderers`](../office-kit/README.md#use-this-package) order for the input type, by default Poppler and then LibreOffice for PDF. The result records the renderer used.
 
-Conversion and recalculation results name a file in the Office kit's private [output store](../office-kit/README.md#use-this-package) under the Harness home; the model copies it with the shell, so the shell's sandbox and approvals govern where it lands. When the filesystem backend cannot read Host files, such as an SSH workspace, these two tools fail before converting; rendering still works.
+Conversion and recalculation results name a file in the Office kit's private [output store](../office-kit/README.md#use-this-package) under the Komova home; the model copies it with the shell, so the shell's sandbox and approvals govern where it lands. When the filesystem backend cannot read Host files, such as an SSH workspace, these two tools fail before converting; rendering still works.
 
 Failed calls record a structured `name` and `code` on `tool/result`. An Office kit failure becomes `OfficeToolError` with the matching `OfficeToolErrorCode` and keeps the `OfficeKitError` as `cause`: `OFFICE_UNAVAILABLE` (also for an absent Office service), `OFFICE_BUSY`, `OFFICE_INPUT_TOO_LARGE`, `OFFICE_OUTPUT_TOO_LARGE`, `OFFICE_INVALID_DOCUMENT`, `OFFICE_UNSUPPORTED_FORMAT`, `OFFICE_INVALID_REQUEST`, `OFFICE_INVALID_OUTPUT`, `OFFICE_TIMEOUT`, `OFFICE_SOURCE_CHANGED`, or `OFFICE_CONVERSION_FAILED` for the kit code `failed`. The tools also throw `OfficeToolError` with `OFFICE_OUTPUT_TOO_LARGE` for a rendered image above the store's per-image byte limit, `OFFICE_UNSUPPORTED_REMOTE_WORKSPACE` when the execution world cannot read conversion output, and `MODEL_DOES_NOT_SUPPORT_IMAGES` when the model route does not declare image input. Argument checks the schema cannot express, including an input extension the operation does not accept, throw `ToolArgsError` (`INVALID_ARGS`) with the message prefixed by `invalid arguments: `. A call outside an Agent step, a missing attachment store, or an unresolvable model route throws `ToolContextUnavailableError` (`TOOL_CONTEXT_UNAVAILABLE`). A missing input throws `FsError` `FS_NOT_FOUND`, a non-regular input `FS_NOT_REGULAR_FILE`, and other filesystem failures keep their `FsError` codes. An attachment store refusal keeps its `AttachmentError` code, with the operation and path prepended to the message. Other failures, including cancellation, pass through unchanged.
 

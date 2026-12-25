@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-client",
-  "description": "TypeScript client SDK for driving a DeepSeek Harness runtime subprocess over stdio JSON-RPC: the DeepSeekHarness high-level turns API and the lower-level HarnessClient",
+  "name": "@komova/kmv-sdk-client",
+  "description": "TypeScript client SDK for driving a Komova runtime subprocess over stdio JSON-RPC: the Komova high-level turns API and the lower-level KomovaClient",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/sdk/client"
   },
   "type": "module",
@@ -29,24 +29,24 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-error": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sdk-protocol": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-translator": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@komova/kmv-error": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sdk-protocol": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-experimental-translator": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*"
   }
 }

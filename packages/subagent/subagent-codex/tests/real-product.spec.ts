@@ -14,18 +14,18 @@ import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import type { Agent } from '@komova/kmv-agent'
+import SubagentRuntime from '@komova/kmv-subagent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import type {
   SubprocessHandle,
   SubprocessOutcome,
   SubprocessSpawnSpec,
-} from '@deepseek-ai/dsh-subprocess'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+} from '@komova/kmv-subprocess'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
 import * as codex from '../src/index.ts'
 import type { CodexPermissionMode } from '../src/run.ts'
 import {
@@ -52,7 +52,7 @@ const contexts: Context[] = []
 
 afterEach(() => cleanupRealProduct({ contexts, fixtures, roots }))
 
-interface RealHarness {
+interface RealKomova {
   readonly ctx: Context
   readonly handles: SubprocessHandle[]
   readonly spawnSpecs: SubprocessSpawnSpec[]
@@ -72,7 +72,7 @@ type ResponsesScript = readonly ResponsesBehavior[] | ((workspace: string) => re
 async function realInstanceFixture(
   script: ResponsesScript,
 ): Promise<RealInstanceFixture> {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-codex-real-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-codex-real-'))
   roots.push(root)
   const workspace = join(root, 'workspace')
   const codexHome = join(root, 'codex-home')
@@ -100,7 +100,7 @@ async function realInstanceFixture(
     '',
   ].join('\n'))
   const env = {
-    OPENAI_API_KEY: 'dsh-fake-openai-key',
+    OPENAI_API_KEY: 'kmv-fake-openai-key',
     CODEX_HOME: codexHome,
     HOME: root,
     XDG_CONFIG_HOME: join(root, 'xdg'),
@@ -139,11 +139,11 @@ async function realRuntime(): Promise<RealRuntime> {
   return { ctx, handles, spawnSpecs }
 }
 
-async function realHarness(
+async function realKomova(
   script: ResponsesScript,
   permissionMode?: CodexPermissionMode,
 ): Promise<{
-  readonly harness: RealHarness
+  readonly komova: RealKomova
   readonly fixture: ResponsesFixture
 }> {
   const instance = await realInstanceFixture(script)
@@ -158,7 +158,7 @@ async function realHarness(
     session: { header: { cwd: instance.workspace } },
   } as unknown as Agent
   return {
-    harness: {
+    komova: {
       ctx,
       handles,
       spawnSpecs,
@@ -217,15 +217,15 @@ describe('real @openai/codex 0.153.4 product', () => {
   it('starts approve-for-me through the real app-server and returns exact text', async () => {
     const sentinel = 'REAL_CODEX_SENTINEL_0_149_1'
     const task = 'Return the fixture sentinel exactly.'
-    const { harness, fixture } = await realHarness([
+    const { komova, fixture } = await realKomova([
       { kind: 'complete', text: sentinel },
     ], 'approve-for-me')
     expect(codexPackage.version).toBe('0.153.4')
     const version = await execFileAsync(process.execPath, [codexEntry, '--version'], {
-      env: { ...process.env, ...harness.env },
+      env: { ...process.env, ...komova.env },
     })
     expect(version.stdout.trim()).toBe('codex-cli 0.153.4')
-    const schemaRoot = mkdtempSync(join(tmpdir(), 'dsh-codex-schema-'))
+    const schemaRoot = mkdtempSync(join(tmpdir(), 'kmv-codex-schema-'))
     roots.push(schemaRoot)
     await execFileAsync(process.execPath, [
       codexEntry,
@@ -233,7 +233,7 @@ describe('real @openai/codex 0.153.4 product', () => {
       'generate-json-schema',
       '--out',
       schemaRoot,
-    ], { env: { ...process.env, ...harness.env } })
+    ], { env: { ...process.env, ...komova.env } })
     const schema = JSON.parse(readFileSync(
       join(schemaRoot, 'ClientRequest.json'),
       'utf8',
@@ -247,9 +247,9 @@ describe('real @openai/codex 0.153.4 product', () => {
     })
     expect(schema.definitions.ThreadStartParams.required).toBeUndefined()
 
-    const run = await startExternalActivation(harness.ctx, 'codex', {
+    const run = await startExternalActivation(komova.ctx, 'codex', {
       prompt: [{ type: 'text', text: task }],
-      parent: harness.parent,
+      parent: komova.parent,
       signal: new AbortController().signal,
     })
     await expect(run.result).resolves.toEqual({
@@ -258,7 +258,7 @@ describe('real @openai/codex 0.153.4 product', () => {
     })
     await run.dispose()
 
-    expect(harness.spawnSpecs[0]?.argv).toEqual([
+    expect(komova.spawnSpecs[0]?.argv).toEqual([
       process.execPath,
       codexEntry,
       'app-server',
@@ -269,14 +269,14 @@ describe('real @openai/codex 0.153.4 product', () => {
     const recorded = fixture.requests[0]!
     expect(recorded.method).toBe('POST')
     expect(recorded.path).toBe('/v1/responses')
-    expect(recorded.headers.authorization).toBe('Bearer dsh-fake-openai-key')
+    expect(recorded.headers.authorization).toBe('Bearer kmv-fake-openai-key')
     expect(recorded.body.model).toBe('fixture-model')
     expect(responseInputTexts(recorded.body)).toContain(task)
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   }, 60_000)
 
   it('fails a missing platform payload without falling back to a host codex', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-codex-missing-payload-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-codex-missing-payload-'))
     roots.push(root)
     const isolatedPackage = join(root, 'node_modules', '@openai', 'codex')
     mkdirSync(dirname(isolatedPackage), { recursive: true })
@@ -392,7 +392,7 @@ describe('real @openai/codex 0.153.4 product', () => {
         },
       },
     ] as const
-    const { harness, fixture } = await realHarness([
+    const { komova, fixture } = await realKomova([
       {
         kind: 'advertisedFunctionCall',
         choices: commandCalls,
@@ -403,10 +403,10 @@ describe('real @openai/codex 0.153.4 product', () => {
         message: 'fixture terminal failure after permission denial',
       },
     ])
-    const sideEffect = join(harness.workspace, 'approval-side-effect')
-    const run = await startExternalActivation(harness.ctx, 'codex', {
+    const sideEffect = join(komova.workspace, 'approval-side-effect')
+    const run = await startExternalActivation(komova.ctx, 'codex', {
       prompt: [{ type: 'text', text: 'Attempt the fixture command.' }],
-      parent: harness.parent,
+      parent: komova.parent,
       signal: new AbortController().signal,
     })
     const result = await run.result
@@ -418,7 +418,7 @@ describe('real @openai/codex 0.153.4 product', () => {
     )
     expect(diagnosticLines).toHaveLength(1)
     expect(result.diagnostic).not.toContain(command)
-    expect(result.diagnostic).not.toContain(harness.workspace)
+    expect(result.diagnostic).not.toContain(komova.workspace)
     await run.dispose()
 
     expect(existsSync(sideEffect)).toBe(false)
@@ -428,21 +428,21 @@ describe('real @openai/codex 0.153.4 product', () => {
       tool.type === 'function' && tool.name === call.name
     )))).toBe(true)
     expect(fixture.requests.every(requestEntry =>
-      requestEntry.headers.authorization === 'Bearer dsh-fake-openai-key',
+      requestEntry.headers.authorization === 'Bearer kmv-fake-openai-key',
     )).toBe(true)
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   }, 60_000)
 
   it('reports a real service failure and an early app-server exit safely', async () => {
     {
-      const { harness } = await realHarness([{
+      const { komova } = await realKomova([{
         kind: 'error',
         status: 503,
         message: 'SECRET_TOKEN in /private/secret.txt',
       }])
-      const run = await startExternalActivation(harness.ctx, 'codex', {
+      const run = await startExternalActivation(komova.ctx, 'codex', {
         prompt: [{ type: 'text', text: 'Exercise the service failure path.' }],
-        parent: harness.parent,
+        parent: komova.parent,
         signal: new AbortController().signal,
       })
       const result = await run.result
@@ -453,32 +453,32 @@ describe('real @openai/codex 0.153.4 product', () => {
       expect(result.diagnostic).not.toContain('SECRET_TOKEN')
       expect(result.diagnostic).not.toContain('/private/secret.txt')
       await run.dispose()
-      await expectQuiescent(harness.handles)
+      await expectQuiescent(komova.handles)
     }
     {
-      const { harness, fixture } = await realHarness([{ kind: 'hold' }])
-      const run = await startExternalActivation(harness.ctx, 'codex', {
+      const { komova, fixture } = await realKomova([{ kind: 'hold' }])
+      const run = await startExternalActivation(komova.ctx, 'codex', {
         prompt: [{ type: 'text', text: 'Exercise the process failure path.' }],
-        parent: harness.parent,
+        parent: komova.parent,
         signal: new AbortController().signal,
       })
       await fixture.requestStarted
-      expect(harness.handles).toHaveLength(1)
-      harness.handles[0]!.terminate()
-      const outcome = await harness.handles[0]!.done
+      expect(komova.handles).toHaveLength(1)
+      komova.handles[0]!.terminate()
+      const outcome = await komova.handles[0]!.done
       await expect(run.result).resolves.toEqual({
         output: [],
         diagnostic: expectedProcessExitDiagnostic(outcome),
         stopReason: 'error',
       })
       await run.dispose()
-      await expectQuiescent(harness.handles)
+      await expectQuiescent(komova.handles)
     }
   }, 60_000)
 
   it('executes an explicitly selected dangerous bypass write in the isolated workspace', async () => {
     const sideEffect = 'bypass-side-effect'
-    const { harness, fixture } = await realHarness((workspace): readonly ResponsesBehavior[] => {
+    const { komova, fixture } = await realKomova((workspace): readonly ResponsesBehavior[] => {
       const target = join(workspace, sideEffect)
       const command = process.platform === 'win32'
         ? `powershell.exe -NoLogo -NoProfile -NonInteractive -Command "Set-Content -LiteralPath '${target.replaceAll("'", "''")}' -Value 'bypass' -NoNewline"`
@@ -502,10 +502,10 @@ describe('real @openai/codex 0.153.4 product', () => {
         { kind: 'complete', text: 'bypass complete' },
       ]
     }, 'dangerously-bypass-approvals-and-sandbox')
-    const target = join(harness.workspace, sideEffect)
-    const run = await startExternalActivation(harness.ctx, 'codex', {
+    const target = join(komova.workspace, sideEffect)
+    const run = await startExternalActivation(komova.ctx, 'codex', {
       prompt: [{ type: 'text', text: 'Create the fixture side effect.' }],
-      parent: harness.parent,
+      parent: komova.parent,
       signal: new AbortController().signal,
     })
     await expect(run.result).resolves.toEqual({
@@ -515,21 +515,21 @@ describe('real @openai/codex 0.153.4 product', () => {
     expect(existsSync(target), JSON.stringify(fixture.requests.at(-1)?.body.input)).toBe(true)
     expect(readFileSync(target, 'utf8').trim()).toBe('bypass')
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   }, 60_000)
 
   it('settles cancellation locally and leaves the real app-server tree quiescent', async () => {
-    const { harness, fixture } = await realHarness([{ kind: 'hold' }])
+    const { komova, fixture } = await realKomova([{ kind: 'hold' }])
     const controller = new AbortController()
-    const run = await startExternalActivation(harness.ctx, 'codex', {
+    const run = await startExternalActivation(komova.ctx, 'codex', {
       prompt: [{ type: 'text', text: 'Wait for cancellation.' }],
-      parent: harness.parent,
+      parent: komova.parent,
       signal: controller.signal,
     })
     await fixture.requestStarted
     void run.dispose()
     await expect(run.result).resolves.toMatchObject({ stopReason: 'aborted' })
     await run.dispose()
-    await expectQuiescent(harness.handles)
+    await expectQuiescent(komova.handles)
   }, 60_000)
 })

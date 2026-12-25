@@ -2,14 +2,14 @@
 
 English | [中文](deepseek-chat-import.zh.md)
 
-You can import your chat history from the DeepSeek website (chat.deepseek.com) into DeepSeek Harness (DSH) and continue the conversations in the Web UI or the desktop app. Each conversation becomes a session in the workspace you choose and keeps its title and time. This guide assumes you started DSH through the [root README](../../../README.md#run).
+You can import your chat history from the DeepSeek website (chat.deepseek.com) into Komova and continue the conversations in the Web UI or the desktop app. Each conversation becomes a session in the workspace you choose and keeps its title and time. This guide assumes you started Komova through the [root README](../../../README.md#run).
 
 There are two ways to import, and both produce the same sessions:
 
 | Way | What you do | Use it when |
 |---|---|---|
-| From account | Sign in to your DeepSeek account in DSH, and DSH fetches your chat history | Most cases; you export nothing by hand |
-| Upload ZIP file | Export your chat history on the DeepSeek website, then give the ZIP file to DSH | You prefer not to sign in to the account in DSH, or you already have an export file |
+| From account | Sign in to your Komova account in Komova, and Komova fetches your chat history | Most cases; you export nothing by hand |
+| Upload ZIP file | Export your chat history on the DeepSeek website, then give the ZIP file to Komova | You prefer not to sign in to the account in Komova, or you already have an export file |
 
 ## Open the import dialog
 
@@ -20,9 +20,9 @@ There are two ways to import, and both produce the same sessions:
 
 ## Way 1: import from your account
 
-1. The dialog opens on **From account**, and the card shows the DeepSeek account that is signed in. When no account is signed in, the card has a **Sign in** button: select it, finish signing in, and return to this dialog.
+1. The dialog opens on **From account**, and the card shows the Komova account that is signed in. When no account is signed in, the card has a **Sign in** button: select it, finish signing in, and return to this dialog.
 2. Under **Import into**, choose the workspace that receives the sessions. The default is the workspace of the session you have open; choose **Add workspace…** to use another directory.
-3. Select **Import**. DSH asks DeepSeek to export your chat history, downloads the export when it is ready, and writes the sessions. The dialog shows the progress of each stage.
+3. Select **Import**. Komova asks DeepSeek to export your chat history, downloads the export when it is ready, and writes the sessions. The dialog shows the progress of each stage.
 4. When the import finishes, the dialog states how many sessions it imported. Select **Done**.
 
 ![The import dialog on From account: the account card, Import into, and the Import button](deepseek-chat-import-account.png)
@@ -41,7 +41,7 @@ A long chat history can take DeepSeek a few minutes to export. You can close the
 
 The export file can be downloaded until the expiry time shown. When the export has expired, or when you need newer conversations in it, select **Re-exporting** in that row.
 
-### Upload it in DSH
+### Upload it in Komova
 
 1. In the import dialog, select **Upload ZIP file**.
 2. Drop the ZIP file on the dashed area, or select the area to choose the file.
@@ -51,9 +51,9 @@ The export file can be downloaded until the expiry time shown. When the export h
 
 ## Continue an imported conversation
 
-The imported sessions appear under the workspace you chose, with the titles and times they have on the DeepSeek website. Open one to see the original questions, reasoning, web searches, and answers; send a new message in the composer to continue, and the model sees the earlier content. Continuing needs an available model: sign in to your DeepSeek account, or [configure a model](./providers.md).
+The imported sessions appear under the workspace you chose, with the titles and times they have on the DeepSeek website. Open one to see the original questions, reasoning, web searches, and answers; send a new message in the composer to continue, and the model sees the earlier content. Continuing needs an available model: sign in to your Komova account, or [configure a model](./providers.md).
 
-Before you send the first new message, you can choose a mode for the session with the mode button in the composer. To keep a conversation close to the DeepSeek website, choose [Chat mode](#chat-mode); to have DSH read and change files and run commands for a task, choose **Standard mode**.
+Before you send the first new message, you can choose a mode for the session with the mode button in the composer. To keep a conversation close to the DeepSeek website, choose [Chat mode](#chat-mode); to have Komova read and change files and run commands for a task, choose **Standard mode**.
 
 ![An imported session: the three imported sessions on the left, and a notice above the composer that the mode can be switched before the conversation starts](deepseek-chat-import-continue.png)
 
@@ -66,7 +66,7 @@ Chat mode gives a conversation close to the DeepSeek website. Use it to continue
 
 - **Thinking**: the model thinks before it answers. Select the **Completed** row above an answer to expand the reasoning and the searches.
 - **Web search**: when a question needs current information, the model searches the web and reads links, then answers from them.
-- **Conversation only**: it does not read or change files in the workspace or run commands. Choose **Standard mode** when you need DSH to change files or run commands.
+- **Conversation only**: it does not read or change files in the workspace or run commands. Choose **Standard mode** when you need Komova to change files or run commands.
 
 Choose Chat mode in these places:
 
@@ -78,7 +78,7 @@ Choose Chat mode in these places:
 ## What is imported
 
 - Each import takes the most recently updated conversations. The dialog states the limit, which is 1000 by default.
-- The import runs once. Later conversations on the DeepSeek website are not synced to DSH.
+- The import runs once. Later conversations on the DeepSeek website are not synced to Komova.
 - Importing again imports the most recently updated conversations once more, so conversations you already imported appear twice.
 - For a conversation in which you edited a question or regenerated an answer, only the branch currently shown is imported.
 - Images that the export file contains are imported; other uploaded files show only their name and size, because the export does not contain their content.
@@ -89,7 +89,7 @@ Choose Chat mode in these places:
 |---|---|
 | The export is not finished yet. Click Import again later to keep waiting for it. | DeepSeek is still exporting. Select **Import** again later. |
 | This export was created on a given time. Later chats are not included. | The previous export was recent, so DeepSeek did not export again and this import used that export. Import again after a while when you need newer conversations. |
-| The signed-in DeepSeek account has no chat history. | Check that DSH is signed in to the account you use on the DeepSeek website. |
+| The signed-in Komova account has no chat history. | Check that Komova is signed in to the account you use on the DeepSeek website. |
 | This is not a DeepSeek export, or the file is not a readable ZIP archive. | Upload the original ZIP file downloaded from the DeepSeek website. |
 | Another import is running. Try again later. | Try again after the current import ends. |
 

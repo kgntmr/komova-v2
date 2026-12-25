@@ -23,10 +23,10 @@ async function rendered(window) {
 export async function qualifyUpdateDialogs(root, fixture) {
   const theme = nativeTheme.themeSource
   nativeTheme.themeSource = 'light'
-  const locale = resolveDesktopLocale('zh-CN')
+  const locale = resolveDesktopLocale('en')
   const messages = locale.messages
   const screenshots = []
-  protocol.handle('dsh-app', async request => {
+  protocol.handle('kmv-app', async request => {
     const name = new URL(request.url).pathname.slice(1)
     assert.ok(['design-platform.css', 'shell-theme.js', 'update-dialog.html', 'update-dialog.js', 'update-dialog.css', 'update-close.svg'].includes(name))
     const mime = name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css'
@@ -163,7 +163,7 @@ export async function qualifyUpdateDialogs(root, fixture) {
   } finally {
     dialogs.dispose()
     parent.destroy()
-    protocol.unhandle('dsh-app')
+    protocol.unhandle('kmv-app')
     nativeTheme.themeSource = theme
   }
 }

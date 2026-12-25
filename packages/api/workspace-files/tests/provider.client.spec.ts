@@ -1,8 +1,8 @@
 /** File-provider metadata reads, target subscriptions, failures, and cancellation. */
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { absoluteFileAddress, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-typert-protocol'
+import { absoluteFileAddress, sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import type { WorkspaceFileStat } from '../src/types.ts'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { ChangeFeed } from '../src/client/change-feed.ts'
@@ -20,7 +20,7 @@ const ABS_ADDRESS = sessionFileAddress(S1, ABS_PATH)
 const stat = (version: string, bytes: number): WorkspaceFileStat => ({ absolutePath: HOST_PATH, version, bytes })
 const notFound = (): RemoteFailure => new RemoteError('workspace-file/not-found', 'no such file', { path: REL_PATH })
 
-function harness() {
+function komova() {
   const remote = new FakeRemote()
   remote.autoReady = false
   const changes = new ChangeFeed(remote)
@@ -44,7 +44,7 @@ function harness() {
 }
 
 function opened(address = ADDRESS) {
-  const bench = harness()
+  const bench = komova()
   return { ...bench, ...bench.open(address) }
 }
 
@@ -60,10 +60,10 @@ async function live(version = 'v0', bytes = 3) {
 
 describe('file provider — the address', () => {
   it.each([
-    ['another scope', 'dsh-resource://file/shared/x/w/a.txt'],
-    ['no path', 'dsh-resource://file/session/s1'],
-    ['an absolute address with no path', 'dsh-resource://file/absolute/'],
-    ['another resource type', 'dsh-resource://terminal/session/s1/1'],
+    ['another scope', 'kmv-resource://file/shared/x/w/a.txt'],
+    ['no path', 'kmv-resource://file/session/s1'],
+    ['an absolute address with no path', 'kmv-resource://file/absolute/'],
+    ['another resource type', 'kmv-resource://terminal/session/s1/1'],
     ['the retired file:// grammar', 'file://sessions/s1/w/a.txt'],
     ['a bare file URL', 'file:///w/a.txt'],
     ['another protocol', 'sidebar:guide'],
@@ -123,7 +123,7 @@ describe('file provider — the address', () => {
   })
 
   it('opens separate streams for the same path in different Sessions', async () => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const one = open(sessionFileAddress(S1, 'a.txt'))
     const first = one.it.next()
     await remote.ready(0)
@@ -226,7 +226,7 @@ describe('file provider — the opening stat', () => {
   })
 
   it('opens separate streams for different files and waits for each target acknowledgement', async () => {
-    const { remote, open } = harness()
+    const { remote, open } = komova()
     const a = open(sessionFileAddress(S1, 'a.txt'))
     const b = open(sessionFileAddress(S1, 'b.txt'))
     const first = a.it.next()
@@ -248,7 +248,7 @@ describe('file provider — the opening stat', () => {
   })
 
   it('shares one target stream across consumers while keeping their stats and cancellation independent', async () => {
-    const { remote, changes, open } = harness()
+    const { remote, changes, open } = komova()
     const a = open()
     const b = open()
     const first = a.it.next()

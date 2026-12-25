@@ -6,377 +6,377 @@
   en: 0be8ffbf23193557
   zh: ce2c69aa86875171
 /tool-schema-catalog:
-  en: 066f9812e4654a0e
-  zh: 856d14e1884d4efe
+  en: 43ad911aea38f032
+  zh: 75386f5cb29cbd78
 /tool-schema-catalog/tool-package-map:
-  en: 180f5118b1bb9fdb
-  zh: 92dcd753a8b8adfd
-/tool-schema-catalog/deepseek-ai-dsh-im:
-  en: 707c35f0d3451baa
-  zh: 707c35f0d3451baa
-/tool-schema-catalog/deepseek-ai-dsh-im/im-history:
+  en: 320d52d4120ef896
+  zh: 160d3465d5a96a34
+/tool-schema-catalog/komova-kmv-im:
+  en: 5e65160eab33b123
+  zh: 5e65160eab33b123
+/tool-schema-catalog/komova-kmv-im/im-history:
   en: 6c1227a2696fab49
   zh: adf4caf9c212f16b
-/tool-schema-catalog/deepseek-ai-dsh-im/im-members:
+/tool-schema-catalog/komova-kmv-im/im-members:
   en: 14319a20e2afa545
   zh: 492f708b64d6d67d
-/tool-schema-catalog/deepseek-ai-dsh-im/im-read:
+/tool-schema-catalog/komova-kmv-im/im-read:
   en: 7f4765144673fc36
   zh: eb2168d8d4605a0b
-/tool-schema-catalog/deepseek-ai-dsh-im/im-read-file:
-  en: 1259abf38f3e6f73
+/tool-schema-catalog/komova-kmv-im/im-read-file:
+  en: 44cdb9d1874f851c
   zh: eff1ded0545140d7
-/tool-schema-catalog/deepseek-ai-dsh-im/im-read-image:
-  en: 8b705d054087e6f8
+/tool-schema-catalog/komova-kmv-im/im-read-image:
+  en: 0476a38829a557d4
   zh: aa0450f22d3c71e6
-/tool-schema-catalog/deepseek-ai-dsh-im/im-reply:
+/tool-schema-catalog/komova-kmv-im/im-reply:
   en: ca62d9953c07c361
   zh: 382c8daa6dd7d7ff
-/tool-schema-catalog/deepseek-ai-dsh-im/im-send:
+/tool-schema-catalog/komova-kmv-im/im-send:
   en: 2869b8da22139254
   zh: 4d271f07d50dec6c
-/tool-schema-catalog/deepseek-ai-dsh-im/im-send-file:
-  en: 94201ef458696c1b
-  zh: 1d238af5c52af2e1
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-control:
-  en: 79ab575ea6da86e2
-  zh: 79ab575ea6da86e2
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-control/session-send-message:
-  en: 63bd86a58eed2cb6
-  zh: e0b6fcdcfb5487e1
-/tool-schema-catalog/deepseek-ai-dsh-plugin-manager:
-  en: e0143916bb634762
-  zh: e0143916bb634762
-/tool-schema-catalog/deepseek-ai-dsh-plugin-manager/plugin-manager:
-  en: 8ad01461754a9c3b
-  zh: 67eb5c02a821643a
-/tool-schema-catalog/deepseek-ai-dsh-plugin-market:
-  en: 1ec7b4cbc3d98e28
-  zh: 1ec7b4cbc3d98e28
-/tool-schema-catalog/deepseek-ai-dsh-plugin-market/plugin-market:
-  en: ecb8ee73c7bc68b8
-  zh: 59af75c81d7d529d
-/tool-schema-catalog/deepseek-ai-dsh-mcp-resources:
-  en: dd78bd55ec83a539
-  zh: dd78bd55ec83a539
-/tool-schema-catalog/deepseek-ai-dsh-mcp-resources/list-mcp-resource-templates:
+/tool-schema-catalog/komova-kmv-im/im-send-file:
+  en: 54cbb841e2a7bf73
+  zh: 88b69e6db8352432
+/tool-schema-catalog/komova-kmv-tool-session-control:
+  en: ac7c60b02316da43
+  zh: ac7c60b02316da43
+/tool-schema-catalog/komova-kmv-tool-session-control/session-send-message:
+  en: 64f16ffbca86af84
+  zh: 4005d681c638e15a
+/tool-schema-catalog/komova-kmv-plugin-manager:
+  en: b70a9eb27dff5adc
+  zh: b70a9eb27dff5adc
+/tool-schema-catalog/komova-kmv-plugin-manager/plugin-manager:
+  en: 2db2eab7d1fa5ffd
+  zh: acb61c40fb101523
+/tool-schema-catalog/komova-kmv-plugin-market:
+  en: 5e1a7301428e4062
+  zh: 5e1a7301428e4062
+/tool-schema-catalog/komova-kmv-plugin-market/plugin-market:
+  en: 45fab49232f30d18
+  zh: 3c0cb29d7cbc8ade
+/tool-schema-catalog/komova-kmv-mcp-resources:
+  en: 45ee8863f51849bd
+  zh: 45ee8863f51849bd
+/tool-schema-catalog/komova-kmv-mcp-resources/list-mcp-resource-templates:
   en: 96275ece9d040944
   zh: 1fa9744642601ece
-/tool-schema-catalog/deepseek-ai-dsh-mcp-resources/list-mcp-resources:
+/tool-schema-catalog/komova-kmv-mcp-resources/list-mcp-resources:
   en: bf4236607199d61e
   zh: 82f4f749dcabc89f
-/tool-schema-catalog/deepseek-ai-dsh-mcp-resources/read-mcp-resource:
-  en: 5d92c07fa062734f
-  zh: 2d6f0cb8116cf567
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native:
-  en: 19e7df8d692b4375
-  zh: 19e7df8d692b4375
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-act:
+/tool-schema-catalog/komova-kmv-mcp-resources/read-mcp-resource:
+  en: 782b4c7b90a2d199
+  zh: 5ef9f14578c19d1f
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native:
+  en: ee18e0c8ac14072a
+  zh: ee18e0c8ac14072a
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-act:
   en: c4b27bf62c534dcc
   zh: 70c53824ed57ac23
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-extract:
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-extract:
   en: ec7462ab99848155
   zh: 632fe0249040708e
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-navigate:
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-navigate:
   en: ef97f063a037a006
   zh: 27727ccc908e007f
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-observe:
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-observe:
   en: 2068f1baa0a59e1b
   zh: 5743c7b33e2c5ccb
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-screenshot:
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-screenshot:
   en: 4910ab327694ee97
   zh: 17e79e4366cb636d
-/tool-schema-catalog/deepseek-ai-dsh-experimental-browser-use-stagehand-native/stagehand-tabs:
-  en: 095b18f9376e073d
-  zh: abd8785f8acaa555
-/tool-schema-catalog/deepseek-ai-dsh-tool-ask-user:
-  en: e713a4a11a15d13c
-  zh: e713a4a11a15d13c
-/tool-schema-catalog/deepseek-ai-dsh-tool-ask-user/ask-user-question:
-  en: 8e1a1f016795fc7f
-  zh: c3a5a0602086d52e
-/tool-schema-catalog/deepseek-ai-dsh-tool-registry-ptc:
-  en: 5c0d4b605acf0afa
-  zh: 5c0d4b605acf0afa
-/tool-schema-catalog/deepseek-ai-dsh-tool-registry-ptc/run-code:
-  en: ac19f281ea1d0b6d
-  zh: d46e926ab221b8b0
-/tool-schema-catalog/deepseek-ai-dsh-plan-mode:
-  en: b500b530845e26a9
-  zh: b500b530845e26a9
-/tool-schema-catalog/deepseek-ai-dsh-plan-mode/exit-plan-mode:
-  en: b410483c2bd0c1a1
-  zh: a07ceea6abf1dda3
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash:
-  en: 408ff0a5189bd7ec
-  zh: 408ff0a5189bd7ec
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash/bash:
-  en: e06cdcaf38406fcb
-  zh: 491d708f0d55fce4
-/tool-schema-catalog/deepseek-ai-dsh-tool-document:
-  en: aa478f8af83beda6
-  zh: aa478f8af83beda6
-/tool-schema-catalog/deepseek-ai-dsh-tool-document/document-convert:
+/tool-schema-catalog/komova-kmv-experimental-browser-use-stagehand-native/stagehand-tabs:
+  en: f1caf8e9476abeb4
+  zh: b5481f894caa627b
+/tool-schema-catalog/komova-kmv-tool-ask-user:
+  en: 64bfdbaf1ff28628
+  zh: 64bfdbaf1ff28628
+/tool-schema-catalog/komova-kmv-tool-ask-user/ask-user-question:
+  en: 7d2a6dad9f025a19
+  zh: 673138dbd3e33ebb
+/tool-schema-catalog/komova-kmv-tool-registry-ptc:
+  en: 151cea7ec180751d
+  zh: 151cea7ec180751d
+/tool-schema-catalog/komova-kmv-tool-registry-ptc/run-code:
+  en: 435c4daed7cbd198
+  zh: cf0a7cdbfd2dbecf
+/tool-schema-catalog/komova-kmv-plan-mode:
+  en: 5cd9aa9ab225bbe4
+  zh: 5cd9aa9ab225bbe4
+/tool-schema-catalog/komova-kmv-plan-mode/exit-plan-mode:
+  en: a284e77606efcf02
+  zh: 4558d04ce3a46d8d
+/tool-schema-catalog/komova-kmv-tool-bash:
+  en: 5c9825d565ec532a
+  zh: 5c9825d565ec532a
+/tool-schema-catalog/komova-kmv-tool-bash/bash:
+  en: caea209b14921ecc
+  zh: 1342bbd92621ec85
+/tool-schema-catalog/komova-kmv-tool-document:
+  en: c78a5d6ead9e36cd
+  zh: c78a5d6ead9e36cd
+/tool-schema-catalog/komova-kmv-tool-document/document-convert:
   en: 5151990d020481ad
   zh: 9080944bb0b34dc1
-/tool-schema-catalog/deepseek-ai-dsh-tool-document/document-recalculate:
+/tool-schema-catalog/komova-kmv-tool-document/document-recalculate:
   en: ef9a10084bff2772
   zh: 44fca9e64208a120
-/tool-schema-catalog/deepseek-ai-dsh-tool-document/document-render:
-  en: 277fa2f93bc161c9
-  zh: c295989ef693bf80
-/tool-schema-catalog/deepseek-ai-dsh-tool-present:
-  en: f656575e6df094f6
-  zh: f656575e6df094f6
-/tool-schema-catalog/deepseek-ai-dsh-tool-present/present:
-  en: c3ab3e71f3c5fd20
-  zh: d6afeb62bac77a24
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh:
-  en: b222fc05f3f8ee4a
-  zh: b222fc05f3f8ee4a
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh/pwsh:
-  en: 00489572a7e8cb3e
-  zh: c0ecb3909392ee89
-/tool-schema-catalog/deepseek-ai-dsh-tool-cordis:
-  en: 76c7c62f9029b6f5
-  zh: 76c7c62f9029b6f5
-/tool-schema-catalog/deepseek-ai-dsh-tool-cordis/cordis-inspect:
-  en: b00bf7275e14730e
-  zh: 61eb02e91ec980cf
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash-persistent:
-  en: bdd9e88c49029e05
-  zh: bdd9e88c49029e05
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash-persistent/bash:
-  en: 86421501a9d65ccc
-  zh: d1dc400507952331
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh-persistent:
-  en: 40a053607298a4c5
-  zh: 40a053607298a4c5
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh-persistent/pwsh:
-  en: 214866b3419c8e12
-  zh: c23368fc61772d52
-/tool-schema-catalog/deepseek-ai-dsh-tool-str-replace-editor:
-  en: 591f6e54dbbc38fe
-  zh: 591f6e54dbbc38fe
-/tool-schema-catalog/deepseek-ai-dsh-tool-str-replace-editor/str-replace-editor:
-  en: 3d11196a13e69228
-  zh: 56019c74cf0633cd
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs:
-  en: 07d595ce1f1a5184
-  zh: 07d595ce1f1a5184
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs/apply-patch:
+/tool-schema-catalog/komova-kmv-tool-document/document-render:
+  en: 95b8bbef2937f7f0
+  zh: eea8f9ba649e41b0
+/tool-schema-catalog/komova-kmv-tool-present:
+  en: 72696424683dc8f1
+  zh: 72696424683dc8f1
+/tool-schema-catalog/komova-kmv-tool-present/present:
+  en: 2864ab978d09dd41
+  zh: 86c8eaa0b4722bbc
+/tool-schema-catalog/komova-kmv-tool-pwsh:
+  en: 28136cab07952391
+  zh: 28136cab07952391
+/tool-schema-catalog/komova-kmv-tool-pwsh/pwsh:
+  en: cd42d3eb653ba9fb
+  zh: 2f61d4e52d4468bc
+/tool-schema-catalog/komova-kmv-tool-cordis:
+  en: b189982343c706de
+  zh: b189982343c706de
+/tool-schema-catalog/komova-kmv-tool-cordis/cordis-inspect:
+  en: 8760dd88fe1fd254
+  zh: 8801258239741175
+/tool-schema-catalog/komova-kmv-tool-bash-persistent:
+  en: d3654d2335aeed4a
+  zh: d3654d2335aeed4a
+/tool-schema-catalog/komova-kmv-tool-bash-persistent/bash:
+  en: 9117f08aae6abde7
+  zh: 3de802d564e69524
+/tool-schema-catalog/komova-kmv-tool-pwsh-persistent:
+  en: 77e0f2302216c39f
+  zh: 77e0f2302216c39f
+/tool-schema-catalog/komova-kmv-tool-pwsh-persistent/pwsh:
+  en: 86ba4b842e14290c
+  zh: 2856f89869fe41af
+/tool-schema-catalog/komova-kmv-tool-str-replace-editor:
+  en: 8b720cb105f2e6a7
+  zh: 8b720cb105f2e6a7
+/tool-schema-catalog/komova-kmv-tool-str-replace-editor/str-replace-editor:
+  en: b7d9ee3b90be1d74
+  zh: a41a6b5121bca5a5
+/tool-schema-catalog/komova-kmv-tool-fs:
+  en: 13a46a0f2b09c7ab
+  zh: 13a46a0f2b09c7ab
+/tool-schema-catalog/komova-kmv-tool-fs/apply-patch:
   en: 50b4939c9a1d96ac
   zh: e733cc1156e2853c
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs/edit:
+/tool-schema-catalog/komova-kmv-tool-fs/edit:
   en: 5b6a252adde51af6
   zh: 7aa172a5d8b9cbd2
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs/read:
+/tool-schema-catalog/komova-kmv-tool-fs/read:
   en: 94bfc5b03c63baef
   zh: 339338a0e74696c3
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs/read-image:
+/tool-schema-catalog/komova-kmv-tool-fs/read-image:
   en: f6f7a1140066ce04
   zh: d528e01a0939795a
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs/write:
-  en: 7f2a1de1e6796543
-  zh: c17622849cf3f47b
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs-search:
-  en: 703fea005ce84c50
-  zh: 703fea005ce84c50
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs-search/glob:
+/tool-schema-catalog/komova-kmv-tool-fs/write:
+  en: 3b38ee797130b644
+  zh: d01ca34592e0a3f8
+/tool-schema-catalog/komova-kmv-tool-fs-search:
+  en: f23120ef13980091
+  zh: f23120ef13980091
+/tool-schema-catalog/komova-kmv-tool-fs-search/glob:
   en: 3ba734ba7852cdd5
   zh: c6ce31ff2c195520
-/tool-schema-catalog/deepseek-ai-dsh-tool-fs-search/grep:
-  en: 2d261d2cfe7b233e
-  zh: 804797c85299a948
-/tool-schema-catalog/deepseek-ai-dsh-exec-host-policy:
-  en: 281bbcb1eb6f9e29
-  zh: 281bbcb1eb6f9e29
-/tool-schema-catalog/deepseek-ai-dsh-exec-host-policy/change-host:
+/tool-schema-catalog/komova-kmv-tool-fs-search/grep:
+  en: d4699e3cdaea8dfd
+  zh: f04789514d6f4dcf
+/tool-schema-catalog/komova-kmv-exec-host-policy:
+  en: 1512ea174675e97c
+  zh: 1512ea174675e97c
+/tool-schema-catalog/komova-kmv-exec-host-policy/change-host:
   en: 84fb595407efaf18
   zh: 207065a13639f4e4
-/tool-schema-catalog/deepseek-ai-dsh-exec-host-policy/list-host:
-  en: 8288bf0550e58815
-  zh: ff341a075a2c753d
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal:
-  en: 77501c1b592b6a88
-  zh: 77501c1b592b6a88
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-close:
+/tool-schema-catalog/komova-kmv-exec-host-policy/list-host:
+  en: 85561cbc2af6c959
+  zh: 3411a804df51ddcf
+/tool-schema-catalog/komova-kmv-tool-terminal:
+  en: 920b032b56c4bedf
+  zh: 920b032b56c4bedf
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-close:
   en: 4da73ab1c95aadc6
   zh: 998471bc4f5af00a
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-list:
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-list:
   en: 4cde2b1d38f93e04
   zh: 2c93f43d54ec9da2
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-open:
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-open:
   en: 7051c20587ae426d
   zh: 39a6aad70d643fbc
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-read:
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-read:
   en: 833b47cca9b00b9d
   zh: 24b3db5b48f0446a
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-send:
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-send:
   en: 60a8805611533884
   zh: 50e4ac6e7f7b9b0a
-/tool-schema-catalog/deepseek-ai-dsh-tool-terminal/terminal-signal:
-  en: cc58c5bcfdc3c04e
-  zh: e673447f4afb0ae5
-/tool-schema-catalog/deepseek-ai-dsh-terminal-panel:
-  en: 45676c90640a8237
-  zh: 45676c90640a8237
-/tool-schema-catalog/deepseek-ai-dsh-terminal-panel/user-terminal-list:
+/tool-schema-catalog/komova-kmv-tool-terminal/terminal-signal:
+  en: 230a4a1e125a1e4b
+  zh: 2f2d88a84b051d5a
+/tool-schema-catalog/komova-kmv-terminal-panel:
+  en: dc3315acad199179
+  zh: dc3315acad199179
+/tool-schema-catalog/komova-kmv-terminal-panel/user-terminal-list:
   en: 940d94871c24c4c2
   zh: cfc8564ca79d79be
-/tool-schema-catalog/deepseek-ai-dsh-terminal-panel/user-terminal-read:
-  en: 9eb7cfe5a529a229
-  zh: ecf550e2ad8615cb
-/tool-schema-catalog/deepseek-ai-dsh-tool-goal:
-  en: 74fff3741e7c13de
-  zh: 74fff3741e7c13de
-/tool-schema-catalog/deepseek-ai-dsh-tool-goal/create-goal:
+/tool-schema-catalog/komova-kmv-terminal-panel/user-terminal-read:
+  en: 3ea0a1c9c250f363
+  zh: 239c0526dd96697f
+/tool-schema-catalog/komova-kmv-tool-goal:
+  en: 48863f925775acac
+  zh: 48863f925775acac
+/tool-schema-catalog/komova-kmv-tool-goal/create-goal:
   en: 9ae877cdf8a641a3
   zh: f83c3c09e80e4190
-/tool-schema-catalog/deepseek-ai-dsh-tool-goal/get-goal:
+/tool-schema-catalog/komova-kmv-tool-goal/get-goal:
   en: 0b517f13dfde11fe
   zh: b7ee7482e8ecde56
-/tool-schema-catalog/deepseek-ai-dsh-tool-goal/update-goal:
-  en: 5f8a1d6e44e57d09
-  zh: d757489fdacde22d
-/tool-schema-catalog/deepseek-ai-dsh-tool-schedule:
-  en: 9fd2eccb1ee51372
-  zh: 9fd2eccb1ee51372
-/tool-schema-catalog/deepseek-ai-dsh-tool-schedule/schedule-create:
+/tool-schema-catalog/komova-kmv-tool-goal/update-goal:
+  en: 07420af8ebbab019
+  zh: 125edb965a8d6fd7
+/tool-schema-catalog/komova-kmv-tool-schedule:
+  en: 78f6f4873d950f65
+  zh: 78f6f4873d950f65
+/tool-schema-catalog/komova-kmv-tool-schedule/schedule-create:
   en: 7237e492f01fb8fb
   zh: 2fd2bea81919baf6
-/tool-schema-catalog/deepseek-ai-dsh-tool-schedule/schedule-edit:
+/tool-schema-catalog/komova-kmv-tool-schedule/schedule-edit:
   en: 08db239b9e1c3e8f
   zh: c3860a8f20a01965
-/tool-schema-catalog/deepseek-ai-dsh-tool-schedule/schedule-list:
+/tool-schema-catalog/komova-kmv-tool-schedule/schedule-list:
   en: e2c657d431fd02a8
   zh: 7651bf05938eff69
-/tool-schema-catalog/deepseek-ai-dsh-tool-schedule/schedule-view:
-  en: 008cd46ab3c05305
-  zh: 8ef5a0f40640013e
-/tool-schema-catalog/deepseek-ai-dsh-tool-lsp:
-  en: 32982123b1f0e5bc
-  zh: 32982123b1f0e5bc
-/tool-schema-catalog/deepseek-ai-dsh-tool-lsp/lsp:
-  en: 468276286506e646
-  zh: cdcfb750afd6067e
-/tool-schema-catalog/deepseek-ai-dsh-tool-skill:
-  en: 927a5ac0974b7642
-  zh: 927a5ac0974b7642
-/tool-schema-catalog/deepseek-ai-dsh-tool-skill/skill:
-  en: c1124b6642c57712
-  zh: ede0a9f1479b4ecd
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-list:
-  en: 6d68942100dd76e7
-  zh: 6d68942100dd76e7
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-list/list-session:
+/tool-schema-catalog/komova-kmv-tool-schedule/schedule-view:
+  en: 6f513d56a2f73d54
+  zh: 4c0aebc5dd947b2e
+/tool-schema-catalog/komova-kmv-tool-lsp:
+  en: 327df40fa0edae21
+  zh: 327df40fa0edae21
+/tool-schema-catalog/komova-kmv-tool-lsp/lsp:
+  en: 47438e83b3c4d5ad
+  zh: 319c9b3064b54a57
+/tool-schema-catalog/komova-kmv-tool-skill:
+  en: 35af6a99d8f008ba
+  zh: 35af6a99d8f008ba
+/tool-schema-catalog/komova-kmv-tool-skill/skill:
+  en: 94b5c87f4b4a111d
+  zh: ef747aaf65d33f66
+/tool-schema-catalog/komova-kmv-tool-session-list:
+  en: 811f85eb97a754e2
+  zh: 811f85eb97a754e2
+/tool-schema-catalog/komova-kmv-tool-session-list/list-session:
   en: 8a04c79a2d8ef256
   zh: 06e93b69aa95c6e9
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-list/list-workspace:
-  en: 7b1f0bed364dfcd2
-  zh: c907d8ff78f54268
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query:
-  en: eac1dff4b6d9e195
-  zh: eac1dff4b6d9e195
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query/session-event-read:
+/tool-schema-catalog/komova-kmv-tool-session-list/list-workspace:
+  en: c9d12afcfa4f16c8
+  zh: c61ac4582c58c7cb
+/tool-schema-catalog/komova-kmv-tool-session-query:
+  en: 8af8b186a52931a6
+  zh: 8af8b186a52931a6
+/tool-schema-catalog/komova-kmv-tool-session-query/session-event-read:
   en: 285bab0bd6b50949
   zh: 9c839e05237a7226
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query/session-event-search:
+/tool-schema-catalog/komova-kmv-tool-session-query/session-event-search:
   en: 5cd9f05b83f5797e
   zh: dc6880566b0c5138
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query/session-event-trace:
+/tool-schema-catalog/komova-kmv-tool-session-query/session-event-trace:
   en: de64e837459d7313
   zh: 60bfcb3691ab862c
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query/session-search:
+/tool-schema-catalog/komova-kmv-tool-session-query/session-search:
   en: c7bc2ee2892bf0e9
   zh: 1cd6a5d6f7494ca1
-/tool-schema-catalog/deepseek-ai-dsh-tool-session-query/session-trace:
-  en: 73d2146c02eaa16a
-  zh: 34caad3065de7148
-/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-subagent-oar:
-  en: 8daafae6faf7898e
-  zh: 8daafae6faf7898e
-/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-subagent-oar/subagent-oar:
-  en: 4936c61a65f8cdb2
-  zh: 5a1bfbb9738a62a9
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent:
-  en: 841abe0dd5913ea7
-  zh: 841abe0dd5913ea7
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent/list-subagent-models:
+/tool-schema-catalog/komova-kmv-tool-session-query/session-trace:
+  en: 789c23e3c51c7e7a
+  zh: 4f8107b806183c8e
+/tool-schema-catalog/komova-kmv-experimental-tool-subagent-oar:
+  en: ff6ae04e3c5991e8
+  zh: ff6ae04e3c5991e8
+/tool-schema-catalog/komova-kmv-experimental-tool-subagent-oar/subagent-oar:
+  en: b6582892fd53cb1c
+  zh: 0c34f394d9e02bd5
+/tool-schema-catalog/komova-kmv-tool-subagent:
+  en: 581e8959b43bde51
+  zh: 581e8959b43bde51
+/tool-schema-catalog/komova-kmv-tool-subagent/list-subagent-models:
   en: 1fa8a23ffccd029f
   zh: 5d1b9d618976d580
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent/subagent:
-  en: 9912eeda5bc40b43
-  zh: 0cb70f9a0d923bee
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent-control:
-  en: ab82e130c3413f04
-  zh: ab82e130c3413f04
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent-control/interrupt-agent:
+/tool-schema-catalog/komova-kmv-tool-subagent/subagent:
+  en: ab393ef48c6f3519
+  zh: b21e8c14bb26eed3
+/tool-schema-catalog/komova-kmv-tool-subagent-control:
+  en: e16858c4b1a702d1
+  zh: e16858c4b1a702d1
+/tool-schema-catalog/komova-kmv-tool-subagent-control/interrupt-agent:
   en: a622b15cc2598d51
   zh: ece4b2af6a11c49c
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent-control/list-agents:
+/tool-schema-catalog/komova-kmv-tool-subagent-control/list-agents:
   en: c2a47635c43913a4
   zh: 39880ac5f8dbf032
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent-control/send-message:
+/tool-schema-catalog/komova-kmv-tool-subagent-control/send-message:
   en: b53326fedeab850d
   zh: ecb75b6ce31da009
-/tool-schema-catalog/deepseek-ai-dsh-tool-subagent-control/wait-agent:
-  en: 4b95d11b610d34ca
-  zh: 9b0d9b6012be30d8
-/tool-schema-catalog/deepseek-ai-dsh-tool-jobs:
-  en: 9be673b1604d0114
-  zh: 9be673b1604d0114
-/tool-schema-catalog/deepseek-ai-dsh-tool-jobs/job-kill:
+/tool-schema-catalog/komova-kmv-tool-subagent-control/wait-agent:
+  en: 3dcfbf579e9827eb
+  zh: 0829f40836dcdc9d
+/tool-schema-catalog/komova-kmv-tool-jobs:
+  en: 04bec9f9ced8ab2e
+  zh: 04bec9f9ced8ab2e
+/tool-schema-catalog/komova-kmv-tool-jobs/job-kill:
   en: 14294cc1988ae768
   zh: 80a9152bdc02723f
-/tool-schema-catalog/deepseek-ai-dsh-tool-jobs/job-list:
+/tool-schema-catalog/komova-kmv-tool-jobs/job-list:
   en: 0c37fb1fed979d72
   zh: 5ea9d07f5a4a8a6c
-/tool-schema-catalog/deepseek-ai-dsh-tool-jobs/job-output:
-  en: 2977f731fb90d147
-  zh: 4f422613ff720055
-/tool-schema-catalog/deepseek-ai-dsh-tool-agent-team:
-  en: 3f1a9c3509853972
-  zh: 3f1a9c3509853972
-/tool-schema-catalog/deepseek-ai-dsh-tool-agent-team/team-task-create:
+/tool-schema-catalog/komova-kmv-tool-jobs/job-output:
+  en: 646c5a5cc50beb9a
+  zh: d103cf4fd71fcaef
+/tool-schema-catalog/komova-kmv-tool-agent-team:
+  en: 1c88d3ff50814420
+  zh: 1c88d3ff50814420
+/tool-schema-catalog/komova-kmv-tool-agent-team/team-task-create:
   en: ac9ed819b705b4b8
   zh: 306477d2d457369a
-/tool-schema-catalog/deepseek-ai-dsh-tool-agent-team/team-task-get:
+/tool-schema-catalog/komova-kmv-tool-agent-team/team-task-get:
   en: bca1abf330638c19
   zh: 903bfa977f75c046
-/tool-schema-catalog/deepseek-ai-dsh-tool-agent-team/team-task-list:
+/tool-schema-catalog/komova-kmv-tool-agent-team/team-task-list:
   en: 8001eda7e9ff6a25
   zh: 2414761029f21404
-/tool-schema-catalog/deepseek-ai-dsh-tool-agent-team/team-task-update:
-  en: 3c25013abbe19446
-  zh: 9552eaab1a25adb2
-/tool-schema-catalog/deepseek-ai-dsh-tool-todo:
-  en: dea62d26fb18ff68
-  zh: dea62d26fb18ff68
-/tool-schema-catalog/deepseek-ai-dsh-tool-todo/todo-write:
-  en: 5cc19600afcd3e98
-  zh: 3740c4a584cde8a5
-/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-worktree:
-  en: d5f5679abe86e316
-  zh: d5f5679abe86e316
-/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-worktree/enter-worktree:
+/tool-schema-catalog/komova-kmv-tool-agent-team/team-task-update:
+  en: 463b22fae9ebeb6b
+  zh: 2882f8e10da5b3e0
+/tool-schema-catalog/komova-kmv-tool-todo:
+  en: a7aefed78b9ef263
+  zh: a7aefed78b9ef263
+/tool-schema-catalog/komova-kmv-tool-todo/todo-write:
+  en: a65b93db9f718be2
+  zh: 123cb7e50b5da1c0
+/tool-schema-catalog/komova-kmv-experimental-tool-worktree:
+  en: 72c58044a458b9a4
+  zh: 72c58044a458b9a4
+/tool-schema-catalog/komova-kmv-experimental-tool-worktree/enter-worktree:
   en: fb9a393b6fe3523f
   zh: 02de205e99537ef2
-/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-worktree/exit-worktree:
-  en: 180143b259339f1a
-  zh: 43bc33df5cf0b7a4
-/tool-schema-catalog/deepseek-ai-dsh-tool-workspace-dependencies:
-  en: 96bffc40b80df4b8
-  zh: 96bffc40b80df4b8
-/tool-schema-catalog/deepseek-ai-dsh-tool-workspace-dependencies/load-workspace-dependencies:
-  en: 77b88764ff3464e9
-  zh: a9ca7eeb15ada747
-/tool-schema-catalog/deepseek-ai-dsh-tool-web:
-  en: 4b9918342d3aa931
-  zh: 4b9918342d3aa931
-/tool-schema-catalog/deepseek-ai-dsh-tool-web/web-fetch:
+/tool-schema-catalog/komova-kmv-experimental-tool-worktree/exit-worktree:
+  en: 4ad7de0e054501e2
+  zh: 1306d7240fe593c2
+/tool-schema-catalog/komova-kmv-tool-workspace-dependencies:
+  en: a9d28245586127d9
+  zh: a9d28245586127d9
+/tool-schema-catalog/komova-kmv-tool-workspace-dependencies/load-workspace-dependencies:
+  en: ee2228c2d507a945
+  zh: 8ccb202a08ca3bcc
+/tool-schema-catalog/komova-kmv-tool-web:
+  en: c96d2ff4f3b5bdba
+  zh: c96d2ff4f3b5bdba
+/tool-schema-catalog/komova-kmv-tool-web/web-fetch:
   en: 8673f203aea9bdf2
   zh: 4e17783ffdf34c83
-/tool-schema-catalog/deepseek-ai-dsh-tool-web/web-search:
+/tool-schema-catalog/komova-kmv-tool-web/web-search:
   en: cc1ad38bf0006710
   zh: 324eacb827a09e93

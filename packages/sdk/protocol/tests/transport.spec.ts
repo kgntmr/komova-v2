@@ -177,8 +177,9 @@ describe('JsonRpcLineTransport', () => {
     transport.onNotification((method, params) => { notifications.push({ method, params }) })
     transport.start()
 
-    const frame = Buffer.from(`${JSON.stringify({ jsonrpc: '2.0', method: 'message', params: { text: '你好' } })}\n`)
-    const character = Buffer.from('你')
+    const frame = Buffer.from(`${JSON.stringify({ jsonrpc: '2.0', method: 'message', params: { text: '你好' } })}
+`)
+    const character = Buffer.from('You')
     const characterStart = frame.indexOf(character)
     expect(characterStart).toBeGreaterThanOrEqual(0)
     input.write(frame.subarray(0, characterStart + 1))

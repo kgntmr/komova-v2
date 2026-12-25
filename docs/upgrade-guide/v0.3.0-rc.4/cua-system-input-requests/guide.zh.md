@@ -11,7 +11,7 @@ description: "自动电脑操作现在默认允许请求使用系统鼠标和键
 
 在 macOS 和 Windows 上，未设置 `blockSystemInput` 的 profile 过去会禁止请求系统输入，现在会向模型提供 `useSystemInput` 选项。已设置的值仍然有效。默认情况下，每次会话首次请求系统输入时都需要用户授权。原生提供方设置了 `requireSystemInputApproval: false` 时会跳过这次确认。
 
-`cua-mcp` 没有权限设置页面。默认的 `elicit` 模式会把系统输入请求转交 MCP 客户端确认。设置了 `DSH_CUA_CONSENT=allow` 时，DSH 现在会自动批准应用访问和系统鼠标、键盘控制请求。
+`cua-mcp` 没有权限设置页面。默认的 `elicit` 模式会把系统输入请求转交 MCP 客户端确认。设置了 `KMV_CUA_CONSENT=allow` 时，Komova 现在会自动批准应用访问和系统鼠标、键盘控制请求。
 
 ## 迁移
 
@@ -25,8 +25,8 @@ description: "自动电脑操作现在默认允许请求使用系统鼠标和键
        blockSystemInput: true
    ```
 
-2. 如果原生提供方覆盖了开关设置，请在当前 profile 的补丁或 `$DSH_HOME/cordis.patch.yml` 中为 `cua-macos` 或 `cua-windows` 条目设置 `blockSystemInput: true`。未加载 `ui-cua` 的 profile 也要直接配置原生提供方。
-3. 如果使用 `cua-mcp`，请在 `$DSH_HOME/profiles/cua-mcp/cordis.patch.yml` 中添加或更新以下条目。Windows 上请将 id 换成 `cua-mcp-provider-windows`。请保留 `screenshotTarget`，以便在没有模型路由时仍能截图。
+2. 如果原生提供方覆盖了开关设置，请在当前 profile 的补丁或 `$KMV_HOME/cordis.patch.yml` 中为 `cua-macos` 或 `cua-windows` 条目设置 `blockSystemInput: true`。未加载 `ui-cua` 的 profile 也要直接配置原生提供方。
+3. 如果使用 `cua-mcp`，请在 `$KMV_HOME/profiles/cua-mcp/cordis.patch.yml` 中添加或更新以下条目。Windows 上请将 id 换成 `cua-mcp-provider-windows`。请保留 `screenshotTarget`，以便在没有模型路由时仍能截图。
 
    ```yaml
    - id: cua-mcp-provider

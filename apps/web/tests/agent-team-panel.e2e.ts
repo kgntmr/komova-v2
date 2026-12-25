@@ -6,20 +6,19 @@ import { homedir } from 'node:os'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
-import type {} from '@deepseek-ai/dsh-agent-team'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
+import type {} from '@komova/kmv-agent-team'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
+import type { CommandId } from '@komova/kmv-commands/types'
+import { createMessage, createUserMessage } from '@komova/kmv-llm'
+import { abbreviateHomePath } from '@komova/kmv-util-workspace-path'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import {
-  assertWarningDialogLayout, connectFreshWorkspace, connectFreshWorkspaceZh, dismissSessionPanel,
-  newEnglishPage, saveFailureShot, sessionPanelToggle, showSessionPanel,
-  waitReporting, writeComposerDraft,
+  assertWarningDialogLayout, connectFreshWorkspace, connectFreshWorkspaceEn, dismissSessionPanel, newEnglishPage, saveFailureShot,
+  sessionPanelToggle, showSessionPanel, waitReporting, writeComposerDraft,
 } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./snapshots/agent-team-panel', import.meta.url))
@@ -38,11 +37,11 @@ const RECEIPT_LOCALES = [
     failure: 'Failed: Use /team on or /team off.',
   },
   {
-    language: 'Chinese', code: 'zh', browserLocale: 'zh-CN', connect: connectFreshWorkspaceZh,
-    modelButton: /^选择模型/u, toggle: '开启智能体团队协作', title: '智能体团队协作',
-    enabled: '已开启', disabled: '已停用',
-    suggestions: '触发候选建议', commandLabel: '智能体团队协作',
-    failure: '执行失败：Use /team on or /team off.',
+    language: 'Chinese', code: 'en', browserLocale: 'en', connect: connectFreshWorkspaceEn,
+    modelButton: /^Choose models/u, toggle: 'Enable agent teamwork', title: 'Agent teamwork',
+    enabled: 'Enabled', disabled: 'Disabled',
+    suggestions: 'Trigger suggestions', commandLabel: 'Agent teamwork',
+    failure: 'Failed: Use /team on or /team off.',
   },
 ] as const
 
@@ -86,8 +85,8 @@ async function settleDockProbe(page: Page): Promise<void> {
       const scroll = body?.querySelector<HTMLElement>('[data-conversation-scroll]')
       if (body === undefined || body === null || scroll === undefined || scroll === null) return false
       return document.querySelector('[data-sidebar-drawer]') === null
-        && body.style.getPropertyValue('--dsh-conversation-column-width') === `${Math.round(body.getBoundingClientRect().width)}px`
-        && body.style.getPropertyValue('--dsh-conversation-viewport-width') === `${scroll.clientWidth}px`
+        && body.style.getPropertyValue('--kmv-conversation-column-width') === `${Math.round(body.getBoundingClientRect().width)}px`
+        && body.style.getPropertyValue('--kmv-conversation-viewport-width') === `${scroll.clientWidth}px`
     }
     const frame = (): void => {
       requestAnimationFrame(settled() ? () => { resolve() } : frame)
@@ -97,14 +96,14 @@ async function settleDockProbe(page: Page): Promise<void> {
 }
 
 async function openTeamSettings(page: Page, chinese = false): Promise<void> {
-  const trigger = page.getByRole('button', { name: chinese ? /^选择模型/u : /^Select model/u })
+  const trigger = page.getByRole('button', { name: chinese ? /^Choose models/u : /^Select model/u })
   await trigger.click()
   await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true')
-  await page.getByRole('menuitem', { name: chinese ? /^智能体团队协作 /u : /^Agent teamwork /u }).click()
+  await page.getByRole('menuitem', { name: /^Agent teamwork /u }).click()
 }
 
 async function closeModelMenu(page: Page): Promise<void> {
-  const trigger = page.getByRole('button', { name: /^(Select model|选择模型)/u })
+  const trigger = page.getByRole('button', { name: /^(Select model|Choose models)/u })
   if (await trigger.getAttribute('aria-expanded') === 'true') await trigger.click()
   await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('false')
 }
@@ -949,7 +948,7 @@ it.each(RECEIPT_LOCALES)('toggles teamwork in $language without command records 
       await expect.poll(captureLayout).toEqual(recordedLayout)
     }
     for (const enabled of [true, false]) {
-      await openTeamSettings(page, locale.code === 'zh')
+      await openTeamSettings(page, locale.code === 'en')
       const toggle = page.getByRole('switch', { name: locale.toggle, exact: true })
       await toggle.click()
       await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
@@ -1032,11 +1031,11 @@ it('shows the Chinese Shared tasks section without subagents', async () => {
     const agent = scaffold.ctx.agents.list()[0]!
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     await scaffold.ctx.agentTeams.createTask(agent, {
-      subject: '准备协作', description: '先准备共享任务，再创建子智能体。',
+      subject: '准备协作', description: '先准备Shared tasks，再Create subagent。',
     })
     const section = await showSharedTasksSection(page)
     await section.getByText('准备协作', { exact: true }).waitFor()
-    expect(await section.getByRole('heading', { level: 2 }).textContent()).toBe('共享任务')
+    expect(await section.getByRole('heading', { level: 2 }).textContent()).toBe('Shared tasks')
     expect(await section.locator('[data-activity-badge="total"] [aria-hidden="true"]').textContent()).toBe('1')
     expect(await section.locator('h2 button:not([data-section-collapse]), h3 button').count()).toBe(0)
     expect(await section.locator('[data-team-task-details]').count()).toBe(0)
@@ -1049,15 +1048,15 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
   let browser: Browser | undefined
   try {
     browser = await chromium.launch()
-    const page = await browser.newPage({ locale: 'zh-CN', timezoneId: 'Asia/Shanghai' })
+    const page = await browser.newPage({ locale: 'en', timezoneId: 'Asia/Shanghai' })
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
+    await connectFreshWorkspaceEn(page, scaffold.workspaceCwd)
     const agent = scaffold.ctx.agents.list()[0]
     if (agent === undefined) throw new Error('Chinese Team fixture has no Agent')
-    const trigger = page.getByRole('button', { name: /^选择模型/u })
+    const trigger = page.getByRole('button', { name: /^Choose models/u })
     await trigger.click()
-    await page.getByRole('menuitem', { name: '智能体团队协作 关闭', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Agent teamwork Close', exact: true }).waitFor()
     await closeModelMenu(page)
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     const selection = agent.model.current()
@@ -1065,22 +1064,22 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
     agent.session.append('request/header', { header: { config: selection }, reason: 'initial' })
     await scaffold.ctx.sessions.flush(agent.session)
     await trigger.click()
-    await page.getByRole('menuitem', { name: '智能体团队协作 开启', exact: true }).click()
-    const toggle = page.getByRole('switch', { name: '开启智能体团队协作', exact: true })
+    await page.getByRole('menuitem', { name: 'Agent teamwork On', exact: true }).click()
+    const toggle = page.getByRole('switch', { name: 'Enable agent teamwork', exact: true })
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe('true')
-    await page.getByText('通过共享任务板协调多个智能体的分工与进度，复杂任务表现更佳，token 开销也相应更高。', { exact: true }).waitFor()
+    await page.getByText('Coordinate work and progress across agents with a shared task board for better results on complex tasks, with correspondingly higher token costs.', { exact: true }).waitFor()
     expect(await page.getByRole('tooltip').count()).toBe(0)
     expect(await toggle.evaluate(element => element.parentElement!.scrollWidth <= element.parentElement!.clientWidth)).toBe(true)
     const menu = await captureStableAria(page, '[data-model-menu]', scaffold.workspaceCwd)
     await toggle.click()
-    const dialog = page.getByRole('dialog', { name: '确认关闭智能体团队协作？', exact: true })
+    const dialog = page.getByRole('dialog', { name: 'Disable agent teamwork?', exact: true })
     await dialog.waitFor()
-    await dialog.getByText('对话过程中关闭智能体团队协作，将停止共享任务工具和团队协调指令。', { exact: true }).waitFor()
+    await dialog.getByText('Disabling agent teamwork during a conversation stops the use of shared task tools and team coordination instructions.', { exact: true }).waitFor()
     await assertWarningDialogLayout(dialog)
     const confirmation = await captureStableAria(page, '[aria-modal="true"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'collaboration.zh.expected.md'),
       `## Menu\n\n${menu}\n\n## Confirmation\n\n${confirmation}`, MODE)
-    await dialog.getByRole('button', { name: '取消', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     expect(scaffold.ctx.agentTeams.isEnabled(agent)).toBe(true)
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])

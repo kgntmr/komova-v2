@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage, type LlmAttemptId, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
-import type { SessionAssistantSettlementEntry, SessionEventLikeEntry, SessionLiveEventEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import { ConversationNodeAssembler } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ChatNode, ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createToolResultMessage, type LlmAttemptId, type ToolCallId } from '@komova/kmv-llm'
+import { AssistantStreamAccumulator } from '@komova/kmv-llm/assistant-stream'
+import type { StreamChunk } from '@komova/kmv-llm'
+import { SessionSeq, type SessionEvent } from '@komova/kmv-session/types'
+import type { SessionAssistantSettlementEntry, SessionEventLikeEntry, SessionLiveEventEntry } from '@komova/kmv-api-session-controller/client'
+import { ConversationNodeAssembler } from '@komova/kmv-client-ui-conversation/client'
+import type { ChatNode, ChatSnapshot } from '@komova/kmv-client-ui-chat/client'
 import { assistantDefinition } from '../src/client/conversation-nodes/assistant.ts'
 import { toolDefinition } from '../src/client/conversation-nodes/tool.ts'
 import { chatViewDefinition } from '../src/client/conversation-nodes/chat-snapshot-builder.ts'
@@ -77,7 +77,7 @@ function settlement(ids = [first, second], name = 'write', argumentsRaw = args, 
   } }
 }
 
-function harness(
+function komova(
   entries: readonly SessionEventLikeEntry[] = opening,
   hasMore = false,
   tool = toolDefinition,
@@ -104,7 +104,7 @@ function harness(
 describe('Tool preparation and durable replay', () => {
   it('keeps Assistant state unchanged for parameter-only deltas while the Tool reader advances', () => {
     const update = vi.fn<typeof assistantDefinition.update>((...values) => assistantDefinition.update(...values))
-    const h = harness(opening, false, toolDefinition, { ...assistantDefinition, update })
+    const h = komova(opening, false, toolDefinition, { ...assistantDefinition, update })
     h.assembler.append(delta(2.01, first, '', null))
     const unnamed: unknown = update.mock.results.at(-1)!.value
     h.assembler.append(delta(2.02, first, ' ', null))
@@ -123,7 +123,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('accepts a complete tool block before tool/call when no deltas were observed', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(blockEnd(2.1, args))
     expect(() => h.assembler.append(call(6))).not.toThrow()
     expect(h.phases()).toEqual([[first, 'start']])
@@ -131,7 +131,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('retains the argument reader across matching block-end, call, and result', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, '{"file_path":"hello.txt","content":"he'))
     const before = h.tools()[0]!
     const view = before.data.root.args
@@ -151,7 +151,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it.each([null, 'write'])('ignores late tool deltas after block-end (name=%s)', (name) => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, args))
     const view = h.tools()[0]!.data.root.args
     h.assembler.append(blockEnd(2.2, args))
@@ -168,7 +168,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('accepts deltas after a closing brace until block-end without checking closed()', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, args))
     const view = h.tools()[0]!.data.root.args
     expect(view.closed()).toBe(true)
@@ -188,7 +188,7 @@ describe('Tool preparation and durable replay', () => {
     '{"file_path":"hello.txt","content":"he',
     args + args,
   ])('uses authoritative block-end text after conflicting deltas: %s', (streamed) => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, streamed))
     const before = h.tools()[0]!.data.root.args
     before.text('file_path')
@@ -205,7 +205,7 @@ describe('Tool preparation and durable replay', () => {
 
   it('batches repeated named deltas and retains the unchanged Tool node', () => {
     const start = vi.fn<typeof toolDefinition.start>((...args) => toolDefinition.start(...args))
-    const h = harness(opening, false, { ...toolDefinition, start })
+    const h = komova(opening, false, { ...toolDefinition, start })
     expect(h.assembler.append(delta(2.1, first, '{"file_path":"file.txt","content":"'))).toBe('animation-frame')
     const original = h.tools()[0]!
     for (let index = 0; index < 100; index++) {
@@ -221,7 +221,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('publishes a reread argument change and retains the new node through unchanged details', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, '{"command":"a', 'bash'))
     const original = h.tools()[0]!
     const groups = h.assembler.grouped('chat')!
@@ -252,7 +252,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('creates two independent live preparations and updates each call under the same key', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1, first, '', null))
     expect(h.phases()).toEqual([])
     h.assembler.append(delta(2.2))
@@ -280,7 +280,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('keeps five command preparations below the Assistant message through dispatch and Step end', () => {
-    const h = harness()
+    const h = komova()
     const ids = Array.from({ length: 5 }, (_, index) => brandString<ToolCallId>(`command-${index}`))
     const command = '{"command":"echo hello"}'
     const text = 'Running five commands'
@@ -315,14 +315,14 @@ describe('Tool preparation and durable replay', () => {
     history.push(closed)
     h.assembler.append(closed)
     h.assembler.settleAssistant(attemptId)
-    const replay = harness(history)
+    const replay = komova(history)
     expect(h.phases()).toEqual(ids.map(id => [id, 'result']))
     expect(h.material()).toEqual(replay.material())
     expect(groups.entries).toEqual(order)
   })
 
   it('hides undispatched preparations when a settled Step ends before every call starts', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1))
     h.assembler.append(delta(2.2, second))
     const message = settlement()
@@ -334,15 +334,15 @@ describe('Tool preparation and durable replay', () => {
     h.assembler.append(closed)
     expect(h.phases()).toEqual([[first, 'result']])
     h.assembler.settleAssistant(attemptId)
-    expect(h.material()).toEqual(harness([...opening, message, call(6), result(7), closed]).material())
+    expect(h.material()).toEqual(komova([...opening, message, call(6), result(7), closed]).material())
   })
 
   it('does not create preparing rows from stored Assistant streams in history or older pages', () => {
     const message = settlement()
     const history = [...opening, message, call(6), result(7), call(8, second), result(9, second)]
-    const full = harness(history)
+    const full = komova(history)
     expect(full.phases()).toEqual([[first, 'result'], [second, 'result']])
-    const paged = harness([result(9, second)], true)
+    const paged = komova([result(9, second)], true)
     expect(paged.phases()).toEqual([[second, 'result']])
     paged.assembler.prepend([call(8, second)], true)
     expect(paged.phases()).toEqual([[second, 'result']])
@@ -355,7 +355,7 @@ describe('Tool preparation and durable replay', () => {
   })
 
   it('retains a dispatched call when its earlier transient start is withdrawn', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1))
     const key = h.tools()[0]!.key
     h.assembler.append(call(6))
@@ -366,12 +366,12 @@ describe('Tool preparation and durable replay', () => {
     expect(h.tools()[0]).toMatchObject({ key, anchorSeq: 6, data: { root: { phase: 'start', argsRaw: args } } })
     h.assembler.append(result(7))
     expect(h.phases()).toEqual([[first, 'result']])
-    const replay = harness([...opening, message, call(6), result(7)])
+    const replay = komova([...opening, message, call(6), result(7)])
     expect(h.material()).toEqual(replay.material())
   })
 
   it('abandons one attempt and lets a subsequent live attempt create its own preparation', () => {
-    const h = harness()
+    const h = komova()
     h.assembler.append(delta(2.1))
     expect(h.phases()).toEqual([[first, 'preparing']])
     h.assembler.settleAssistant(attemptId)

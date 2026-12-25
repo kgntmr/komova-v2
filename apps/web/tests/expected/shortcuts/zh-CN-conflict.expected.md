@@ -1,1 +1,1 @@
-- alert: 已被「快捷键速查」占用
+- alert: 已被「Open keyboard shortcuts」占用

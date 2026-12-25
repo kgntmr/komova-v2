@@ -1,7 +1,7 @@
 /** Browser-safe state of the worktree surfaces and the Remote error codes of their Host. */
 
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionWorktreeBlocker, SessionWorktreeState } from '@deepseek-ai/dsh-experimental-worktree/types'
+import type {} from '@komova/kmv-typert-protocol'
+import type { SessionWorktreeBlocker, SessionWorktreeState } from '@komova/kmv-experimental-worktree/types'
 
 /** Inspection result for the checkout a Session works in, as the source of a new worktree. */
 export type WorktreeUiCheckout =
@@ -39,7 +39,7 @@ export interface WorktreeUiState {
   readonly worktree: WorktreeUiWorktree
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** A turn of the Session has started, or its worktree was created, so its worktree request can no longer change. */
     'worktreeUi/session-started': Record<string, never>

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness.models import CommandExecution
-from deepseek_harness import RunResult, Session, UserQuestionRequest
+from komova.models import CommandExecution
+from komova import RunResult, Session, UserQuestionRequest
 from test_commands_runtime import (
     _Completion, _Runtime, _SESSION_ID, _WAIT_SECONDS, _assert_request_permission,
     _command_pair, _native_result, _of_type, _permission_facts, _read_events,
@@ -21,7 +21,7 @@ _GUIDANCE = "You are in plan mode."
 
 
 def _command(runtime: _Runtime, session: Session, text: str) -> CommandExecution:
-    result = runtime.call(runtime.harness.client._query, session.id, text)
+    result = runtime.call(runtime.komova.client._query, session.id, text)
     assert isinstance(result, CommandExecution)
     assert result.result.kind == "success", result.result.text
     return result
@@ -61,13 +61,13 @@ def _answer(request: UserQuestionRequest, choice: str, feedback: str | None = No
 
 def test_bare_plan_and_off_change_only_plan_state_without_a_model_request(tmp_path: Path) -> None:
     with _runtime(tmp_path, [], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         on = _command(runtime, session, " \n/计划\t ")
         off = _command(runtime, session, "/plan off")
         repeated = _command(runtime, session, "/plan off")
         assert runtime.model.captured() == []
         assert "already inactive" in repeated.result.text
-        assert runtime.harness.config.env["DSH_PERMISSION_MODE"] == "workspace-write"
+        assert runtime.komova.config.env["KMV_PERMISSION_MODE"] == "workspace-write"
     events = _read_events(runtime.logs)
     for execution in [on, off, repeated]:
         _command_pair(events, execution, "plan")
@@ -80,7 +80,7 @@ def test_bare_plan_and_off_change_only_plan_state_without_a_model_request(tmp_pa
 
 def test_plan_body_uses_native_input_then_off_deactivates_guidance_but_keeps_exit_tool(tmp_path: Path) -> None:
     with _runtime(tmp_path, [_Completion("PLAN_READY"), _Completion("AFTER_OFF")], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         execution = _command(runtime, session, "/计划  Design this change without tools. ")
         _wait_activity(runtime, session)
         first = runtime.model.captured()[0]
@@ -111,7 +111,7 @@ def test_plan_body_uses_native_input_then_off_deactivates_guidance_but_keeps_exi
 def test_plan_body_steers_the_next_step_of_a_running_turn(tmp_path: Path) -> None:
     first = _Completion("FIRST_REPLY", blocked=True)
     with _runtime(tmp_path, [first, _Completion("PLANNING_REPLY")], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         observing = runtime.workers.submit(session.run, "Start this task without tools.")
         assert first.entered.wait(_WAIT_SECONDS)
         execution = _command(runtime, session, "/plan Design a smaller change.")
@@ -134,7 +134,7 @@ def test_plan_body_steers_the_next_step_of_a_running_turn(tmp_path: Path) -> Non
 def test_running_bare_selection_does_not_force_a_step_and_can_be_cancelled(tmp_path: Path, cancel: bool) -> None:
     first = _Completion("FIRST_REPLY", blocked=True)
     with _runtime(tmp_path, [first, _Completion("NEXT_REPLY")], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         observing = runtime.workers.submit(session.run, "Start without tools.")
         assert first.entered.wait(_WAIT_SECONDS)
         _command(runtime, session, "/plan")
@@ -170,7 +170,7 @@ def test_review_approval_feedback_and_dismissal_keep_native_model_behavior(tmp_p
     if first_choice != "dismiss":
         completions.append(_Completion("AFTER_APPROVAL"))
     with _runtime(tmp_path, completions, initial_permission="workspace-write", on_user_question=answer) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         _command(runtime, session, "/plan Prepare a plan and present it for review.")
         _wait_activity(runtime, session)
         requests = runtime.model.captured()
@@ -198,7 +198,7 @@ def test_review_approval_feedback_and_dismissal_keep_native_model_behavior(tmp_p
 
 def test_no_review_provider_keeps_plan_mode_and_reports_tool_failure(tmp_path: Path) -> None:
     with _runtime(tmp_path, [_review(), _Completion("REVIEW_UNAVAILABLE")], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         _command(runtime, session, "/plan Prepare a plan.")
         _wait_activity(runtime, session)
         first, second = runtime.model.captured()
@@ -214,10 +214,10 @@ def test_no_review_provider_keeps_plan_mode_and_reports_tool_failure(tmp_path: P
 
 def test_plan_state_survives_resume_without_changing_permissions(tmp_path: Path) -> None:
     with _runtime(tmp_path, [], initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         _command(runtime, session, "/plan")
     with _runtime(tmp_path, [_Completion("RESTORED_PLAN")], initial_permission="workspace-write") as resumed:
-        session = resumed.call(resumed.harness.resume_session, _SESSION_ID)
+        session = resumed.call(resumed.komova.resume_session, _SESSION_ID)
         assert isinstance(resumed.call(session.run, "Continue planning without tools."), RunResult)
         [request] = resumed.model.captured()
         assert _plan_active(request)
@@ -229,21 +229,21 @@ def test_plan_state_survives_resume_without_changing_permissions(tmp_path: Path)
 def test_top_level_plan_result_identifies_the_session_for_wait_continue_and_resume(tmp_path: Path) -> None:
     first = _Completion("PLAN_READY", blocked=True)
     with _runtime(tmp_path, [first, _Completion("CONTINUED_PLAN")], initial_permission="workspace-write") as runtime:
-        running = runtime.workers.submit(runtime.harness.run, "/plan Design this change without tools.")
+        running = runtime.workers.submit(runtime.komova.run, "/plan Design this change without tools.")
         assert first.entered.wait(_WAIT_SECONDS), runtime.model.failures
         assert not running.done()
         first.release.set()
         execution = running.result(timeout=_WAIT_SECONDS)
         assert isinstance(execution, RunResult)
         assert execution.finish_reason == "completed" and execution.final_response == "PLAN_READY"
-        session = runtime.harness.start_session(execution.session_id)
-        continued = runtime.call(runtime.harness.run, "Continue this plan without tools.", session_id=execution.session_id)
+        session = runtime.komova.start_session(execution.session_id)
+        continued = runtime.call(runtime.komova.run, "Continue this plan without tools.", session_id=execution.session_id)
         assert isinstance(continued, RunResult)
         assert continued.session_id == execution.session_id
         assert continued.final_response == "CONTINUED_PLAN"
         assert "Design this change without tools." in _request_texts(runtime.model.captured()[1])
     with _runtime(tmp_path, [_Completion("RESTORED_PLAN")], initial_permission="workspace-write") as resumed:
-        session = resumed.call(resumed.harness.resume_session, execution.session_id)
+        session = resumed.call(resumed.komova.resume_session, execution.session_id)
         result = resumed.call(session.run, "Finish reviewing this plan without tools.")
         assert isinstance(result, RunResult) and result.session_id == execution.session_id
         assert result.final_response == "RESTORED_PLAN"
@@ -259,12 +259,12 @@ def test_top_level_plan_result_identifies_the_session_for_wait_continue_and_resu
 def test_plan_state_is_local_and_literal_prompts_do_not_toggle_it(tmp_path: Path) -> None:
     with _runtime(tmp_path, [_Completion("OTHER"), _Completion("PLANNING"), _Completion("RAW_INPUT")],
                   initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         _command(runtime, session, "/plan")
-        other = runtime.harness.start_session("plan-other")
+        other = runtime.komova.start_session("plan-other")
         assert isinstance(runtime.call(other.run, "Inspect your own task without tools."), RunResult)
         assert isinstance(runtime.call(session.run, "Inspect the plan without tools."), RunResult)
-        runtime.call(runtime.harness.client.session_prompt, session.id, [{"type": "text", "text": "/plan off"}])
+        runtime.call(runtime.komova.client.session_prompt, session.id, [{"type": "text", "text": "/plan off"}])
         _wait_activity(runtime, session)
         first, second, third = runtime.model.captured()
         assert not _plan_active(first)

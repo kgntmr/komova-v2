@@ -3,28 +3,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { cleanup, render } from '@testing-library/react'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { Context } from '@deepseek-ai/cordis'
-import { activeDockPaneId, findTabPane, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Modal } from '@komova/kmv-client-ui-primitives/client'
+import { Context } from '@komova/cordis'
+import { activeDockPaneId, findTabPane, getPane } from '@komova/kmv-client-ui-dockkit/client'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { createSidebarRightController } from '../src/client/service.ts'
 import { createSidebarRightStore } from '../src/client/stores.ts'
 import { SidebarRightTabRegistry } from '../src/client/tab-registry.ts'
-import { ShortcutRegistry } from '@deepseek-ai/dsh-client-shortcuts/src/client/registry.ts'
-import { installNativeKeyboard } from '@deepseek-ai/dsh-client-shortcuts/src/client/native.ts'
-import type { DesktopShortcutInput } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { ShortcutRegistry } from '@komova/kmv-client-shortcuts/src/client/registry.ts'
+import { installNativeKeyboard } from '@komova/kmv-client-shortcuts/src/client/native.ts'
+import type { DesktopShortcutInput } from '@komova/kmv-client-shortcuts/protocol'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
 import { registerSidebarShortcuts } from '../src/client/shortcuts.ts'
 import { en } from '../src/client/locales.ts'
-import type { ShortcutCommand, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { ShortcutCommand, ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
 import { observeSidebarFocus, sidebarTargetFromElement } from '../src/client/focus.ts'
 
 const SESSION = 'focus-session' as SessionId
 const releases: Array<() => void> = []
 afterEach(() => { cleanup(); for (const release of releases.splice(0).reverse()) release(); document.body.replaceChildren() })
 
-function harness() {
+function komova() {
   const ctx = new Context()
   const tabs = new SidebarRightTabRegistry(ctx)
   for (const kind of ['guide', 'files', 'terminal']) tabs.register({ id: kind, kind, title: () => kind, multiple: kind === 'terminal' })
@@ -79,7 +79,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('does not restore a removed editor over focus captured by another component', async () => {
-    const h = harness(), pane = h.paneElement()
+    const h = komova(), pane = h.paneElement()
     pane.parentElement!.setAttribute('data-sidebar-right-open', '')
     const input = document.createElement('input'), outside = document.createElement('button')
     pane.append(input)
@@ -96,7 +96,7 @@ describe('sidebar focus targets', () => {
     expect(document.activeElement).toBe(outside)
   })
   it('uses keyboard-focused inactive tabs and iframe ownership instead of the last selected pane', () => {
-    const h = harness()
+    const h = komova()
     const left = activeDockPaneId(h.layout())
     h.controller.openTab('files')
     const files = h.controller.active()!.id
@@ -117,7 +117,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('rejects collapsed, disconnected, switched-session, moved and reopened targets', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openTab('files')
     const files = h.controller.active()!.id
     const chip = h.tabElement(files)
@@ -144,7 +144,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('rejects a pane removed by closing its final content page', () => {
-    const h = harness()
+    const h = komova()
     h.controller.split()
     h.controller.openTabFromTarget('files', h.controller.commandTarget(null)!)
     const captured = h.controller.focusedTarget(h.tabElement(h.controller.active()!.id))!
@@ -155,7 +155,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('invalidates navigation captures and keeps opens scoped to the target pane', () => {
-    const h = harness()
+    const h = komova()
     const first = h.controller.commandTarget(null)!
     h.controller.openTabFromTarget('files', first)
     expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['files'])
@@ -177,7 +177,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('closes a focused docked guide after the page it opens is revealed in its pane', () => {
-    const h = harness()
+    const h = komova()
     const guide = h.controller.active()!.id
     h.controller.openTab('files')
     const files = h.controller.active()!.id
@@ -188,7 +188,7 @@ describe('sidebar focus targets', () => {
   })
 
   it.each([false, true])('replaces a focused floating guide in its panel, even while a docked pane shows the page (page docked: %s)', (docked) => {
-    const h = harness()
+    const h = komova()
     h.controller.openTab('terminal')
     if (docked) h.controller.openTab('files')
     const guide = Object.values(h.layout().tabs).find(tab => tab.kind === 'guide')!.id
@@ -205,7 +205,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('shares split limits and fullscreen behavior while preserving floating pages', () => {
-    const h = harness()
+    const h = komova()
     const target = h.controller.commandTarget(null)!
     h.room.allowed = false
     expect(h.controller.splitBlock(target)).toBe('width')
@@ -281,7 +281,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('rejects orphaned markup and preserves an empty pane identity until content arrives', () => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     const owner = pane.parentElement!
     const orphan = document.createElement('button')
@@ -324,7 +324,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('focuses pointer-activated pane contents and releases document listeners', async () => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     const body = document.createElement('div')
     pane.append(body)
@@ -354,7 +354,7 @@ describe('sidebar focus targets', () => {
     { name: 'pane editor text', inside: true, editable: true, textAnchor: true, collapsed: false },
     { name: 'outside page text', inside: false, editable: false, textAnchor: true, collapsed: false },
   ])('preserves text selection while focusing a pane: $name', ({ inside, editable, textAnchor, collapsed }) => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     const selected = document.createElement('div')
     selected.setAttribute('contenteditable', String(editable))
@@ -375,7 +375,7 @@ describe('sidebar focus targets', () => {
   })
 
   it('follows the active tab when a focused pane is replaced and its tabs move to different panes', async () => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     const owner = pane.parentElement!
     owner.setAttribute('data-sidebar-right-open', '')
@@ -405,7 +405,7 @@ describe('sidebar focus targets', () => {
   })
 
   it.each(['input', 'iframe'] as const)('retains the owning pane after its focused %s is remounted', async (kind) => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     pane.parentElement!.setAttribute('data-sidebar-right-open', '')
     const input = document.createElement(kind)
@@ -419,7 +419,7 @@ describe('sidebar focus targets', () => {
   })
 
   it.each(['outside-pointer', 'other-focus', 'blur', 'hidden', 'session-change', 'dispose'] as const)('does not reclaim focus after %s', async (reason) => {
-    const h = harness()
+    const h = komova()
     const pane = h.paneElement()
     const owner = pane.parentElement!
     owner.setAttribute('data-sidebar-right-open', '')
@@ -445,7 +445,7 @@ describe('sidebar focus targets', () => {
 
 describe('sidebar keyboard commands', () => {
   it('refuses Web close without focus and drops a refresh captured before replacement', () => {
-    const h = harness(), commands = new Map<string, ShortcutCommand>()
+    const h = komova(), commands = new Map<string, ShortcutCommand>()
     releases.push(registerSidebarShortcuts({ runtime: 'web', register: (command) => {
       commands.set(command.id, command); return () => { commands.delete(command.id) }
     } }, h.controller, makeTranslate(en), vi.fn()))
@@ -464,7 +464,7 @@ describe('sidebar keyboard commands', () => {
   })
 
   it('closes the Desktop window only while its captured empty pane remains current', () => {
-    const h = harness(), commands = new Map<string, ShortcutCommand>(), closeWindow = vi.fn()
+    const h = komova(), commands = new Map<string, ShortcutCommand>(), closeWindow = vi.fn()
     releases.push(registerSidebarShortcuts({ runtime: 'desktop', register: (command) => {
       commands.set(command.id, command); return () => { commands.delete(command.id) }
     } }, h.controller, makeTranslate(en), closeWindow))
@@ -483,7 +483,7 @@ describe('sidebar keyboard commands', () => {
     expect(closeWindow).toHaveBeenCalledOnce()
   })
   it.each(['macos', 'windows'] as const)('uses the effective %s binding, blocks collapsed splits and consumes repeats', (platform) => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('desktop', platform)
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command),
       runtime: registry.runtime }, h.controller, makeTranslate(en), vi.fn()))
@@ -512,7 +512,7 @@ describe('sidebar keyboard commands', () => {
   })
 
   it('toggles the current Session while a collapsed pane still owns DOM focus', () => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('desktop', 'windows')
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command),
       runtime: registry.runtime }, h.controller, makeTranslate(en), vi.fn()))
@@ -529,7 +529,7 @@ describe('sidebar keyboard commands', () => {
   })
 
   it('refuses commands without a current eligible pane and captured commands after Session replacement', () => {
-    const h = harness()
+    const h = komova()
     const commands = new Map<string, ShortcutCommand>()
     releases.push(registerSidebarShortcuts({ runtime: 'desktop', register: (command) => {
       commands.set(command.id, command)
@@ -572,7 +572,7 @@ describe('sidebar keyboard commands', () => {
     { platform: 'windows', keys: ['Control+Shift+B', 'Control+\\', 'Control+Alt+Enter', 'Control+Alt+W', 'Control+Alt+R'] },
     { platform: 'linux', keys: [undefined, undefined, undefined, undefined, undefined] },
   ] as const)('publishes the Web defaults and unbound commands on $platform', ({ platform, keys }) => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('web', platform)
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command),
       runtime: registry.runtime }, h.controller, makeTranslate(en), vi.fn()))
@@ -585,7 +585,7 @@ describe('sidebar keyboard commands', () => {
 
 describe('page close and refresh', () => {
   it.each(['macos', 'windows'] as const)('closes two guide panes without closing the window on %s', (platform) => {
-    const h = harness()
+    const h = komova()
     h.controller.split()
     const registry = new ShortcutRegistry('desktop', platform)
     const closeWindow = vi.fn()
@@ -606,7 +606,7 @@ describe('page close and refresh', () => {
   })
 
   it.each(['macos', 'windows'] as const)('refreshes and closes the focused occurrence on %s without closing behind a modal', (platform) => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('desktop', platform)
     const closeWindow = vi.fn()
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command), runtime: 'desktop' }, h.controller, makeTranslate(en), closeWindow))
@@ -647,7 +647,7 @@ describe('page close and refresh', () => {
   })
 
   it.each(['macos', 'windows', 'linux'] as const)('routes the close binding and native menu to the foreground modal on %s', (platform) => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('desktop', platform)
     const closeWindow = vi.fn(), closeModal = vi.fn()
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command), runtime: 'desktop' }, h.controller, makeTranslate(en), closeWindow))
@@ -667,7 +667,7 @@ describe('page close and refresh', () => {
   })
 
   it.each(['macos', 'windows', 'linux'] as const)('closes the window from the Platform page above Settings on %s', (platform) => {
-    const h = harness()
+    const h = komova()
     const registry = new ShortcutRegistry('desktop', platform)
     const closeWindow = vi.fn(), closeModal = vi.fn()
     releases.push(registerSidebarShortcuts({ register: command => registry.register(command), runtime: 'desktop' }, h.controller, makeTranslate(en), closeWindow))
@@ -685,7 +685,7 @@ describe('page close and refresh', () => {
   })
 
   it('preserves a page when cleanup fails and never falls back to closing the window', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openTab('terminal')
     const tab = h.controller.active()!.id
     const closeWindow = vi.fn()
@@ -703,7 +703,7 @@ describe('page close and refresh', () => {
   })
 
   it('releases page capabilities on unmount and abort without removing a newer registration', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openTab('files')
     const id = h.controller.active()!.id
     const target = h.controller.focusedTarget(h.tabElement(id))!

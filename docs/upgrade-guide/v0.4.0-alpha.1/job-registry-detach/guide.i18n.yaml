@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.4.0-alpha.1/job-registry-detach/guide.md
 /:
-  en: e292b619d51fafd6
-  zh: 0f31b7dfb923e4ea
+  en: 4423b9bc74952a14
+  zh: 6410e86a6e89bc32
 /implement-jobregistry-detach-and-handle-detached-events:
-  en: 73c19e70030ce76f
-  zh: be5f6b103d5b30f2
+  en: 3dbf56d4398a3618
+  zh: ab6f63b7775bb584
 /implement-jobregistry-detach-and-handle-detached-events/change:
-  en: e02169d0e4df0cd7
-  zh: bf5fe24bb3fd8d6d
+  en: b7cc1164c65e9c5a
+  zh: ec894e3d14fdfdd5
 /implement-jobregistry-detach-and-handle-detached-events/migration:
   en: f565d148dc1a507f
   zh: 5c59c0239cf82138

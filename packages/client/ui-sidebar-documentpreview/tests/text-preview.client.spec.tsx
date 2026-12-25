@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook } from '@komova/kmv-client-test-runtime'
 /**
  * What the body draws from its pages and the file's metadata, and what it does
  * with a navigation: load until the asked line is held, jump to it once, then
@@ -12,10 +12,10 @@ import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { FileNavigatorInput } from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { FileNavigatorInput } from '@komova/kmv-client-ui-sidebar-files/client'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { OwnerOf } from '@komova/kmv-client-ui-slots/client'
 import { TextPreview } from '../src/client/TextPreview.tsx'
 import type { TextPreviewProps } from '../src/client/TextPreview.tsx'
 import { CodeBody } from '../src/client/code/CodeBody.tsx'
@@ -24,7 +24,7 @@ import type { DocumentPreviewDefinition } from '../src/client/document/registry.
 import { TextBody } from '../src/client/text/TextBody.tsx'
 import { scrollToLine } from '../src/client/text/lines.ts'
 import { PLAIN_BODY_ID } from '../src/client/text/index.ts'
-import { codeViewerFactory, documentSlots, ABSOLUTE_PATH, ADDRESS, PATH, ROOT, SESSION, TAB_ID, failure, harness, page, settle } from './fixtures.client.ts'
+import { codeViewerFactory, documentSlots, ABSOLUTE_PATH, ADDRESS, PATH, ROOT, SESSION, TAB_ID, failure, komova, page, settle } from './fixtures.client.ts'
 
 const LINE_HEIGHT = 20
 
@@ -76,7 +76,7 @@ afterEach(() => {
 })
 
 function codeProps(
-  h: ReturnType<typeof harness>, navigation: { params?: unknown; revision: number },
+  h: ReturnType<typeof komova>, navigation: { params?: unknown; revision: number },
 ): TextPreviewProps {
   const props = h.props(navigation)
   const definition: DocumentPreviewDefinition = {
@@ -120,7 +120,7 @@ describe('TextPreview — pages', () => {
   it.each([ABSOLUTE_PATH, 'C:\\work\\project\\notes.md', '\\\\host\\share\\notes.md'])(
     'shows the Host path %s in the header and tooltip even when text cannot be read',
     async (absolutePath) => {
-      const h = harness({ 1: failure('workspace-file/not-text', { path: PATH }) })
+      const h = komova({ 1: failure('workspace-file/not-text', { path: PATH }) })
       h.useResource.mockReturnValue({
         status: 'live', value: { absolutePath, version: 'v1', bytes: 100 }, failure: undefined,
       })
@@ -134,7 +134,7 @@ describe('TextPreview — pages', () => {
   )
 
   it('shows the requested path until Host metadata supplies its absolute path', async () => {
-    const h = harness({ 1: page(1, ['one'], true) })
+    const h = komova({ 1: page(1, ['one'], true) })
     const metadata = h.useResource()
     h.useResource.mockReturnValue({ status: 'loading', value: undefined, failure: undefined })
     const view = render(<TextPreview {...h.props()} />)
@@ -147,7 +147,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('reads the first page on first mount and draws its lines, offering the next', async () => {
-    const h = harness({ 1: page(1, ['one', 'two', 'three'], false) })
+    const h = komova({ 1: page(1, ['one', 'two', 'three'], false) })
     const view = render(<TextPreview {...h.props()} />)
     // The first read has no document body or next-page control to displace its status.
     expect(view.container.querySelector('[data-textpreview-more]')).toBeNull()
@@ -166,7 +166,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('reads nothing on a remount while the store holds the pages', async () => {
-    const h = harness({ 1: page(1, ['one'], true) })
+    const h = komova({ 1: page(1, ['one'], true) })
     const first = render(<TextPreview {...h.props()} />)
     await settle()
     first.unmount()
@@ -177,7 +177,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('loads the next page where the loaded text ends, until the file ends', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     click(view.container, '[data-textpreview-more]')
@@ -189,7 +189,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('keeps loaded lines visible while the next page shows the shared loading indicator', async () => {
-    const h = harness({ 1: page(1, ['held'], false) })
+    const h = komova({ 1: page(1, ['held'], false) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const next = Promise.withResolvers<Awaited<ReturnType<typeof h.read>>>()
@@ -203,7 +203,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('says why a page failed and retries the same page', async () => {
-    const h = harness({ 1: failure('gateway/internal', { path: PATH }) })
+    const h = komova({ 1: failure('gateway/internal', { path: PATH }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const failed = view.container.querySelector('[data-textpreview-failed]')
@@ -222,7 +222,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('hands a readable file it cannot render to the unpreviewable seat instead of Retry', async () => {
-    const h = harness({ 1: failure('workspace-file/not-text', { path: PATH }) })
+    const h = komova({ 1: failure('workspace-file/not-text', { path: PATH }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const failed = view.container.querySelector('[data-textpreview-failed]')
@@ -237,7 +237,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('hands a directory to the file browser in its place, and closes this tab', async () => {
-    const h = harness({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'directory' }) })
+    const h = komova({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'directory' }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(h.tabActions.openTab).toHaveBeenCalledWith('files', { params: { path: PATH }, replaceTab: true })
@@ -247,7 +247,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('keeps the failure line when no file browser is registered to take the directory', async () => {
-    const h = harness({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'directory' }) })
+    const h = komova({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'directory' }) })
     h.setFileBrowser(false)
     const view = render(<TextPreview {...h.props()} />)
     await settle()
@@ -260,10 +260,10 @@ describe('TextPreview — pages', () => {
   it('keeps the failure line for a directory the browser\'s tree cannot expand to', async () => {
     // A link resolving out of the workspace names a folder its tree never lists.
     const outside = `${ROOT}/work/../../elsewhere`
-    const h = harness(
+    const h = komova(
       { 1: failure('workspace-file/not-regular-file', { path: outside, kind: 'directory' }) },
       TAB_ID,
-      `dsh-resource://file/session/${SESSION}${outside}`,
+      `kmv-resource://file/session/${SESSION}${outside}`,
     )
     const view = render(<TextPreview {...h.props()} />)
     await settle()
@@ -273,7 +273,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('leaves every other kind of non-regular path in the empty state', async () => {
-    const h = harness({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'symlink' }) })
+    const h = komova({ 1: failure('workspace-file/not-regular-file', { path: PATH, kind: 'symlink' }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(h.tabActions.openTab).not.toHaveBeenCalled()
@@ -282,7 +282,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('offers neither Retry nor a handoff for a path with nothing to show', async () => {
-    const h = harness({ 1: failure('workspace-file/not-found', { path: PATH }) })
+    const h = komova({ 1: failure('workspace-file/not-found', { path: PATH }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(view.container.querySelector('[data-textpreview-failed]')?.getAttribute('data-textpreview-failed')).toBe('workspace-file/not-found')
@@ -291,7 +291,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('withholds the handoff seats until the file reports a Host path', async () => {
-    const h = harness({ 1: failure('workspace-file/not-text', { path: PATH }) })
+    const h = komova({ 1: failure('workspace-file/not-text', { path: PATH }) })
     h.setVersion(undefined)
     const view = render(<TextPreview {...h.props()} />)
     await settle()
@@ -305,7 +305,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('says why a later page failed on a line under the pages already read', async () => {
-    const h = harness({ 1: page(1, ['a'], false), 2: failure('workspace-file/too-large', { path: PATH, limit: 1024 }) })
+    const h = komova({ 1: page(1, ['a'], false), 2: failure('workspace-file/too-large', { path: PATH, limit: 1024 }) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     click(view.container, '[data-textpreview-more]')
@@ -322,7 +322,7 @@ describe('TextPreview — pages', () => {
   })
 
   it('announces a change while automatic refresh is paused and reloads on request, keeping the reader\'s place', async () => {
-    const h = harness({ 1: page(1, ['a', 'b'], true) })
+    const h = komova({ 1: page(1, ['a', 'b'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     fireEvent.scroll(body(view.container), { target: { scrollTop: 50 } })
@@ -343,7 +343,7 @@ describe('TextPreview — pages', () => {
 
 describe('TextPreview — the file\'s metadata', () => {
   it('refreshes by default with the toggle hidden and catches up when automatic refresh resumes', async () => {
-    const h = harness({ 1: page(1, ['old'], true) })
+    const h = komova({ 1: page(1, ['old'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const toggle = view.container.querySelector('[data-textpreview-tool="auto-refresh"]')!
@@ -372,7 +372,7 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('does not treat the observation present at read start as a later file change', async () => {
-    const h = harness({ 1: page(1, ['newer read'], true, 'v2') })
+    const h = komova({ 1: page(1, ['newer read'], true, 'v2') })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     click(view.container, '[data-textpreview-tool="auto-refresh"]')
@@ -392,7 +392,7 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('announces metadata that changes during the first read while automatic refresh is paused', async () => {
-    const h = harness()
+    const h = komova()
     const pending = Promise.withResolvers<ReturnType<typeof page>>()
     h.read.mockReturnValueOnce(pending.promise)
     const view = render(<TextPreview {...h.props()} />)
@@ -406,9 +406,9 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('refreshes one tab without acknowledging another tab on the same file and store', async () => {
-    const h = harness({ 1: page(1, ['old'], true) })
+    const h = komova({ 1: page(1, ['old'], true) })
     const otherId = 'tab-2' as TabId
-    const other = harness({}, otherId)
+    const other = komova({}, otherId)
     const firstProps = h.props()
     const secondProps = { ...firstProps, useTabInfo: other.props().useTabInfo }
     const first = render(<TextPreview {...firstProps} />)
@@ -434,7 +434,7 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('keeps metadata failure separate from per-tab content refresh', async () => {
-    const h = harness({ 1: page(1, ['a', 'b'], true) })
+    const h = komova({ 1: page(1, ['a', 'b'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     h.setVersion('v2')
@@ -460,7 +460,7 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('says a metadata-and-read failure once and retries the content read', async () => {
-    const h = harness({ 1: failure('workspace-file/outside-workspace', { path: PATH }) })
+    const h = komova({ 1: failure('workspace-file/outside-workspace', { path: PATH }) })
     h.setFailure(new RemoteError('workspace-file/outside-workspace', 'outside', { path: PATH }))
     const view = render(<TextPreview {...h.props()} />)
     await settle()
@@ -481,7 +481,7 @@ describe('TextPreview — the file\'s metadata', () => {
   })
 
   it('draws a page holding one empty line as one line, and nothing for a page past the end', async () => {
-    const h = harness({ 1: page(1, [''], false), 2: page(2, [], true) })
+    const h = komova({ 1: page(1, [''], false), 2: page(2, [], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(lines(view.container)).toEqual(['\n'])
@@ -506,7 +506,7 @@ describe('TextPreview — navigation and view', () => {
    * and every other renderer draws no source lines.
    */
   function rendererProps(
-    h: ReturnType<typeof harness>,
+    h: ReturnType<typeof komova>,
     navigation: { params?: unknown; revision: number },
     definitions: DocumentPreviewDefinition[],
     codeDrawsLines: boolean,
@@ -526,7 +526,7 @@ describe('TextPreview — navigation and view', () => {
   }
 
   /** A Markdown file that also offers Code and plain text; only the latter two expose source lines. */
-  function markdownProps(h: ReturnType<typeof harness>, navigation: { params?: unknown; revision: number }): TextPreviewProps {
+  function markdownProps(h: ReturnType<typeof komova>, navigation: { params?: unknown; revision: number }): TextPreviewProps {
     const markdown: DocumentPreviewDefinition = { id: 'markdown', extensions: ['md'], title: () => 'Markdown', loading: 'text-pages', wrap: false }
     return rendererProps(h, navigation, [markdown, CODE_DEFINITION, PLAIN_DEFINITION], true)
   }
@@ -535,7 +535,7 @@ describe('TextPreview — navigation and view', () => {
     'answers a line navigation in Markdown without moving, and switching to %s does not jump later',
     async (_name, rendererId) => {
       onTestFinished(installCodeMirrorGeometry())
-      const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+      const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
       const view = render(<TextPreview {...markdownProps(h, { params: { line: 3 }, revision: 1 })} />)
       await settle()
       expect(body(view.container).scrollTop).toBe(0)
@@ -553,7 +553,7 @@ describe('TextPreview — navigation and view', () => {
   )
 
   it('restores the reading position of a Markdown tab opened at a line, on a remount and after a reload', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const navigation = { params: { line: 3 }, revision: 1 }
     const first = render(<TextPreview {...markdownProps(h, navigation)} />)
     await settle()
@@ -570,7 +570,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('keeps a line navigation pending while a source-line renderer has not drawn the line', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const props = rendererProps(h, { params: { line: 3 }, revision: 1 }, [CODE_DEFINITION, PLAIN_DEFINITION], false)
     const view = render(<TextPreview {...props} />)
     await settle()
@@ -581,7 +581,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('reveals and marks the requested line after a code viewer fails subsequent to paged reads completing', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e', 'f'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e', 'f'], true) })
     let failViewer: (() => void) | undefined
     const delayedFailureFactory: typeof codeViewerFactory = (name, input) => {
       if (name !== 'code.viewer') return codeViewerFactory(name, input)
@@ -601,7 +601,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('loads until the navigated line is held, then jumps to it once and marks it', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e', 'f'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], false), 4: page(4, ['d', 'e', 'f'], true) })
     const view = render(<TextPreview {...h.props({ params: { line: 5 }, revision: 1 })} />)
     await settle()
     // The first page does not reach line 5, so the body asks for the next on its own.
@@ -621,7 +621,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('comes back where the reader was on a remount, instead of jumping again', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const first = render(<TextPreview {...h.props({ params: { line: 3 }, revision: 1 })} />)
     await settle()
     expect(body(first.container).scrollTop).toBe(2 * LINE_HEIGHT)
@@ -634,7 +634,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('jumps again for a new navigation to the same tab', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const view = render(<TextPreview {...h.props({ params: { line: 3 }, revision: 1 })} />)
     await settle()
     fireEvent.scroll(body(view.container), { target: { scrollTop: 300 } })
@@ -646,7 +646,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('drops the line mark when the scrollport resizes or wrapping reflows its lines', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const view = render(<TextPreview {...h.props({ params: { line: 3 }, revision: 1 })} />)
     await settle()
     const observer = RecordingResizeObserver.instances.find(item => item.targets.includes(body(view.container)))
@@ -662,7 +662,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('stops at the end of the file for a line past it, and answers a navigation without a line', async () => {
-    const h = harness({ 1: page(1, ['a', 'b'], true) })
+    const h = komova({ 1: page(1, ['a', 'b'], true) })
     const view = render(<TextPreview {...h.props({ params: { line: 99 }, revision: 1 })} />)
     await settle()
     expect(h.read).toHaveBeenCalledTimes(1)
@@ -691,7 +691,7 @@ describe('TextPreview — navigation and view', () => {
   })
 
   it('wraps by default and stops when the shared store says so', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(body(view.container).hasAttribute('data-textpreview-wrap')).toBe(true)
@@ -702,7 +702,7 @@ describe('TextPreview — navigation and view', () => {
 
 describe('TextPreview — header controls', () => {
   it('displays the document refresh binding supplied by its tab owner', async () => {
-    const h = harness({ 0: page(0, ['hello'], true) })
+    const h = komova({ 0: page(0, ['hello'], true) })
     const props = h.props(), info = props.useTabInfo()
     const view = render(<TextPreview {...props} useTabInfo={() => ({ ...info, tab: { ...info.tab,
       refreshShortcut: { id: 'page.refresh' as never, label: 'Refresh', aliases: [], binding: null,
@@ -712,7 +712,7 @@ describe('TextPreview — header controls', () => {
     expect(view.container.querySelector('[data-textpreview-tool="reload"]')?.getAttribute('aria-keyshortcuts')).toBe('Control+R')
   })
   it('toggles wrap off from the header, reporting the pressed state', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const wrap = view.container.querySelector<HTMLButtonElement>('[data-textpreview-tool="wrap"]')
@@ -725,7 +725,7 @@ describe('TextPreview — header controls', () => {
   })
 
   it('reloads only this tab from the header without a change announced', async () => {
-    const h = harness({ 1: page(1, ['one'], true) })
+    const h = komova({ 1: page(1, ['one'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(h.useResource).toHaveBeenCalledWith(ADDRESS)
@@ -739,7 +739,7 @@ describe('TextPreview — header controls', () => {
   })
 
   it('forgets at once when mounted for a record that has already ended', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     h.controller.abort()
     render(<TextPreview {...h.props()} />)
     await settle()
@@ -747,7 +747,7 @@ describe('TextPreview — header controls', () => {
   })
 
   it('forgets its state when the record ends, even with the body unmounted, through one listener however often it mounted', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const armed = vi.spyOn(h.controller.signal, 'addEventListener')
     const first = render(<TextPreview {...h.props()} />)
     await settle()
@@ -765,7 +765,7 @@ describe('TextPreview — header controls', () => {
 
 
 it('opens a path menu with the preview pane and requested line', async () => {
-  const h = harness({ 1: page(1, ['first'], true) })
+  const h = komova({ 1: page(1, ['first'], true) })
   const openFileMenu = vi.fn()
   const view = render(<TextPreview {...h.props({ revision: 1, params: { line: 1 } })} useContextMenu={contextMenuHook(openFileMenu)} />)
   await settle()
@@ -774,14 +774,14 @@ it('opens a path menu with the preview pane and requested line', async () => {
   const p = h.props()
   const info = p.useTabInfo()
   view.rerender(<TextPreview {...p} useContextMenu={contextMenuHook(openFileMenu)} useDocumentPreviews={selector => selector([])}
-    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'dsh-resource://file/session/s/archive.zip',
-      navigation: { address: 'dsh-resource://file/session/s/archive.zip', revision: 2, params: undefined } } })} />)
+    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'kmv-resource://file/session/s/archive.zip',
+      navigation: { address: 'kmv-resource://file/session/s/archive.zip', revision: 2, params: undefined } } })} />)
   fireEvent.contextMenu(view.container.querySelector('[data-textpreview-path]')!, { clientX: 55, clientY: 66 })
   expect(openFileMenu).toHaveBeenLastCalledWith({ kind: 'file', value: { sessionId: SESSION, path: ABSOLUTE_PATH, paneId: 'pane-1' } }, { x: 55, y: 66 })
   view.rerender(<TextPreview {...h.props({ revision: 3, params: { line: 42 } })}
     useContextMenu={contextMenuHook(openFileMenu)} useDocumentPreviews={selector => selector([])}
-    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'dsh-resource://file/session/s/archive.zip',
-      navigation: { address: 'dsh-resource://file/session/s/archive.zip', revision: 3, params: { line: 42 } } } })} />)
+    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'kmv-resource://file/session/s/archive.zip',
+      navigation: { address: 'kmv-resource://file/session/s/archive.zip', revision: 3, params: { line: 42 } } } })} />)
   fireEvent.keyDown(view.container.querySelector('[data-textpreview-path]')!, { key: 'F10', shiftKey: true })
   expect(openFileMenu).toHaveBeenLastCalledWith({ kind: 'file', value: {
     sessionId: SESSION, path: ABSOLUTE_PATH, line: 42, paneId: 'pane-1',
@@ -806,7 +806,7 @@ describe('TextPreview — reading position across reloads', () => {
   }
 
   it('returns to an offset past the first page after a reload emptied the body', async () => {
-    const h = harness({ 1: page(1, numbered(1, 10), false), 11: page(11, numbered(11, 10), true) })
+    const h = komova({ 1: page(1, numbered(1, 10), false), 11: page(11, numbered(11, 10), true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const scrolled = body(view.container)
@@ -827,7 +827,7 @@ describe('TextPreview — reading position across reloads', () => {
   })
 
   it('keeps the remembered offset while a shorter file holds the view at its end', async () => {
-    const h = harness({ 1: page(1, numbered(1, 20), true) })
+    const h = komova({ 1: page(1, numbered(1, 20), true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const scrolled = body(view.container)
@@ -848,7 +848,7 @@ describe('TextPreview — reading position across reloads', () => {
   })
 
   it('remembers where the reader scrolls up to, and the next reload keeps that place', async () => {
-    const h = harness({ 1: page(1, numbered(1, 20), true) })
+    const h = komova({ 1: page(1, numbered(1, 20), true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const scrolled = body(view.container)
@@ -876,7 +876,7 @@ describe('TextPreview — workspace navigator Factories', () => {
   }
 
   it('keeps the Factory positions\' and the handoff\'s DOM identity while the preview goes from waiting to loaded', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const props = h.props()
     const renderFactorySlot = vi.fn(props.renderFactorySlot)
     const none: TextPreviewProps['useDocumentPreviews'] = select => select([])
@@ -913,7 +913,7 @@ describe('TextPreview — workspace navigator Factories', () => {
   })
 
   it.each([false, true])('owns the navigator open callback and replaces itself (floating: %s)', async (isFloating) => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const props = h.props()
     const info = props.useTabInfo()
     const openResource = vi.fn()
@@ -928,12 +928,12 @@ describe('TextPreview — workspace navigator Factories', () => {
     render(<TextPreview {...props} useTabInfo={useTabInfo} renderFactorySlot={renderFactorySlot} />)
     await settle()
     expect(open).toBeTypeOf('function')
-    open!('dsh-resource://file/session/s-1/b.txt')
-    expect(openResource).toHaveBeenCalledExactlyOnceWith('dsh-resource://file/session/s-1/b.txt', { replaceTab: true })
+    open!('kmv-resource://file/session/s-1/b.txt')
+    expect(openResource).toHaveBeenCalledExactlyOnceWith('kmv-resource://file/session/s-1/b.txt', { replaceTab: true })
   })
 
   it('starts a text preview without a notice with its header', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const preview = view.container.querySelector('[data-textpreview-state="text"]')
@@ -942,10 +942,10 @@ describe('TextPreview — workspace navigator Factories', () => {
   })
 
   it('keeps the navigator\'s and the toggle\'s DOM nodes from unsupported through loading to text', async () => {
-    const h = harness({ 1: page(1, ['a'], true) })
+    const h = komova({ 1: page(1, ['a'], true) })
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/clip.mp4'
+    const address = 'kmv-resource://file/session/s-1/work/clip.mp4'
     const useTabInfo: TextPreviewProps['useTabInfo'] = () => (
       { ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }
     )
@@ -979,7 +979,7 @@ describe('TextPreview — workspace navigator Factories', () => {
   })
 
   it('does not re-render the navigator Factories for a preview-only update', async () => {
-    const h = harness({ 1: page(1, ['a', 'b'], true) })
+    const h = komova({ 1: page(1, ['a', 'b'], true) })
     const props = h.props()
     const renderFactorySlot = vi.fn(props.renderFactorySlot)
     const view = render(<TextPreview {...props} renderFactorySlot={renderFactorySlot} />)
@@ -1003,7 +1003,7 @@ describe('TextPreview — a renderer-owned virtual scrollport', () => {
   beforeEach(() => installCodeMirrorGeometry())
 
   it('keeps the editor scrollport when a tab remounts with its pages already loaded', async () => {
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const props = codeProps(h, { revision: 1 })
     const first = render(<TextPreview {...props} />)
     await first.findByRole('textbox', { name: 'editor' })
@@ -1022,7 +1022,7 @@ describe('TextPreview — a renderer-owned virtual scrollport', () => {
   it('restores the stored offset through the renderer when its scrollport replaces the shared body, and back', async () => {
     const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1000)
     onTestFinished(() => { height.mockRestore() })
-    const h = harness({ 1: page(1, ['a', 'b', 'c'], true) })
+    const h = komova({ 1: page(1, ['a', 'b', 'c'], true) })
     const source = codeProps(h, { revision: 1 })
     const fallback: TextPreviewProps = { ...source, renderSlot: documentSlots(() => <div data-late-renderer />) }
     const view = render(<TextPreview {...fallback} />)
@@ -1045,7 +1045,7 @@ describe('TextPreview — a renderer-owned virtual scrollport', () => {
   })
 
   it('reveals lines through the renderer and records the landing only from its scroll event', async () => {
-    const h = harness({ 1: page(1, ['# a', '# b', '# c'], true) })
+    const h = komova({ 1: page(1, ['# a', '# b', '# c'], true) })
     const view = render(<TextPreview {...codeProps(h, { params: { line: 2 }, revision: 1 })} />)
     await settle()
     await waitFor(() => { expect(editorScrollport(view.container)).not.toBeNull() })

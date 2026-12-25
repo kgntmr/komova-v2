@@ -1,9 +1,9 @@
 /** Safe translation diagnostics that never include submitted text or response bodies. */
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { KomovaError } from '@komova/kmv-llm'
 import type { TranslationErrorCode } from './types.ts'
 
 /** Configuration, storage, model or translation request failure. */
-export class TranslationError extends HarnessError {
+export class TranslationError extends KomovaError {
   declare readonly code: TranslationErrorCode
 
   /**

@@ -2,16 +2,16 @@
  * Runs isolated ACP replays concurrently but serializes recording and refresh writes. Pin each distinct
  * header and system-prompt composition with one scenario. Identical sidecars can be shared across classes.
  * @see [Pinning request headers and system prompts](../README.md#pinning-request-headers-and-system-prompts)
- * @module @deepseek-ai/dsh-session-snapshot/suite
+ * @module @komova/kmv-session-snapshot/suite
  */
 
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { isSurfaceEligibleType } from '@deepseek-ai/dsh-session/types'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { isSurfaceEligibleType } from '@komova/kmv-session/types'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
 import { describe, expect, it } from 'vitest'
-import { type AgentUnderTest, type HarvestedLog, type InputScript, runScenario } from './harness.ts'
+import { type AgentUnderTest, type HarvestedLog, type InputScript, runScenario } from './komova.ts'
 import {
   parseSnapshotManifest,
   writesCurrentSessionFixtures,
@@ -94,7 +94,7 @@ export interface Scenario {
    * Whether replay is driven by a hand-written `replay.override.json` sidecar
    * (a `ReplayOverrideDoc` that replaces or patches the script derived from
    * selected parent Session fixture) — the throw/hang cases chunks cannot express. The fixture
-   * guard requires the sidecar exactly when this is set: the harness forwards
+   * guard requires the sidecar exactly when this is set: Komova forwards
    * the file purely on existence, so an unregistered stray sidecar would
    * silently alter the derived script. The guard fails loud on either
    * mismatch. Defaults to false (replay derives from the fixture's
@@ -265,7 +265,7 @@ export interface SnapshotSuiteOptions {
    * `recorded` scenarios' fixtures and refreshes the Vitest expected outputs under
    * `--update`), or `refresh` (keyless replay that rewrites stdout expected outputs and
    * comparable session fixtures from the replay run). The caller derives this
-   * from `$DSH_SNAPSHOT` — env reading stays outside this library.
+   * from `$KMV_SNAPSHOT` — env reading stays outside this library.
    */
   mode: 'replay' | 'record' | 'refresh'
   /**

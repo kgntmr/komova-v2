@@ -10,12 +10,12 @@ export interface AuthenticationPageOptions {
 }
 
 const pageStyle = `
-:root{color-scheme:light dark;font-family:var(--dsw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:light-dark(#fafafa,#171717);color:light-dark(#222,#eee)}
+:root{color-scheme:light dark;font-family:var(--kmw-font-family,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:light-dark(#fafafa,#171717);color:light-dark(#222,#eee)}
 body{margin:0;min-height:100dvh}
 .page{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .card{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0;width:100%;max-width:360px}
 .methods{display:grid;gap:24px}
-.card:not(:has(.methods)),.methods>*{box-sizing:border-box;min-width:0;padding:24px;border:.5px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:var(--dsw-radius-lg,12px);background:light-dark(#fff,#232324)}
+.card:not(:has(.methods)),.methods>*{box-sizing:border-box;min-width:0;padding:24px;border:.5px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:var(--kmw-radius-lg,12px);background:light-dark(#fff,#232324)}
 .card[hidden],.pending[hidden]{display:none}
 body[data-qr-pending]{background:light-dark(#fff,#171717)}
 .pending{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
@@ -32,8 +32,8 @@ form h2{margin:0;font-size:14px;line-height:1.5;font-weight:500}
 form label{font:inherit;color:inherit}
 input,button{box-sizing:border-box;min-width:0;min-height:44px;padding:8px 12px;font:inherit;font-size:14px;line-height:1.5;border-radius:8px}
 input{width:100%;line-height:22px;color:inherit;background:light-dark(#fafafa,#1b1b1c);border:.5px solid color-mix(in srgb,currentColor 16%,transparent);outline:none}
-input::placeholder{color:var(--dsw-alias-label-caption,light-dark(#adb2b8,#81858c));opacity:1}
-input:focus{border-color:var(--dsw-alias-state-business-primary,light-dark(#4176e6,#7aaaff))}
+input::placeholder{color:var(--kmw-alias-label-caption,light-dark(#adb2b8,#81858c));opacity:1}
+input:focus{border-color:var(--kmw-alias-state-business-primary,light-dark(#855bea,#af97ff))}
 input[aria-invalid='true']{border:1px solid light-dark(#ec1313,#f25a5a)}
 .error{font-size:13px;line-height:1.5;color:light-dark(#ec1313,#f25a5a)}
 .error:empty{display:none}
@@ -68,15 +68,14 @@ export function enterAuthenticationPage(
   locales: typeof loginLocales,
   exchangeQr: (locales: typeof loginLocales) => void = enterBrowser,
 ): void {
-  const language = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
-  const t = locales[language]
-  document.documentElement.lang = language
+  const t = locales.en
+  document.documentElement.lang = 'en'
   document.title = t.authenticationTitle
   const title = document.getElementById('title') as HTMLElement
   title.textContent = t.authenticationTitle
   const form = document.getElementById('token-form') as HTMLFormElement | null
   const description = document.getElementById('description') as HTMLElement
-  description.textContent = form === null && document.querySelector('dsh-device-pairing') === null
+  description.textContent = form === null && document.querySelector('kmv-device-pairing') === null
     ? t.authenticationUnavailable : t.authenticationDescription
   const clean = new URL(location.href)
   clean.searchParams.delete('token')
@@ -158,7 +157,7 @@ export function renderAuthenticationPage(options: AuthenticationPageOptions): st
   const placeholder = t.tokenPlaceholder.replace('{url}', t.tokenPlaceholderFallbackUrl)
   const tokenForm = options.tokenLoginEnabled ? `<form id="token-form" action="./" method="get" aria-labelledby="token-title"><h2 id="token-title"><label id="token-label" for="token">${t.tokenLabel}</label></h2><p id="token-hint" class="hint">${t.tokenHint}</p><input id="token" type="password" name="token" placeholder="${placeholder}" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="token-hint token-error"><p id="token-error" class="error" role="alert"></p><button id="token-submit" type="submit">${t.tokenSubmit}</button></form>` : ''
   const pairing = options.pairingEnabled
-    ? `<dsh-device-pairing><noscript><p>${t.pairingScriptRequired}</p></noscript></dsh-device-pairing>` : ''
+    ? `<kmv-device-pairing><noscript><p>${t.pairingScriptRequired}</p></noscript></kmv-device-pairing>` : ''
   const methods = tokenForm || pairing ? `<div class="methods">${tokenForm}${pairing}</div>` : ''
   const content = `<h1 id="title">${t.authenticationTitle}</h1><p id="description" class="description">${options.tokenLoginEnabled || options.pairingEnabled ? t.authenticationDescription : t.authenticationUnavailable}</p><div id="qr-notice" class="notice" hidden><p id="status" role="status"></p><a id="open" href="./" hidden>${t.open}</a></div>${methods}`
   return documentHtml(t.authenticationTitle, content, `(${enterAuthenticationPage.toString()})(${scriptJson(loginLocales)},(${enterBrowser.toString()}))`, options.pairingEnabled)
@@ -176,7 +175,7 @@ export function enterBrowser(locales: typeof loginLocales): void {
   history.replaceState(null, '', clean)
   const target = new URL(clean)
   target.searchParams.set('login', 'qr')
-  const t = locales[document.documentElement.lang === 'zh' ? 'zh' : 'en']
+  const t = locales.en
   const card = document.getElementById('auth-card') as HTMLElement
   const pending = document.getElementById('qr-pending') as HTMLElement
   const pendingStatus = document.getElementById('pending-status') as HTMLElement

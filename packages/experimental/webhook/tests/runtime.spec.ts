@@ -1,7 +1,7 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import WebhookRuntime, {
   type WebhookDeliveryId,
   type WebhookRuleId,
@@ -16,7 +16,7 @@ afterEach(async () => {
 })
 
 /** Construct the runtime directly so callback-only tests need no Agent stack. */
-function harness(): { ctx: Context; runtime: WebhookRuntime } {
+function komova(): { ctx: Context; runtime: WebhookRuntime } {
   const ctx = new Context()
   contexts.push(ctx)
   return { ctx, runtime: new WebhookRuntime(ctx) }
@@ -35,7 +35,7 @@ function delivery(id = 'delivery-1'): VerifiedWebhookDelivery<'fixture'> {
 
 describe('WebhookRuntime', () => {
   it('dispatches a detached immutable snapshot and returns before the rule settles', async () => {
-    const { runtime } = harness()
+    const { runtime } = komova()
     const entered = Promise.withResolvers<Readonly<VerifiedWebhookDelivery<'fixture'>>>()
     const release = Promise.withResolvers<boolean>()
     runtime.register({
@@ -59,7 +59,7 @@ describe('WebhookRuntime', () => {
   })
 
   it('starts matching siblings independently and contains one failure', async () => {
-    const { runtime } = harness()
+    const { runtime } = komova()
     const started: string[] = []
     const both = Promise.withResolvers<boolean>()
     const maybeDone = (): void => { if (started.length === 2) both.resolve(true) }
@@ -92,7 +92,7 @@ describe('WebhookRuntime', () => {
   })
 
   it('rejects malformed registrations and duplicate ids', async () => {
-    const { runtime } = harness()
+    const { runtime } = komova()
     expect(() => runtime.register({ id: brandString<WebhookRuleId>(''), kind: 'fixture', run: () => null }))
       .toThrow(/id must be a non-empty string/)
     expect(() => runtime.register({ id: brandString<WebhookRuleId>('bad-kind'), kind: '', run: () => null }))
@@ -108,7 +108,7 @@ describe('WebhookRuntime', () => {
   })
 
   it('hides, aborts, and drains a registration before disposal resolves', async () => {
-    const { ctx, runtime } = harness()
+    const { ctx, runtime } = komova()
     const warnings = vi.spyOn(ctx.logger, 'warn')
     const entered = Promise.withResolvers<AbortSignal>()
     const finished = Promise.withResolvers<boolean>()
@@ -139,7 +139,7 @@ describe('WebhookRuntime', () => {
   })
 
   it('aborts active rules and refuses later work when the runtime disposes', async () => {
-    const { ctx, runtime } = harness()
+    const { ctx, runtime } = komova()
     const entered = Promise.withResolvers<AbortSignal>()
     runtime.register({
       id: brandString<WebhookRuleId>('runtime-disposal'),
@@ -168,12 +168,12 @@ describe('WebhookRuntime', () => {
     [{ ...delivery(), receivedAt: -1 }, /receivedAt/],
     [{ ...delivery(), event: { invalid: undefined } }, /lossless JSON/],
   ] as const)('rejects malformed deliveries synchronously', (input, message) => {
-    const { runtime } = harness()
+    const { runtime } = komova()
     expect(() => { runtime.dispatch(input as never) }).toThrow(message)
   })
 
   it('intentionally invokes a rule again for a repeated delivery', async () => {
-    const { runtime } = harness()
+    const { runtime } = komova()
     const calledTwice = Promise.withResolvers<boolean>()
     let calls = 0
     runtime.register({
@@ -200,7 +200,7 @@ describe('WebhookRuntime', () => {
     ].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n')
     const forbidden: ReadonlyArray<readonly [string, RegExp]> = [
       ['execution records', /\bWebhook(?:Execution|Status)\b/],
-      ['delivery storage domains', /@deepseek-ai\/dsh-storage|\bstorageDomain\b|\bDomainSpec\b/],
+      ['delivery storage domains', /@komova\/kmv-storage|\bstorageDomain\b|\bDomainSpec\b/],
       ['retry timers', /\bset(?:Timeout|Interval)\s*\(/],
       ['delivery-id dedupe maps', /new Map<\s*WebhookDeliveryId/],
       ['Agent idle waits', /\.whenIdle\s*\(/],

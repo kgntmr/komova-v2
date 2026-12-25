@@ -1,14 +1,14 @@
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AgentCancelCause } from '@deepseek-ai/dsh-agent'
+import type { AgentCancelCause } from '@komova/kmv-agent'
 import type { SessionWorktreeState } from '../src/index.ts'
 import { CreationFailure } from '../src/session-worktree.ts'
-import { git, repository } from './harness.ts'
+import { git, repository } from './komova.ts'
 import {
   branches, commitAt, hold, notice, open, prompt, proposeStep, rejectionOf, scratch, startStep, startTurn, watch,
-} from './session-harness.ts'
-import type { Opened, OpenOptions } from './session-harness.ts'
+} from './session-komova.ts'
+import type { Opened, OpenOptions } from './session-komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -19,7 +19,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 async function directory(): Promise<string> {
-  const { path, remove } = await scratch('dsh-worktree-requests-')
+  const { path, remove } = await scratch('kmv-worktree-requests-')
   cleanups.push(remove)
   return path
 }
@@ -36,12 +36,12 @@ async function opening(cwd: string, options: OpenOptions = {}): Promise<Opened> 
 
 /** What a Session reports before any request, creation, or turn. */
 const UNREQUESTED: SessionWorktreeState = {
-  editable: true, namePrefix: 'dsh-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
+  editable: true, namePrefix: 'kmv-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
   waiting: null,
 }
 
 /** Matches a generated branch name with the default prefix. */
-const GENERATED_BRANCH: unknown = expect.stringMatching(/^dsh-[0-9a-f]{8}$/)
+const GENERATED_BRANCH: unknown = expect.stringMatching(/^kmv-[0-9a-f]{8}$/)
 
 /** Matches the failure of an attempt whose base branch does not exist. */
 const MISSING_BASE: unknown = expect.stringMatching(/^worktree command failed \(128\): fatal: /)
@@ -174,9 +174,9 @@ describe('requesting the worktree a Session starts in', () => {
   })
 
   it('reports the configured prefix of generated branch names', async () => {
-    const opened = await opening(await project(), { config: { namePrefix: 'team/dsh-' } })
+    const opened = await opening(await project(), { config: { namePrefix: 'team/kmv-' } })
 
-    expect(stateOf(opened)).toEqual({ ...UNREQUESTED, namePrefix: 'team/dsh-' })
+    expect(stateOf(opened)).toEqual({ ...UNREQUESTED, namePrefix: 'team/kmv-' })
   })
 })
 
@@ -197,7 +197,7 @@ describe('creating the requested worktree at the first step proposal', () => {
 
     const created = stateOf(opened).created
     const branch = created?.branch ?? ''
-    expect(branch).toMatch(/^dsh-[0-9a-f]{8}$/)
+    expect(branch).toMatch(/^kmv-[0-9a-f]{8}$/)
     const path = join(repo, '.agents', 'worktrees', ...branch.split('/'))
     expect(created).toEqual({ path, branch, from: null, baseCommit: head, repositoryRoot: repo })
     expect(opened.records).toEqual([{ action: 'request', from: null }])

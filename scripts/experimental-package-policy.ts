@@ -6,51 +6,51 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'packages/experimental/exec-host-local': '@deepseek-ai/dsh-exec-host-local',
-  'packages/experimental/exec-host-ssh-config': '@deepseek-ai/dsh-exec-host-ssh-config',
-  'packages/experimental/exec-host': '@deepseek-ai/dsh-exec-host',
-  'packages/experimental/exec-host-ssh': '@deepseek-ai/dsh-exec-host-ssh',
-  'packages/experimental/exec-host-policy': '@deepseek-ai/dsh-exec-host-policy',
-  'packages/experimental/timeline': '@deepseek-ai/dsh-timeline',
-  'packages/experimental/client-ui-office-frame-forwarding': '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
-  'packages/experimental/office-frame-forwarding-bundle': '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  'packages/experimental/tool-session-query': '@deepseek-ai/dsh-tool-session-query',
-  'packages/experimental/session-title-all-prompts-llm': '@deepseek-ai/dsh-session-title-all-prompts-llm',
-  'packages/experimental/tool-terminal': '@deepseek-ai/dsh-tool-terminal',
-  'packages/experimental/terminal-panel': '@deepseek-ai/dsh-terminal-panel',
-  'packages/experimental/skill-badge': '@deepseek-ai/dsh-skill-badge',
-  'packages/experimental/hook-protocol': '@deepseek-ai/dsh-hook-protocol',
-  'packages/experimental/hooks-claude-code': '@deepseek-ai/dsh-hooks-claude-code',
-  'packages/experimental/hooks-codex': '@deepseek-ai/dsh-hooks-codex',
-  'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
-  'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
-  'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
-  'packages/experimental/session-auto-resume': '@deepseek-ai/dsh-session-auto-resume',
-  'packages/experimental/im': '@deepseek-ai/dsh-im',
-  'packages/experimental/im-connector': '@deepseek-ai/dsh-im-connector',
-  'packages/experimental/im-connector-lark': '@deepseek-ai/dsh-im-connector-lark',
-  'packages/experimental/im-connector-qq': '@deepseek-ai/dsh-im-connector-qq',
-  'packages/experimental/client-ui-im-connector': '@deepseek-ai/dsh-client-ui-im-connector',
-  'packages/experimental/im-bundle': '@deepseek-ai/dsh-im-bundle',
-  'packages/experimental/im-session-commands': '@deepseek-ai/dsh-im-session-commands',
-  'packages/experimental/im-telegram-store': '@deepseek-ai/dsh-im-telegram-store',
-  'packages/experimental/speech-to-text-deepseek': '@deepseek-ai/dsh-speech-to-text-deepseek',
-  'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
-  'packages/experimental/client-ui-connectors': '@deepseek-ai/dsh-client-ui-connectors',
-  'packages/experimental/client-ui-exec-host': '@deepseek-ai/dsh-client-ui-exec-host',
-  'packages/experimental/client-ui-worktree': '@deepseek-ai/dsh-client-ui-worktree',
-  'packages/experimental/text-to-speech': '@deepseek-ai/dsh-text-to-speech',
-  'packages/experimental/text-to-speech-deepseek': '@deepseek-ai/dsh-text-to-speech-deepseek',
-  'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',
-  'packages/experimental/client-ui-read-aloud': '@deepseek-ai/dsh-client-ui-read-aloud',
-  'packages/experimental/read-aloud-bundle': '@deepseek-ai/dsh-read-aloud-bundle',
-  'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
-  'packages/experimental/client-ui-slot-inspector': '@deepseek-ai/dsh-client-ui-slot-inspector',
-  'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
-} satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
+  'packages/experimental/exec-host-local': '@komova/kmv-exec-host-local',
+  'packages/experimental/exec-host-ssh-config': '@komova/kmv-exec-host-ssh-config',
+  'packages/experimental/exec-host': '@komova/kmv-exec-host',
+  'packages/experimental/exec-host-ssh': '@komova/kmv-exec-host-ssh',
+  'packages/experimental/exec-host-policy': '@komova/kmv-exec-host-policy',
+  'packages/experimental/timeline': '@komova/kmv-timeline',
+  'packages/experimental/client-ui-office-frame-forwarding': '@komova/kmv-client-ui-office-frame-forwarding',
+  'packages/experimental/office-frame-forwarding-bundle': '@komova/kmv-office-frame-forwarding-bundle',
+  'packages/experimental/tool-session-query': '@komova/kmv-tool-session-query',
+  'packages/experimental/session-title-all-prompts-llm': '@komova/kmv-session-title-all-prompts-llm',
+  'packages/experimental/tool-terminal': '@komova/kmv-tool-terminal',
+  'packages/experimental/terminal-panel': '@komova/kmv-terminal-panel',
+  'packages/experimental/skill-badge': '@komova/kmv-skill-badge',
+  'packages/experimental/hook-protocol': '@komova/kmv-hook-protocol',
+  'packages/experimental/hooks-claude-code': '@komova/kmv-hooks-claude-code',
+  'packages/experimental/hooks-codex': '@komova/kmv-hooks-codex',
+  'packages/experimental/webhook': '@komova/kmv-webhook',
+  'packages/experimental/webhook-github': '@komova/kmv-webhook-github',
+  'packages/experimental/forge-gitlab': '@komova/kmv-forge-gitlab',
+  'packages/experimental/session-auto-resume': '@komova/kmv-session-auto-resume',
+  'packages/experimental/im': '@komova/kmv-im',
+  'packages/experimental/im-connector': '@komova/kmv-im-connector',
+  'packages/experimental/im-connector-lark': '@komova/kmv-im-connector-lark',
+  'packages/experimental/im-connector-qq': '@komova/kmv-im-connector-qq',
+  'packages/experimental/client-ui-im-connector': '@komova/kmv-client-ui-im-connector',
+  'packages/experimental/im-bundle': '@komova/kmv-im-bundle',
+  'packages/experimental/im-session-commands': '@komova/kmv-im-session-commands',
+  'packages/experimental/im-telegram-store': '@komova/kmv-im-telegram-store',
+  'packages/experimental/speech-to-text-deepseek': '@komova/kmv-speech-to-text-deepseek',
+  'packages/experimental/sandbox-policy-git': '@komova/kmv-sandbox-policy-git',
+  'packages/experimental/client-ui-connectors': '@komova/kmv-client-ui-connectors',
+  'packages/experimental/client-ui-exec-host': '@komova/kmv-client-ui-exec-host',
+  'packages/experimental/client-ui-worktree': '@komova/kmv-client-ui-worktree',
+  'packages/experimental/text-to-speech': '@komova/kmv-text-to-speech',
+  'packages/experimental/text-to-speech-deepseek': '@komova/kmv-text-to-speech-deepseek',
+  'packages/experimental/read-aloud': '@komova/kmv-read-aloud',
+  'packages/experimental/client-ui-read-aloud': '@komova/kmv-client-ui-read-aloud',
+  'packages/experimental/read-aloud-bundle': '@komova/kmv-read-aloud-bundle',
+  'packages/experimental/client-ui-sidechat': '@komova/kmv-client-ui-sidechat',
+  'packages/experimental/client-ui-slot-inspector': '@komova/kmv-client-ui-slot-inspector',
+  'packages/experimental/llm-mock': '@komova/kmv-llm-mock',
+} satisfies Record<`packages/experimental/${string}`, `@komova/kmv-${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
-export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepseek-ai/dsh-experimental-'
+export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@komova/kmv-experimental-'
 
 /** Existing experimental packages that keep the legacy prefix until a rename; this list must not grow. */
 export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = [
@@ -112,7 +112,7 @@ export function isExperimentalPackageName(name: string): boolean {
  */
 export function hasExperimentalPackageReference(reference: string): boolean {
   const normalized = reference.replaceAll('\\', '/')
-  return [...normalized.matchAll(/(?:^|[/:\u0000])(@deepseek-ai\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
+  return [...normalized.matchAll(/(?:^|[/:\u0000])(@komova\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
     .some(([, name]) => name !== undefined && isExperimentalPackageName(name))
 }
 
@@ -123,7 +123,7 @@ export function hasExperimentalPackageReference(reference: string): boolean {
  */
 export function experimentalPackageRecordNamespace(name: string): string | undefined {
   if (!isExperimentalPackageName(name)) return undefined
-  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@deepseek-ai/dsh-'.length)
+  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@komova/kmv-'.length)
 }
 
 /** Experimental packages excluded from public releases and npm baselines. */
@@ -133,7 +133,7 @@ export const PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = []
  * Whether an experimental package publishes under the default-public policy.
  * @param directory - repository-relative package directory.
  * @param privateDirectories - experimental directories excluded from publication.
- * @returns Whether the package publishes with the dsh family.
+ * @returns Whether the package publishes with the kmv family.
  */
 export function isPublicExperimentalPackageDirectory(
   directory: string,

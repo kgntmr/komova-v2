@@ -16,8 +16,8 @@ description: "未指定时区的 SDK prompt 现在向模型上报运行时进程
 ## 迁移
 
 1. 用户时区与运行时进程时区不同时，为每条 prompt 传入用户时区：
-   - TypeScript：`session.run(input, { timeZone: 'Asia/Shanghai' })`、`harness.run(input, { timeZone })` 或 `client.prompt(sessionId, blocks, { timeZone })`。
-   - Python：`session.run(input, time_zone="Asia/Shanghai")`、`harness.run(input, time_zone=...)` 或 `client.session_prompt(session_id, blocks, time_zone=...)`。
+   - TypeScript：`session.run(input, { timeZone: 'Asia/Shanghai' })`、`komova.run(input, { timeZone })` 或 `client.prompt(sessionId, blocks, { timeZone })`。
+   - Python：`session.run(input, time_zone="Asia/Shanghai")`、`komova.run(input, time_zone=...)` 或 `client.session_prompt(session_id, blocks, time_zone=...)`。
    - JSON-RPC：在 `session/prompt` 或 `session/query` 的 params 中加入 `"timeZone": "Asia/Shanghai"`。
 2. 如果一个运行时只服务同一时区的用户，也可以在运行时环境中设置 `TZ`，例如 `TZ=Asia/Shanghai`。
 3. 用一条询问当前时间的 prompt 确认：模型请求中包含 `Browser time zone for this request: <你的时区>.`；带非法时区（例如 `CST`）的请求以写明该值的 JSON-RPC 错误失败。

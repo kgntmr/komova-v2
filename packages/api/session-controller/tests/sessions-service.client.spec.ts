@@ -1,16 +1,16 @@
 /** Client catalog projection, explicitly retained scopes, streams, and Host operations. */
-import { listedWorkingDirectory } from '@deepseek-ai/dsh-util-workspace-path'
-import { Context } from '@deepseek-ai/cordis'
+import { listedWorkingDirectory } from '@komova/kmv-util-workspace-path'
+import { Context } from '@komova/cordis'
 import { describe, expect, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
+import type { SessionId } from '@komova/kmv-api-remotes/client'
 import type { SessionReference } from '../src/client/contract/sessions.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { LlmAttemptId } from '@deepseek-ai/dsh-llm'
-import { RemoteStreamCarrierError } from '@deepseek-ai/dsh-api-gateway/client'
-import { SESSION_FORMAT_VERSION, SessionSeq } from '@deepseek-ai/dsh-session/types'
-import { ok, streamHandle, type RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { createClientTest, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { brandString } from '@komova/kmv-brand'
+import type { LlmAttemptId } from '@komova/kmv-llm'
+import { RemoteStreamCarrierError } from '@komova/kmv-api-gateway/client'
+import { SESSION_FORMAT_VERSION, SessionSeq } from '@komova/kmv-session/types'
+import { ok, streamHandle, type RemoteMock } from '@komova/kmv-remote-mock'
+import { createClientTest, webApp } from '@komova/kmv-client-test-runtime/src/assembly/index.ts'
 import { ClientSessions, SessionCreateError, SessionForkError } from '../src/client/sessions/service.ts'
 import { scopeOf } from '../src/client/scope.ts'
 import type {
@@ -20,7 +20,7 @@ import { FOLLOW, err, followScript, followSnapshot, sessionWorld } from './remot
 
 const sid = (s: string): SessionId => s as SessionId
 /** ClientSessions uses the Gateway client for stream supervision and the native Remote mocks for responses. */
-const API_ROSTER = webApp.closure(['@deepseek-ai/dsh-api-gateway'])
+const API_ROSTER = webApp.closure(['@komova/kmv-api-gateway'])
 /** The first client boot pays the cold module transform of the api cone. */
 const COLD_BOOT_TIMEOUT_MS = 60_000
 
@@ -1114,8 +1114,8 @@ describe('fork', () => {
   it.for([
     ['Roadmap', 'Roadmap (1)'],
     ['Roadmap (1)', 'Roadmap (2)'],
-    ['计划（1）', '计划（2）'],
-    ['计划 （9）', '计划 （10）'],
+    ['Plan（1）', 'Plan（2）'],
+    ['Plan （9）', 'Plan （10）'],
   ] as const)('increments the durable title %j after the child is published', async ([sourceTitle, childTitle], { bench }) => {
     const b = bench()
     b.svc.handleControlFrame({

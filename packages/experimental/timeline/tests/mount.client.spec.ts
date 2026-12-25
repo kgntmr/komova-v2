@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { Context } from '@deepseek-ai/cordis'
-import { SessionId } from '@deepseek-ai/dsh-session/types'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
+import { Context } from '@komova/cordis'
+import { SessionId } from '@komova/kmv-session/types'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { SidebarRightTabDefinition } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { ConfigFormSnapshot } from '@komova/kmv-client-ui-settings/client'
 import { expect, it, vi } from 'vitest'
 import { Config, liveConfig } from '../src/config.ts'
 import { MINUTE_MS, TIMELINE_CONFIG_ID, minuteAt } from '../src/policy.ts'
@@ -60,7 +60,7 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const disabled = { ...ready, value: liveConfig(Config({ autoOpenSidebar: false })) }
     const form = createSnapshotStore(ready)
     const getForm = vi.fn(() => ({ ...form, mutate }))
-    const locale = new LocaleRuntime(ctx, undefined, { languages: ['zh-CN'], preference: null })
+    const locale = new LocaleRuntime(ctx, undefined, { languages: ['en'], preference: null })
     ctx.provide('locale', locale)
     ctx.provide('sidebarRight', sidebar as never)
     ctx.provide('sidebarRightTabs', { register } as never)
@@ -80,7 +80,7 @@ it('mounts and disposes the Timeline surfaces with session-owned actions and set
     const plugin = await ctx.plugin({ inject, apply })
     expect(call).not.toHaveBeenCalled()
     connection.set('connected')
-    expect(call).toHaveBeenCalledExactlyOnceWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'zh-CN', expect.any(AbortSignal))
+    expect(call).toHaveBeenCalledExactlyOnceWith(TIMELINE_CHANNEL, TIMELINE_LOCALE, 'en', expect.any(AbortSignal))
     const unregister = locale.addLanguage({ id: 'it', label: 'Italiano', fallback: 'en' })
     expect(call).toHaveBeenCalledOnce()
     unregister()

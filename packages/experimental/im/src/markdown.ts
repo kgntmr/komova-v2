@@ -7,8 +7,8 @@
 import {
   isElement, isPhrasingContainer, normalize, splitDirectives,
   type Element, type Fragment, type Tag,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import { fromMarkdown, fromMarkdownWithMeta, settledMarkdown } from '@deepseek-ai/cordis-plugin-im-markdown'
+} from '@komova/cordis-plugin-im-core'
+import { fromMarkdown, fromMarkdownWithMeta, settledMarkdown } from '@komova/cordis-plugin-im-markdown'
 import type {
   ImExpandedContent, ImMarkdownApi, ImMarkdownParseOptions, ImParsedMarkdown,
 } from './api.ts'
@@ -142,7 +142,7 @@ function markTracked(
   if (!isElement(value)) return value
   const children = value.children.map(child => markTracked(child, tracked, savedKeys) as Element)
   if (tracked.has(value)) {
-    const marker = `__dsh_im_unclosed_${savedKeys.size}__`
+    const marker = `__kmv_im_unclosed_${savedKeys.size}__`
     savedKeys.set(marker, value.key)
     return { type: value.type, attrs: value.attrs, children, key: marker }
   }

@@ -2,18 +2,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px calc(var(--dsh-composer-side-clearance) + 16px) 12px;
+  padding: 8px calc(var(--kmv-composer-side-clearance) + 16px) 12px;
 }
 
 .card {
   overflow: hidden;
   width: 100%;
-  max-width: var(--dsh-chat-content-width);
-  border-radius: var(--dsw-radius-xl);
-  background: var(--dsw-specific-input-major);
-  box-shadow: var(--dsw-shadow-lv2);
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  max-width: var(--kmv-chat-content-width);
+  border-radius: var(--kmw-radius-xl);
+  background: var(--kmw-specific-input-major);
+  box-shadow: var(--kmw-shadow-lv2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 .header {
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 8px;
   padding: 14px 16px 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .headerIcon {
@@ -30,7 +30,7 @@
 
 .title {
   margin: 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 15px;
   font-weight: 500;
   line-height: 22px;
@@ -41,7 +41,7 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  max-height: var(--dsh-composer-text-max-height);
+  max-height: var(--kmv-composer-text-max-height);
   overflow-y: auto;
   padding: 10px 16px 0;
 }
@@ -49,7 +49,7 @@
 .lead,
 .hint {
   margin: 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
 }
@@ -79,7 +79,7 @@
   margin-top: 8px;
   border-radius: 50%;
   corner-shape: round;
-  background: var(--dsw-alias-label-tertiary);
+  background: var(--kmw-alias-label-tertiary);
 }
 
 .itemContent {
@@ -90,12 +90,12 @@
 }
 
 .itemLabel {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-weight: 500;
 }
 
 .itemBody {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   overflow-wrap: anywhere;
 }
 

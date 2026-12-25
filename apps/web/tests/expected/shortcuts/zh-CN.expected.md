@@ -1,82 +1,82 @@
-- dialog "快捷键":
+- dialog "Keyboard shortcuts":
   - banner:
-    - heading "快捷键" [level=2]
-    - button "关闭快捷键"
-  - search "搜索快捷键":
-    - searchbox "搜索快捷键"
-  - region "应用操作":
+    - heading "Keyboard shortcuts" [level=2]
+    - button "Close keyboard shortcuts"
+  - search "Search shortcuts":
+    - searchbox "Search shortcuts"
+  - region "Application":
     - list:
       - listitem:
-        - button "修改快捷键速查快捷键"
-        - text: 快捷键速查 ⌘ /
+        - button "修改Open keyboard shortcutsKeyboard shortcuts"
+        - text: Open keyboard shortcuts ⌘ /
       - listitem:
-        - button "修改新会话快捷键"
-        - text: 新会话 ⌥ ⌘ N
+        - button "修改New SessionKeyboard shortcuts"
+        - text: New Session ⌥ ⌘ N
       - listitem:
-        - button "修改展开／收起左侧栏快捷键"
-        - text: 展开／收起左侧栏 ⌥ ⌘ B
+        - button "修改Toggle left sidebarKeyboard shortcuts"
+        - text: Toggle left sidebar ⌥ ⌘ B
       - listitem:
-        - button "修改搜索会话快捷键"
-        - text: 搜索会话 ⌥ ⌘ K
+        - button "修改Search sessionsKeyboard shortcuts"
+        - text: Search sessions ⌥ ⌘ K
       - listitem:
-        - button "修改添加工作区快捷键"
-        - text: 添加工作区 ⌥ ⌘ O
+        - button "修改Add workspaceKeyboard shortcuts"
+        - text: Add workspace ⌥ ⌘ O
       - listitem:
-        - button "修改重命名会话快捷键"
-        - text: 重命名会话 ⌥ ⌘ G
+        - button "修改Rename sessionKeyboard shortcuts"
+        - text: Rename session ⌥ ⌘ G
       - listitem:
-        - button "修改分叉会话快捷键"
-        - text: 分叉会话 ⇧ ⌘ F
+        - button "修改Fork sessionKeyboard shortcuts"
+        - text: Fork session ⇧ ⌘ F
       - listitem:
-        - button "修改归档会话快捷键"
-        - text: 归档会话 ⌥ ⌘ A
+        - button "修改Archive sessionKeyboard shortcuts"
+        - text: Archive session ⌥ ⌘ A
       - listitem:
-        - button "修改打开设置快捷键"
-        - text: 打开设置 ⌥ ⌘ ,
+        - button "修改Open settingsKeyboard shortcuts"
+        - text: Open settings ⌥ ⌘ ,
       - listitem:
-        - button "修改展开／收起右侧栏快捷键"
-        - text: 展开／收起右侧栏 ⇧ ⌘ B
+        - button "修改Toggle right sidebarKeyboard shortcuts"
+        - text: Toggle right sidebar ⇧ ⌘ B
       - listitem:
-        - button "修改工作区文件快捷键"
-        - text: 工作区文件 ⌥ ⌘ P
+        - button "修改Workspace filesKeyboard shortcuts"
+        - text: Workspace files ⌥ ⌘ P
       - listitem:
-        - button "修改新建终端快捷键"
-        - text: "新建终端 ⌃ `"
+        - button "修改New terminalKeyboard shortcuts"
+        - text: "New terminal ⌃ `"
       - listitem:
-        - button "修改分栏快捷键"
-        - text: 分栏 ⌘ \
+        - button "修改SplitKeyboard shortcuts"
+        - text: Split ⌘ \
       - listitem:
-        - button "修改面板全屏／退出全屏快捷键"
-        - text: 面板全屏／退出全屏 ⌥ ⌘ Enter
+        - button "修改Toggle panel fullscreenKeyboard shortcuts"
+        - text: Toggle panel fullscreen ⌥ ⌘ Enter
       - listitem:
-        - button "修改刷新当前页面快捷键"
-        - text: 刷新当前页面 暂无快捷键
+        - button "修改Refresh current pageKeyboard shortcuts"
+        - text: Refresh current page No shortcut
       - listitem:
-        - button "修改关闭当前页面／窗口快捷键"
-        - text: 关闭当前页面／窗口 ⌥ ⌘ W
-      - listitem: 在文件中查找 ⌘ F
+        - button "修改Close current page or windowKeyboard shortcuts"
+        - text: Close current page or window ⌥ ⌘ W
+      - listitem: Find in file ⌘ F
       - listitem:
-        - button "修改切换已读/未读快捷键"
-        - text: 切换已读/未读 ⇧ ⌘ U
-  - region "消息输入":
-    - heading "消息输入" [level=3]
+        - button "修改Toggle read/unreadKeyboard shortcuts"
+        - text: Toggle read/unread ⇧ ⌘ U
+  - region "Message input":
+    - heading "Message input" [level=3]
     - list:
-      - listitem: 使用互补的 Queue／Steer 方式 ⌘ Enter
-      - listitem: 打开引用菜单 @
-      - listitem: 换行 ⇧ Enter
-      - listitem: 发送消息 Enter
-      - listitem: 打开命令菜单 /
-      - listitem: 停止生成 Esc Esc
-  - region "菜单与弹层":
-    - heading "菜单与弹层" [level=3]
+      - listitem: Use the complementary Queue / Steer action ⌘ Enter
+      - listitem: Open reference menu @
+      - listitem: New line ⇧ Enter
+      - listitem: Send message Enter
+      - listitem: Open command menu /
+      - listitem: Stop generating Esc Esc
+  - region "Menus and dialogs":
+    - heading "Menus and dialogs" [level=3]
     - list:
-      - listitem: 关闭菜单或顶层弹窗 Esc
-      - listitem: 移动菜单选择 ↑ ↓
-      - listitem: 选择菜单项 Enter
-  - region "审批区域":
-    - heading "审批区域" [level=3]
+      - listitem: Close menu or top dialog Esc
+      - listitem: Move menu selection ↑ ↓
+      - listitem: Select menu item Enter
+  - region "Approval area":
+    - heading "Approval area" [level=3]
     - list:
-      - listitem: 允许 Enter
-      - listitem: 拒绝 Esc
+      - listitem: Allow Enter
+      - listitem: Deny Esc
   - contentinfo:
-    - button "恢复全部默认" [disabled]
+    - button "Restore all defaults" [disabled]

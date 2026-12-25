@@ -6,15 +6,15 @@
  * entry, installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@komova/kmv-plugin-manager', '@komova/cordis-plugin-loader',
+  '@komova/cordis-plugin-include', '@komova/kmv-api-gateway',
+  '@komova/kmv-host-webserver', '@komova/kmv-client-modules',
+  '@komova/kmv-client-ui-plugin-manager',
+  '@komova/kmv-host-plugin-inventory', '@komova/kmv-typert-registry',
+  '@komova/kmv-api-remotes', '@komova/kmv-api-remote-access',
+  '@komova/cordis-plugin-timer', '@komova/kmv-client-connection',
+  '@komova/kmv-host-frontend-static', '@komova/kmv-tools',
+  '@komova/kmv-hmr',
 ])
 
 /**
@@ -23,22 +23,22 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * configuration still enables them.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-desktop-host',
-  '@deepseek-ai/dsh-headless',
-  '@deepseek-ai/dsh-sdk-app',
-  '@deepseek-ai/dsh-sdk-preset',
-  '@deepseek-ai/dsh-acp-app',
-  '@deepseek-ai/dsh-sdk-minimal',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-client-ui-exec-host',
+  '@komova/kmv-base',
+  '@komova/kmv-web-app',
+  '@komova/kmv-desktop-host',
+  '@komova/kmv-headless',
+  '@komova/kmv-sdk-app',
+  '@komova/kmv-sdk-preset',
+  '@komova/kmv-acp-app',
+  '@komova/kmv-sdk-minimal',
+  '@komova/kmv-cua-mcp',
+  '@komova/kmv-experimental-tool-worktree',
+  '@komova/kmv-client-ui-exec-host',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
 export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@komova/kmv-office-frame-forwarding-bundle',
 ])
 
 /**
@@ -46,10 +46,10 @@ export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
+  '@komova/kmv-experimental-voice-input-bundle',
+  '@komova/kmv-read-aloud-bundle',
+  '@komova/kmv-experimental-plugin-market-bundle',
+  '@komova/kmv-experimental-auto-review',
 ]
 
 /**
@@ -57,37 +57,37 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
+  '@komova/kmv-experimental-inspector-profile',
+  '@komova/kmv-timeline',
+  '@komova/kmv-experimental-terminal-bundle',
+  '@komova/kmv-experimental-cot-translation-bundle',
+  '@komova/kmv-experimental-session-search',
+  '@komova/kmv-experimental-session-titles-bundle',
+  '@komova/kmv-experimental-badge-skill-bundle',
+  '@komova/kmv-office-frame-forwarding-bundle',
+  '@komova/kmv-session-auto-resume',
+  '@komova/kmv-subagent-codex',
+  '@komova/kmv-subagent-claude-code',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-exec-host',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@komova/kmv-timeline',
+  '@komova/kmv-experimental-terminal-bundle',
+  '@komova/kmv-experimental-voice-input-bundle',
+  '@komova/kmv-read-aloud-bundle',
+  '@komova/kmv-experimental-auto-review',
+  '@komova/kmv-experimental-inspector-profile',
+  '@komova/kmv-experimental-forge-bundle',
+  '@komova/kmv-experimental-tool-worktree',
+  '@komova/kmv-experimental-cot-translation-bundle',
+  '@komova/kmv-experimental-session-search',
+  '@komova/kmv-experimental-session-titles-bundle',
+  '@komova/kmv-experimental-badge-skill-bundle',
+  '@komova/kmv-experimental-plugin-market-bundle',
+  '@komova/kmv-experimental-liveshare',
+  '@komova/kmv-session-auto-resume',
+  '@komova/kmv-client-ui-connectors',
+  '@komova/kmv-client-ui-exec-host',
+  '@komova/kmv-office-frame-forwarding-bundle',
 ])

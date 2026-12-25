@@ -54,32 +54,32 @@ describe('MarkdownText', () => {
     // The ts fence routed through the shared CodeBlock: shiki token spans + banner.
     expect(container.querySelector('pre.shiki')).not.toBeNull()
     expect(screen.getByText('ts')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '复制' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
     expect(container.querySelector('br')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'safe' }).getAttribute('target')).toBe('_blank')
     expect(screen.getByRole('link', { name: 'https://deepseek.com' })).toBeTruthy()
   })
 
   it('keeps single tildes literal and strikes only double-tilde runs', () => {
-    const source = '约 10~20 分钟，或 30~40 分钟，~~删除~~'
+    const source = '约 10~20 minute，或 30~40 minute，~~Delete~~'
     for (const streaming of [false, true]) {
       const rendered = render(<MarkdownText text={source} streaming={streaming} />)
-      expect([...rendered.container.querySelectorAll('del')].map(node => node.textContent)).toEqual(['删除'])
-      expect(rendered.container.textContent).toContain('约 10~20 分钟，或 30~40 分钟')
+      expect([...rendered.container.querySelectorAll('del')].map(node => node.textContent)).toEqual(['Delete'])
+      expect(rendered.container.textContent).toContain('约 10~20 minute，或 30~40 min')
       rendered.unmount()
     }
   })
 
   it('closes punctuation-terminated strong emphasis before adjacent CJK text', () => {
     const cases = [
-      ['**注意：**内容', '注意：'],
-      ['**Notice:**内容', 'Notice:'],
-      ['**事件中间件（waterfall）**实现', '事件中间件（waterfall）'],
-      ['**事件中间件(waterfall)**实现', '事件中间件(waterfall)'],
+      ['**注意：**Content', '注意：'],
+      ['**Notice:**Content', 'Notice:'],
+      ['**事件中间件（waterfall）**Implementation', '事件中间件（waterfall）'],
+      ['**事件中间件(waterfall)**Implementation', '事件中间件(waterfall)'],
       ['**句号。**后续', '句号。'],
       ['**Period.**后续', 'Period.'],
-      ['**提醒！**继续', '提醒！'],
-      ['**Warning!**继续', 'Warning!'],
+      ['**提醒！**Continue', '提醒！'],
+      ['**Warning!**Continue', 'Warning!'],
     ] as const
     const source = cases.map(([markdown]) => markdown).join('\n\n')
 
@@ -93,42 +93,42 @@ describe('MarkdownText', () => {
 
   it('keeps the CJK strong extension out of escaped, code, math, and ASCII contexts', () => {
     const source = [
-      String.raw`\**注意：**内容`,
-      '`**注意：**内容`',
+      String.raw`**注意：**Content`,
+      '`**注意：**Content`',
       '**Notice:**text',
-      '*提醒！*继续',
-      '$**注意：**内容$',
+      '*提醒！*Continue',
+      '$**注意：**Content$',
       '```md',
-      '**注意：**内容',
+      '**注意：**Content',
       '```',
-      '**普通**内容',
-      '*普通*内容',
+      '**普通**Content',
+      '*普通*Content',
       'word**“引号”**word',
-      '词*“引号”*继续',
+      '词*“引号”*Continue',
     ].join('\n\n')
     const { container } = render(<MarkdownText text={source} />)
 
     expect([...container.querySelectorAll('strong')].map(node => node.textContent)).toEqual(['普通'])
     expect([...container.querySelectorAll('em')].map(node => node.textContent)).toEqual(['普通'])
-    expect(container.querySelector('code')?.textContent).toBe('**注意：**内容')
-    expect(container.querySelector('.katex annotation')?.textContent).toBe('**注意：**内容')
-    expect(container.querySelector('pre code')?.textContent).toContain('**注意：**内容')
+    expect(container.querySelector('code')?.textContent).toBe('**注意：**Content')
+    expect(container.querySelector('.katex annotation')?.textContent).toBe('**注意：**Content')
+    expect(container.querySelector('pre code')?.textContent).toContain('**注意：**Content')
     expect(container.textContent).toContain('**Notice:**text')
-    expect(container.textContent).toContain('*提醒！*继续')
-    expect(container.textContent).toContain('**注意：**内容')
+    expect(container.textContent).toContain('*提醒！*Continue')
+    expect(container.textContent).toContain('**注意：**Content')
     expect(container.textContent).toContain('word**“引号”**word')
-    expect(container.textContent).toContain('词*“引号”*继续')
+    expect(container.textContent).toContain('词*“引号”*Continue')
   })
 
   it('opens strong emphasis after CJK text when the span starts with punctuation', () => {
     const cases = [
-      ['针对**“当键盘已经进入深睡眠（彻底断连）时的重连速度”**，继续', ['“当键盘已经进入深睡眠（彻底断连）时的重连速度”']],
+      ['针对**“当键盘已经进入深睡眠（彻底断连）时的重连速度”**，Continue', ['“当键盘已经进入深睡眠（彻底断连）时的重连速度”']],
       ['一条**“N 小、D 大”**的路', ['“N 小、D 大”']],
-      ['是**“用大模型少训”与“用小模型多训”之间的抉择**。', ['“用大模型少训”与“用小模型多训”之间的抉择']],
-      ['采用**（实验性）**方案', ['（实验性）']],
-      ['导致了**“Wi-Fi 下收不到推送”**的现象，以及包含**（内容）**的列表。', ['“Wi-Fi 下收不到推送”', '（内容）']],
-      ['用户判定**「还是有点现代」**，根因是**走错了一代**，不是配色', ['「还是有点现代」', '走错了一代']],
-      ['执行**`bluetoothd`**进程，以及**“深睡眠”**测试', ['bluetoothd', '“深睡眠”']],
+      ['是**“用大Model少训”与“用小Model多训”之间的抉择**。', ['“用大Model少训”与“用小Model多训”之间的抉择']],
+      ['采用**（Experimental）**方案', ['（Experimental）']],
+      ['导致了**“Wi-Fi 下收不到推送”**的现象，以及包含**（Content）**的列表。', ['“Wi-Fi 下收不到推送”', '（Content）']],
+      ['USER判定**「还是有点现代」**，根因是**走错了一代**，不是配色', ['「还是有点现代」', '走错了一代']],
+      ['执行**`bluetoothd`**进程，以及**“深睡眠”**Tests', ['bluetoothd', '“深睡眠”']],
     ] as const
     const source = cases.map(([markdown]) => markdown).join('\n\n')
 

@@ -1,25 +1,25 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { TestSessionQuery } from '../../subagent/tests/test-session-query.ts'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SubagentRuntime, { resolveChildAgentOptions } from '@deepseek-ai/dsh-subagent'
-import type { SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { ReasoningEffortId, ToolCallId } from '@komova/kmv-llm/types'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import type { Agent } from '@komova/kmv-agent'
+import SubagentRuntime, { resolveChildAgentOptions } from '@komova/kmv-subagent'
+import type { SubagentStartRequest } from '@komova/kmv-subagent'
+import { type SessionId } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as mock from './scripted-provider.ts'
 import * as tool from '../src/index.ts'
@@ -29,7 +29,7 @@ import {
   assertAllowedModelSelection,
   preflightChildLlmRoute,
 } from '../src/model-selection.ts'
-import { callSubagent, modelSelectionSetupAgent, setup, text } from './harness.ts'
+import { callSubagent, modelSelectionSetupAgent, setup, text } from './komova.ts'
 
 const REASONING = {
   efforts: [
@@ -59,7 +59,7 @@ async function parentWithRoute(
   } as Agent
 }
 
-describe('dsh-tool-subagent model selection', () => {
+describe('kmv-tool-subagent model selection', () => {
   async function localTool(
     agentOptions?: Agent['options'],
     supportsOverrides = true,
@@ -69,7 +69,7 @@ describe('dsh-tool-subagent model selection', () => {
       provider: 'local', withModelSelection: supportsOverrides, parentAgentOptions: PARENT_MODEL,
       ...agentOptions === undefined ? {} : { agentOptions },
     })
-    const root = await mkdtemp(join(tmpdir(), 'dsh-child-model-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-child-model-'))
     onTestFinished(async () => {
       try { await ctx.fiber.dispose() } finally {
         await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

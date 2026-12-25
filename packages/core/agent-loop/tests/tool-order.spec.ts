@@ -5,26 +5,26 @@
  * happened to register in. Registration order is a concurrent loading artifact
  * and must not leak downstream.
  */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { createUserMessage } from '@komova/kmv-llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { EpochHeader, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { TOOL_ORDER_REST } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import LlmRuntime from '@komova/kmv-llm'
+import type { EpochHeader, SessionEvent, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionStore, { canonicalHeader } from '@komova/kmv-session-store'
+import SystemPrompt, { TOOL_ORDER_REST } from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-async function harness(adapter: MockAdapter, toolOrder?: string[]) {
+async function komova(adapter: MockAdapter, toolOrder?: string[]) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -61,10 +61,10 @@ function registerNamed(ctx: Context, name: string) {
   }))
 }
 
-/** Run one text-only turn and return the harness context + agent. */
+/** Run one text-only turn and return Komova context + agent. */
 async function runTurn(registrationOrder: string[], toolOrder?: string[]) {
   const adapter = new MockAdapter([textResponse('done')])
-  const ctx = await harness(adapter, toolOrder)
+  const ctx = await komova(adapter, toolOrder)
   for (const name of registrationOrder) registerNamed(ctx, name)
   const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
   agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
@@ -112,7 +112,7 @@ describe('loop-level canonical tool order', () => {
 
   it('closes a no-step turn when toolOrder names an unregistered tool', async () => {
     const adapter = new MockAdapter([textResponse('never sent')])
-    const ctx = await harness(adapter, ['ghost', TOOL_ORDER_REST])
+    const ctx = await komova(adapter, ['ghost', TOOL_ORDER_REST])
     registerNamed(ctx, 'alpha')
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))

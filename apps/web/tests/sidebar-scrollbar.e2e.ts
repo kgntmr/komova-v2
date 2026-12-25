@@ -103,8 +103,8 @@ function measureList(page: Page): Promise<ListMetrics> {
       standardWidth: style.scrollbarWidth,
       standardColor: style.scrollbarColor,
       hoverRules,
-      token: resolve('--dsh-scrollbar-thumb'),
-      hoverToken: resolve('--dsh-scrollbar-thumb-hover'),
+      token: resolve('--kmv-scrollbar-thumb'),
+      hoverToken: resolve('--kmv-scrollbar-thumb-hover'),
       overflows: list.scrollHeight > list.clientHeight,
       band: listRect.width - list.clientWidth,
       scrollbarEdgeOffset: sidebarEdge - listRect.right,
@@ -184,15 +184,15 @@ function renderGeometry(light: PaletteMetrics, dark: PaletteMetrics): string {
   const palette = (name: string, { hovered: metrics, quietThumb }: PaletteMetrics): string[] => [
     `## ${name}`,
     '',
-    `- --dsh-scrollbar-thumb, pointer outside the sidebar: ${quietThumb}`,
+    `- --kmv-scrollbar-thumb, pointer outside the sidebar: ${quietThumb}`,
     `- scrollbar-gutter: ${metrics.gutter}`,
     `- ::-webkit-scrollbar width: ${metrics.width}`,
     `- ::-webkit-scrollbar-track background: ${metrics.track}`,
     `- scrollbar-width: ${metrics.standardWidth}`,
     `- scrollbar-color: ${metrics.standardColor}`,
     `- ::-webkit-scrollbar-thumb:hover declarations: ${metrics.hoverRules.join(' | ')}`,
-    `- --dsh-scrollbar-thumb, pointer over the list: ${metrics.token}`,
-    `- --dsh-scrollbar-thumb-hover, pointer over the list: ${metrics.hoverToken}`,
+    `- --kmv-scrollbar-thumb, pointer over the list: ${metrics.token}`,
+    `- --kmv-scrollbar-thumb-hover, pointer over the list: ${metrics.hoverToken}`,
     `- list overflows: ${String(metrics.overflows)}`,
     `- reserved band: ${String(metrics.band)}px`,
     `- scrollbar inset from the sidebar edge: ${String(metrics.scrollbarEdgeOffset)}px`,
@@ -212,7 +212,7 @@ function renderGeometry(light: PaletteMetrics, dark: PaletteMetrics): string {
 }
 
 /**
- * Resolve `--dsh-scrollbar-thumb` as the list sees it, without the rest of the
+ * Resolve `--kmv-scrollbar-thumb` as the list sees it, without the rest of the
  * geometry. Own probe element for the same reason {@link measureList} uses
  * one: `getComputedStyle` returns a live declaration.
  * @param page - the page under test.
@@ -223,7 +223,7 @@ function resolveThumb(page: Page): Promise<string> {
     const list = document.querySelector<HTMLElement>('[data-sidebar-list-area]')
     if (list === null) throw new Error('sidebar session list not in the DOM')
     const probe = document.createElement('span')
-    probe.style.color = 'var(--dsh-scrollbar-thumb)'
+    probe.style.color = 'var(--kmv-scrollbar-thumb)'
     list.append(probe)
     const value = getComputedStyle(probe).color
     probe.remove()
@@ -249,7 +249,7 @@ interface LeaveSamples {
  * Move the pointer away and read the list's thumb once per animation frame
  * until it is transparent. The sampler starts in the page before the move, so
  * the elapsed time is a lower bound on the hold whatever the round-trip
- * latency of the harness is.
+ * latency of Komova is.
  * @param page - the page under test.
  * @returns the colours seen and how long the thumb took to go transparent.
  */
@@ -258,7 +258,7 @@ async function leaveAndSampleThumb(page: Page): Promise<LeaveSamples> {
     const list = document.querySelector<HTMLElement>('[data-sidebar-list-area]')
     if (list === null) throw new Error('sidebar session list not in the DOM')
     const probe = document.createElement('span')
-    probe.style.color = 'var(--dsh-scrollbar-thumb)'
+    probe.style.color = 'var(--kmv-scrollbar-thumb)'
     list.append(probe)
     const start = performance.now()
     const colours: string[] = []
@@ -434,7 +434,7 @@ describe('web e2e: sidebar session list scrollbar (reserved gutter / themed thum
     const revealed = await resolveThumb(page)
     expect(revealed).not.toBe(NO_THUMB)
     // The delay is checked as a lower bound measured in the page: a slow
-    // harness only lengthens it, so no upper bound pins a CI wall clock.
+    // komova only lengthens it, so no upper bound pins a CI wall clock.
     const leave = await leaveAndSampleThumb(page)
     expect(leave.colours[0]).toBe(revealed)
     expect(leave.elapsedMs).toBeGreaterThanOrEqual(MIN_QUIET_DELAY_MS)
@@ -595,7 +595,7 @@ describe('web e2e: sidebar session list scrollbar (reserved gutter / themed thum
     // The resting and the hover rule each read the rebindable indirection, and
     // the two resolve to DIFFERENT colours on this list: the l1 pair arrived
     // here intact rather than collapsing to one value or falling back.
-    expect(light.hoverRules).toEqual(['var(--dsh-scrollbar-thumb-hover)'])
+    expect(light.hoverRules).toEqual(['var(--kmv-scrollbar-thumb-hover)'])
     expect(light.token).toMatch(/^rgba?\(/)
     expect(light.hoverToken).not.toBe(light.token)
     // The dark palette declares different scrollbar tokens; driving the body

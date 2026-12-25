@@ -1,6 +1,6 @@
-- menu "模型":
-  - group "DeepSeek 账号":
-    - text: DeepSeek 账号
+- menu "Model":
+  - group "Komova account":
+    - text: Komova account
     - menuitemradio "DeepSeek-V4.1-Flash 1017"
   - group "DeepSeek":
     - text: DeepSeek

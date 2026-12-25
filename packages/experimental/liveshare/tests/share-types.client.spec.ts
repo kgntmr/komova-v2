@@ -26,9 +26,9 @@ describe('confirmed share access', () => {
 describe('viewer endpoint catalog', () => {
   it('reads one plugin entry with its package and endpoint list', () => {
     expect(readOfferedPlugins([{
-      plugin: 'ui-chat', package: '@deepseek-ai/dsh-client-ui-chat', endpoints: ['session/list'],
+      plugin: 'ui-chat', package: '@komova/kmv-client-ui-chat', endpoints: ['session/list'],
     }])).toEqual([{
-      plugin: 'ui-chat', package: '@deepseek-ai/dsh-client-ui-chat', endpoints: ['session/list'],
+      plugin: 'ui-chat', package: '@komova/kmv-client-ui-chat', endpoints: ['session/list'],
     }])
   })
 
@@ -56,13 +56,13 @@ describe('viewer endpoint catalog', () => {
     expect(readOfferedPlugins([{
       plugin: 'ui-chat',
       endpoints: ['ui-chat/send'],
-      titles: { zh: '聊天', en: '' },
-      descriptions: { 'ui-chat/send': '发送消息', 'ui-chat/empty': '' },
+      titles: { en: '' },
+      descriptions: { 'ui-chat/send': 'Send message', 'ui-chat/empty': '' },
     }])).toEqual([{
       plugin: 'ui-chat',
       endpoints: ['ui-chat/send'],
-      titles: { zh: '聊天' },
-      descriptions: { 'ui-chat/send': '发送消息' },
+      titles: { zh: 'Chat' },
+      descriptions: { 'ui-chat/send': 'Send message' },
     }])
     expect(readOfferedPlugins([{
       plugin: 'plain', endpoints: ['plain/send'], titles: ['bad'], descriptions: { only: '' },

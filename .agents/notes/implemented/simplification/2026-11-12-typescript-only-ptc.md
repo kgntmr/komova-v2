@@ -10,9 +10,9 @@ The Python tool SDK originally let a provider change the program language while 
 
 ## Decision
 
-`dsh-tool-registry-ptc` supports TypeScript only. It removes Python schema rendering and exports, language dispatch, completion presentation, and Python-specific binding exclusions. Unsupported providers fail during prompt assembly or execution through a PTC registry, or when a `PtcToolRegistry` is constructed with its own `runtime`. The PTC root selection remains active so an invalid provider cannot expose inherited native tools. TypeScript programs retain their SDK, parameters, explicit output selection, canonical nested results and cancellation behavior.
+`kmv-tool-registry-ptc` supports TypeScript only. It removes Python schema rendering and exports, language dispatch, completion presentation, and Python-specific binding exclusions. Unsupported providers fail during prompt assembly or execution through a PTC registry, or when a `PtcToolRegistry` is constructed with its own `runtime`. The PTC root selection remains active so an invalid provider cannot expose inherited native tools. TypeScript programs retain their SDK, parameters, explicit output selection, canonical nested results and cancellation behavior.
 
-The runtime service remains independent of tools. Its source-language descriptor lets each consumer check its own requirements; direct runtime consumers can retain completion values. The Harness Python SDK, runtime wheels and other tools' Python environments have separate consumers and remain supported.
+The runtime service remains independent of tools. Its source-language descriptor lets each consumer check its own requirements; direct runtime consumers can retain completion values. Komova Python SDK, runtime wheels and other tools' Python environments have separate consumers and remain supported.
 
 The [PTC foundation](../feature/2026-06-15-ptc.md) and [typed returns](../feature/2026-07-20-ptc-typed-tool-returns.md) remain active for their independent dispatch, durability and value semantics. Their language-specific facts follow this decision. The [archived language-dispatch decision](../../archived/feature/2026-07-31-ptc-language-dispatch.md) remains frozen history.
 
@@ -20,7 +20,7 @@ The [PTC foundation](../feature/2026-06-15-ptc.md) and [typed returns](../featur
 
 **Keep external Python providers working.** This preserves a capability after deleting its implementation, but still requires a renderer, alternate output semantics and cross-language naming restrictions. Full removal gives one supported tool-program language and a clear migration.
 
-**Remove Python SDK and runtime packaging too.** Those packages launch the Harness and consume its public protocol; they do not execute Python PTC programs. Removing them would discard an independent supported client.
+**Remove Python SDK and runtime packaging too.** Those packages launch Komova and consume its public protocol; they do not execute Python PTC programs. Removing them would discard an independent supported client.
 
 ## Consequences
 

@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 720px;
   min-width: 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .settings {
@@ -44,14 +44,14 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .intro {
   margin: 0;
   font-size: 14px;
   line-height: 22px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .section > .intro + .card {
@@ -71,15 +71,15 @@
 
 .description,
 .qrDetails {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .card,
 .cardSurface {
   min-width: 0;
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
-  border-radius: var(--dsw-radius-xl);
-  background: var(--dsw-alias-settings-card-fill);
+  border: 0.5px solid var(--kmw-alias-settings-card-stroke);
+  border-radius: var(--kmw-radius-xl);
+  background: var(--kmw-alias-settings-card-fill);
 }
 
 .card {
@@ -112,7 +112,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
 }
 
 .field {
@@ -159,8 +159,8 @@
   min-width: 0;
   overflow: hidden;
   padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-sm);
+  border: 0.5px solid var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-sm);
 }
 
 .linkUrl {
@@ -171,7 +171,7 @@
   white-space: nowrap;
   font-size: 13px;
   line-height: 20px;
-  mask-image: linear-gradient(to right, var(--dsw-alias-label-primary) 55%, transparent 98%);
+  mask-image: linear-gradient(to right, var(--kmw-alias-label-primary) 55%, transparent 98%);
 }
 
 .qrDetails {
@@ -199,16 +199,16 @@
   align-items: flex-start;
   gap: 8px;
   padding: 12px;
-  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-state-warn-tertiary);
+  border: 0.5px solid color-mix(in srgb, var(--kmw-alias-state-warn-primary) 40%, transparent);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-state-warn-tertiary);
 }
 
 .cautionIcon {
   display: inline-flex;
   flex: none;
   margin-top: 2px;
-  color: var(--dsw-alias-state-warn-primary);
+  color: var(--kmw-alias-state-warn-primary);
 }
 
 .cautionBody {
@@ -232,8 +232,8 @@
 
 .error {
   padding: 10px 12px;
-  border-radius: var(--dsw-radius-md);
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  border-radius: var(--kmw-radius-md);
+  background: color-mix(in srgb, var(--kmw-alias-state-error-primary) 10%, transparent);
 }
 
 .loading,

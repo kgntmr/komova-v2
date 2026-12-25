@@ -2,22 +2,21 @@
 import type { CommandDescriptor } from './types.ts'
 
 const BUILTINS = {
-  goal: '@deepseek-ai/dsh-command-goal',
-  plan: '@deepseek-ai/dsh-plan-mode',
-  feedback: '@deepseek-ai/dsh-command-feedback',
-  compact: '@deepseek-ai/dsh-command-compact',
-  permission: '@deepseek-ai/dsh-permission-presets',
-  export: '@deepseek-ai/dsh-session-log-export',
+  goal: '@komova/kmv-command-goal',
+  plan: '@komova/kmv-plan-mode',
+  feedback: '@komova/kmv-command-feedback',
+  compact: '@komova/kmv-command-compact',
+  permission: '@komova/kmv-permission-presets',
+  export: '@komova/kmv-session-log-export',
 } as const
 
 /** Stable first-party capabilities, independent of their registered command names. */
 export type BuiltinCommandName = keyof typeof BUILTINS
 
-/** English and Simplified Chinese spellings recognized by command input. */
+/** Spellings recognized by command input. */
 export const builtinCommandTokens = {
   en: { goal: 'goal', plan: 'plan', feedback: 'feedback', compact: 'compact', permission: 'permission', export: 'export' },
-  zh: { goal: '目标', plan: '计划', feedback: '反馈', compact: '压缩', permission: '权限', export: '导出' },
-} as const satisfies Record<'en' | 'zh', Record<BuiltinCommandName, string>>
+} as const satisfies Record<'en', Record<BuiltinCommandName, string>>
 
 /**
  * Identify a first-party definition after scoped shadowing.
@@ -30,8 +29,7 @@ export function builtinCommandName(descriptor: CommandDescriptor): BuiltinComman
 }
 
 const TOKEN_ALIASES = new Map<string, BuiltinCommandName>(
-  (Object.keys(BUILTINS) as BuiltinCommandName[]).flatMap(name =>
-    [builtinCommandTokens.zh[name], builtinCommandTokens.en[name]].map(token => [token, name] as const)),
+  (Object.keys(BUILTINS) as BuiltinCommandName[]).map(name => [builtinCommandTokens.en[name], name] as const),
 )
 
 /**

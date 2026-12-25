@@ -1,19 +1,19 @@
 /**
  * Default one-shot summarization and durable checkpoint framing.
  *
- * @module @deepseek-ai/dsh-compaction-basic/summarizer
+ * @module @komova/kmv-compaction-basic/summarizer
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import {
-  contentHasImage, BlockAssembler, CONTEXT_WINDOW_EXCEEDED_CODE, HarnessError, IMAGE_OFFLOAD_REQUIRED_CODE, LlmError,
-} from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+  contentHasImage, BlockAssembler, CONTEXT_WINDOW_EXCEEDED_CODE, KomovaError, IMAGE_OFFLOAD_REQUIRED_CODE, LlmError,
+} from '@komova/kmv-llm'
+import { deepFreeze } from '@komova/kmv-util-values'
 import type {
   ContentBlock, FinishReason, GenerateOptions, RequestMessage, RequestUserInput, TokenUsage, ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { estimateContent, ROLE_OVERHEAD } from '@deepseek-ai/dsh-token-meter/estimate'
+} from '@komova/kmv-llm'
+import type { Agent } from '@komova/kmv-agent'
+import { estimateContent, ROLE_OVERHEAD } from '@komova/kmv-token-meter/estimate'
 import { fittedOutputCap, inputBudget } from './output-cap.ts'
 
 interface SummaryConfig {
@@ -24,7 +24,7 @@ interface SummaryConfig {
 }
 
 /** The summary request was not sent: its input leaves less than `minSummaryTokens` of output in the summary model's context window. */
-export class SummaryTooLargeError extends HarnessError {
+export class SummaryTooLargeError extends KomovaError {
   /**
    * @param message - names the estimated input, the minimum output, and the summary route.
    * @param inputBudgetTokens - largest input estimate the same route accepts.

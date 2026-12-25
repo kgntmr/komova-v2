@@ -11,7 +11,7 @@ import type { DragEvent, ReactNode } from 'react'
 import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragDotsFillRegular, IconTrashOutlineRegular,
   useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@komova/kmv-client-ui-primitives/client'
 import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'
@@ -118,7 +118,7 @@ export function ModelRow(props: ModelRowProps): ReactNode {
       onDragStart={draggable
         ? (event) => {
           event.dataTransfer.effectAllowed = 'move'
-          event.dataTransfer.setData('application/x-dsh-model-order', String(position))
+          event.dataTransfer.setData('application/x-kmv-model-order', String(position))
           props.order.onStart()
           preview.start(event)
         }

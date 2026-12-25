@@ -2,24 +2,24 @@
  * Registers job controls and delivers uncollected completions to the owning agent. Reading output
  * withdraws a pending notice. Only wake idle owners within their configured wake limit.
  * @see [Completion notices](../README.md#completion-notices)
- * @module @deepseek-ai/dsh-tool-jobs
+ * @module @komova/kmv-tool-jobs
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { boundContextSummary, createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageId } from '@deepseek-ai/dsh-llm'
-import { TextRetainer } from '@deepseek-ai/dsh-output-retention'
-import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, ToolDefinition, ToolExecution } from '@deepseek-ai/dsh-tools'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import type { JobEvent, JobView, JobRead } from '@deepseek-ai/dsh-jobs'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { boundContextSummary, createUserMessage, type ContentBlock } from '@komova/kmv-llm'
+import type { ContextFormed, MessageId } from '@komova/kmv-llm'
+import { TextRetainer } from '@komova/kmv-output-retention'
+import { defineTool, ToolArgsError } from '@komova/kmv-tools'
+import type { GenericCallView, ToolDefinition, ToolExecution } from '@komova/kmv-tools'
+import type { JobId } from '@komova/kmv-jobs'
+import type { JobEvent, JobView, JobRead } from '@komova/kmv-jobs'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-agent'
 import { publicJob, renderModelDelta, statusLine } from './render.ts'
 import type { PublicJobSnapshot } from './render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-declare module '@deepseek-ai/dsh-llm' {
+import { brandString } from '@komova/kmv-brand'
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'tool-jobs': { kind: 'tool-jobs' } & ContextFormed
   }

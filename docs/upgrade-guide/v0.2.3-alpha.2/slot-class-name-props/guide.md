@@ -13,7 +13,7 @@ In 0.2.3-alpha.2, a caller could pass its own CSS class through `renderFactorySl
 
 The [menu button](../../../../packages/client/ui-context-menu/README.md) now styles itself and takes `size?: 'sm' | 'row'`. `size: 'sm'` still adds the label tooltip, and its button is now a 28px square around a 15px secondary glyph instead of the 36px-wide compact primitive button. `size: 'row'` is new: a 24px target with -4px margins around a 14px tertiary glyph, without a tooltip. Omitting `size` still renders an unstyled native button.
 
-A `conversation.hero.brand.mark` occupant now receives only `{ size }`. The hero applies its color, overflow and hover sway only to its own fallback whale.
+A `conversation.hero.brand.mark` occupant now receives only `{ size }`. The hero applies its color, overflow and hover sway only to its own fallback mark.
 
 ## Migration
 

@@ -1,10 +1,10 @@
 # The account import scenario points the shipped account provider at a loopback
-# Platform and Harness double. The scenario substitutes {{origin}} after the
+# Platform and Komova double. The scenario substitutes {{origin}} after the
 # listener binds, so no port is ever committed here.
-- id: deepseek-account
+- id: komova-account
   config:
     platformOrigin: "{{origin}}"
-    harnessOrigin: "{{origin}}"
+    komovaOrigin: "{{origin}}"
     allowLoopbackHttp: true
 # The scenario opens Settings after initial setup.
 - id: ui-settings-account
