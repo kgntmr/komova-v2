@@ -3948,7 +3948,9 @@ it.skipIf(MODE === 'record')('opens the local changes of a clean checkout and sh
   expect(await menu.getByRole('group').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label')))).toEqual(['This session', 'Local branches', 'Remote branches'])
   // The branch a worktree has checked out carries the mark; the Session's checked-out branch is its own row.
   // Branches committed within one second list in either order.
-  expect((await menu.getByRole('menuitem').allTextContents()).sort()).toEqual(['cacheWorktree', 'mainThis session', 'origin/main', 'release', 'topic'])
+  // The worktree mark can arrive after the branch names.
+  await expect.poll(async () => (await menu.getByRole('menuitem').allTextContents()).sort())
+    .toEqual(['cacheWorktree', 'mainThis session', 'origin/main', 'release', 'topic'])
   await page.getByRole('searchbox', { name: 'Search branches', exact: true }).fill('top')
   await expect.poll(async () => await menu.getByRole('menuitem').allTextContents()).toEqual(['topic'])
   await menu.getByRole('menuitem', { name: 'topic', exact: true }).click()
