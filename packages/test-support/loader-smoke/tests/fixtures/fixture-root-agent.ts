@@ -1,9 +1,9 @@
 /** Test-only Loader plugin that creates one root fixture Agent through `ctx.agents`. */
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type {} from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
 
 /** Fixture plugin name. */
 export const name = 'fixture-root-agent'

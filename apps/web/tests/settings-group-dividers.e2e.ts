@@ -42,6 +42,8 @@ async function borders(row: Locator) {
 }
 
 for (const { fixture, slot } of CASES) {
+  // The hidden language choice leaves one more empty item in General.
+  const emptyItems = fixture === 'legacy' ? 3 : 2
   it(`keeps registration-end dividers in ${slot} across themes, null output and Loader removal`, async () => {
     const scaffold = await launchWebScaffold({
       extraInstallAnchors: [join(FIXTURES, `fixture-settings-slots-${fixture}`, 'package.json')],
@@ -61,7 +63,7 @@ for (const { fixture, slot } of CASES) {
     const row = (id: string) => outlet.locator(`[data-slot-repro-row="${id}"]`)
     await row('bordered').waitFor()
     expect(await outlet.locator(':scope > [data-slot-item]').count()).toBeGreaterThanOrEqual(5)
-    expect(await outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(2)
+    expect(await outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(emptyItems)
     expect(await outlet.locator('[data-slot-repro-row]').evaluateAll(elements => elements.map(element => element.getAttribute('data-slot-repro-row'))))
       .toEqual(['single', 'pairA', 'pairB', 'bordered'])
     expect(await row('pairA').locator('..').evaluate(element => [...element.children].map(child => child.getAttribute('data-slot-repro-row'))))
@@ -81,7 +83,7 @@ for (const { fixture, slot } of CASES) {
 
     await row('bordered').getByRole('checkbox').click()
     await row('bordered').waitFor({ state: 'detached' })
-    await expect.poll(() => outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(3)
+    await expect.poll(() => outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(emptyItems + 1)
     for (const theme of ['light', 'dark'] as const) {
       await setTheme(page, theme)
       const hairline = (await borders(row('pairB'))).top
@@ -98,7 +100,7 @@ for (const { fixture, slot } of CASES) {
       await expect.poll(() => outlet.count()).toBe(0)
     } else {
       expect(await outlet.count()).toBe(1)
-      expect(await outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(0)
+      expect(await outlet.locator(':scope > [data-slot-item]:empty').count()).toBe(emptyItems - 2)
     }
     expect(tripwire.pageErrors).toEqual([])
   })

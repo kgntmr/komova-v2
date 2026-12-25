@@ -8,7 +8,7 @@ function bytes(...values: number[]): Uint8Array<ArrayBuffer> {
   return data
 }
 
-function harness(): { server: TunnelServer; frames: TunnelOutboundFrame[] } {
+function komova(): { server: TunnelServer; frames: TunnelOutboundFrame[] } {
   const frames: TunnelOutboundFrame[] = []
   const server = new TunnelServer({
     port: { postMessage: (frame) => { frames.push(frame) } },
@@ -69,7 +69,7 @@ describe('worker tunnel unary authentication', () => {
 
 describe('worker tunnel package assets', () => {
   it('answers GET /__assets__ with the package-asset archive and refuses other methods', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     server.serve(seams(async () => (async function *(): AsyncGenerator { yield undefined })()))
 
     server.handleMessage({ t: 'req', id: 1, method: 'GET', url: 'http://localhost/__assets__', headers: {} })
@@ -147,7 +147,7 @@ describe('worker tunnel ReadableStream requests', () => {
 
 describe('worker tunnel logical streams', () => {
   it('drains a pre-boot open through the worker-local Gateway seam', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     const seen: unknown[] = []
     server.handleMessage({
       t: 'stream-open', id: 1, endpoint: 'session/follow', payload: { args: { sessionId: 'session-1' } },
@@ -178,7 +178,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('buffers uplink items until the Host reads them and ends the uplink on half-close', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     server.handleMessage({ t: 'stream-open', id: 6, endpoint: 'job/attach', payload: { args: {} } })
     server.handleMessage({ t: 'stream-uplink-item', id: 6, value: 'a' })
     server.serve(seams(async (_endpoint, _payload, uplink) => (async function *(): AsyncGenerator {
@@ -200,7 +200,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('drops uplink items once the Host stops reading them', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     const outcome = Promise.withResolvers<unknown>()
     server.serve(seams(async (_endpoint, _payload, uplink) => {
       const iterator = uplink[Symbol.asyncIterator]()
@@ -223,7 +223,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('ends a pending uplink read when the page aborts the stream', async () => {
-    const { server } = harness()
+    const { server } = komova()
     const read = Promise.withResolvers<unknown>()
     const opened = Promise.withResolvers<undefined>()
     server.serve(seams(async (_endpoint, _payload, uplink, signal) => {
@@ -242,7 +242,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('fails a stream whose Host reads the uplink twice concurrently', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     server.serve(seams(async (_endpoint, _payload, uplink) => {
       const iterator = uplink[Symbol.asyncIterator]()
       void iterator.next()
@@ -265,7 +265,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('cancels one logical stream without emitting a terminal frame', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     const opened = Promise.withResolvers<AbortSignal>()
     const stopped = Promise.withResolvers<undefined>()
     server.serve(seams(async (_endpoint, _payload, _uplink, signal) => {
@@ -289,7 +289,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('maps a Host stream failure through Gateway-owned fields', async () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     server.serve(seams(async () => { throw new Error('Host stream exploded') }))
     server.handleMessage({ t: 'stream-open', id: 3, endpoint: 'probe/watch', payload: {} })
 
@@ -308,7 +308,7 @@ describe('worker tunnel logical streams', () => {
   })
 
   it('refuses queued and future streams after boot failure as carrier failures', () => {
-    const { server, frames } = harness()
+    const { server, frames } = komova()
     server.handleMessage({ t: 'stream-open', id: 4, endpoint: '$events', payload: {} })
     server.fail(new Error('image failed'))
     server.handleMessage({ t: 'stream-open', id: 5, endpoint: '$events', payload: {} })

@@ -3,7 +3,7 @@ description: "Named experimental transcription providers and cancellation owners
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-speech-to-text
+# @komova/kmv-experimental-speech-to-text
 
 English | [中文](README.zh.md)
 
@@ -29,7 +29,7 @@ Load through the [voice input bundle](../voice-input-bundle/README.md), or compo
 
 Providers advertise preparation origins through `downloadSources`. `prepare(id, options)` forwards an optional `downloadSource` for one task; the provider validates the choice and refuses source changes during active preparation. Omission retains provider policy. Source choices are not persisted recognition preferences.
 
-Providers publish readiness as `SpeechPreparationState`; `unavailable` with `sign-in-required` marks a provider that refuses recordings until the user signs in to DeepSeek or configures a DeepSeek API key. Expected recognition failures throw `SpeechTranscriptionError`, whose `SpeechFailureCode` Consumers localize; its message stays a Host diagnostic.
+Providers publish readiness as `SpeechPreparationState`; `unavailable` with `sign-in-required` marks a provider that refuses recordings until the user signs in to Komova or configures a DeepSeek API key. Expected recognition failures throw `SpeechTranscriptionError`, whose `SpeechFailureCode` Consumers localize; its message stays a Host diagnostic.
 
 -----
 

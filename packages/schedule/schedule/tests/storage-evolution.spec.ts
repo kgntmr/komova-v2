@@ -2,11 +2,11 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
+import type { Context } from '@komova/cordis'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { JsonStorageBackend } from '@komova/kmv-storage-json'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import {
   createAfterScheduleRecord,
   createAtScheduleRecord,
@@ -17,8 +17,8 @@ import {
   createRRuleScheduleRecord,
 } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
-import { agentFor, harness, storedUnit } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { agentFor, komova, storedUnit } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -34,12 +34,12 @@ afterEach(async () => {
 })
 
 async function store(task: unknown, version = 1) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-evolution-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-schedule-evolution-'))
   roots.push(root)
   const file = join(root, 'schedule.json')
   const bytes = JSON.stringify({ unit: { name: 'schedule', version }, global: null, tables: { tasks: { [id]: task } } }, null, 2)
   await writeFile(file, bytes)
-  const open = () => harness({ direct: true, backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const open = () => komova({ direct: true, backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   return { root, file, bytes, open }
 }
 

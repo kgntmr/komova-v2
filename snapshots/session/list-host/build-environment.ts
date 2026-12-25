@@ -1,6 +1,6 @@
 /** Registers a host with no execution daemon for the list_host snapshot. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-exec-host'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-exec-host'
 
 /** Cordis plugin name. */
 export const name = 'snapshot-build-environment'

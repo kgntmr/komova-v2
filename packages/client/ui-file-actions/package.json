@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-file-actions",
+  "name": "@komova/kmv-client-ui-file-actions",
   "description": "Original-file saving and image clipboard actions for Web and Desktop",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/ui-file-actions"
   },
   "type": "module",
@@ -29,12 +29,12 @@
       "types": "./lib/types/types.d.ts"
     }
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-context-menu",
-        "@deepseek-ai/dsh-api-workspace-files"
+        "@komova/kmv-client-locale",
+        "@komova/kmv-client-ui-context-menu",
+        "@komova/kmv-api-workspace-files"
       ],
       "platform": "web"
     }
@@ -45,23 +45,23 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
+    "@komova/kmv-brand": "workspace:*",
     "react": "^19.3.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-util-file-drag": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-context-menu": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-util-workspace-path": "workspace:*",
+    "@komova/kmv-client-ui-primitives": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-client-ui-slots": "workspace:*",
+    "@komova/kmv-client-test-runtime": "workspace:*",
+    "@komova/kmv-util-file-drag": "workspace:*",
+    "@komova/kmv-client-locale": "workspace:*",
+    "@komova/kmv-client-ui-context-menu": "workspace:*",
+    "@komova/kmv-api-workspace-files": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-util-workspace-path": "workspace:*",
     "mime": "^4.1.0",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*"
+    "@komova/kmv-client-ui-renderer": "workspace:*"
   },
   "files": [
     "locale/*.json",

@@ -1,19 +1,19 @@
 /**
- * Stages provider, billing and legacy key changes together. Selecting a deployment default clears the
- * override. Endpoint overrides are read-only here. Never save a legacy key draft after its credential
+ * Stages provider, billing and key changes together. Selecting a deployment default clears the
+ * override. Endpoint overrides are read-only here. Never save a key draft after its credential
  * reference changes or its control disappears.
  * @see [Understand the implementation](../../README.md#understand-the-implementation)
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@komova/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type { WebProviderInfo, WebProviderList as ProviderList } from '@deepseek-ai/dsh-web/types'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type {} from '@komova/kmv-api-remotes/client'
+import type { WebProviderInfo, WebProviderList as ProviderList } from '@komova/kmv-web/types'
+import { createSnapshotStore, type SnapshotStore } from '@komova/kmv-client-store'
 import {
   SettingsFormModel, settingsNumberField, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormShell, type SettingsFormScope,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@komova/kmv-client-ui-primitives/client'
 
 /**
  * Namespaces this page edits. Spelled here rather than imported: a client
@@ -22,11 +22,14 @@ import {
 export const WEB_SEARCH_NS = 'web-search-deepseek'
 /** Namespace of the DeepSeek Search and Fetch API providers. */
 export const WEB_API_NS = 'web-deepseek-api'
+/** Namespace of the Brave Search provider. */
+export const WEB_BRAVE_NS = 'web-search-brave'
 /** Namespace of the web service's provider selection. */
 export const WEB_NS = 'web'
 
 /** Provider ids of the official providers whose settings this page edits. */
 export const PROVIDER_IDS = {
+  braveSearch: 'brave-search',
   apiSearch: 'deepseek-search-api',
   legacySearch: 'deepseek-official',
   localFetch: 'http',
@@ -38,12 +41,15 @@ export const PROVIDER_IDS = {
  * registers them; the Host's own list stays in registration order.
  */
 const MENU_ORDER = {
-  search: [PROVIDER_IDS.apiSearch, PROVIDER_IDS.legacySearch],
+  search: [PROVIDER_IDS.braveSearch, PROVIDER_IDS.apiSearch, PROVIDER_IDS.legacySearch],
   fetch: [PROVIDER_IDS.localFetch, PROVIDER_IDS.apiFetch],
 } as const satisfies Record<keyof ProviderList, readonly string[]>
 
 /** Credential reference legacy Messages search resolves when its section names none. */
 const DEFAULT_API_KEY_REF = 'DEEPSEEK_API_KEY'
+
+/** Credential reference Brave Search resolves when its section names none. */
+const DEFAULT_BRAVE_KEY_REF = 'BRAVE_API_KEY'
 
 /** Form field the credential control stages under. */
 const API_KEY_FIELD = 'legacyApiKey'
@@ -51,7 +57,7 @@ const API_KEY_FIELD = 'legacyApiKey'
 /** Settings-section fields the face edits as text. */
 export type WebSectionField = 'count' | 'messagesBaseURL' | 'maxUses'
 
-/** The legacy key control. */
+/** The key control of legacy Messages search and of Brave Search. */
 export type WebApiKeyField = 'legacyApiKey'
 
 /** Controls the face edits as text: the key controls and the settings-section fields. */
@@ -73,6 +79,12 @@ export interface WebLegacySettings {
   baseURL?: string
   /** Maximum Messages server-tool uses. */
   maxUses?: number
+}
+
+/** The Brave Search field this page reads. */
+export interface WebBraveSettings {
+  /** Credential reference naming the key. */
+  readonly apiKeyEnv?: string
 }
 
 /** Credential a DeepSeek Search or Fetch API capability sends, as `web-deepseek-api` names it. */
@@ -122,17 +134,17 @@ export interface WebProviderOption {
 }
 
 /** What the Search section shows for its selected provider. */
-export type WebSearchKind = 'deepseek' | 'legacy' | 'plugin' | 'none'
+export type WebSearchKind = 'brave' | 'deepseek' | 'legacy' | 'plugin' | 'none'
 /** What the Fetch section shows for its selected provider. */
 export type WebFetchKind = 'local' | 'deepseek' | 'plugin' | 'none'
 
-/** The legacy key control. */
+/** The key control of the selected provider. */
 export interface WebApiKeyState extends SettingsFieldState {
   /** Whether the Host reports a credential configured for the referenced key. */
   configured: boolean
   /** Whether the credentials domain accepts a write for it; false disables the control. */
   writable: boolean
-  /** The credential reference the control writes: `web-search-deepseek.apiKeyEnv`, or its default. */
+  /** The credential reference the control writes: the selected provider's `apiKeyEnv`, or its default. */
   ref: string
 }
 
@@ -174,7 +186,7 @@ export interface WebSearchCardState extends SettingsFormShell {
   messagesBaseURL: SettingsFieldState
   /** Legacy server-side search limit. */
   maxUses: SettingsFieldState
-  /** Legacy key control, present only while the legacy provider is selected. */
+  /** Key control, present only while legacy Messages search or Brave Search is selected. */
   legacyKey: WebApiKeyState | undefined
 }
 
@@ -217,9 +229,11 @@ export interface WebSearchCardScopes {
   api: SettingsFormScope<WebApiSettings>
   /** Legacy Messages search settings. */
   legacy: SettingsFormScope<WebLegacySettings>
+  /** Brave Search settings. */
+  brave: Pick<SettingsFormScope<WebBraveSettings>, 'getSnapshot' | 'subscribe'>
 }
 
-/** What the credentials domain last reported for the legacy key control. */
+/** What the credentials domain last reported for the key control. */
 interface CredentialState {
   /** Reference this answer describes; a stale response for another one is dropped. */
   ref: string
@@ -257,19 +271,20 @@ export class WebSearchCardController {
   /**
    * @param scopes - the bound settings scopes for the page's namespaces.
    * @param ctx - the page plugin's context, whose `remote:credentials` namespace
-   * answers for the credential the legacy key control references, and whose
+   * answers for the credential the key control references, and whose
    * `remote:web` namespace lists the registered providers.
    */
   constructor(
     private readonly scopes: WebSearchCardScopes,
     private readonly ctx: ClientContext,
   ) {
-    this.credential = { ref: this.ref(), configured: false, writable: true }
-    this.draftRef = this.ref()
-    this.savingRef = this.draftRef
     this.selection = new SettingsFormModel(scopes.web, [
       settingsTextField('searchProvider'), settingsTextField('fetchProvider'),
     ], [{ field: API_KEY_FIELD, write: text => this.writeKey(text) }])
+    // The selected provider names the key, so the selection exists before the first reference is read.
+    this.credential = { ref: this.ref(), configured: false, writable: true }
+    this.draftRef = this.ref()
+    this.savingRef = this.draftRef
     this.api = new SettingsFormModel(scopes.api, [
       {
         ...settingsNumberField('count'),
@@ -294,7 +309,7 @@ export class WebSearchCardController {
     this.store = createSnapshotStore(this.projection())
     this.unsubscribe = [
       ...[this.selection, this.api, this.legacy].map(form => form.bind(() => form.shell()).subscribe(() => { this.publish() })),
-      ...[scopes.web, scopes.api, scopes.legacy].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
+      ...[scopes.web, scopes.api, scopes.legacy, scopes.brave].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
       scopes.web.subscribe(() => {
         // The provider list comes from the web service; a Host that starts
         // serving it registers providers this page has not read.
@@ -361,6 +376,7 @@ export class WebSearchCardController {
   private searchKind(): WebSearchKind {
     const id = this.selected('searchProvider')
     if (id === '' || !this.registered('search', id)) return 'none'
+    if (id === PROVIDER_IDS.braveSearch) return 'brave'
     if (id === PROVIDER_IDS.apiSearch) return this.api.shell().available ? 'deepseek' : 'none'
     if (id === PROVIDER_IDS.legacySearch) return this.legacy.shell().available ? 'legacy' : 'none'
     return this.providers === undefined ? 'none' : 'plugin'
@@ -374,14 +390,18 @@ export class WebSearchCardController {
     return this.providers === undefined ? 'none' : 'plugin'
   }
 
-  /** The reference the key control addresses, from the legacy settings or the default. */
+  /** The reference the key control addresses, from the selected provider's settings or its default. */
   private ref(): string {
+    if (this.selected('searchProvider') === PROVIDER_IDS.braveSearch) {
+      return this.scopes.brave.getSnapshot().value?.apiKeyEnv || DEFAULT_BRAVE_KEY_REF
+    }
     return this.scopes.legacy.getSnapshot().value?.apiKeyEnv || DEFAULT_API_KEY_REF
   }
 
   /** Whether the page shows the key control. */
   private keyShown(): boolean {
-    return this.searchKind() === 'legacy'
+    const kind = this.searchKind()
+    return kind === 'legacy' || kind === 'brave'
   }
 
   /**

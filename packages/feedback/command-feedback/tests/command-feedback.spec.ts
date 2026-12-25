@@ -1,31 +1,31 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { foldSurface } from '@deepseek-ai/dsh-session-store'
-import * as commandFeedback from '@deepseek-ai/dsh-command-feedback'
-import type { FeedbackRecord } from '@deepseek-ai/dsh-command-feedback/types'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, AgentStatus } from '@komova/kmv-agent'
+import CommandRuntime from '@komova/kmv-commands'
+import type { Session, SessionId } from '@komova/kmv-session'
+import SessionStore, { foldSurface } from '@komova/kmv-session-store'
+import * as commandFeedback from '@komova/kmv-command-feedback'
+import type { FeedbackRecord } from '@komova/kmv-command-feedback/types'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 const { USER_ID, getOrCreateAnonymousUserId } = vi.hoisted(() => {
   const USER_ID = '01234567-89ab-4cde-8f01-23456789abcd'
   return { USER_ID, getOrCreateAnonymousUserId: vi.fn(() => USER_ID) }
 })
 
-vi.mock('@deepseek-ai/dsh-anonymous-user-id', () => ({
+vi.mock('@komova/kmv-anonymous-user-id', () => ({
   getOrCreateAnonymousUserId,
 }))
 
 beforeEach(() => getOrCreateAnonymousUserId.mockClear())
 
-interface Harness {
+interface Komova {
   readonly ctx: Context
   readonly agent: Agent
   readonly session: Session
@@ -56,7 +56,7 @@ async function stubAgent(ctx: Context, id: string): Promise<{ agent: Agent; sess
   return { agent, session }
 }
 
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(PersistedSessionDataService)
@@ -70,7 +70,7 @@ async function harness(): Promise<Harness> {
 }
 
 /** Execute `/feedback` through the same registry boundary as a UI adapter. */
-async function run(test: Harness, suffix = ''): Promise<{ kind: string; text?: string }> {
+async function run(test: Komova, suffix = ''): Promise<{ kind: string; text?: string }> {
   const settled = await test.ctx.commands.execute(
     test.agent,
     `/feedback${suffix}`,
@@ -93,9 +93,9 @@ function feedbackTexts(session: Session): (string | undefined)[] {
   return feedbackRecords(session).map(record => record.text)
 }
 
-describe('@deepseek-ai/dsh-command-feedback registration', () => {
+describe('@komova/kmv-command-feedback registration', () => {
   it('registers one global command with Loader-safe exports and disposes it', async () => {
-    const test = await harness()
+    const test = await komova()
     expect(commandFeedback.name).toBe('command-feedback')
     expect(commandFeedback.inject).toEqual(['commands'])
     expect('default' in commandFeedback).toBe(false)
@@ -103,7 +103,7 @@ describe('@deepseek-ai/dsh-command-feedback registration', () => {
     expect(loader.unwrapExports(commandFeedback)).toBe(commandFeedback)
 
     expect(test.ctx.commands.list(test.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-feedback',
+      definitionId: '@komova/kmv-command-feedback',
       name: 'feedback',
       description: 'Record feedback about this session',
       input: { hint: '<text>' },
@@ -117,7 +117,7 @@ describe('@deepseek-ai/dsh-command-feedback registration', () => {
 
 describe('sessionFeedback Host Remote', () => {
   it('publishes the exact Gateway namespace and Remote method name', async () => {
-    const test = await harness()
+    const test = await komova()
     const binding = test.ctx.sessionFeedback.typertRemote
     expect(binding.serviceKey).toBe('sessionFeedback')
     expect(binding.namespace).toBe('sessionFeedback')
@@ -127,7 +127,7 @@ describe('sessionFeedback Host Remote', () => {
   })
 
   it('records a remark on the live Session without command bookkeeping', async () => {
-    const test = await harness()
+    const test = await komova()
     await expect(test.ctx.sessionFeedback.record({
       sessionId: test.session.id, text: '  the diff view is unreadable ', category: 'product-interaction',
     })).resolves.toEqual({ ok: true, value: { recorded: true } })
@@ -142,7 +142,7 @@ describe('sessionFeedback Host Remote', () => {
   })
 
   it('reports session-not-found for a Session no live owner carries', async () => {
-    const test = await harness()
+    const test = await komova()
     const missing = brandString<SessionId>('no-such-session')
     await expect(test.ctx.sessionFeedback.record({ sessionId: missing, text: 'lost' }))
       .resolves.toEqual({ ok: false, error: { code: 'session-not-found', sessionId: missing } })
@@ -150,7 +150,7 @@ describe('sessionFeedback Host Remote', () => {
   })
 
   it('is mounted and unmounted with the plugin', async () => {
-    const test = await harness()
+    const test = await komova()
     expect(test.ctx.get('sessionFeedback')).toBeDefined()
     await test.plugin.dispose()
     expect(test.ctx.get('sessionFeedback')).toBeUndefined()
@@ -159,7 +159,7 @@ describe('sessionFeedback Host Remote', () => {
 
 describe('/feedback human command', () => {
   it('acknowledges feedback and records its payload exactly once in the domain event', async () => {
-    const test = await harness()
+    const test = await komova()
     await expect(run(test, ' the diff view is unreadable')).resolves.toEqual({
       kind: 'success',
       text: `Feedback recorded for session ${test.session.id}\nAnonymous user: ${USER_ID}.`,
@@ -171,7 +171,7 @@ describe('/feedback human command', () => {
   })
 
   it('exports a command-independent feedback producer', async () => {
-    const test = await harness()
+    const test = await komova()
     commandFeedback.recordFeedback(test.session, { text: '  recorded outside a command  ' })
     commandFeedback.recordFeedback(test.session, { text: ' \n\t ', category: 'service-stability' })
     commandFeedback.recordFeedback(test.session, {})
@@ -193,7 +193,7 @@ describe('/feedback human command', () => {
   })
 
   it('keeps command bookkeeping around the authoritative feedback event', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' nothing else happens')
     expect(test.session.snapshotEvents().map(event => event.type)).toEqual([
       'command/run', 'feedback/record', 'command/done',
@@ -201,20 +201,20 @@ describe('/feedback human command', () => {
   })
 
   it('normalizes surrounding whitespace without parsing command-like content', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' /plan felt SLOW\n\ttwice today ')
     expect(feedbackTexts(test.session)).toEqual(['/plan felt SLOW\n\ttwice today'])
   })
 
   it('records each entry separately without replacing earlier ones', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' first')
     await run(test, ' second')
     expect(feedbackTexts(test.session)).toEqual(['first', 'second'])
   })
 
   it('records concurrent submissions in dispatch order', async () => {
-    const test = await harness()
+    const test = await komova()
     const signal = new AbortController().signal
     // Command adapters may dispatch concurrent requests without awaiting one another.
     const settled = await Promise.all([
@@ -229,7 +229,7 @@ describe('/feedback human command', () => {
   })
 
   it('keeps every recorded event out of model context and derived history', async () => {
-    const test = await harness()
+    const test = await komova()
     await run(test, ' invisible to the model')
     for (const event of test.session.snapshotEvents()) {
       expect('surfaceOp' in event).toBe(false)
@@ -241,7 +241,7 @@ describe('/feedback human command', () => {
   })
 
   it('rejects empty and whitespace-only input as a failed command record', async () => {
-    const test = await harness()
+    const test = await komova()
     const expected = {
       kind: 'error',
       text: 'Feedback text is required. Usage: /feedback <text>',
@@ -258,7 +258,7 @@ describe('/feedback human command', () => {
   })
 
   it('records nothing when dispatch rejects an already-cancelled request', async () => {
-    const test = await harness()
+    const test = await komova()
     const controller = new AbortController()
     controller.abort(new Error('user cancelled the command'))
     await expect(test.ctx.commands.execute(test.agent, '/feedback too late', [], controller.signal))

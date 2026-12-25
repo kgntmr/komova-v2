@@ -1,24 +1,24 @@
 /** Root registry plugins follow the Loader-owned preset revision lifetime. */
-import { executeModelToolFixture, stepToolNames } from '@deepseek-ai/dsh-tool-testkit'
+import { executeModelToolFixture, stepToolNames } from '@komova/kmv-tool-testkit'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentPreset from '@deepseek-ai/dsh-agent-preset'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { PtcRuntime, type PtcRunRequest, type PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import * as PtcPlugin from '@deepseek-ai/dsh-tool-registry-ptc'
-import * as NativePlugin from '@deepseek-ai/dsh-tool-registry-native'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import Include from '@komova/cordis-plugin-include'
+import AgentPreset from '@komova/kmv-agent-preset'
+import FsLocal from '@komova/kmv-fs-local'
+import WorkingDirectory from '@komova/kmv-working-directory'
+import { PtcRuntime, type PtcRunRequest, type PtcRunResult } from '@komova/kmv-ptc-runtime'
+import * as PtcPlugin from '@komova/kmv-tool-registry-ptc'
+import * as NativePlugin from '@komova/kmv-tool-registry-native'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
 import { expect, it, onTestFinished } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { agentOn, declare, harness } from './harness.ts'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { defineTool } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
+import { agentOn, declare, komova } from './komova.ts'
 
 /** Native root with one entry of its own, `root_label`, which answers with the root's label. */
 function labeledRoot(label: string): NativePlugin.NativeToolRegistry {
@@ -33,7 +33,7 @@ function labeledRoot(label: string): NativePlugin.NativeToolRegistry {
 
 /** Boot with a shared `echo` tool, a rootless `standard` preset, and a `cordis:root` row that installs a labeled preset root. */
 async function labeledRoots() {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   ctx.tools.register(defineTool({
     name: 'echo', description: 'Shared capability.', parameters: {},
@@ -192,7 +192,7 @@ class ProgramFixture extends PtcRuntime {
 }
 
 it('rejects a preset that mounts native and PTC roots together', async () => {
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(ProgramFixture)
   Object.assign(ctx.loader.builtins, { native: NativePlugin, ptc: PtcPlugin })
@@ -223,9 +223,9 @@ it('keeps a PTC preset separate from its native parent when a late runtime uses 
 })
 
 it.each([true, false])('loads native and PTC roots from cordis.yml with the runtime initially available: %s', async (hasRuntime) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-root-registry-packages-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-root-registry-packages-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  const ctx = await harness()
+  const ctx = await komova()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(FsLocal)
   await ctx.plugin(WorkingDirectory, { defaultDirectory: root })

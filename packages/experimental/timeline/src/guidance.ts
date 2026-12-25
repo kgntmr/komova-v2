@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-system-prompt'
+import type {} from '@komova/cordis-plugin-loader'
 import type { Config } from './config.ts'
 import { delegationContext, isWorker } from './delegation.ts'
 import type { OwnsAgent } from './delegation.ts'
@@ -34,7 +34,7 @@ The manager owns the shared Timeline tree. At milestones, blockers, and completi
  * @param owns - whether this installation owns the agent's planning tools.
  */
 export function installGuidance(ctx: Context, config: Config, storage: TimelineStorage, owns: OwnsAgent): void {
-  // Harness re-evaluates context at each step. A turn keeps one snapshot; tool results supply later edits.
+  // Komova re-evaluates context at each step. A turn keeps one snapshot; tool results supply later edits.
   const snapshots = new WeakMap<AbortSignal, string>()
   ctx.systemPrompt.section({
     name: 'timeline:planning',

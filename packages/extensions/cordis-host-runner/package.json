@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-cordis-host-runner",
+  "name": "@komova/kmv-cordis-host-runner",
   "description": "Dynamic package definition registry, host-half sandbox lifecycle, and invoke handler table for model-mounted dual-half packages",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/extensions/cordis-host-runner"
   },
   "type": "module",
@@ -50,41 +50,41 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-error": "workspace:*",
+    "@komova/kmv-scope": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-group": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-group": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/cordis-plugin-timer": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-api-gateway": "workspace:*",
+    "@komova/kmv-api-remote-access": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-error": "workspace:*",
+    "@komova/kmv-scope": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*",
+    "@komova/kmv-tool-registry-native": "workspace:*",
+    "@komova/kmv-tool-testkit": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*"
   }
 }

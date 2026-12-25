@@ -1,26 +1,26 @@
-import { listedWorkingDirectory } from '@deepseek-ai/dsh-util-workspace-path'
-import { IconFolderOpenOutlineRegular, IconCopyOutlineRegular, IconPanelLeftOutlineRegular, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { listedWorkingDirectory } from '@komova/kmv-util-workspace-path'
+import { IconFolderOpenOutlineRegular, IconCopyOutlineRegular, IconPanelLeftOutlineRegular, IconRightUpOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
 import { ContextMenuApplicationIcon, registerContextMenus } from './context-menus.tsx'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type {} from '@komova/kmv-client-ui-context-menu/client'
 /**
  * Shared native opening controls for workspace directories, document previews,
  * delivery cards, and changed-file review. Directory choices persist in the browser;
  * file defaults and application lists come from the serving Host desktop.
  */
 
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
-import type {} from '@deepseek-ai/dsh-api-gateway/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
-import { OPEN_IN_APP_ICON_PREFIX_ROUTE } from '@deepseek-ai/dsh-host-open-in-app/shared'
+import type { ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-sidebar-documentpreview/client'
+import type {} from '@komova/kmv-client-ui-sidebar-files/client'
+import type {} from '@komova/kmv-api-gateway/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-workspace-files/remote'
+import { OPEN_IN_APP_ICON_PREFIX_ROUTE } from '@komova/kmv-host-open-in-app/shared'
 import { OpenInAppController } from './controller.ts'
 import { registerSessionOpenWith } from './session-open-with.ts'
 import { OpenInAppAction, type OpenInAppActionInjected } from './OpenInAppAction.tsx'
@@ -29,10 +29,10 @@ import { OpenPathAction, type OpenPathInjected } from './OpenPathAction.tsx'
 import { FileRouteAction } from './FileRouteAction.tsx'
 import { OpenPathEmptyAction } from './OpenPathEmptyAction.tsx'
 import type { OpenTargetReporter } from './OpenTargetButton.tsx'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type OpenInAppKey } from './locales.ts'
+import { en, NS, type OpenInAppKey } from './locales.ts'
 import { createOpenInAppToastSource, OpenInAppToast } from './open-toast.tsx'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Native application menu and control copy. */
     'open-in-app': OpenInAppKey
@@ -58,7 +58,7 @@ export function apply(ctx: ClientContext): void {
   void controller.load()
   const paths = new OpenInAppPathController(ctx.remote)
   ctx.effect(() => () => { paths.dispose() }, 'open-in-app: association refreshes')
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'open-in-app: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'open-in-app: dictionaries')
   const t = ctx.locale.bind(NS)
   // Keep operation feedback visible after its initiating panel closes.
   const announcement = createOpenInAppToastSource()

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionFormatEvent, SessionFormatHeader, SessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
-import { SessionFormatEventCollector, SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
-import { createToolResultMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { SessionFormatEvent, SessionFormatHeader, SessionFormatJsonObject } from '@komova/kmv-session-format'
+import { SessionFormatEventCollector, SessionFormatUnsupportedMigrationError } from '@komova/kmv-session-format'
+import { createToolResultMessage, type ToolCallId } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
 import { createSessionFormatV3ToV4, releasedV4SessionFormatCodec, restoreReleasedV4Artifact, sessionFormatV3ToV4 } from '../src/index.ts'
 import { assertV4ToolResultMessage, liftToolResult } from '../src/tool-role.ts'
 
@@ -177,7 +177,7 @@ describe('V4 tool-role view and lift', () => {
           isError: true,
           content: [{
             type: 'text',
-            text: 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.',
+            text: 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.',
           }],
         }],
       },

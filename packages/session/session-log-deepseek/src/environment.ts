@@ -1,9 +1,9 @@
 /** Host facts the DeepSeek request's `environment` block reports. */
-import type { Context } from '@deepseek-ai/cordis'
-import { collectEnvironment, type EnvironmentAttributes } from '@deepseek-ai/dsh-host-environment'
-import { APP_IDENTITY } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-otel'
+import type { Context } from '@komova/cordis'
+import { collectEnvironment, type EnvironmentAttributes } from '@komova/kmv-host-environment'
+import { APP_IDENTITY } from '@komova/kmv-llm'
+import type { Session } from '@komova/kmv-session'
+import type {} from '@komova/kmv-otel'
 import type { DeepSeekSessionLogWireEnvironment } from './types.ts'
 
 /** Per-command bounds and the lifetime that owns in-flight host queries. */

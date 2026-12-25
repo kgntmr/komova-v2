@@ -1,6 +1,6 @@
 /** Browser information stays available without a Connection service. */
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import * as deviceInfo from '../src/client/index.ts'
 

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-log-deepseek",
+  "name": "@komova/kmv-session-log-deepseek",
   "description": "Incremental lossless session-log request extension for the official DeepSeek LLM API",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/session/session-log-deepseek"
   },
   "type": "module",
@@ -37,39 +37,39 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-host-environment": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-host-environment": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-otel": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-deepseek-llm-api-extensions": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-otel": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-mock-server": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-otel": "workspace:*",
-    "@deepseek-ai/dsh-bash-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-command-feedback": "workspace:*",
+    "@komova/kmv-deepseek-llm-api-extensions": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-llm-deepseek": "workspace:*",
+    "@komova/kmv-llm-deepseek-api-key": "workspace:*",
+    "@komova/kmv-llm-mock-server": "workspace:*",
+    "@komova/kmv-message-feedback": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-komova-auth": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-otel": "workspace:*",
+    "@komova/kmv-bash-sandbox": "workspace:*",
+    "@komova/kmv-sandbox-local": "workspace:*",
+    "@komova/kmv-sandbox-policy": "workspace:*",
+    "@komova/kmv-subprocess-local": "workspace:*"
   }
 }

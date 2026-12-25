@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/official-bundle-lists/guide.md
 /:
-  en: d6f85fefe3671f5d
-  zh: 2719b3d5ba1b2120
-/import-bundle-lists-from-deepseek-ai-dsh-official-bundles:
-  en: 89f87bcf95ee4262
-  zh: 00bbb48605743bcc
-/import-bundle-lists-from-deepseek-ai-dsh-official-bundles/change:
-  en: 0d8984d9bead43c6
-  zh: 60939a14fcf1ba9a
-/import-bundle-lists-from-deepseek-ai-dsh-official-bundles/migration:
-  en: ef2f3d6258a3b2bb
-  zh: 65a79e9551f8b237
+  en: 32fc336a785cadd5
+  zh: c5b370e6b7f9b493
+/import-bundle-lists-from-komova-kmv-official-bundles:
+  en: 5aefb2369fe5a033
+  zh: 73c6982bb3138958
+/import-bundle-lists-from-komova-kmv-official-bundles/change:
+  en: 8d0abccf04afe3d4
+  zh: adc46b119d174f84
+/import-bundle-lists-from-komova-kmv-official-bundles/migration:
+  en: 5b6d21f7826db325
+  zh: 8bd4617ab3dbe40f

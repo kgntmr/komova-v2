@@ -30,7 +30,7 @@ internal sealed class MtaDispatcher : IAsyncDisposable
             }
             catch (Exception error) { ready.TrySetException(error); }
             finally { if (initialized) Win32.RoUninitialize(); stopped.TrySetResult(null); }
-        }) { IsBackground = true, Name = "dsh-cua-uia" };
+        }) { IsBackground = true, Name = "kmv-cua-uia" };
         thread.SetApartmentState(ApartmentState.MTA);
         thread.Start();
     }
@@ -71,7 +71,7 @@ internal sealed class StaDispatcher : IAsyncDisposable
     private readonly Thread thread;
     private ServiceControl? service;
 
-    internal StaDispatcher(string threadName = "dsh-cua-desktop")
+    internal StaDispatcher(string threadName = "kmv-cua-desktop")
     {
         thread = new Thread(() =>
         {

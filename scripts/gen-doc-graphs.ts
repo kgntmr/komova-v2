@@ -10,9 +10,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import ts from 'typescript'
-import { projectCordisCatalog } from '@deepseek-ai/dsh-typert-generator'
+import { projectCordisCatalog } from '@komova/kmv-typert-generator'
 import { CORDIS_CATALOG_POLICY } from './gen-cordis-catalog.ts'
-import type { EventEntry, ServiceEntry } from '@deepseek-ai/dsh-typert-generator'
+import type { EventEntry, ServiceEntry } from '@komova/kmv-typert-generator'
 import {
   collectPackageGraph,
   escapeMermaidLabel as escLabel,
@@ -267,7 +267,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Launcher-owned profile data',
     mode: 'core',
     consumers: ['plugin-manager'],
-    note: 'The dsh launcher supplies data-only profile locations and composition inputs; reload scheduling belongs to dsh-hmr.',
+    note: 'The kmv launcher supplies data-only profile locations and composition inputs; reload scheduling belongs to kmv-hmr.',
   },
   {
     key: 'connection',
@@ -340,7 +340,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Tool call host selection',
     mode: 'service',
     implementations: ['exec-host-policy'],
-    consumers: ['tool-fs', 'tool-bash', 'tool-fs-search', 'agent-instructions', 'tool-skill', 'sandbox-policy', 'harness-dev-context', 'cli-account', 'working-directory-context', 'client-ui-exec-host', 'subagent'],
+    consumers: ['tool-fs', 'tool-bash', 'tool-fs-search', 'agent-instructions', 'tool-skill', 'sandbox-policy', 'dev-context', 'cli-account', 'working-directory-context', 'client-ui-exec-host', 'subagent'],
     note: 'A Host plugin reads and records the machines a Session may use and the one its calls run on; the same selection decides which entries the execution-host registry offers and where a bound call runs, and a local child copies its parent\'s list through `setAllowedHosts` and starts on its parent\'s current host, which its starting directory change names. Plugins that build model context read from it whether the model can switch hosts.',
   },
   {
@@ -349,7 +349,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Session working directory',
     mode: 'seam',
     implementations: ['working-directory'],
-    consumers: ['tool-fs', 'tool-bash', 'tool-pwsh', 'subagent', 'sdk-jsonrpc-server', 'sandbox-policy', 'api-workspace-files', 'api-terminal-controller', 'workspace-changes', 'file-reference-local', 'tool-skill', 'agent-instructions', 'tool-lsp', 'working-directory-context', 'harness-dev-context', 'cli-account'],
+    consumers: ['tool-fs', 'tool-bash', 'tool-pwsh', 'subagent', 'sdk-jsonrpc-server', 'sandbox-policy', 'api-workspace-files', 'api-terminal-controller', 'workspace-changes', 'file-reference-local', 'tool-skill', 'agent-instructions', 'tool-lsp', 'working-directory-context', 'dev-context', 'cli-account'],
     note: 'One Session projection owns the effective execution directory, which only Host operations move. The filesystem validates changes and user context reports them; model tools resolve paths from the directory, the sandbox boundary, file views, and discovery follow it, and original metadata stays fixed.',
   },
   {
@@ -606,7 +606,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Runtime type registry',
     mode: 'core',
     consumers: ['typert-loader', 'api-gateway'],
-    note: 'Plugins register live zod contributions directly or through dsh-typert-loader; the API gateway consumes invocation descriptors and providers, while other runtime consumers query schemas and reflection metadata at their own edges.',
+    note: 'Plugins register live zod contributions directly or through kmv-typert-loader; the API gateway consumes invocation descriptors and providers, while other runtime consumers query schemas and reflection metadata at their own edges.',
   },
   {
     key: 'typertGateway',
@@ -674,25 +674,25 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Credential seam',
     mode: 'seam',
     implementations: ['credentials-local'],
-    consumers: ['api-settings-controller', 'deepseek-auth', 'llm-pi-ai'],
+    consumers: ['api-settings-controller', 'komova-auth', 'llm-pi-ai'],
     note: 'Configuration carries references to secrets; providers own the values. Consumers resolve per operation, so a rotated credential reaches the very next request; the settings controller exposes value-free views and write-only storage.',
   },
   {
-    key: 'deepseekAccount',
-    pkg: 'deepseek-account',
-    title: 'DeepSeek account',
+    key: 'komovaAccount',
+    pkg: 'komova-account',
+    title: 'Komova account',
     mode: 'service',
     implementations: [],
-    consumers: ['deepseek-auth', 'llm-deepseek-account'],
+    consumers: ['komova-auth', 'llm-komova-account'],
     note: 'The Host owns browser authorization and local credentials and releases per-request credentials to DeepSeek request authentication; the account model route registers its running-task report, and UI consumers receive state without tokens.',
   },
   {
-    key: 'deepseekAuth',
-    pkg: 'deepseek-auth',
+    key: 'komovaAuth',
+    pkg: 'komova-auth',
     title: 'DeepSeek request authentication',
     mode: 'service',
     implementations: [],
-    consumers: ['llm-deepseek-account', 'llm-deepseek-api-key', 'web-deepseek-api', 'web-search-deepseek'],
+    consumers: ['llm-komova-account', 'llm-deepseek-api-key', 'web-deepseek-api', 'web-search-deepseek'],
     note: 'Every DeepSeek API consumer names the credential kinds its API accepts; the service orders the API key and the account sign-in by billing, binds each to its deployment, and releases request headers.',
   },
   {
@@ -915,7 +915,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Concrete loop driver',
     mode: 'bundle',
     consumers: ['base', 'sdk-minimal'],
-    note: 'The one concrete loop plugin; extension packages depend on dsh-agent events and services, not on this package.',
+    note: 'The one concrete loop plugin; extension packages depend on kmv-agent events and services, not on this package.',
   },
   {
     key: 'mcpManager',
@@ -985,7 +985,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Managed bash environment registry',
     mode: 'core',
     consumers: ['tool-bash', 'tool-pwsh'],
-    note: 'Plugins declare effect-scoped DSH_* facts; each shell tool collects one trusted snapshot per execution and its executor rebuilds the namespace.',
+    note: 'Plugins declare effect-scoped KMV_* facts; each shell tool collects one trusted snapshot per execution and its executor rebuilds the namespace.',
   },
   {
     key: 'terminals',
@@ -1064,7 +1064,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'subagent',
     title: 'Subagent provider and continuation service',
     mode: 'seam',
-    implementations: ['subagent-spawn-in-process', 'subagent-fork-in-process', 'subagent-acp', 'subagent-codex', 'subagent-claude-code', 'subagent-dsh-sdk'],
+    implementations: ['subagent-spawn-in-process', 'subagent-fork-in-process', 'subagent-acp', 'subagent-codex', 'subagent-claude-code', 'subagent-kmv-sdk'],
     consumers: ['tool-subagent', 'tool-subagent-control'],
     note: 'Providers prepare local children or execute external tasks. One activation manager owns both lifecycles. The delegation tool selects a backend, and control tools deliver local follow-ups.',
   },
@@ -1099,7 +1099,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'experimental-claude-code-mods',
     title: 'Claude Code mods bridge',
     mode: 'core',
-    note: 'Loads mods that defineMod plugins add, raises their hook chains from harness extension points, and draws the band above the prompt over its Remote.',
+    note: 'Loads mods that defineMod plugins add, raises their hook chains from komova extension points, and draws the band above the prompt over its Remote.',
   },
   {
     key: 'inspector',
@@ -1122,7 +1122,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'web',
     title: 'Web access provider registry',
     mode: 'seam',
-    implementations: ['web-search-deepseek', 'web-deepseek-api', 'web-fetch-http'],
+    implementations: ['web-search-brave', 'web-search-deepseek', 'web-deepseek-api', 'web-fetch-http'],
     consumers: ['tool-web'],
     note: 'Search and fetch providers register into one ctx.web seam; tool-web owns the stable model-facing names.',
   },
@@ -1157,8 +1157,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'web-app',
     title: 'Served Web GUI',
     mode: 'core',
-    consumers: ['harness-dev-context'],
-    note: 'The web-runtime row advertises one URL for its Web GUI: the configured publicUrl, otherwise the listener origin; DSH_WEB_URL, the startup URL, and harness-dev-context read the same value.',
+    consumers: ['dev-context'],
+    note: 'The web-runtime row advertises one URL for its Web GUI: the configured publicUrl, otherwise the listener origin; KMV_WEB_URL, the startup URL, and dev-context read the same value.',
   },
   {
     key: 'config',
@@ -1175,7 +1175,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Client plugin graph host',
     mode: 'core',
     consumers: ['client-hmr'],
-    note: 'Composes the __DSH_BOOT__ entry graph from an incremental dsh.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers.',
+    note: 'Composes the __KMV_BOOT__ entry graph from an incremental kmv.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers.',
   },
   {
     key: 'webhookRuntime',
@@ -1345,11 +1345,11 @@ function stripYamlScalar(value: string): string {
 }
 
 const BASE_COMPOSITION = {
-  id: 'dsh_base',
-  title: 'DSH Base Composition',
+  id: 'kmv_base',
+  title: 'Komova Base Composition',
   label: 'packages/bundle/base/cordis.patch.yml',
   config: 'packages/bundle/base/cordis.patch.yml',
-  summary: 'The dsh-base bundle patch shared by the web, headless, sdk, sdk-preset, and acp profiles; their mode bundles and user layers patch over it, while sdk-minimal owns a separate standalone tree.',
+  summary: 'The kmv-base bundle patch shared by the web, headless, sdk, sdk-preset, and acp profiles; their mode bundles and user layers patch over it, while sdk-minimal owns a separate standalone tree.',
 }
 
 type AppExample = typeof BASE_COMPOSITION
@@ -1817,7 +1817,7 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   const maintenance = 'generated: Cordis event declarations and producer/listener edges are resolved from the repository TypeScript Program'
   const lines = generatedHeader('Event Producer And Consumer Matrix', 'pnpm run gen-doc-graphs --print event-producer-consumer')
   lines.push(
-    'This matrix shows which packages dispatch each harness-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.',
+    'This matrix shows which packages dispatch each komova-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.',
     '',
     'Application listeners are outside this package matrix. Desktop Host subscribes to `plugin-manager/operation` through [`installOperationDiagnostics`](../apps/desktop-host/src/operation-diagnostics.ts) and forwards bounded records to the shell.',
     '',
@@ -1839,7 +1839,7 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
     }
     lines.push(
       '',
-      '## Non-harness or undeclared event strings seen in package source',
+      '## Non-komova or undeclared event strings seen in package source',
       '',
       ...extraRows,
     )
@@ -1940,7 +1940,7 @@ function renderLifecycle(): string {
     '',
     'The `assistant/message` event records every successful provider call that no `agent/request-finish` listener retries, including content-less and `max-tokens` finishes, and embeds the exact compact timed stream. Empty content stays out of derived history. A failed, retried, cancelled, or stream-error attempt that reaches settlement without a surface message records its stream as `assistant/attempt`. Live `agent/assistant-stream` chunk frames are transient; replay reads either durable settlement, and a hard process loss before settlement leaves no durable attempt stream.',
     '',
-    '`dsh-compaction-basic` uses `agent/pre-step` for pressure before request derivation and `agent/request-finish` only for canonical context overflow. Once either trigger qualifies, optional tool-result pruning runs before summary selection. Recovery runs within the open step and retries only when pruning or summarization advances the surface replacement generation; otherwise the original request error remains authoritative. Each retry prepares its call and reconciles the retained rendered assembly before request derivation, without repeating assembly, pre-step, or user admission.',
+    '`kmv-compaction-basic` uses `agent/pre-step` for pressure before request derivation and `agent/request-finish` only for canonical context overflow. Once either trigger qualifies, optional tool-result pruning runs before summary selection. Recovery runs within the open step and retries only when pruning or summarization advances the surface replacement generation; otherwise the original request error remains authoritative. Each retry prepares its call and reconciles the retained rendered assembly before request derivation, without repeating assembly, pre-step, or user admission.',
     '',
     'The returned `agent/pre-step` decision is authoritative; listeners wrapping `next()` preserve downstream messages and `startsRequestSeries` unless replacement is intentional. Steering and injected context pass through the same waterfall after a later claim operation takes their next-step batch.',
     '',

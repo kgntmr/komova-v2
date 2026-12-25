@@ -1,22 +1,22 @@
 /** ui-subagent browser half: catalog actions and read-only composer routing. */
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Context } from '@deepseek-ai/cordis'
-import { stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { Context } from '@komova/cordis'
+import { stubConfigForm } from '@komova/kmv-client-test-runtime'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type {
   SessionListState, SessionSnapshot, SessionSummary, SessionProjectionSnapshot,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionPanelActivities } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import { apply as applyLocale, inject as localeInject } from '@deepseek-ai/dsh-client-locale/client'
+} from '@komova/kmv-api-session-controller/client'
+import type { SubagentAddress } from '@komova/kmv-subagent/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { ComposerChainProps } from '@komova/kmv-client-ui-conversation/client'
+import type { SessionPanelActivities } from '@komova/kmv-client-ui-session-panel/client'
+import { apply as applyLocale, inject as localeInject } from '@komova/kmv-client-locale/client'
 import { SubagentHeaderLineage } from '../src/client/SubagentHeaderLineage.tsx'
 import type { SubagentCatalogInjected } from '../src/client/SubagentCatalog.tsx'
 import { SubagentRowActions, type SubagentRowActionsInjected } from '../src/client/SubagentRowActions.tsx'
 import { en } from '../src/client/locales.ts'
-import { IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconAgentsOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
 import {
   SubagentReadOnlyComposer, type SubagentReadOnlyMatch,
 } from '../src/client/SubagentReadOnlyComposer.tsx'
@@ -149,7 +149,7 @@ describe('apply', () => {
     injected.openChildAside({ parentSessionId: sid('parent'), childSessionId: sid('c1'), mode: 'one-shot' })
     expect(face.actionCalls).toEqual([{
       method: 'openResource',
-      args: ['dsh-resource://subagentchat/session/c1?parent=parent&mode=one-shot', { kind: 'subagentchat', preferNewPane: true }],
+      args: ['kmv-resource://subagentchat/session/c1?parent=parent&mode=one-shot', { kind: 'subagentchat', preferNewPane: true }],
     }])
     await plugin.dispose()
     expect(entries()).toHaveLength(0)
@@ -282,7 +282,7 @@ describe('apply', () => {
       {
         method: 'openResource',
         args: [
-          'dsh-resource://subagentchat/session/c1?parent=parent&mode=continuable',
+          'kmv-resource://subagentchat/session/c1?parent=parent&mode=continuable',
           { kind: 'subagentchat', preferNewPane: true },
         ],
       },

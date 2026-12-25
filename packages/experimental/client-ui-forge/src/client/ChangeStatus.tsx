@@ -5,9 +5,9 @@
  */
 
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ChangeRequestSnapshot } from '@deepseek-ai/dsh-experimental-forge/types'
+import { Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import type { ChangeRequestSnapshot } from '@komova/kmv-experimental-forge/types'
 import { StatusMark } from './ChangeRequestCard.tsx'
 import type { NS } from './locales.ts'
 import { useMinuteClock } from './minute-clock.ts'

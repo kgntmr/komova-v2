@@ -1,7 +1,7 @@
 /**
  * Import routes. The upload route takes one authenticated POST carrying the
  * complete export archive; the account route takes one POST naming a
- * Workspace and obtains the archive from the signed-in DeepSeek account.
+ * Workspace and obtains the archive from the signed-in Komova account.
  * Either archive is staged in an unnamed file of the staging directory,
  * imported from there, and freed when the import ends. The answer streams
  * `application/x-ndjson` lines and one outcome line.
@@ -158,7 +158,7 @@ export function createAccountRoute(handler: AccountRouteHandler): (request: Requ
       const workspace = handler.workspace(workspaceId)
       if (workspace === undefined) return failure('workspace-not-found', `workspace ${workspaceId} does not exist`)
       const account = handler.account()
-      if (account === undefined) return failure('signed-out', 'the DeepSeek account service is not mounted')
+      if (account === undefined) return failure('signed-out', 'the Komova account service is not mounted')
       const cancel = new AbortController()
       const signal = AbortSignal.any([claim.signal, request.signal, cancel.signal])
       streaming = true

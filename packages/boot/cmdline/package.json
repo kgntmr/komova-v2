@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-cmdline",
-  "description": "Immutable command-line handoff from a dsh launcher to any app plugin that injects cmdlineArgs",
+  "name": "@komova/kmv-cmdline",
+  "description": "Immutable command-line handoff from a kmv launcher to any app plugin that injects cmdlineArgs",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/boot/cmdline"
   },
   "type": "module",
@@ -30,13 +30,13 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
     "commander": "^15.0.0",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   }
 }

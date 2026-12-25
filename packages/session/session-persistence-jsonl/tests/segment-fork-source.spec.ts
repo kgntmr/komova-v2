@@ -1,16 +1,16 @@
 /** Fork creation from a parent's stored prefix: SQLite sharing, JSONL copying, and creation ownership. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SessionId, SessionSeq, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
+import { SessionId, SessionSeq, SessionLogOffset, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import { SessionPersistenceNotFoundError } from '@komova/kmv-session-persistence'
+import type { SessionPersistence } from '@komova/kmv-session-persistence'
 import * as plugin from '../src/index.ts'
-import * as sqlitePersistence from '@deepseek-ai/dsh-session-persistence-sqlite'
+import * as sqlitePersistence from '@komova/kmv-session-persistence-sqlite'
 import { eventLines, generationLogPath, toHeaderLine } from '../src/format.ts'
 import { JsonlSessionHandle, type JsonlHandleStorage } from '../src/storage.ts'
 
@@ -26,7 +26,7 @@ async function stored(storage: SessionPersistence, id: SessionId): Promise<reado
   try { return (await reader.read()).events } finally { await reader.close() }
 }
 async function fixture(storage: 'sqlite' | 'jsonl' = 'sqlite') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-event-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-fork-event-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
@@ -225,7 +225,7 @@ it('does not materialize a pending JSONL fork child during a service-wide flush 
     const flushing = f.storage.flush()
     f.release.resolve(undefined)
     await Promise.all([flushing, f.closing])
-    expect(await outcome).toMatchObject({ name: 'HarnessError', code: 'SESSION_FORK_PREFIX_NOT_PERSISTED' })
+    expect(await outcome).toMatchObject({ name: 'KomovaError', code: 'SESSION_FORK_PREFIX_NOT_PERSISTED' })
     expect(await f.storage.stat(childId)).toBeUndefined()
     const valid = await f.storage.create(header(childId, true), f.options)
     await valid.close()
@@ -368,7 +368,7 @@ it.each(['sqlite', 'jsonl'] as const)('refuses a fork whose inherited count diff
     inheritedEventCount: SessionLogOffset(2),
     parentSource: { sessionId: parentId, endSeq: SessionLogOffset(1), continuation: [marker] },
   })).rejects.toMatchObject({
-    name: 'HarnessError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
+    name: 'KomovaError', code: 'SESSION_FORK_INHERITED_COUNT_MISMATCH',
     message: 'session "child": fork inherits 2 events but shares 1 with its parent',
   })
   await expect(storage.create(header(childId, true), {

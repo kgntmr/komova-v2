@@ -1,19 +1,19 @@
 /**
- * Account source of an import: ask the DeepSeek account service to export the
+ * Account source of an import: ask the Komova account service to export the
  * signed-in account's chat history, follow the export task until the server
  * finishes it, and download the ZIP into an unnamed file of the staging
  * directory.
  */
 
 import { setTimeout as delay } from 'node:timers/promises'
-import type { DeepSeekAccount } from '@deepseek-ai/dsh-deepseek-account'
-import type { AccountClientMetadata, ChatHistoryExport } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { KomovaAccount } from '@komova/kmv-komova-account'
+import type { AccountClientMetadata, ChatHistoryExport } from '@komova/kmv-komova-account/types'
 import { ExportSourceError } from './archive.ts'
 import { stageBody } from './staged-archive.ts'
 import type { StagedArchive } from './staged-archive.ts'
 
-/** The account-service operation an account import calls, as the `deepseekAccount` service declares it. */
-export type AccountExportSource = Pick<DeepSeekAccount, 'openChatHistoryExport'>
+/** The account-service operation an account import calls, as the `komovaAccount` service declares it. */
+export type AccountExportSource = Pick<KomovaAccount, 'openChatHistoryExport'>
 
 /** One account export to obtain. */
 export interface AccountExportRequest {
@@ -79,9 +79,9 @@ export async function downloadAccountExport(
       answer = await call()
     } catch (error) {
       signal.throwIfAborted()
-      throw new ExportSourceError('account-request-failed', 'a request to the DeepSeek account API failed', { cause: error })
+      throw new ExportSourceError('account-request-failed', 'a request to the Komova account API failed', { cause: error })
     }
-    if (answer === null) throw new ExportSourceError('signed-out', 'no DeepSeek account is signed in, or the sign-in changed during the import')
+    if (answer === null) throw new ExportSourceError('signed-out', 'no Komova account is signed in, or the sign-in changed during the import')
     return answer
   }
   const deadline = performance.now() + request.waitTimeoutMs

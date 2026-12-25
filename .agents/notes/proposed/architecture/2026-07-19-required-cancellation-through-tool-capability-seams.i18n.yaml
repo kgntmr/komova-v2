@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-19-required-cancellation-through-tool-capability-seams.md
 /agent-note-required-cancellation-through-tool-reachable-capability-seams:
-  en: 7999f4da8ee4fe80
-  zh: ea49c90e2bbaacb8
+  en: 2432f91fda5e07b3
+  zh: 701d5e2a21d74cf1
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/problem:
-  en: e4b552fd5fdc5ae3
-  zh: 67aa88a7f32f00e1
+  en: 6e2a3cec5d98e2c3
+  zh: 53facf586567111d
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/proposal:
   en: 0fe6ba367826e350
   zh: 797dc2a6390e679e

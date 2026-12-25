@@ -9,9 +9,9 @@
   height: 100%;
   min-height: 0;
   padding: 24px;
-  color: var(--dsw-alias-label-secondary);
-  font-family: var(--dsw-font-family);
-  font-size: var(--dsh-content-font-size, 14px);
+  color: var(--kmw-alias-label-secondary);
+  font-family: var(--kmw-font-family);
+  font-size: var(--kmv-content-font-size, 14px);
   line-height: 1.5;
   text-align: center;
   white-space: normal;
@@ -35,13 +35,13 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 18px 8px 22px;
-  font: 11px/18px var(--dsw-font-family);
+  font: 11px/18px var(--kmw-font-family);
 }
 
 .language {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-family: var(--ds-font-family-code);
 }
 
@@ -59,33 +59,33 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-secondary);
+  border-radius: var(--kmw-radius-sm);
+  color: var(--kmw-alias-label-secondary);
   background: transparent;
   cursor: pointer;
 }
 
 .action[data-active] {
-  color: var(--dsw-alias-state-business-primary);
-  background: var(--dsw-alias-interactive-bg-hover-accent);
+  color: var(--kmw-alias-state-business-primary);
+  background: var(--kmw-alias-interactive-bg-hover-accent);
 }
 
 .action:focus-visible {
-  outline: 1px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: 1px solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -1px;
 }
 
 @media (hover: hover) {
   .action:not([data-active]):hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .notice {
   margin: 0;
   padding: 0 16px 8px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-markdown-small);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-markdown-small);
 }
 
 .editor {

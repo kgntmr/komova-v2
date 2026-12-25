@@ -1,17 +1,17 @@
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ApprovalService, { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context, FiberState } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { Agent } from '@komova/kmv-agent'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ApprovalService, { setApprovalPolicy } from '@komova/kmv-user-approval'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -41,7 +41,7 @@ function deferRegistration() {
 
 describe('approval state', () => {
   it('keeps only the current policy and turn flag after a long history', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.plugin(ApprovalService)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('approval-long-history') })
     setApprovalPolicy(session, 'ask')
@@ -76,7 +76,7 @@ describe('approval state', () => {
   })
 
   it('rebuilds policy and turn state before a replacement service becomes ready without replaying decisions', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const owner = await ctx.plugin(ApprovalService)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('approval-replacement-rebuild') })
     expect(ctx.approval.overrideOf(session)).toBeUndefined()
@@ -117,7 +117,7 @@ describe('approval state', () => {
   })
 
   it('uses the retained reader for current reads and releases the unit with the service', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const service = await ctx.plugin(ApprovalService)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('approval-retained-reader') })
     setApprovalPolicy(session, 'never')
@@ -142,7 +142,7 @@ describe('approval state', () => {
   })
 
   it('waits for registration before activating its synchronous readers and prompt', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.plugin(SystemPrompt)
     const registration = deferRegistration()
     const fiber = ctx.plugin(ApprovalService)
@@ -166,7 +166,7 @@ describe('approval state', () => {
   })
 
   it('fails activation when its projection registration fails', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.sessionProjections.register({
       key: 'approvalState', stateVersion: 2, stateSchema: z.string(),
       init: () => '', apply: state => state,
@@ -182,7 +182,7 @@ describe('approval state', () => {
   })
 
   it('provides the same policy when the optional prompt service loads or restarts later', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.plugin(ApprovalService)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('approval-late-prompt') })
     setApprovalPolicy(session, 'never')
@@ -198,7 +198,7 @@ describe('approval state', () => {
   })
 
   it('withdraws the service while its required registry is unavailable', async () => {
-    const { ctx, registry } = await harness()
+    const { ctx, registry } = await komova()
     await ctx.plugin(ApprovalService)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('approval-registry-withdrawn') })
     setApprovalPolicy(session, 'never')
@@ -215,7 +215,7 @@ describe('approval state', () => {
   })
 
   it('does not publish a handle delivered after its owning service is disposed', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     await ctx.plugin(SystemPrompt)
     const errorLog = vi.spyOn(ctx.logger, 'error').mockImplementation(() => {})
     onTestFinished(() => { errorLog.mockRestore() })

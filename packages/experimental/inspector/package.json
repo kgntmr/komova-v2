@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-inspector",
+  "name": "@komova/kmv-experimental-inspector",
   "description": "Experimental cross-realm CDP hub for Host debugging and Client Runtime inspection",
   "version": "0.4.0-alpha.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/inspector"
   },
   "type": "module",
@@ -27,7 +27,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [],
       "platform": "web",
@@ -50,47 +50,47 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-util-crypto": "workspace:*",
+    "@komova/schemastery": "workspace:~",
     "open": "^11.0.2",
     "serve-static": "^2.2.1",
     "ws": "^8.21.3",
     "yaml": "^2.4.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-error": "workspace:*"
   },
   "devDependencies": {
     "chrome-devtools-frontend": "1.0.1638082",
     "@types/serve-static": "^2.2.0",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
+    "@komova/kmv-client-test-runtime": "workspace:*",
     "@testing-library/react": "^16.3.3",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
+    "@komova/kmv-client-ui-renderer": "workspace:*",
+    "@komova/kmv-client-ui-layout": "workspace:*",
+    "@komova/kmv-client-shortcuts": "workspace:*",
+    "@komova/kmv-client-store": "workspace:*",
+    "@komova/kmv-client-ui-slots": "workspace:*",
+    "@komova/kmv-client-ui-primitives": "workspace:*",
+    "@komova/kmv-client-locale": "workspace:*",
+    "@komova/kmv-client-ui-plugin-manager": "workspace:*",
+    "@komova/kmv-client-ui-settings": "workspace:*",
+    "@komova/kmv-settings": "workspace:*",
     "react": "^19.3.1",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/cosmokit": "workspace:~",
+    "@komova/kmv-host-webserver": "workspace:*",
+    "@komova/kmv-cmdline": "workspace:*",
+    "@komova/kmv-client-connection": "workspace:*",
     "@types/ws": "^8.18.1",
     "playwright": "^1.49.0",
     "tsx": "^4.23.13",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-modules": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-client-modules": "workspace:*",
+    "@komova/kmv-skill": "workspace:*",
+    "@komova/kmv-error": "workspace:*"
   }
 }

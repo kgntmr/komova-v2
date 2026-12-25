@@ -3,7 +3,7 @@
  * Change {@link DIGEST_SEED} if pi-ai changes wire serialization without changing the context objects
  * hashed here.
  * @see [Replay and vocabulary](../README.md#replay-and-vocabulary)
- * @module dsh-llm-pi-ai/prefix-binding
+ * @module kmv-llm-pi-ai/prefix-binding
  */
 
 import { createHash } from 'node:crypto'
@@ -16,7 +16,7 @@ export type PrefixDigests = Map<AssistantMessage, string>
 const PREFIX_BOUND_API = 'anthropic-messages'
 
 /** Seed of every digest chain; changing the digest input or its serialization requires a new seed. */
-const DIGEST_SEED = 'dsh-llm-pi-ai/prefix-binding/v2'
+const DIGEST_SEED = 'kmv-llm-pi-ai/prefix-binding/v2'
 
 function chain(previous: string, value: unknown): string {
   return createHash('sha256').update(previous).update('\0').update(JSON.stringify(value)).digest('hex')

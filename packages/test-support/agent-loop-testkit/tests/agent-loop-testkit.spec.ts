@@ -2,29 +2,29 @@ import { describe, expect, it } from 'vitest'
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { renderContextSnapshot, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import FsLocal from '@komova/kmv-fs-local'
+import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@komova/kmv-ptc-runtime'
+import { createUserMessage } from '@komova/kmv-llm'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionStore from '@komova/kmv-session-store'
+import SystemPrompt, { renderContextSnapshot, renderPrompt } from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import {
   checkpointRowsOf,
   createInboxStub,
   createLiveSession,
   MemorySessionDataService,
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
+  mountAgentLoopTestKomova,
   registerScopedAgent,
   unsupportedInbox,
   unsupportedModel,
 } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 function message(text: string) {
   return createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
@@ -41,7 +41,7 @@ class FixtureRuntime extends PtcRuntime {
   }
 }
 
-describe('dsh-agent-loop-testkit', () => {
+describe('kmv-agent-loop-testkit', () => {
   it('rejects an invalid program concurrency limit during prerequisite mounting', async () => {
     const ctx = new Context()
     try {
@@ -89,7 +89,7 @@ describe('dsh-agent-loop-testkit', () => {
     })
 
     expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain('Test persona.')
-    await expect(mountAgentLoopTestHarness(ctx)).resolves.toBeDefined()
+    await expect(mountAgentLoopTestKomova(ctx)).resolves.toBeDefined()
 
     await ctx.fiber.dispose()
   })
@@ -100,8 +100,8 @@ describe('dsh-agent-loop-testkit', () => {
     try {
       await ctx.plugin(FsLocal, { cwd: root })
       await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-      const harness = await mountAgentLoopTestHarness(ctx)
-      const agent = await harness.create(brandString<SessionId>('existing-filesystem'), {}, { cwd: root })
+      const komova = await mountAgentLoopTestKomova(ctx)
+      const agent = await komova.create(brandString<SessionId>('existing-filesystem'), {}, { cwd: root })
 
       expect(ctx.fs.processPath(await ctx.fs.resolve('.'))).toBe(await realpath(root))
       await expect(ctx.workingDirectory.ensure(agent)).resolves.toBe(root)
@@ -174,8 +174,8 @@ describe('dsh-agent-loop-testkit', () => {
   it('drives durable Inbox behavior through a production Agent', async () => {
     const ctx = new Context()
     await mountAgentLoopTestDependencies(ctx)
-    const harness = await mountAgentLoopTestHarness(ctx)
-    const agent = await harness.create(brandString<SessionId>('agent-loop-testkit-inbox'))
+    const komova = await mountAgentLoopTestKomova(ctx)
+    const agent = await komova.create(brandString<SessionId>('agent-loop-testkit-inbox'))
     const turn = message('turn')
     const step = message('step')
     const inserted: string[] = []
@@ -210,7 +210,7 @@ describe('dsh-agent-loop-testkit', () => {
     } finally {
       await invalid.close()
     }
-    expect(harness.claim(agent, 'next-turn', 3)).toEqual([step, turn])
+    expect(komova.claim(agent, 'next-turn', 3)).toEqual([step, turn])
     expect(claimed).toEqual([
       { id: step.id, turn: 3 },
       { id: turn.id, turn: 3 },

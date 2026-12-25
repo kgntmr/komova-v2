@@ -24,7 +24,7 @@
       "path": "../../credentials/credentials"
     },
     {
-      "path": "../../account/deepseek-auth"
+      "path": "../../account/komova-auth"
     },
     {
       "path": "../text-to-speech"

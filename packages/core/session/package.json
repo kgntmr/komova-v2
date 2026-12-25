@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session",
-  "description": "Session definitions for the DeepSeek Harness: types, constants, type guards, and validators; @deepseek-ai/dsh-session-store provides ctx.sessions",
+  "name": "@komova/kmv-session",
+  "description": "Session definitions for the Komova: types, constants, type guards, and validators; @komova/kmv-session-store provides ctx.sessions",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/core/session"
   },
   "type": "module",
@@ -35,17 +35,17 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-scope": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*"
   }
 }

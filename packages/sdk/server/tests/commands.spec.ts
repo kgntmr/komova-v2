@@ -1,17 +1,17 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { once } from 'node:events'
 import { PassThrough } from 'node:stream'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import CommandRuntime, { type CommandDefinitionId, type CommandDefinition, type CommandInvocation } from '@deepseek-ai/dsh-commands'
-import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { LlmAdapter, type GenerateOptions, type LlmResolvedModelInfo, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { JsonRpcLineTransport, type JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import CommandRuntime, { type CommandDefinitionId, type CommandDefinition, type CommandInvocation } from '@komova/kmv-commands'
+import type { AttachmentStore, ImageAttachmentRef } from '@komova/kmv-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { LlmAdapter, type GenerateOptions, type LlmResolvedModelInfo, type StreamChunk } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { JsonRpcLineTransport, type JsonRpcTransportPeer } from '@komova/kmv-sdk-protocol'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { KomovaSdkJsonRpcServer } from '../src/server.ts'
 
 class UnusedModel extends LlmAdapter {
   override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -50,11 +50,11 @@ async function setup(registry = true, peer?: JsonRpcTransportPeer) {
     request: async () => { throw new Error('Unexpected runtime request') },
     notify: () => {},
   }
-  const server = new HarnessSdkJsonRpcServer(ctx, transport)
+  const server = new KomovaSdkJsonRpcServer(ctx, transport)
   onTestFinished(async () => { await server.shutdown() })
   const initialize = () => server.initialize({ cwd: process.cwd(), provider: 'mock', model: 'mock' })
   const register = (handler: CommandDefinition['handler']) => {
-    ctx.effect(() => ctx.commands.register({ name: 'compact', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-compact'), description: 'Fixture command', handler }))
+    ctx.effect(() => ctx.commands.register({ name: 'compact', definitionId: brandString<CommandDefinitionId>('@komova/kmv-command-compact'), description: 'Fixture command', handler }))
   }
   const command = async () => {
     const result = await server.query({ sessionId: brandString<SessionId>('commands'), contentBlocks: [{ type: 'text', text: '/compact' }] })
@@ -145,7 +145,7 @@ describe('SDK command dispatch', () => {
     h.ctx.provide('attachments', store as AttachmentStore)
     const handler = vi.fn((_invocation: CommandInvocation) => ({ kind: 'success' as const }))
     h.ctx.effect(() => h.ctx.commands.register({
-      name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
+      name: 'plan', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
     }))
     const attachments = [{ type: 'image', data: 'AQ==', mimeType: 'image/png', name: 'diagram.png' }]
     const text = { type: 'text', text: '/plan inspect' }
@@ -172,7 +172,7 @@ describe('SDK command dispatch', () => {
     h.ctx.provide('attachments', store as AttachmentStore)
     const handler = vi.fn(() => ({ kind: 'success' as const }))
     h.ctx.effect(() => h.ctx.commands.register({
-      name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
+      name: 'plan', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
     }))
     await expect(h.server.handleRequest('session/query', {
       sessionId: 'refused-content', contentBlocks: [
@@ -195,7 +195,7 @@ describe('SDK command dispatch', () => {
     h.ctx.provide('attachments', { saveImages } as AttachmentStore)
     const handler = vi.fn(() => ({ kind: 'success' as const }))
     h.ctx.effect(() => h.ctx.commands.register({
-      name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
+      name: 'plan', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Plan', input: { hint: 'Task', attachments: true }, handler,
     }))
     const request = h.server.query({ sessionId: brandString<SessionId>('image-shutdown'),
       contentBlocks: [{ type: 'text', text: '/plan inspect' }, { type: 'image', data: 'AQ==', mimeType: 'image/png' }],
@@ -210,11 +210,11 @@ describe('SDK command dispatch', () => {
   })
 
   it.each([
-    ['compact', '@deepseek-ai/dsh-command-compact', '/compact', '/压缩'],
-    ['permission', '@deepseek-ai/dsh-permission-presets', '/permission read-only', '/权限 read-only'],
-    ['plan', '@deepseek-ai/dsh-plan-mode', '/plan', '/计划'],
-    ['goal', '@deepseek-ai/dsh-command-goal', '/goal', '/目标'],
-  ])('accepts the %s English and Chinese aliases and delivers their lifecycle before resolution', async (name, definitionId, line, alias) => {
+    ['compact', '@komova/kmv-command-compact', '/compact'],
+    ['permission', '@komova/kmv-permission-presets', '/permission read-only'],
+    ['plan', '@komova/kmv-plan-mode', '/plan'],
+    ['goal', '@komova/kmv-command-goal', '/goal'],
+  ])('accepts the %s command and delivers its lifecycle before resolution', async (name, definitionId, line) => {
     const input = new PassThrough()
     const output = new PassThrough()
     const serverWire = new JsonRpcLineTransport(input, output)
@@ -248,7 +248,7 @@ describe('SDK command dispatch', () => {
       .resolves.toMatchObject({ kind: 'command', execution: { result: { kind: 'success', text: 'native outcome' } } })
     expect(handler).toHaveBeenCalledOnce()
     received.length = 0
-    const result = await client.request('session/query', { sessionId, contentBlocks: [{ type: 'text', text: alias }] })
+    const result = await client.request('session/query', { sessionId, contentBlocks: [{ type: 'text', text: line }] })
     expect(handler).toHaveBeenCalledTimes(2)
     const commandId = handler.mock.calls[1]![0].commandId
     expect(result).toMatchObject({ kind: 'command', execution: { commandId, result: { kind: 'success', text: 'native outcome' } } })
@@ -261,11 +261,11 @@ describe('SDK command dispatch', () => {
   })
 
   it.each([
-    ['compact', '@deepseek-ai/dsh-command-compact', '压缩', ''],
-    ['permission', '@deepseek-ai/dsh-permission-presets', '权限', ' read-only'],
-    ['plan', '@deepseek-ai/dsh-plan-mode', '计划', ' task'],
-    ['goal', '@deepseek-ai/dsh-command-goal', '目标', ' task'],
-  ])('dispatches the renamed %s definition through its registered name and aliases', async (name, id, alias, args) => {
+    ['compact', '@komova/kmv-command-compact', ''],
+    ['permission', '@komova/kmv-permission-presets', ' read-only'],
+    ['plan', '@komova/kmv-plan-mode', ' task'],
+    ['goal', '@komova/kmv-command-goal', ' task'],
+  ])('dispatches the renamed %s definition through its registered and canonical names', async (name, id, args) => {
     const h = await setup()
     await h.initialize()
     const registered = `renamed-${name}`
@@ -274,16 +274,16 @@ describe('SDK command dispatch', () => {
       name: registered, definitionId: brandString<CommandDefinitionId>(id), description: 'Renamed builtin', handler,
     }))
     const sessionId = brandString<SessionId>('renamed')
-    for (const token of [name, alias, registered]) {
+    for (const token of [name, registered]) {
       await expect(h.server.handleRequest('session/query', {
         sessionId, contentBlocks: [{ type: 'text', text: `/${token}${args}` }],
       })).resolves.toMatchObject({ kind: 'command', execution: { result: { kind: 'success' } } })
     }
-    expect(handler).toHaveBeenCalledTimes(3)
-    expect(handler.mock.calls.map(([invocation]) => invocation.rawInput)).toEqual(Array.from({ length: 3 }, () => args))
+    expect(handler).toHaveBeenCalledTimes(2)
+    expect(handler.mock.calls.map(([invocation]) => invocation.rawInput)).toEqual(Array.from({ length: 2 }, () => args))
     const events = h.ctx.agents.get(sessionId)!.session.snapshotEvents()
     expect(events.filter(event => event.type === 'command/run').map(event => event.data.name))
-      .toEqual(Array.from({ length: 3 }, () => registered))
+      .toEqual(Array.from({ length: 2 }, () => registered))
     expect(events.every(event => event.type === 'command/run' || event.type === 'command/done')).toBe(true)
   })
 
@@ -318,7 +318,7 @@ describe('SDK command dispatch', () => {
     await h.server.initialize({ cwd: process.cwd(), provider: 'query-model', model: 'model' })
     const handler = vi.fn(() => ({ kind: 'success' as const }))
     h.ctx.effect(() => h.ctx.commands.register({
-      name: 'access', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'),
+      name: 'access', definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'),
       description: 'Permission', handler,
     }))
     const sessionId = brandString<SessionId>('empty-preset')
@@ -342,7 +342,7 @@ describe('SDK command dispatch', () => {
     const h = await setup()
     await h.initialize()
     const handler = vi.fn((_invocation: CommandInvocation) => ({ kind: 'error' as const, text: 'native preset refusal' }))
-    h.ctx.effect(() => h.ctx.commands.register({ name: 'permission', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'), description: 'Fixture permission', input: { hint: 'Preset' }, handler }))
+    h.ctx.effect(() => h.ctx.commands.register({ name: 'permission', definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'), description: 'Fixture permission', input: { hint: 'Preset' }, handler }))
     const sessionId = brandString<SessionId>('permission')
     const line = '/permission  deployment-preset'
     const result = await h.server.query({ sessionId, contentBlocks: [{ type: 'text', text: line }] })
@@ -358,7 +358,7 @@ describe('SDK command dispatch', () => {
     const h = await setup()
     await h.initialize()
     const handler = vi.fn((_invocation: CommandInvocation) => ({ kind: 'success' as const, text: 'native plan result' }))
-    h.ctx.effect(() => h.ctx.commands.register({ name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan', input: { hint: '[off|message]' }, handler }))
+    h.ctx.effect(() => h.ctx.commands.register({ name: 'plan', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Plan', input: { hint: '[off|message]' }, handler }))
     const result = await h.server.query({ sessionId: brandString<SessionId>('plan'), contentBlocks: [{ type: 'text', text: line }] })
     expect(result).toMatchObject({ kind: 'command', execution: { result: { kind: 'success', text: 'native plan result' } } })
     expect(handler.mock.calls[0]![0].rawInput).toBe(line.slice('/plan'.length))
@@ -367,12 +367,9 @@ describe('SDK command dispatch', () => {
   })
 
   it.each([
-    ['/plan\u3000Inspect\u3000the\nchange', 'plan', '@deepseek-ai/dsh-plan-mode', ' Inspect\u3000the\nchange'],
-    ['/计划\u00a0\t设计\u00a0方案', 'plan', '@deepseek-ai/dsh-plan-mode', ' \t设计\u00a0方案'],
-    ['/goal\u2003Finish\u3000the task', 'goal', '@deepseek-ai/dsh-command-goal', ' Finish\u3000the task'],
-    ['/目标\u3000\u00a0完成任务', 'goal', '@deepseek-ai/dsh-command-goal', ' \u00a0完成任务'],
-    ['/permission\u00a0read-only', 'permission', '@deepseek-ai/dsh-permission-presets', ' read-only'],
-    ['/权限\u202f\tread-only', 'permission', '@deepseek-ai/dsh-permission-presets', ' \tread-only'],
+    ['/plan\u3000Inspect\u3000the\nchange', 'plan', '@komova/kmv-plan-mode', ' Inspect\u3000the\nchange'],
+    ['/goal\u2003Finish\u3000the task', 'goal', '@komova/kmv-command-goal', ' Finish\u3000the task'],
+    ['/permission\u00a0read-only', 'permission', '@komova/kmv-permission-presets', ' read-only'],
   ])('executes Unicode-separated input %j through its native handler', async (line, name, definitionId, rawInput) => {
     const h = await setup()
     await h.initialize()
@@ -395,7 +392,7 @@ describe('SDK command dispatch', () => {
     const h = await setup()
     await h.initialize()
     h.ctx.effect(() => h.ctx.commands.register({
-      name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan',
+      name: 'plan', definitionId: brandString<CommandDefinitionId>('@komova/kmv-plan-mode'), description: 'Plan',
       handler: ({ rawInput }) => { throw new Error(`handler saw:${rawInput}`) },
     }))
     await expect(h.server.handleRequest('session/query', { sessionId: 'commands', contentBlocks: [{ type: 'text', text: '/plan  extra' }] }))
@@ -550,14 +547,14 @@ describe('SDK query dispatch', () => {
     expect(agent.session.snapshotEvents().map(event => event.type)).toEqual(['command/run', 'command/done'])
   })
 
-  it.each(['/feedback inspect', '/model', '/file', '/export', '/permission', ' \n/权限\t '])('preserves existing prompt behavior for unimplemented input %s', async (text) => {
+  it.each(['/feedback inspect', '/model', '/file', '/export', '/permission', ' \n/Permission\u0009 '])('preserves existing prompt behavior for unimplemented input %s', async (text) => {
     const h = await setup()
     const model = new TextModel()
     h.ctx.effect(() => h.ctx.llm.registerAdapter(['query-model'], model))
     await h.server.initialize({ cwd: process.cwd(), provider: 'query-model', model: 'model' })
     const handler = vi.fn(() => ({ kind: 'success' as const }))
     h.ctx.effect(() => h.ctx.commands.register({ name: 'feedback', description: 'Feedback', input: { hint: 'Task' }, handler }))
-    h.ctx.effect(() => h.ctx.commands.register({ name: 'permission', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'), description: 'Permission', input: { hint: 'Preset' }, handler }))
+    h.ctx.effect(() => h.ctx.commands.register({ name: 'permission', definitionId: brandString<CommandDefinitionId>('@komova/kmv-permission-presets'), description: 'Permission', input: { hint: 'Preset' }, handler }))
     await expect(h.server.query({ sessionId: brandString<SessionId>('q'), contentBlocks: [{ type: 'text', text }] })).resolves.toMatchObject({ kind: 'prompt' })
     await h.server.wait({ sessionId: 'q' })
     expect(handler).not.toHaveBeenCalled()

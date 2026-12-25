@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Komova development context",
+    "description": "Give the model the Komova source directory and Web URL without changing its system prompt."
+  }
+}

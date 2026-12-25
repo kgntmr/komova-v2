@@ -3,10 +3,10 @@
  * may unmount the body, and two tabs on the same file scroll independently.
  * @see [How it reads](../../README.md#how-it-reads)
  */
-import type { RemoteFailure } from '@deepseek-ai/dsh-api-remotes/client'
-import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-store'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { WorkspaceFileText } from '@deepseek-ai/dsh-api-workspace-files/types'
+import type { RemoteFailure } from '@komova/kmv-api-remotes/client'
+import { defineStore, type EngineStoreHandle } from '@komova/kmv-client-store'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { WorkspaceFileText } from '@komova/kmv-api-workspace-files/types'
 import type { DocumentFileBytes } from './rpc.ts'
 import type { DocumentLoadMode } from './document/registry.ts'
 

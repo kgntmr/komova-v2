@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/text-to-speech-deepseek/README.md
 /:
-  en: 82f5902564b86aee
-  zh: 49c0385cd3a2bdcc
-/deepseek-ai-dsh-text-to-speech-deepseek:
-  en: cac864110840d252
-  zh: 8d8dbd473daf9037
-/deepseek-ai-dsh-text-to-speech-deepseek/summary:
-  en: 88b14b760f775ae0
-  zh: 990085f81bab7115
-/deepseek-ai-dsh-text-to-speech-deepseek/table-of-contents:
+  en: f6779c49ffd53cd7
+  zh: 179e33c3fa009547
+/komova-kmv-text-to-speech-deepseek:
+  en: 8d1fc2c0ecba98c8
+  zh: 71872bcb4d986b5d
+/komova-kmv-text-to-speech-deepseek/summary:
+  en: c19dfa05e722c7ce
+  zh: e017d6b4942ce1f9
+/komova-kmv-text-to-speech-deepseek/table-of-contents:
   en: d152484eb41ac6b4
   zh: 364c80ee00a374ff
-/deepseek-ai-dsh-text-to-speech-deepseek/use-this-package:
-  en: a08a775e9eefb386
-  zh: 4f7a12ced2a22e9b
-/deepseek-ai-dsh-text-to-speech-deepseek/understand-the-implementation:
+/komova-kmv-text-to-speech-deepseek/use-this-package:
+  en: cdb4e34b520ba83b
+  zh: 8983569aca1b4692
+/komova-kmv-text-to-speech-deepseek/understand-the-implementation:
   en: 144657d0dc7ecf0f
   zh: 6e2b1792087658ac
-/deepseek-ai-dsh-text-to-speech-deepseek/further-exploration:
-  en: bcc0bf51052ba1f7
-  zh: feb59013ed25193d
-/deepseek-ai-dsh-text-to-speech-deepseek/model-experience:
+/komova-kmv-text-to-speech-deepseek/further-exploration:
+  en: 94eb191cb9015ff8
+  zh: ee4fd6fb7dd25e49
+/komova-kmv-text-to-speech-deepseek/model-experience:
   en: 885bbc89a0176fc7
   zh: 144376a706bffdfc
-/deepseek-ai-dsh-text-to-speech-deepseek/model-experience/kv-cache-effect:
+/komova-kmv-text-to-speech-deepseek/model-experience/kv-cache-effect:
   en: 66be37e1b3abcae7
   zh: a4b8524ebbb39ca9
-/deepseek-ai-dsh-text-to-speech-deepseek/known-limitations-and-deferred-work:
+/komova-kmv-text-to-speech-deepseek/known-limitations-and-deferred-work:
   en: da115f1ba6f41605
   zh: 1276986e76cf6d83
-/deepseek-ai-dsh-text-to-speech-deepseek/known-limitations-and-deferred-work/dev-note:
-  en: cd9e6b927609168d
-  zh: e393fc7ba521e934
+/komova-kmv-text-to-speech-deepseek/known-limitations-and-deferred-work/dev-note:
+  en: fd5fe45af95bfe06
+  zh: 9a99d12721170653

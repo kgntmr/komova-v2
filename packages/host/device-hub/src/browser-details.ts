@@ -1,5 +1,5 @@
 /** Page-reported device details and their precedence in the directory. */
-import { readBrowserModel } from '@deepseek-ai/dsh-util-values'
+import { readBrowserModel } from '@komova/kmv-util-values'
 import { z } from 'zod'
 import type { BrowserDetailsReport, DeviceBrowserInfo, DeviceIdentity } from './types.ts'
 

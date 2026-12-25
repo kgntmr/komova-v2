@@ -1,5 +1,5 @@
 ---
-description: "test-support 组地图：面向编写与运行仓库测试的开发者，提供无密钥测试 harness、LLM（大语言模型） mock 与回放服务器以及 Loader 冒烟测试辅助。"
+description: "test-support 组地图：面向编写与运行仓库测试的开发者，提供无密钥测试 komova、LLM（大语言模型） mock 与回放服务器以及 Loader 冒烟测试辅助。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-test-support 组为仓库测试提供确定且无须密钥的真实产品测试方式。它包含 Loader 应用 harness、session-log 快照适配器、回放 LLM 插件和可通过脚本控制的 OpenAI 兼容故障服务器。每个包都是支持层基础设施；当某个包获得产品约定与产品消费方时，它就会移出本组。
+test-support 组为仓库测试提供确定且无须密钥的真实产品测试方式。它包含 Loader 应用 komova、session-log 快照适配器、回放 LLM 插件和可通过脚本控制的 OpenAI 兼容故障服务器。每个包都是支持层基础设施；当某个包获得产品约定与产品消费方时，它就会移出本组。
 
 ## 目录
 
@@ -38,7 +38,7 @@ test-support 组为仓库测试提供确定且无须密钥的真实产品测试�
 <a id="related-documentation"></a>
 ## 相关文档
 
-- [测试策略](../../docs/testing.zh.md)——这些 harness 所服务的无密钥快照层，以及何时必须使用该层。
+- [测试策略](../../docs/testing.zh.md)——这些 komova 所服务的无密钥快照层，以及何时必须使用该层。
 - [包组](../README.zh.md)——支持组与产品组的关系。
 
 -----

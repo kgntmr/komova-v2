@@ -3,13 +3,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as webApiPlugin from '@deepseek-ai/dsh-web-deepseek-api'
+import { Context } from '@komova/cordis'
+import { credentialRef } from '@komova/kmv-credentials'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import LocalCredentialProvider from '@komova/kmv-credentials-local'
+import { KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
+import WebRuntime from '@komova/kmv-web'
+import * as webApiPlugin from '@komova/kmv-web-deepseek-api'
 
 /** Stub the Search API and read back the bearer credential of every dispatched request. */
 function captureAuthorization(): () => (string | null)[] {
@@ -27,9 +27,9 @@ function captureAuthorization(): () => (string | null)[] {
  * @param environment - launch-environment variables.
  */
 async function mount(ctx: Context, config: Record<string, unknown>, environment: Record<string, string>): Promise<void> {
-  ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: environment }]))
+  ctx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: environment }]))
   await ctx.plugin(WebRuntime, { searchProvider: 'deepseek-search-api' })
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(webApiPlugin, config)
 }
 
@@ -38,7 +38,7 @@ afterEach(() => { vi.unstubAllGlobals() })
 describe('web-deepseek-api API-key resolution', () => {
   it('resolves the referenced credential for each request, so a stored or rotated key needs no restart', async () => {
     const authorization = captureAuthorization()
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-deepseek-api-credentials-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-web-deepseek-api-credentials-'))
     const ctx = new Context()
     try {
       await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
@@ -88,7 +88,7 @@ describe('web-deepseek-api API-key resolution', () => {
       ctx.provide('credentials', { resolve: async () => ({ value: '非法密钥' }), describe: async () => ({ configured: true }) } as never)
       await mount(ctx, {}, {})
       await expect(ctx.web.search({ query: 'q' })).rejects.toThrow(
-        'DeepSeek web credential resolution failed: DeepSeekAuthError: web-deepseek-api: the API key resolved from DEEPSEEK_API_KEY'
+        'DeepSeek web credential resolution failed: KomovaAuthError: web-deepseek-api: the API key resolved from DEEPSEEK_API_KEY'
         + ' contains characters no HTTP header can carry; set DEEPSEEK_API_KEY to the raw key alone (the web Models page writes it)',
       )
     } finally { await ctx.fiber.dispose() }

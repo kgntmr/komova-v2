@@ -13,7 +13,7 @@ import type {
   TunnelShareSpec,
   TunnelWorkerCommand,
   TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 import { RELAY_TRANSIENT_ATTEMPT_LIMIT, RELAY_TRANSIENT_WINDOW_MS } from '../src/owner-gateway/relay-refusal.ts'
 import { INITIAL_RETRY_BACKOFF, RETRY_BACKOFF_MAX_MS } from '../src/owner-gateway/retry-backoff.ts'
 import { runGatewayWorker } from '../src/owner-gateway/worker.ts'
@@ -27,7 +27,7 @@ vi.mock('ws', async () => {
 /** Thrown by the captured exit so the spec can observe a worker that terminates. */
 class ExitSignal extends Error {}
 
-interface WorkerHarness {
+interface WorkerKomova {
   readonly events: TunnelWorkerEvent[]
   readonly exits: number[]
   command(value: TunnelWorkerCommand | Record<string, unknown>): void
@@ -56,7 +56,7 @@ function shareSpec(overrides: Partial<TunnelShareSpec> = {}): TunnelShareSpec {
   }
 }
 
-function startWorker(): WorkerHarness {
+function startWorker(): WorkerKomova {
   const events: TunnelWorkerEvent[] = []
   const exits: number[] = []
   const messageBefore = new Set(process.listeners('message'))
@@ -109,15 +109,15 @@ function frames(socket: FakeWebSocket): Record<string, unknown>[] {
 }
 
 function eventsOf<T extends TunnelWorkerEvent['type']>(
-  harness: WorkerHarness,
+  komova: WorkerKomova,
   type: T,
 ): Extract<TunnelWorkerEvent, { type: T }>[] {
-  return harness.events.filter(event => event.type === type) as Extract<TunnelWorkerEvent, { type: T }>[]
+  return komova.events.filter(event => event.type === type) as Extract<TunnelWorkerEvent, { type: T }>[]
 }
 
 const registrationToken = (): TunnelRegistrationToken => randomUUID() as TunnelRegistrationToken
 
-let worker: WorkerHarness | undefined
+let worker: WorkerKomova | undefined
 
 beforeEach(() => {
   vi.useFakeTimers()

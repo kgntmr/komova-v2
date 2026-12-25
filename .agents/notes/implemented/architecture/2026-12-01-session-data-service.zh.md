@@ -6,20 +6,20 @@ Status: implemented
 
 ## 问题
 
-[Session Store 拆分](../../../../packages/core/session/README.zh.md)之后，`@deepseek-ai/dsh-session` 只剩定义，`Session` 与 `SessionStore` 迁入提供 `ctx.sessions` 的 `@deepseek-ai/dsh-session-store`。但这个类仍同时承担三件事：它拥有一个 Session 的持久日志与写句柄，折叠消息面，并维护请求态的两份手写增量缓存（`headerFold` 与 `contextFold`）。
+[Session Store 拆分](../../../../packages/core/session/README.zh.md)之后，`@komova/kmv-session` 只剩定义，`Session` 与 `SessionStore` 迁入提供 `ctx.sessions` 的 `@komova/kmv-session-store`。但这个类仍同时承担三件事：它拥有一个 Session 的持久日志与写句柄，折叠消息面，并维护请求态的两份手写增量缓存（`headerFold` 与 `contextFold`）。
 
 - **数据没有独立的存在形态。** 创建一个 Session 要在一步之内校验种子、打开存储、构造对象。恢复在同一条路径里读取已存日志、修补被中断的最后一轮并把 closers 写入磁盘。分叉从父会话的私有日志构造子种子。没有任何东西能把可写数据交给 agent 工厂，也没有哪个测试能在不启动 store 的情况下验证数据行为。
 - **存储不可替换。** 唯一的实现嵌在类里。
 - **请求态不是一个定义。** 最后一个 `request/header` 事件之后的规范头部、最后一个 `request/context` 事件之后的路由元数据，由两段操作私有字段的私有循环计算。它们正确且增量，但没有任何值描述它们，别的代码无法命名、复用、登记或持久化它们。
-- **依赖方向被堵住。** 计算已登记会话状态的通用机制应当位于投影层之下。旧的单一包一旦依赖 `dsh-session-projection` 就成环，所以早先的设计让数据层向投影注册表要状态。
+- **依赖方向被堵住。** 计算已登记会话状态的通用机制应当位于投影层之下。旧的单一包一旦依赖 `kmv-session-projection` 就成环，所以早先的设计让数据层向投影注册表要状态。
 
 ## 决定
 
 一个 Session 的数据成为一等的服务缝，Session Store 是它的第一个消费者。
 
-- **`@deepseek-ai/dsh-session-data`** 负责 `SessionDataService`（`ctx.sessionData`）、内存实现、分叉构造、状态注册与读取。它接收状态 schema，无需依赖具体投影或存储后端。
-- **`@deepseek-ai/dsh-session-data-persisted`** 在相应服务已挂载时使用 `ctx.sessionPersistence` 存储数据，使用 `ctx.sessionProjectionCache` 管理检查点。
-- **`@deepseek-ai/dsh-session-store`** 基于数据服务实现 `Session` 和 `SessionStore`，负责计算会话内容视图并注册内核状态定义。
+- **`@komova/kmv-session-data`** 负责 `SessionDataService`（`ctx.sessionData`）、内存实现、分叉构造、状态注册与读取。它接收状态 schema，无需依赖具体投影或存储后端。
+- **`@komova/kmv-session-data-persisted`** 在相应服务已挂载时使用 `ctx.sessionPersistence` 存储数据，使用 `ctx.sessionProjectionCache` 管理检查点。
+- **`@komova/kmv-session-store`** 基于数据服务实现 `Session` 和 `SessionStore`，负责计算会话内容视图并注册内核状态定义。
 - **依赖方向。** Session Store 使用数据服务，数据服务使用会话定义。投影注册表向服务注册状态，并发布这些状态的视图。
 
 ### 会话数据对象
@@ -34,7 +34,7 @@ Status: implemented
 
 - 基类的 `create(id, meta, options)` 先用 `buildSessionHeader` 构建当前格式头部，`create(header, options)` 接受完整头部；provider 的 protected `createData(header, options)` 用 `checkSessionLog` 校验 id、header 与 seed，该校验已不再重放 surface。对分叉子会话，它先追加继承的种子标记并运行 `validateSessionLog`，因为存储会在创建时提交完整的子日志，绝不能存下无法重放的日志；它只把父前缀之后的事件交给存储，后端从父会话的已存储日志取得该前缀。随后它创建存储句柄；没有挂载后端时则完全留在内存中。
 - `open(id, { mode: 'write' })` 先取得写句柄，从而排除对同一 id 的并发恢复。它读取已存日志，用 `interruptedTurnClosers` 为被中断的最后一轮合成 closers，校验修补后的日志，并在任何 Session 存在之前把 closers 写盘。
-- `open(id, { mode: 'read' })` 读取完整日志后立即释放句柄，只在内存里关闭被中断的最后一轮，完成校验，并把校验失败映射为带 `SESSION_DATA_CORRUPT` 错误码的 `HarnessError`。它返回记录 `persistedEventCount` 的快照。
+- `open(id, { mode: 'read' })` 读取完整日志后立即释放句柄，只在内存里关闭被中断的最后一轮，完成校验，并把校验失败映射为带 `SESSION_DATA_CORRUPT` 错误码的 `KomovaError`。它返回记录 `persistedEventCount` 的快照。
 
 只读数据的 `append` 以 `SESSION_DATA_READONLY` 拒绝；服务实例随其插件过期后，`create`、`open` 与绑定数据的 `fork` 以 `SESSION_DATA_SERVICE_UNAVAILABLE` 拒绝，数组数据的 `fork` 也以它拒绝。
 
@@ -46,7 +46,7 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 
 ### 由模块增强贡献的成员
 
-数据包通过增强 `@deepseek-ai/dsh-session` 声明 `Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。Session Store 中的类实现这两个接口，`Session.fromData(data, options)` 是作用于相同数据与 mode 的类级构造入口；`SessionConstructionOptions` 携带共享的 `{ mode: 'create' | 'restore' }`。[Session Store](../../../../packages/core/session-store/README.zh.md)规定构造后的数据归属、哪些失败会释放数据以及分叉时如何选择模式。
+数据包通过增强 `@komova/kmv-session` 声明 `Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。Session Store 中的类实现这两个接口，`Session.fromData(data, options)` 是作用于相同数据与 mode 的类级构造入口；`SessionConstructionOptions` 携带共享的 `{ mode: 'create' | 'restore' }`。[Session Store](../../../../packages/core/session-store/README.zh.md)规定构造后的数据归属、哪些失败会释放数据以及分叉时如何选择模式。
 
 ### 请求态即定义
 
@@ -60,20 +60,20 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 
 **保留两段私有折叠。** 这是 master 的形状，完全保留请求态行为，但没有任何值描述一个状态，后续变更还得从头改写这些折叠。不采用，改为在数据对象上对定义求值。
 
-**把请求态定义放进 `dsh-session-data`。** 这样数据包既是消费者又是登记者，还得为 `callConfigEquals` 依赖 `dsh-llm`。谁使用状态谁定义它；承诺 `requestHeader()` 与 `requestContext()` 的是 Session 接口，而 master 本来就把它们的纯函数放在 Session Store。不采用。
+**把请求态定义放进 `kmv-session-data`。** 这样数据包既是消费者又是登记者，还得为 `callConfigEquals` 依赖 `kmv-llm`。谁使用状态谁定义它；承诺 `requestHeader()` 与 `requestContext()` 的是 Session 接口，而 master 本来就把它们的纯函数放在 Session Store。不采用。
 
 **在数据接口上暴露 `foldThrough` 之类的折叠原语。** 它们描述的是实现手法而不是能力，唯一将来的调用方是投影注册表。不采用；由定义驱动的读法（当时是 `evaluateState`，现在是对已登记定义的 `getState`）是唯一入口。
 
 **移植早先草案里由注册表支撑的读取。** `stateOf(definition)` 委托给投影注册表、带类型的 key 重载、注册表拥有的 `stateSnapshot` 确实给数据层带来了读法，但它们已被推翻，因为两层都在计算状态，而且 provider 不得不依赖投影层。照原样重建等于写下这一系列明知会被移除的代码。推迟到后续变更，以"状态登记进数据服务"的形态出现。
 
-**为内核投影单开 `dsh-session-request` 包。** 它存在只是因为 store 当时不能依赖投影层。拆分之后可以依赖，所以定义住在 Session Store，不再新建包。
+**为内核投影单开 `kmv-session-request` 包。** 它存在只是因为 store 当时不能依赖投影层。拆分之后可以依赖，所以定义住在 Session Store，不再新建包。
 
 **在持久化提供方中注册内核定义。** 这会让存储依赖消费方所需的状态，并排除纯内存组合。注册由 Session Store 负责。
 
 ## 影响
 
 - Session 的数据是一个对象、一项服务。Agent 会话从 `ctx.sessionData` 创建、恢复、读取和分叉；内存实现可以替换持久化实现，而无需改动 Session Store 或循环。
-- 大多数消费者继续原样导入 `dsh-session`；命名数据类型或驱动数据的包导入 `dsh-session-data`，产品组合挂载 `dsh-session-data-persisted`。
+- 大多数消费者继续原样导入 `kmv-session`；命名数据类型或驱动数据的包导入 `kmv-session-data`，产品组合挂载 `kmv-session-data-persisted`。
 - `evaluateState` 曾是一个公开的、收定义的读法。后续变更删除了它：它仅有的生产调用方——内核读取——改用 `getState`，而第二条按对象为键的计算路径会让“状态归 SessionData”出现例外。
 - Session Store 通过稳定键读取两项请求状态。
 - 四个私有折叠字段与两段手写循环由两个内核状态定义取代；类保留 `frozenHeader` 与 `frozenContext`，以便把每个新内核状态只冻结一次，随后把同一个对象交给读者。
@@ -85,5 +85,5 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 - [会话定义](../../../../packages/core/session/README.zh.md)独立于 Session Store 实现。
 - [会话 surface](../../../../docs/subsystems/session.zh.md#surface-types)拥有 `SurfaceManager` 维护、`Session.fromData` 重放的有序视图。
 - [弃用同步会话事件读取](2026-09-09-deprecate-synchronous-session-event-reads.zh.md)拥有 `ReadonlySessionData` 承载的过渡读法。
-- `docs/upgrade-guide/v0.2.3-alpha.3/` 下的 `dsh-session-data-package` 升级指南列出了新包与新说明符。
+- `docs/upgrade-guide/v0.2.3-alpha.3/` 下的 `kmv-session-data-package` 升级指南列出了新包与新说明符。
 - [会话构造](../../../../packages/core/session-store/README.zh.md)拥有构造、所有权与 fork 边界。

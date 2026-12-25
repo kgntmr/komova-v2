@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-12-13-reviewed-archive-deletions.md
 /agent-note-apply-the-deletion-rule-to-archived-notes:
-  en: bfae8874986cb03e
-  zh: f4ac1801b6953e0a
+  en: faf52b4270890736
+  zh: 4b9d78de1258536e
 /agent-note-apply-the-deletion-rule-to-archived-notes/problem:
-  en: efdc1ddf2107779e
-  zh: 85349aed0f4977c6
+  en: beb765ae184f99b8
+  zh: c89a9d95f7cbe90c
 /agent-note-apply-the-deletion-rule-to-archived-notes/decision:
-  en: 4112c832809a0630
-  zh: b5570388df99990f
+  en: e2d5b5e67a03d254
+  zh: dc7779a7a6ebc219
 /agent-note-apply-the-deletion-rule-to-archived-notes/alternatives-considered:
   en: 8b62bc7a728f621c
   zh: 9093250dd4ad9c4c

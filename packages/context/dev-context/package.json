@@ -1,0 +1,57 @@
+{
+  "name": "@komova/kmv-dev-context",
+  "description": "Model context naming the Komova checkout and Web GUI URL without letting either change the system prompt",
+  "version": "0.4.0-alpha.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
+    "directory": "packages/context/dev-context"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*"
+  },
+  "devDependencies": {
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-web-app": "workspace:*",
+    "@komova/kmv-exec-host-policy": "workspace:*",
+    "@komova/kmv-working-directory": "workspace:*"
+  }
+}

@@ -3,7 +3,7 @@
  * another Host can cancel an active turn. Reclaim dead or same-process claims, never a stalled holder by
  * timeout. PID reuse may delay recovery. This claim cannot protect file writes.
  * @see [Known Limitations and Deferred Work](../../README.md#known-limitations-and-deferred-work)
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/owner-host-claim
+ * @module @komova/kmv-experimental-liveshare/src/host/owner-host-claim
  */
 
 import { randomBytes } from 'node:crypto'
@@ -21,7 +21,7 @@ export class OwnerHostClaimHeldError extends Error {
    * @param holderPid - Process that holds the claim, or this process when its own claim blocks it.
    */
   constructor(readonly holderPid: number) {
-    super(`the LiveShare owner state is held by dsh pid ${String(holderPid)}`)
+    super(`the LiveShare owner state is held by kmv pid ${String(holderPid)}`)
     this.name = 'OwnerHostClaimHeldError'
   }
 }

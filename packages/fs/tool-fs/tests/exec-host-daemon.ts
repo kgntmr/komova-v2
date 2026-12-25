@@ -1,12 +1,12 @@
 /** A real execution host daemon served in this process over a pair of streams, for file-tool tests. */
 import { PassThrough } from 'node:stream'
-import type { Context, Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { serveConnection } from '@deepseek-ai/dsh-exec-host/src/daemon.ts'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeDefinitionFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { ToolHostId, ToolHostTarget, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
+import type { Context, Fiber } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import { serveConnection } from '@komova/kmv-exec-host/src/daemon.ts'
+import type { ToolCallId } from '@komova/kmv-llm'
+import { executeDefinitionFixture } from '@komova/kmv-tool-testkit'
+import type { ToolHostId, ToolHostTarget, ToolExecutionResult } from '@komova/kmv-tools'
 
 /** The exec host the helpers register. */
 export const buildHost = brandString<ToolHostId>('build-host')

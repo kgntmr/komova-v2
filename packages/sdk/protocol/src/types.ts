@@ -1,18 +1,18 @@
 /**
- * Named wire types for the DeepSeek Harness SDK runtime protocol: its
+ * Named wire types for the Komova SDK runtime protocol: its
  * request/result pairs and server-to-client notification payloads
  * exchanged over the newline-delimited JSON-RPC stdio transport. The server
- * plugin (`@deepseek-ai/dsh-sdk-jsonrpc-server`) and SDK clients share these shapes;
- * `serverInfo.name` stays the wire-stable `deepseek-harness-sdk-runtime`.
+ * plugin (`@komova/kmv-sdk-jsonrpc-server`) and SDK clients share these shapes;
+ * `serverInfo.name` stays the wire-stable `komova-sdk-runtime`.
  *
- * @module @deepseek-ai/dsh-sdk-protocol/types
+ * @module @komova/kmv-sdk-protocol/types
  */
 
-import type { ContentBlock, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { CommandExecution } from '@deepseek-ai/dsh-commands/types'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { SubagentStopReason } from '@deepseek-ai/dsh-subagent'
-import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions/types'
+import type { ContentBlock, ReasoningEffortId } from '@komova/kmv-llm'
+import type { CommandExecution } from '@komova/kmv-commands/types'
+import type { SessionEvent, SessionId } from '@komova/kmv-session'
+import type { SubagentStopReason } from '@komova/kmv-subagent'
+import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@komova/kmv-user-questions/types'
 
 /** Parameters for the process-wide SDK handshake. */
 export interface InitializeParams {
@@ -22,7 +22,7 @@ export interface InitializeParams {
   approvalRequests?: boolean
   /** Provider route every SDK-created agent runs on. */
   provider: string
-  /** Model name every SDK-created agent runs on (the server may mount a fallback adapter; see `HarnessSdkJsonRpcServer.initialize`). */
+  /** Model name every SDK-created agent runs on (the server may mount a fallback adapter; see `KomovaSdkJsonRpcServer.initialize`). */
   model: string
   /** Optional adapter-owned reasoning effort for the selected provider/model route. */
   reasoningEffort?: ReasoningEffortId
@@ -57,13 +57,13 @@ export interface SdkUserQuestionCancelled {
 }
 
 /** Runtime-to-host requests, handled independently of outbound Session requests. */
-export interface HarnessSdkHostRequestMap {
+export interface KomovaSdkHostRequestMap {
   'user-question/ask': { params: SdkUserQuestionRequest; result: SdkUserQuestionResult }
 }
 
 /** Wire-stable server identity returned by initialization. */
 export interface InitializeResult {
-  /** Wire-stable server identity (`deepseek-harness-sdk-runtime`) and version. */
+  /** Wire-stable server identity (`komova-sdk-runtime`) and version. */
   serverInfo: { name: string; version: string }
 }
 
@@ -197,7 +197,7 @@ export interface SubagentFinishedNotification {
 }
 
 /** Server-to-client notifications by JSON-RPC method name. */
-export interface HarnessSdkNotificationMap {
+export interface KomovaSdkNotificationMap {
   'user-question.cancelled': SdkUserQuestionCancelled
   'session.event': SessionEventNotification
   'session.status': SessionStatusNotification
@@ -213,7 +213,7 @@ export interface HarnessSdkNotificationMap {
 }
 
 /** Client-to-server request methods with their param and result shapes. */
-export interface HarnessSdkRequestMap {
+export interface KomovaSdkRequestMap {
   'initialize': { params: InitializeParams; result: InitializeResult }
   'session/prompt': { params: SessionPromptParams; result: SessionPromptResult }
   'session/query': { params: SessionQueryParams; result: SessionQueryResult }
@@ -243,6 +243,6 @@ export interface ApprovalRequestResult {
 }
 
 /** Requests sent by the server after the client explicitly enables them. */
-export interface HarnessSdkClientRequestMap {
+export interface KomovaSdkClientRequestMap {
   'approval/request': { params: ApprovalRequestParams; result: ApprovalRequestResult }
 }

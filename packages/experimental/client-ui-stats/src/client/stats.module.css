@@ -14,10 +14,10 @@
   box-sizing: border-box;
   height: 100%;
   min-height: 0;
-  padding-bottom: calc(var(--dsh-composer-height, 152px) + 8px);
+  padding-bottom: calc(var(--kmv-composer-height, 152px) + 8px);
   overflow: hidden;
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-primary);
+  font: var(--kmw-font-xxs-12);
 }
 
 .scroll {
@@ -43,7 +43,7 @@
 
 .empty {
   padding: 24px 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* Table shared by the turn rows and their nested step rows. */
@@ -52,7 +52,7 @@
   table-layout: fixed;
   border-collapse: collapse;
   border-spacing: 0;
-  font: var(--dsw-font-xxs-12);
+  font: var(--kmw-font-xxs-12);
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,11 +77,11 @@
   top: 0;
   box-sizing: border-box;
   padding: 4px 8px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-layer-1);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l2);
+  background: var(--kmw-alias-bg-layer-1);
   background-clip: padding-box;
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxs-12);
   font-weight: 500;
   line-height: 1.25;
   vertical-align: bottom;
@@ -108,8 +108,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 6px 8px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
   white-space: nowrap;
 }
 
@@ -129,14 +129,14 @@
 }
 
 .stepCount {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-weight: 400;
 }
 
 .toggle {
-  border-bottom: 0.5px dotted var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  border-bottom: 0.5px dotted var(--kmw-alias-border-l2);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
   font-weight: 400;
 }
 
@@ -152,7 +152,7 @@
 }
 
 .rowToggle:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 2px;
 }
 
@@ -176,12 +176,12 @@
 }
 
 .olderStatus {
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxs-12);
 }
 
 .turnClock {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -192,16 +192,16 @@
 }
 
 .stepRowError {
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--kmw-alias-state-error-primary) 8%, transparent);
 }
 
 .stepCell {
   box-sizing: border-box;
   height: 30px;
   padding: 0 8px 0 22px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
-  box-shadow: inset 2px 0 0 var(--dsw-alias-border-l1);
-  color: var(--dsw-alias-label-secondary);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
+  box-shadow: inset 2px 0 0 var(--kmw-alias-border-l1);
+  color: var(--kmw-alias-label-secondary);
   white-space: nowrap;
 }
 
@@ -213,7 +213,7 @@
   box-sizing: border-box;
   height: 30px;
   padding: 0 8px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
   white-space: nowrap;
 }
 
@@ -223,18 +223,18 @@
 
 .compactionRow td,
 .eventRow td {
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-layer-2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
+  background: var(--kmw-alias-bg-layer-2);
 }
 
 .compactionTag {
   display: inline-block;
   margin-right: 6px;
   padding: 0 4px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 4px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
 }
 
 /* Event/compaction scope: the tag and clock share a narrow first column. They
@@ -286,18 +286,18 @@
   gap: 6px;
   row-gap: 0;
   min-height: 30px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-variant-numeric: tabular-nums;
   vertical-align: middle;
 }
 
 .stepClock {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .stepGap {
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxxs-11);
   /* Longer locales wrap this phrase inside the trigger column instead of
      losing its value to the column clip. */
   white-space: normal;
@@ -306,31 +306,31 @@
 /* Scope markers appended to the row label. */
 .stateRunning {
   margin-left: 6px;
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
   font-weight: 400;
 }
 
 .stateWarn {
   margin-left: 6px;
-  color: var(--dsw-alias-state-warn-primary);
+  color: var(--kmw-alias-state-warn-primary);
   font-weight: 400;
 }
 
 .stateMuted {
   margin-left: 6px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-weight: 400;
 }
 
 .partialHint {
-  color: var(--dsw-alias-state-warn-primary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-state-warn-primary);
+  font: var(--kmw-font-xxxs-11);
   font-weight: 400;
 }
 
 .detailHint {
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxxs-11);
   font-weight: 400;
 }
 
@@ -340,7 +340,7 @@
   display: inline-block;
   max-width: 100%;
   overflow: hidden;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   text-overflow: ellipsis;
   vertical-align: bottom;
   white-space: nowrap;
@@ -372,10 +372,10 @@
   text-overflow: ellipsis;
   margin-right: 4px;
   padding: 0 4px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 4px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
   white-space: nowrap;
 }
 
@@ -391,18 +391,18 @@
 }
 
 .imagePill[data-state='failed'] {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 @media (hover: hover) {
   .imagePill:hover {
-    background: var(--dsw-alias-bg-layer-2);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-bg-layer-2);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .imagePill:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 1px;
 }
 
@@ -419,9 +419,9 @@
   width: 76px;
   height: 76px;
   padding: 0;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 4px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--kmw-alias-bg-layer-2);
   cursor: pointer;
   overflow: hidden;
 }
@@ -443,13 +443,13 @@
 }
 
 .imageThumb:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 1px;
 }
 
 @media (hover: hover) {
   .imageThumb:hover {
-    border-color: var(--dsw-alias-state-business-primary);
+    border-color: var(--kmw-alias-state-business-primary);
   }
 }
 
@@ -463,10 +463,10 @@
   width: 76px;
   min-height: 76px;
   padding: 4px;
-  border: 0.5px dashed var(--dsw-alias-border-l2);
+  border: 0.5px dashed var(--kmw-alias-border-l2);
   border-radius: 4px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
   text-align: center;
 }
 
@@ -475,7 +475,7 @@
 }
 
 .imageThumbStatus[data-state='failed'] {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .imageThumbStatus .chip {
@@ -483,7 +483,7 @@
 }
 
 .answerPreview {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-weight: 400;
 }
 
@@ -497,29 +497,29 @@
 }
 
 .toolName {
-  color: var(--stats-tool-color, var(--dsw-alias-label-secondary));
+  color: var(--stats-tool-color, var(--kmw-alias-label-secondary));
   font-weight: 500;
 }
 
 .didHint {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .didSep {
   margin: 0 4px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .didStat {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .added {
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .removed {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .countBadge {
@@ -528,10 +528,10 @@
   height: 19px;
   margin: 0 3px;
   padding: 0 5px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
   font-size: 10px;
   font-weight: 650;
   line-height: 14px;
@@ -545,8 +545,8 @@
   margin-right: 6px;
   padding: 0 6px;
   border-radius: 2px;
-  background: var(--dsw-alias-state-error-primary);
-  color: var(--dsw-alias-bg-base);
+  background: var(--kmw-alias-state-error-primary);
+  color: var(--kmw-alias-bg-base);
   font-size: 10px;
   font-weight: 650;
   line-height: 14px;
@@ -568,16 +568,16 @@
   gap: 5px;
   height: 19px;
   padding: 0 6px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
   font-size: 10px;
   font-weight: 650;
 }
 
 .pillMuted {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .dot {
@@ -586,7 +586,7 @@
   height: 6px;
   border-radius: 50%;
   corner-shape: round;
-  background: var(--stats-tool-color, var(--dsw-alias-label-secondary));
+  background: var(--stats-tool-color, var(--kmw-alias-label-secondary));
 }
 
 .mix {
@@ -595,46 +595,46 @@
   max-width: 380px;
   margin-top: 5px;
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--kmw-alias-bg-layer-2);
   overflow: hidden;
 }
 
 .mixSegment {
   display: block;
-  background: var(--stats-tool-color, var(--dsw-alias-label-secondary));
+  background: var(--stats-tool-color, var(--kmw-alias-label-secondary));
 }
 
 /* Tool tone classes only set the shared custom property. */
 .tone0 {
-  --stats-tool-color: var(--dsw-alias-state-business-primary);
+  --stats-tool-color: var(--kmw-alias-state-business-primary);
 }
 
 .tone1 {
-  --stats-tool-color: var(--dsw-alias-state-success-primary);
+  --stats-tool-color: var(--kmw-alias-state-success-primary);
 }
 
 .tone2 {
-  --stats-tool-color: var(--dsw-alias-state-warn-primary);
+  --stats-tool-color: var(--kmw-alias-state-warn-primary);
 }
 
 .tone3 {
-  --stats-tool-color: var(--dsw-alias-state-error-secondary);
+  --stats-tool-color: var(--kmw-alias-state-error-secondary);
 }
 
 .tone4 {
-  --stats-tool-color: var(--dsw-alias-brand-primary-new-colorprimary-new-color);
+  --stats-tool-color: var(--kmw-alias-brand-primary-new-colorprimary-new-color);
 }
 
 .tone5 {
-  --stats-tool-color: var(--dsw-alias-state-success-secondary);
+  --stats-tool-color: var(--kmw-alias-state-success-secondary);
 }
 
 .tone6 {
-  --stats-tool-color: var(--dsw-alias-state-warn-label);
+  --stats-tool-color: var(--kmw-alias-state-warn-label);
 }
 
 .tone7 {
-  --stats-tool-color: var(--dsw-alias-label-caption);
+  --stats-tool-color: var(--kmw-alias-label-caption);
 }
 
 /* Numeric columns: a fixed-width number, with the optional context delta on its own line. */
@@ -648,13 +648,13 @@
 .numDelta {
   display: inline-block;
   min-width: 0;
-  font: var(--dsw-font-xxxs-11);
+  font: var(--kmw-font-xxxs-11);
   font-variant-numeric: tabular-nums;
   text-align: left;
 }
 
 .deltaUp {
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 /* The delta is a second number, so it takes a second line inside the context
@@ -670,7 +670,7 @@
 }
 
 .deltaDown {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* Time composition: turn bars are tall and outlined, step bars short and bare. */
@@ -687,9 +687,9 @@
   flex: 1;
   min-width: 40px;
   height: 14px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--kmw-alias-bg-layer-2);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -700,7 +700,7 @@
   min-width: 32px;
   height: 6px;
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
+  background: var(--kmw-alias-bg-layer-2);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -716,20 +716,20 @@
 }
 
 .barTtft {
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--kmw-alias-state-business-primary);
   opacity: 0.5;
 }
 
 .barDecode {
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--kmw-alias-state-business-primary);
 }
 
 .barTool {
-  background: var(--dsw-alias-state-warn-primary);
+  background: var(--kmw-alias-state-warn-primary);
 }
 
 .barRest {
-  background: var(--dsw-alias-label-caption);
+  background: var(--kmw-alias-label-caption);
 }
 
 .timeValue {
@@ -740,7 +740,7 @@
 
 .timeRunning {
   min-width: 58px;
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
   font-variant-numeric: tabular-nums;
   text-align: left;
 }
@@ -748,8 +748,8 @@
 /* Step-list controls of a long turn. */
 .moreCell {
   padding: 2px 8px 8px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
   line-height: 1.9;
   white-space: normal;
 }
@@ -766,31 +766,31 @@
   height: 19px;
   margin-right: 8px;
   padding: 0 6px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 2px;
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
   cursor: pointer;
   font-size: 10px;
   font-weight: 650;
 }
 
 .chipOn {
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--kmw-alias-state-business-primary);
 }
 
 .chip:focus-visible,
 .chipOn:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 1px;
 }
 
 /* Tool detail accordion: one block per call. */
 .detailCell {
   padding: 6px 8px 12px 22px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
-  box-shadow: inset 2px 0 0 var(--dsw-alias-border-l1);
-  font: var(--dsw-font-xs-13);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l1);
+  box-shadow: inset 2px 0 0 var(--kmw-alias-border-l1);
+  font: var(--kmw-font-xs-13);
 }
 
 .answerSection {
@@ -802,8 +802,8 @@
   max-height: 420px;
   padding: 8px;
   border-radius: 6px;
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
   word-break: break-word;
 }
 
@@ -815,7 +815,7 @@
 }
 
 .detailTitle {
-  font: var(--dsw-font-xs-strong-13);
+  font: var(--kmw-font-xs-strong-13);
 }
 
 .detailActions {
@@ -827,7 +827,7 @@
 
 .block {
   margin-bottom: 10px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -838,57 +838,57 @@
   gap: 6px;
   height: 26px;
   padding: 0 8px;
-  background: var(--dsw-alias-bg-layer-2);
-  font: var(--dsw-font-xxs-12);
+  background: var(--kmw-alias-bg-layer-2);
+  font: var(--kmw-font-xxs-12);
 }
 
 .blockHint {
   min-width: 0;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .blockMeta {
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxxs-11);
   white-space: nowrap;
 }
 
 .blockSub {
   padding: 4px 8px 0;
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxxs-11);
 }
 
 .blockEmpty {
   display: block;
   padding: 6px 8px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-xxxs-11);
+  color: var(--kmw-alias-label-secondary);
+  font: var(--kmw-font-xxxs-11);
 }
 
 .copy {
   height: 18px;
   margin-left: auto;
   padding: 0 8px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--kmw-alias-border-l2);
   border-radius: 4px;
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: pointer;
-  font: var(--dsw-font-xxxs-11);
+  font: var(--kmw-font-xxxs-11);
 }
 
 @media (hover: hover) {
   .copy:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .copy:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 1px;
 }
 
@@ -901,8 +901,8 @@
   overflow: auto;
   /* The code block scrolls on the detail cell's elevated surface: rebind the
      scrollbar pair so the dark palette draws the l2 thumb, not the l1 one. */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   font: 12px/18px var(--ds-font-family-code);
   tab-size: 2;
   white-space: pre;
@@ -928,11 +928,11 @@
 }
 
 .diffAdd {
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .diffDel {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* Footer controls: the passive table summary plus expand/collapse everything. */
@@ -942,8 +942,8 @@
   gap: 8px;
   margin: 8px 20px 0;
   padding: 8px 0;
-  border-top: 0.5px solid var(--dsw-alias-border-l1);
-  font: var(--dsw-font-xxs-12);
+  border-top: 0.5px solid var(--kmw-alias-border-l1);
+  font: var(--kmw-font-xxs-12);
 }
 
 .controls {
@@ -992,7 +992,7 @@
 }
 
 .controlLabel {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   white-space: nowrap;
 }
 
@@ -1001,48 +1001,48 @@
 }
 
 .totalsRow td {
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-layer-1);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
+  background: var(--kmw-alias-bg-layer-1);
   font-weight: 600;
 }
 
 .totalsLabel {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-weight: 600;
 }
 
 .totalsMeta {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-weight: 400;
 }
 
 .button {
   padding: 4px 10px;
-  border: 0.5px solid var(--dsw-alias-border-l1);
+  border: 0.5px solid var(--kmw-alias-border-l1);
   border-radius: 6px;
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-primary);
   cursor: pointer;
   font-size: 12px;
 }
 
 @media (hover: hover) {
   .button:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .button:focus-visible {
-  outline: 1px solid var(--dsw-alias-state-business-primary);
+  outline: 1px solid var(--kmw-alias-state-business-primary);
   outline-offset: 1px;
 }
 
 .buttonOff {
   padding: 4px 10px;
-  border: 0.5px solid var(--dsw-alias-border-l1);
+  border: 0.5px solid var(--kmw-alias-border-l1);
   border-radius: 6px;
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: default;
   font-size: 12px;
 }
@@ -1116,8 +1116,8 @@
 
   .table tr > td[data-column]::before {
     content: attr(data-label);
-    color: var(--dsw-alias-label-tertiary);
-    font: var(--dsw-font-xxxs-11);
+    color: var(--kmw-alias-label-tertiary);
+    font: var(--kmw-font-xxxs-11);
     font-weight: 400;
     overflow-wrap: anywhere;
   }
@@ -1153,8 +1153,8 @@
   .turnRow {
     padding: 10px 12px;
     row-gap: 4px;
-    border-top: 0.5px solid var(--dsw-alias-border-l2);
-    background: var(--dsw-alias-bg-layer-1);
+    border-top: 0.5px solid var(--kmw-alias-border-l2);
+    background: var(--kmw-alias-bg-layer-1);
   }
 
   .turnRow > .promptCellTurn {
@@ -1200,8 +1200,8 @@
   .stepRow {
     padding: 7px 12px 8px 14px;
     row-gap: 4px;
-    box-shadow: inset 2px 0 0 var(--dsw-alias-border-l1);
-    border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+    box-shadow: inset 2px 0 0 var(--kmw-alias-border-l1);
+    border-bottom: 0.5px solid var(--kmw-alias-border-l1);
   }
 
   .stepRow > .stepCell {
@@ -1231,8 +1231,8 @@
 
   .detailCell {
     padding: 6px 12px 12px 14px;
-    border-bottom: 0.5px solid var(--dsw-alias-border-l1);
-    box-shadow: inset 2px 0 0 var(--dsw-alias-border-l1);
+    border-bottom: 0.5px solid var(--kmw-alias-border-l1);
+    box-shadow: inset 2px 0 0 var(--kmw-alias-border-l1);
   }
 
   .moreCell {
@@ -1245,8 +1245,8 @@
   .compactionRow {
     padding: 6px 12px 8px 14px;
     row-gap: 3px;
-    background: var(--dsw-alias-bg-layer-2);
-    border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+    background: var(--kmw-alias-bg-layer-2);
+    border-bottom: 0.5px solid var(--kmw-alias-border-l1);
   }
 
   .eventRow > .stepCell,
@@ -1272,8 +1272,8 @@
   .totalsRow {
     margin-top: 8px;
     padding: 10px 12px;
-    border-top: 0.5px solid var(--dsw-alias-border-l2);
-    background: var(--dsw-alias-bg-layer-1);
+    border-top: 0.5px solid var(--kmw-alias-border-l2);
+    background: var(--kmw-alias-bg-layer-1);
   }
 
   .table tr.totalsRow > td:empty {

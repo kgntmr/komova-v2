@@ -7,16 +7,16 @@
  * scope-birth roster warm — is InputTriggerController behavior, tested on a real
  * session scope (createScope).
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { createScope, scopeOf } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { InputTriggerController, InputTriggerService } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
+import { createScope, scopeOf } from '@komova/kmv-api-session-controller/client'
+import type { LocaleSnapshot } from '@komova/kmv-client-locale/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { InputTriggerController, InputTriggerService } from '@komova/kmv-client-ui-input-trigger/client'
 import type {
   BeginCommandRequest, ClientSessionContext, CommandClaim, InsertReferenceRequest, PickOutcome,
   ReferenceInsert, InputTriggerCandidate, InputTriggerPick, InputTriggerSource, SourceRoster, TriggerChar,
-} from '@deepseek-ai/dsh-client-ui-input-trigger/client'
+} from '@komova/kmv-client-ui-input-trigger/client'
 
 const sid = (k: string): SessionId => k as SessionId
 
@@ -258,8 +258,8 @@ describe('sessionOf', () => {
       groups: [{ source: 'command', status: 'ready', items: [{ name: 'compact', description: 'en' }] }],
     })
 
-    locale = 'zh'
-    root.emit('locale/change', { active: 'zh', locales: [], revision: 1 } as LocaleSnapshot)
+    locale = 'en'
+    root.emit('locale/change', { active: 'en', locales: [], revision: 1 } as LocaleSnapshot)
     expect(first.menu.getSnapshot().open).toBe(true)
     expect(second.menu.getSnapshot().open).toBe(true)
     await tick()
@@ -267,9 +267,9 @@ describe('sessionOf', () => {
     expect(first.menu.getSnapshot()).toMatchObject({
       open: true,
       hit: { query: 'c' },
-      groups: [{ source: 'command', status: 'ready', items: [{ name: 'compact', description: 'zh' }] }],
+      groups: [{ source: 'command', status: 'ready', items: [{ name: 'compact', description: 'en' }] }],
     })
-    expect(second.menu.getSnapshot().groups[0]!.items).toEqual([{ name: 'compact', description: 'zh' }])
+    expect(second.menu.getSnapshot().groups[0]!.items).toEqual([{ name: 'compact', description: 'en' }])
     expect(closed.menu.getSnapshot().open).toBe(false)
   })
 })
@@ -301,7 +301,7 @@ describe('track', () => {
     const { controller } = controllerBench([reference.source])
     controller.track('@r', 2, { tier: 'plain' }, 1)
     expect(controller.menu.getSnapshot().groups[0]).toMatchObject({ showGroupTitle: false, status: 'pending' })
-    reference.pending[0]!.resolve([{ name: 'README.md', section: '文件与文件夹' }])
+    reference.pending[0]!.resolve([{ name: 'README.md', section: 'Files & folders' }])
     await tick()
     expect(controller.menu.getSnapshot().groups[0]).toMatchObject({ showGroupTitle: false, status: 'ready' })
   })

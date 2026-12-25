@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react'
 import clsx from 'clsx'
-import { Button, IconEllipsisOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Button, IconEllipsisOutlineRegular, Menu, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { SessionListState, SessionSummary } from '@komova/kmv-api-session-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import type {
   ConversationSessionHeaderSlotProps, ConversationSessionSlotProps, ConversationViewActionsOwnerProps,
 } from '../contract/slots.ts'

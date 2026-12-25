@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
 import type { OwnerShare } from '../src/host/owner-types.ts'
 import type { RelayAuthorityRead } from '../src/host/relay-authority.ts'
-import type { ShareAccessStateFrame } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareAccessStateFrame } from '@komova/kmv-experimental-liveshare-protocol'
 import type { OwnerShareOperations } from '../src/host/share-operations.ts'
 import { allocateShareId, createOwnerShareOperations } from '../src/host/owner-share-operations.ts'
 
@@ -38,7 +38,7 @@ function storedShare(overrides: Partial<OwnerShare> = {}): OwnerShare {
   }
 }
 
-interface Harness {
+interface Komova {
   readonly operations: OwnerShareOperations
   readonly ownerShares: Map<string, OwnerShare>
   readonly pendingRemovals: Map<string, { relay: string; shareId: string; gatewayToken: string }>
@@ -83,7 +83,7 @@ interface Harness {
   readonly holdOwnerState: (held: boolean) => void
 }
 
-function harness(options: { readonly allowedSubjectIds?: readonly string[] } = {}): Harness {
+function komova(options: { readonly allowedSubjectIds?: readonly string[] } = {}): Komova {
   const ownerShares = new Map<string, OwnerShare>()
   const pendingRemovals = new Map<string, { relay: string; shareId: string; gatewayToken: string }>()
   let effective: string | undefined = RELAY
@@ -171,7 +171,7 @@ describe('reconnecting an existing share', () => {
   const request = { shareId: 'share-1' }
 
   it('keeps the original registration and waits for the worker, sharing one attempt across callers', async () => {
-    const h = harness()
+    const h = komova()
     const original = storedShare({ online: false, sessionMode: 'write', reconnectStopped: true })
     h.ownerShares.set(original.shareId, original)
     h.effectiveRelay.mockReturnValue('https://other.example.test')
@@ -196,7 +196,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('registers the Relay\'s narrowed ACL instead of merging the deployment defaults back in', async () => {
-    const h = harness({ allowedSubjectIds: ['revoked'] })
+    const h = komova({ allowedSubjectIds: ['revoked'] })
     const original = storedShare({ online: false, allowedSubjectIds: ['revoked', 'remaining'] })
     h.ownerShares.set(original.shareId, original)
     // Stand in for the host's own spec builder, which merges the deployment defaults into every share.
@@ -212,7 +212,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('reports a share the Relay no longer serves instead of a retryable failure', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(request.shareId, storedShare({ online: false }))
     h.relay.readRelayAuthority.mockResolvedValueOnce({ ok: false, failure: 'missing' })
     await expect(h.operations.reconnect(request)).rejects.toMatchObject({ code: 'liveshareShares/share-not-found' })
@@ -220,7 +220,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('does nothing for an online share, but still enforces ownership and expiry', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(request.shareId, storedShare())
     await expect(h.operations.reconnect(request)).resolves.toBeUndefined()
     h.holdOwnerState(true)
@@ -235,7 +235,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('does not register if the Relay cannot confirm its row or the refreshed grant expired', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ online: false })
     h.ownerShares.set(request.shareId, share)
     h.relay.readRelayAuthority.mockResolvedValueOnce({ ok: false, failure: 'unavailable' })
@@ -249,7 +249,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('does not replace a connection that recovered during the authority read', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ online: false })
     h.ownerShares.set(request.shareId, share)
     h.relay.readRelayAuthority.mockImplementationOnce(async () => { share.online = true; return { ok: false, failure: 'superseded' } })
@@ -258,7 +258,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('cannot start or complete a registration for a share being stopped', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(request.shareId, storedShare({ online: false }))
     const read = Promise.withResolvers<RelayAuthorityRead>()
     h.relay.readRelayAuthority.mockReturnValue(read.promise)
@@ -275,7 +275,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('refuses an unavailable tier and a late success after the share was removed', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(request.shareId, storedShare({ online: false }))
     h.relay.drivableModeOf.mockReturnValueOnce(undefined)
     await expect(h.operations.reconnect(request)).rejects.toMatchObject({ code: 'liveshareShares/relay-unavailable' })
@@ -289,7 +289,7 @@ describe('reconnecting an existing share', () => {
   })
 
   it('reports a failed handshake and allows an independent later attempt on the same link', async () => {
-    const h = harness()
+    const h = komova()
     const original = storedShare({ online: false, reconnectStopped: true })
     h.ownerShares.set(request.shareId, original)
     expect((await h.operations.list()).shares[0]?.reconnectStopped).toBe(true)
@@ -305,7 +305,7 @@ describe('reconnecting an existing share', () => {
 
 describe('creating a share', () => {
   it('registers, stores, persists, and exposes one share', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('kept', storedShare({ shareId: 'kept' }))
     const now = Date.now()
     const created = await h.operations.create({
@@ -331,7 +331,7 @@ describe('creating a share', () => {
   })
 
   it('adds source Sessions to one share', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-2', 'session-2'] }))
       .resolves.toEqual({ shareId: 'share-1', sessionIds: ['session-1', 'session-2'] })
@@ -346,7 +346,7 @@ describe('creating a share', () => {
   })
 
   it('builds the Share id from the requested prefix and a random suffix', async () => {
-    const h = harness()
+    const h = komova()
     const created = await h.operations.create({ sessionId: 'session-1', shareIdPrefix: 'team-a_' })
 
     expect(created.shareId).toMatch(/^team-a_[A-Za-z0-9_-]{12}$/u)
@@ -354,7 +354,7 @@ describe('creating a share', () => {
   })
 
   it('validates the prefix characters and length', async () => {
-    const h = harness()
+    const h = komova()
     for (const shareIdPrefix of ['', 'x'.repeat(33), 'has space', 'dots.no']) {
       await expect(h.operations.create({ sessionId: 'session-1', shareIdPrefix }))
         .rejects.toMatchObject({ code: 'liveshareShares/invalid-share-id-prefix' })
@@ -395,7 +395,7 @@ describe('creating a share', () => {
   })
 
   it('refuses a Session from another workspace', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.workspaces.mockReturnValue([
       { id: 'workspace-1', sessionIds: ['session-1'] },
@@ -409,7 +409,7 @@ describe('creating a share', () => {
   })
 
   it('refuses a share whose primary source belongs to no workspace', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.workspaces.mockReturnValue([{ id: 'workspace-1', sessionIds: ['session-2'] }])
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-2'] }))
@@ -418,7 +418,7 @@ describe('creating a share', () => {
   })
 
   it('refuses a share that lists no source Session', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionIds: [] }))
     h.workspaces.mockReturnValue([{ id: 'workspace-1', sessionIds: ['session-2'] }])
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-2'] }))
@@ -427,7 +427,7 @@ describe('creating a share', () => {
   })
 
   it('refuses a Session that belongs to no workspace', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.workspaces.mockReturnValue([{ id: 'workspace-1', sessionIds: ['session-1'] }])
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-9'] }))
@@ -436,7 +436,7 @@ describe('creating a share', () => {
   })
 
   it('refuses to add when the host cannot resolve workspaces', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.workspaces.mockReturnValue(undefined)
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-2'] }))
@@ -445,7 +445,7 @@ describe('creating a share', () => {
   })
 
   it('refuses to add while the stored sources already span workspaces', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionIds: ['session-1', 'session-2'] }))
     h.workspaces.mockReturnValue([
       { id: 'workspace-1', sessionIds: ['session-1', 'session-3'] },
@@ -457,7 +457,7 @@ describe('creating a share', () => {
   })
 
   it('is idempotent when every named Session is already served', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     await expect(h.operations.addSessions({ shareId: 'share-1', sessionIds: ['session-1'] }))
       .resolves.toEqual({ shareId: 'share-1', sessionIds: ['session-1'] })
@@ -466,7 +466,7 @@ describe('creating a share', () => {
   })
 
   it('refuses an unknown share or an empty source list', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.addSessions({ shareId: 'missing', sessionIds: ['session-2'] }))
       .rejects.toMatchObject({ code: 'liveshareShares/share-not-found' })
     h.ownerShares.set('share-1', storedShare())
@@ -480,7 +480,7 @@ describe('creating a share', () => {
   })
 
   it('restores the record when an addition cannot be written', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare()
     h.ownerShares.set(share.shareId, share)
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
@@ -491,7 +491,7 @@ describe('creating a share', () => {
   })
 
   it('falls back to the session id and open/view defaults', async () => {
-    const h = harness()
+    const h = komova()
     const created = await h.operations.create({ sessionId: 'session-2', sessionTitle: '' })
     const stored = h.ownerShares.get(created.shareId)
     expect(stored).toMatchObject({ sessionTitle: 'session-2', accessMode: 'open', sessionMode: 'view', allowsFork: false })
@@ -500,14 +500,14 @@ describe('creating a share', () => {
   })
 
   it('refuses a share with no Session id', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.create({ sessionId: '' }))
       .rejects.toMatchObject({ code: 'liveshareShares/missing-session-id' })
     expect(h.tunnel.send).not.toHaveBeenCalled()
   })
 
   it('refuses a Relay that cannot bind owner identity', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.credentialForRelay.mockReturnValue(undefined)
     h.tunnel.ownerIdentityStatus.mockReturnValue({ state: 'relay-unsupported', relay: RELAY })
     await expect(h.operations.create({ sessionId: 'session-1' }))
@@ -515,7 +515,7 @@ describe('creating a share', () => {
   })
 
   it('asks for owner login before it asks the Relay to register', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.credentialForRelay.mockReturnValue(undefined)
     h.tunnel.ownerIdentityStatus.mockReturnValue({ state: 'missing', relay: RELAY })
     await expect(h.operations.create({ sessionId: 'session-1' }))
@@ -524,7 +524,7 @@ describe('creating a share', () => {
   })
 
   it('refuses lifetimes outside the owner-controlled range', async () => {
-    const h = harness()
+    const h = komova()
     for (const ttlMinutes of [0, -1, 1.5, 7 * 24 * 60 + 1]) {
       await expect(h.operations.create({ sessionId: 'session-1', ttlMinutes }))
         .rejects.toMatchObject({ code: 'liveshareShares/invalid-ttl' })
@@ -533,7 +533,7 @@ describe('creating a share', () => {
   })
 
   it('removes the worker registration when the Relay never settles it', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.waitForShare.mockResolvedValue({ ok: false, error: 'relay down' })
     await expect(h.operations.create({ sessionId: 'session-1' }))
       .rejects.toMatchObject({ code: 'liveshareShares/relay-unavailable', details: { relay: RELAY, reason: 'relay down' } })
@@ -542,14 +542,14 @@ describe('creating a share', () => {
   })
 
   it('reports an unexplained settlement failure without a reason field', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.waitForShare.mockResolvedValue({ ok: false })
     await expect(h.operations.create({ sessionId: 'session-1' }))
       .rejects.toMatchObject({ code: 'liveshareShares/relay-unavailable', details: { relay: RELAY } })
   })
 
   it('rolls the registration back when the owner state cannot be written', async () => {
-    const h = harness()
+    const h = komova()
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
     await expect(h.operations.create({ sessionId: 'session-1' }))
       .rejects.toMatchObject({ code: 'liveshareShares/owner-state-unavailable' })
@@ -562,7 +562,7 @@ describe('creating a share', () => {
 
 describe('changing the primary Session', () => {
   it('moves one source first, persists only that change, and re-registers the same share', async () => {
-    const h = harness()
+    const h = komova()
     const original = storedShare({
       sessionIds: ['session-1', 'session-2', 'session-3'],
       accessMode: 'selected',
@@ -602,7 +602,7 @@ describe('changing the primary Session', () => {
   })
 
   it('is idempotent for the current primary and refuses unusable requests', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ sessionIds: ['session-1', 'session-2'] })
     h.ownerShares.set(share.shareId, share)
 
@@ -628,7 +628,7 @@ describe('changing the primary Session', () => {
   })
 
   it('restores the previous primary and skips registration when the state cannot be written', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ sessionIds: ['session-1', 'session-2'] })
     h.ownerShares.set(share.shareId, share)
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
@@ -641,7 +641,7 @@ describe('changing the primary Session', () => {
   })
 
   it('re-registers the stored ACL instead of deployment defaults', async () => {
-    const h = harness({ allowedSubjectIds: ['deployment'] })
+    const h = komova({ allowedSubjectIds: ['deployment'] })
     const share = storedShare({ sessionIds: ['session-1', 'session-2'], allowedSubjectIds: ['alice'] })
     h.ownerShares.set(share.shareId, share)
     h.tunnel.shareSpec.mockReturnValueOnce({
@@ -659,7 +659,7 @@ describe('changing the primary Session', () => {
 
 describe('removing source Sessions', () => {
   it('removes a later source, preserves share settings, and revokes its local access', async () => {
-    const h = harness()
+    const h = komova()
     const original = storedShare({
       sessionIds: ['session-1', 'session-2', 'session-3'],
       accessMode: 'selected',
@@ -697,7 +697,7 @@ describe('removing source Sessions', () => {
   })
 
   it('promotes the next source when the primary is removed and re-registers the same share', async () => {
-    const h = harness()
+    const h = komova()
     const original = storedShare({ sessionIds: ['session-1', 'session-2'] })
     h.ownerShares.set(original.shareId, original)
 
@@ -714,7 +714,7 @@ describe('removing source Sessions', () => {
   })
 
   it('ignores unserved ids and refuses requests that would leave no source', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ sessionIds: ['session-1', 'session-2'] })
     h.ownerShares.set(share.shareId, share)
 
@@ -739,7 +739,7 @@ describe('removing source Sessions', () => {
   })
 
   it('restores the record and skips revocation when the state cannot be written', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({ sessionIds: ['session-1', 'session-2'] })
     h.ownerShares.set(share.shareId, share)
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
@@ -757,7 +757,7 @@ describe('removing source Sessions', () => {
 
 describe('listing shares', () => {
   it('reconciles, flushes, reads each authority, and reports stored fields', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare({
       access: {
         mode: 'approval', selected: [], deploymentAllowedSubjectIds: ['dep'], shareAllowedSubjectIds: ['dep'],
@@ -783,7 +783,7 @@ describe('listing shares', () => {
   })
 
   it('omits optional fields a share does not carry', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('bare', storedShare({ shareId: 'bare' }))
     const listed = await h.operations.list()
     expect(listed.shares[0]).not.toHaveProperty('expiresAt')
@@ -792,7 +792,7 @@ describe('listing shares', () => {
   })
 
   it('drops a share whose record disappeared while its authority was read', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('gone', storedShare({ shareId: 'gone' }))
     h.relay.readRelayAuthority.mockImplementation(async () => {
       h.ownerShares.delete('gone')
@@ -802,7 +802,7 @@ describe('listing shares', () => {
   })
 
   it('persists the records Relay authority changed and reports a failed write', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.relay.readRelayAuthority.mockImplementation(async () => {
       h.ownerShares.set('share-1', storedShare({ sessionTitle: 'Renamed' }))
@@ -818,7 +818,7 @@ describe('listing shares', () => {
 
 describe('stopping a share', () => {
   it('revokes every local owner of the share before deleting its Relay row', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare()
     h.ownerShares.set(share.shareId, share)
     await expect(h.operations.stop({ shareId: share.shareId })).resolves.toEqual({ ok: true })
@@ -836,13 +836,13 @@ describe('stopping a share', () => {
   })
 
   it('refuses an unknown share', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.stop({ shareId: 'absent' }))
       .rejects.toMatchObject({ code: 'liveshareShares/share-not-found', details: { shareId: 'absent' } })
   })
 
   it('keeps a pending removal when the Relay row cannot be deleted', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.tunnel.deleteRelayRow.mockResolvedValue(false)
     await expect(h.operations.stop({ shareId: 'share-1' })).resolves.toEqual({ ok: true, relay: 'unreachable' })
@@ -852,7 +852,7 @@ describe('stopping a share', () => {
   })
 
   it('reports a failed write before and after the Relay row decision', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
     await expect(h.operations.stop({ shareId: 'share-1' }))
@@ -870,7 +870,7 @@ describe('stopping a share', () => {
 
 describe('updating share permissions', () => {
   it('re-registers a changed tier and re-installs the access layer', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionMode: 'write' }))
     await expect(h.operations.updatePermissions({ shareId: 'share-1', sessionMode: 'view', allowsFork: true }))
       .resolves.toMatchObject({ shareId: 'share-1', sessionMode: 'view', allowsFork: true })
@@ -883,7 +883,7 @@ describe('updating share permissions', () => {
   })
 
   it('keeps the stored value for a switch the request omits', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionMode: 'write', allowsFork: true }))
     await expect(h.operations.updatePermissions({ shareId: 'share-1', allowsFork: false }))
       .resolves.toMatchObject({ shareId: 'share-1', sessionMode: 'write', allowsFork: false })
@@ -891,7 +891,7 @@ describe('updating share permissions', () => {
   })
 
   it('reinstalls a missing layer when the requested permissions are already stored', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.sourceConfined.mockReturnValue(false)
     await expect(h.operations.updatePermissions({ shareId: 'share-1', sessionMode: 'view' }))
@@ -906,7 +906,7 @@ describe('updating share permissions', () => {
   })
 
   it('updates the lifetime without changing the stored link scope', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     await expect(h.operations.updatePermissions({ shareId: 'share-1', ttlMinutes: 10 }))
       .resolves.toMatchObject({ shareId: 'share-1', sessionMode: 'view', allowsFork: false })
@@ -919,7 +919,7 @@ describe('updating share permissions', () => {
   })
 
   it('returns the current deadline when the request repeats stored state', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ expiresAt: '2026-10-30T00:00:00.000Z' }))
     h.sourceConfined.mockReturnValue(true)
     await expect(h.operations.updatePermissions({ shareId: 'share-1', sessionMode: 'view' }))
@@ -927,7 +927,7 @@ describe('updating share permissions', () => {
   })
 
   it('clears the stored lifetime', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ expiresAt: '2026-10-30T00:00:00.000Z' }))
     await expect(h.operations.updatePermissions({ shareId: 'share-1', ttlMinutes: null }))
       .resolves.toMatchObject({ shareId: 'share-1', sessionMode: 'view', allowsFork: false })
@@ -935,7 +935,7 @@ describe('updating share permissions', () => {
   })
 
   it('refuses an invalid lifetime', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     for (const ttlMinutes of [0, -1, 1.5, 7 * 24 * 60 + 1]) {
       await expect(h.operations.updatePermissions({ shareId: 'share-1', ttlMinutes }))
@@ -944,7 +944,7 @@ describe('updating share permissions', () => {
   })
 
   it('refuses malformed, incomplete, and unknown updates', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.updatePermissions({ shareId: '' }))
       .rejects.toMatchObject({ code: 'liveshareShares/missing-share-id' })
     await expect(h.operations.updatePermissions({ shareId: 'share-1' }))
@@ -954,7 +954,7 @@ describe('updating share permissions', () => {
   })
 
   it('restores the previous record when the write fails', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare()
     h.ownerShares.set(share.shareId, share)
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
@@ -969,7 +969,7 @@ describe('setting viewer plugin policies', () => {
   const offers = [{ plugin: 'files', endpoints: ['files/list', 'files/read'] }]
 
   it('stores the policies the catalog offers and reports them', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.offeredEndpoints.mockReturnValue(offers)
     await expect(h.operations.setCapabilities({
@@ -990,7 +990,7 @@ describe('setting viewer plugin policies', () => {
   })
 
   it('clears an omitted selection from the record', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ viewerPlugins: [{ plugin: 'files', mode: 'all' }] }))
     h.offeredEndpoints.mockReturnValue(offers)
     await expect(h.operations.setCapabilities({ shareId: 'share-1', viewerPlugins: [] }))
@@ -999,7 +999,7 @@ describe('setting viewer plugin policies', () => {
   })
 
   it('accepts the three modes and refuses malformed, unknown, and unoffered entries', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.offeredEndpoints.mockReturnValue(offers)
     await expect(h.operations.setCapabilities({
@@ -1026,7 +1026,7 @@ describe('setting viewer plugin policies', () => {
   })
 
   it('sets global access without a per-plugin selection', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ viewerPlugins: [{ plugin: 'files', mode: 'all' }] }))
     h.offeredEndpoints.mockReturnValue(offers)
     await expect(h.operations.setCapabilities({ shareId: 'share-1', viewerPluginAccess: 'all' }))
@@ -1037,19 +1037,19 @@ describe('setting viewer plugin policies', () => {
   })
 
   it('derives custom or none from an older record without a global switch', async () => {
-    const withPlugins = harness()
+    const withPlugins = komova()
     withPlugins.ownerShares.set('share-1', storedShare({ viewerPlugins: [{ plugin: 'files', mode: 'all' }] }))
     withPlugins.offeredEndpoints.mockReturnValue(offers)
     await expect(withPlugins.operations.setCapabilities({ shareId: 'share-1' }))
       .resolves.toMatchObject({ viewerPluginAccess: 'custom' })
-    const withoutPlugins = harness()
+    const withoutPlugins = komova()
     withoutPlugins.ownerShares.set('share-1', storedShare())
     await expect(withoutPlugins.operations.setCapabilities({ shareId: 'share-1' }))
       .resolves.toMatchObject({ viewerPluginAccess: 'none' })
   })
 
   it('restores the previous selection when the write fails', async () => {
-    const h = harness()
+    const h = komova()
     const share = storedShare()
     h.ownerShares.set(share.shareId, share)
     h.offeredEndpoints.mockReturnValue(offers)
@@ -1064,7 +1064,7 @@ describe('setting viewer plugin policies', () => {
 
 describe('Relay selection and identity', () => {
   it('selects a normalized override, bumps the revision, and persists', async () => {
-    const h = harness()
+    const h = komova()
     await h.operations.setRelay({ relayUrl: '  https://other.example.test/base/  ' })
     expect(h.selectRelayAddress).toHaveBeenCalledWith('https://other.example.test/base')
     expect(h.bumpRelayRevision).toHaveBeenCalledTimes(1)
@@ -1072,7 +1072,7 @@ describe('Relay selection and identity', () => {
   })
 
   it('clears the saved address for null or blank input', async () => {
-    const h = harness()
+    const h = komova()
     await h.operations.setRelay({ relayUrl: null })
     expect(h.selectRelayAddress).toHaveBeenLastCalledWith(undefined)
     // Clearing returns the host to no address, which is a change from the one it had.
@@ -1084,7 +1084,7 @@ describe('Relay selection and identity', () => {
   })
 
   it('refuses to publish, ask about an identity, or probe before an address is saved', async () => {
-    const h = harness()
+    const h = komova()
     await h.operations.setRelay({ relayUrl: null })
 
     await expect(h.operations.create({ sessionId: 'session-1' }))
@@ -1103,7 +1103,7 @@ describe('Relay selection and identity', () => {
   })
 
   it('refuses an unusable address and reports a failed write', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.setRelay({ relayUrl: 'not a url' }))
       .rejects.toMatchObject({ code: 'liveshareShares/invalid-relay-url' })
     h.persistOwnerState.mockRejectedValue(new Error('disk full'))
@@ -1112,7 +1112,7 @@ describe('Relay selection and identity', () => {
   })
 
   it('probes an unprobed address before reporting identity', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.ownerIdentityStatus.mockReturnValue({ state: 'verified', relay: RELAY, subjectId: 'owner' })
     await expect(h.operations.identity({})).resolves.toEqual({ state: 'verified', relay: RELAY, subjectId: 'owner' })
     expect(h.tunnel.probeRelayCredentialSupport).toHaveBeenCalledWith(RELAY)
@@ -1123,7 +1123,7 @@ describe('Relay selection and identity', () => {
   })
 
   it('re-probes a stale credential so the Relay can extend its horizon', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.factsFor.mockReturnValue({ supportsCredentials: true })
     h.storedCredential.mockReturnValue({
       relay: RELAY, credential: 'stale-credential', expiresAt: '2020-01-01T00:00:00.000Z',
@@ -1134,13 +1134,13 @@ describe('Relay selection and identity', () => {
   })
 
   it('refuses an unusable identity address', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.identity({ relay: 'not a url' }))
       .rejects.toMatchObject({ code: 'liveshareShares/invalid-relay', details: { relay: 'not a url' } })
   })
 
   it('reports the live offer list and Relay state', () => {
-    const h = harness()
+    const h = komova()
     h.offeredCapabilities.mockReturnValue([{ plugin: 'files', readable: ['files/read'], writable: [] }])
     expect(h.operations.capabilities()).toEqual({ capabilities: [{ plugin: 'files', readable: ['files/read'], writable: [] }] })
     expect(h.operations.relay()).toEqual({ override: RELAY, effective: RELAY })
@@ -1155,7 +1155,7 @@ describe('reading the Relay audit trail', () => {
   }
 
   it('forwards the Relay answer with the share identity and token', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(share.shareId, share)
     respond(JSON.stringify({
       events: [
@@ -1177,7 +1177,7 @@ describe('reading the Relay audit trail', () => {
   })
 
   it('refuses an unknown share before reaching the Relay', async () => {
-    const h = harness()
+    const h = komova()
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     await expect(h.operations.audit({ shareId: 'absent' }))
@@ -1186,7 +1186,7 @@ describe('reading the Relay audit trail', () => {
   })
 
   it('reports a Relay refusal with its status, content type, and body', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(share.shareId, share)
     respond('{"error":"forbidden"}', { status: 403, headers: { 'content-type': 'text/plain' } })
     await expect(h.operations.audit({ shareId: share.shareId })).rejects.toMatchObject({
@@ -1196,7 +1196,7 @@ describe('reading the Relay audit trail', () => {
   })
 
   it('reports an unavailable audit for a successful answer it cannot parse', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(share.shareId, share)
     for (const body of [
       '', 'not json', '{}', '{"events":[{"id":"e1"}]}',
@@ -1214,7 +1214,7 @@ describe('reading the Relay audit trail', () => {
   })
 
   it('falls back to JSON as the media type when the Relay states none', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(share.shareId, share)
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new TextEncoder().encode('not json'))))
     await expect(h.operations.audit({ shareId: share.shareId })).rejects.toMatchObject({
@@ -1224,7 +1224,7 @@ describe('reading the Relay audit trail', () => {
   })
 
   it('reports the Relay as unavailable when the read throws', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set(share.shareId, share)
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
     await expect(h.operations.audit({ shareId: share.shareId })).rejects.toMatchObject({
@@ -1236,14 +1236,14 @@ describe('reading the Relay audit trail', () => {
 
 describe('Relay checks', () => {
   it('flushes owed deletions and probes the effective Relay anonymously', async () => {
-    const h = harness()
+    const h = komova()
     await h.operations.testRelay()
     expect(h.tunnel.flushPendingRemovals).toHaveBeenCalledTimes(1)
     expect(h.tunnel.probeRelayConnectivity).toHaveBeenCalledWith(RELAY)
   })
 
   it('reports the owner login it still owes before publishing a probe share', async () => {
-    const h = harness()
+    const h = komova()
     h.tunnel.credentialForRelay.mockReturnValue(undefined)
     await expect(h.operations.testPublish({ sessionId: 'session-1' })).resolves.toMatchObject({
       // oxlint-disable-next-line typescript/no-unsafe-assignment -- typed test doubles and mock calls.
@@ -1253,13 +1253,13 @@ describe('Relay checks', () => {
   })
 
   it('refuses a publish check with no Session id', async () => {
-    const h = harness()
+    const h = komova()
     await expect(h.operations.testPublish({ sessionId: '' }))
       .rejects.toMatchObject({ code: 'liveshareShares/missing-session-id' })
   })
 
   it('asks the publish check with the real credential and identity row', async () => {
-    const h = harness()
+    const h = komova()
     h.storedCredential.mockReturnValue({ relay: RELAY, credential: 'owner-credential' })
     h.tunnel.probeRelayPublish.mockResolvedValue({ ok: true, blocking: false })
     await expect(h.operations.testPublish({ sessionId: 'session-1' })).resolves.toEqual({ ok: true, blocking: false })
@@ -1271,7 +1271,7 @@ describe('Relay checks', () => {
   })
 
   it('probes with the gateway token of the share that already serves the Session', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ gatewayToken: 'published-token' }))
     await h.operations.testPublish({ sessionId: 'session-1' })
     // The Relay compares the digest against the token of the share it holds for this Session, so a
@@ -1280,7 +1280,7 @@ describe('Relay checks', () => {
   })
 
   it('draws a fresh gateway token for a Session published at another address', async () => {
-    const h = harness()
+    const h = komova()
     const other = 'https://other.example.test/liveshare'
     h.ownerShares.set('share-1', storedShare({ gatewayToken: 'other-relay-token', relay: other }))
     // The address in force is the one the Relay is asked about, and a share at another one carries a
@@ -1293,7 +1293,7 @@ describe('Relay checks', () => {
   })
 
   it('draws a fresh gateway token for a Session that only joins another share as a later source', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare({ sessionIds: ['session-2', 'session-1'], gatewayToken: 'relay-token-share-1' }))
     // The Relay looks a share up by its primary Session, so a share this Session merely joins is not
     // the row the check is compared against.
@@ -1305,7 +1305,7 @@ describe('Relay checks', () => {
 
 describe('reading the owner identity without the state', () => {
   it('reports what this host holds without asking the Relay for support', async () => {
-    const h = harness()
+    const h = komova()
     h.holdOwnerState(true)
     // The credential it reports is the one a login commits here; the probe would ask the holder's
     // Relay on this host's behalf, and the owner-state-held case refuses the actions that read it.
@@ -1318,7 +1318,7 @@ describe('reading the owner identity without the state', () => {
 
 describe('a state another live host owns', () => {
   it('refuses every write and still lists what is shared', async () => {
-    const h = harness()
+    const h = komova()
     h.ownerShares.set('share-1', storedShare())
     h.holdOwnerState(true)
 

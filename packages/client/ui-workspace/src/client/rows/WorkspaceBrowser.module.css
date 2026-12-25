@@ -35,11 +35,11 @@
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   padding: 0;
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* The action cluster animates its width and the search pill rounds its corners,
@@ -48,14 +48,14 @@
 .headerActionList button:focus-visible,
 .searchButton:focus-visible,
 .clearButton:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
 @media (hover: hover) {
   .iconButton:hover,
   .headerActionList button:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -74,12 +74,12 @@
   justify-content: flex-end;
   gap: 4px;
   height: var(--workspace-toolbar-height);
-  padding-left: var(--dsh-sidebar-row-padding);
+  padding-left: var(--kmv-sidebar-row-padding);
   margin-bottom: var(--workspace-toolbar-gap);
   box-sizing: border-box;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .root:not(.rail) .sectionHeader.searchSpacingMotion {
@@ -202,10 +202,10 @@
   padding: 0;
   box-sizing: border-box;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
   cursor: text;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   overflow: hidden;
   transition:
     width 180ms var(--ds-ease-in-out),
@@ -216,7 +216,7 @@
 
 .root:not(.rail) .sectionHeader:has(.searchExpanded) {
   margin-right: 0;
-  padding-inline: calc(var(--dsh-sidebar-paint-inset) + 1px);
+  padding-inline: calc(var(--kmv-sidebar-paint-inset) + 1px);
   gap: 0;
 }
 
@@ -229,10 +229,10 @@
   height: 32px;
   margin-inline: 0;
   padding: 0 4px 0 0;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .searchButton {
@@ -243,7 +243,7 @@
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   padding: 0;
   background: transparent;
   cursor: pointer;
@@ -257,7 +257,7 @@
 
 @media (hover: hover) {
   .searchButton:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 
   .searchExpanded .searchButton:hover {
@@ -276,7 +276,7 @@
   pointer-events: none;
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   transition: opacity 120ms var(--ds-ease-in-out);
 }
 
@@ -287,7 +287,7 @@
 }
 
 .searchInput::placeholder {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .clearButton {
@@ -298,16 +298,16 @@
   width: 24px;
   height: 24px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   padding: 0;
   background: transparent;
   cursor: pointer;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 @media (hover: hover) {
   .clearButton:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -330,8 +330,8 @@
   width: 36px;
   height: 36px;
   /* Rail hovers share the shell rail's 12px rounding. */
-  border-radius: var(--dsw-radius-md);
-  color: var(--dsw-alias-label-primary);
+  border-radius: var(--kmw-radius-md);
+  color: var(--kmw-alias-label-primary);
 }
 
 .rail .search {
@@ -342,7 +342,7 @@
   gap: 0;
   /* The collapsed search frame clips its button's hover, so it must carry the
      rail's 12px rounding itself. */
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   border-color: transparent;
   background: transparent;
 }
@@ -350,13 +350,13 @@
 .rail .searchButton {
   width: 36px;
   height: 36px;
-  border-radius: var(--dsw-radius-md);
-  color: var(--dsw-alias-label-primary);
+  border-radius: var(--kmw-radius-md);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .rail .searchButton:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -377,9 +377,9 @@
 .root:not(.rail) .listArea {
   display: block;
   margin-left: -4px;
-  margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
+  margin-right: calc(2px - var(--kmv-sidebar-inline-padding));
   padding-left: 4px;
-  padding-right: calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px);
+  padding-right: calc(var(--kmv-sidebar-inline-padding) - var(--kmv-scrollbar-width) - 2px);
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -430,7 +430,7 @@
   padding: 10px 12px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* Pending content search: skeleton rows on searchResultRow metrics — a round
@@ -441,10 +441,10 @@
   /* Top alignment lines the 16px dot up with the equally tall title bar;
      the paddings center the 35px content in the 48px row. */
   align-items: flex-start;
-  gap: var(--dsh-sidebar-label-gap);
+  gap: var(--kmv-sidebar-label-gap);
   box-sizing: border-box;
   min-height: 48px;
-  padding: 6px var(--dsh-sidebar-row-padding) 7px;
+  padding: 6px var(--kmv-sidebar-row-padding) 7px;
 }
 
 .skeletonDot {
@@ -465,14 +465,14 @@
 
 .skeletonDot,
 .skeletonBar {
-  background: var(--dsw-alias-bg-skeleton);
+  background: var(--kmw-alias-bg-skeleton);
   animation: search-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
 }
 
 .skeletonBar {
   width: 65%;
   height: 16px;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
 }
 
 .skeletonBarWide {
@@ -508,17 +508,17 @@
     linear-gradient(
       55deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 0 / 5px 7px no-repeat,
     linear-gradient(
       125deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 5px / 5px 7px no-repeat,
     linear-gradient(
-      var(--dsw-alias-state-business-primary) 0 0
+      var(--kmw-alias-state-business-primary) 0 0
     ) 4px 5px / calc(100% - 4px) 2px no-repeat;
   pointer-events: none;
 }
@@ -545,13 +545,13 @@
   width: 100%;
   height: 28px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
-  padding: 0 var(--dsh-sidebar-row-padding) 0 calc(var(--dsh-sidebar-row-padding) + 16px + var(--dsh-sidebar-label-gap) + var(--dsh-workspace-indent, 0px));
+  border-radius: var(--kmw-radius-sm);
+  padding: 0 var(--kmv-sidebar-row-padding) 0 calc(var(--kmv-sidebar-row-padding) + 16px + var(--kmv-sidebar-label-gap) + var(--kmv-workspace-indent, 0px));
   background: transparent;
   cursor: pointer;
   text-align: left;
   font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .groupSection > .sessionOverflowButton {
@@ -561,13 +561,13 @@
 @media (hover: hover) {
   .sessionOverflowButton:hover {
     background: transparent;
-    color: var(--dsw-alias-label-secondary);
+    color: var(--kmw-alias-label-secondary);
   }
 }
 
 .empty {
   padding: 16px 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 13px;
 }
 
@@ -578,14 +578,14 @@
   gap: 8px;
   margin-top: 80px;
   padding: 0 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 13px;
   line-height: 20px;
 }
 
 .emptyState > svg {
   margin-bottom: 4px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .emptyAction {
@@ -595,7 +595,7 @@
   cursor: pointer;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-link);
+  color: var(--kmw-alias-link);
 }
 
 /* Rename dialog form (same figma dialog family as the create modals). */
@@ -604,35 +604,35 @@
   width: 100%;
   height: 44px;
   padding: 7px 14px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-lg);
   outline: none;
   background: transparent;
   font-size: 14px;
   font-weight: 400;
   line-height: 22px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .renameInput:disabled {
-  color: var(--dsw-alias-label-dimmed);
+  color: var(--kmw-alias-label-dimmed);
 }
 
 .renameError {
   margin-top: 8px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .deleteAction:not(:disabled) {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .deleteStatus {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* The stop-and-archive dialog's list of work that will be stopped. */
@@ -641,7 +641,7 @@
   padding-left: 18px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .archiveActivity li {

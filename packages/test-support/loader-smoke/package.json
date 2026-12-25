@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-loader-smoke",
-  "description": "Shared subprocess and direct-agent harness for keyless real-Loader example smoke tests",
+  "name": "@komova/kmv-loader-smoke",
+  "description": "Shared subprocess and direct-agent app for keyless real-Loader example smoke tests",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/test-support/loader-smoke"
   },
   "type": "module",
@@ -34,20 +34,20 @@
     "tsx": "^4.23.13"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-http-proxy": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-http-proxy": "workspace:*"
   }
 }

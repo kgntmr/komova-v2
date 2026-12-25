@@ -1,26 +1,26 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
-import { Context } from '@deepseek-ai/cordis'
-import AttachmentStore, { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { type ToolCallId, LlmAdapter, LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { PostToolDecision } from '@deepseek-ai/dsh-tools'
-import { McpToolRegistrationError, publicToolName, syncTools, type ToolBridgeOptions } from '@deepseek-ai/dsh-mcp-client/src/tools.ts'
-import { McpStatusCell } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
+import { Context } from '@komova/cordis'
+import AttachmentStore, { AttachmentError } from '@komova/kmv-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@komova/kmv-attachment'
+import { type ToolCallId, LlmAdapter, LlmRuntime } from '@komova/kmv-llm'
+import type { ContentBlock } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import type { JsonValue } from '@komova/kmv-util-values'
+import type { PostToolDecision } from '@komova/kmv-tools'
+import { McpToolRegistrationError, publicToolName, syncTools, type ToolBridgeOptions } from '@komova/kmv-mcp-client/src/tools.ts'
+import { McpStatusCell } from '@komova/kmv-mcp-client/src/status.ts'
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv'
-import { createTransport } from '@deepseek-ai/dsh-mcp-client/src/transport.ts'
-import { Config } from '@deepseek-ai/dsh-mcp-client'
+import { createTransport } from '@komova/kmv-mcp-client/src/transport.ts'
+import { Config } from '@komova/kmv-mcp-client'
 
 const testToolSignal = new AbortController().signal
 
@@ -58,7 +58,7 @@ function createMockClient(tools: MockTool[], callResult: MockCallResult = { cont
   }
 }
 
-// ---- Test harness helper ----
+// ---- Test rig helper ----
 
 async function mountRegistry(): Promise<Context> {
   const ctx = new Context()

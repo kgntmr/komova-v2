@@ -3,7 +3,7 @@ description: "Scriptable Messages-compatible fault server for testing LLM adapte
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-llm-mock-server
+# @komova/kmv-llm-mock-server
 
 English | [中文](README.zh.md)
 
@@ -44,7 +44,7 @@ Point the shipping DeepSeek adapter at the server; it sends requests to `/messag
 ```sh
 DEEPSEEK_BASE_URL=http://127.0.0.1:8000/v1 \
 DEEPSEEK_API_KEY=mock-key \
-pnpm dsh --profile headless "test provider recovery"
+pnpm kmv --profile headless "test provider recovery"
 ```
 
 The repository script writes JSONL to stdout: a `ready` record carries the `/v1` base URL and random seed, followed by request/result records that name both the scripted behavior and the concrete behavior selected. The package exposes no installable binary.
@@ -108,7 +108,7 @@ This section explains the design of the server; the observable behavior is fully
 
 ### Design
 
-The server is built on one rule: each accepted Messages request consumes exactly one behavior from an arrival-ordered FIFO cursor, and the server never retries or interprets harness policy. Validation happens before the cursor advances — only a `POST` whose path ends in `/v1/messages`, with a valid API key when one is configured and a parseable JSON body, consumes the script; everything else receives an ordinary 4xx. `random` entries resolve at request time through a seeded PRNG over the configured weights, so a run is reproducible from its printed seed.
+The server is built on one rule: each accepted Messages request consumes exactly one behavior from an arrival-ordered FIFO cursor, and the server never retries or interprets Komova policy. Validation happens before the cursor advances — only a `POST` whose path ends in `/v1/messages`, with a valid API key when one is configured and a parseable JSON body, consumes the script; everything else receives an ordinary 4xx. `random` entries resolve at request time through a seeded PRNG over the configured weights, so a run is reproducible from its printed seed.
 
 ### Source map
 
@@ -134,7 +134,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [LLM package](../../llm/llm/README.md) — the provider stream contract and retry policy this server exercises.
 - [llm-replay](../llm-replay/README.md) — the keyless counterpart that replays recorded success transcripts instead of faulting.
 - [Testing policy](../../../docs/testing.md) — the coverage tiers and recovery tests this server serves.
-- [Test-support group map](../README.md) — sibling harnesses and support packages.
+- [Test-support group map](../README.md) — sibling Komova instances and support packages.
 
 -----
 

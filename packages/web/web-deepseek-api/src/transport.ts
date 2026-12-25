@@ -2,20 +2,20 @@
  * Authentication and redirect-rejecting transport shared by the Search and
  * Fetch API providers in this package
  * ([rationale](../../../../.agents/notes/archived/feature/2026-10-15-deepseek-search-fetch-api.md)).
- * @module @deepseek-ai/dsh-web-deepseek-api/transport
+ * @module @komova/kmv-web-deepseek-api/transport
  */
-import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthorization } from '@deepseek-ai/dsh-deepseek-auth'
-import { WebError } from '@deepseek-ai/dsh-web'
+import type { KomovaAuthCandidate, KomovaAuthKind, KomovaAuthorization } from '@komova/kmv-komova-auth'
+import { WebError } from '@komova/kmv-web'
 
-const USER_AGENT = 'deepseek-harness/0.0.1'
+const USER_AGENT = 'komova/0.0.1'
 
 /** One credential an operation can send, bound to the endpoint it is sent to. */
 export type DeepSeekWebAuthSource =
   /**
-   * A credential kind `ctx.deepseekAuth` bound to the operation's endpoint. It answers presence and releases the
+   * A credential kind `ctx.komovaAuth` bound to the operation's endpoint. It answers presence and releases the
    * request headers per use; read failures reject.
    */
-  | DeepSeekAuthCandidate
+  | KomovaAuthCandidate
   /** A credential whose settings do not resolve; reaching it fails the operation with `WEB_PROVIDER_MISCONFIGURED`. */
   | {
     kind: 'misconfigured'
@@ -225,10 +225,10 @@ function requestSignal(signal: AbortSignal | undefined, revoked: AbortSignal | u
  * @param cause - what the interrupted fetch or body read threw.
  * @returns the provider failure, with sign-in guidance for an account credential.
  */
-function credentialWithdrawnError(kind: DeepSeekAuthKind, cause: unknown): WebError {
+function credentialWithdrawnError(kind: KomovaAuthKind, cause: unknown): WebError {
   return new WebError(
     kind === 'account'
-      ? 'The DeepSeek account signed out before this web request finished. Guide the user to sign in to DeepSeek again;'
+      ? 'The Komova account signed out before this web request finished. Guide the user to sign in to Komova again;'
         + ' the endpoint does not need changing.'
       : 'The credential this web request carried was withdrawn before the request finished. Guide the user to check that'
         + ' credential on the Models page.',
@@ -241,7 +241,7 @@ function credentialWithdrawnError(kind: DeepSeekAuthKind, cause: unknown): WebEr
 function accountRejectedError(message: string): WebError {
   return new WebError(
     `${message}\n\nDeepSeek rejected the account sign-in used for this web request. `
-    + 'Guide the user to sign in to DeepSeek again; the endpoint does not need changing.',
+    + 'Guide the user to sign in to Komova again; the endpoint does not need changing.',
     'WEB_PROVIDER_ERROR',
   )
 }
@@ -282,7 +282,7 @@ function searchEndpointError(
  * @throws {@link WebError} `WEB_PROVIDER_MISCONFIGURED` at a misconfigured source, `WEB_PROVIDER_ERROR` when a read
  *   fails, `WEB_ABORTED` on cancellation, and `WEB_PROVIDER_CREDENTIAL_MISSING` when no source is present.
  */
-async function authorize(auth: DeepSeekWebAuth, signal?: AbortSignal): Promise<DeepSeekAuthorization> {
+async function authorize(auth: DeepSeekWebAuth, signal?: AbortSignal): Promise<KomovaAuthorization> {
   throwIfSearchAborted(signal)
   for (const source of auth.sources) {
     throwIfSearchAborted(signal)

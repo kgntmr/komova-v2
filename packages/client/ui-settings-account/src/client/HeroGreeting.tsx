@@ -1,6 +1,6 @@
 /** Account layer of the blank-home headline: greets a signed-in account by the time of day in some appearances of its blank home. */
 import { useState } from 'react'
-import type { HocShare, HostObservable, InjectFace, PropsLocale, SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { HocShare, HostObservable, InjectFace, PropsLocale, SlotMap } from '@komova/kmv-client-ui-slots/client'
 import type { AccountSnapshot } from './AccountSection.tsx'
 import type { AccountKey } from './locales.ts'
 import css from './HeroGreeting.module.css'
@@ -17,7 +17,7 @@ type HeroGreetingProps = PropsLocale<'settings.account'> & InjectFace<HeroGreeti
   & HocShare<SlotMap['conversation.hero.headline']>
 
 /** Lines from 11:00 to 17:59; the minute a home appears in picks one, so each takes a third of daytime greetings. */
-const DAYTIME_GREETINGS: readonly AccountKey[] = ['greetingCreateToday', 'greetingDeepDive', 'greetingWelcomeBack']
+const DAYTIME_GREETINGS: readonly AccountKey[] = ['greetingCreateToday', 'greetingReady', 'greetingWelcomeBack']
 
 /**
  * Choose the greeting of a blank home. A home greets when the second it appeared in ends in 0, 1, or 2, so three of

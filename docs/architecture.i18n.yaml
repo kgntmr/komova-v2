@@ -2,36 +2,36 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/architecture.md
-/deepseek-harness-architecture:
-  en: 20678ed3f962afba
-  zh: 87a2b81675d93346
-/deepseek-harness-architecture/cordis:
-  en: da5060e577578ea7
-  zh: 2e77d570e32d8938
-/deepseek-harness-architecture/profiles-and-bundles:
-  en: 5015ed02ac269e3c
-  zh: 6329c2d0d4f3aeaf
-/deepseek-harness-architecture/application-launch:
-  en: 7f3826bb35c6db1f
-  zh: d6f618bef9f21a44
-/deepseek-harness-architecture/desktop-application:
-  en: 509f6420f69e3f35
-  zh: 25299e2af015c3ce
-/deepseek-harness-architecture/core-packages:
-  en: 085658309003d2c0
-  zh: 75aca89669eb91ed
-/deepseek-harness-architecture/events:
-  en: 71fd60b8d00a53e1
-  zh: ff581359bb555377
-/deepseek-harness-architecture/turn-flow:
-  en: 5a9881e4ebdb6d75
-  zh: d2759947e3edabe5
-/deepseek-harness-architecture/session-log:
-  en: 0b5bbfbc63b42ae7
-  zh: 90b66dbe831bb905
-/deepseek-harness-architecture/capability-seams:
-  en: 1d425c445bfcc931
-  zh: 834d486f88e68edf
-/deepseek-harness-architecture/where-new-behavior-goes:
-  en: 53630402495d7d49
-  zh: 52c13f09a8118cbe
+/komova-architecture:
+  en: e4a21622fee58c8b
+  zh: 11b48b3100f4ad17
+/komova-architecture/cordis:
+  en: d7e257c1bee0d4c7
+  zh: 7fba5ceeb8b215df
+/komova-architecture/profiles-and-bundles:
+  en: 13e33638b41d50e9
+  zh: cf7066790541247a
+/komova-architecture/application-launch:
+  en: 1a7b67d7a6416b6c
+  zh: 05e4fc5077c60760
+/komova-architecture/desktop-application:
+  en: a77ca1d4cbb3d20a
+  zh: 4d8f6d4c580d5ccc
+/komova-architecture/core-packages:
+  en: 497eacb1c0a4842e
+  zh: 03afd67d4ca468f6
+/komova-architecture/events:
+  en: 7281baef5306b137
+  zh: b7ced8c751a05b48
+/komova-architecture/turn-flow:
+  en: 87bdd8d409c3119b
+  zh: e0b7f6797da9d3c3
+/komova-architecture/session-log:
+  en: 612697d06c39a3dc
+  zh: 10cc1d77a9976e22
+/komova-architecture/capability-seams:
+  en: 1b5df0258802930d
+  zh: 16d6e7ee61830207
+/komova-architecture/where-new-behavior-goes:
+  en: 32bd051f4385f642
+  zh: c761643fe37d6329

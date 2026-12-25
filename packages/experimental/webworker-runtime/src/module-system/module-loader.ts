@@ -2,7 +2,7 @@
  * Resolves worker imports and createRequire calls through one absolute-path cache. The packer lowers
  * module bodies before deployment so runtime loading needs no JavaScript parser.
  * @see [Use this package](../../README.md#use-this-package)
- * @module @deepseek-ai/dsh-experimental-webworker-runtime/src/module-system/module-loader
+ * @module @komova/kmv-experimental-webworker-runtime/src/module-system/module-loader
  */
 import { createAlsRuntime, type AlsCausality, type AlsRuntime } from '../polyfill/async-context/als-runtime.ts'
 import { createCascadedLoader, type CascadedLoader } from '../node/internal_modules/esm-loader.ts'
@@ -131,7 +131,7 @@ export class WorkerModuleLoader {
 
   constructor(options: WorkerModuleLoaderOptions) {
     this.vfs = options.vfs
-    this.root = options.root ?? '/dsh'
+    this.root = options.root ?? '/kmv'
     // A Map, not the record itself: a specifier that names an Object prototype
     // member must miss the table the way any other unregistered name does.
     this.staticModules = new Map(Object.entries(options.staticModules))

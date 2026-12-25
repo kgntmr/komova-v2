@@ -2,24 +2,24 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/README.md
-/deepseek-ai-dsh:
-  en: ebdc75fa0da18801
-  zh: 5c6cd2554b8f8a98
-/deepseek-ai-dsh/entry-modes:
-  en: f27497a33325aad7
-  zh: 62fd75ae87f4528c
-/deepseek-ai-dsh/app-arguments:
-  en: cc03e6b75206661b
-  zh: 99e41f4143198352
-/deepseek-ai-dsh/profiles:
-  en: 410f74c29f15ba9c
-  zh: 7a84ab7a93b9d091
-/deepseek-ai-dsh/optional-overlays:
-  en: bedb55bd3a80599c
-  zh: a381da5cd5db885b
-/deepseek-ai-dsh/installed-payload:
+/komova-kmv:
+  en: 2be202af15c278c3
+  zh: 89cd4ef713b4da7b
+/komova-kmv/entry-modes:
+  en: 1a7daf508259fb79
+  zh: bd86b6d6820217ac
+/komova-kmv/app-arguments:
+  en: 96d9ffe096ec4c69
+  zh: f89e4040c29b249b
+/komova-kmv/profiles:
+  en: bbda46ab0fbc82ef
+  zh: ad4d297af4c7bae9
+/komova-kmv/optional-overlays:
+  en: 40669dc784e99dc8
+  zh: e0480f0ea20473b4
+/komova-kmv/installed-payload:
   en: c8f1ae2b3a9a1850
   zh: 924081b10f6bdc99
-/deepseek-ai-dsh/development:
-  en: 0a289c1235869927
-  zh: a1f473f70036ad37
+/komova-kmv/development:
+  en: accbbb245139e3f7
+  zh: 1d4c35de29f8fc58

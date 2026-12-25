@@ -4,8 +4,8 @@
  * across Core and Loader).
  */
 import { describe, expect, it, vi } from 'vitest'
-import { Context, getTraceable, Service, symbols } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
+import { Context, getTraceable, Service, symbols } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
 
 interface FooIntercept {
   tag?: string

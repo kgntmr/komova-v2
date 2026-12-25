@@ -6,26 +6,26 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: calc(28px + var(--dsh-content-font-delta, 0px));
-  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  width: calc(28px + var(--kmv-content-font-delta, 0px));
+  height: calc(28px + var(--kmv-content-font-delta, 0px));
   padding: 6px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
 .action svg {
   flex: none;
-  width: calc(16px + var(--dsh-content-font-delta, 0px));
-  height: calc(16px + var(--dsh-content-font-delta, 0px));
+  width: calc(16px + var(--kmv-content-font-delta, 0px));
+  height: calc(16px + var(--kmv-content-font-delta, 0px));
 }
 
 @media (hover: hover) {
   .action:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-secondary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-secondary);
   }
 }
 
@@ -37,7 +37,7 @@
 /* The waveform keeps the business color with and without hover, so a reading
    in progress is recognizable anywhere in the transcript. */
 .action[data-read-aloud='playing'] {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 .loading,
@@ -127,7 +127,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* The voice row follows the preference rows of the voice-input details: a 100px label column, then the field. */
@@ -141,7 +141,7 @@
 
 .voice select {
   min-width: 0;
-  border: 0.5px solid var(--dsw-alias-border-l1);
+  border: 0.5px solid var(--kmw-alias-border-l1);
   border-radius: 6px;
   padding: 6px 10px;
   background: transparent;
@@ -156,7 +156,7 @@
 
 .voiceError {
   grid-column: 2 / -1;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -165,12 +165,12 @@
   display: grid;
   gap: 4px;
   font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .link {
   justify-self: start;
-  color: var(--dsw-alias-link);
+  color: var(--kmw-alias-link);
   text-decoration: none;
 }
 

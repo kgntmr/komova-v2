@@ -6,7 +6,7 @@ English | [中文](2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.z
 
 ## Problem
 
-A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a DSH package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@deepseek-ai/dsh-base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and DSH still starts (#8476).
+A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a Komova package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@komova/kmv-base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and Komova still starts (#8476).
 
 A request reaches the interception with the row name and the importer, without the bundle that inserted the row. The computation of the resolution has that fact: every bundle layer in `profile.layers` holds its parsed patches and its own package directory, and the layers are ordered.
 
@@ -24,12 +24,12 @@ A row that a bundle inserts for a package it declares as its own dependency load
 
 - The resolution reads the parsed patch lists on the layers. It reads no patch file and applies no patch.
 - An agent preset lists its rows under `config.plugins`, so those rows belong to the bundle that inserts the preset. A member of a `plugins` list that is not a row adds nothing, and no other configuration key is read.
-- A row is a group when it carries the `group` marker or is named `cordis:group` or `@deepseek-ai/cordis-plugin-group`; the group plugin mounts its array configuration as rows either way.
+- A row is a group when it carries the `group` marker or is named `cordis:group` or `@komova/cordis-plugin-group`; the group plugin mounts its array configuration as rows either way.
 - A patch that targets a row by id inserts no row. Its `name` asserts the name of the target, and its `config` is not read.
 - A row name that is not a bare package name binds nothing: a path, a URL, a builtin, or a value that is not a string.
 - The profile's own patch file is not a bundle layer and binds nothing.
 
-The layers are read in `profile.layers` order, which is the `dsh.profile.bundles` order. For each name a layer inserts:
+The layers are read in `profile.layers` order, which is the `kmv.profile.bundles` order. For each name a layer inserts:
 
 | Case | Result |
 |---|---|
@@ -37,9 +37,9 @@ The layers are read in `profile.layers` order, which is the `dsh.profile.bundles
 | The bundle declares the name, and the name is not bound | The name is bound to this bundle's directory |
 | The bundle declares the name, and the name is bound to another bundle | The first binding stays. Bundles that declare the same range are taken to reach the same copy. When the ranges differ and the two bundles reach different real directories, one warning records the name, both bundles, both directories, and both versions; nothing throws |
 
-A dependency declaration states that the bundle chose the copy. A peer declaration states that the host supplies the package, which is how the [publishing guide](../../../../docs/user/develop/basic/publish.md) asks a plugin to declare DSH packages, and a bundle that inserts a Host row without declaring the package makes no statement. For those names the bundle's directory does not say which copy the row uses, so the row keeps the existing lookup.
+A dependency declaration states that the bundle chose the copy. A peer declaration states that the host supplies the package, which is how the [publishing guide](../../../../docs/user/develop/basic/publish.md) asks a plugin to declare Komova packages, and a bundle that inserts a Host row without declaring the package makes no statement. For those names the bundle's directory does not say which copy the row uses, so the row keeps the existing lookup.
 
-Binding looks no package up: it reads one manifest for each bundle layer. Only a name that two bundles bind with different declared ranges is resolved from both, to compare their copies. Warnings are recorded on `ProfileRuntimeResolution.bundlePluginWarnings`. Computing a resolution prints nothing; the `dsh` launcher prints them once per start through `reportBundlePluginWarnings`.
+Binding looks no package up: it reads one manifest for each bundle layer. Only a name that two bundles bind with different declared ranges is resolved from both, to compare their copies. Warnings are recorded on `ProfileRuntimeResolution.bundlePluginWarnings`. Computing a resolution prints nothing; the `kmv` launcher prints them once per start through `reportBundlePluginWarnings`.
 
 ### Matching
 
@@ -79,7 +79,7 @@ A recomputed resolution binds again. `publish()` compares `bundlePlugins` with t
 
 **Load the installation's package for every row whose package the installation ships.** A bundle that ships its own copy of such a package and lists it under `dependencies` would run its row from a copy its own imports do not receive.
 
-**Read installation bundles before profile bundles.** The binding would need to tell where each bundle comes from. `dsh.profile.bundles` lists the bundles of the installation first and appends a newly installed bundle, so the layer order gives the same result.
+**Read installation bundles before profile bundles.** The binding would need to tell where each bundle comes from. `kmv.profile.bundles` lists the bundles of the installation first and appends a newly installed bundle, so the layer order gives the same result.
 
 **Let a later layer replace the binding.** A third-party bundle listed last could replace the package of a built-in row by inserting a row of the same name, and #8476 would return in another form.
 

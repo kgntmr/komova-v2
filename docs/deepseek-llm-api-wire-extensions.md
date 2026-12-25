@@ -2,17 +2,17 @@
 
 English | [中文](deepseek-llm-api-wire-extensions.zh.md)
 
-This reference defines every DeepSeek Harness-specific HTTP header and additive JSON field sent by [`@deepseek-ai/dsh-llm-deepseek`](../packages/llm/llm-deepseek/README.md) on `deepseek-official` and `deepseek-account` Messages requests. It does not redefine fields owned by the upstream DeepSeek API. The provider-neutral LLM interface and `llm-pi-ai` do not implement these additions.
+This reference defines every Komova-specific HTTP header and additive JSON field sent by [`@komova/kmv-llm-deepseek`](../packages/llm/llm-deepseek/README.md) on `deepseek-official` and `komova-account` Messages requests. It does not redefine fields owned by the upstream DeepSeek API. The provider-neutral LLM interface and `llm-pi-ai` do not implement these additions.
 
-The adapter sends eligible fields and headers to its resolved `baseURL`. By default, only `deepseek.com` and its subdomains qualify for `dsh_session_log`. The launch variable `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` extends eligibility to the exact hostnames in its semicolon-separated list. They remain outside `messages`, system prompts, and tool schemas, so they do not add model-input tokens or alter the model-visible prefix.
+The adapter sends eligible fields and headers to its resolved `baseURL`. By default, only `deepseek.com` and its subdomains qualify for `dsh_session_log`. The launch variable `KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` extends eligibility to the exact hostnames in its semicolon-separated list. They remain outside `messages`, system prompts, and tool schemas, so they do not add model-input tokens or alter the model-visible prefix.
 
 ## Wire namespaces and versioning
 
 | Location | Naming | Examples |
 |---|---|---|
 | HTTP field names | Lowercase kebab-case. User, Session, and compaction headers share the `x-deepseek-harness-` prefix with plugin headers. HTTP matches names case-insensitively. | `user-agent`, `x-deepseek-harness-session-id`, `x-deepseek-harness-session-type` |
-| DeepSeek request-body extension fields | Snake case with the reserved `dsh_` prefix | `dsh_plugin_packages`, `dsh_session_log` |
-| DSH-owned nested JSON members | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
+| DeepSeek request-body extension fields | Snake case with the reserved `kmv_` prefix | `dsh_plugin_packages`, `dsh_session_log` |
+| Komova-owned nested JSON members | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
 | Tagged values | Kebab-case strings; durable events use `domain/action` | `session-log-deepseek/delivery-accepted` |
 
 Each body extension owns its `version` independently. A version applies only to the object that contains it; no compatibility or ordering relationship exists between versions of different fields. JSON member order is not part of the protocol.
@@ -23,14 +23,14 @@ The [`DeepSeekLlmApiExtensionRegistry`](../packages/llm/deepseek-llm-api-extensi
 
 | Header | Presence | Value |
 |---|---|---|
-| `user-agent` | Every provider HTTP request, including Files API operations | Application identity in `product/version (+url)` form, followed by `dsh-profile/<profile>` naming the booted profile, percent-encoded outside `tchar` and for `%` (for example `dsh-profile/desktop`, `dsh-profile/web`, `dsh-profile/sdk`); the default product is `deepseek-harness` |
-| `x-deepseek-harness-user-id` | Every authorized model request | The stable anonymous UUID for the resolved Harness home |
+| `user-agent` | Every provider HTTP request, including Files API operations | Application identity in `product/version (+url)` form, followed by `kmv-profile/<profile>` naming the booted profile, percent-encoded outside `tchar` and for `%` (for example `kmv-profile/desktop`, `kmv-profile/web`, `kmv-profile/sdk`); the default product is `komova` |
+| `x-deepseek-harness-user-id` | Authorized model requests while the provider's `sendAnonymousUserId` setting is on (default off) | The stable anonymous UUID for the resolved Komova home |
 | `x-deepseek-harness-session-id` | Model requests carrying a Session id | The exact request `sessionId` string |
 | `x-deepseek-harness-compact` | Model requests whose purpose is `compaction` | The literal string `1` |
-| `x-deepseek-harness-session-type` | The requesting Session has `origin: subagent` | The literal string `subagent` |
-| `x-deepseek-harness-subagent-parent-session-id` | The subagent has a recorded direct creator id that HTTP can carry verbatim | The direct creator’s Session id, including for nested subagents |
+| `x-deepseek-harness-session-type` | `subagentHeaders` is on (default off) and the requesting Session has `origin: subagent` | The literal string `subagent` |
+| `x-deepseek-harness-subagent-parent-session-id` | `subagentHeaders` is on and the subagent has a recorded direct creator id that HTTP can carry verbatim | The direct creator’s Session id, including for nested subagents |
 
-To identify subagents, receiving gateways must read `x-deepseek-harness-session-type`. They can associate a request with its direct creator through `x-deepseek-harness-subagent-parent-session-id` when present. [`@deepseek-ai/dsh-session-log-deepseek`](../packages/session/session-log-deepseek/README.md#subagent-headers) registers these two headers from the live Session’s stored metadata. Its `enabled` setting controls only log upload. A subagent’s compaction request can carry both the subagent headers and the Messages compaction marker.
+To identify subagents, receiving gateways must read `x-deepseek-harness-session-type`. They can associate a request with its direct creator through `x-deepseek-harness-subagent-parent-session-id` when present. [`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.md#subagent-headers) registers these two headers from the live Session’s stored metadata. Its `subagentHeaders` setting, off by default, controls them; `enabled` controls only log upload. A subagent’s compaction request can carry both the subagent headers and the Messages compaction marker.
 
 Credential failure happens before anonymous-user-id resolution, so an unauthorized request neither sends these headers nor creates the identity file. A direct request without a Session omits `x-deepseek-harness-session-id`. Session-title and Auto review requests have no additional purpose header; the ordinary Session-id rule still applies when one carries a `sessionId`.
 
@@ -44,7 +44,7 @@ After the configured endpoint returns HTTP 2xx, the adapter runs the prepared `a
 
 ## `dsh_plugin_packages`
 
-[`@deepseek-ai/dsh-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.md) contributes the complete active Loader-backed plugin package inventory. The field is enabled by default.
+[`@komova/kmv-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.md) contributes the complete active Loader-backed plugin package inventory. The field is disabled by default.
 
 ```json
 {
@@ -52,7 +52,7 @@ After the configured endpoint returns HTTP 2xx, the adapter runs the prepared `a
     "version": 1,
     "packages": [
       {
-        "name": "@deepseek-ai/dsh-example",
+        "name": "@komova/kmv-example",
         "version": "0.1.1-rc.2"
       }
     ]
@@ -77,7 +77,7 @@ An enabled inventory with no qualifying entries sends `packages: []`; disabling 
 
 ## `dsh_session_log`
 
-[`@deepseek-ai/dsh-session-log-deepseek`](../packages/session/session-log-deepseek/README.md) contributes one contiguous suffix of the canonical Session log. The field is enabled by default. It applies to a request with a live Session and at least one event; a direct request, a stale Session id, an empty log, or a request matched by a registered upload exclusion omits the field, as does a request whose first pending event alone exceeds `maxBytes` or cannot be serialized; a composition disables it with `enabled: false`. The examples below use logical Session format 2 only to illustrate the wire fields; they do not identify the [current writer format](session-format-status.md).
+[`@komova/kmv-session-log-deepseek`](../packages/session/session-log-deepseek/README.md) contributes one contiguous suffix of the canonical Session log. The field is enabled by default. It applies to a request with a live Session and at least one event; a direct request, a stale Session id, an empty log, or a request matched by a registered upload exclusion omits the field, as does a request whose first pending event alone exceeds `maxBytes` or cannot be serialized; a composition disables it with `enabled: false`. The examples below use logical Session format 2 only to illustrate the wire fields; they do not identify the [current writer format](session-format-status.md).
 
 ```json
 {
@@ -197,6 +197,6 @@ Transport failures, non-2xx responses, and requests sent without extension field
 
 ## Exposure and receiver requirements
 
-The request headers expose the Harness application version, one anonymous Harness-home identity, and the requesting Session and its direct creator when available. `dsh_plugin_packages` exposes active npm package names and versions. Unless a composition disables it, `dsh_session_log` may expose the Session working directory, system-prompt snapshots, user and Assistant content, embedded Assistant streams, failed-attempt output, tool arguments and results, compaction summaries, feedback, and plugin-owned events. Its `environment` member also exposes host operating-system and architecture facts, the shell executor's implementation and version, and the Session's sandbox mode, selected runner, and enforcement completeness. Adapter API keys are not Session events and therefore do not enter the field. When the endpoint is ineligible, the request omits the log and leaves its acceptance watermark in place.
+By default, the request headers expose only the Komova application version and the requesting Session id. When a composition enables them, headers also expose one anonymous Komova-home identity and a subagent's direct creator, `dsh_plugin_packages` exposes active npm package names and versions, and `dsh_session_log` may expose the Session working directory, system-prompt snapshots, user and Assistant content, embedded Assistant streams, failed-attempt output, tool arguments and results, compaction summaries, feedback, and plugin-owned events. Its `environment` member also exposes host operating-system and architecture facts, the shell executor's implementation and version, and the Session's sandbox mode, selected runner, and enforcement completeness. Adapter API keys are not Session events and therefore do not enter the field. When the endpoint is ineligible, the request omits the log and leaves its acceptance watermark in place.
 
 Receivers address extension fields by name, dispatch each field by its own `version`, preserve distinct package versions, ignore JSON member ordering, and ignore members they do not recognize within a known schema. A session-log receiver validates the contiguous sequence range before interpreting event types. An unrecognized canonical event without `ignorable: true` prevents lossless reconstruction. The base request remains usable without either the registry or a particular contribution; field absence means that contribution did not apply to that request. While a session-log backlog drains, `throughSeq` trails the Session's latest event, so a 2xx does not show that the receiver holds the current log.

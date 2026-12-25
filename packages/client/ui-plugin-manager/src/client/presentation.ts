@@ -1,8 +1,8 @@
 /** Display labels and toast sentences for global plugin management. */
 
-import { EXPERIMENTAL_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import type { ManagementError, Registry, RestartReason } from '@deepseek-ai/dsh-api-remotes/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { EXPERIMENTAL_BUNDLES } from '@komova/kmv-official-bundles'
+import type { ManagementError, Registry, RestartReason } from '@komova/kmv-api-remotes/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
 import type { PluginManagerLocaleKey } from './locales.ts'
 import type { FailedAction, ManagerNotice, PackageRow, PackageView, PluginManagerFace } from './manager-store.ts'
 
@@ -128,11 +128,11 @@ export function managementText(error: ManagementError & {
 /**
  * Compact a package name to what a person calls it.
  * @param name - the package name.
- * @returns the unscoped name without the harness prefixes.
+ * @returns the unscoped name without Komova prefixes.
  */
 export function shortName(name: string): string {
   const unscoped = name.startsWith('@') ? name.slice(name.indexOf('/') + 1) : name
-  return unscoped.replace(/^dsh-(?:host-|client-)?/, '')
+  return unscoped.replace(/^kmv-(?:host-|client-)?/, '')
 }
 
 /**

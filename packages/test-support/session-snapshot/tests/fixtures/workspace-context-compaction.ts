@@ -1,10 +1,10 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { compactCheckpointSource } from '@deepseek-ai/dsh-compaction'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { compactCheckpointSource } from '@komova/kmv-compaction'
+import { createUserMessage } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-tools'
 
 export const name = 'workspace-context-compaction'
 

@@ -18,19 +18,19 @@
   border: 0;
   border-radius: 28px;
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
 .trigger:focus-visible {
-  color: var(--dsw-alias-label-secondary);
-  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-secondary);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .trigger:hover {
-    color: var(--dsw-alias-label-secondary);
-    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-secondary);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -41,7 +41,7 @@
 .menu {
   position: fixed;
   position-area: none;
-  position-try-fallbacks: --dsh-schedule-catalog-wide-below, --dsh-schedule-catalog-above, --dsh-schedule-catalog-wide-above, --dsh-schedule-catalog-window, --dsh-schedule-catalog-viewport;
+  position-try-fallbacks: --kmv-schedule-catalog-wide-below, --kmv-schedule-catalog-above, --kmv-schedule-catalog-wide-above, --kmv-schedule-catalog-window, --kmv-schedule-catalog-viewport;
   top: max(16px, calc(anchor(bottom) + 5px));
   bottom: 16px;
   left: max(16px, anchor(left));
@@ -63,12 +63,12 @@
   list-style: none;
   border: 0;
   border-radius: 16px;
-  background: var(--dsw-specific-menu);
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+  background: var(--kmw-specific-menu);
+  backdrop-filter: var(--kmw-menu-backdrop-filter);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l1);
+  box-shadow: var(--kmw-elevation-prominent);
 }
 
 .row {
@@ -81,7 +81,7 @@
   min-height: 48px;
   padding: 10px 12px;
   border-radius: 10px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* A task row is one whole-row opener, so the row itself carries the hover
@@ -92,17 +92,17 @@
 
 @media (hover: hover) {
   .rowTask:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .rowOverdue {
-  background: var(--dsw-alias-state-warn-tertiary);
+  background: var(--kmw-alias-state-warn-tertiary);
 }
 
 @media (hover: hover) {
   .rowOverdue:hover {
-    background: var(--dsw-alias-state-warn-tertiary);
+    background: var(--kmw-alias-state-warn-tertiary);
   }
 }
 
@@ -147,7 +147,7 @@
 }
 
 .openButton:focus-visible::after {
-  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: 2px solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -158,13 +158,13 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 10px;
   line-height: 15px;
 }
 
 .metadataOverdue {
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 /* The next target states its own line and takes the frequency line's rule above. */
@@ -188,19 +188,19 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: pointer;
 }
 
 .deleteButton:focus-visible {
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .deleteButton:hover {
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -210,24 +210,24 @@
 
 /* The open entry keeps the same quiet gray as its hover state. */
 .trigger[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 /* A wide catalog first shifts horizontally without leaving its trigger's row. */
-@position-try --dsh-schedule-catalog-wide-below {
+@position-try --kmv-schedule-catalog-wide-below {
   left: 16px;
   right: 16px;
   justify-self: safe end;
 }
 
-@position-try --dsh-schedule-catalog-above {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+@position-try --kmv-schedule-catalog-above {
+  top: max(16px, var(--kmv-frame-overlay-top, 16px));
   bottom: max(16px, calc(anchor(top) + 5px));
   align-self: end;
 }
 
-@position-try --dsh-schedule-catalog-wide-above {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+@position-try --kmv-schedule-catalog-wide-above {
+  top: max(16px, var(--kmv-frame-overlay-top, 16px));
   bottom: max(16px, calc(anchor(top) + 5px));
   left: 16px;
   right: 16px;
@@ -235,16 +235,16 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-schedule-catalog-window {
-  top: max(16px, var(--dsh-frame-overlay-top, 16px));
+@position-try --kmv-schedule-catalog-window {
+  top: max(16px, var(--kmv-frame-overlay-top, 16px));
   bottom: 16px;
   margin: 0;
   align-self: safe end;
 }
 
-@position-try --dsh-schedule-catalog-viewport {
+@position-try --kmv-schedule-catalog-viewport {
   position-area: none;
-  inset: max(16px, var(--dsh-frame-overlay-top, 16px)) 16px 16px;
+  inset: max(16px, var(--kmv-frame-overlay-top, 16px)) 16px 16px;
   margin: 0;
   align-self: safe end;
   justify-self: safe end;

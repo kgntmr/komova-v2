@@ -58,7 +58,7 @@ internal static class OverlayChecks
         Win32.SetThreadDpiAwarenessContext(-4);
         using var target = new Forms.Form
         {
-            Text = "DSH overlay check target",
+            Text = "Komova overlay check target",
             FormBorderStyle = Forms.FormBorderStyle.None,
             StartPosition = Forms.FormStartPosition.Manual,
             Location = new System.Drawing.Point(200, 200),
@@ -97,7 +97,7 @@ internal static class OverlayChecks
             for (var end = clock.Elapsed.TotalSeconds + seconds; clock.Elapsed.TotalSeconds < end; Thread.Sleep(15))
             {
                 Forms.Application.DoEvents();
-                samples.Add(new(clock.Elapsed.TotalSeconds, Overlay(process.Id, "DSH window border"), Overlay(process.Id, "DSH window pointer") != null));
+                samples.Add(new(clock.Elapsed.TotalSeconds, Overlay(process.Id, "Komova window border"), Overlay(process.Id, "Komova window pointer") != null));
             }
             return samples;
         }

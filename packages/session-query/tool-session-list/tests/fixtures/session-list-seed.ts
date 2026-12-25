@@ -2,13 +2,13 @@
 
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-storage-domain'
-import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@deepseek-ai/dsh-workspace'
-import type { EnvironmentId } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import { SessionId } from '@komova/kmv-session'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import type {} from '@komova/kmv-session-title'
+import type {} from '@komova/kmv-storage-domain'
+import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@komova/kmv-workspace'
+import type { EnvironmentId } from '@komova/kmv-workspace'
 
 /** Loader fixture identity. */
 export const name = 'session-list-seed'
@@ -23,7 +23,7 @@ export const inject = ['sessions', 'sessionPersistence', 'storageDomain']
  */
 export async function apply(ctx: Context): Promise<void> {
   const cwd = process.cwd()
-  const emptyPath = join(cwd, '.dsh', 'empty-workspace')
+  const emptyPath = join(cwd, '.kmv', 'empty-workspace')
   await mkdir(emptyPath, { recursive: true })
   const alpha = await createLiveSession(ctx, { id: SessionId('list-alpha'), meta: { cwd, createdAt: 1_000 } })
   alpha.append('session/title', { title: 'Alpha', messageSeqs: [], source: { kind: 'user' } })

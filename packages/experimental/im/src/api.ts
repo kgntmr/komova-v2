@@ -1,18 +1,18 @@
 /**
- * Public contract of `@deepseek-ai/dsh-im`: the platform-neutral IM host. Platform output is never produced by the
+ * Public contract of `@komova/kmv-im`: the platform-neutral IM host. Platform output is never produced by the
  * core — sessions publish through output renderers (`ctx.im.outputs`) or tools; inbound messages are routed by
  * plugins listening to the `im/message` waterfall.
  */
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { brandString, type Branded } from '@komova/kmv-brand'
 import type {
   Bot, ButtonEvent, ChatRef, CheckEvent, ContentDirectives, Element, Fragment, InboundMessage, MembersPage,
   MessageHandle, MessageStream, RenderReport, SelectEvent, SendOptions, SendResult, StreamOptions, StreamStrategy,
   UserRef,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
+} from '@komova/cordis-plugin-im-core'
+import type { Agent } from '@komova/kmv-agent'
+import type { UserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { ToolRestriction } from '@komova/kmv-tools'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Identities
@@ -243,7 +243,7 @@ export interface ImResolveChatRequest {
   readonly trigger?: ImMessage
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Events {
     /**
      * An admitted inbound message; listeners call `next()` to pass it on and the default outcome ignores it.
@@ -515,7 +515,7 @@ export interface ImConfig {
     maxMemberPages: number
     /**
      * Session-relative directory `im_read_file` writes a downloaded file into (default
-     * `.dsh/im`); the path a chat file is staged at stays inside the working directory so
+     * `.kmv/im`); the path a chat file is staged at stays inside the working directory so
      * the model's own file tools and its subagents can read it.
      */
     fileDir: string
@@ -844,7 +844,7 @@ export interface ImHistory {
 
 /** How `ctx.im.format` renders stored messages for a model: one transcript style, plus media and header options. */
 export interface ImFormatOptions {
-  /** `xml` (default): `<im-message seq from time quote>text [图片 #k]</im-message>`; `line`: compact one-liners. */
+  /** `xml` (default): `<im-message seq from time quote>text [image #k]</im-message>`; `line`: compact one-liners. */
   style?: 'xml' | 'line'
   /** Attach images as image blocks (bounded by `config.media`). */
   media?: boolean

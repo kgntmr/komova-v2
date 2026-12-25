@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/glossary.md
 /glossary:
-  en: 9b364904616b2266
-  zh: 934b9d189a4f34a2
+  en: 9ce7cb42b5d55ce0
+  zh: bd0ce886f5202731
 /glossary/capability-seam:
-  en: 18eea8301b73be7e
-  zh: 50f1adf512543a7e
+  en: 667999b4a1dcc9ef
+  zh: 2553f85fa9baf14f
 /glossary/agent-scope:
-  en: ba2dfd3a18d0c3cc
-  zh: 9f8cb914c30def8e
+  en: a348cf9a4eeb31bc
+  zh: 5cb861cd1f1f8a95
 /glossary/goal:
   en: c64d9e91d54c6315
   zh: a2918c9d276af8a1
 /glossary/human-command:
-  en: 38a55fc61b359ace
-  zh: 567cae201b3a1bdf
+  en: 61f31c4157897194
+  zh: eea2b619d837e845
 /glossary/loop-hierarchy:
   en: 82b88a6506da6b10
   zh: d59626f7fd760264

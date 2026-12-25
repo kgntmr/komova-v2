@@ -10,8 +10,8 @@
  * @module
  */
 import { useEffect, useMemo } from 'react'
-import type { SidebarRightNavigationParams } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SidebarRightNavigationParams } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { scheduleTaskParams } from './definition.ts'
 import type { TaskTabBindings, TaskTabPage, TaskTabTarget } from './task-tab-bindings.ts'
 

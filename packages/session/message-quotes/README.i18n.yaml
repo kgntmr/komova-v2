@@ -5,42 +5,42 @@
 /:
   en: 3747c4c75b3f49e0
   zh: 5b0b9248cb91d91b
-/deepseek-ai-dsh-message-quotes:
-  en: a98d2b6bfee45c56
-  zh: 853c079ed4cdae27
-/deepseek-ai-dsh-message-quotes/summary:
-  en: a4646537fb9c8371
-  zh: d4a008fe576720c6
-/deepseek-ai-dsh-message-quotes/table-of-contents:
+/komova-kmv-message-quotes:
+  en: f995e4d3b17a452f
+  zh: f184b9fe29128bd8
+/komova-kmv-message-quotes/summary:
+  en: 2bd12b54da4a6b8b
+  zh: 040f020caf18b6fd
+/komova-kmv-message-quotes/table-of-contents:
   en: d152484eb41ac6b4
   zh: 405b30feaf48c087
-/deepseek-ai-dsh-message-quotes/use-this-package:
+/komova-kmv-message-quotes/use-this-package:
   en: b4b2f97b150ede23
   zh: 292d69c247fef352
-/deepseek-ai-dsh-message-quotes/understand-the-implementation:
-  en: 827e00fa11399913
-  zh: 2ef80f393114be75
-/deepseek-ai-dsh-message-quotes/further-exploration:
-  en: bcf07b5197b746ce
-  zh: 206f79eb606baac7
-/deepseek-ai-dsh-message-quotes/model-experience:
+/komova-kmv-message-quotes/understand-the-implementation:
+  en: 2caff5780bfa0bf7
+  zh: f4805f5276a1b5b4
+/komova-kmv-message-quotes/further-exploration:
+  en: 27e8a51261693e43
+  zh: 1c1ae2539ae8fc96
+/komova-kmv-message-quotes/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-message-quotes/model-experience/quoted-message-text:
+/komova-kmv-message-quotes/model-experience/quoted-message-text:
   en: 4570ae90b328ddf5
   zh: 5c2c95075c5e0fa4
-/deepseek-ai-dsh-message-quotes/model-experience/quoted-message-text/what-the-model-sees:
+/komova-kmv-message-quotes/model-experience/quoted-message-text/what-the-model-sees:
   en: 5660189cb47f6d54
   zh: 32c3379567e259e7
-/deepseek-ai-dsh-message-quotes/model-experience/quoted-message-text/token-effect:
+/komova-kmv-message-quotes/model-experience/quoted-message-text/token-effect:
   en: af92deb8bf69432b
   zh: 2582520fcb9b982e
-/deepseek-ai-dsh-message-quotes/model-experience/quoted-message-text/kv-cache-effect:
+/komova-kmv-message-quotes/model-experience/quoted-message-text/kv-cache-effect:
   en: 626c54bc58b74f8f
   zh: 82a5a8a445734d64
-/deepseek-ai-dsh-message-quotes/known-limitations-and-deferred-work:
+/komova-kmv-message-quotes/known-limitations-and-deferred-work:
   en: 4d2c9783f0268d55
   zh: 40d6d48ceed3194c
-/deepseek-ai-dsh-message-quotes/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-message-quotes/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

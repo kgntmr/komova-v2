@@ -10,12 +10,12 @@
 
 import { stat } from 'node:fs/promises'
 import { extname } from 'node:path'
-import type { AttachmentStore, ImageAttachmentRef, ImageMediaType } from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData, SessionDataService } from '@deepseek-ai/dsh-session-data'
-import { validateSessionLog } from '@deepseek-ai/dsh-session-store'
+import type { AttachmentStore, ImageAttachmentRef, ImageMediaType } from '@komova/kmv-attachment'
+import { brandString } from '@komova/kmv-brand'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type { SessionHeader, SessionId } from '@komova/kmv-session'
+import type { SessionData, SessionDataService } from '@komova/kmv-session-data'
+import { validateSessionLog } from '@komova/kmv-session-store'
 import { convertConversation, ExportConversationError, selectBranch } from './conversation.ts'
 import type { ConvertConversationOptions, ConvertedConversation } from './conversation.ts'
 import {

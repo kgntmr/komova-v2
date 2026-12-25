@@ -1,9 +1,9 @@
 /** Deterministic Messages image preparation for Files references and bounded inline fallback. */
 
-import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { contentHasImage, LlmError, offloadedImageText, projectOffloadedImages } from '@deepseek-ai/dsh-llm'
-import { requestImageBudgetFailure, uniqueRequestImageRefs } from '@deepseek-ai/dsh-llm/message'
-import type { ContentBlock, ImageAttachmentAccessResolver, RequestMessage } from '@deepseek-ai/dsh-llm'
+import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@komova/kmv-attachment'
+import { contentHasImage, LlmError, offloadedImageText, projectOffloadedImages } from '@komova/kmv-llm'
+import { requestImageBudgetFailure, uniqueRequestImageRefs } from '@komova/kmv-llm/message'
+import type { ContentBlock, ImageAttachmentAccessResolver, RequestMessage } from '@komova/kmv-llm'
 import type { DeepSeekConnectionOptions as Connection } from './types.ts'
 import { resolveRequestImageTarget } from './request-pricing.ts'
 import type { DeepSeekFileId } from './file-id.ts'

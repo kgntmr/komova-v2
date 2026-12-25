@@ -1,0 +1,9 @@
+- dialog "Choose a model to start with":
+  - heading "Choose a model to start with" [level=2]
+  - paragraph: New chats use this model. You can switch models in any chat.
+  - text: Model
+  - combobox "Model":
+    - option "DeepSeek-V4.1-Flash" [selected]
+    - option "DeepSeek-V4-Pro"
+  - button "Configure later"
+  - button "Start"

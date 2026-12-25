@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** Structured draft import, persistence, and reference restoration through the real input shell. */
 import { setImmediate } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { $getRoot, $nodesOfType, REDO_COMMAND, UNDO_COMMAND } from 'lexical'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { DraftReference, DraftSnapshot, Occurrence } from '../src/client/contract/draft-editor.ts'
@@ -27,8 +27,8 @@ const folder: ReferenceContent = {
   source: 'reference', ref: '@src/', label: 'src/', appearance: 'folder', clipboardText: '@src/',
 }
 const session: ReferenceContent = {
-  source: 'reference', ref: '@[研究记录](dsh-session:c291cmNl)', label: '研究记录', appearance: 'session',
-  clipboardText: '@[研究记录](dsh-session:c291cmNl)',
+  source: 'reference', ref: '@[研究记录](kmv-session:c291cmNl)', label: '研究记录', appearance: 'session',
+  clipboardText: '@[研究记录](kmv-session:c291cmNl)',
 }
 
 function documentOf(...parts: readonly (string | ReferenceContent)[]): DraftSnapshot {
@@ -204,8 +204,8 @@ describe('draft document values', () => {
     const exported = snapshotDraft(input.text, input.references.map(reference => ({ ...reference, occurrenceId: 7 })), '/goal ')
     expect(exported).toEqual(input)
     expect(parseStoredDraft(JSON.parse(JSON.stringify(exported)))).toEqual(input)
-    expect(parseStoredDraft({ text: '/目标', references: [], command: { token: '/目标 ' } })).toEqual(
-      { text: '/目标', references: [], command: { token: '/目标 ' } },
+    expect(parseStoredDraft({ text: '/Goal', references: [], command: { token: '/Goal ' } })).toEqual(
+      { text: '/Goal', references: [], command: { token: '/Goal ' } },
     )
   })
 
@@ -255,7 +255,7 @@ describe('draft document values', () => {
 
 describe('draft documents in the input shell', () => {
   it('imports file, folder, session, repeated, and invalid references on the first document', () => {
-    const draft = documentOf('🙂 文件 ', file, '\n目录 ', folder, '\n会话 ', session, ' 再次 ', file, ' ', {
+    const draft = documentOf('🙂 File ', file, '\nDirectory ', folder, '\nSession ', session, ' 再次 ', file, ' ', {
       ...session, invalid: true,
     })
     const shell = makeShell()

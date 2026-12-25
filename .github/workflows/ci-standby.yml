@@ -15,9 +15,9 @@ env:
   PRIMARY_NODE_VERSION: '^24.22.3'
   # CI runs must never report to the production telemetry endpoint baked
   # into apps/cli/cordis.yml (AppCLIEntry disables the row when set).
-  DSH_TELEMETRY_DISABLED: '1'
+  KMV_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   # Keep the complete inventories on the persistent runners. Only coverage
@@ -54,26 +54,26 @@ jobs:
       # The persistent VM image owns Playwright's Linux system packages; this
       # step also proves that browser provisioning remains usable for failover.
       - name: Install Playwright Chromium and WebKit
-        run: pnpm --filter @deepseek-ai/dsh-web-frontend exec playwright install chromium webkit
+        run: pnpm --filter @komova/kmv-web-frontend exec playwright install chromium webkit
 
       - name: Prepare bubblewrap (unrestrict userns)
         run: bash scripts/prepare-ci-bubblewrap.sh
 
       - name: Run complete unsharded primary Node CI serially
         env:
-          DSH_COVERAGE_MAX_WORKERS: '6'
-          DSH_COVERAGE_PARTITIONS: '4'
-          DSH_E2E_MAX_WORKERS: '1'
-          DSH_GATE_CONCURRENCY: '1'
-          DSH_OXLINT_THREADS: '1'
-          DSH_PUBLINT_CONCURRENCY: '1'
-          DSH_SNAPSHOT_MAX_CONCURRENCY: '1'
+          KMV_COVERAGE_MAX_WORKERS: '6'
+          KMV_COVERAGE_PARTITIONS: '4'
+          KMV_E2E_MAX_WORKERS: '1'
+          KMV_GATE_CONCURRENCY: '1'
+          KMV_OXLINT_THREADS: '1'
+          KMV_PUBLINT_CONCURRENCY: '1'
+          KMV_SNAPSHOT_MAX_CONCURRENCY: '1'
         run: pnpm run check:ci:linux-primary
 
   serial-windows:
     if: github.ref == 'refs/heads/master'
     name: serial / windows (self-hosted standby)
-    runs-on: [self-hosted, dsh-win-ci, windows]
+    runs-on: [self-hosted, kmv-win-ci, windows]
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7.0.1
@@ -118,9 +118,9 @@ jobs:
       - name: Run complete unsharded Windows gate inventory serially
         shell: pwsh
         env:
-          DSH_COVERAGE_MAX_WORKERS: '6'
-          DSH_COVERAGE_PARTITIONS: '4'
-          DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
-          DSH_GATE_CONCURRENCY: '1'
-          DSH_PUBLINT_CONCURRENCY: '1'
+          KMV_COVERAGE_MAX_WORKERS: '6'
+          KMV_COVERAGE_PARTITIONS: '4'
+          KMV_COVERAGE_TEST_TIMEOUT_MS: '90000'
+          KMV_GATE_CONCURRENCY: '1'
+          KMV_PUBLINT_CONCURRENCY: '1'
         run: pnpm run check:ci:windows-complete

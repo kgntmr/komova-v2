@@ -1,23 +1,23 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, StreamChunk, errorChain  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, StreamChunk, errorChain  } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { type SessionId, TurnEndReason } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import type { SessionEvent } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -27,7 +27,7 @@ function driverDone(agent: Agent): Promise<void> {
   return (agent as Agent & { done: Promise<void> }).done
 }
 
-async function harness(adapter: MockAdapter) {
+async function komova(adapter: MockAdapter) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -68,7 +68,7 @@ describe('tool JSON parse', () => {
       ] satisfies StreamChunk[],
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: 'echo tool',
@@ -101,7 +101,7 @@ describe('tool JSON parse', () => {
       ] satisfies StreamChunk[],
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'noarg',
       description: 'no-arg tool',
@@ -122,7 +122,7 @@ describe('tool JSON parse', () => {
 describe('thrown-value propagation', () => {
   it('preserves non-Error throws from pre-commit dispatch validation', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let threwOnce = false
@@ -156,7 +156,7 @@ describe('thrown-value propagation', () => {
 
   it('preserves non-Error throws from the agent/request waterfall', async () => {
     const adapter = new MockAdapter([textResponse('irrelevant')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let threwOnce = false
@@ -180,7 +180,7 @@ describe('thrown-value propagation', () => {
 describe('durable error rendering', () => {
   it('renders a coded error thrown from a plugin', async () => {
     const adapter = new MockAdapter([textResponse('turn 1')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let threwOnce = false
@@ -209,7 +209,7 @@ describe('durable error rendering', () => {
 describe('disposed vs aborted branching', () => {
   it('handles dispose during model streaming producing reason "disposed"', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     let agent!: Agent
     const fiber = await ctx.plugin(Object.assign(async (inner: Context) => {
       agent = await inner.agentLoop.create(brandString<SessionId>('scoped'), { provider: 'mock', model: 'mock' })
@@ -229,22 +229,22 @@ describe('disposed vs aborted branching', () => {
 })
 
 describe('structured tool error propagation (the runtime-validation Agent Note, part 2)', () => {
-  it('forwards a tool HarnessError onto the tool/result session event', async () => {
-    const { HarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('forwards a tool KomovaError onto the tool/result session event', async () => {
+    const { KomovaError } = await import('@komova/kmv-llm')
     // First model turn calls the tool; second turn (after the tool result is
     // fed back) ends with plain text so the loop settles.
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'boom', {}),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.tools.register(defineContentToolFixture({
       name: 'boom',
       description: 'always fails',
       parameters: {},
       async execute() {
-        throw new HarnessError('exploded', 'BOOM')
+        throw new KomovaError('exploded', 'BOOM')
       },
     }))
 
@@ -254,18 +254,18 @@ describe('structured tool error propagation (the runtime-validation Agent Note, 
     const toolResult = agent.session.snapshotEvents().find(e => e.type === 'tool/result')
     expect(toolResult?.type === 'tool/result' && toolResult.data.message.isError).toBe(true)
     expect(toolResult?.type === 'tool/result' && toolResult.data.error)
-      .toEqual({ name: 'HarnessError', code: 'BOOM' })
+      .toEqual({ name: 'KomovaError', code: 'BOOM' })
   })
 })
 
 describe('request-finish action edges', () => {
   it('ignores a retry action returned after the turn was aborted', async () => {
-    const { LlmError } = await import('@deepseek-ai/dsh-llm')
+    const { LlmError } = await import('@komova/kmv-llm')
     const adapter = new MockAdapter([
       () => { throw new LlmError('busy', 'RATE_LIMIT') },
       textResponse('never used'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('retry-after-cancel'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject }) => {
       subject.cancel({ kind: 'user' })
@@ -282,11 +282,11 @@ describe('request-finish action edges', () => {
   })
 
   it('completed recovery does not retry when cancellation raced the waterfall', async () => {
-    const { LlmError } = await import('@deepseek-ai/dsh-llm')
+    const { LlmError } = await import('@komova/kmv-llm')
     const adapter = new MockAdapter([
       () => { throw new LlmError('busy', 'RATE_LIMIT') },
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('retry-raced'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject, signal }, next) => {
       await next()
@@ -307,7 +307,7 @@ describe('request-finish action edges', () => {
 describe('stream failure edges', () => {
   it('rethrows a mid-stream throw that carries no adapter failure facts', async () => {
     const adapter = new MockAdapter([textResponse('will be vetoed')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('stream-no-facts'), { provider: 'mock', model: 'mock' })
     let recoveries = 0
     ctx.on('agent/request-finish', async ({ reason }, next) => {
@@ -339,7 +339,7 @@ describe('stream failure edges', () => {
 describe('post-turn continuation edges', () => {
   it('whenIdle resolves for a waiter whose awaited run fails', async () => {
     const adapter = new MockAdapter([textResponse('unused')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('whenidle-reject'), { provider: 'mock', model: 'mock' })
     let rejected = false
     ctx.on('internal/dispatch', (_mode, name, args) => {
@@ -360,7 +360,7 @@ describe('post-turn continuation edges', () => {
 describe('persistent step-close rejection', () => {
   it('still publishes the terminal status when both step-close attempts are vetoed', async () => {
     const adapter = new MockAdapter([textResponse('will not close')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('stepend-double-veto'), { provider: 'mock', model: 'mock' })
     // Persistently reject step/end: the catch's own close attempt fails too,
     // and the contained failure must not strand status at running.
@@ -382,12 +382,12 @@ describe('persistent step-close rejection', () => {
 
 describe('tool result meta persistence', () => {
   it('records a presentationMeta payload on the tool/result event', async () => {
-    const { defineTool } = await import('@deepseek-ai/dsh-tools')
+    const { defineTool } = await import('@komova/kmv-tools')
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'meta-tool', {}),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('tool-meta'), { provider: 'mock', model: 'mock' })
     ctx.tools.register(defineTool({
       name: 'meta-tool',
@@ -414,7 +414,7 @@ describe('tool result meta persistence', () => {
 describe('turn close failure containment', () => {
   it('a rejected turn/end append is contained: warn + agent/error, no retry', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('turnend-veto'), { provider: 'mock', model: 'mock' })
     let vetoed = false
     ctx.on('internal/dispatch', (_mode, name, args) => {
@@ -441,11 +441,11 @@ describe('turn close failure containment', () => {
 
 describe('recovery without a retry action', () => {
   it('a completed recovery that returns no action leaves the failed turn terminal', async () => {
-    const { LlmError } = await import('@deepseek-ai/dsh-llm')
+    const { LlmError } = await import('@komova/kmv-llm')
     const adapter = new MockAdapter([
       () => { throw LlmError.fromFailure({ message: 'down', code: 'SERVICE_UNAVAILABLE' }) },
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('recovery-no-retry'), { provider: 'mock', model: 'mock' })
     let recoveries = 0
     ctx.on('agent/request-finish', async () => { recoveries += 1 })
@@ -462,7 +462,7 @@ describe('recovery without a retry action', () => {
 
 describe('unrenderable failure settlement', () => {
   it('drops the rendered message when the error chain cannot be rendered', async () => {
-    const { LlmError } = await import('@deepseek-ai/dsh-llm')
+    const { LlmError } = await import('@komova/kmv-llm')
     const adapter = new MockAdapter([
       () => {
         const error = new LlmError('will become hostile', 'SERVER')
@@ -474,7 +474,7 @@ describe('unrenderable failure settlement', () => {
         throw error
       },
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('unrenderable'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -492,7 +492,7 @@ describe('unrenderable failure settlement', () => {
 
 describe('driver bookkeeping edges', () => {
   it('rejects a direct turn invocation without a driver reservation', async () => {
-    const ctx = await harness(new MockAdapter([]))
+    const ctx = await komova(new MockAdapter([]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('turn-without-reservation'), { provider: 'mock', model: 'mock' })
 
     await expect((agent as unknown as { turn(): Promise<boolean> }).turn())
@@ -502,7 +502,7 @@ describe('driver bookkeeping edges', () => {
 
   it('closes an entered turn as blocked when its next step is rejected', async () => {
     const adapter = new MockAdapter([textResponse('first step')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('reject-next-step'), { provider: 'mock', model: 'mock' })
     let proposals = 0
     ctx.on('agent/pre-step', async (_payload, next) => {
@@ -526,7 +526,7 @@ describe('driver bookkeeping edges', () => {
   })
 
   it('a request failure that concludes recovery after step/end closed keeps the boundary balanced', async () => {
-    const { LlmError } = await import('@deepseek-ai/dsh-llm')
+    const { LlmError } = await import('@komova/kmv-llm')
     // The failure finish-chunk path returns request-failed AFTER step() has
     // already appended step/end, so the request-failed branch's own
     // step-close guard must see stepOpen === false and skip the append.
@@ -536,7 +536,7 @@ describe('driver bookkeeping edges', () => {
         { type: 'finish' as const, reason: { kind: 'error' as const, failure: { message: 'empty', code: 'EMPTY_RESPONSE' } } },
       ] satisfies StreamChunk[],
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('finish-after-close'), { provider: 'mock', model: 'mock' })
     void LlmError
 

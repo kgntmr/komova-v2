@@ -6,23 +6,23 @@
  */
 
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type {} from '@komova/kmv-client-locale/client'
 // Type-only: the ctx.configForms Context merge. Cross-plugin collaboration
 // goes through the service, never a value import (client bundle purity gate).
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
 // Type-only: the Plugins page's SlotMap merge (the 'plugins.item' entry).
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type { Context as ClientContext } from '@komova/cordis'
 import { AgentLoopCard } from './AgentLoopCard.tsx'
 import { AGENT_LOOP_NS, AgentLoopCardController } from './agent-loop-card-controller.ts'
-import { en, ja, es, fr, de, ru, pt, zh, type AgentLoopSettingsLocaleKey } from './locales.ts'
+import { en, type AgentLoopSettingsLocaleKey } from './locales.ts'
 
 export type { AgentLoopCardProps } from './AgentLoopCard.tsx'
 export type { AgentLoopCardFace, AgentLoopCardState, AgentLoopSettings } from './agent-loop-card-controller.ts'
 export type { AgentLoopSettingsLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Agent loop settings page copy. */
     'settings.agentLoop': AgentLoopSettingsLocaleKey
@@ -40,7 +40,7 @@ export const inject = ['slots', 'locale', 'configForms']
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-agent-loop: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-settings-agent-loop: dictionaries')
   const t = ctx.locale.bind(NS)
   const card = new AgentLoopCardController(ctx.configForms.get(AGENT_LOOP_NS))
   ctx.effect(() => () => { card.dispose() }, 'ui-settings-agent-loop: form subscription')

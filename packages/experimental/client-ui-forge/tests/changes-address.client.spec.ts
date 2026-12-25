@@ -1,13 +1,13 @@
 /** Changes tab addresses, titles, the tab type definition, and the per-tab store. */
 import { describe, expect, it } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
 import {
   CHANGES_ID, CHANGES_KIND, changesAddress, changesDefinition, changesTitle, parseChangesAddress,
 } from '../src/client/changes-address.ts'
 import { createChangesStore } from '../src/client/changes-store.ts'
-import { en, zh } from '../src/client/locales.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { en } from '../src/client/locales.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const SESSION = brandString<SessionId>('s/1')
 const URL = 'https://github.com/octo/demo/pull/7'
@@ -16,43 +16,43 @@ describe('changes addresses', () => {
   it('round-trip the Session and the source with each part percent-encoded', () => {
     const local = changesAddress({ sessionId: SESSION, source: { kind: 'local' } })
     const change = changesAddress({ sessionId: SESSION, source: { kind: 'change', url: URL } })
-    expect(local).toBe('dsh-resource://forge-changes/s%2F1/local')
-    expect(change).toBe(`dsh-resource://forge-changes/s%2F1/change/${encodeURIComponent(URL)}`)
+    expect(local).toBe('kmv-resource://forge-changes/s%2F1/local')
+    expect(change).toBe(`kmv-resource://forge-changes/s%2F1/change/${encodeURIComponent(URL)}`)
     expect(parseChangesAddress(local)).toEqual({ sessionId: SESSION, source: { kind: 'local' } })
     expect(parseChangesAddress(change)).toEqual({ sessionId: SESSION, source: { kind: 'change', url: URL } })
   })
 
   it.each([
-    'dsh-resource://file/session/s/a.ts',
-    'dsh-resource://forge-changes//local',
-    'dsh-resource://forge-changes/s',
-    'dsh-resource://forge-changes/s/remote',
-    'dsh-resource://forge-changes/s/local/extra',
-    'dsh-resource://forge-changes/s/change',
-    'dsh-resource://forge-changes/s/change/',
-    'dsh-resource://forge-changes/s/change/a/b',
-    'dsh-resource://forge-changes/%E0%A4%A/local',
+    'kmv-resource://file/session/s/a.ts',
+    'kmv-resource://forge-changes//local',
+    'kmv-resource://forge-changes/s',
+    'kmv-resource://forge-changes/s/remote',
+    'kmv-resource://forge-changes/s/local/extra',
+    'kmv-resource://forge-changes/s/change',
+    'kmv-resource://forge-changes/s/change/',
+    'kmv-resource://forge-changes/s/change/a/b',
+    'kmv-resource://forge-changes/%E0%A4%A/local',
   ])('reject %s', (address) => {
     expect(parseChangesAddress(address)).toBeUndefined()
   })
 
   it('name the local view and a change request view by its number when the URL ends in one', () => {
-    const t = makeTranslate(zh)
-    expect(changesTitle({ kind: 'local' }, t)).toBe('本地变更')
-    expect(changesTitle({ kind: 'change', url: URL }, t)).toBe('#7 的变更')
-    expect(changesTitle({ kind: 'change', url: 'https://example.com/review' }, t)).toBe('变更')
+    const t = makeTranslate(en)
+    expect(changesTitle({ kind: 'local' }, t)).toBe('Local changes')
+    expect(changesTitle({ kind: 'change', url: URL }, t)).toBe('Changes in #7')
+    expect(changesTitle({ kind: 'change', url: 'https://example.com/review' }, t)).toBe('Changes')
   })
 })
 
 describe('changesDefinition', () => {
   it('claims and titles the addresses this package mints and leaves others named by their address', () => {
     const definition = changesDefinition(makeTranslate(en))
-    expect(definition).toMatchObject({ id: CHANGES_ID, kind: CHANGES_KIND, keepMounted: true, patterns: ['dsh-resource://forge-changes/**'] })
+    expect(definition).toMatchObject({ id: CHANGES_ID, kind: CHANGES_KIND, keepMounted: true, patterns: ['kmv-resource://forge-changes/**'] })
     const address = changesAddress({ sessionId: SESSION, source: { kind: 'change', url: URL } })
     expect(definition.canOpen?.(address)).toBe(true)
     expect(definition.title(address)).toBe('Changes in #7')
-    expect(definition.canOpen?.('dsh-resource://forge-changes/s/remote')).toBe(false)
-    expect(definition.title('dsh-resource://forge-changes/s/remote')).toBe('dsh-resource://forge-changes/s/remote')
+    expect(definition.canOpen?.('kmv-resource://forge-changes/s/remote')).toBe(false)
+    expect(definition.title('kmv-resource://forge-changes/s/remote')).toBe('kmv-resource://forge-changes/s/remote')
   })
 })
 

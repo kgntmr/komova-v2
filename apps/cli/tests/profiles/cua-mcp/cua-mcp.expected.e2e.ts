@@ -27,7 +27,7 @@ function textOf(block: CallResult['content'][number] | undefined): string {
 
 describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
   it('initializes the profile on first use, serves programs over stdio, and exits on EOF', async () => {
-    const temporary = await mkdtemp(join(tmpdir(), 'dsh-cua-mcp-profile-'))
+    const temporary = await mkdtemp(join(tmpdir(), 'kmv-cua-mcp-profile-'))
     const home = join(temporary, 'home')
     // The directory the client launches the server from; programs must not start there.
     const launch = join(temporary, 'launch')
@@ -36,23 +36,23 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
       try { await owned.probe?.terminate() } finally { await rm(temporary, { recursive: true, force: true }) }
     })
     const env: NodeJS.ProcessEnv = {
-      ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', DSH_PERMISSION_MODE: 'danger-full-access', DSH_CUA_CONSENT: 'allow',
+      ...process.env, KMV_HOME: home, KMV_TELEMETRY_DISABLED: '1', KMV_PERMISSION_MODE: 'danger-full-access', KMV_CUA_CONSENT: 'allow',
     }
     clearAmbientProxyEnv(env)
     // The default workspace is under test, whatever the developer's shell exports.
-    delete env.DSH_CUA_WORKSPACE
+    delete env.KMV_CUA_WORKSPACE
     await execFileAsync(process.execPath, ['-e', 'require("node:fs").mkdirSync(process.argv[1], { recursive: true })', launch])
-    // The Harness home is empty: the launcher creates the profile from its shipped template, with no setup step.
+    // The Komova home is empty: the launcher creates the profile from its shipped template, with no setup step.
     const probe = owned.probe = startProbe({ args: [bin, '--profile', 'cua-mcp', '--patch', fixturePatch], cwd: launch, env })
     const initialized = await probe.request('initialize', {
       protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'cua-mcp-e2e', version: '1' },
     }) as { serverInfo: { name: string; version: string }; instructions: string; capabilities: object }
     probe.notify('notifications/initialized')
-    expect(initialized.serverInfo.name).toBe('dsh_cua')
+    expect(initialized.serverInfo.name).toBe('kmv_cua')
     const manifest = JSON.parse(await readFile(join(home, 'profiles', 'cua-mcp', 'package.json'), 'utf8')) as {
-      dsh: { profile: { bundles: string[] } }
+      kmv: { profile: { bundles: string[] } }
     }
-    expect(manifest.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-cua-mcp'])
+    expect(manifest.kmv.profile.bundles).toEqual(['@komova/kmv-cua-mcp'])
     expect(initialized.capabilities).toMatchObject({ tools: { listChanged: false } })
     await expect(`${initialized.instructions}\n`).toMatchFileSnapshot('./expected/instructions.txt')
     const listed = await probe.request('tools/list') as { tools: { name: string }[] }
@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
     expect(first.content.map(block => block.type)).toEqual(['text', 'image'])
     const state = JSON.parse(textOf(first.content[0])) as { visits: number; window: string; pid: number; cwd: string }
     expect(state).toMatchObject({ visits: 1, window: '7' })
-    // Without DSH_CUA_WORKSPACE the profile creates its workspace inside the Harness home and starts programs there.
+    // Without KMV_CUA_WORKSPACE the profile creates its workspace inside the Komova home and starts programs there.
     // Both spellings are resolved: the temporary directory is a symlink on macOS and an 8.3 short name on Windows.
     const programDirectory = await realpath(state.cwd)
     expect(programDirectory).toBe(await realpath(join(home, 'cua-mcp', 'workspace')))

@@ -1,11 +1,11 @@
 /** Cross-protocol requests must not overwrite the history needed by its original provider. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context } from '@komova/cordis'
+import LlmRuntime, { createToolResultMessage, createUserMessage } from '@komova/kmv-llm'
+import type { Message } from '@komova/kmv-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
+import * as DeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
 import { assemble } from './assemble.ts'
 import { anthropicFrame, closeMockServers, mockServer } from './mock-server.ts'
 
@@ -161,7 +161,7 @@ describe('protocol history round trips', () => {
         'route-b': { api: b, baseURL: target.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', cacheRetention: 'none', models: [{ id: 'model' }] },
       },
     } })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     if (b === 'deepseek-messages') await ctx.plugin(DeepSeek, {
       baseURL: target.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', models: [{ id: 'model' }], thinking: 'disabled',
     })

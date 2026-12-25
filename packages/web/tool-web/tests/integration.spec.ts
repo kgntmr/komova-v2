@@ -1,34 +1,34 @@
 /**
- * Integration: the real fetch backend (`dsh-web-fetch-http`) + a real search provider
- * (`dsh-web-deepseek-api`) + the real seam (`dsh-web`) + the model tool (`dsh-tool-web`) + the
- * tool-call timeout policy (`dsh-tool-call-timeout-policy`), exercised through `executeToolFixture()` —
+ * Integration: the real fetch backend (`kmv-web-fetch-http`) + a real search provider
+ * (`kmv-web-deepseek-api`) + the real seam (`kmv-web`) + the model tool (`kmv-tool-web`) + the
+ * tool-call timeout policy (`kmv-tool-call-timeout-policy`), exercised through `executeToolFixture()` —
  * nothing bypasses the tool registry. Fetch verifies world effects against loopback HTTP; search uses the real
  * DeepSeek Search API provider with only its network boundary stubbed.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { AddressInfo } from 'node:net'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as WebFetchLocal from '@deepseek-ai/dsh-web-fetch-http'
-import * as WebDeepSeekApi from '@deepseek-ai/dsh-web-deepseek-api'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
-import * as TimeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@komova/kmv-agent'
+import { KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
+import { brandString } from '@komova/kmv-brand'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { createScope } from '@komova/kmv-scope'
+import type { SessionId } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { type ToolExecutionResult } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
+import WebRuntime from '@komova/kmv-web'
+import * as WebFetchLocal from '@komova/kmv-web-fetch-http'
+import * as WebDeepSeekApi from '@komova/kmv-web-deepseek-api'
+import * as ToolWeb from '@komova/kmv-tool-web'
+import * as TimeoutPolicy from '@komova/kmv-tool-call-timeout-policy'
 
 const testToolSignal = new AbortController().signal
 const SEARCH_API_BASE = 'https://api.deepseek.test/v1/tools'
@@ -67,8 +67,8 @@ beforeEach(async () => {
     fetchProvider: WebFetchLocal.LOCAL_FETCH_PROVIDER_ID,
   })
   await ctx.plugin(WebFetchLocal, {})
-  ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'search-key' } }]))
-  await ctx.plugin(DeepSeekAuth)
+  ctx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'search-key' } }]))
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(WebDeepSeekApi, { searchBaseURL: SEARCH_API_BASE, sendOriginalQuestion: false })
   // The shipped deployment shape: the tool-call budget is declared by tool-web
   // config (default 30s, attached as ToolDefinition.timeoutMs) and enforced by
@@ -195,7 +195,7 @@ describe('tool-call timeout returns TOOL_TIMEOUT (deadline wins over a slow fetc
   it('returns a structured TOOL_TIMEOUT (not the provider WEB_FETCH_TIMEOUT) when the tool-call budget wins', async () => {
     const out = await call('web_fetch', { url: slowBase }, tctx)
     expect(out.isError).toBe(true)
-    // The outer tool-call deadline won: TOOL_TIMEOUT, owned by dsh-tool-call-timeout-policy,
+    // The outer tool-call deadline won: TOOL_TIMEOUT, owned by kmv-tool-call-timeout-policy,
     // NOT the provider's own WEB_FETCH_TIMEOUT (its 30s backstop never fired).
     expect(out.error?.info?.code).toBe('TOOL_TIMEOUT')
     const text = out.content.map(b => (b.type === 'text' ? b.text : '')).join('')

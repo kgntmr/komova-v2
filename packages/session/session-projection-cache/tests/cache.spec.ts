@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { z } from 'zod'
 import {
   checkSessionLog,
@@ -24,31 +24,31 @@ import {
   SessionLogOffset,
   SessionSeq,
   type SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { ReadonlyArraySessionData } from '@deepseek-ai/dsh-session-data'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionKeySelection, ProjectionStateMeta } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import Storage from '@deepseek-ai/dsh-storage'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { ReadonlyArraySessionData } from '@komova/kmv-session-data'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition, ProjectionKeySelection, ProjectionStateMeta } from '@komova/kmv-session-projection'
+import type { SessionProjectionSummaryExcluded } from '@komova/kmv-session-projection/types'
+import Storage from '@komova/kmv-storage'
 import {
   apply as storageJsonApply, Config as storageJsonConfig, inject as storageJsonInject, name as storageJsonName,
-} from '@deepseek-ai/dsh-storage-json'
+} from '@komova/kmv-storage-json'
 import {
   apply as storageDomainApply, Config as storageDomainConfig, inject as storageDomainInject, name as storageDomainName,
-} from '@deepseek-ai/dsh-storage-domain'
+} from '@komova/kmv-storage-domain'
 import SessionProjectionCache from '../src/index.ts'
 import { checkpointRecord, projectionCacheDomainSpec } from '../src/spec.ts'
 import type { CheckpointRecord } from '../src/spec.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import type {} from '@komova/kmv-session-persistence'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     'cache-test/marks': { marks: string[] }
     'cache-test/secondary-marks': { marks: string[] }
@@ -58,7 +58,7 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     'cache-test/mark': { marks: string[] }
   }
@@ -154,7 +154,7 @@ const cachedSnapshot = (
 const rowMeta = (seq: number, stateVersion = 1): ProjectionStateMeta =>
   ({ seq: seq as SessionSeqCursor, stateVersion, registered: true, error: false })
 
-interface HarnessOptions {
+interface KomovaOptions {
   root?: string
   config?: { writeEveryEvents: number; writeIntervalMs: number }
   stateVersion?: number
@@ -165,8 +165,8 @@ interface HarnessOptions {
 const contexts: Context[] = []
 const roots: string[] = []
 
-async function harness(options: HarnessOptions = {}) {
-  const root = options.root ?? await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+async function komova(options: KomovaOptions = {}) {
+  const root = options.root ?? await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -259,7 +259,7 @@ afterEach(async () => {
 
 describe('SessionProjectionCache write policy', () => {
   it('writes a durable checkpoint at turn/end (mandatory point)', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     // The interval cannot substitute for the mandatory turn/end trigger.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const id = brandString<SessionId>('turn-end')
@@ -277,7 +277,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('writes a checkpoint at session creation, capturing the seed-derived cut', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     // A forked child seeded with its ancestor's title-like event: no
     // conversation follows, yet the creation write must capture the fold so
     // a crash or a live-held fork still lists the derived value.
@@ -293,7 +293,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('writes at session disposal (detach, the live-to-cold moment)', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const id = brandString<SessionId>('detach')
     const created = whenWritten(ctx, id)
@@ -312,7 +312,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('writes the last state of a unit released before the detach write', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const unitOwner = await releasableSecondaryUnit(ctx)
     const id = brandString<SessionId>('released-exact')
     const created = whenWritten(ctx, id)
@@ -334,7 +334,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('keeps a released unit at the event it reached while later events advance the live units', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const unitOwner = await releasableSecondaryUnit(ctx)
     const id = brandString<SessionId>('released-behind')
     const created = whenWritten(ctx, id)
@@ -356,7 +356,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('drops a stored row whose unit this process never registered', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const meta = headerOf(brandString<SessionId>('carried'), 9)
     await seedRecord(root, meta.id, {
@@ -368,7 +368,7 @@ describe('SessionProjectionCache write policy', () => {
       isSeeded: false,
       inheritedEventCount: SessionLogOffset(0),
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const events: SessionEvent[] = [{ type: 'cache-test/mark', seq: SessionSeq(0), time: 0, data: { marks: ['cold'] } }]
     const written = whenWritten(ctx, meta.id)
     // A seeded creation closes the seed with its `session/end-seed` marker, so the creation cut sits at seq 1.
@@ -380,7 +380,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('never keeps a stored row of another lifecycle under the same Session id', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('recreated')
     // Same id and cut as the Session created below, but another creation time.
@@ -392,7 +392,7 @@ describe('SessionProjectionCache write policy', () => {
       isSeeded: false,
       inheritedEventCount: SessionLogOffset(0),
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const created = whenWritten(ctx, id)
     await createLiveSession(ctx, { id })
     await created
@@ -402,7 +402,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('flushes when the in-turn event count reaches the configured threshold', async () => {
-    const { ctx, root } = await harness({ config: { writeEveryEvents: 3, writeIntervalMs: 60_000 } })
+    const { ctx, root } = await komova({ config: { writeEveryEvents: 3, writeIntervalMs: 60_000 } })
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const id = brandString<SessionId>('count')
     const created = whenWritten(ctx, id)
@@ -419,7 +419,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('flushes on the configured interval when the count threshold is not reached', async () => {
-    const { ctx, cache } = await harness({ config: { writeEveryEvents: 100, writeIntervalMs: 20 } })
+    const { ctx, cache } = await komova({ config: { writeEveryEvents: 100, writeIntervalMs: 20 } })
     const write = vi.spyOn(cache, 'write').mockResolvedValue()
     vi.useFakeTimers()
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('interval') })
@@ -432,7 +432,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('write() on a never-dirty session checkpoints directly and rejects a non-JSON unit state', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     // Never dirtied: no events — write() still lands the init-derived cut.
     const clean = await createLiveSession(ctx, { id: brandString<SessionId>('clean-write') })
     await ctx.sessionProjectionCache.write(clean)
@@ -450,7 +450,7 @@ describe('SessionProjectionCache write policy', () => {
 
   it('plugin disposal clears armed interval timers and leaves cleaned sessions alone', async () => {
     vi.useFakeTimers()
-    const { ctx, root, fiber } = await harness({ config: { writeEveryEvents: 100, writeIntervalMs: 5000 } })
+    const { ctx, root, fiber } = await komova({ config: { writeEveryEvents: 100, writeIntervalMs: 5000 } })
     const armed = await createLiveSession(ctx, { id: brandString<SessionId>('armed') })
     const cleaned = await createLiveSession(ctx, { id: brandString<SessionId>('cleaned') })
     mark(armed, ['pending']) // timer armed, no write yet
@@ -465,7 +465,7 @@ describe('SessionProjectionCache write policy', () => {
   })
 
   it('contains a durable write failure: logs a warning, event path unharmed, next write self-heals', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const ctx = new Context()
     contexts.push(ctx)
@@ -505,7 +505,7 @@ describe('SessionProjectionCache write policy', () => {
 
 describe('SessionProjectionCache listing read', () => {
   it('rejects a nonzero inherited cut for an unseeded header on the fold face', async () => {
-    const { ctx, cache } = await harness()
+    const { ctx, cache } = await komova()
     const header = headerOf(brandString<SessionId>('invalid-unseeded-cut'))
     // The identity is projected from the data's header and cut; an unseeded header with a cut is contradictory.
     const data = new ReadonlyArraySessionData({ header, inheritedEventCount: SessionLogOffset(1), events: [] }, ctx.sessionData)
@@ -514,7 +514,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves rows with differing watermarks as one block at the lowest served watermark', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'watermark-lower', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['primary'] } },
@@ -524,7 +524,7 @@ describe('SessionProjectionCache listing read', () => {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['primary'] } },
       'cache-test/secondary-marks': { ver: 1, seq: SessionSeq(6), val: { marks: ['secondary'] } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     await ctx.sessionProjections.register(secondaryMarksUnit)
 
     // The block carries one watermark: the seq every served value has folded
@@ -545,7 +545,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a seeded lifecycle by header alone while the fold face serves only the exact cut', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('cut-identity')
     await seedRecord(
@@ -559,7 +559,7 @@ describe('SessionProjectionCache listing read', () => {
         inheritedEventCount: SessionLogOffset(2),
       },
     )
-    const { ctx, cache } = await harness({ root })
+    const { ctx, cache } = await komova({ root })
     const seededHeader = { ...headerOf(id), isSeeded: true }
     const log: SessionEvent[] = [
       { type: 'turn/start', seq: SessionSeq(0), time: 0, data: { turn: 1 } },
@@ -579,7 +579,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a seeded lifecycle\'s lower-format rows by header alone with acceptLowerFormatVersion', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('seeded-predecessor')
     await seedRecord(
@@ -596,7 +596,7 @@ describe('SessionProjectionCache listing read', () => {
         inheritedEventCount: SessionLogOffset(5),
       },
     )
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     await ctx.sessionProjections.register(titleUnit)
     const seededHeader = { ...headerOf(id), isSeeded: true }
 
@@ -611,12 +611,12 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves a creation-time checkpoint at the before-first-event cursor', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'before-first-event', {
       'cache-test/marks': { ver: 1, seq: -1, val: null },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
 
     expect(cachedSnapshot(ctx, headerOf(brandString<SessionId>('before-first-event'))))
       .toEqual({ asOfSeq: -1, values: { 'cache-test/marks': { marks: [] } }, meta: { 'cache-test/marks': rowMeta(-1) } })
@@ -627,7 +627,7 @@ describe('SessionProjectionCache listing read', () => {
     ['the current', SESSION_FORMAT_VERSION, true, true],
     ['a higher', SESSION_FORMAT_VERSION + 1, false, false],
   ])('serves a record written under %s Session format version as acceptLowerFormatVersion allows', async (_name, formatVersion, current, lowerAccepted) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('format-identity')
     await seedRecord(
@@ -641,7 +641,7 @@ describe('SessionProjectionCache listing read', () => {
         inheritedEventCount: SessionLogOffset(0),
       },
     )
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const block = { asOfSeq: 0, values: { 'cache-test/marks': { marks: ['stored'] } }, meta: { 'cache-test/marks': rowMeta(0) } }
 
     // Omitted or `false` accepts only the header's format version; `true` also accepts a lower one; a higher one is never served.
@@ -654,13 +654,13 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('keeps host-only checkpoint state out of cached wire snapshots', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'host-state', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['wire'] } },
       'cache-test/secret': { ver: 1, seq: SessionSeq(4), val: 'private prompt text' },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     await ctx.sessionProjections.register(secretUnit)
     const header = headerOf(brandString<SessionId>('host-state'))
 
@@ -675,12 +675,12 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('serves lifecycle-matching rows as a cached block and refuses unrelated ones', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'listed', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['t'] } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const id = brandString<SessionId>('listed')
     // Matching header: the values at the stored row's own watermark.
     expect(cachedSnapshot(ctx, headerOf(id)))
@@ -693,13 +693,13 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('views every served wire row of one record in one cached block', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'multi-row', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['a'] } },
       'cache-test/marks3': { ver: 1, seq: SessionSeq(4), val: { marks: ['b'] } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     await ctx.sessionProjections.register(marks3Unit)
     const block = cachedSnapshot(ctx, headerOf(brandString<SessionId>('multi-row')))
     expect(block?.values).toEqual({
@@ -710,13 +710,13 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('skips a released unit in a cached block even when its row is stored', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'released-row', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(4), val: { marks: ['a'] } },
       'cache-test/marks3': { ver: 1, seq: SessionSeq(4), val: { marks: ['b'] } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const released = await ctx.sessionProjections.register(marks3Unit)
     await released.dispose()
     expect(cachedSnapshot(ctx, headerOf(brandString<SessionId>('released-row')))).toEqual({
@@ -727,7 +727,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('returns undefined when the stored record version is not accepted', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     // Version 2 is neither current nor declared compatible, so the document
     // is discarded at open and the record reads as absent.
@@ -745,13 +745,13 @@ describe('SessionProjectionCache listing read', () => {
         rows: { 'cache-test/marks': { ver: 1, seq: 4, val: { marks: ['old'] } } },
       },
     }))
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     expect(cachedSnapshot(ctx, headerOf(brandString<SessionId>('all-stale'))))
       .toBeUndefined()
   })
 
   it('serves a pre-lineage record (accepted old version) to an unseeded caller only', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     // A document stamped with an accepted older version whose identity
     // predates the lineage fields: absent lineage reads as unseeded.
@@ -764,7 +764,7 @@ describe('SessionProjectionCache listing read', () => {
         rows: { 'cache-test/marks': { ver: 1, seq: 4, val: { marks: ['kept'] } } },
       },
     }))
-    const { ctx, cache } = await harness({ root })
+    const { ctx, cache } = await komova({ root })
     const id = brandString<SessionId>('pre-lineage')
     // Unseeded caller: the absent lineage is exactly its identity — served.
     expect(cachedSnapshot(ctx, headerOf(id)))
@@ -784,7 +784,7 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('refuses an accepted predecessor record without a Session format generation', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const id = brandString<SessionId>('pre-format-identity')
     const path = recordPath(root, id)
@@ -796,26 +796,26 @@ describe('SessionProjectionCache listing read', () => {
         rows: { 'cache-test/marks': { ver: 1, seq: 4, val: { marks: ['unbound'] } } },
       },
     }))
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
 
     expect(cachedSnapshot(ctx, headerOf(id))).toBeUndefined()
   })
 
   it('returns undefined when every stored row is version-mismatched', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     // A current document whose rows all fail the live unit's stateVersion:
     // the listing view is empty, so no block is served.
     await seedRecord(root, 'row-stale', {
       'cache-test/marks': { ver: 99, seq: SessionSeq(4), val: { marks: ['old'] } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     expect(cachedSnapshot(ctx, headerOf(brandString<SessionId>('row-stale'))))
       .toBeUndefined()
   })
 
   it('binds identity on cwd too: a matching cwd serves, a moved session does not', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'homed', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(2), val: { marks: ['w'] } },
@@ -826,7 +826,7 @@ describe('SessionProjectionCache listing read', () => {
       isSeeded: false,
       inheritedEventCount: SessionLogOffset(0),
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     const id = brandString<SessionId>('homed')
     expect(cachedSnapshot(ctx, headerOf(id, 0, '/work'))?.values['cache-test/marks'])
       .toEqual({ marks: ['w'] })
@@ -835,12 +835,12 @@ describe('SessionProjectionCache listing read', () => {
   })
 
   it('returns undefined for a malformed record document (refold from the log on the caller side)', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     const path = recordPath(root, brandString<SessionId>('malformed'))
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, 'not json at all')
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     expect(cachedSnapshot(ctx, headerOf(brandString<SessionId>('malformed'))))
       .toBeUndefined()
   })
@@ -877,7 +877,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
   }
 
   it('a read open seeds the data from matching rows and refolds a malformed row from the exact log', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     // Records land on disk before the domain opens, so the in-memory table
     // picks them up at init.
@@ -888,7 +888,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
       title: { ver: 1, seq: SessionSeq(1), val: { not: 'a title' } },
       'cache-test/secondary-marks': { ver: 1, seq: SessionSeq(1), val: { marks: ['cached secondary'] } },
     })
-    const { ctx } = await harness({ root, persistence: true })
+    const { ctx } = await komova({ root, persistence: true })
     await ctx.sessionProjections.register(titleUnit)
     await ctx.sessionProjections.register(secondaryMarksUnit)
     const events = storedLog(['fresh'])
@@ -926,7 +926,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
   })
 
   it('a read open applies only the events after each cached watermark', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     // A cached row covering the prefix through seq 2 (three applies folded).
     await seedRecord(root, 'cold-snap', {
@@ -937,7 +937,7 @@ describe('SessionProjectionCache cold-read seeding', () => {
       isSeeded: false,
       inheritedEventCount: SessionLogOffset(0),
     })
-    const { ctx } = await harness({ root, persistence: true })
+    const { ctx } = await komova({ root, persistence: true })
     const apply = vi.fn((_state: number, _event: SessionEvent) => 1)
     const count = {
       key: 'cache-test/count' as const,
@@ -972,13 +972,13 @@ describe('SessionProjectionCache cold-read seeding', () => {
 
 describe('SessionProjectionCache summary reads', () => {
   it('serves the summary block from stored rows and excludes the marked unit', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-projcache-'))
     roots.push(root)
     await seedRecord(root, 'summary-watermark', {
       'cache-test/marks': { ver: 1, seq: SessionSeq(5), val: { marks: ['primary'] } },
       'cache-test/summary-excluded': { ver: 1, seq: SessionSeq(1), val: { n: 3 } },
     })
-    const { ctx } = await harness({ root })
+    const { ctx } = await komova({ root })
     await ctx.sessionProjections.register(summaryExcludedUnit)
     const summaryKeys = ctx.sessionProjections.summaryKeys()
 

@@ -3,13 +3,13 @@ description: "Border and virtual pointer that Computer Use draws on the windows 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua-animations
+# @komova/kmv-cua-animations
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-cua-animations` marks the window that Computer Use operates with a click-through cobalt border and shows the target of pointer actions. A separate native process, the animator, draws both overlays. You can keep the indicators visible with reduced motion or disable the component to hide both. Computer Use continues to work without the plugin or a built animator.
+`kmv-cua-animations` marks the window that Computer Use operates with a click-through cobalt border and shows the target of pointer actions. A separate native process, the animator, draws both overlays. You can keep the indicators visible with reduced motion or disable the component to hide both. Computer Use continues to work without the plugin or a built animator.
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ For `mouseMove`, `click`, `drag`, `scroll`, `setValue`, `performAction` and `inv
 | Feedback | Animations on | Static mode |
 |---|---|---|
 | Border | The outline draws from the side midpoints toward the top and bottom centers, then the glow spreads outward while a cobalt hint pill rises above the bottom rim (full text at ≥ 360 logical px, short “Operating” label at 180–359, hidden below 180). The entrance takes two seconds. | The finished border and hint pill appear immediately. |
-| Pause status | When every active Session holding a window is paused on a blocking wait (`agent/paused`), the border blends smoothly over 250 ms to cool mist gray while the pill fades out, swaps to the pause icon and unified paused message (“DeepSeek Harness is paused”, localized to the app language), and fades back in; both transition back to cobalt once any holder resumes (`agent/resumed`). | Both update immediately in place without transition. |
+| Pause status | When every active Session holding a window is paused on a blocking wait (`agent/paused`), the border blends smoothly over 250 ms to cool mist gray while the pill fades out, swaps to the pause icon and unified paused message (“Komova is paused”, localized to the app language), and fades back in; both transition back to cobalt once any holder resumes (`agent/resumed`). | Both update immediately in place without transition. |
 | Pointer | The pointer travels to the target. Its idle glow pulses except while the pointer is shared with a preview. | The pointer jumps to the target and stays still. |
 | Click | The pointer presses down and a ripple expands. | The pointer shrinks and brightens with a fixed ripple for 200 ms. |
 | Drag | The pointer slides along the drag path. | The pointer shows the press at the start for 200 ms, then jumps to the end and shows a dashed line for 260 ms. |
@@ -59,7 +59,7 @@ In static mode, the animator acknowledges a pointer action after scheduling the 
 |---|---|---|
 | `timeoutMs` | `10000` | Animator time limit for a pointer gesture in milliseconds. Also the grace period for stopping the animator. |
 
-In animated mode, the animator normally replies on arrival for a move, at contact for a click, or as the slide begins after the 200 ms grip for a drag. A following action waits out any remaining click hold or drag slide plus a 200 ms cooldown before moving, and the default limit accommodates that wait after a 5000 ms hold or drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-cua-animations) for accepted values.
+In animated mode, the animator normally replies on arrival for a move, at contact for a click, or as the slide begins after the 200 ms grip for a drag. A following action waits out any remaining click hold or drag slide plus a 200 ms cooldown before moving, and the default limit accommodates that wait after a 5000 ms hold or drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#komovakmv-cua-animations) for accepted values.
 
 ### Failures
 
@@ -98,7 +98,7 @@ The Host plugin translates [`cua/*` events](../../../docs/subsystems/computer-us
 - On `turn/end` or `agent/disposed`, the plugin drops tracked pauses and sends `clear` to the running animator.
 - Changes to `cuaAnimationPreference` send `configure` to the running animator. A new animator receives `configure` with the current reduced-motion state and localized default hints before its first instruction; the animator carries no built-in hint copy.
 
-The plugin starts the animator through `ctx.subprocess` on the first instruction after plugin load or process exit. The executable is `native/bin/<platform>-<arch>/dsh-cua-animator`, with `.exe` on Windows, where [`native/build.mjs`](native/build.mjs) leaves it; inside a packaged Desktop it is the copy unpacked beside `app.asar`. The plugin registers no listener when that file does not exist. The animator needs no permission of its own: it reads window positions from the system window list, and uses neither the accessibility API nor screen capture.
+The plugin starts the animator through `ctx.subprocess` on the first instruction after plugin load or process exit. The executable is `native/bin/<platform>-<arch>/kmv-cua-animator`, with `.exe` on Windows, where [`native/build.mjs`](native/build.mjs) leaves it; inside a packaged Desktop it is the copy unpacked beside `app.asar`. The plugin registers no listener when that file does not exist. The animator needs no permission of its own: it reads window positions from the system window list, and uses neither the accessibility API nor screen capture.
 
 ### Window tracking and expiry
 
@@ -137,7 +137,7 @@ The animator reads UTF-8 JSON lines from stdin. For each instruction with a nume
 | [`native/window-border`](native/window-border) | Border color formula that the Metal and HLSL kernels share. |
 | [`native/build.mjs`](native/build.mjs) | Builds the animator for the Host's platform into `native/bin`, with the build record that Desktop packaging checks. On macOS it places the Metal source beside the executable. |
 
-Each animator builds its border pipeline on first use. Windows caches the compiled shaders under `%LOCALAPPDATA%\DeepSeekHarness\cua\shaders` for reuse after restart. The cache key covers the HLSL with its shared header, entry point, target profile and compiler options.
+Each animator builds its border pipeline on first use. Windows caches the compiled shaders under `%LOCALAPPDATA%\Komova\cua\shaders` for reuse after restart. The cache key covers the HLSL with its shared header, entry point, target profile and compiler options.
 
 On macOS, Metal rasterizes the perimeter tiles directly into sRGB `CAMetalLayer` drawables, which Core Animation presents without CPU readback, at up to 60 frames per second during the entrance. On Windows, D3D12 rasterizes them into premultiplied BGRA8 DirectComposition swap chains; its pixel shader evaluates the same color function as Metal, and the animator releases the D3D12 device once no border remains visible.
 
@@ -168,7 +168,7 @@ None.
 
 - A missed window notification can leave an overlay out of position until the next event, operation or expiry.
 - The border and pointer appear only when both window dimensions reach 80 points on macOS or 80 device-independent pixels on Windows.
-- Each overlay is a window of the animator process directly above the operated window. Helper code that enumerates on-screen windows must skip it; the macOS helper recognizes the animator by its executable name, `dsh-cua-animator`, when it reads the front window.
+- Each overlay is a window of the animator process directly above the operated window. Helper code that enumerates on-screen windows must skip it; the macOS helper recognizes the animator by its executable name, `kmv-cua-animator`, when it reads the front window.
 - After all overlays disappear, the animator stops tracking windows but keeps running and can retain cached drawing resources. It exits when the plugin is disposed or the Host exits.
 - The animator runs on the Host's own platform. A Host in WSL that drives the Windows helper has no animator and draws nothing.
 - The package publishes the animator's sources and no prebuilt executable.

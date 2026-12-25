@@ -4,22 +4,22 @@
  * operation would send.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { DeepSeekAccount } from '@deepseek-ai/dsh-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as webApiPlugin from '@deepseek-ai/dsh-web-deepseek-api'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import type { KomovaAccount } from '@komova/kmv-komova-account'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
+import { KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import WebRuntime from '@komova/kmv-web'
+import * as webApiPlugin from '@komova/kmv-web-deepseek-api'
 import { provideRoutes, type RouteRow } from './routes.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
 type Operation = 'search' | 'fetch'
 
@@ -44,7 +44,7 @@ interface Setup {
   /** Model routes connected to the authentication service. */
   routes?: readonly RouteRow[]
   /** Account service stand-in. */
-  account?: DeepSeekAccount
+  account?: KomovaAccount
   /** Credentials service stand-in. */
   credentials?: object
   /** API response status. */
@@ -71,10 +71,10 @@ async function mount(setup: Setup): Promise<{ ctx: Context; sent: () => Sent[] }
   vi.stubGlobal('fetch', fetchMock)
   const ctx = new Context()
   mounted.push(ctx)
-  ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: setup.environment ?? {} }]))
-  if (setup.account !== undefined) ctx.provide('deepseekAccount', setup.account)
+  ctx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: setup.environment ?? {} }]))
+  if (setup.account !== undefined) ctx.provide('komovaAccount', setup.account)
   if (setup.credentials !== undefined) ctx.provide('credentials', setup.credentials as never)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   if (setup.routes !== undefined) provideRoutes(ctx, setup.routes)
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -115,26 +115,26 @@ function ready(ctx: Context, operation: Operation, route: string | undefined): P
 }
 
 /** The account service of a signed-in user, recording the URLs it is asked for and the tokens it is told to reject. */
-function signedIn(asked: string[] = [], reject?: (token: string) => Promise<void>): DeepSeekAccount {
+function signedIn(asked: string[] = [], reject?: (token: string) => Promise<void>): KomovaAccount {
   return accountStub({ token: (url) => { asked.push(url); return 'account-token' }, ...reject === undefined ? {} : { reject } })
 }
 /** The account service of a signed-out user. */
-const signedOut = (): DeepSeekAccount => accountStub({ token: () => undefined })
+const signedOut = (): KomovaAccount => accountStub({ token: () => undefined })
 /** An account service whose stored grant cannot be read. */
-const unreadable = (): DeepSeekAccount => accountStub({ token: () => Promise.reject(new Error('grant unreadable')) })
+const unreadable = (): KomovaAccount => accountStub({ token: () => Promise.reject(new Error('grant unreadable')) })
 
 const officialRoute = (config: Record<string, unknown> = { baseURL: 'https://route.deepseek.test/anthropic' }): RouteRow =>
   ({ provider: 'deepseek-official', config })
 const accountRoute = (config: Record<string, unknown> = { baseURL: 'https://account.deepseek.test/anthropic' }): RouteRow =>
-  ({ provider: 'deepseek-account', config })
+  ({ provider: 'komova-account', config })
 const bothRoutes = [officialRoute(), accountRoute()]
 
-describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', (operation) => {
+describe.each(OPERATIONS)('%s in a conversation on the Komova account route', (operation) => {
   it('sends only the account token to the account route origin, asking for that endpoint', async () => {
     const asked: string[] = []
     const { ctx, sent } = await mount({ routes: bothRoutes, account: signedIn(asked), environment: { DEEPSEEK_API_KEY: 'chat-key' } })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(true)
-    await operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(true)
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${ACCOUNT}/${operation}`, authorization: null, token: 'account-token' }])
     expect(asked).toEqual([`${ACCOUNT}/${operation}`, `${ACCOUNT}/${operation}`])
   })
@@ -143,14 +143,14 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
     const { ctx, sent } = await mount({
       routes: [accountRoute({})], account: signedIn(), environment: { DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' },
     })
-    await operate(ctx, operation, 'deepseek-account')
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `https://internal.deepseek.test/v1/tools/${operation}`, authorization: null, token: 'account-token' }])
   })
 
   it('invalidates the token the API rejects with 401', async () => {
     const rejectToken = vi.fn(async (_token: string) => {})
     const { ctx } = await mount({ routes: bothRoutes, account: signedIn([], rejectToken), status: 401 })
-    const failure = operate(ctx, operation, 'deepseek-account')
+    const failure = operate(ctx, operation, 'komova-account')
     await expect(failure).rejects.toMatchObject({ code: 'WEB_PROVIDER_ERROR' })
     await expect(failure).rejects.toThrow('HTTP 401')
     expect(rejectToken).toHaveBeenCalledExactlyOnceWith('account-token')
@@ -163,20 +163,20 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
     const { ctx, sent } = await mount({
       routes: bothRoutes, ...account === undefined ? {} : { account }, environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(true)
-    await operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(true)
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${ROUTE}/${operation}`, authorization: 'Bearer chat-key', token: null }])
   })
 
   it('is not ready and names both recoveries when neither a sign-in nor the key is available', async () => {
     const subject = operation === 'search' ? 'Search' : 'Fetch'
     const { ctx, sent } = await mount({ routes: bothRoutes, account: signedOut() })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    await expect(operate(ctx, operation, 'deepseek-account')).rejects.toMatchObject({
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    await expect(operate(ctx, operation, 'komova-account')).rejects.toMatchObject({
       code: 'WEB_PROVIDER_CREDENTIAL_MISSING',
-      message: `DeepSeek ${subject} API uses the DeepSeek account sign-in of this conversation, then the DeepSeek API key,`
-        + ' and neither is available: no signed-in DeepSeek account is available, and no key is configured for'
-        + ' "DEEPSEEK_API_KEY". Guide the user to sign in to DeepSeek, or to add the DeepSeek API key on the Models page or'
+      message: `DeepSeek ${subject} API uses the Komova account sign-in of this conversation, then the DeepSeek API key,`
+        + ' and neither is available: no signed-in Komova account is available, and no key is configured for'
+        + ' "DEEPSEEK_API_KEY". Guide the user to sign in to Komova, or to add the DeepSeek API key on the Models page or'
         + ' export "DEEPSEEK_API_KEY" in the launching environment.',
     })
     expect(sent()).toEqual([])
@@ -185,8 +185,8 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
   it('sends the API key without asking the account when the account route is not mounted', async () => {
     const asked: string[] = []
     const { ctx, sent } = await mount({ routes: [officialRoute()], account: signedIn(asked), environment: { DEEPSEEK_API_KEY: 'chat-key' } })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(true)
-    await operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(true)
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${ROUTE}/${operation}`, authorization: 'Bearer chat-key', token: null }])
     expect(asked).toEqual([])
   })
@@ -198,10 +198,10 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
       routes: [officialRoute(), accountRoute({ thinking: 'disabled', reasoningEffort: 'high' })],
       account: signedIn(asked), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    await expect(operate(ctx, operation, 'deepseek-account')).rejects.toMatchObject({
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    await expect(operate(ctx, operation, 'komova-account')).rejects.toMatchObject({
       code: 'WEB_PROVIDER_MISCONFIGURED',
-      message: `DeepSeek ${subject} API sends the DeepSeek account sign-in to the origin of the DeepSeek account model`
+      message: `DeepSeek ${subject} API sends the Komova account sign-in to the origin of the Komova account model`
         + ' provider, and that provider\'s settings do not resolve: llm-deepseek: only reasoningEffort "off" can be configured'
         + ` when thinking is disabled. ${subject} did not send the request. Guide the user to correct that provider's settings`
         + ' on the Models page or in the deployment configuration, or to set'
@@ -216,8 +216,8 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
       routes: [officialRoute({ thinking: 'disabled', reasoningEffort: 'high' }), accountRoute()],
       account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(true)
-    await operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(true)
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${ACCOUNT}/${operation}`, authorization: null, token: 'account-token' }])
   })
 
@@ -226,8 +226,8 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
       routes: [officialRoute({ thinking: 'disabled', reasoningEffort: 'high' }), accountRoute()],
       account: signedOut(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    await expect(operate(ctx, operation, 'deepseek-account')).rejects.toMatchObject({ code: 'WEB_PROVIDER_MISCONFIGURED' })
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    await expect(operate(ctx, operation, 'komova-account')).rejects.toMatchObject({ code: 'WEB_PROVIDER_MISCONFIGURED' })
     expect(sent()).toEqual([])
   })
 
@@ -236,8 +236,8 @@ describe.each(OPERATIONS)('%s in a conversation on the DeepSeek account route', 
       routes: bothRoutes, account: unreadable(),
       environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    await expect(operate(ctx, operation, 'deepseek-account')).rejects.toMatchObject({
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    await expect(operate(ctx, operation, 'komova-account')).rejects.toMatchObject({
       code: 'WEB_PROVIDER_ERROR', message: 'DeepSeek web credential resolution failed: Error: grant unreadable',
     })
     expect(sent()).toEqual([])
@@ -265,7 +265,7 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
       code: 'WEB_PROVIDER_CREDENTIAL_MISSING',
       message: `DeepSeek ${subject} API uses the DeepSeek API key, as this conversation's model provider does, and no key is`
         + ' configured for "DEEPSEEK_API_KEY". Guide the user to add the DeepSeek API key on the Models page or export'
-        + ' "DEEPSEEK_API_KEY" in the launching environment, or to sign in to DeepSeek and set'
+        + ' "DEEPSEEK_API_KEY" in the launching environment, or to sign in to Komova and set'
         + ` web-deepseek-api.${operation}Billing to "account" on the Web search and fetch settings page.`,
     })
     expect(sent()).toEqual([])
@@ -296,7 +296,7 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
     expect(sent()).toEqual([{ endpoint: `${OFFICIAL}/${operation}`, authorization: null, token: 'account-token' }])
   })
 
-  it.each(['deepseek-account', 'deepseek-official'])('orders route %s as any other route while no plugin connected it', async (route) => {
+  it.each(['komova-account', 'deepseek-official'])('orders route %s as any other route while no plugin connected it', async (route) => {
     const asked: string[] = []
     const withKey = await mount({ account: signedIn(asked), environment: { DEEPSEEK_API_KEY: 'chat-key' } })
     expect(await ready(withKey.ctx, operation, route)).toBe(true)
@@ -311,7 +311,7 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
     expect(await ready(neither.ctx, operation, route)).toBe(false)
     const failure = operate(neither.ctx, operation, route)
     await expect(failure).rejects.toMatchObject({ code: 'WEB_PROVIDER_CREDENTIAL_MISSING' })
-    await expect(failure).rejects.toThrow('uses the DeepSeek API key, then the DeepSeek account sign-in, and neither is available')
+    await expect(failure).rejects.toThrow('uses the DeepSeek API key, then the Komova account sign-in, and neither is available')
   })
 
   it('is not ready and names both recoveries without a key and a sign-in', async () => {
@@ -321,10 +321,10 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
       expect(await ready(ctx, operation, 'moonshotai')).toBe(false)
       await expect(operate(ctx, operation, 'moonshotai')).rejects.toMatchObject({
         code: 'WEB_PROVIDER_CREDENTIAL_MISSING',
-        message: `DeepSeek ${subject} API uses the DeepSeek API key, then the DeepSeek account sign-in, and neither is available:`
-          + ' no key is configured for "DEEPSEEK_API_KEY", and no signed-in DeepSeek account is available. Guide the user to'
+        message: `DeepSeek ${subject} API uses the DeepSeek API key, then the Komova account sign-in, and neither is available:`
+          + ' no key is configured for "DEEPSEEK_API_KEY", and no signed-in Komova account is available. Guide the user to'
           + ' add the DeepSeek API key on the Models page or export "DEEPSEEK_API_KEY" in the launching environment, or to'
-          + ' sign in to DeepSeek.',
+          + ' sign in to Komova.',
       })
       expect(sent()).toEqual([])
     }
@@ -342,7 +342,7 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
     expect(await ready(withoutKey.ctx, operation, 'moonshotai')).toBe(false)
     await expect(operate(withoutKey.ctx, operation, 'moonshotai')).rejects.toMatchObject({
       code: 'WEB_PROVIDER_MISCONFIGURED',
-      message: `DeepSeek ${subject} API sends the DeepSeek account sign-in to the origin of the DeepSeek account model`
+      message: `DeepSeek ${subject} API sends the Komova account sign-in to the origin of the Komova account model`
         + ' provider, and that provider\'s settings do not resolve: llm-deepseek: only reasoningEffort "off" can be configured'
         + ` when thinking is disabled. ${subject} did not send the request. Guide the user to correct that provider's settings`
         + ' on the Models page or in the deployment configuration, or to set'
@@ -457,9 +457,9 @@ describe.each(OPERATIONS)('%s in any other conversation', (operation) => {
   })
 })
 
-const ROUTES = ['deepseek-account', 'deepseek-official', 'moonshotai', undefined] as const
+const ROUTES = ['komova-account', 'deepseek-official', 'moonshotai', undefined] as const
 
-describe.each(OPERATIONS)('%s billed to the signed-in DeepSeek account', (operation) => {
+describe.each(OPERATIONS)('%s billed to the signed-in Komova account', (operation) => {
   const subject = operation === 'search' ? 'Search' : 'Fetch'
   const config = { [`${operation}Billing`]: 'account' }
 
@@ -477,8 +477,8 @@ describe.each(OPERATIONS)('%s billed to the signed-in DeepSeek account', (operat
       config, routes: [officialRoute()], account: signedIn(),
       environment: { DEEPSEEK_API_KEY: 'chat-key', DEEPSEEK_BASE_URL: 'https://internal.deepseek.test/anthropic' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(true)
-    await operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(true)
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `https://internal.deepseek.test/v1/tools/${operation}`, authorization: null, token: 'account-token' }])
   })
 
@@ -493,8 +493,8 @@ describe.each(OPERATIONS)('%s billed to the signed-in DeepSeek account', (operat
       expect(await ready(ctx, operation, route)).toBe(false)
       await expect(operate(ctx, operation, route)).rejects.toMatchObject({
         code: 'WEB_PROVIDER_CREDENTIAL_MISSING',
-        message: `DeepSeek ${subject} API bills only the signed-in DeepSeek account, and no signed-in DeepSeek account is`
-          + ` available. ${subject} did not send the request. Guide the user to sign in to DeepSeek, or to set`
+        message: `DeepSeek ${subject} API bills only the signed-in Komova account, and no signed-in Komova account is`
+          + ` available. ${subject} did not send the request. Guide the user to sign in to Komova, or to set`
           + ` web-deepseek-api.${operation}Billing to "api-key" or "auto" on the Web search and fetch settings page.`,
       })
     }
@@ -510,7 +510,7 @@ describe.each(OPERATIONS)('%s billed to the signed-in DeepSeek account', (operat
     expect(await ready(ctx, operation, 'moonshotai')).toBe(false)
     const failure = operate(ctx, operation, 'moonshotai')
     await expect(failure).rejects.toMatchObject({ code: 'WEB_PROVIDER_MISCONFIGURED' })
-    await expect(failure).rejects.toThrow('DeepSeek account model provider, and that provider\'s settings do not resolve')
+    await expect(failure).rejects.toThrow('Komova account model provider, and that provider\'s settings do not resolve')
     expect(sent()).toEqual([])
     expect(asked).toEqual([])
   })
@@ -529,7 +529,7 @@ describe.each(OPERATIONS)('%s billed to the signed-in DeepSeek account', (operat
       expect(await ready(ctx, operation, undefined)).toBe(false)
       const failure = operate(ctx, operation)
       await expect(failure).rejects.toMatchObject({ code: 'WEB_PROVIDER_MISCONFIGURED' })
-      await expect(failure).rejects.toThrow(`DeepSeek ${subject} API sends the DeepSeek account sign-in to the origin of DEEPSEEK_BASE_URL,`
+      await expect(failure).rejects.toThrow(`DeepSeek ${subject} API sends the Komova account sign-in to the origin of DEEPSEEK_BASE_URL,`
         + ' and that value does not resolve: ')
       await expect(failure).rejects.toThrow('Guide the user to correct DEEPSEEK_BASE_URL in the launching environment, or to set')
       expect(sent()).toEqual([])
@@ -570,7 +570,7 @@ describe.each(OPERATIONS)('%s billed to the DeepSeek API key', (operation) => {
 
   it('sends DEEPSEEK_API_KEY to the official base without the API-key route', async () => {
     const { ctx, sent } = await mount({ config, routes: [accountRoute()], account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' } })
-    await operate(ctx, operation, 'deepseek-account')
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${OFFICIAL}/${operation}`, authorization: 'Bearer chat-key', token: null }])
   })
 
@@ -596,8 +596,8 @@ describe.each(OPERATIONS)('%s billed to the DeepSeek API key', (operation) => {
       config, routes: [officialRoute({ thinking: 'disabled', reasoningEffort: 'high' }), accountRoute()],
       account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    const failure = operate(ctx, operation, 'deepseek-account')
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    const failure = operate(ctx, operation, 'komova-account')
     await expect(failure).rejects.toMatchObject({ code: 'WEB_PROVIDER_MISCONFIGURED' })
     await expect(failure).rejects.toThrow('DeepSeek API-key model provider, and that provider\'s settings do not resolve')
     expect(sent()).toEqual([])
@@ -634,7 +634,7 @@ describe.each(OPERATIONS)('%s with its own endpoint settings', (operation) => {
     const { ctx, sent } = await mount({
       config, routes: bothRoutes, account: signedIn(asked), environment: { DEEPSEEK_API_KEY: 'chat-key', OWN_KEY: 'own-key' },
     })
-    for (const route of ['deepseek-account', 'deepseek-official', 'moonshotai']) {
+    for (const route of ['komova-account', 'deepseek-official', 'moonshotai']) {
       expect(await ready(ctx, operation, route)).toBe(true)
       await operate(ctx, operation, route)
     }
@@ -646,8 +646,8 @@ describe.each(OPERATIONS)('%s with its own endpoint settings', (operation) => {
     const { ctx, sent } = await mount({
       config: { [apiKeyEnv]: 'OWN_KEY' }, routes: bothRoutes, account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    expect(await ready(ctx, operation, 'deepseek-account')).toBe(false)
-    await expect(operate(ctx, operation, 'deepseek-account')).rejects.toMatchObject({
+    expect(await ready(ctx, operation, 'komova-account')).toBe(false)
+    await expect(operate(ctx, operation, 'komova-account')).rejects.toMatchObject({
       code: 'WEB_PROVIDER_CREDENTIAL_MISSING',
       message: `DeepSeek ${subject} API sends the API key under "OWN_KEY" to its own endpoint, and no key is configured for`
         + ' "OWN_KEY". Guide the user to export "OWN_KEY" in the launching environment, or to correct'
@@ -660,7 +660,7 @@ describe.each(OPERATIONS)('%s with its own endpoint settings', (operation) => {
     const { ctx, sent } = await mount({
       config: { [baseURL]: '', [apiKeyEnv]: '' }, routes: bothRoutes, account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    await operate(ctx, operation, 'deepseek-account')
+    await operate(ctx, operation, 'komova-account')
     expect(sent()).toEqual([{ endpoint: `${ACCOUNT}/${operation}`, authorization: null, token: 'account-token' }])
   })
 
@@ -676,8 +676,8 @@ describe('independent capabilities', () => {
     const { ctx, sent } = await mount({
       config: { searchBaseURL: OWN }, routes: bothRoutes, account: signedIn(), environment: { DEEPSEEK_API_KEY: 'chat-key' },
     })
-    await operate(ctx, 'search', 'deepseek-account')
-    await operate(ctx, 'fetch', 'deepseek-account')
+    await operate(ctx, 'search', 'komova-account')
+    await operate(ctx, 'fetch', 'komova-account')
     expect(sent()).toEqual([
       { endpoint: `${OWN}/search`, authorization: 'Bearer chat-key', token: null },
       { endpoint: `${ACCOUNT}/fetch`, authorization: null, token: 'account-token' },
@@ -761,11 +761,9 @@ describe('provider registration', () => {
     expect(fetch.map(({ id }) => id)).toEqual(['deepseek-fetch-api'])
     expect(search[0]?.description).toMatchObject({
       en: 'Incurs charges, paid by the account or API key chosen under Billing.',
-      zh: '会产生费用，由「计费方式」选定的账号或 API Key 支付。',
     })
     expect(fetch[0]?.description).toMatchObject({
       en: "Can't reach intranet or local addresses. Incurs charges, paid by the account or API key chosen under Billing.",
-      zh: '无法访问内网和本机。会产生费用，由「计费方式」选定的账号或 API Key 支付。',
     })
   })
 })

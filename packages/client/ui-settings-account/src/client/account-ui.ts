@@ -1,5 +1,5 @@
 /** Account state and presentation extension points shared with client plugins. */
-import type { AccountClientMetadata, AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountClientMetadata, AccountView } from '@komova/kmv-komova-account/types'
 
 /** Latest account-stream availability, without notification state. */
 export interface AccountUiState {
@@ -9,6 +9,8 @@ export interface AccountUiState {
 
 /** Read the account stream already owned by the account settings plugin. */
 export interface AccountUi {
+  /** Whether this deployment offers account sign-in; false keeps every account action out of the page. */
+  readonly signInOffered: boolean
   /** Read the current state from the existing account snapshot.
    * @returns the latest account state.
    */
@@ -28,7 +30,7 @@ export interface AccountNotificationsOwnerProps {
   openAccount: () => void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context { accountUi: AccountUi }
   interface Events {
     /** Account stream update or loss of access. @mode parallel
@@ -41,7 +43,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotMap {
     /** Notifications in the row above the account launcher; the contribution owns its markup and lifecycle. */
     'settings.launcher.notifications': { kind: 'single'; scope: 'root'; owner: AccountNotificationsOwnerProps }

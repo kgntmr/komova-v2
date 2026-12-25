@@ -1,8 +1,8 @@
 /** Translate Messages events while preserving block order and cumulative usage. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, FinishReason, StreamChunk, TokenUsage } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { LlmError, type ToolCallId } from '@komova/kmv-llm'
+import type { ContentBlock, FinishReason, StreamChunk, TokenUsage } from '@komova/kmv-llm'
 import { object, replayState } from './replay.ts'
 import type { ReplayBlock } from './replay.ts'
 import type { ResponseIdentity } from './transport.ts'
@@ -119,7 +119,7 @@ function stopReason(raw: unknown): FinishReason {
   }
 }
 
-/** Translate decoded SSE data into the Harness stream protocol.
+/** Translate decoded SSE data into Komova stream protocol.
  * @param events - framed, decoded provider events in arrival order.
  * @param model - requested model id stored in durable replay state.
  * @param identity - identifiers of the HTTP response carrying these events, reported on the finish chunk.

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `client/` group provides the browser experience for the dsh web GUI, including conversation, navigation, settings, approvals, file access, and other interactive features. Choose packages from this family when adding browser-visible behavior; use [`host/`](../host/README.md) for server-side page delivery and host integration. Packages cover both the shared browser foundation and focused UI features, while each child README owns its configuration and behavior. Authoring rules live in [AGENTS.md](AGENTS.md), and the related documentation below explains cross-package composition.
+The `client/` group provides the browser experience for the kmv web GUI, including conversation, navigation, settings, approvals, file access, and other interactive features. Choose packages from this family when adding browser-visible behavior; use [`host/`](../host/README.md) for server-side page delivery and host integration. Packages cover both the shared browser foundation and focused UI features, while each child README owns its configuration and behavior. Authoring rules live in [AGENTS.md](AGENTS.md), and the related documentation below explains cross-package composition.
 
 ## Table of Contents
 
@@ -86,7 +86,7 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 | [`ui-agent-preset/`](ui-agent-preset/README.md) | Selects a session's agent preset and authors preset compositions | — |
 | [`ui-settings/`](ui-settings/README.md) | Hosts the settings interface and its extension areas | — |
 | [`ui-settings-general/`](ui-settings-general/README.md) | Provides the general settings section | — |
-| [`ui-settings-account/`](ui-settings-account/README.md) | Account settings for DeepSeek sign-in, Platform sign-out, and billing links | `ctx.accountUi`, `ctx.accountSignIn` |
+| [`ui-settings-account/`](ui-settings-account/README.md) | Account settings for Komova sign-in, Platform sign-out, and billing links | `ctx.accountUi`, `ctx.accountSignIn` |
 | [`ui-account-notifications/`](ui-account-notifications/README.md) | Displays server-authored account notifications above the account menu and refreshes localized content | — |
 | [`ui-settings-models/`](ui-settings-models/README.md) | Provides model-provider configuration and DeepSeek onboarding | — |
 | [`ui-settings-shell/`](ui-settings-shell/README.md) | Provides the shell settings page on the Plugins page | — |
@@ -117,7 +117,7 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 
 Start with the subsystem references that own cross-package composition, then the host half that serves this page.
 
-- [Client modules subsystem](../../docs/subsystems/client-modules.md) — the web plugin table: `dsh.client` declarations, the boot graph wire, and the bundle route.
+- [Client modules subsystem](../../docs/subsystems/client-modules.md) — the web plugin table: `kmv.client` declarations, the boot graph wire, and the bundle route.
 - [Web Client Slots subsystem](../../docs/subsystems/slots.md) — the slot model: declarations, cardinality, component inputs, and framework hooks.
 - [Web client architecture reference](../../docs/subsystems/web-client.md) — the loading chain, object layer, and client services.
 - [Host group map](../host/README.md) — the host half that serves this browser half.

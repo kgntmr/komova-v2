@@ -1,20 +1,20 @@
 /**
- * Maps each dsh-resource URL to a typed stream. Encode scope in the address so providers need no ambient
+ * Maps each kmv-resource URL to a typed stream. Encode scope in the address so providers need no ambient
  * Session. Other URI schemes identify navigation targets only.
  * @see [Provide a protocol](../../README.md#provide-a-protocol)
  */
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { ResourceProtocolMap } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-typert-protocol'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import type { ResourceProtocolMap } from '@komova/kmv-client-ui-slots/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface GlobalStandardProps {
     /** Live value of one address, resolved through the provider registered for its protocol. */
     useResource: UseResource
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Resource model: protocol providers, pins, and per-address live sources. */
     resources: Resources
@@ -66,7 +66,7 @@ export interface ResourceProvider<P extends ResourceProtocol> {
    * a failure frame marks the resource `failed` with its error and keeps the
    * last value. Ending the stream keeps the last state. A failure is always a
    * frame: a throw inside the stream is a programming error and is not caught.
-   * @param address - the full address, a `dsh-resource://<type>/…` URL.
+   * @param address - the full address, a `kmv-resource://<type>/…` URL.
    * @param ctx - the stream's abort signal.
    * @returns the frame stream; it must stop once `ctx.signal` aborts.
    */
@@ -89,7 +89,7 @@ export interface Resources {
   register<P extends ResourceProtocol>(provider: ResourceProvider<P>): () => void
   /**
    * Hold one resource open without subscribing to it.
-   * @param address - the full address, a `dsh-resource://<type>/…` URL.
+   * @param address - the full address, a `kmv-resource://<type>/…` URL.
    * @param signal - aborting it releases the pin; an already-aborted signal pins nothing.
    */
   pin(address: string, signal: AbortSignal): void
@@ -97,7 +97,7 @@ export interface Resources {
    * The live source of one resource. Reference-stable for one address while
    * the resource is held; the first subscriber or pin opens the provider's
    * stream, and a subscriber arriving later reads the latest value at once.
-   * @param address - the full address, a `dsh-resource://<type>/…` URL.
+   * @param address - the full address, a `kmv-resource://<type>/…` URL.
    * @returns the observable state; `getSnapshot` reads without holding the resource.
    */
   source(address: string): ObservableSnapshot<ResourceSnapshot<unknown>>

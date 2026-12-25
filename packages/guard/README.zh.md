@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`guard/` 组通过监视两种常见失败模式来保持 agent loop（智能体循环）高效。`repeat-tool-reminder` 会在模型重复完全相同的工具调用时提醒它改变方法或结束任务，让卡住的循环不再浪费时间和 token。`timeout-policy` 为声明了限时的工具调用设置时间上限，让挂起的调用向模型返回清晰的超时错误，而不是拖住整个会话。两者都在 `dsh` 基础组合包中默认启用；组合可以调优或移除它们。
+`guard/` 组通过监视两种常见失败模式来保持 agent loop（智能体循环）高效。`repeat-tool-reminder` 会在模型重复完全相同的工具调用时提醒它改变方法或结束任务，让卡住的循环不再浪费时间和 token。`timeout-policy` 为声明了限时的工具调用设置时间上限，让挂起的调用向模型返回清晰的超时错误，而不是拖住整个会话。两者都在 `kmv` 基础组合包中默认启用；组合可以调优或移除它们。
 
 ## 目录
 
@@ -37,8 +37,8 @@ kind: "package-group"
 先从工具子系统参考了解工具调用流水线，再看重复提醒的配置与策略背后的超时库。
 
 - [工具子系统参考](../../docs/subsystems/tools.zh.md)——两个 guard 都依赖的工具调用流水线与决策。
-- [生成配置目录](../../docs/config-catalog.zh.md#deepseek-aidsh-repeat-tool-reminder)——重复调用提醒的每个受支持字段。
-- [dsh-timeout](../util/timeout/README.zh.md)——共享的超时库，以及 `timeout-policy` 所执行的时序／终止拆分。
+- [生成配置目录](../../docs/config-catalog.zh.md#komovakmv-repeat-tool-reminder)——重复调用提醒的每个受支持字段。
+- [kmv-timeout](../util/timeout/README.zh.md)——共享的超时库，以及 `timeout-policy` 所执行的时序／终止拆分。
 
 <a id="dev-note"></a>
 ## 开发备注

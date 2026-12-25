@@ -7,19 +7,19 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { z } from 'zod'
-import { buildSessionHeader, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { buildSessionHeader, type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import type { SessionProjectionSummaryExcluded } from '@komova/kmv-session-projection/types'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     'test/summary-kept': { text: string } | null
     'test/summary-excluded': SessionProjectionSummaryExcluded<number>

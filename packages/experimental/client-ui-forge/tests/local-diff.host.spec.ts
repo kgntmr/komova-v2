@@ -2,8 +2,8 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import { FsError } from '@komova/kmv-fs'
 import { gitIn, inspectCheckout } from '../src/git.ts'
 import type { Inspection } from '../src/git.ts'
 import {
@@ -12,9 +12,9 @@ import {
 } from '../src/local-diff.ts'
 import type { DiffConfig, ForkPoint } from '../src/local-diff.ts'
 import { FileLayers } from '../src/layers.ts'
-import type { SessionWorktree } from '@deepseek-ai/dsh-experimental-worktree/types'
+import type { SessionWorktree } from '@komova/kmv-experimental-worktree/types'
 import type { ForgeLocalScope } from '../src/types.ts'
-import { commitAt, git, gitContext, plainSession, repository, sandboxRecord, scratch } from './harness.ts'
+import { commitAt, git, gitContext, plainSession, repository, sandboxRecord, scratch } from './komova.ts'
 
 const CONFIG: DiffConfig = {
   gitCommand: 'git', gitTimeoutMs: 10_000, graceMs: 500, maxOutputBytes: 1_048_576, maxDiffBytes: 1_048_576, maxUntrackedFiles: 100,
@@ -31,7 +31,7 @@ afterEach(async () => {
 })
 
 async function directory(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-diff-')
+  const { path, remove } = await scratch('kmv-forge-diff-')
   cleanups.push(remove)
   return path
 }

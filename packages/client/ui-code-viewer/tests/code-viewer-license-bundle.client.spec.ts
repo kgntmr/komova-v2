@@ -37,7 +37,7 @@ function runPnpm(args: string[], cwd: string, timeout: number): string {
 describe('published code viewer licenses', () => {
   it.skipIf(!existsSync(bundlePath))('keeps bundled licenses and selected grammars in the packed lazy editor chunk', ({ task }) => {
     expect(existsSync(editorChunkPath)).toBe(true)
-    const output = mkdtempSync(join(tmpdir(), 'dsh-code-viewer-pack-'))
+    const output = mkdtempSync(join(tmpdir(), 'kmv-code-viewer-pack-'))
     try {
       const packed = JSON.parse(runPnpm([
         'pack', '--json', '--pack-destination', output,
@@ -79,7 +79,7 @@ describe('published code viewer licenses', () => {
         factory: (resolve: (specifier: string) => unknown) => { PreviewEditor: unknown }
       }) => {
         const loaded = registration.factory((specifier) => {
-          if (specifier === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+          if (specifier === '@komova/kmv-client-ui-primitives/client') return {}
           throw new Error(`Unexpected browser dependency: ${specifier}`)
         })
         expect(typeof loaded.PreviewEditor).toBe('function')

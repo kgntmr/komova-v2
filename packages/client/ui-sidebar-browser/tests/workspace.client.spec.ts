@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { EnvironmentId, WorkspaceId, WorkspaceSnapshot, WorkspaceView } from '@komova/kmv-api-workspace-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { browserWorkspace } from '../src/client/electron/workspace.ts'
 
 const SESSION = 'session' as SessionId

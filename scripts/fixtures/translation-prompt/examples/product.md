@@ -2,7 +2,7 @@
 
 English | [中文](product.zh.md)
 
-Acme Agent is an open-source agent harness that automates repository chores.
+Acme Agent is an open-source agent app that automates repository chores.
 
 This paragraph contains neutral placeholder text for the example.
 

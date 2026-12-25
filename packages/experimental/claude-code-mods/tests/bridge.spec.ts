@@ -1,5 +1,5 @@
-import { executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { executeDefinitionFixture, executeToolFixture } from '@komova/kmv-tool-testkit'
+import type { ToolDefinition } from '@komova/kmv-tools'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -7,28 +7,28 @@ import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as WorkingDirectoryContext from '@deepseek-ai/dsh-working-directory-context'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage, type ToolCallId as ToolCallIdOf } from '@deepseek-ai/dsh-llm'
-import type { LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
+import { Context, type Fiber } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import CommandRuntime from '@komova/kmv-commands'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import WorkingDirectory from '@komova/kmv-working-directory'
+import * as WorkingDirectoryContext from '@komova/kmv-working-directory-context'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createUserMessage, type ToolCallId as ToolCallIdOf } from '@komova/kmv-llm'
+import type { LlmResolvedModelInfo } from '@komova/kmv-llm'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import { scopeOf } from '@komova/kmv-scope'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import Storage from '@komova/kmv-storage'
+import * as StorageDomain from '@komova/kmv-storage-domain'
+import * as StorageJson from '@komova/kmv-storage-json'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import UserQuestionService from '@komova/kmv-user-questions'
 import ClaudeCodeMods, { defineMod, MODS_API_VERSION, type Config, type ModPlugin, type ModRegister } from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -48,7 +48,7 @@ afterEach(async () => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-function scratch(prefix = 'dsh-cc-mods-'): string {
+function scratch(prefix = 'kmv-cc-mods-'): string {
   const dir = mkdtempSync(join(tmpdir(), prefix))
   dirs.push(dir)
   return dir
@@ -78,7 +78,7 @@ async function fixtureMod(name: string): Promise<ModPlugin> {
   return defineMod({ name, version: '0.1.0', ...userConfig === undefined ? {} : { userConfig }, register: await importRegister(join(FIXTURES, `${name}.mjs`)) })
 }
 
-interface HarnessOptions {
+interface KomovaOptions {
   readonly config?: Partial<Config>
   /** Config per mod plugin, by name: the `options` its `register` receives. */
   readonly modConfig?: Record<string, Record<string, string | number | boolean | string[]>>
@@ -86,7 +86,7 @@ interface HarnessOptions {
   readonly tools?: { mode?: 'native' | 'ptc' }
 }
 
-interface Harness {
+interface Komova {
   readonly ctx: Context
   readonly adapter: MockAdapter
   readonly workspace: string
@@ -97,11 +97,11 @@ interface Harness {
   turn(agent: Agent, text: string): Promise<void>
 }
 
-async function harness(
+async function komova(
   modsToLoad: readonly (string | ModPlugin | Promise<ModPlugin>)[],
   adapter: MockAdapter,
-  options: HarnessOptions = {},
-): Promise<Harness> {
+  options: KomovaOptions = {},
+): Promise<Komova> {
   const ctx = new Context()
   fibers.push(ctx.fiber)
   const info = vi.fn()
@@ -111,7 +111,7 @@ async function harness(
   await mountAgentLoopTestDependencies(ctx, { tools: options.tools ?? {} })
   await ctx.plugin(AgentLoop, {})
   await ctx.plugin(CommandRuntime)
-  const workspace = scratch('dsh-cc-mods-ws-')
+  const workspace = scratch('kmv-cc-mods-ws-')
   await options.services?.(ctx, workspace)
   if (ctx.get('fs') === undefined) await ctx.plugin(LocalFileSystem, { cwd: workspace })
   await ctx.plugin(WorkingDirectory, { defaultDirectory: workspace })
@@ -173,7 +173,7 @@ async function waitFor(predicate: () => boolean, timeout = 5000): Promise<void> 
 describe('first-mod: the tutorial mod on the real loop', () => {
   it('registers /tally at session start, counts the turn\'s tool calls, prints the count without a model turn, and unregisters on dispose', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'echo', { command: 'ls' }), textResponse('done')])
-    const h = await harness(['first-mod'], adapter)
+    const h = await komova(['first-mod'], adapter)
     h.ctx.tools.register(echoTool('echo'))
     const agent = await h.agent()
     expect(h.ctx.commands.list(agent).map(command => command.name)).toEqual(['tally'])
@@ -202,7 +202,7 @@ describe('guard-mod: tool.call deny, observe-after, and fail-closed .catch', () 
   it('refuses a risky Bash command before the tool body runs, with the reason as the model-visible error', async () => {
     const ran: string[] = []
     const adapter = new MockAdapter([toolCallResponse('c1', 'bash', { command: 'git push --force' }), textResponse('ok')])
-    const h = await harness(['guard-mod'], adapter)
+    const h = await komova(['guard-mod'], adapter)
     h.ctx.tools.register(echoTool('bash', ran))
     const agent = await h.agent()
     await h.turn(agent, 'force push')
@@ -213,7 +213,7 @@ describe('guard-mod: tool.call deny, observe-after, and fail-closed .catch', () 
   it('lets a safe command through, observes the result, and reaches the host log through $.ui.log', async () => {
     const ran: string[] = []
     const adapter = new MockAdapter([toolCallResponse('c1', 'bash', { command: 'ls' }), textResponse('ok')])
-    const h = await harness(['guard-mod'], adapter)
+    const h = await komova(['guard-mod'], adapter)
     h.ctx.tools.register(echoTool('bash', ran))
     const agent = await h.agent()
     await h.turn(agent, 'list')
@@ -225,7 +225,7 @@ describe('guard-mod: tool.call deny, observe-after, and fail-closed .catch', () 
   it('fails closed through .catch when the guard throws', async () => {
     const ran: string[] = []
     const adapter = new MockAdapter([toolCallResponse('c1', 'bash', { command: 'explode' }), textResponse('ok')])
-    const h = await harness(['guard-mod'], adapter)
+    const h = await komova(['guard-mod'], adapter)
     h.ctx.tools.register(echoTool('bash', ran))
     const agent = await h.agent()
     await h.turn(agent, 'boom')
@@ -238,7 +238,7 @@ describe('guard-mod: tool.call deny, observe-after, and fail-closed .catch', () 
 describe('ticket-mod: a mod-registered tool, prompt context, and a turn.complete line', () => {
   it('offers mcp__ticket-mod__ticket to the model and answers its calls with a successful result', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'mcp__ticket-mod__ticket', { id: 'T-1' }), textResponse('ok')])
-    const h = await harness(['ticket-mod'], adapter)
+    const h = await komova(['ticket-mod'], adapter)
     const agent = await h.agent()
     const schema = h.ctx.tools.getAll(scopeOf(agent.ctx)).find(tool => tool.name === 'mcp__ticket-mod__ticket')
     expect(schema).toMatchObject({ description: 'Look up a ticket by its id and return its title and status', parameters: { type: 'object', required: ['id'] } })
@@ -250,7 +250,7 @@ describe('ticket-mod: a mod-registered tool, prompt context, and a turn.complete
 
   it('appends prompt.submit context as blocks after the prompt as typed, inside the user\'s own message', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const h = await harness(['ticket-mod'], adapter)
+    const h = await komova(['ticket-mod'], adapter)
     const agent = await h.agent()
     await h.turn(agent, 'open a PR for this change')
     expect(JSON.stringify(adapter.requests[0]?.messages)).toContain('Current branch: feature/mods')
@@ -295,7 +295,7 @@ describe('prompt.submit: rewrite and drop', () => {
       }
     `)
     const adapter = new MockAdapter([textResponse('ok'), textResponse('junk ok'), textResponse('reached'), textResponse('mod prompt ok')])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     const agent = await h.agent()
     // Injected context alone is not a prompt: no prompt.submit is raised for it.
     agent.inject(createUserMessage({ content: [{ type: 'text', text: 'injected only' }], source: { kind: 'user-question-reply', callId: brandString<ToolCallIdOf>('q0'), outcome: 'answered' } }))
@@ -379,7 +379,7 @@ describe('tool.call: answers and rewrites', () => {
       toolCallResponse('c8', 'echo', { command: 'error' }), textResponse('seven'),
       toolCallResponse('c9', 'echo', { command: 'reroute' }), textResponse('eight'),
     ])
-    const h = await harness([mod, rerouter], adapter)
+    const h = await komova([mod, rerouter], adapter)
     h.ctx.tools.register(echoTool('echo', ran))
     // A tool whose output schema admits a string: a mod's string answer is its ordinary result.
     h.ctx.tools.register({
@@ -436,7 +436,7 @@ describe('tool.call: answers and rewrites', () => {
         on('tool.call', { tool: 'greet' }, async () => ({ result: 'hello from binding-mod' }))
       }
     `)
-    const h = await harness([mod], new MockAdapter([]))
+    const h = await komova([mod], new MockAdapter([]))
     // The root does not offer this definition, as with a binding a PTC program calls.
     const greet: ToolDefinition = {
       name: 'greet', description: 'greets', parameters: {},
@@ -455,7 +455,7 @@ describe('tool.call: answers and rewrites', () => {
     const mod = writeMod('quiet-mod', 'export function register(on) { on("turn.start", ($, e, next) => next(e)) }')
     const ran: string[] = []
     const adapter = new MockAdapter([toolCallResponse('c1', 'echo', { command: 'ls' }), textResponse('ok')])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     h.ctx.tools.register(echoTool('echo', ran))
     const agent = await h.agent()
     await h.turn(agent, 'go')
@@ -464,7 +464,7 @@ describe('tool.call: answers and rewrites', () => {
   })
 })
 
-describe('the mods API over harness services', () => {
+describe('the mods API over Komova services', () => {
   it('serves files, processes, session facts, the store, env, http, commands, and tools', async () => {
     const mod = writeMod('api-mod', `
       export function register(on) {
@@ -534,7 +534,7 @@ describe('the mods API over harness services', () => {
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
     try {
       const adapter = new MockAdapter([textResponse('ok')])
-      const h = await harness([mod], adapter, {
+      const h = await komova([mod], adapter, {
         services: async (ctx, workspace) => {
           await ctx.plugin(LocalFileSystem, { cwd: workspace })
           await ctx.plugin(LocalSubprocessRuntime)
@@ -620,7 +620,7 @@ describe('$.ui.ask through the user-questions answerer', () => {
       toolCallResponse('c5', 'echo', { command: 'dismissed' }), textResponse('five'),
     ])
     const seen: unknown[] = []
-    const h = await harness([askMod()], adapter, {
+    const h = await komova([askMod()], adapter, {
       services: async (ctx) => {
         await ctx.plugin(UserQuestionService)
         ctx.on('user-questions/request', (request) => {
@@ -679,7 +679,7 @@ describe('commands and prompts raised by a mod', () => {
       }
     `)
     const adapter = new MockAdapter([textResponse('one'), textResponse('two'), textResponse('three')])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     h.ctx.commands.register({ name: 'fail', description: 'always fails', handler: () => ({ kind: 'error', text: 'nope' }) })
     h.ctx.commands.register({ name: 'mute', description: 'succeeds silently', handler: () => ({ kind: 'success' }) })
     const agent = await h.agent()
@@ -743,7 +743,7 @@ describe('mod tools: registration errors and unanswered calls', () => {
       toolCallResponse('c2', 'mcp__tools-mod__orphan', { mode: 'object' }), textResponse('two'),
       toolCallResponse('c3', 'mcp__tools-mod__orphan', { mode: 'empty' }), textResponse('three'),
     ])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     const agent = await h.agent()
     await waitFor(() => h.info.mock.calls.some(call => String(call[0]).startsWith('tools-mod: tool "bad name" refused')))
     expect(h.info).toHaveBeenCalledWith(expect.stringMatching(/tool "bad name" refused.*\| .*object/))
@@ -794,7 +794,7 @@ describe('subagents, programmatic calls, and malformed tool arguments', () => {
       toolCallResponse('c1', 'echo', { command: 'child' }), textResponse('child done'),
       malformedCall, textResponse('root done'),
     ])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     h.ctx.tools.register(echoTool('echo'))
     const root = await h.agent()
     const child = await h.ctx.agents.create({
@@ -833,7 +833,7 @@ describe('turn.complete reasons and sessions the bridge did not follow from the 
       }
     `)
     const adapter = new MockAdapter([textResponse('fine'), 'hang'])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     const agent = await h.agent()
     await h.turn(agent, 'one')
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'two' }], source: { kind: 'user' } }))
@@ -863,7 +863,7 @@ describe('turn.complete reasons and sessions the bridge did not follow from the 
         on('session.end', async ($, e, next) => { $.ui.log('ended ' + e.sessionId + ' ' + e.reason); return next(e) })
       }
     `)
-    const h = await harness([mod], new MockAdapter([]))
+    const h = await komova([mod], new MockAdapter([]))
     const handle = await h.ctx.agents.create({ sessionId: brandString<SessionId>('ends'), agentOptions: { provider: 'mock', model: 'mock' } })
     // An assistant message outside any turn the bridge follows is left alone.
     handle.agent.session.append('assistant/message', {
@@ -887,7 +887,7 @@ describe('$.session.usage with the token meter', () => {
       }
     `)
     const adapter = new WindowedAdapter([textResponse('ok')])
-    const h = await harness([mod], adapter, { services: async (ctx) => { await ctx.plugin(TokenMeter) } })
+    const h = await komova([mod], adapter, { services: async (ctx) => { await ctx.plugin(TokenMeter) } })
     const agent = await h.agent()
     await h.turn(agent, 'measure me')
     await waitFor(() => h.info.mock.calls.some(call => String(call[0]).startsWith('usage-mod: usage ')))
@@ -903,7 +903,7 @@ describe('loading diagnostics and configuration', () => {
   it('fails a mod plugin whose register throws, loads the rest, reports unserved events, and refuses a taken name', async () => {
     const quiet = writeMod('quiet-mod', 'export function register() {}')
     const adapter = new MockAdapter([])
-    const h = await harness([quiet], adapter, { config: { hookTimeoutMs: 50, catchTimeoutMs: 20, processTimeoutMs: 100 } })
+    const h = await komova([quiet], adapter, { config: { hookTimeoutMs: 50, catchTimeoutMs: 20, processTimeoutMs: 100 } })
     expect(h.info).toHaveBeenCalledWith('claude-code-mods: hooks module quiet-mod@inline loaded (tier user); events: (none)')
 
     const broken = await writeMod('broken-mod', "export function register(on) { on('tool.calls', () => ({})) }")
@@ -958,7 +958,7 @@ describe('loading diagnostics and configuration', () => {
         })
       }
     `)
-    const h = await harness([mod], new MockAdapter([]))
+    const h = await komova([mod], new MockAdapter([]))
     await h.agent()
     await vi.waitFor(() => { expect(h.info.mock.calls.flat().join(' ')).toContain('timer sleeping') })
     await h.mods.dispose()
@@ -967,7 +967,7 @@ describe('loading diagnostics and configuration', () => {
 
   it('mounts a mod plugin through the Loader-visible plugin shape and unmounts it with its hooks', async () => {
     const adapter = new MockAdapter([])
-    const h = await harness([], adapter)
+    const h = await komova([], adapter)
     const plugin = await writeMod('late-mod', "export function register(on, options) { on('turn.start', ($, e, next) => next(e)); globalThis.lateOptions = options }", { greeting: 'hi' })
     expect(plugin.name).toBe('claude-code-mod-late-mod')
     expect(plugin.inject).toEqual(['claudeCodeMods'])
@@ -1004,7 +1004,7 @@ describe('post-execute interplay and prompt rewrites with images', () => {
       toolCallResponse('c2', 'echo', { command: 'b' }), textResponse('two'),
       textResponse('three'), textResponse('four'),
     ])
-    const h = await harness([mod], adapter)
+    const h = await komova([mod], adapter)
     h.ctx.tools.register(echoTool('echo'))
     let block = true
     h.ctx.on('tools/post-execute', async (_exec, _result, next) => {
@@ -1065,7 +1065,7 @@ describe('a mod\'s $.tool.call reaches the mods loaded before it', () => {
         })
       }
     `)
-    const h = await harness([observer, caller], new MockAdapter([]))
+    const h = await komova([observer, caller], new MockAdapter([]))
     h.ctx.tools.register(echoTool('echo'))
     const agent = await h.agent()
     const run = await h.ctx.commands.execute(agent, '/nest', [], new AbortController().signal)
@@ -1099,7 +1099,7 @@ describe('the band above the prompt', () => {
       toolCallResponse('c2', 'bash', { command: 'git clean -fd' }), textResponse('ran'),
     ])
     // One band instance, consulted in load order: the guard that yields when idle goes before the readout that always draws.
-    const h = await harness([boom, blastRadius, tokenWeather], adapter, {
+    const h = await komova([boom, blastRadius, tokenWeather], adapter, {
       config: { bandColumns: 100, bandRows: 6 },
       services: async (ctx, workspace) => {
         await ctx.plugin(TokenMeter)

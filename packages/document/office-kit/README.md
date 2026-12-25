@@ -3,7 +3,7 @@ description: "Host Office rendering, conversion, and recalculation with the inde
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-office-kit
+# @komova/kmv-office-kit
 
 English | [中文](README.zh.md)
 
@@ -25,9 +25,9 @@ Render Office documents as PDFs or PNG images, convert them between formats, and
 <a id="use-this-package"></a>
 ## Use this package
 
-The [Web bundle](../../bundle/web-app/README.md) and the [SDK bundle](../../bundle/sdk-app/README.md) mount this provider as `office-kit`; the [Office tools](../tool-document/README.md) are its model-facing consumers. Independent compositions mount `@deepseek-ai/dsh-office-kit` as a `cordis.yml` row.
+The [Web bundle](../../bundle/web-app/README.md) and the [SDK bundle](../../bundle/sdk-app/README.md) mount this provider as `office-kit`; the [Office tools](../tool-document/README.md) are its model-facing consumers. Independent compositions mount `@komova/kmv-office-kit` as a `cordis.yml` row.
 
-Callers submit authorized source identity, version, optional byte size, a deferred bounded read, and input extension; PDF conversions also name a scheduling priority, and image rendering, format conversion, and recalculation run at foreground priority. A changed source version rejects the operation. Cancellation rejects with its reason; failures use `OfficeKitError`, whose lowercase `code` is also the `document-render/failed` reason; [`dsh-tool-document`](../tool-document/README.md#use-this-package) maps it to `OfficeToolError` codes for tool results. Every result carries the missing fonts; PDF results also carry the conversion generation, which changes on configuration replacement.
+Callers submit authorized source identity, version, optional byte size, a deferred bounded read, and input extension; PDF conversions also name a scheduling priority, and image rendering, format conversion, and recalculation run at foreground priority. A changed source version rejects the operation. Cancellation rejects with its reason; failures use `OfficeKitError`, whose lowercase `code` is also the `document-render/failed` reason; [`kmv-tool-document`](../tool-document/README.md#use-this-package) maps it to `OfficeToolError` codes for tool results. Every result carries the missing fonts; PDF results also carry the conversion generation, which changes on configuration replacement.
 
 | Method | Operation | Result |
 |---|---|---|
@@ -56,7 +56,7 @@ Browsers request PDFs through the `officeKit.render` Remote method with a Sessio
 | `timeoutMs` | `60000` | Conversion deadline after a converter is acquired; for Poppler, the deadline of all processes of one rendering. |
 | `maxInputBytes` | `52428800` | Maximum source bytes. |
 | `maxOutputBytes` | `104857600` | Maximum complete PDF, converted, or recalculated file bytes. |
-| `outputDirectory` | `$DSH_HOME/office-kit/outputs` | Absolute directory for converted and recalculated files. |
+| `outputDirectory` | `$KMV_HOME/office-kit/outputs` | Absolute directory for converted and recalculated files. |
 | `outputRetentionMs` | `86400000` | Milliseconds an output is kept. |
 | `maxOutputStoreBytes` | `536870912` | Maximum bytes across retained outputs. |
 | `maxImageResolution` | `192` | Image resolution in DPI of PDF exports; overrides the kit default of `144`. `renderImages()` uses each request's `dpi` instead. |
@@ -64,7 +64,7 @@ Browsers request PDFs through the `officeKit.render` Remote method with a Sessio
 | `renderers` | `{ office: [libreoffice], pdf: [poppler, libreoffice] }` | Renderer order per input type for requests without `renderer`; each list is nonempty and duplicate-free, and `office` excludes `poppler`. Load rejects other values. |
 | `poppler` | `{ pdftoppm: pdftoppm, pdfinfo: pdfinfo }` | Poppler executables, each a name looked up on the subprocess provider's `PATH` or an absolute path in its execution world. |
 
-The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-office-kit) owns the full font, archive, and image settings. `fontDirectories` accepts absolute directories; omission uses the kit platform defaults. Explicit `fontFallbacks` replaces the kit's default groups. Installed requested fonts retain precedence, and other system fonts remain eligible for uncovered glyphs. Native engines can select installed metric-compatible fonts before these preferences.
+The [configuration catalog](../../../docs/config-catalog.md#komovakmv-office-kit) owns the full font, archive, and image settings. `fontDirectories` accepts absolute directories; omission uses the kit platform defaults. Explicit `fontFallbacks` replaces the kit's default groups. Installed requested fonts retain precedence, and other system fonts remain eligible for uncovered glyphs. Native engines can select installed metric-compatible fonts before these preferences.
 
 All four methods share one admission queue, so tool operations and previews compete for the same converters, reservations, and cache. The provider retains successful outputs by converter generation, input extension, the operation and its parameters, and SHA-256 of the exact source bytes. A bounded source-version index avoids rereading known content after an authorized stat; content identity also shares conversion across different source paths. Least-recently-used outputs leave at either retention limit, together with their aliases. Failures and oversized cache entries are not retained. Every result has independent byte and font buffers. Ready alias hits consume no reader slot; active source locators are released when their last reader leaves. Reopening a source after its final reader cancels rereads its bytes before sharing by digest, even if another source kept the conversion alive or its PDF is ready.
 
@@ -127,7 +127,7 @@ None; this service does not construct or modify model requests.
 - The provider locates only the Kit installation it resolves itself; it does not search other locations or install Kit or engines.
 - Rendered images are returned as bytes. Converted and recalculated files are stored in the provider's output directory, not in the workspace; the caller copies each file to its destination.
 - Mapping a native path does not verify that the unpacked copy exists. Kit rejects missing manifests or assets instead of treating them as an absent native package.
-- Poppler runs as an ordinary process of the subprocess provider, outside the DSH sandbox and without a memory limit; only `timeoutMs` bounds it. The provider neither installs Poppler nor checks its version.
+- Poppler runs as an ordinary process of the subprocess provider, outside the Komova sandbox and without a memory limit; only `timeoutMs` bounds it. The provider neither installs Poppler nor checks its version.
 - Each Poppler process receives the complete PDF on stdin, so a rendering sends the source to one `pdfinfo` process and to one `pdftoppm` process per run of consecutive pages; with SSH providers each copy crosses the SSH connection.
 - Page size limits are checked after `pdftoppm` renders a page, so an oversized page is rasterized before it is refused and briefly occupies memory in `pdftoppm` and in the provider's PNG buffer.
 - Poppler and LibreOffice rasterize PDF pages differently, so images of the same page can differ between renderers.

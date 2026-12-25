@@ -1,10 +1,10 @@
 /** Web tools that each Agent sees only while its model route can use them. @module */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-credentials'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-credentials'
+import { AgentToolRegistry } from '@komova/kmv-tools/pipeline'
+import type { ToolDefinition } from '@komova/kmv-tools'
 
 /**
  * Register a Web tool that each Agent sees only while the route of its next

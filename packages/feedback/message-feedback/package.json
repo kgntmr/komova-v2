@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-message-feedback",
+  "name": "@komova/kmv-message-feedback",
   "description": "Canonical Session-log ratings and notes for finalized assistant messages",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/feedback/message-feedback"
   },
   "type": "module",
@@ -50,30 +50,30 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*"
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-command-feedback": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@komova/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-api-session-controller": "workspace:*",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-command-feedback": "workspace:*",
+    "@komova/kmv-agent-loop-testkit": "workspace:*"
   }
 }

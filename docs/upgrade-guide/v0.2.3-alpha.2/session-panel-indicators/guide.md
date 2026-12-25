@@ -22,8 +22,8 @@ In 0.2.3-alpha.2, a plugin registered in `conversation.session.panel.indicator` 
      inset: 0;
      border-radius: 50%;
      corner-shape: round;
-     background: var(--dsw-alias-state-business-primary);
-     box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
+     background: var(--kmw-alias-state-business-primary);
+     box-shadow: 0 0 0 1.5px var(--kmw-alias-bg-base);
    }
    ```
 

@@ -5,14 +5,14 @@
  * runs. The manager owns connection, OAuth authorization, saved grants, and
  * sign-out; once a grant exists, the server's `mcp__notion__*` tools are
  * listed in the system prompt and each agent loads the ones it needs.
- * @module @deepseek-ai/dsh-notion
+ * @module @komova/kmv-notion
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-mcp-account'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-mcp-account'
+import type {} from '@komova/kmv-mcp-manager'
+import type {} from '@komova/kmv-system-prompt'
 import { COPY } from './locales.ts'
 
 export const name = 'notion'
@@ -22,7 +22,7 @@ export const inject = ['mcpManager', 'systemPrompt']
 // a fixed credential key lets a reinstalled plugin reuse its saved grant.
 const SERVER_NAME = 'notion'
 const CREDENTIAL_KEY = 'mcp-client/notion'
-const GUIDANCE = 'Tools named `mcp__notion__*` come from the Notion plugin. In user-facing replies, call it the Notion plugin (Notion 插件 in Chinese), not MCP.'
+const GUIDANCE = 'Tools named `mcp__notion__*` come from the Notion plugin. In user-facing replies, call it the Notion plugin, not MCP.'
   + ' If no `mcp__notion__*` tool appears in your tool list, Notion is not connected yet; ask the user to connect it on the Notion plugin page in Plugins.'
 
 /** Notion MCP endpoint and tool loading for the managed server entry. */
@@ -60,6 +60,6 @@ export function apply(ctx: Context, config: Config): void {
     text: GUIDANCE,
   })
   ctx.inject(['mcpAccounts'], (scope) => {
-    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@deepseek-ai/dsh-notion', copy: COPY }), 'notion: Plugins page account')
+    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@komova/kmv-notion', copy: COPY }), 'notion: Plugins page account')
   })
 }

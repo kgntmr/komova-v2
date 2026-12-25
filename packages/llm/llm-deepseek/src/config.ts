@@ -1,13 +1,13 @@
 /** Plugin configuration and complete request-local resolution for DeepSeek. */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@komova/cordis'
 
-import z from '@deepseek-ai/schemastery'
-import { isVolatile } from '@deepseek-ai/cosmokit'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
-import { resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
-import type { ModelModality, RetryPolicyConfig } from '@deepseek-ai/dsh-llm'
-import type { LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@komova/schemastery'
+import { isVolatile } from '@komova/cosmokit'
+import { deepEqualJson } from '@komova/kmv-util-values'
+import { resolveRetryPolicy, RetryPolicySchema } from '@komova/kmv-llm'
+import type { ModelModality, RetryPolicyConfig } from '@komova/kmv-llm'
+import type { LaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 import type { DeepSeekCatalogModel, DeepSeekConnectionOptions } from './types.ts'
 import { DEFAULT_MODELS } from './models.ts'
 import { MAX_IMAGE_BYTES, MAX_FILE_UPLOAD_CONCURRENCY, MAX_FILE_UPLOAD_RETRIES, DEFAULT_FILE_UPLOAD_RETRY_DELAY_MS, DEFAULT_STREAM_IDLE_TIMEOUT_MS, DEFAULT_CONTEXT_WINDOW, DEFAULT_MAX_TOKENS, DEFAULT_MAX_INLINE_REQUEST_IMAGE_BYTES, DEFAULT_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_INLINE_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_IMAGE_OFFLOAD_COUNT_QUANTUM, DEFAULT_FILE_EXPIRY_SECONDS, DEFAULT_FILE_REFRESH_MARGIN_SECONDS, DEFAULT_FILE_QUOTA_CLEANUP_BATCH, DEFAULT_FILES_API_TIMEOUT_MS } from './defaults.ts'
@@ -55,8 +55,10 @@ export interface Config {
   fileExpiresAfterSeconds: Volatile<number>
   /** Remaining lifetime below which an indexed file is replaced (default one hour). */
   fileRefreshMarginSeconds: Volatile<number>
-  /** Oldest harness-owned files deleted before one quota-recovery upload retry (default 100). */
+  /** Oldest komova-owned files deleted before one quota-recovery upload retry (default 100). */
   fileQuotaCleanupBatch: Volatile<number>
+  /** Send this installation's random anonymous id with every model request. Defaults to `false`. */
+  sendAnonymousUserId: Volatile<boolean>
   /** Provider-owned model-request retry policy; omission uses normal mode with five retries. */
   retryPolicy: Volatile<RetryPolicyConfig | undefined>
 }
@@ -116,6 +118,7 @@ export const deepSeekConfigFields = {
   fileExpiresAfterSeconds: z.number().step(1).min(3_600).max(2_592_000).default(DEFAULT_FILE_EXPIRY_SECONDS).volatile(),
   fileRefreshMarginSeconds: z.number().step(1).min(0).default(DEFAULT_FILE_REFRESH_MARGIN_SECONDS).volatile(),
   fileQuotaCleanupBatch: z.number().step(1).min(1).max(1_000).default(DEFAULT_FILE_QUOTA_CLEANUP_BATCH).volatile(),
+  sendAnonymousUserId: z.boolean().default(false).volatile(),
   retryPolicy: RetryPolicySchema.volatile(),
 }
 
@@ -363,6 +366,7 @@ export function resolveAdapterOptions(config: Options, environment?: LaunchEnvir
       uploadMaxRetries: fileUploadMaxRetries,
       uploadRetryDelayMs: fileUploadRetryDelayMs,
     },
+    sendAnonymousUserId: config.sendAnonymousUserId ?? false,
     retryPolicy: resolveRetryPolicy(config.retryPolicy, 'llm-deepseek: retryPolicy'),
   }
 }

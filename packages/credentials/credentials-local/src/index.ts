@@ -3,22 +3,22 @@
  * managed file is writable. Re-read it under the writer lock before patching a key and replace the full
  * snapshot on reload.
  * @see [Where keys come from](../README.md#where-keys-come-from)
- * @module @deepseek-ai/dsh-credentials-local
+ * @module @komova/kmv-credentials-local
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { watch as chokidarWatch } from 'chokidar'
 import { mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { Document, isAlias, isMap, isNode, isScalar, LineCounter, parseDocument, type YAMLError } from 'yaml'
-import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
-import { canonicalizeWatchPath, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { errorMessage } from '@deepseek-ai/dsh-error'
+import { withFileLock, writeFileAtomic } from '@komova/kmv-atomic-write'
+import { canonicalizeWatchPath, resolveKmvHome } from '@komova/kmv-home-paths'
+import { launchEnvironmentOf } from '@komova/kmv-launch-environment'
+import { errorMessage } from '@komova/kmv-error'
 import {
   CredentialProvider, credentialRef, isCredentialKeySegment, isCredentialRefName, parseCredentialKey,
-} from '@deepseek-ai/dsh-credentials'
+} from '@komova/kmv-credentials'
 import type {
   ApiKeyRecord,
   CredentialInfo,
@@ -28,19 +28,19 @@ import type {
   CredentialRecordInfo,
   CredentialRef,
   ResolvedCredential,
-} from '@deepseek-ai/dsh-credentials'
-import type { LaunchEnvironmentEntry } from '@deepseek-ai/dsh-launch-environment'
+} from '@komova/kmv-credentials'
+import type { LaunchEnvironmentEntry } from '@komova/kmv-launch-environment'
 import { invalidCredentialsDocument, type CredentialsDocumentError } from './document-recovery.ts'
 
-/** Basename of the credentials document inside the harness home. */
+/** Basename of the credentials document inside the Komova home. */
 export const CREDENTIALS_FILENAME = '.credentials.yaml'
 
 /** Plugin config: file location and hot-reload behavior. */
 export interface Config {
-  /** Credentials document path; defaults to `.credentials.yaml` under the harness home. */
+  /** Credentials document path; defaults to `.credentials.yaml` under the Komova home. */
   path?: string
-  /** Harness home used when `path` is omitted; defaults to `$DSH_HOME` or `~/.dsh`. */
-  dshHome?: string
+  /** Komova home used when `path` is omitted; defaults to `$KMV_HOME` or `~/.kmv`. */
+  kmvHome?: string
   /** Watch the document and hot-publish external edits; defaults to true. */
   watch?: boolean
   /** Watcher write-settle window in milliseconds; defaults to 100. */
@@ -56,13 +56,13 @@ interface ResolvedSpec {
 
 /**
  * Resolve the runtime spec from plugin config: an explicit `path` wins,
- * otherwise the document lives at `<harness home>/.credentials.yaml`.
+ * otherwise the document lives at `<komova home>/.credentials.yaml`.
  * @param config - raw plugin config.
  * @returns the resolved file location and watch behavior.
  */
 export function resolveSpec(config: Config): ResolvedSpec {
   return {
-    filename: resolve(config.path ?? join(resolveDshHome(config.dshHome), CREDENTIALS_FILENAME)),
+    filename: resolve(config.path ?? join(resolveKmvHome(config.kmvHome), CREDENTIALS_FILENAME)),
     watch: config.watch ?? true,
     debounceMs: config.debounceMs ?? 100,
   }
@@ -628,11 +628,11 @@ function maskCredential(value: string): string {
     : `${chars.slice(0, providerEnd + 5).join('')}${'•'.repeat(hidden)}${chars.slice(-4).join('')}`
 }
 
-/** File-backed credentials provider (`$DSH_HOME/.credentials.yaml`). */
+/** File-backed credentials provider (`$KMV_HOME/.credentials.yaml`). */
 export class LocalCredentialProvider extends CredentialProvider {
   static Config: z<Config> = z.object({
     path: z.string(),
-    dshHome: z.string(),
+    kmvHome: z.string(),
     watch: z.boolean().default(true),
     debounceMs: z.number().min(0).default(100),
   })
@@ -867,7 +867,7 @@ export class LocalCredentialProvider extends CredentialProvider {
         throw new Error(`credentials-local was disposed before the queued "${ref}" ${verb} ran`)
       }
       // The writer lock's exclusive create needs the parent to exist; 0700
-      // because the harness home holds user-private data.
+      // because the Komova home holds user-private data.
       await mkdir(dirname(this.spec.filename), { recursive: true, mode: 0o700 })
       await withFileLock(this.spec.filename, async () => {
         // Read-modify-write: fold in any on-disk state this process has not

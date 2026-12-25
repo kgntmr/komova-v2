@@ -1,23 +1,23 @@
 /** Window-local Inspector frontend in the layout's bottom slot. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { Component, useCallback, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Button, IconCloseOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { Button, IconCloseOutlineRegular, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, StoredEntry,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+} from '@komova/kmv-client-ui-slots/client'
+import type { ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-locale/client'
 import type { InspectorSourceId } from '../../shared/bridge/ids.ts'
 import type { StallProfileSummary } from '../../shared/stalls.ts'
 import type { DevtoolsTabSlot } from '../contract.ts'
 import { bindInspectorKeyboard } from './keyboard.ts'
 import { InspectorResizeHandle } from './resize.tsx'
-import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 import css from './page.module.css'
 
 const ID = 'inspector.toggle' as ShortcutCommandId
@@ -216,7 +216,7 @@ function InspectorPanelBody(props: InspectorPageProps & { state: PanelState; pan
     <div className={css.body}>
       <div className={css.tabPanel} role="tabpanel" id={panelDomId(0)} aria-labelledby={tabDomId(0)} hidden={!nodeActive}>
         {state !== 'unopened' && <iframe ref={frameRef} className={css.page} src={frontendUrl} title={t('frameTitle')}
-          name="dsh-nodejs-inspector" referrerPolicy="no-referrer" data-inspector-devtools />}
+          name="kmv-nodejs-inspector" referrerPolicy="no-referrer" data-inspector-devtools />}
       </div>
       {active !== undefined && <div key={active.id} className={css.tabPanel} role="tabpanel"
         id={panelDomId(activeIndex)} aria-labelledby={tabDomId(activeIndex)}>
@@ -260,7 +260,7 @@ export interface InspectorPageOptions {
 export function registerInspectorPage(ctx: Context, sourceId: InspectorSourceId, options: InspectorPageOptions): void {
   const query = new URLSearchParams({ disableLocaleInfoBar: 'true', clientSourceId: sourceId })
   const frontendUrl = `${options.frontendPath}?${query}`
-  ctx.effect(() => ctx.locale.register('inspectorPanel', { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register('inspectorPanel', { en }))
   const t = ctx.locale.bind('inspectorPanel')
   ctx.slots.inject('shell.bottom', function* () {
     const panel = createSnapshotStore<PanelState>('unopened')

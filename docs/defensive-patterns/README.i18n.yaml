@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/README.md
 /defensive-patterns:
-  en: 7229c49e920aa5b3
-  zh: 1dd52db6b4d84952
+  en: e332aeaf1eab5012
+  zh: 7812c39eb8148d56
 /defensive-patterns/why-these-rules:
-  en: da275199da69cbec
-  zh: 6ffbd1ebf536bb67
+  en: e27ca60f68efa4e1
+  zh: 3482ddf214ed6f66

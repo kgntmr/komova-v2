@@ -2,10 +2,10 @@
 
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { defaultRangeExtractor, useVirtualizer, type Range, type Virtualizer } from '@tanstack/react-virtual'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { ConvViewProps } from '@komova/kmv-client-ui-conversation/client'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import type { InjectFace, PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import { Tooltip } from '@komova/kmv-client-ui-primitives/client'
 import { InspectorTableHierarchy, inspectorRowCollapsed, type InspectorDisclosure, type InspectorRecord, type InspectorRow } from './table-model.ts'
 import { inspectorPreview } from './format.ts'
 import { inspectorJson } from './raw-json.ts'
@@ -81,7 +81,7 @@ const DataRow = memo(function DataRow({ row, selected, branch, collapsed, added,
     previousPulse.current = pulse
     if ((!flash && !navigated) || (!changed && !added && !navigated) || element.current === null
       || reducedMotion) return
-    const color = getComputedStyle(element.current).getPropertyValue('--dsw-specific-bubble-highlight')
+    const color = getComputedStyle(element.current).getPropertyValue('--kmw-specific-bubble-highlight')
     const animation = element.current.animate([{ backgroundColor: color }, { backgroundColor: 'transparent' }], { duration: 700 })
     return () => { animation.cancel() }
   }, [record, added, flash, reducedMotion, pulse])

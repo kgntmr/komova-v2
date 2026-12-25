@@ -7,14 +7,14 @@ import { access, mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { resolveExampleMode, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { resolveExampleMode, runLoaderSmoke } from '@komova/kmv-loader-smoke'
 
 const repo = fileURLToPath(new URL('../../../../', import.meta.url))
 const overlay = fileURLToPath(new URL('./fixtures/headless-exec-host.patch.yml', import.meta.url))
 const allowHosts = fileURLToPath(new URL('./fixtures/allow-hosts.ts', import.meta.url))
 // Source runs start the source daemon, so they test the exec-host package's current source without a build.
 const daemon = resolveExampleMode() === 'src'
-  ? { daemon: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts')) }
+  ? { daemon: fileURLToPath(import.meta.resolve('@komova/kmv-exec-host/src/daemon-entry.ts')) }
   : {}
 const processTimeoutMs = 60_000
 const task = 'Read answer-source.txt on host dev and on the local host, and add their values.'
@@ -56,11 +56,11 @@ describe('tool execution hosts through the headless profile', { retry: 0 }, () =
   ])('$config.style style reads the file on each host and answers from both', async ({ config, calls }) => {
     let dev = ''
     const { stdout, stderr } = await runLoaderSmoke({
-      label: `exec-host-policy ${config.style} style`, tempDirPrefix: 'dsh-exec-host-policy-headless-',
+      label: `exec-host-policy ${config.style} style`, tempDirPrefix: 'kmv-exec-host-policy-headless-',
       binScript: join(repo, 'apps/cli/src/bin.ts'), sourceImport: 'tsx/esm', tsconfigPath: join(repo, 'tsconfig.json'),
       configPath: '', processTimeoutMs,
       binArgs: ['headless', '--patch', overlay, '--patch', './style.patch.json', '--json', task],
-      env: { DSH_TELEMETRY_DISABLED: '1' },
+      env: { KMV_TELEMETRY_DISABLED: '1' },
       async prepare(cwd) {
         dev = join(await realpath(cwd), 'dev')
         await mkdir(dev)
@@ -70,7 +70,7 @@ describe('tool execution hosts through the headless profile', { retry: 0 }, () =
           { id: 'exec-host-local', config: { handle: 'dev', displayName: 'Dev machine', cwd: dev, ...daemon } },
           {
             insert: [
-              { id: 'exec-host-policy', name: '@deepseek-ai/dsh-exec-host-policy', config },
+              { id: 'exec-host-policy', name: '@komova/kmv-exec-host-policy', config },
               // The Session may use this machine and the dev host, which a Host plugin records for a person.
               { id: 'allow-hosts', name: allowHosts, config: { hosts: [{ kind: 'local' }, { kind: 'exec-host', id: 'dev', cwd: dev }] } },
             ],
@@ -99,11 +99,11 @@ describe('programs of a PTC root through the headless profile', { retry: 0 }, ()
   ])('$title', async ({ local }) => {
     let programRan: boolean | undefined
     const { stdout } = await runLoaderSmoke({
-      label: 'exec-host-policy PTC programs', tempDirPrefix: 'dsh-exec-host-policy-ptc-',
+      label: 'exec-host-policy PTC programs', tempDirPrefix: 'kmv-exec-host-policy-ptc-',
       binScript: join(repo, 'apps/cli/src/bin.ts'), sourceImport: 'tsx/esm', tsconfigPath: join(repo, 'tsconfig.json'),
       configPath: '', processTimeoutMs,
       binArgs: ['headless', '--patch', overlay, '--patch', './style.patch.json', '--json', task],
-      env: { DSH_TELEMETRY_DISABLED: '1' },
+      env: { KMV_TELEMETRY_DISABLED: '1' },
       async prepare(directory) {
         const cwd = await realpath(directory)
         const dev = join(cwd, 'dev')
@@ -118,7 +118,7 @@ describe('programs of a PTC root through the headless profile', { retry: 0 }, ()
           { id: 'exec-host-local', config: { handle: 'dev', displayName: 'Dev machine', cwd: dev, ...daemon } },
           {
             insert: [
-              { id: 'exec-host-policy', name: '@deepseek-ai/dsh-exec-host-policy', config: { style: 'switch' } },
+              { id: 'exec-host-policy', name: '@komova/kmv-exec-host-policy', config: { style: 'switch' } },
               // The Session's tool calls run on the dev host, with or without this machine in its list.
               { id: 'allow-hosts', name: allowHosts, config: { hosts: [...local ? [{ kind: 'local' }] : [], host], current: host } },
             ],

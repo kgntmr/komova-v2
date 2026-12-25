@@ -10,7 +10,7 @@ Status: implemented
 
 ## Decision
 
-查看页载体安装 `__DSH_FILE_UPLOAD__`，为既有上传路由提供 fetch 载体。它通过 `liveshareViewer/uploadOpen` 打开一次输入框上传，通过 `liveshareViewer/uploadChunk` 按连续字节偏移发送有序 base64 分块，通过 `liveshareViewer/uploadComplete` 完成，并通过 `liveshareViewer/uploadAbort` 丢弃；默认每块至多 1 MiB 原始字节，使 JSON 请求保持在 Relay 上限以内，upload id 由所有者 `uploadOpen` 的响应生成。
+查看页载体安装 `__KMV_FILE_UPLOAD__`，为既有上传路由提供 fetch 载体。它通过 `liveshareViewer/uploadOpen` 打开一次输入框上传，通过 `liveshareViewer/uploadChunk` 按连续字节偏移发送有序 base64 分块，通过 `liveshareViewer/uploadComplete` 完成，并通过 `liveshareViewer/uploadAbort` 丢弃；默认每块至多 1 MiB 原始字节，使 JSON 请求保持在 Relay 上限以内，upload id 由所有者 `uploadOpen` 的响应生成。
 
 所有者的查看读取处理器像处理 `liveshareViewer/image` 一样自行应答这些调用，不经过 Gateway：它只为分享向该读者提供服务的会话（共享源会话与该读者自己的分叉）打开上传，返回服务端生成的上传 id，接受按连续字节偏移发送的有序 base64 分块，通过完成调用取得存下的值，并在取消时丢弃上传。打开调用检查可见性、声明的 media type 与名称；每个分块检查字节偏移和 base64 编码，组装出的流交给原始路由调用的同一组 `fileUploads.uploadStream` 与 `fileUploads.uploadImageStream` 方法。存下的值和上传服务的拒绝 code 与原始路由返回的一致。原始上传路由仍仅 owner 可用，也没有新增 Typert Remote 或端点分类。一名读者在同一分享下最多持有 8 个未完成上传；上传会在取消、空闲 5 分钟、读者被拒绝或分享关闭时释放。相关源码是 [viewer-upload.ts](../../../../packages/experimental/liveshare/src/host/viewer-upload.ts) 与 [viewer-carrier.ts](../../../../packages/experimental/liveshare-protocol/src/viewer-carrier.ts)。
 
@@ -20,7 +20,7 @@ Status: implemented
 
 **为编码后的图片上传新增 Typert Remote。** 单个 JSON 请求仍要经 Relay 读通道携带 base64，其 4 MiB 请求体上限会拒绝大多数截图和全部大图；该 Remote 还会重复既有上传服务路径，并需要新的端点分类项。
 
-**提高 Relay 请求体上限。** Relay 在独立部署中运行，并且不解读 DSH 载荷；大的 JSON 请求体还会在每一跳被完整缓冲。
+**提高 Relay 请求体上限。** Relay 在独立部署中运行，并且不解读 Komova 载荷；大的 JSON 请求体还会在每一跳被完整缓冲。
 
 ## Consequences
 

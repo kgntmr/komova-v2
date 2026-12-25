@@ -1,12 +1,12 @@
-import type { TranscriptViewMode } from '@deepseek-ai/dsh-client-ui-chat/client'
+import type { TranscriptViewMode } from '@komova/kmv-client-ui-chat/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { DeveloperToolsPreference } from '@deepseek-ai/dsh-client-ui-settings/src/client/developer-tools.ts'
-import { SettingsSchemaService } from '@deepseek-ai/dsh-client-ui-settings/src/client/schema.ts'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
-import { ConfigFormController } from '@deepseek-ai/dsh-client-ui-settings/src/client/config-form.ts'
-import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { DeveloperToolsPreference } from '@komova/kmv-client-ui-settings/src/client/developer-tools.ts'
+import { SettingsSchemaService } from '@komova/kmv-client-ui-settings/src/client/schema.ts'
+import { SettingsDescribeMirror } from '@komova/kmv-client-ui-settings/src/client/settings-mirror.ts'
+import { ConfigFormController } from '@komova/kmv-client-ui-settings/src/client/config-form.ts'
+import type { SettingsPathOpView } from '@komova/kmv-api-remotes/client'
 import type { AccountSnapshot } from '../src/client/AccountSection.tsx'
 import { DesktopOnboardingController } from '../src/client/onboarding-state.ts'
 import { DESKTOP_ONBOARDING_NAMESPACE, OnboardingSettingsSchema, type OnboardingProgress, type OnboardingSettings } from '../src/onboarding-settings.ts'
@@ -21,7 +21,7 @@ function accountState(status?: 'credential-stored' | 'signed-out'): AccountSnaps
   }
 }
 
-async function harness(options: {
+async function komova(options: {
   status?: 'credential-stored' | 'signed-out'
   progress?: Partial<OnboardingProgress>
   keys?: () => Promise<boolean>
@@ -89,35 +89,35 @@ async function harness(options: {
 
 describe('desktop onboarding lifecycle', () => {
   it('counts bonus-only credit before entry', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', value: [{ currency: 'CNY', balance: '0' }], bonusWallets: [{ currency: 'CNY', balance: '1' }] } } })
     await h.controller.update({ step: 'credit' })
     expect(h.controller.state.getSnapshot().creditFunded).toBe(true)
   })
 
   it('keeps the published snapshot stable when account details do not change onboarding', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     const before = h.controller.state.getSnapshot()
     h.account.set({ ...h.account.getSnapshot(), details: {} })
     expect(h.controller.state.getSnapshot()).toBe(before)
   })
 
   it('rejects an unchanged progress write when the Host refuses it', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'credit' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'credit' } })
     h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
     expect(await h.controller.update({ step: 'credit' })).toBe(false)
     expect(h.controller.state.getSnapshot().error).toBe('settings')
   })
 
   it('does not finish when matching Chat preferences were refused', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose: 'development', process: 'compact' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose: 'development', process: 'compact' } })
     h.refuse('ui-chat')
     expect(await h.controller.complete('completed')).toBe(false)
     expect(h.controller.state.getSnapshot().progress.step).toBe('process')
   })
 
   it('keeps funded credit visible and freezes its actions without persisting the decision', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'USD', balance: '0.01' }] } } })
     await h.controller.update({ step: 'credit' })
     expect(h.controller.state.getSnapshot()).toMatchObject({ progress: { step: 'credit' }, creditFunded: true })
@@ -133,7 +133,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it.each(['0', '-1'])('keeps unfunded actions for balance %s when a positive result arrives after entry', async (balance) => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance }] } } })
     await h.controller.update({ step: 'credit' })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '10' }] } } })
@@ -145,7 +145,7 @@ describe('desktop onboarding lifecycle', () => {
 
   it('uses a balance received before saved credit progress loads without rewriting progress', async () => {
     const settings = Promise.withResolvers<undefined>()
-    const h = await harness({ status: 'credential-stored', progress: { step: 'credit' }, waitSettings: settings.promise })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'credit' }, waitSettings: settings.promise })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '1' }] } } })
     settings.resolve(undefined)
     await h.loaded
@@ -154,7 +154,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('freezes credit actions at immediate entry while navigation persists', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     const write = Promise.withResolvers<undefined>()
     h.wait(write.promise)
     const saved = h.controller.update({ step: 'credit' })
@@ -165,7 +165,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('does not change credit actions when the first balance result arrives after entry', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     await h.controller.update({ step: 'credit' })
     h.account.set({ ...h.account.getSnapshot(), details: { balance: { status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '1' }] } } })
     expect(h.controller.state.getSnapshot().creditFunded).toBe(false)
@@ -176,7 +176,7 @@ describe('desktop onboarding lifecycle', () => {
 
   it.each(['welcome', 'done'] as const)('covers the main page while saved %s progress loads for a signed-in account', async (step) => {
     const settings = Promise.withResolvers<undefined>()
-    const h = await harness({ status: 'credential-stored', progress: { step }, waitSettings: settings.promise })
+    const h = await komova({ status: 'credential-stored', progress: { step }, waitSettings: settings.promise })
     expect(h.controller.state.getSnapshot()).toMatchObject({ status: 'loading', visible: true })
     settings.resolve(undefined)
     await h.loaded
@@ -184,7 +184,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('waits for account resolution before deciding that existing credentials are API-key-only', async () => {
-    const h = await harness({ keys: async () => true })
+    const h = await komova({ keys: async () => true })
     expect(h.controller.state.getSnapshot()).toMatchObject({ status: 'loading', visible: false })
     expect(h.readKeys).not.toHaveBeenCalled()
     h.account.set(accountState('credential-stored'))
@@ -194,7 +194,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('keeps an unauthenticated installation unfinished and never fabricates API-key completion', async () => {
-    const h = await harness({ status: 'signed-out' })
+    const h = await komova({ status: 'signed-out' })
     await vi.waitFor(() => { expect(h.readKeys).toHaveBeenCalledOnce() })
     expect(h.controller.state.getSnapshot()).toMatchObject({ visible: false, progress: { step: 'welcome', completion: null } })
     expect(await h.controller.update({ step: 'credit' })).toBe(false)
@@ -203,7 +203,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('applies API-key defaults once and does not rerun onboarding after a later account login', async () => {
-    const h = await harness({ status: 'signed-out', keys: async () => true })
+    const h = await komova({ status: 'signed-out', keys: async () => true })
     await vi.waitFor(() => { expect(h.controller.state.getSnapshot().progress.step).toBe('done') })
     expect(h.data['ui-chat']).toEqual({ transcriptView: 'standard', performanceUsage: 'detailed' })
     expect(h.data['ui-settings']).toEqual({ enabled: true })
@@ -215,7 +215,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('leaves preferences changed after completion untouched on the next launch', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'done', completion: 'completed' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'done', completion: 'completed' } })
     expect(h.mutate).not.toHaveBeenCalled()
     expect(h.data['ui-chat']).toEqual({ transcriptView: 'compact', performanceUsage: 'detailed' })
     expect(h.data['ui-settings']).toEqual({ enabled: false })
@@ -223,7 +223,7 @@ describe('desktop onboarding lifecycle', () => {
 
   it('does not finish a newly signed-in account from a stale key-presence response', async () => {
     const deferred = Promise.withResolvers<boolean>()
-    const h = await harness({ status: 'signed-out', keys: () => deferred.promise })
+    const h = await komova({ status: 'signed-out', keys: () => deferred.promise })
     h.account.set(accountState('credential-stored'))
     deferred.resolve(true)
     await deferred.promise
@@ -233,7 +233,7 @@ describe('desktop onboarding lifecycle', () => {
 
   it.each(['ui-chat', 'ui-settings', DESKTOP_ONBOARDING_NAMESPACE])('discards failed API-key completion after %s refuses a write and the user signs in', async (namespace) => {
     const keys = Promise.withResolvers<boolean>()
-    const h = await harness({ status: 'signed-out', keys: () => keys.promise })
+    const h = await komova({ status: 'signed-out', keys: () => keys.promise })
     h.refuse(namespace)
     keys.resolve(true)
     await vi.waitFor(() => { expect(h.controller.state.getSnapshot().status).toBe('error') })
@@ -250,7 +250,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('requires welcome continuation and resumes saved progress after a controller restart', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     expect(await h.controller.complete('skipped')).toBe(false)
     expect(await h.controller.update({ step: 'credit' })).toBe(true)
     h.controller.dispose()
@@ -264,7 +264,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('accepts saved progress when the Host omits nullable defaults', async () => {
-    const h = await harness({ status: 'credential-stored', omitNulls: true })
+    const h = await komova({ status: 'credential-stored', omitNulls: true })
     expect(await h.controller.update({ step: 'credit' })).toBe(true)
     expect(h.data[DESKTOP_ONBOARDING_NAMESPACE]).not.toHaveProperty('purpose')
     expect(h.controller.state.getSnapshot()).toMatchObject({
@@ -278,7 +278,7 @@ describe('desktop onboarding lifecycle', () => {
     ['development', 'standard', 'standard', 'detailed', true],
     ['both', 'detailed', 'detailed', 'detailed', true],
   ] as const)('applies %s / %s choices through the preference owners', async (purpose, process, transcriptView, usage, developerTools) => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose, process } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose, process } })
     expect(await h.controller.complete('completed')).toBe(true)
     expect(h.data['ui-chat']).toEqual({ transcriptView, performanceUsage: usage })
     expect(h.data['ui-settings']).toEqual({ enabled: developerTools })
@@ -288,7 +288,7 @@ describe('desktop onboarding lifecycle', () => {
   it.each([
     ['purpose', 'standard'], ['credit', 'standard'], ['process', 'standard'],
   ] as const)('applies the shared skip defaults from %s', async (step, process) => {
-    const h = await harness({ status: 'credential-stored', progress: { step, purpose: 'office', process: 'detailed' } })
+    const h = await komova({ status: 'credential-stored', progress: { step, purpose: 'office', process: 'detailed' } })
     expect(await h.controller.complete('skipped')).toBe(true)
     expect(h.data['ui-chat']).toEqual({ transcriptView: 'standard', performanceUsage: 'compact' })
     expect(h.data['ui-settings']).toEqual({ enabled: false })
@@ -299,7 +299,7 @@ describe('desktop onboarding lifecycle', () => {
     const results = []
     for (const purpose of ['office', 'development', 'both'] as const) {
       for (const process of ['compact', 'standard', 'detailed'] as const) {
-        const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose, process } })
+        const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose, process } })
         expect(await h.controller.complete('completed')).toBe(true)
         results.push({ purpose, process, chat: h.data['ui-chat'], developer: h.data['ui-settings'] })
       }
@@ -308,13 +308,13 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('requires a process choice before completing a developer path', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose: 'development' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose: 'development' } })
     expect(await h.controller.complete('completed')).toBe(false)
     expect(h.mutate).not.toHaveBeenCalled()
   })
 
   it('keeps progress visible after rejected settings writes and permits an explicit retry', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
     expect(await h.controller.update({ step: 'credit' })).toBe(false)
     expect(h.controller.state.getSnapshot()).toMatchObject({ visible: true, status: 'error', progress: { step: 'welcome' } })
@@ -324,7 +324,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it.each(['ui-chat', 'ui-settings', DESKTOP_ONBOARDING_NAMESPACE])('retries completion after %s persistence fails', async (namespace) => {
-    const h = await harness({
+    const h = await komova({
       status: 'credential-stored', progress: { step: 'process', purpose: 'development', process: 'detailed' },
     })
     h.refuse(namespace)
@@ -346,7 +346,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('discards an obsolete failed completion after a different choice succeeds', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'purpose', purpose: 'office' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'purpose', purpose: 'office' } })
     h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
     expect(await h.controller.complete('completed')).toBe(false)
     h.refuse()
@@ -356,7 +356,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('retains failed writes through repeated retries and refuses retries while saving, signed out, or disposed', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     expect(await h.controller.retry()).toBe(false)
     h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
     expect(await h.controller.update({ step: 'credit' })).toBe(false)
@@ -377,14 +377,14 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('never records completion when Chat preference persistence fails', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose: 'development', process: 'standard' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose: 'development', process: 'standard' } })
     h.refuse('ui-chat')
     expect(await h.controller.complete('completed')).toBe(false)
     expect(h.data[DESKTOP_ONBOARDING_NAMESPACE]).toMatchObject({ step: 'process', completion: null })
   })
 
   it('previews consecutive selections and navigation while writes are pending', async () => {
-    const h = await harness({ status: 'credential-stored' })
+    const h = await komova({ status: 'credential-stored' })
     const pending = Promise.withResolvers<undefined>()
     h.wait(pending.promise)
     const first = h.controller.update({ step: 'credit' })
@@ -399,7 +399,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('waits for the latest selection before applying completion preferences', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'process', purpose: 'development' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'process', purpose: 'development' } })
     const pending = Promise.withResolvers<undefined>()
     h.wait(pending.promise)
     const first = h.controller.update({ process: 'compact' })
@@ -415,7 +415,7 @@ describe('desktop onboarding lifecycle', () => {
   })
 
   it('restores saved progress after queued refusal and retries the latest choice', async () => {
-    const h = await harness({ status: 'credential-stored', progress: { step: 'purpose' } })
+    const h = await komova({ status: 'credential-stored', progress: { step: 'purpose' } })
     const pending = Promise.withResolvers<undefined>()
     h.wait(pending.promise)
     h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
@@ -435,7 +435,7 @@ describe('desktop onboarding lifecycle', () => {
 
   it('does not write delayed API-key detection after disposal', async () => {
     const keys = Promise.withResolvers<boolean>()
-    const h = await harness({ status: 'signed-out', keys: () => keys.promise })
+    const h = await komova({ status: 'signed-out', keys: () => keys.promise })
     h.controller.dispose()
     keys.resolve(true)
     await keys.promise
@@ -449,19 +449,19 @@ it('rejects unknown persisted steps and preference values at the Host schema', (
 })
 
 it('does not block the workspace when onboarding settings are read-only', async () => {
-  const h = await harness({ status: 'credential-stored', writable: false })
+  const h = await komova({ status: 'credential-stored', writable: false })
   expect(h.controller.state.getSnapshot()).toMatchObject({ visible: false, status: 'error' })
 })
 
 it('does not keep a loading overlay after the initial account stream fails', async () => {
-  const h = await harness()
+  const h = await komova()
   h.account.set({ ...accountState(), failed: true })
   expect(h.controller.state.getSnapshot()).toMatchObject({ visible: false, status: 'error' })
 })
 
 it('retries the initial settings read after a transport failure', async () => {
   let fail = true
-  const h = await harness({ status: 'credential-stored', failRead: () => fail })
+  const h = await komova({ status: 'credential-stored', failRead: () => fail })
   expect(h.controller.state.getSnapshot()).toMatchObject({ visible: true, status: 'error', error: 'settings' })
   fail = false
   expect(await h.controller.retry()).toBe(true)
@@ -470,7 +470,7 @@ it('retries the initial settings read after a transport failure', async () => {
 
 it('retries failed invisible API-key completion after credential invalidation', async () => {
   const keys = Promise.withResolvers<boolean>()
-  const h = await harness({ status: 'signed-out', keys: () => keys.promise })
+  const h = await komova({ status: 'signed-out', keys: () => keys.promise })
   h.refuse(DESKTOP_ONBOARDING_NAMESPACE)
   keys.resolve(true)
   await vi.waitFor(() => { expect(h.controller.state.getSnapshot().error).toBe('settings') })
@@ -480,7 +480,7 @@ it('retries failed invisible API-key completion after credential invalidation', 
 })
 
 it('keeps ordinary actions when restoring credit before its balance arrives', async () => {
-  const h = await harness({ status: 'credential-stored', progress: { step: 'credit' } })
+  const h = await komova({ status: 'credential-stored', progress: { step: 'credit' } })
   expect(h.controller.state.getSnapshot()).toMatchObject({ status: 'ready', creditFunded: false })
   h.account.set({ ...h.account.getSnapshot(), details: { balance: {
     status: 'ready', bonusWallets: [], value: [{ currency: 'CNY', balance: '1' }],
@@ -490,7 +490,7 @@ it('keeps ordinary actions when restoring credit before its balance arrives', as
 
 it('refuses navigation before progress loads and after completion', async () => {
   const pending = Promise.withResolvers<undefined>()
-  const h = await harness({ status: 'credential-stored', waitSettings: pending.promise })
+  const h = await komova({ status: 'credential-stored', waitSettings: pending.promise })
   expect(await h.controller.update({ step: 'credit' })).toBe(false)
   expect(await h.controller.complete('completed')).toBe(false)
   pending.resolve(undefined)
@@ -502,7 +502,7 @@ it('refuses navigation before progress loads and after completion', async () => 
 })
 
 it.each(['sign-out', 'dispose'] as const)('cancels completion before preferences start on %s', async (action) => {
-  const h = await harness({ status: 'credential-stored', progress: { step: 'credit' } })
+  const h = await komova({ status: 'credential-stored', progress: { step: 'credit' } })
   const saved = h.controller.complete('skipped')
   if (action === 'dispose') h.controller.dispose()
   else h.account.set(accountState('signed-out'))
@@ -514,7 +514,7 @@ it.each([
   ['sign-out', 'ui-chat'], ['dispose', 'ui-chat'],
   ['sign-out', 'ui-settings'], ['dispose', 'ui-settings'],
 ] as const)('stops preference completion after %s during a pending %s write', async (action, namespace) => {
-  const h = await harness({ status: 'credential-stored', progress: { step: 'credit' } })
+  const h = await komova({ status: 'credential-stored', progress: { step: 'credit' } })
   const pending = Promise.withResolvers<undefined>()
   h.wait(pending.promise, namespace)
   const saved = h.controller.complete('skipped')
@@ -527,7 +527,7 @@ it.each([
 })
 
 it('does not persist a choice after disposal during the draft publication', async () => {
-  const h = await harness({ status: 'credential-stored' })
+  const h = await komova({ status: 'credential-stored' })
   const off = h.controller.state.subscribe(() => {
     if (h.controller.state.getSnapshot().progress.step === 'credit') h.controller.dispose()
   })
@@ -538,7 +538,7 @@ it('does not persist a choice after disposal during the draft publication', asyn
 
 it.each(['current', 'invalidated', 'disposed'] as const)('contains a rejected %s credential query', async (state) => {
   const keys = Promise.withResolvers<boolean>()
-  const h = await harness({ status: 'signed-out', keys: () => keys.promise })
+  const h = await komova({ status: 'signed-out', keys: () => keys.promise })
   if (state === 'disposed') h.controller.dispose()
   if (state === 'invalidated') {
     h.readKeys.mockResolvedValueOnce(false)

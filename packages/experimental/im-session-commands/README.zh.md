@@ -3,7 +3,7 @@ description: "在路由策略运行前处理 IM 聊天斜杠命令（`/stop`、`
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-session-commands
+# @komova/kmv-im-session-commands
 
 [English](README.md) | 中文
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用方式
 
-将 `@deepseek-ai/dsh-im-session-commands` 与 `@deepseek-ai/dsh-im` 一起挂载。本插件使用 `{ prepend: true }` 注册 `im/message` 监听器，因此被它处理的命令不会进入后续路由策略。随附的 [IM profile](../im-bundle/README.zh.md) 使用以下默认配置挂载本插件。
+将 `@komova/kmv-im-session-commands` 与 `@komova/kmv-im` 一起挂载。本插件使用 `{ prepend: true }` 注册 `im/message` 监听器，因此被它处理的命令不会进入后续路由策略。随附的 [IM profile](../im-bundle/README.zh.md) 使用以下默认配置挂载本插件。
 
 ```yaml
 - id: im-session-commands
-  name: '@deepseek-ai/dsh-im-session-commands'
+  name: '@komova/kmv-im-session-commands'
   config:
     allow: all
     admins: []
@@ -48,7 +48,7 @@ kind: "package-reference"
 | `locale` | `'zh'` | 命令回复语言（`'zh'` 或 `'en'`） |
 | `retentionMs` | 7 天 | 已记录命令回执的最短保留时间 |
 
-完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-im-session-commands)。
+完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-im-session-commands)。
 
 ### 支持的命令
 
@@ -105,7 +105,7 @@ kind: "package-reference"
 <a id="model-experience"></a>
 ## 模型体验
 
-间接影响，通过 `ctx.commands` 执行配置的 `passthrough` 命令（默认 `/compact` 委托给 `dsh-compaction` 发起摘要模型请求），而内建命令只直接在聊天中回复、不调用模型。
+间接影响，通过 `ctx.commands` 执行配置的 `passthrough` 命令（默认 `/compact` 委托给 `kmv-compaction` 发起摘要模型请求），而内建命令只直接在聊天中回复、不调用模型。
 
 #### KV Cache 影响
 
@@ -115,7 +115,7 @@ kind: "package-reference"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-`@deepseek-ai/dsh-im-session-commands` 当前存在以下限制：
+`@komova/kmv-im-session-commands` 当前存在以下限制：
 
 - **群聊命令必须 `@` 机器人** — 群聊中未 `@` 机器人的 `/stop` 不会被本插件执行，而是会传递给后续监听器。
 - **`/stop` 会停止目标范围内的全部运行中会话** — 它会停止所有以当前聊天（或话题线程聊天）为默认 `chat` 的运行中会话以及来源下正在运行的分派会话，不支持通过参数指定只停止某一个会话或单个后台任务。

@@ -3,13 +3,13 @@ description: "owner bundle 与 Relay 共用的 Liveshare gateway 帧编解码，
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-experimental-liveshare-protocol
+# @komova/kmv-experimental-liveshare-protocol
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-experimental-liveshare-protocol` 让 Liveshare owner bundle 与 Relay 共用同一份必须一致的定义：owner/worker 的 IPC 帧、Relay 不解析只转发的 gateway 帧、Relay 放进被服务页面的查看页载体脚本，以及与 provider 无关的身份契约及其回环 mock 实现。它让 owner bundle 与 Relay 共享这些定义而不必互相依赖，Relay 也不会加载 owner 侧代码。它依赖无状态的 `dsh-brand` 类型库，并把 `cordis` 声明为 peer。
+`kmv-experimental-liveshare-protocol` 让 Liveshare owner bundle 与 Relay 共用同一份必须一致的定义：owner/worker 的 IPC 帧、Relay 不解析只转发的 gateway 帧、Relay 放进被服务页面的查看页载体脚本，以及与 provider 无关的身份契约及其回环 mock 实现。它让 owner bundle 与 Relay 共享这些定义而不必互相依赖，Relay 也不会加载 owner 侧代码。它依赖无状态的 `kmv-brand` 类型库，并把 `cordis` 声明为 peer。
 
 ## 目录
 
@@ -31,8 +31,8 @@ kind: "package-library"
 ### 入口
 
 ```ts
-import { parseGatewayFrame, rawText, sendFrame } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import { identityKeyOf, normalizeIdentity } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import { parseGatewayFrame, rawText, sendFrame } from '@komova/kmv-experimental-liveshare-protocol'
+import { identityKeyOf, normalizeIdentity } from '@komova/kmv-experimental-liveshare-protocol'
 ```
 
 查看页载体（`installViewerCarrier`）与查看页状态词汇通过根入口发布，而不是各自的子路径，因为 owner 页面的两个面会一起消费它们。
@@ -49,13 +49,13 @@ Relay 兼容性依靠声明版本、能力和明确拒绝，不提供逐发布�
 <details>
 <summary>实现细节——点击展开</summary>
 
-`tunnel-protocol.ts` 只定义帧：`sendFrame` 接收任何带 `readyState` 与 `send` 的 socket，因此本包不需要 socket 依赖，owner gateway 与 Relay 各自传入自己的 `ws` 实例。`identity/` 持有 provider 契约、规范 ACL 身份键编解码，以及 loopback 用的 `mock` provider。两半都不导入 owner 代码，因此 Relay 可以依赖本包而不依赖 owner bundle。查看页载体安装 `__DSH_FILE_UPLOAD__`，其 `fetch` 经 `liveshareViewer/uploadOpen` 打开一次输入框上传，通过 `liveshareViewer/uploadChunk` 按连续字节偏移发送有序 base64 分块，通过 `liveshareViewer/uploadComplete` 完成，并在取消时通过 `liveshareViewer/uploadAbort` 丢弃；Owner 的查看读取处理器自行应答这些调用，因为原始上传路由仅所有者可用。
+`tunnel-protocol.ts` 只定义帧：`sendFrame` 接收任何带 `readyState` 与 `send` 的 socket，因此本包不需要 socket 依赖，owner gateway 与 Relay 各自传入自己的 `ws` 实例。`identity/` 持有 provider 契约、规范 ACL 身份键编解码，以及 loopback 用的 `mock` provider。两半都不导入 owner 代码，因此 Relay 可以依赖本包而不依赖 owner bundle。查看页载体安装 `__KMV_FILE_UPLOAD__`，其 `fetch` 经 `liveshareViewer/uploadOpen` 打开一次输入框上传，通过 `liveshareViewer/uploadChunk` 按连续字节偏移发送有序 base64 分块，通过 `liveshareViewer/uploadComplete` 完成，并在取消时通过 `liveshareViewer/uploadAbort` 丢弃；Owner 的查看读取处理器自行应答这些调用，因为原始上传路由仅所有者可用。
 
 | 文件 | 职责 |
 |---|---|
 | [`src/index.ts`](src/index.ts) | 为只想一次导入的调用方复出两个面 |
 | [`src/tunnel-protocol.ts`](src/tunnel-protocol.ts) | owner/worker IPC 帧、gateway 帧及其编解码 |
-| [`src/viewer-carrier.ts`](src/viewer-carrier.ts) | 查看页载体脚本、它转发的 owner 页面路由，以及 `__DSH_FILE_UPLOAD__` 分块上传载体；经根入口引入 |
+| [`src/viewer-carrier.ts`](src/viewer-carrier.ts) | 查看页载体脚本、它转发的 owner 页面路由，以及 `__KMV_FILE_UPLOAD__` 分块上传载体；经根入口引入 |
 | [`src/viewer-states.ts`](src/viewer-states.ts) | 查看页状态词汇及其应答，由根入口复出 |
 | [`src/identity/types.ts`](src/identity/types.ts) | 与 provider 无关的身份三元组与 `IdentityProvider` 契约 |
 | [`src/identity/keys.ts`](src/identity/keys.ts) | 规范 ACL 身份键编解码，以及 adapter 存入身份前的 tenant 规范化 |

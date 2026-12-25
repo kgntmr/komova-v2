@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ReasoningEffortId } from '@komova/kmv-llm'
+import type { StreamChunk } from '@komova/kmv-llm'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 const configurations = new WeakMap<Context, Awaited<ReturnType<typeof liveConfig>>>()
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
+import { PiAiAdapter } from '@komova/kmv-llm-pi-ai'
+import type { ContextFormed } from '@komova/kmv-llm'
 import { getAllBuiltinModels, getBuiltinModels, getBuiltinProviders } from '@earendil-works/pi-ai/providers/all'
 import { AssistantMessageEventStream } from '@earendil-works/pi-ai/utils/event-stream'
 import { normalizeContext } from '@earendil-works/pi-ai/utils/transcript'
@@ -20,7 +20,7 @@ import { assemble } from './assemble.ts'
 import { memoryAuth } from './auth-double.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -64,7 +64,7 @@ function gateway(baseURL: string, overrides: Record<string, unknown> = {}): LlmP
   }
 }
 
-async function harness(config: LlmPiAi.Options): Promise<Context> {
+async function komova(config: LlmPiAi.Options): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(LlmPiAi, config)
@@ -74,7 +74,7 @@ async function harness(config: LlmPiAi.Options): Promise<Context> {
 describe('hand-declared providers', () => {
   it('serves a route pi-ai has never heard of from its own declaration', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(gateway(`${server.url}/v1`))
+    const ctx = await komova(gateway(`${server.url}/v1`))
 
     const result = await assemble(ctx, {
       provider: 'acme-gateway',
@@ -94,7 +94,7 @@ describe('hand-declared providers', () => {
 
   it('lists and resolves the declared models rather than a catalog', async () => {
     const server = await mockServer([])
-    const ctx = await harness(gateway(`${server.url}/v1`))
+    const ctx = await komova(gateway(`${server.url}/v1`))
 
     expect(await ctx.llm.listModels('acme-gateway')).toEqual([
       { provider: 'acme-gateway', id: 'acme-large', name: 'Acme Large', inputModalities: ['text'] },
@@ -111,7 +111,7 @@ describe('hand-declared providers', () => {
 
   it('offers no reasoning control it could not honour', async () => {
     const server = await mockServer([])
-    const ctx = await harness(gateway(`${server.url}/v1`))
+    const ctx = await komova(gateway(`${server.url}/v1`))
 
     // pi-ai reports a model with no reasoning metadata as supporting the single
     // level `off`, but `off` is translated to *omitting* the reasoning option —
@@ -122,7 +122,7 @@ describe('hand-declared providers', () => {
 
     // A catalog route is unaffected: its models carry the metadata that makes
     // `off` actually disable thinking.
-    const withCatalog = await harness({ providers: { deepseek: { baseURL: server.url } } })
+    const withCatalog = await komova({ providers: { deepseek: { baseURL: server.url } } })
     const [catalogModel] = getBuiltinModels('deepseek')
     if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
     expect((await withCatalog.llm.resolveModelInfo('deepseek', catalogModel.id)).reasoning?.efforts.map(e => e.id))
@@ -131,7 +131,7 @@ describe('hand-declared providers', () => {
 
   it('joins the configurable-provider directory so a settings surface can reach it', async () => {
     const server = await mockServer([])
-    const ctx = await harness(gateway(`${server.url}/v1`))
+    const ctx = await komova(gateway(`${server.url}/v1`))
     const directory = ctx.llm.listConfigurableProviders()
 
     expect(directory).toContainEqual({
@@ -380,8 +380,8 @@ describe('hand-declared providers', () => {
     // MISSING_CREDENTIAL long before this point. The route resolves as
     // configured and the protocol decides: pi-ai's OpenAI-compatible
     // implementation wants a key or an Authorization header of its own, and
-    // says so instead of the harness guessing a placeholder.
-    const ctx = await harness({
+    // says so instead of Komova guessing a placeholder.
+    const ctx = await komova({
       providers: {
         'local-llm': {
           api: 'openai-completions',
@@ -401,7 +401,7 @@ describe('hand-declared providers', () => {
 
   it('authenticates an unauthenticated route through a configured header', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         'local-llm': {
           api: 'openai-completions',
@@ -488,7 +488,7 @@ describe('catalog routes with per-model configuration', () => {
 
   it('serves the installed catalog untouched when the profile lists no models', async () => {
     const server = await mockServer([])
-    const ctx = await harness({ providers: { deepseek: { baseURL: server.url } } })
+    const ctx = await komova({ providers: { deepseek: { baseURL: server.url } } })
 
     const listed = await ctx.llm.listModels('deepseek')
     expect(listed.map(model => model.id).sort())
@@ -499,7 +499,7 @@ describe('catalog routes with per-model configuration', () => {
     const server = await mockServer([])
     const [catalogModel] = getBuiltinModels('deepseek')
     if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         deepseek: {
           baseURL: server.url,
@@ -523,7 +523,7 @@ describe('catalog routes with per-model configuration', () => {
     const server = await mockServer([])
     const [catalogModel] = getBuiltinModels('deepseek')
     if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         deepseek: {
           baseURL: server.url,
@@ -539,7 +539,7 @@ describe('catalog routes with per-model configuration', () => {
 
   it('adds a model the installed catalog does not describe to a catalog route', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         deepseek: {
           apiKeyEnv: KEY_ENV,
@@ -558,7 +558,7 @@ describe('catalog routes with per-model configuration', () => {
 
   it('fails an unconfigured model id before any provider request', async () => {
     const server = await mockServer([])
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         deepseek: { baseURL: server.url, models: [{ id: 'deepseek-preview', contextWindow: 1, maxTokens: 1 }] },
       },
@@ -595,7 +595,7 @@ describe('catalog routes with per-model configuration', () => {
     if (model === undefined) throw new Error('the deepseek route resolved no models')
     const context = normalizeContext({ messages: [{ role: 'user', content: 'hi', timestamp: 0 }] })
 
-    // `stream` is interface-required and unused by the harness adapter, which
+    // `stream` is interface-required and unused by Komova adapter, which
     // only calls `streamSimple`; both must still reach the catalog provider.
     for await (const _event of built.stream(model, context, { apiKey: 'k' })) { /* drain */ }
     for await (const _event of built.streamSimple(model, context, { apiKey: 'k' })) { /* drain */ }
@@ -624,7 +624,7 @@ describe('catalog routes with per-model configuration', () => {
 
   it('repoints a catalog route at another wire protocol', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness({
+    const ctx = await komova({
       providers: {
         // openai's catalog models speak the Responses API; naming the protocol
         // explicitly moves the whole route onto Chat Completions.
@@ -652,7 +652,7 @@ describe('catalog routes with per-model configuration', () => {
   it('lets an OAuth-only catalog route authenticate with the key its profile names', async () => {
     // pi-ai honours a request's `apiKey` override only when the provider
     // declares an api-key method. `openai-codex` ships OAuth alone, so without
-    // the harness method beside it the route refuses its own configured key as
+    // Komova method beside it the route refuses its own configured key as
     // `Provider is not configured` before any request goes out.
     const resolved = resolveProfiles({ 'openai-codex': { apiKeyEnv: 'CODEX_TOKEN' } })
     const provider = resolved.get('openai-codex')?.piProvider
@@ -1079,7 +1079,7 @@ describe('compat switches', () => {
       provider: 'acme-gateway',
       model: 'acme-think',
       reasoningEffort: brandString<ReasoningEffortId>('high'),
-      system: 'you are a harness',
+      system: 'you are a komova',
       messages: [],
     })
 
@@ -1274,7 +1274,7 @@ describe('configurable-provider directory', () => {
   })
 
   it('offers every installed catalog route, including one that only signs in', async () => {
-    const ctx = await harness({})
+    const ctx = await komova({})
     const offered = ctx.llm.listConfigurableProviders().map(entry => entry.provider)
 
     // `openai-codex` is the one installed provider that authenticates through
@@ -1289,7 +1289,7 @@ describe('configurable-provider directory', () => {
   })
 
   it('leaves out an installed catalog route that ships no chat model', async () => {
-    const ctx = await harness({})
+    const ctx = await komova({})
     const offered = ctx.llm.listConfigurableProviders().map(entry => entry.provider)
 
     // The installed catalog ships `typesafe` with classifier models only; with
@@ -1307,7 +1307,7 @@ describe('configurable-provider directory', () => {
     // `declared` answers catalog membership, so a profile stored against a
     // route pi-ai ships is not mislabelled as one this deployment invented,
     // and it keeps the catalog's endpoint and OAuth-only native auth.
-    const ctx = await harness({ providers: { 'openai-codex': { apiKeyEnv: KEY_ENV } } })
+    const ctx = await komova({ providers: { 'openai-codex': { apiKeyEnv: KEY_ENV } } })
 
     expect(ctx.llm.listConfigurableProviders()).toContainEqual({
       provider: 'openai-codex',

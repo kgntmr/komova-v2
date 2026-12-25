@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 function setup() {
-  dom = new JSDOM('<html><body><button>Product action</button><div data-windows-menu></div></body></html>', { url: 'dsh-app://app/' })
+  dom = new JSDOM('<html><body><button>Product action</button><div data-windows-menu></div></body></html>', { url: 'kmv-app://app/' })
   vi.stubGlobal('window', dom.window)
   vi.stubGlobal('document', dom.window.document)
   vi.stubGlobal('HTMLElement', dom.window.HTMLElement)
@@ -32,7 +32,7 @@ function setup() {
   installMandatoryUpdateOverlay()
   const publish = ipc.on.mock.calls.find(([name]) => name === MANDATORY_IPC.state)![1] as
     (event: unknown, state: MandatoryUpdateView) => void
-  const view: MandatoryUpdateView = { locale: resolveDesktopLocale('zh-CN'), policy: { blocking: true, checking: false },
+  const view: MandatoryUpdateView = { locale: resolveDesktopLocale('en'), policy: { blocking: true, checking: false },
     update: { phase: 'available', version: '2.0.0' }, deferred: false }
   publish({}, view)
   ipc.invoke.mockClear()
@@ -43,7 +43,7 @@ function setup() {
   Object.defineProperty(frame, 'contentWindow', { value: dom.window })
   const focus = vi.spyOn(frame, 'focus').mockImplementation(() => {})
   frame.dispatchEvent(new dom.window.Event('load'))
-  expect(post).toHaveBeenCalledWith({ type: 'dsh-mandatory-connect' }, 'dsh-app://shell', [channel.port2])
+  expect(post).toHaveBeenCalledWith({ type: 'kmv-mandatory-connect' }, 'kmv-app://shell', [channel.port2])
   return { publish, view, root, frame, focus, host: root.host as HTMLElement }
 }
 
@@ -52,7 +52,7 @@ it('uses an in-page frame below the caption and reuses it on updates', () => {
   expect(f.host.style.top).toBe('40px')
   expect(f.host.style.bottom).toBe('0px')
   expect(f.host.style.backdropFilter).toBe('')
-  expect(f.frame.src).toBe('dsh-app://shell/mandatory-update.html')
+  expect(f.frame.src).toBe('kmv-app://shell/mandatory-update.html')
   expect(dom.window.document.body.style.filter).toBe('')
   f.publish({}, { ...f.view, update: { phase: 'downloading', version: '2.0.0', percent: 30 } })
   expect(f.root.querySelector('iframe')).toBe(f.frame)
@@ -60,14 +60,14 @@ it('uses an in-page frame below the caption and reuses it on updates', () => {
 
 it('rejects forged window events and accepts actions only through the transferred private port', async () => {
   const f = setup()
-  const data = { type: 'dsh-mandatory-action', id: 1, action: 'download', version: '2.0.0', revision: undefined }
-  dom.window.dispatchEvent(new dom.window.MessageEvent('message', { source: f.frame.contentWindow, origin: 'dsh-app://shell', data }))
+  const data = { type: 'kmv-mandatory-action', id: 1, action: 'download', version: '2.0.0', revision: undefined }
+  dom.window.dispatchEvent(new dom.window.MessageEvent('message', { source: f.frame.contentWindow, origin: 'kmv-app://shell', data }))
   expect(ipc.invoke).not.toHaveBeenCalled()
   const result = new Promise<unknown>(resolve => channel.port2.on('message', (message: unknown) => {
-    if (typeof message === 'object' && message !== null && 'type' in message && message.type === 'dsh-mandatory-result') resolve(message)
+    if (typeof message === 'object' && message !== null && 'type' in message && message.type === 'kmv-mandatory-result') resolve(message)
   }))
   channel.port2.postMessage(data)
-  await expect(result).resolves.toEqual({ type: 'dsh-mandatory-result', id: 1, ok: true })
+  await expect(result).resolves.toEqual({ type: 'kmv-mandatory-result', id: 1, ok: true })
   expect(ipc.invoke).toHaveBeenCalledExactlyOnceWith(MANDATORY_IPC.action, 'download', '2.0.0', undefined)
 })
 

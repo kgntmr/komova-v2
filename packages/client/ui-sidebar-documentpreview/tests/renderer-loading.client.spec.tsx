@@ -3,9 +3,9 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
-import { makeTranslate, RemoteError, responsiveHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { OfficeKitGeneration } from '@deepseek-ai/dsh-office-kit/types'
+import { makeTranslate, RemoteError, responsiveHooks } from '@komova/kmv-client-test-runtime'
+import type { OwnerOf } from '@komova/kmv-client-ui-slots/client'
+import type { OfficeKitGeneration } from '@komova/kmv-office-kit/types'
 import type { DocumentPreviewDefinition } from '../src/client/document/registry.ts'
 import type { DocumentContent } from '../src/client/document/contract.ts'
 import { TextPreview, type TextPreviewProps } from '../src/client/TextPreview.tsx'
@@ -15,7 +15,7 @@ import { officeFace } from '../src/client/office/face.ts'
 import { createOfficeStore, type OfficeState } from '../src/client/office/store.ts'
 import type { ReadOfficeDocument } from '../src/client/office/cache.ts'
 import { en } from '../src/client/office/locales.ts'
-import { harness, ABSOLUTE_PATH, ADDRESS, TAB_ID, SESSION, settle } from './fixtures.client.ts'
+import { komova, ABSOLUTE_PATH, ADDRESS, TAB_ID, SESSION, settle } from './fixtures.client.ts'
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 it('lets a non-Office renderer load content, report its version, and reload through the shared toolbar', async () => {
-  const h = harness()
+  const h = komova()
   const custom: DocumentPreviewDefinition = {
     id: 'custom-viewer', extensions: ['md'], binaryExtensions: ['md'], title: () => 'Custom', loading: 'renderer',
   }
@@ -92,7 +92,7 @@ const result = (version = 'v1', missingFonts: readonly string[] = []): Result =>
 type NativeOwner = OwnerOf<'sidebar.right.tab.document.office.native'>
 
 function setup(fileName?: string, native?: (owner: NativeOwner) => ReactNode) {
-  const h = harness()
+  const h = komova()
   const tab = { visible: true }
   const office = createOfficeStore().create()
   const pending: { signal: AbortSignal; deferred: ReturnType<typeof Promise.withResolvers<Result>> }[] = []
@@ -125,7 +125,7 @@ function setup(fileName?: string, native?: (owner: NativeOwner) => ReactNode) {
     request = owner.content
     // The component fixture supplies the standard seats used by Office; the real slot binding is exercised by the browser scenario.
     const props = { ...h.props(), ...owner,
-      resourceAddress: fileName === undefined ? owner.resourceAddress : `dsh-resource://file/session/s1/${fileName}`,
+      resourceAddress: fileName === undefined ? owner.resourceAddress : `kmv-resource://file/session/s1/${fileName}`,
       useTabInfo: () => {
         const info = (options?.hookContext as OfficeBodyProps['useTabInfo'])()
         return { ...info, tab: { ...info.tab, visible: tab.visible } }
@@ -360,7 +360,7 @@ it.each(['docx', 'xlsx', 'pptx'])('renders the native %s preview without startin
   render(<h.View />)
   expect(screen.getByText('Native 1')).toBeTruthy()
   expect(h.read).not.toHaveBeenCalled()
-  expect(h.owners.at(-1)!.resourceAddress).toBe(`dsh-resource://file/session/s1/book.${extension}`)
+  expect(h.owners.at(-1)!.resourceAddress).toBe(`kmv-resource://file/session/s1/book.${extension}`)
 })
 
 it.each([
@@ -480,7 +480,7 @@ it('offers native rendering for ordinary shared content without recording unavai
   const h = setup()
   const owners: NativeOwner[] = []
   const props = { ...h.h.props(), content: { kind: 'bytes', data: new Uint8Array() },
-    resourceAddress: 'dsh-resource://file/session/s1/book.docx', wrap: false, scrollportRef: vi.fn(),
+    resourceAddress: 'kmv-resource://file/session/s1/book.docx', wrap: false, scrollportRef: vi.fn(),
     addResource: vi.fn(), setResources: vi.fn(),
     renderSlot: (_name: string, owner: NativeOwner) => { owners.push(owner); return <p>Native bytes</p> },
     useStore: (selector: (state: OfficeState) => unknown) => selector(h.office.getSnapshot()),

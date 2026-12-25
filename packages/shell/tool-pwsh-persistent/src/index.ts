@@ -2,18 +2,18 @@
    the PowerShell counterpart shares the session registry, polling loop, and reset contract by design. */
 /**
  * Model-facing persistent `pwsh` tool over the owner-scoped PTY seam.
- * @module @deepseek-ai/dsh-tool-pwsh-persistent
+ * @module @komova/kmv-tool-pwsh-persistent
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type {} from '@komova/kmv-working-directory'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import type { TerminalReadResult, TerminalSessionId } from '@deepseek-ai/dsh-terminal'
-import { deadline, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@komova/kmv-output-retention'
+import type { TerminalReadResult, TerminalSessionId } from '@komova/kmv-terminal'
+import { deadline, timeoutOf } from '@komova/kmv-timeout'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
 
 // TODO: Replace the file-search advice; arbitrary command output need not come from a searchable file.
 const TRUNCATED_MESSAGE = '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with Select-String in order to find the line numbers of what you are looking for.</NOTE>'
@@ -65,8 +65,8 @@ function maybeTruncate(content: string, maxOutputChars: number, incomplete = fal
 function markers(): CommandMarkers {
   const nonce = randomUUID()
   return {
-    start: `__DSH_PERSISTENT_PWSH_START_${nonce}__`,
-    end: `__DSH_PERSISTENT_PWSH_END_${nonce}:`,
+    start: `__KMV_PERSISTENT_PWSH_START_${nonce}__`,
+    end: `__KMV_PERSISTENT_PWSH_END_${nonce}:`,
   }
 }
 

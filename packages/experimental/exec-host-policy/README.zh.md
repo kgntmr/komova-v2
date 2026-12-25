@@ -3,7 +3,7 @@ description: "在 Session 可以使用的执行主机上运行其工具调用，
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-exec-host-policy
+# @komova/kmv-exec-host-policy
 
 [English](README.md) | 中文
 
@@ -30,15 +30,15 @@ kind: "package-reference"
 ```yaml
 - insert:
     - id: exec-host
-      name: '@deepseek-ai/dsh-exec-host'
+      name: '@komova/kmv-exec-host'
     - id: exec-host-ssh
-      name: '@deepseek-ai/dsh-exec-host-ssh'
+      name: '@komova/kmv-exec-host-ssh'
       config:
         handle: build
         displayName: Build machine
         host: build-box
     - id: exec-host-policy
-      name: '@deepseek-ai/dsh-exec-host-policy'
+      name: '@komova/kmv-exec-host-policy'
 ```
 
 在 PTC 根之上，插件在选中的主机上提供 `run_code`，每个程序的调用都继承其 `run_code` 调用的主机和目录。插件像解析其他任何已绑定条目一样解析 `run_code`，因此允许主机的检查适用于这次调用，而程序发起的工具调用继承这次调用的目标。这些检查不限制程序自身的代码：它在本机的 PTC 运行时中运行，在 Session 沙箱模式的约束下，Node 代码仍然可以访问本机的文件、网络和子进程，而把这次调用移到另一台主机只会移动它的工具调用。这一访问范围归 [PTC 运行时](../../ptc-runtime/ptc-runtime-node/README.zh.md)所有：`disableNodeApi` 把 API 面限制为 ECMAScript 内建对象、定时器、`console`、`inspect`、`Image` 和宿主绑定，其默认值 `false` 则使 Node 全局对象、`import` 以及直接的文件系统、网络和子进程操作保持可用。可以使用多台机器的 Session，其程序在 `switch` 风格下可以调用 `list_host` 和 `change_host`；选择从下一次 `run_code` 调用起生效。`prefix` 风格搭配 PTC 根会在加载时失败，因为带前缀的 `run_code` 会失去程序入口的作用。卸载插件会移除该执行主机注册表，根的条目重新在本地运行。
@@ -48,9 +48,9 @@ kind: "package-reference"
 | `style` | `switch` | 模型选择主机的方式：`switch`（`change_host`）、`parameter`（支持执行主机的工具上的可选参数）或 `prefix`（支持执行主机的工具的带前缀副本） |
 | `parameter` | `host` | `parameter` 风格的参数名 |
 | `separator` | `_` | `prefix` 风格中主机与工具名之间的分隔符 |
-| `localAlias` | `local` | dsh 所在机器的主机名 |
+| `localAlias` | `local` | kmv 所在机器的主机名 |
 
-Session 允许的主机决定其模型能做什么。没有记录列表的 Session 只能使用本机。在 `switch` 风格下，可以使用多于一台机器的 Session，其模型会得到 `list_host` 和 `change_host`；对其他每个 Agent，插件通过该 Agent 上的工具限制隐藏这两个工具。其他插件从 `ctx.execHostPolicy` 读取 `canSwitchHosts(session)` 和本地主机别名；在每种风格下，`canSwitchHosts(session)` 都只根据列表的长度作答，不报告调用在哪台机器上运行，因此列表中唯一的机器不是所选机器的 Session 会被读作无法切换。模型无法切换时，选中的执行主机就是它唯一的机器：模型上下文中的工作目录行和 `workspace-write` 根目录给出该主机上的目录；工作区指令保留本机的用户全局指令，并在该主机 checkout 的指令之前加入该主机的 `~/.dsh/AGENTS.md` 和 `~/.agents/AGENTS.md`，二者以绝对路径标明；skill（技能）目录包含该主机的项目 skill 和家目录 skill，以及资源位于 URL 或没有资源基底的其他 skill，不包含安装在本机上的 skill；连接器的 CLI（命令行界面）路径以及本机的 DeepSeek Harness checkout 和 Web GUI URL 都被略去。模型可以切换时，选中其他主机期间，本机的用户全局指令和 skill 仍然可用，指令路径和 skill 路径会标明其所在的主机。
+Session 允许的主机决定其模型能做什么。没有记录列表的 Session 只能使用本机。在 `switch` 风格下，可以使用多于一台机器的 Session，其模型会得到 `list_host` 和 `change_host`；对其他每个 Agent，插件通过该 Agent 上的工具限制隐藏这两个工具。其他插件从 `ctx.execHostPolicy` 读取 `canSwitchHosts(session)` 和本地主机别名；在每种风格下，`canSwitchHosts(session)` 都只根据列表的长度作答，不报告调用在哪台机器上运行，因此列表中唯一的机器不是所选机器的 Session 会被读作无法切换。模型无法切换时，选中的执行主机就是它唯一的机器：模型上下文中的工作目录行和 `workspace-write` 根目录给出该主机上的目录；工作区指令保留本机的用户全局指令，并在该主机 checkout 的指令之前加入该主机的 `~/.kmv/AGENTS.md` 和 `~/.agents/AGENTS.md`，二者以绝对路径标明；skill（技能）目录包含该主机的项目 skill 和家目录 skill，以及资源位于 URL 或没有资源基底的其他 skill，不包含安装在本机上的 skill；连接器的 CLI（命令行界面）路径以及本机的 Komova checkout 和 Web GUI URL 都被略去。模型可以切换时，选中其他主机期间，本机的用户全局指令和 skill 仍然可用，指令路径和 skill 路径会标明其所在的主机。
 
 在 Session 不得使用的机器上发起的调用，会在审批和策略运行之前以 `HOST_NOT_ALLOWED` 失败。在 `switch` 风格下，这指的是列表不包含的所选机器。在 `parameter` 风格下，省略主机参数的调用在本机上运行，列表不包含本机时失败；指定列表之外的主机则属于未知主机。在 `prefix` 风格下，Agent 只能看到其 Session 的执行主机对应的带前缀副本，列表不包含本机时，不带前缀的名称调用失败。拒绝会给出允许的机器，或者报告其中没有一台已注册，并且只对支持执行主机的工具告诉模型如何指定允许的主机：不支持执行主机的工具既没有主机参数，也没有带前缀的副本，在这样的 Session 中无法运行。声明 `host: 'independent'` 的工具（例如 `list_host`）不访问任何机器，在任何 Session 中都能运行，`'explicit'` 工具 `change_host` 也是如此。在 `parameter` 风格下，不支持执行主机却声明了同名参数的工具保留它自己的参数，对它的调用在本机上运行，而列表必须包含本机。没有 Agent 的调用只能使用本机。
 
@@ -58,7 +58,7 @@ Session 允许的主机决定其模型能做什么。没有记录列表的 Sessi
 
 如果你限制模型可以调用的工具，请包含 `list_host`，以便模型在切换前查找主机名。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-exec-host-policy)是完整的字段参考。`list_host` 列出调用方 Session 可以使用的已注册机器的名称，不连接这些机器，也不切换主机。`change_host` 接受这些名称之一：执行主机句柄或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，最初是该主机的允许主机条目给出的目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，最初是该主机的允许主机条目给出的目录。本地主机始终使用 Session 的工作目录。执行主机句柄与 `localAlias` 相同时，每次 `change_host` 调用都以 `EXEC_HOST_ALIAS_CONFLICT` 失败；`list_host` 和 `prefix` 风格都不包含该主机。Session 的目录位于 [worktree 插件](../worktree/README.zh.md)记录的 worktree 中期间，该插件拒绝执行主机：`change_host` 在主机上检查过目录之后以 `WORKTREE_HOST_UNSUPPORTED` 失败，不改变任何选择，Session 离开该 worktree 之后又可以成功。
+生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-exec-host-policy)是完整的字段参考。`list_host` 列出调用方 Session 可以使用的已注册机器的名称，不连接这些机器，也不切换主机。`change_host` 接受这些名称之一：执行主机句柄或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，最初是该主机的允许主机条目给出的目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，最初是该主机的允许主机条目给出的目录。本地主机始终使用 Session 的工作目录。执行主机句柄与 `localAlias` 相同时，每次 `change_host` 调用都以 `EXEC_HOST_ALIAS_CONFLICT` 失败；`list_host` 和 `prefix` 风格都不包含该主机。Session 的目录位于 [worktree 插件](../worktree/README.zh.md)记录的 worktree 中期间，该插件拒绝执行主机：`change_host` 在主机上检查过目录之后以 `WORKTREE_HOST_UNSUPPORTED` 失败，不改变任何选择，Session 离开该 worktree 之后又可以成功。
 
 -----
 
@@ -110,7 +110,7 @@ switch 风格只注册一次 `list_host` 和 `change_host`，并按 Agent 隐藏
 
 #### 模型可见内容
 
-在 switch 风格下，可以使用多于一台机器的 Session，其模型能看到 [`list_host` 和 `change_host` 的工具 schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-exec-host-policy)。`list_host` 不接收参数，返回该 Session 可以使用的已注册机器的名称和显示名称，本地主机在允许时排在首位。`change_host` 接收 `host` 和可选的 `cwd`，并报告选中的主机和目录；Session 的工作目录位于已记录的 worktree 中期间，指明执行主机的调用以 [worktree 插件的拒绝](../worktree/README.zh.md#use-this-package)失败。其他任何 Session 的模型都看不到这两个工具。
+在 switch 风格下，可以使用多于一台机器的 Session，其模型能看到 [`list_host` 和 `change_host` 的工具 schema](../../../docs/tool-catalog.zh.md#komovakmv-exec-host-policy)。`list_host` 不接收参数，返回该 Session 可以使用的已注册机器的名称和显示名称，本地主机在允许时排在首位。`change_host` 接收 `host` 和可选的 `cwd`，并报告选中的主机和目录；Session 的工作目录位于已记录的 worktree 中期间，指明执行主机的调用以 [worktree 插件的拒绝](../worktree/README.zh.md#use-this-package)失败。其他任何 Session 的模型都看不到这两个工具。
 
 ##### `change_host` 描述的原文
 
@@ -234,10 +234,10 @@ unknown host "<name>"; available hosts: <quoted names>
 - **在 `parameter` 和 `prefix` 风格下，项目上下文只跟随所选主机**——每次调用都指定自己的主机，但模型上下文中的指令链、skill 目录、`workspace-write` 根目录和连接器路径来自 `ctx.workingDirectory.host(session)` 给出的那台机器。这两种风格不注册任何能改变它的工具，因此列表包含多台机器的 Session 读到的是其中一台主机（即所选主机）的项目规则和 skill，而它的调用可以在列表中的任何一台机器上运行；Host 插件通过 `setCurrentHost` 改变这一选择。
 - **列表变更不会阻止已解析主机的调用**——等待审批的调用，以及正在运行的 `run_code` 程序中的调用，都保留它们在列表变更之前解析出的机器。
 - **列表中只有一台机器而选择在它之外时，模型无法把选择改回来**——`canSwitchHosts(session)` 只根据列表的长度作答，因此列表只有一台机器的 Session 既看不到 `list_host` 也看不到 `change_host`，而在选择指向另一台机器期间，跟随该选择的调用会被拒绝；`setAllowedHosts` 替换掉一份更长的列表之后就可能出现这种情况。只有选择列表中那台机器的 Host 操作（例如 `setCurrentHost`）或新的 Session 才能改变这一点。
-- **包含多台机器却不包含本机的列表仍会让上下文给出本机**——构建模型上下文的插件读取 `canSwitchHosts(session)`，此时它为 true，因此[工作目录上下文](../../context/working-directory-context/README.zh.md)、[沙箱根目录](../../sandbox/sandbox-policy/README.zh.md)、[连接器路径](../../connector/cli-account/README.zh.md)、[指令链](../../context/agent-instructions/README.zh.md)、[skill 目录](../../skill/tool-skill/README.zh.md)以及 Harness checkout 和 Web GUI URL 都像对任何可以切换的 Session 那样给出本机的目录和文件，尽管该 Session 的每次调用都在列表中的某台执行主机上运行。
+- **包含多台机器却不包含本机的列表仍会让上下文给出本机**——构建模型上下文的插件读取 `canSwitchHosts(session)`，此时它为 true，因此[工作目录上下文](../../context/working-directory-context/README.zh.md)、[沙箱根目录](../../sandbox/sandbox-policy/README.zh.md)、[连接器路径](../../connector/cli-account/README.zh.md)、[指令链](../../context/agent-instructions/README.zh.md)、[skill 目录](../../skill/tool-skill/README.zh.md)以及 Komova checkout 和 Web GUI URL 都像对任何可以切换的 Session 那样给出本机的目录和文件，尽管该 Session 的每次调用都在列表中的某台执行主机上运行。
 - **位于已记录 worktree 中的 Session 无法选择执行主机**——Session 的目录位于 [worktree 插件](../worktree/README.zh.md#known-limitations-and-deferred-work)记录的 worktree 中期间，该插件拒绝这一选择。在 `parameter` 或 `prefix` 风格下指定自己主机的调用不记录选择，也不会被拒绝。
 - **本地目录移动会让工具调用回到本机**——Session 的调用在执行主机上运行期间，进入或创建 worktree 会改为被拒绝，而其他任何不指明执行主机的宿主移动（例如不带执行主机的 `ctx.workingDirectory.set()`）会记录不带 `host` 的 `workspace-root/change`，并选择本机；之后需要再次调用 `change_host`。
-- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 dsh 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
+- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 kmv 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
 - **只有本地子 Agent 继承主机**——subagent 运行时在本进程中启动的子级，在委派开始时复制父级允许的主机和当前主机，父级之后的变化不会传到子级。外部 subagent 后端在本机上运行自己的进程；由定时任务或其他 Session 工具创建的 Session 一开始只有本机。
 - **其他主机上的 Session 的子级在父级所在的位置启动**——Host 插件传给 subagent 服务的 `SubagentActivationSpec` 中的 `cwd` 指的是本机上的目录，因此无法把子级放到该主机的另一个目录中。在父级的执行主机上启动的本地子级，其 `cwd` 指向的目录不同于父级的目录时，以 `EXEC_HOST_CWD_UNSUPPORTED` 启动失败，因此在这样的 Session 中根据[创建建议](../../extensions/creation-recommendations/README.zh.md)创建页面会失败。`subagent` 工具不接收目录。
 - **选择主机会通知目录观察方**——`workspace-root/change` 的读取方（例如变更请求面板）会把每次选择当作 `cwd` 不变的事件接收，并可能重新检查本地 checkout；每个 `working-directory/access` 监听器也会像对目录移动那样为一次选择运行。

@@ -3,15 +3,15 @@
  * MCP servers, previews and installs missing official connectors through the page's install dialog, edits custom MCP
  * servers, and imports the MCP servers of other coding tools through the Host's `connectors` Remote.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import remote from '@deepseek-ai/dsh-client-ui-connectors/remote'
+import type { Context as ClientContext } from '@komova/cordis'
+import remote from '@komova/kmv-client-ui-connectors/remote'
 import type { CustomServersOwnerProps } from './CustomServersSection.tsx'
 import type { ConnectorsLocaleKey } from './locales.ts'
 import { mountConnectors } from './mount.ts'
 
 export { inject } from './mount.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Connectors section copy. */
     connectors: ConnectorsLocaleKey

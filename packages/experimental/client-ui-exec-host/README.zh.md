@@ -3,7 +3,7 @@ description: "把已注册执行主机上的文件夹添加为工作区，该工
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-client-ui-exec-host
+# @komova/kmv-client-ui-exec-host
 
 [English](README.md) | 中文
 
@@ -25,16 +25,16 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，把 `@deepseek-ai/dsh-client-ui-exec-host` 加入 `dsh.profile.bundles`。**插件**页没有它的卡片，启用后也没有，因此配置是唯一的开关。
+在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，把 `@komova/kmv-client-ui-exec-host` 加入 `kmv.profile.bundles`。**插件**页没有它的卡片，启用后也没有，因此配置是唯一的开关。
 
 这个 bundle 插入四个插件行，只有最后一行带配置：
 
 | 行 id | 包 | 作用 |
 |---|---|---|
-| `exec-host` | [`@deepseek-ai/dsh-exec-host`](../exec-host/README.zh.md) | 执行主机注册表与远程执行 |
-| `exec-host-ssh-config` | [`@deepseek-ai/dsh-exec-host-ssh-config`](../exec-host-ssh-config/README.zh.md) | 为 `~/.ssh/config` 中每个具体 `Host` 别名提供一个以该别名命名的执行主机 |
-| `exec-host-policy` | [`@deepseek-ai/dsh-exec-host-policy`](../exec-host-policy/README.zh.md) | 会话已记录的选择，以及在默认 switch 风格下为支持执行主机的工具调用选择运行位置 |
-| `client-ui-exec-host` | 本包 | 侧边栏头部的**添加其他机器上的文件夹**按钮、执行主机上文件夹对应的工作区、输入框上方工作区控件中的主机标记，以及会话面板中的一行。它的 `workspaces` 字段指定这些工作区在本机上所在的目录，即 Harness 主目录下的 `data/client-ui-exec-host/workspaces`。 |
+| `exec-host` | [`@komova/kmv-exec-host`](../exec-host/README.zh.md) | 执行主机注册表与远程执行 |
+| `exec-host-ssh-config` | [`@komova/kmv-exec-host-ssh-config`](../exec-host-ssh-config/README.zh.md) | 为 `~/.ssh/config` 中每个具体 `Host` 别名提供一个以该别名命名的执行主机 |
+| `exec-host-policy` | [`@komova/kmv-exec-host-policy`](../exec-host-policy/README.zh.md) | 会话已记录的选择，以及在默认 switch 风格下为支持执行主机的工具调用选择运行位置 |
+| `client-ui-exec-host` | 本包 | 侧边栏头部的**添加其他机器上的文件夹**按钮、执行主机上文件夹对应的工作区、输入框上方工作区控件中的主机标记，以及会话面板中的一行。它的 `workspaces` 字段指定这些工作区在本机上所在的目录，即 Komova 主目录下的 `data/client-ui-exec-host/workspaces`。 |
 
 `~/.ssh/config` 中有 `Host dev` 时，加入这个 bundle 就是全部设置：在侧边栏头部选择**添加其他机器上的文件夹**，即**添加工作区**之后的那个按钮，选择 `dev` 上的一个文件夹，在该工作区中启动的每个会话都在那里运行工具调用。选择主机时会打开 SSH 连接，然后才显示目录浏览器。目标机器需要 SSH 服务端和[单 SSH 提供方](../exec-host-ssh/README.zh.md#node-runtime)支持的登录 shell；提供方默认会为可识别的目标平台安装 Node。主机密钥必须已在 `known_hosts` 中或已固定在 `ssh.hostKeys` 中；参见 [SSH 配置提供方](../exec-host-ssh-config/README.zh.md#use-this-package)。profile patch 可以在 `exec-host-ssh-config` 行上调整发现方式，例如指定不在远程 `PATH` 上的 Node 可执行文件，或只列出部分别名：
 
@@ -74,7 +74,7 @@ Host 侧注册一个名为 `execHostOption` 的 Typert Remote 服务，共四个
 | `listDirectories(handle, path, signal)` | 通过 `ctx.execHosts` 上的 `ExecHostFiles` 列出某台所列执行主机的一个目录（省略 `path` 时列出该主机的主目录）：规范路径、该主机的主目录锚点、从该主机自身根目录开始的面包屑路径，以及按名称排序的直接子目录。目录读取失败时报告所请求路径的上一级目录，并按该路径自身显示的写法解析；在解析出路径之前失败时报告 `execHostOption/unavailable`。 |
 | `createWorkspace(handle, cwd, signal)` | 像 `listDirectories` 那样检查句柄，因此同一个句柄在两个方法中以相同方式失败；随后用一次 resolve 和一次 stat 检查执行主机上的该目录，由此得到其规范路径，并拒绝不存在的路径或文件。它不列出该目录的内容，因此条目无法读取或多到无法报告的目录仍然可以添加。接着创建该工作区的本地目录及其 `<id>.json`，或者找到先前某次调用为同一主机和同一规范目录创建的那一对，并返回规范的本地路径。针对同一主机和目录的调用在文件锁下逐个运行。它不注册工作区：浏览器侧把该路径交给侧边栏头部，对于已持有的路径，头部的工作区注册表以现有的工作区作答。 |
 
-必填的 `workspaces` 字段所指定的目录就是存储目录；生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-client-ui-exec-host)列出该字段。工作区的本地目录是存储目录中的 `<id>/<title>`。`<id>` 是主机句柄与规范目录的 SHA-256 的前 16 位十六进制数字，因此同一主机和目录总是对应同一个工作区。`<title>` 是目录名，对主机的根目录则是主机的显示名称，并去掉文件名不能包含的字符；工作区注册表以这个名称作为工作区的标题。存储目录中的 `<id>.json` 文件保存 `{ host, cwd, directory }`，它是说明该本地目录代表什么的唯一记录。它位于 `<id>` 之外，因此任何标题都不会与它重名。`directory` 保留第一次调用时的标题。
+必填的 `workspaces` 字段所指定的目录就是存储目录；生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-client-ui-exec-host)列出该字段。工作区的本地目录是存储目录中的 `<id>/<title>`。`<id>` 是主机句柄与规范目录的 SHA-256 的前 16 位十六进制数字，因此同一主机和目录总是对应同一个工作区。`<title>` 是目录名，对主机的根目录则是主机的显示名称，并去掉文件名不能包含的字符；工作区注册表以这个名称作为工作区的标题。存储目录中的 `<id>.json` 文件保存 `{ host, cwd, directory }`，它是说明该本地目录代表什么的唯一记录。它位于 `<id>` 之外，因此任何标题都不会与它重名。`directory` 保留第一次调用时的标题。
 
 Host 侧监听 `agent/created`。对于每个不加载已存储日志的会话生命周期，无论其启动来源是什么，只要会话没有 `parentSession`、不是以另一个会话为种子，并且其 header 中的 `cwd` 是这样一个本地目录，它就得到该工作区的主机：Host 侧以该工作区的主机和目录作为唯一条目调用 `ctx.execHostPolicy.setAllowedHosts()`，再用会话的 Agent、同一个条目以及该 Agent 创建的取消信号 await `setCurrentHost()`。两次调用都不联系主机。fork 和子会话不受影响，因为它们的日志已经包含各自的主机，日志选择了执行主机的恢复会话在 Host 运行 exec-host-policy 服务期间也不受影响。日志没有选择任何执行主机的恢复会话与正在启动的会话一样，被放到主机上或被拒绝；被这个监听器拒绝的启动会留下这样的日志。会话的 `cwd` 位于存储目录之内、却不是某个可读 `<id>.json` 对应的本地目录时，会以 `ExecHostWorkspaceError` 和错误码 `EXEC_HOST_WORKSPACE_UNKNOWN` 启动失败；Host 没有运行 exec-host-policy 服务时，则以 `EXEC_HOST_WORKSPACE_POLICY_UNAVAILABLE` 启动失败；两种情况下会话都不会在本机的空目录中运行。存储目录本身不是工作区，因此在其中创建的会话在本机上运行。
 

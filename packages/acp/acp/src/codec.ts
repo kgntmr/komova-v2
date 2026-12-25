@@ -1,14 +1,14 @@
 /**
- * Pure translation between the harness lifecycle and the automation-only ACP wire.
- * @module @deepseek-ai/dsh-acp/codec
+ * Pure translation between Komova lifecycle and the automation-only ACP wire.
+ * @module @komova/kmv-acp/codec
  */
 
 import type { StopReason } from '@agentclientprotocol/sdk'
-import type { TurnEndReason } from '@deepseek-ai/dsh-session'
+import type { TurnEndReason } from '@komova/kmv-session'
 
 /**
- * Map a harness turn ending to ACP's terminal reason vocabulary.
- * @param reason - harness turn outcome.
+ * Map a komova turn ending to ACP's terminal reason vocabulary.
+ * @param reason - komova turn outcome.
  * @returns the closest legal ACP stop reason.
  */
 export function turnEndToStopReason(reason: TurnEndReason): StopReason {

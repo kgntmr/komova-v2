@@ -12,9 +12,9 @@ import { createServer as createSecureServer } from 'node:https'
 import { isIP, type AddressInfo } from 'node:net'
 import { resolve } from 'node:path'
 import type { Duplex } from 'node:stream'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { PeerScope } from '@komova/kmv-typert-protocol'
 import compressionMiddleware from 'compression'
 import ipaddr from 'ipaddr.js'
 import Negotiator from 'negotiator'
@@ -26,7 +26,7 @@ export type { IndexInjection, IndexInjectionPlacement } from './types.ts'
 
 /** One application entry URL contributed for startup printing or browser handoff. */
 export interface WebEntryUrl {
-  /** Output prefix, such as `dsh web`. */
+  /** Output prefix, such as `kmv web`. */
   readonly label: string
   /** Complete entry URL, including any credentials required by its provider. */
   readonly url: string
@@ -34,7 +34,7 @@ export interface WebEntryUrl {
   readonly open: boolean
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     webServer: WebServer
   }

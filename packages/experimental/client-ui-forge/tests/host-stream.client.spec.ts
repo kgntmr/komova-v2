@@ -2,7 +2,7 @@
 /** Reading one Host stream from React: frames, key changes, retries, transport resets, and the reason a stream stopped. */
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { useHostStream } from '../src/client/review-page/host-stream.ts'
 import type { HostStream } from '../src/client/source.ts'
 import { fed, type Fed } from './review-fixtures.client.ts'
@@ -14,7 +14,7 @@ async function flush(): Promise<void> {
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
 }
 
-function harness(initialKey: string | null) {
+function komova(initialKey: string | null) {
   const streams: Fed<number>[] = []
   const open = vi.fn((key: string, signal: AbortSignal): HostStream<number> => {
     const stream = fed<number>(key, signal)
@@ -40,13 +40,13 @@ function harness(initialKey: string | null) {
 
 describe('useHostStream', () => {
   it('reads nothing without a key', () => {
-    const h = harness(null)
+    const h = komova(null)
     expect(h.open).not.toHaveBeenCalled()
     expect(h.hook.result.current).toMatchObject({ frame: undefined, stopped: null })
   })
 
   it('keeps the latest frame and reports a stream the Host ended, keeping its last frame', async () => {
-    const h = harness('a')
+    const h = komova('a')
     expect(h.open).toHaveBeenCalledWith('a', h.latest().signal)
     expect(h.hook.result.current.frame).toBeUndefined()
     h.latest().push(1)
@@ -59,7 +59,7 @@ describe('useHostStream', () => {
   })
 
   it('names the Remote error code of a failed stream, and the message of any other failure', async () => {
-    const h = harness('a')
+    const h = komova('a')
     h.latest().fail(new RemoteError('forgePanel/unrecognized-url', 'no provider serves it', {}))
     await flush()
     expect(h.hook.result.current).toMatchObject({
@@ -77,7 +77,7 @@ describe('useHostStream', () => {
   })
 
   it('closes the open stream for a new key and shows no frame of the old key, then ignores what the closed stream delivers', async () => {
-    const h = harness('a')
+    const h = komova('a')
     const first = h.latest()
     first.push(1)
     await flush()
@@ -95,7 +95,7 @@ describe('useHostStream', () => {
   })
 
   it('ignores the end or failure of a stream it closed', async () => {
-    const h = harness('a')
+    const h = komova('a')
     const first = h.latest()
     h.hook.rerender({ key: 'b' })
     const second = h.latest()
@@ -107,7 +107,7 @@ describe('useHostStream', () => {
   })
 
   it('opens the stream again on retry and after a transport reset, keeping the frame of its key, and closes it on unmount', async () => {
-    const h = harness('a')
+    const h = komova('a')
     h.latest().push(1)
     await flush()
     act(() => { h.hook.result.current.retry() })

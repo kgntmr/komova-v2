@@ -1,18 +1,18 @@
 /**
  * End-to-end runner tests: spawn the REAL runner entry through tsx (exactly
- * the argv shape dsh-sandbox-local's confine() builds), with piped stdio
+ * the argv shape kmv-sandbox-local's confine() builds), with piped stdio
  * inherited through the runner into the confined child — the same chain a
  * production confined execution walks.
  */
 
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { resolvePwshPath } from '@deepseek-ai/dsh-pwsh-local'
+import { resolvePwshPath } from '@komova/kmv-pwsh-local'
 import { AclWriteGrant, tempWriteSid, workspaceWriteSid } from '../src/index.ts'
 
 const isWin32 = process.platform === 'win32'
@@ -32,6 +32,11 @@ function runRunner(args: string[], timeoutMs = 30_000) {
   })
 }
 
+/** Whether this process holds an elevated token, whose Administrators and owner rights hide the denials some cases provoke. */
+function elevated(): boolean {
+  return isWin32 && execFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'whoami.exe'), ['/groups'], { encoding: 'utf8' }).includes('S-1-16-12288')
+}
+
 describe.skipIf(!isWin32 || !pwshAvailable())('windows-acl runner', () => {
   let scratchRoot!: string
   let writableDir!: string
@@ -48,10 +53,10 @@ describe.skipIf(!isWin32 || !pwshAvailable())('windows-acl runner', () => {
   let publicProbeDir: string | undefined
 
   beforeAll(() => {
-    scratchRoot = mkdtempSync(join(tmpdir(), 'dsh-acl-runner-'))
+    scratchRoot = mkdtempSync(join(tmpdir(), 'kmv-acl-runner-'))
     writableDir = join(scratchRoot, 'writable')
     mkdirSync(writableDir)
-    isolatedTemp = mkdtempSync(join(tmpdir(), 'dsh-acl-runner-temp-'))
+    isolatedTemp = mkdtempSync(join(tmpdir(), 'kmv-acl-runner-temp-'))
     secretFile = join(scratchRoot, 'secret.txt')
     writeFileSync(secretFile, 'top secret - must stay readable to prove the read boundary')
     escapeFile = join(scratchRoot, 'escaped.txt')
@@ -62,7 +67,7 @@ describe.skipIf(!isWin32 || !pwshAvailable())('windows-acl runner', () => {
       throw new Error(`icacls Everyone grant failed: ${worldGrant.stdout}\n${worldGrant.stderr}`)
     }
     try {
-      publicProbeDir = mkdtempSync(join(process.env.PUBLIC ?? 'C:\\Users\\Public', 'dsh-acl-public-'))
+      publicProbeDir = mkdtempSync(join(process.env.PUBLIC ?? 'C:\\Users\\Public', 'kmv-acl-public-'))
     } catch {
       publicProbeDir = undefined
     }
@@ -526,10 +531,10 @@ describe.skipIf(!isWin32 || !pwshAvailable())('windows-acl runner', () => {
     }
   }, 30_000)
 
-  it('a FullControl open inside a granted root still works for files (the deny inherits to containers only)', () => {
+  it.skipIf(elevated())('a FullControl open inside a granted root still works for files (the deny inherits to containers only)', () => {
     // The ambient-delete deny is 0x40, a member of FILE_ALL_ACCESS: inheriting
     // it onto files would deny every GENERIC_ALL/FullControl open by the user,
-    // Administrators, SYSTEM, or the DSH host. Directories inside a granted
+    // Administrators, SYSTEM, or the Komova host. Directories inside a granted
     // root keep the deny (that is where FILE_DELETE_CHILD is evaluated), so a
     // FullControl open of a DIRECTORY is the documented cost of the deny.
     const granted = join(scratchRoot, 'fullcontrol-root')

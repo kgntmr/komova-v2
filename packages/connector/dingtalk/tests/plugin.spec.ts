@@ -4,15 +4,15 @@
  */
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import type { ProfileContext } from '@komova/kmv-app-boot'
+import { renderContextSections } from '@komova/kmv-system-prompt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cliPathContextText } from '@deepseek-ai/dsh-cli-account/src/context.ts'
+import { cliPathContextText } from '@komova/kmv-cli-account/src/context.ts'
 import * as Dingtalk from '../src/index.ts'
 import { DINGTALK_PACKAGE } from '../src/presentation.ts'
 import { DWS_RELEASE, executableFileName } from '../src/release.ts'
-import { closeHost, createHost, type DingtalkHost, type ScriptedSubprocess } from './harness.ts'
+import { closeHost, createHost, type DingtalkHost, type ScriptedSubprocess } from './komova.ts'
 
 /** `binDir` and `skillsDir` download nothing, so the release prefix is never requested. */
 const CONFIG = { releaseUrls: ['https://releases.invalid/download'], releaseTimeoutMs: 5_000 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
+import type { WorkspaceId } from '@komova/kmv-workspace/types'
+import { workspaceDisplayTitle } from '@komova/kmv-api-workspace-controller/default-workspace'
 import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
 import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
 import css from './ConversationRoot.module.css'
@@ -64,17 +64,17 @@ export function ConversationContent(props: ConversationContentProps) {
     seatObserver.current = new ResizeObserver(() => {
       if (seat.offsetHeight !== seatHeight) {
         seatHeight = seat.offsetHeight
-        scroller.style.setProperty('--dsh-composer-height', `${seatHeight}px`)
+        scroller.style.setProperty('--kmv-composer-height', `${seatHeight}px`)
       }
       if (scroller.clientHeight !== viewportHeight) {
         viewportHeight = scroller.clientHeight
-        scroller.style.setProperty('--dsh-conversation-viewport-height', `${viewportHeight}px`)
+        scroller.style.setProperty('--kmv-conversation-viewport-height', `${viewportHeight}px`)
       }
       // The body is an ancestor of the whole transcript: write its property only when the width changes,
       // not on every report of the composer's height.
       if (scroller.clientWidth === width) return
       width = scroller.clientWidth
-      content.style.setProperty('--dsh-conversation-viewport-width', `${width}px`)
+      content.style.setProperty('--kmv-conversation-viewport-width', `${width}px`)
     })
     seatObserver.current.observe(seat)
     // The scrollport's border box: its end inset changes only the content box, and no published length depends on that.

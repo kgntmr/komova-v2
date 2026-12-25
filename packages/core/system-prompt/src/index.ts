@@ -1,24 +1,24 @@
 /**
  * Registry for ordered system sections, dynamic context, tool schemas, and prompt variables.
  *
- * @module @deepseek-ai/dsh-system-prompt
+ * @module @komova/kmv-system-prompt
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { AnonymousEntries, NamedEntries, ScopedLayers, scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { ScopeKey, ScopeLayer, Scoped } from '@deepseek-ai/dsh-scope'
-import { createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextSnapshotSection, SystemMessage, ToolSchema } from '@deepseek-ai/dsh-llm'
-import type { Session, SurfaceIntent } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+import { Context, Service } from '@komova/cordis'
+import type { Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { AnonymousEntries, NamedEntries, ScopedLayers, scopeTarget } from '@komova/kmv-scope'
+import type { ScopeKey, ScopeLayer, Scoped } from '@komova/kmv-scope'
+import { createMessage } from '@komova/kmv-llm'
+import type { ContextSnapshotSection, SystemMessage, ToolSchema } from '@komova/kmv-llm'
+import type { Session, SurfaceIntent } from '@komova/kmv-session'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
 import { assembleSystemAdmission, assertDistinctSections } from './admission.ts'
 import { sectionAdmissionsDefinition } from './projection.ts'
 import type { RenderedSection } from './admission.ts'
 import type { SectionAdmissions } from './projection.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     systemPrompt: SystemPrompt
   }
@@ -26,7 +26,7 @@ declare module '@deepseek-ai/cordis' {
   interface Events {
     /**
      * Presentation waterfall over assembled sections, contexts, and variables.
-     * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): scoped listeners
+     * Scope-filtered dispatch (`@komova/kmv-scope`): scoped listeners
      * receive only that scope's assemblies. Returned section text determines updates;
      * omitting a previously admitted section leaves its instructions unchanged.
      * Empty text withdraws its instructions; registration disposal retires it.
@@ -190,7 +190,7 @@ export interface PromptAssembly extends PromptPresentation {
 }
 
 const SECTION_ORDERS = {
-  HARNESS_IDENTITY: -1000,
+  KOMOVA_IDENTITY: -1000,
   DEPLOYMENT_PERSONA_PREFIX: 0,
   BEHAVIOR_PROGRESS_UPDATES: 100,
   PLAN_POLICY: 500,
@@ -221,7 +221,7 @@ const SECTION_ORDERS = {
   TOOLS_SDK: 5000,
   DELIVERABLE_FILE_REFERENCES: 9000,
   // Local paths and endpoints follow reusable instructions.
-  HARNESS_SOURCE: 10000,
+  KOMOVA_SOURCE: 10000,
   WEB_SURFACE: 10100,
   DEPLOYMENT_PERSONA_SUFFIX: 10200,
 } as const
@@ -237,7 +237,7 @@ const CONTEXT_ORDERS = {
   APPROVAL_POLICY: 115,
   SUBAGENT_DELEGATION: 120,
   // Process-specific paths and endpoints stay out of the cached system prompt.
-  HARNESS_SOURCE: 200,
+  KOMOVA_SOURCE: 200,
   WEB_SURFACE: 210,
   PLUGIN_CLIS: 220,
 } as const
@@ -317,11 +317,11 @@ function compareToolNames(a: ToolSchema, b: ToolSchema): number {
 /** Plugin config: the deployment-authored fragment of the system prompt (see {@link Config.personaPrefix} for its contract). */
 export interface Config {
   /**
-   * Include the fixed DeepSeek Harness identity before the deployment persona (default true). Each assembly reads the
+   * Include the fixed Komova identity before the deployment persona (default true). Each assembly reads the
    * current value, as for {@link Config.personaPrefix}: a Session that received the identity is told that it no longer
    * applies once the value turns false.
    */
-  includeHarnessIdentity: Volatile<boolean>
+  includeKomovaIdentity: Volatile<boolean>
   /**
    * Include optional runtime-context snapshots in model history (default true); required context remains. Each
    * assembly and each context refresh reads the current value, and a configuration update keeps the plugin mounted.
@@ -503,7 +503,7 @@ class PromptLayer implements ScopeLayer {
 export class SystemPrompt extends Service {
   static inject = ['sessionProjections']
   static Config = z.object({
-    includeHarnessIdentity: z.boolean().default(true).volatile(),
+    includeKomovaIdentity: z.boolean().default(true).volatile(),
     includeRuntimeContext: z.boolean().default(true).volatile(),
     personaPrefix: z.string().default('').volatile(),
     personaSuffix: z.string().default('').volatile(),
@@ -533,11 +533,11 @@ export class SystemPrompt extends Service {
     const configured = config.toolOrder.get()
     this.acceptedToolOrder = { configured, order: validateToolOrder(configured) }
     this.includeRuntimeContext = config.includeRuntimeContext
-    // Keep harness-owned openers independent of the selected loop plugin.
+    // Keep komova-owned openers independent of the selected loop plugin.
     this.section({
-      name: 'harness:identity',
-      order: this.getSectionOrder('HARNESS_IDENTITY'),
-      text: () => config.includeHarnessIdentity.get() ? 'You are an AI agent powered by DeepSeek Harness.' : '',
+      name: 'komova:identity',
+      order: this.getSectionOrder('KOMOVA_IDENTITY'),
+      text: () => config.includeKomovaIdentity.get() ? 'You are an AI agent powered by Komova.' : '',
     })
     this.section({
       name: PERSONA_PREFIX_SECTION,

@@ -10,18 +10,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { bundlePatchPaths, loadOverlayPatches, mountRootInclude } from '@deepseek-ai/dsh-app-boot'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import type { Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { bundlePatchPaths, loadOverlayPatches, mountRootInclude } from '@komova/kmv-app-boot'
+import { createUserMessage, type ContentBlock } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import * as Storage from '@komova/kmv-storage'
+import * as StorageDomain from '@komova/kmv-storage-domain'
+import * as StorageJson from '@komova/kmv-storage-json'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import * as SessionAutoResume from '../src/index.ts'
@@ -46,8 +46,8 @@ afterEach(async () => {
 
 /** The patch files the package manifest ships as its bundle, parsed as the profile composer parses them. */
 async function shippedPatches() {
-  const manifest = JSON.parse(await readFile(join(PACKAGE_DIR, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-  return bundlePatchPaths(PACKAGE_DIR, manifest.dsh.bundle).flatMap(file => loadOverlayPatches('session-auto-resume spec', file))
+  const manifest = JSON.parse(await readFile(join(PACKAGE_DIR, 'package.json'), 'utf8')) as { kmv: { bundle: { patch: string } } }
+  return bundlePatchPaths(PACKAGE_DIR, manifest.kmv.bundle).flatMap(file => loadOverlayPatches('session-auto-resume spec', file))
 }
 
 /** One Host run over shared roots. */
@@ -57,18 +57,18 @@ async function boot(root: string, adapter: MockAdapter, settleMs: number) {
   await mkdir(workspace, { recursive: true })
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
   await ctx.plugin(JsonlPersistence, { root: join(root, 'sessions'), compression: 'none' })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   ctx.llm.registerAdapter(['mock'], adapter)
   await ctx.plugin(TypertRegistry)
   // The controller fixture adds the production Session query engine with search left unconfigured.
   await createSessionTestController(ctx, { cwd: workspace, defaultModelSelection: () => ({ provider: 'mock', model: 'mock' }) })
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
-    "- name: '@deepseek-ai/dsh-storage'",
-    "- name: '@deepseek-ai/dsh-storage-json'",
+    "- name: '@komova/kmv-storage'",
+    "- name: '@komova/kmv-storage-json'",
     '  config:',
     `    root: ${JSON.stringify(join(root, 'storage'))}`,
-    "- name: '@deepseek-ai/dsh-storage-domain'",
+    "- name: '@komova/kmv-storage-domain'",
     '  config:',
     '    backend: json',
     '',
@@ -76,10 +76,10 @@ async function boot(root: string, adapter: MockAdapter, settleMs: number) {
   ctx.baseUrl = pathToFileURL(root).href + '/'
   await ctx.plugin(Loader)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-storage', Storage],
-    ['@deepseek-ai/dsh-storage-json', StorageJson],
-    ['@deepseek-ai/dsh-storage-domain', StorageDomain],
-    ['@deepseek-ai/dsh-session-auto-resume', SessionAutoResume],
+    ['@komova/kmv-storage', Storage],
+    ['@komova/kmv-storage-json', StorageJson],
+    ['@komova/kmv-storage-domain', StorageDomain],
+    ['@komova/kmv-session-auto-resume', SessionAutoResume],
   ])
   ctx.loader.internal = {
     version: 'v2',
@@ -141,7 +141,7 @@ async function interruptedRun(root: string, settleMs: number): Promise<void> {
 }
 
 it('resumes the interrupted Session after a settled run with the logged continuation request', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-auto-resume-loader-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-session-auto-resume-loader-'))
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   await interruptedRun(root, 0)
 
@@ -181,7 +181,7 @@ async function crashLog(root: string): Promise<void> {
 }
 
 it('resumes a Session whose stored Turn a crash left open', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-auto-resume-loader-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-session-auto-resume-loader-'))
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   await interruptedRun(root, 0)
   await crashLog(root)
@@ -201,7 +201,7 @@ it('resumes a Session whose stored Turn a crash left open', async () => {
 }, COMPOSITION_TEST_TIMEOUT_MS)
 
 it('asks before resuming after a run that stopped before settling', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-auto-resume-loader-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-session-auto-resume-loader-'))
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   await interruptedRun(root, 60_000)
 

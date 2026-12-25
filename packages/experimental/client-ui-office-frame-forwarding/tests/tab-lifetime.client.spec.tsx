@@ -3,17 +3,17 @@
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { brandString } from '@komova/kmv-brand'
+import { Context } from '@komova/cordis'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
 import { Preview, type PreviewProps } from '../src/client/Preview.tsx'
-import { observableHook } from '@deepseek-ai/dsh-client-ui-renderer/src/client/bindings.tsx'
+import { observableHook } from '@komova/kmv-client-ui-renderer/src/client/bindings.tsx'
 import { RetainedViews } from '../src/client/RetainedViews.tsx'
 import { OfficePreviewClient } from '../src/client/service.ts'
 import { createPresentationStore } from '../src/client/presentation-store.ts'
 import { en } from '../src/client/locales.ts'
 import type { OfficeOpenedDocument, OfficeDocumentId, OfficePagePreviewRequest } from '../src/types.ts'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
+import type { FrameRxId } from '@komova/kmv-frame-forwarding/types'
 import css from '../src/client/Editor.module.css'
 import { mountEnvironment } from './helpers/mount-environment.client.ts'
 import { fakeVideoFrame, fakeFrameForwarding } from './helpers/frame-forwarding.client.ts'
@@ -81,7 +81,7 @@ function fixture() {
   })
   const entries = formats.map((format) => {
     const controller = new AbortController()
-    const address = `dsh-resource://file/session/fixture/file.${format.extension}`
+    const address = `kmv-resource://file/session/fixture/file.${format.extension}`
     const info: ReturnType<PreviewProps['useTabInfo']> = {
       sidebar: { expanded: true, fullscreen: false }, panel: { id: brandString<PaneId>('pane'), isFloating: false },
       tab: { id: brandString<TabId>(format.extension), title: `file.${format.extension}`, kind: 'file',
@@ -108,19 +108,19 @@ function fixture() {
     // Fit and manual zoom finish through the configured zero-delay timer.
     await act(async () => { await vi.advanceTimersByTimeAsync(0); await env.flush() })
   }
-  function Harness({ selected }: { selected: number | undefined }) {
+  function Komova({ selected }: { selected: number | undefined }) {
     const held = useSyncExternalStore(office.views.subscribe, office.views.getSnapshot)
     return <><RetainedViews useViews={observableHook(office.views)} />
       <output data-retained-count>{held.length}</output>
       {selected === undefined ? null : <Preview key={selected} {...entries[selected]!.props} />}</>
   }
-  return { ctx, office, entries, calls, open, release, closed, visibility, flush, Harness }
+  return { ctx, office, entries, calls, open, release, closed, visibility, flush, Komova }
 }
 
 test.each(formats)('$extension retains its session, scroll, zoom, selection and mounted image across tab switches', async (format) => {
   const f = fixture(), index = formats.indexOf(format)
   const others = [(index + 1) % formats.length, (index + 2) % formats.length]
-  const view = render(<f.Harness selected={index} />)
+  const view = render(<f.Komova selected={index} />)
   try {
     await act(async () => {})
     expect(view.container.querySelector('canvas')).not.toBeNull()
@@ -143,17 +143,17 @@ test.each(formats)('$extension retains its session, scroll, zoom, selection and 
     expect(images.length).toBeGreaterThan(0)
     const painted = f.calls.filter(call => call.op === 'paint' && call.id === id).length
     for (const [opened, other] of others.entries()) {
-      view.rerender(<f.Harness selected={other} />)
+      view.rerender(<f.Komova selected={other} />)
       await act(async () => {})
       expect(f.calls.filter(call => call.op === 'open')).toHaveLength(opened + 2)
       await f.flush()
     }
     expect(f.calls.filter(call => call.op === 'release')).toEqual([])
     expect(f.visibility).toHaveBeenCalledWith(id, false)
-    view.rerender(<f.Harness selected={index} />)
+    view.rerender(<f.Komova selected={index} />)
     await f.flush()
     for (const other of [...others, index]) {
-      view.rerender(<f.Harness selected={other} />)
+      view.rerender(<f.Komova selected={other} />)
       await f.flush()
     }
     expect(view.container.querySelector('[data-office-document-area]')).toBe(drawing)
@@ -170,7 +170,7 @@ test.each(formats)('$extension retains its session, scroll, zoom, selection and 
       selection: selection.style.cssText, retained: view.container.querySelector('output')!.textContent,
       loading: view.container.querySelector('[data-office-interaction-overlay]')!.getAttribute('style'),
     }).toMatchSnapshot('restored native view')
-    view.rerender(<f.Harness selected={undefined} />)
+    view.rerender(<f.Komova selected={undefined} />)
     act(() => { f.entries[index]!.controller.abort() })
     await act(async () => {})
     expect(f.calls.filter(call => call.op === 'release' && call.id === id)).toHaveLength(1)
@@ -186,9 +186,9 @@ test('closing a hidden tab while its native open is pending releases the eventua
   const f = fixture(), opening = Promise.withResolvers<undefined>()
   const open = f.open.getMockImplementation()!
   f.open.mockImplementationOnce(async (...args) => { await opening.promise; return open(...args) })
-  const view = render(<f.Harness selected={0} />)
+  const view = render(<f.Komova selected={0} />)
   try {
-    view.rerender(<f.Harness selected={undefined} />)
+    view.rerender(<f.Komova selected={undefined} />)
     expect(f.calls.filter(call => call.op === 'release')).toEqual([])
     act(() => { f.entries[0]!.controller.abort() })
     await act(async () => { opening.resolve(undefined) })
@@ -199,11 +199,11 @@ test('closing a hidden tab while its native open is pending releases the eventua
 })
 
 test('unloading Office releases attached and hidden bodies', async () => {
-  const f = fixture(), view = render(<f.Harness selected={0} />)
+  const f = fixture(), view = render(<f.Komova selected={0} />)
   try {
     await act(async () => {})
     expect(f.calls.filter(call => call.op === 'open')).toHaveLength(1)
-    view.rerender(<f.Harness selected={1} />)
+    view.rerender(<f.Komova selected={1} />)
     await act(async () => {})
     expect(f.calls.filter(call => call.op === 'open')).toHaveLength(2)
     await act(async () => { await f.ctx.fiber.dispose() })
@@ -234,7 +234,7 @@ test.each(formats)('$extension refresh opens a new session while the previous re
     f.closed.add(id)
     for (const [key, reply] of owned) if (reply.documentId === id) owned.delete(key)
   })
-  const view = render(<f.Harness selected={index} />)
+  const view = render(<f.Komova selected={index} />)
   const visible: { revision: number; native: boolean; nativeUnavailableReported: boolean }[] = []
   try {
     await act(async () => {})
@@ -244,7 +244,7 @@ test.each(formats)('$extension refresh opens a new session while the previous re
       const previous = opens.at(-1)!
       f.entries[index]!.props = { ...f.entries[index]!.props,
         content: { kind: 'renderer', revision, loaded: vi.fn(), failed: vi.fn(), reload: vi.fn() } }
-      view.rerender(<f.Harness selected={index} />)
+      view.rerender(<f.Komova selected={index} />)
       await act(async () => {})
       expect(closing.has(previous)).toBe(true); expect(opens).toHaveLength(revision)
       expect(closed.has(previous)).toBe(false)
@@ -284,13 +284,13 @@ test('a failed native open reports unavailability once and leaves the retained b
     }
     return open(fields, progress)
   })
-  const view = render(<f.Harness selected={0} />)
+  const view = render(<f.Komova selected={0} />)
   try {
     await act(async () => {})
     expect(f.entries[0]!.props.onNativeUnavailable).toHaveBeenCalledOnce()
     expect(view.container.querySelector('[data-office-document-area]')).toBeNull()
-    view.rerender(<f.Harness selected={1} />)
-    view.rerender(<f.Harness selected={0} />)
+    view.rerender(<f.Komova selected={1} />)
+    view.rerender(<f.Komova selected={0} />)
     expect(f.entries[0]!.props.onNativeUnavailable).toHaveBeenCalledOnce()
     expect(f.calls.filter(call => call.op === 'open')).toHaveLength(2)
   } finally { view.unmount(); await act(async () => { await f.ctx.fiber.dispose() }) }

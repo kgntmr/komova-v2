@@ -1,21 +1,21 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { createUserMessage } from '@komova/kmv-llm'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import LlmRuntime from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { brandString } from '@komova/kmv-brand'
 
 /**
  * With-key proof that log-derived requests translate into real provider cache hits: a
@@ -44,7 +44,7 @@ afterEach(async () => {
   ctx = undefined
 })
 
-async function loopHarness(): Promise<Context> {
+async function loopKomova(): Promise<Context> {
   const created = new Context()
   await created.plugin(LlmRuntime)
   await created.plugin(SessionStore)
@@ -55,7 +55,7 @@ async function loopHarness(): Promise<Context> {
   await created.plugin(NativeToolRegistry)
   await created.plugin(AgentRegistry)
   await created.plugin(AgentLoop, {})
-  await created.plugin(DeepSeekAuth)
+  await created.plugin(KomovaAuth)
   await created.plugin(LlmDeepSeek)
   created.tools.register(defineContentToolFixture({
     name: 'lookup',
@@ -81,7 +81,7 @@ function waitForIdle(context: Context, agent: Agent): Promise<void> {
 
 describe.skipIf(!process.env.DEEPSEEK_API_KEY)('log-derived request cache hits (real API)', () => {
   it('every request after the first hits the provider prefix cache', async () => {
-    ctx = await loopHarness()
+    ctx = await loopKomova()
     const agent = await ctx.agentLoop.create(brandString<SessionId>('cache-e2e'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' })
 
     // Turn 1: forces a tool call → at least two steps (two model requests).

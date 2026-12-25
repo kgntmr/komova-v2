@@ -1,7 +1,7 @@
 /** A requests refresh reports its own authorization refusal while cancelling older revoked work. */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { identityKeyOf } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import { identityKeyOf } from '@komova/kmv-experimental-liveshare-protocol'
+import type { PeerScope } from '@komova/kmv-typert-protocol'
 import { createViewerReadService, type ViewerReadDeps } from '../src/host/viewer-read.ts'
 import { readerConnection } from './viewer-read-peers.ts'
 
@@ -9,7 +9,7 @@ const alice = { providerId: 'mock', tenantId: 'tenant', subjectId: 'alice' }
 const bob = { ...alice, providerId: 'other' }
 const listCall = { op: 'call', path: '/api/session/list', body: {} } as const
 
-function harness(mode: 'view' | 'write' = 'view') {
+function komova(mode: 'view' | 'write' = 'view') {
   const allowed = new Set([identityKeyOf(alice), identityKeyOf(bob)])
   const requests: Request[] = []
   const streams: AbortSignal[] = []
@@ -77,7 +77,7 @@ const open = (id: number) => ({ op: 'stream-open' as const, id, endpoint: 'sessi
 
 describe('viewer requests authority refresh', () => {
   it('returns 403 when its first GET discovers unary revocation without aborting the caller', async () => {
-    const fixture = harness()
+    const fixture = komova()
     const caller = new AbortController()
     fixture.revokeOnRefresh()
     await expect(fixture.read.answer('share', listCall, alice, caller.signal)).resolves.toMatchObject(unauthorized)
@@ -87,7 +87,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('returns terminal 403 for a live poll whose first GET releases its revoked stream', async () => {
-    const fixture = harness()
+    const fixture = komova()
     const caller = new AbortController()
     expect((await fixture.read.answer('share', open(1), alice)).status).toBe(200)
     expect((await fixture.read.answer('share', open(2), bob)).status).toBe(200)
@@ -102,7 +102,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('still cancels other revoked unary work and streams while retaining the full Bob identity', async () => {
-    const fixture = harness()
+    const fixture = komova()
     expect((await fixture.read.answer('share', open(1), alice)).status).toBe(200)
     expect((await fixture.read.answer('share', open(2), bob)).status).toBe(200)
     fixture.holdFetch()
@@ -124,7 +124,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('speaks for a new Peer once a revoked reader is admitted again', async () => {
-    const fixture = harness()
+    const fixture = komova()
     expect((await fixture.read.answer('share', listCall, alice)).status).toBe(200)
     const revoked = fixture.peers[0]
     fixture.revoke()
@@ -140,7 +140,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('reports revocation discovered by the final write refresh before owner dispatch', async () => {
-    const fixture = harness('write')
+    const fixture = komova('write')
     let refreshes = 0
     fixture.refresh(async (shareId, signal) => {
       if (++refreshes === 2) fixture.revoke(shareId)
@@ -155,7 +155,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('retains missing-stream and unrelated cancellation outcomes instead of inventing revocation', async () => {
-    const fixture = harness()
+    const fixture = komova()
     expect((await fixture.read.answer('share', open(1), alice)).status).toBe(200)
     fixture.refresh(async () => { fixture.read.closeViewerStreams('share', alice) })
     await expect(fixture.read.answer('share', { op: 'stream-next', id: 1 }, alice))
@@ -166,7 +166,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('keeps a different actor from polling the captured live stream', async () => {
-    const fixture = harness()
+    const fixture = komova()
     expect((await fixture.read.answer('share', open(1), alice)).status).toBe(200)
     fixture.revokeOnRefresh()
     await expect(fixture.read.answer('share', { op: 'stream-next', id: 1 }, bob))
@@ -175,7 +175,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it.each(['close', 'cancel'] as const)('retains %s cancellation while unary admission is refreshing', async (operation) => {
-    const fixture = harness()
+    const fixture = komova()
     fixture.refresh(async () => {
       if (operation === 'close') void fixture.read.close()
       else fixture.read.cancelPendingCalls('share')
@@ -185,7 +185,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it('propagates authority refresh failure instead of recasting it as a denial', async () => {
-    const fixture = harness()
+    const fixture = komova()
     const failure = new Error('requests snapshot unavailable')
     fixture.refresh(async () => { throw failure })
     await expect(fixture.read.answer('share', listCall, alice)).rejects.toBe(failure)
@@ -193,7 +193,7 @@ describe('viewer requests authority refresh', () => {
   })
 
   it.each(['call', 'stream-next'] as const)('keeps caller cancellation during %s refresh distinct from revocation', async (op) => {
-    const fixture = harness()
+    const fixture = komova()
     if (op === 'stream-next') expect((await fixture.read.answer('share', open(1), alice)).status).toBe(200)
     const caller = new AbortController()
     const reason = new Error('caller went away')

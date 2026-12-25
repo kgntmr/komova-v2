@@ -80,13 +80,13 @@ export async function meetingMinutesFixture(): Promise<Uint8Array<ArrayBuffer>> 
   workbook.addWorksheet('决议事项')
   const actions = workbook.addWorksheet('行动计划')
   for (let row = 4; row <= 23; row += 1) {
-    actions.getCell(`I${row}`).value = { formula: `IF(AND($E${row}<>"",$E${row}<TODAY(),$G${row}<>"已完成",$G${row}<>"已取消"),TODAY()-$E${row},"")` }
+    actions.getCell(`I${row}`).value = { formula: `IF(AND($E${row}<>"",$E${row}<TODAY(),$G${row}<>"Completed",$G${row}<>"Cancelled"),TODAY()-$E${row},"")` }
   }
   workbook.addWorksheet('待确认问题')
   workbook.addWorksheet('风险与依赖')
   const dashboard = workbook.addWorksheet('统计看板')
   dashboard.getCell('A1').value = '会议纪要 · 统计看板'
-  dashboard.getCell('A5').value = '未开始'
+  dashboard.getCell('A5').value = 'Not started'
   dashboard.getCell('B5').value = { formula: 'COUNTIF(行动计划!$G$4:$G$23,$A5)' }
   dashboard.getCell('C5').value = { formula: 'IF($B5=0,"",REPT("█",MAX(1,ROUND($B5/MAX(1,$B$5)*16,0))))' }
   dashboard.getCell('D5').value = { formula: 'IFERROR($B5/$B$10,0)' }

@@ -5,18 +5,18 @@
  */
 
 import { createHash } from 'node:crypto'
-import type { AttachmentId, FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { brandNumber, brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { AttachmentId, FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment'
+import { brandNumber, brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
 import type {
   AssistantMessage, ContentBlock, LlmFailure, MessageId, SystemMessage, ToolCallBlock, ToolCallId, ToolResultMessage,
   UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import type { SessionEvent, SessionSeq } from '@deepseek-ai/dsh-session'
-import { normalizeSessionTitle } from '@deepseek-ai/dsh-session-title'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { formatFetchOutput, formatSearchOutput, fetchMetaFromValue, searchMetaFromValue } from '@deepseek-ai/dsh-tool-web'
-import type { WebFetchResult, WebSearchResult } from '@deepseek-ai/dsh-web'
+} from '@komova/kmv-llm'
+import type { SessionEvent, SessionSeq } from '@komova/kmv-session'
+import { normalizeSessionTitle } from '@komova/kmv-session-title'
+import type { JsonValue } from '@komova/kmv-util-values'
+import { formatFetchOutput, formatSearchOutput, fetchMetaFromValue, searchMetaFromValue } from '@komova/kmv-tool-web'
+import type { WebFetchResult, WebSearchResult } from '@komova/kmv-web'
 import { parseExportTime, parseKnownFragment } from './format.ts'
 import type { ExportFileEntry, ExportMessage, ExportSessionFile, KnownFragment } from './format.ts'
 
@@ -45,7 +45,7 @@ const UNFINISHED_STATUS_CODES: ReadonlyMap<string, string> = new Map([
 export type ExportConversationErrorCode = 'CHAT_IMPORT_INVALID_CONVERSATION' | 'CHAT_IMPORT_ATTACH_FAILED'
 
 /** One conversation that was not imported; the message names the defect, and the import reports it as skipped. */
-export class ExportConversationError extends HarnessError {
+export class ExportConversationError extends KomovaError {
   override readonly code: ExportConversationErrorCode
 
   /**
@@ -142,7 +142,7 @@ export function messageTime(message: ExportMessage): number {
 }
 
 /**
- * Convert one conversation into the seed log of a DSH Session.
+ * Convert one conversation into the seed log of a Komova Session.
  * @param file - one validated conversation file.
  * @param options - id source and saved images.
  * @returns the title, creation time, and seed events.

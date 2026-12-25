@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import { zh } from '../src/client/locale.ts'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import { en } from '../src/client/locale.ts'
 import {
   DiffFenceLayer, MathFenceLayer, type DiffFenceLayerProps, type MathFenceLayerProps,
 } from '../src/client/fence/FenceLayers.tsx'
 
-const t = makeTranslate(zh, commonZh)
+const t = makeTranslate(en, commonEn)
 
 afterEach(() => {
   cleanup()

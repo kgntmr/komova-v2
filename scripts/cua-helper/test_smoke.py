@@ -15,7 +15,7 @@ class SmokeSession(unittest.TestCase):
     def setUp(self):
         self.permissions = {"accessibility": False, "screenRecording": True}
         self.capabilities = {"permissions": self.permissions, "sessionLocked": None}
-        self.status = {"platform": "darwin", "launchApplication": {"name": "DSH Computer Use.app"}, **self.permissions}
+        self.status = {"platform": "darwin", "launchApplication": {"name": "Komova Computer Use.app"}, **self.permissions}
 
     def exchange(self):
         replies = [
@@ -29,7 +29,7 @@ class SmokeSession(unittest.TestCase):
             helper.settimeout(5)
             helper.sendall(b"".join((json.dumps(reply) + "\n").encode() for reply in replies))
             helper.shutdown(socket.SHUT_WR)
-            smoke.check_session(client, "fixture", 123, "DSH Computer Use.app")
+            smoke.check_session(client, "fixture", 123, "Komova Computer Use.app")
             with helper.makefile("rb") as requests:
                 return [json.loads(line) for line in requests]
 

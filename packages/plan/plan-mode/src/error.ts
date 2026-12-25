@@ -1,6 +1,6 @@
 /** Typed plan-mode failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Every machine-routable plan-mode failure:
@@ -16,7 +16,7 @@ export type PlanModeErrorCode =
   | 'PLAN_STATE_UNAVAILABLE'
 
 /** Typed plan-mode failure; `code` is one {@link PlanModeErrorCode}. */
-export class PlanModeError extends HarnessError {
+export class PlanModeError extends KomovaError {
   override readonly code: PlanModeErrorCode
 
   /**

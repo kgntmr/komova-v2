@@ -1,17 +1,17 @@
 /** Fork creation stores the supplied seed without reading the parent through persistence. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { createDetachedSession, createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import { buildForkSeed } from '@komova/kmv-session'
+import * as persistence from '@komova/kmv-session-persistence-jsonl'
+import { createDetachedSession, createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
 
 async function fixture(cold: boolean) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-load-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-fork-load-cancel-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

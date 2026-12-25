@@ -4,20 +4,20 @@
  * runs the input its source had queued, continues its standing todo list or
  * goal, or stays in its plan mode.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-goal'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-api-session-controller'
+import type {} from '@komova/kmv-goal'
 // Type-only: the `plan/mode` member of SessionEventMap.
-import type {} from '@deepseek-ai/dsh-plan-mode'
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@komova/kmv-plan-mode'
+import { SessionLogOffset } from '@komova/kmv-session'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionObservation } from '@komova/kmv-session-query'
+import type {} from '@komova/kmv-session-title'
 // Type-only: the `todo/write` member of SessionEventMap.
-import type {} from '@deepseek-ai/dsh-tool-todo'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type {} from '@komova/kmv-tool-todo'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-workspace'
 
 /**
  * Resolve the initial title for this source's next side conversation: the bare `titlePrefix` for the first

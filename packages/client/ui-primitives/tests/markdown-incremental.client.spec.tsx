@@ -359,7 +359,7 @@ describe('multibyte content', () => {
     '> 引用一行,带表情 🐟',
     '',
     '```',
-    '中文代码 🎯',
+    'EnglishCode 🎯',
     '```',
     '',
     '| 键 | 值 |',

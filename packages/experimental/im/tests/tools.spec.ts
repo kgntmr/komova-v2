@@ -6,22 +6,22 @@ import { existsSync, realpathSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createRenderReport, createThreadChat, h, type Fragment, type MembersPage } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime, { projectToolSchema, type ToolExecutionMode, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { createRenderReport, createThreadChat, h, type Fragment, type MembersPage } from '@komova/cordis-plugin-im-core'
+import type { Agent } from '@komova/kmv-agent'
+import { FsError } from '@komova/kmv-fs'
+import { SandboxedFileSystem } from '@komova/kmv-fs-sandbox'
+import { ToolCallId } from '@komova/kmv-llm'
+import SandboxPolicyService, { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import { SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import ToolRuntime, { projectToolSchema, type ToolExecutionMode, type ToolExecutionResult } from '@komova/kmv-tools'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { outsideTempWorkspaceParent } from '../../../../scripts/snapshot-workspace-parent.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImConfig, type ImHistory, type ImMessage,
@@ -369,7 +369,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -394,7 +394,7 @@ describe('im tool registration', () => {
     expect(text).not.toContain('Publishing chats:')
     expect(text).toContain('Only im_send, im_reply and im_send_file reach the chat')
     expect(text).not.toContain('Answer in your own reply text')
-    expect(text).toContain('[图片 #12.1]')
+    expect(text).toContain('[image #12.1]')
 
     const threadRef = createThreadChat(chatOf(CHAT).ref, 'm1')
     const threadChat: ImChat = {
@@ -430,7 +430,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -480,7 +480,7 @@ describe('im_read and im_history', () => {
       text: 'look',
     }))
     const read = value(await mounted.call('im_read', { message: '4' }))
-    expect(read.message).toMatchObject({ quote: 'fake:bot|m1', media: ['[图片 #4.1 猫]'] })
+    expect(read.message).toMatchObject({ quote: 'fake:bot|m1', media: ['[image #4.1 猫]'] })
     expect('thread' in (read.message as Record<string, unknown>)).toBe(false)
   })
 
@@ -528,7 +528,7 @@ describe('im_read and im_history', () => {
     const custom = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.kmv/im',
         },
       },
     })
@@ -545,7 +545,7 @@ describe('im_read and im_history', () => {
     const large = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -564,7 +564,7 @@ describe('im_read and im_history', () => {
     const small = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -634,7 +634,7 @@ describe('im_read and im_history', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -858,7 +858,7 @@ describe('im_read_file', () => {
     const result = value(await mounted.call('im_read_file', { id: '1.2' }))
     expect(result).toMatchObject({ id: '1.2', chat: CHAT, file: attachment })
     const path = result.path as string
-    expect(path).toMatch(/^\/work\/\.dsh\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
+    expect(path).toMatch(/^\/work\/\.kmv\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
     expect(mounted.fs.writes).toEqual([{ key: path, data }])
   })
 
@@ -957,7 +957,7 @@ describe('im_read_file', () => {
   })
 
   it('enforces a session read-only sandbox override even when the deployment default is danger-full-access', async () => {
-    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.dsh-im-tools-'))
+    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.kmv-im-tools-'))
     try {
       const workspace = join(realpathSync.native(directory), 'ws')
       await mkdir(workspace)
@@ -993,14 +993,14 @@ describe('im_read_file', () => {
       })
       expect(denied.isError).toBe(true)
       expect(textOf(denied)).toContain('read-only')
-      expect(existsSync(join(workspace, '.dsh'))).toBe(false)
+      expect(existsSync(join(workspace, '.kmv'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
   })
 
   it('uses the calling session cwd as the workspace-write boundary instead of the deployment fallback', async () => {
-    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.dsh-im-tools-'))
+    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.kmv-im-tools-'))
     try {
       const root = realpathSync.native(directory)
       const fallbackDir = join(root, 'fallback')
@@ -1044,7 +1044,7 @@ describe('im_read_file', () => {
       expect(new Uint8Array(await readFile(stagedPath))).toEqual(data)
 
       // Staging outside the session's workspace (even under the deployment fallback) is refused by the session policy.
-      config.tools.fileDir = '../fallback/.dsh/im'
+      config.tools.fileDir = '../fallback/.kmv/im'
       const escaped = await executeToolFixture(ctx, {
         name: 'im_read_file',
         arguments: { id: '1.2' },
@@ -1053,7 +1053,7 @@ describe('im_read_file', () => {
         agent,
       })
       expect(escaped.isError).toBe(true)
-      expect(existsSync(join(fallbackDir, '.dsh'))).toBe(false)
+      expect(existsSync(join(fallbackDir, '.kmv'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -1102,7 +1102,7 @@ describe('model-visible surface', () => {
     const readOnlyMount = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })
@@ -1148,15 +1148,15 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
       messages: Array<{ key: string; media: string[] }>
     }
     expect(hist.messages.map(m => m.key)).toEqual(['fake:bot|m-t1'])
-    expect(hist.messages[0]?.media).toEqual(['[图片 #1.1 线内]'])
+    expect(hist.messages[0]?.media).toEqual(['[image #1.1 线内]'])
     expect(mounted.im.resolveCalls[0]?.trigger).toBe(mThread)
 
     // `im_read` and `im_reply` allow the thread chat's parent rootMessage (`m1`, by key or bare id), qualifying
     // media labels with the full `bot|id` message key so they never collide with the thread chat's own `#seq.n` numbers.
     const rootByBare = value(await mounted.call('im_read', { message: 'm1' }, { agent: fakeAgent(worker.sessionId) }))
-    expect(rootByBare.message).toMatchObject({ key: 'fake:bot|m1', text: 'hello 1', media: ['[图片 #fake:bot|m1.1 根图]'] })
+    expect(rootByBare.message).toMatchObject({ key: 'fake:bot|m1', text: 'hello 1', media: ['[image #fake:bot|m1.1 根图]'] })
     const rootByKey = value(await mounted.call('im_read', { message: 'fake:bot|m1' }, { agent: fakeAgent(worker.sessionId) }))
-    expect(rootByKey.message).toMatchObject({ key: 'fake:bot|m1', media: ['[图片 #fake:bot|m1.1 根图]'] })
+    expect(rootByKey.message).toMatchObject({ key: 'fake:bot|m1', media: ['[image #fake:bot|m1.1 根图]'] })
     const replyRoot = await mounted.call('im_reply', { message: 'm1', text: 'ack root' }, { agent: fakeAgent(worker.sessionId) })
     expect(replyRoot.isError).toBe(false)
     expect(mounted.im.markdownSends.at(-1)).toMatchObject({
@@ -1196,7 +1196,7 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
       key: 'fake:bot|om_topic_post',
       chat: topicThreadChat.key,
       text: 'topic main post',
-      media: ['[图片 #1.1 主题图]'],
+      media: ['[image #1.1 主题图]'],
     })
     const topicByKey = value(await mounted.call('im_read', { message: 'fake:bot|om_topic_post' }, { agent: fakeAgent(topicWorker.sessionId) }))
     expect(topicByKey.message).toMatchObject({ key: 'fake:bot|om_topic_post', chat: topicThreadChat.key })
@@ -1251,7 +1251,7 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.kmv/im',
         },
       },
     })

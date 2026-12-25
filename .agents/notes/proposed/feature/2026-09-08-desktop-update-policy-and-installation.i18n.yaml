@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-09-08-desktop-update-policy-and-installation.md
 /agent-note-desktop-update-policy-and-installation:
-  en: 250865822f42a08a
-  zh: f7fab178a4835c04
+  en: 9a95d18b0d613350
+  zh: ecc8e1ec283399ca
 /agent-note-desktop-update-policy-and-installation/problem:
-  en: 96e7c7a206e06f15
-  zh: 189133653543a98c
+  en: 1aff9569946de000
+  zh: 2e7e8ad57e4b34fb
 /agent-note-desktop-update-policy-and-installation/proposal:
-  en: 68c7ebc3e29eb4d8
-  zh: c98d151b6ca44ecb
+  en: 07f1bed911109e84
+  zh: 88a02f5b9440100a
 /agent-note-desktop-update-policy-and-installation/proposal/release-and-backend-qualification:
-  en: f006cb8b41b29a7d
-  zh: 63007aa29d700988
+  en: 1c79c342ef59fa83
+  zh: 6fa26d391b56061d
 /agent-note-desktop-update-policy-and-installation/proposal/open-product-choices:
-  en: 1ced7c2ababf429f
-  zh: 9879fba6f288236c
+  en: 9a370887155e5c16
+  zh: c56e3e8129f2585c
 /agent-note-desktop-update-policy-and-installation/proposal/cdn-and-capacity-qualification:
-  en: a857e8c566e0cbd2
-  zh: 6b4fd99b7482c2b1
+  en: a374802973c038df
+  zh: 01a25da2dec9ced3
 /agent-note-desktop-update-policy-and-installation/alternatives-considered:
   en: ff419f29cfc6702b
   zh: dc79b9d3d9bef98f

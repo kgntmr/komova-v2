@@ -1,6 +1,6 @@
-DeepSeek Harness
-DeepSeek Harness
-Welcome to DeepSeek Harness
+Komova
+Komova
+Welcome to Komova
 Build potential. Explore intelligence.
 Sign in
 Add API Key

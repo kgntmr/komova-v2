@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleId, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { ScheduleId, ScheduleRecord } from '@komova/kmv-schedule/client'
 import {
   FALLBACK_ZONES, formatAvailableAt, formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatWeekdays, recordTimeZone,
   zoneChoices, zoneLabel, zoneName,
 } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 
 /** Host zone pinned for every case, so menu order reads the same on any runner. */
 const SYSTEM = 'Asia/Shanghai'
@@ -210,13 +210,6 @@ describe('zone names', () => {
     expect(zoneName('UTC', SYSTEM, t, OFFSET_DATE)).toBe(utcOffset('UTC'))
   })
 
-  it('gets Chinese zone names from ICU rather than a product-owned lookup table', () => {
-    const t = makeTranslate(zh)
-    expect(zoneLabel('Asia/Shanghai', t, OFFSET_DATE)).toBe(statedZoneLabel('Asia/Shanghai', 'zh-CN'))
-    expect(zoneLabel('America/New_York', t, OFFSET_DATE)).toBe(statedZoneLabel('America/New_York', 'zh-CN'))
-    // A product-owned table could not follow the locale's own ICU names.
-    expect(zoneLabel('Asia/Shanghai', t, OFFSET_DATE)).not.toBe(statedZoneLabel('Asia/Shanghai', 'en'))
-  })
 })
 
 describe('formatWeekdays', () => {
@@ -243,14 +236,6 @@ describe('formatScheduleAbsolute', () => {
   }).format(Date.parse(INSTANT))
 
   const INSTANT = '2026-10-01T15:00:00.000Z'
-
-  it('names the year in English and reads month and day in Chinese, in the device zone', () => {
-    expect(formatScheduleAbsolute(INSTANT, 'en')).toBe(expected('en', true))
-    expect(formatScheduleAbsolute(INSTANT, 'zh-CN')).toBe(expected('zh-CN', false))
-    // English carries the year; the Chinese form reads the date without it.
-    expect(formatScheduleAbsolute(INSTANT, 'en')).toContain('2026')
-    expect(formatScheduleAbsolute(INSTANT, 'zh-CN')).not.toContain('2026')
-  })
 
   it('keeps the year for a language its policy does not list', () => {
     // An unlisted language takes the stated default: a target that can sit

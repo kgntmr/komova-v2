@@ -9,9 +9,9 @@
     "./client": "./client.js"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "*"
+    "@komova/schemastery": "*"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

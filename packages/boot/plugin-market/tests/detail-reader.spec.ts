@@ -1,6 +1,6 @@
 /** Market entry detail documents: package document, repository README, caching, and images beside a read document. */
 import { afterEach, expect, it, vi } from 'vitest'
-import { DetailFailure, readmeName, type DetailFiles } from '@deepseek-ai/dsh-plugin-detail'
+import { DetailFailure, readmeName, type DetailFiles } from '@komova/kmv-plugin-detail'
 import { DetailReader, manifestRepository, repositoryOf, type DetailLocation } from '../src/detail.ts'
 import type { RepositoryFileOptions } from '../src/detail-files.ts'
 
@@ -49,7 +49,7 @@ function reader(repositoryContents: Record<string, string> = {}, limits: { ttlMs
   return new DetailReader({ maxDocumentBytes: 100, maxImageBytes: 10, ttlMs: limits.ttlMs ?? 60_000 }, repositories)
 }
 
-const EN_ZH = ['zh', 'en']
+const EN_ZH = ['en']
 
 it('parses repositories from manifests, shorthands, and web pages', () => {
   expect(manifestRepository('github:o/r')).toEqual({ host: 'github.com', project: 'o/r', url: 'https://github.com/o/r.git', directory: '' })

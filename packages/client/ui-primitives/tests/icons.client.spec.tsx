@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import * as primitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import * as primitives from '@komova/kmv-client-ui-primitives/client'
 import {
   IconAlarmClockOutlineRegular, IconApiOutlineRegular, IconArchiveOutlineRegular, IconFolderCloseRegular,
   IconAppsAddOutlineMedium, IconGoalOutlineRegular, IconSendOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@komova/kmv-client-ui-primitives/client'
 import { ICON_ARTWORK, type IconGlyph, type IconWeight } from '../src/client/icons/artwork.ts'
 import {
   BrowseOutlineArtwork, ChatLinesOutlineArtwork, CodeBracketsArtwork, FolderCloseArtwork, GlobeOutlineArtwork,
@@ -58,7 +58,7 @@ describe('product icon set', () => {
       expect(paths.every(path => path.getAttribute('vector-effect') === 'non-scaling-stroke')).toBe(true)
     }
     const { container } = render(<primitives.IconPackageAddOutlineMedium size={16} />)
-    expect(container.querySelector('svg')?.getAttribute('data-icon')).toBe('dsw-icon-package-add-outline-medium')
+    expect(container.querySelector('svg')?.getAttribute('data-icon')).toBe('kmw-icon-package-add-outline-medium')
   })
 
   it('narrows the upgrade arrow without changing its bar or fixed stroke', () => {
@@ -139,14 +139,14 @@ describe('product icon set', () => {
     expect(svg.hasAttribute('vector-effect')).toBe(false)
     expect(paths.every(path => path.getAttribute('stroke') === 'currentColor')).toBe(true)
     expect(paths.every(path => path.getAttribute('vector-effect') === 'non-scaling-stroke')).toBe(true)
-    expect(primitives.ICON_SYMBOLS[`dsw-icon-users-outline-${weight}`])
+    expect(primitives.ICON_SYMBOLS[`kmw-icon-users-outline-${weight}`])
       .toBe(ICON_ARTWORK['users-outline'].svg(stroke))
     const view = render(<Icon />)
     const rendered = view.container.querySelector('svg')!
     expect([rendered.getAttribute('width'), rendered.getAttribute('height')]).toEqual(['16', '16'])
     view.rerender(<Icon size={14} />)
     expect([rendered.getAttribute('width'), rendered.getAttribute('height')]).toEqual(['14', '14'])
-    expect(rendered.querySelector('use')?.getAttribute('href')).toBe(`#dsw-icon-users-outline-${weight}`)
+    expect(rendered.querySelector('use')?.getAttribute('href')).toBe(`#kmw-icon-users-outline-${weight}`)
   })
 
   it.each([
@@ -172,14 +172,14 @@ describe('product icon set', () => {
     expect(svg.hasAttribute('vector-effect')).toBe(false)
     expect(paths.every(path => path.getAttribute('stroke') === 'currentColor')).toBe(true)
     expect(paths.every(path => path.getAttribute('vector-effect') === 'non-scaling-stroke')).toBe(true)
-    expect(primitives.ICON_SYMBOLS[`dsw-icon-layers-outline-${weight}`])
+    expect(primitives.ICON_SYMBOLS[`kmw-icon-layers-outline-${weight}`])
       .toBe(ICON_ARTWORK['layers-outline'].svg(stroke))
     const view = render(<Icon />)
     const rendered = view.container.querySelector('svg')!
     expect([rendered.getAttribute('width'), rendered.getAttribute('height')]).toEqual(['16', '16'])
     view.rerender(<Icon size={14} />)
     expect([rendered.getAttribute('width'), rendered.getAttribute('height')]).toEqual(['14', '14'])
-    expect(rendered.querySelector('use')?.getAttribute('href')).toBe(`#dsw-icon-layers-outline-${weight}`)
+    expect(rendered.querySelector('use')?.getAttribute('href')).toBe(`#kmw-icon-layers-outline-${weight}`)
   })
 
   it('draws the quote-outline glyph with opening quotation marks beside two short lines and above two full-width lines', () => {
@@ -231,7 +231,7 @@ describe('product icon set', () => {
 
   it('publishes one default symbol per glyph weight', () => {
     expect(Object.keys(primitives.ICON_SYMBOLS)).toHaveLength(2 * glyphs.length)
-    expect(primitives.ICON_SYMBOLS['dsw-icon-search-outline-medium']).toBe(ICON_ARTWORK['search-outline'].svg(primitives.ICON_MEDIUM_STROKE))
+    expect(primitives.ICON_SYMBOLS['kmw-icon-search-outline-medium']).toBe(ICON_ARTWORK['search-outline'].svg(primitives.ICON_MEDIUM_STROKE))
   })
 
   it('keeps element ids unique across the default symbols', () => {
@@ -243,7 +243,7 @@ describe('product icon set', () => {
     const weight = name.endsWith('Regular') ? 'regular' : 'medium'
     const glyph = name.slice('Icon'.length, -weight.length).replace(/(?<!^)(?=[A-Z])/g, '-').toLowerCase()
     const Icon = icons[name]!
-    expect(render(<Icon />).container.querySelector('svg')!.getAttribute('data-icon')).toBe(`dsw-icon-${glyph}-${weight}`)
+    expect(render(<Icon />).container.querySelector('svg')!.getAttribute('data-icon')).toBe(`kmw-icon-${glyph}-${weight}`)
   })
 
   it.each([
@@ -336,32 +336,31 @@ describe('product icon set', () => {
     expect(tiles('apps-add-outline')).toEqual({ result: ['2.25,2.25', '2.25,9.75', '9.75,9.75'], plus: 'M11.75 1.75v5M9.25 4.25h5' })
     expect(tiles('apps-add-compact-outline')).toEqual({ result: ['2.75,2.75', '2.75,9.25', '9.25,9.25'], plus: 'M11.25 2.25v5M8.75 4.75h5' })
     const glyphOf = (compact: boolean) => render(<IconAppsAddOutlineMedium compact={compact} />).container.querySelector('svg')!.getAttribute('data-icon')
-    expect([glyphOf(false), glyphOf(true)]).toEqual(['dsw-icon-apps-add-outline-medium', 'dsw-icon-apps-add-compact-outline-medium'])
+    expect([glyphOf(false), glyphOf(true)]).toEqual(['kmw-icon-apps-add-outline-medium', 'kmw-icon-apps-add-compact-outline-medium'])
   })
 })
 
-describe('FishLogo', () => {
-  it('renders the fish path in currentColor at the native ratio', () => {
-    const { container } = render(<primitives.FishLogo />)
-    const svg = container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('24')
-    expect(Number(svg.getAttribute('height'))).toBeCloseTo(17.66, 1)
-    expect(svg.getAttribute('viewBox')).toBe('0 0 23.16 17.04')
-    expect(container.querySelectorAll('path')).toHaveLength(1)
-    expect(container.innerHTML).toContain('currentColor')
-    expect(container.innerHTML).not.toContain('M0 0L23.16')
+describe('KomovaMark', () => {
+  it('renders a square mark whose gradient belongs to that instance', () => {
+    const { container } = render(<><primitives.KomovaMark /><primitives.KomovaMark size={34} /></>)
+    const marks = [...container.querySelectorAll('svg')]
+    expect(marks.map(svg => [svg.getAttribute('width'), svg.getAttribute('height')])).toEqual([['24', '24'], ['34', '34']])
+    const gradients = marks.map(svg => svg.querySelector('linearGradient')!.id)
+    expect(new Set(gradients).size).toBe(2)
+    marks.forEach((svg, index) => {
+      expect(svg.querySelector('path[stroke]')!.getAttribute('stroke')).toBe(`url(#${gradients[index]})`)
+      expect(svg.querySelector('path[fill]')!.getAttribute('fill')).toBe('currentColor')
+    })
   })
 })
 
 describe('BrandWordmark', () => {
-  it('can render the name artwork with or without its leading mark', () => {
+  it('scales the name artwork by its height', () => {
     const view = render(<primitives.BrandWordmark />)
     const svg = view.container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('182')
-    expect(svg.getAttribute('viewBox')).toBe('0 0 182 24')
-
-    view.rerender(<primitives.BrandWordmark includeMark={false} />)
-    expect(svg.getAttribute('width')).toBe('156')
-    expect(svg.getAttribute('viewBox')).toBe('26 0 156 24')
+    expect(svg.getAttribute('viewBox')).toBe('0 0 78 24')
+    expect(svg.getAttribute('width')).toBe('78')
+    view.rerender(<primitives.BrandWordmark size={12} />)
+    expect(svg.getAttribute('width')).toBe('39')
   })
 })

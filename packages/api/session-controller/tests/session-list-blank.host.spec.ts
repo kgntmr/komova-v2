@@ -14,25 +14,25 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { Agent } from '@komova/kmv-agent'
 import {
-  MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
+  MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
+} from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
+import { SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { brandString } from '@komova/kmv-brand'
+import type { CommandId } from '@komova/kmv-commands/types'
 // Side-effect type imports: the configuration-event SessionEventMap merges.
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type {} from '@komova/kmv-permission-presets'
+import type {} from '@komova/kmv-sandbox-policy'
 import type { SessionSummary } from '../src/types.ts'
 import { createSessionTestRemote, type TestSessionRemote } from './test-remote.ts'
 
@@ -45,7 +45,7 @@ afterEach(async () => {
   ownedRoots.clear()
 })
 
-async function harness(): Promise<{ ctx: Context; remote: TestSessionRemote; attach: (session: Session) => Promise<void> }> {
+async function komova(): Promise<{ ctx: Context; remote: TestSessionRemote; attach: (session: Session) => Promise<void> }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -83,7 +83,7 @@ async function listBlank(remote: TestSessionRemote, id: string): Promise<boolean
 
 describe('summary blank = conversation not started', () => {
   it('standalone events (command lifecycle, plan/mode, title) keep the session blank', async () => {
-    const { ctx, remote, attach } = await harness()
+    const { ctx, remote, attach } = await komova()
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('blank-standalone-events') })
     await attach(session)
     expect(await listBlank(remote, session.id)).toBe(true)
@@ -92,7 +92,7 @@ describe('summary blank = conversation not started', () => {
   })
 
   it('the first turn clears blank', async () => {
-    const { ctx, remote, attach } = await harness()
+    const { ctx, remote, attach } = await komova()
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('blank-first-turn') })
     await attach(session)
     appendStandalone(session)
@@ -106,15 +106,15 @@ describe('summary blank = conversation not started', () => {
  * cache, whose creation checkpoint would otherwise compute every unit before
  * the Session Controller observes the published Session.
  */
-async function resumeHarness(): Promise<{ ctx: Context; memoryCtx: Context; remote: TestSessionRemote; cwd: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-list-blank-'))
+async function resumeKomova(): Promise<{ ctx: Context; memoryCtx: Context; remote: TestSessionRemote; cwd: string }> {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-list-blank-'))
   ownedRoots.add(root)
   const ctx = new Context()
   ownedContexts.add(ctx)
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(JsonlSessionPersistence, { root })
   const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: root })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   const memoryCtx = new Context()
   ownedContexts.add(memoryCtx)
   await memoryCtx.plugin(MemorySessionDataService)
@@ -153,7 +153,7 @@ async function resumeAndObserve(ctx: Context, remote: TestSessionRemote, id: Ses
 
 describe('resumed Session summaries', () => {
   it('publish a turnless resumed Session as blank', async () => {
-    const { ctx, memoryCtx, remote, cwd } = await resumeHarness()
+    const { ctx, memoryCtx, remote, cwd } = await resumeKomova()
     const id = 'session-resumed-blank' as SessionId
     await storeSession(ctx, memoryCtx, id, cwd, configurationEvents)
 
@@ -165,7 +165,7 @@ describe('resumed Session summaries', () => {
   })
 
   it('publish a resumed conversation as non-blank', async () => {
-    const { ctx, memoryCtx, remote, cwd } = await resumeHarness()
+    const { ctx, memoryCtx, remote, cwd } = await resumeKomova()
     const id = 'session-resumed-conversation' as SessionId
     await storeSession(ctx, memoryCtx, id, cwd, [
       ...configurationEvents,
@@ -186,7 +186,7 @@ describe('resumed Session summaries', () => {
   })
 
   it('publish a resumed conversation with its last prompt time from the first frame', async () => {
-    const { ctx, memoryCtx, remote, cwd } = await resumeHarness()
+    const { ctx, memoryCtx, remote, cwd } = await resumeKomova()
     const id = 'session-resumed-recency' as SessionId
     const promptAt = Date.now() + 60_000
     await storeSession(ctx, memoryCtx, id, cwd, [

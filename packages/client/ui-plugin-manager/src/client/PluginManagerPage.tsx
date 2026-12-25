@@ -9,7 +9,7 @@
  */
 
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import type { PluginInstallFailureKind, Registry } from '@deepseek-ai/dsh-api-remotes/client'
+import type { PluginInstallFailureKind, Registry } from '@komova/kmv-api-remotes/client'
 import {
   Button, FailureNotice, focusWithoutRing, IconArrowBigUpOutlineRegular, IconCheckCircleFillRegular, IconChevronDownOutlineRegular,
   IconChevronLeftOutlineMedium,
@@ -20,17 +20,17 @@ import {
   PluginArtworkDefault, PluginArtworkLoop, PluginArtworkSearch, PluginArtworkSubagent, PluginArtworkTerminal,
   SegmentedTabs, StateDot, Switch, Tag, TerminalBlock, Toast, Tooltip, useDismissOnOutsidePointer,
   type IconProps, type StateDotState, type TerminalBlockLabels,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { ClientEntryState } from '@komova/kmv-client-modules/client'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
 import type {
   GlobalStandardProps, InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, PropsStore, SlotFactoryMap,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import { CONNECTOR_BUNDLES, EXTENSION_BUNDLES, MORE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import { listedInPlugins } from '@deepseek-ai/dsh-plugin-manager/catalog'
-import { localizedValues, TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+} from '@komova/kmv-client-ui-slots/client'
+import { CONNECTOR_BUNDLES, EXTENSION_BUNDLES, MORE_BUNDLES } from '@komova/kmv-official-bundles'
+import { listedInPlugins } from '@komova/kmv-plugin-manager/catalog'
+import { localizedValues, TextSearchIndex } from '@komova/kmv-util-text-search'
 // Type-only: the `useMediaQuery` standard prop merge.
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+import type {} from '@komova/kmv-client-ui-responsive/client'
 import type { createNavigationStore } from './navigation-store.ts'
 import type { PluginSectionsFace } from './section-ledger.ts'
 import { rowConfigKey, type OfficialItem, type SettingsSectionItem } from './config-ledger.ts'
@@ -414,8 +414,8 @@ function PackageFacts({ pkg, t }: { readonly pkg: PackageView; readonly t: Trans
         <dt>{t('sourcePackageName')}</dt>
         <dd><code data-plugin-name>{pkg.name}</code></dd>
       </div>
-      {pkg.installTarget === undefined || pkg.name === '@deepseek-ai/dsh-subagent-codex'
-        || pkg.name === '@deepseek-ai/dsh-subagent-claude-code' ? null : (
+      {pkg.installTarget === undefined || pkg.name === '@komova/kmv-subagent-codex'
+        || pkg.name === '@komova/kmv-subagent-claude-code' ? null : (
           <>
             <div>
               <dt>{t('sourceTargetSpec')}</dt>
@@ -717,7 +717,7 @@ function PackageDetail({
     document.load(document.name, document.version, document.language, document.fromNpm)
   }, [documentKey, document.details])
   const canUseOfficialPreview = pkg.official || CONNECTOR_BUNDLES.some(bundle => bundle === pkg.name)
-  const officialPreview = canUseOfficialPreview ? officialPreviewFile(pkg.name, document.language) : undefined
+  const officialPreview = canUseOfficialPreview ? officialPreviewFile(pkg.name) : undefined
   const officialPreviewSrc = officialPreview === undefined
     ? undefined
     : document.image(pkg.name, OFFICIAL_PREVIEW_DOCUMENT, officialPreview, document.fromNpm)
@@ -1165,7 +1165,7 @@ function InstallDialog({
   const registryShown = install.registryOpen && phase === 'idle'
   const specComposition = useInstallComposition(install.open && phase === 'idle')
   const registryComposition = useInstallComposition(install.open && registryShown)
-  const registryAnchorName = `--dsh-registry-${registryId.replace(/[^\w-]/g, '')}`
+  const registryAnchorName = `--kmv-registry-${registryId.replace(/[^\w-]/g, '')}`
   useEffect(() => {
     if (registryShown && install.registryError) registryCustomRef.current?.focus()
   }, [registryShown, install.registryError])
@@ -1756,7 +1756,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
   const detail = error?.code === 'operation-error' ? error.diagnostic?.trim() || undefined : undefined
   const noticeLine = state.notice === null || state.notice.kind === 'refresh-failed' ? null : noticeText(state.notice, t)
 
-  const desktop = 'dshDesktop' in globalThis
+  const desktop = 'kmvDesktop' in globalThis
   const listed = useMemo(() => state.packages.filter(pkg =>
     listedInPlugins({ ...pkg, enabled: pkg.enabled || rowsRunning(pkg) }, desktop)), [state.packages, desktop])
   const listedByName = useMemo(() => new Map(listed.map(pkg => [pkg.name, pkg])), [listed])

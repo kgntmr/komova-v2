@@ -11,8 +11,8 @@ import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 // Type-only: pulls the plan/mode SessionEventMap merge so the discriminant
 // filter below types as the plan-mode event in the host aggregate.
-import type {} from '@deepseek-ai/dsh-plan-mode'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type {} from '@komova/kmv-plan-mode'
+import type { SessionEvent } from '@komova/kmv-session'
 import {
   assertFixtureInventory, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
@@ -44,7 +44,7 @@ async function controlLayout(page: Page) {
       return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0
     }
     const label = trigger.querySelector('[data-model-id]')
-    const icon = trigger.querySelector('svg[data-icon="dsw-icon-data-outline-regular"]')
+    const icon = trigger.querySelector('svg[data-icon="kmw-icon-data-outline-regular"]')
     if (label === null || icon === null) throw new Error('model trigger label or icon is missing')
     const rect = row.getBoundingClientRect()
     const controls = Array.from(row.querySelectorAll('button')).filter(visible)

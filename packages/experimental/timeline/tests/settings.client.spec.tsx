@@ -11,7 +11,7 @@ import { HISTORY_MS } from '../src/policy.ts'
 import { en } from '../src/client/locales.ts'
 import type { TimelineKey } from '../src/client/locales.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@komova/kmv-client-ui-primitives/client', () => ({
   Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props} />,
   Switch: ({
     checked,
@@ -292,13 +292,6 @@ describe('the Timeline Settings section', () => {
       'Follow app',
       'Follow chat',
       'English',
-      '简体中文',
-      '日本語',
-      'Español',
-      'Français',
-      'Deutsch',
-      'Русский',
-      'Português (Brasil)',
     ])
     fireEvent.change(language, { target: { value: 'chat' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Progress decimal places' }), {

@@ -1,12 +1,12 @@
 /** Header-only selection and cached metadata for the read-only listing tools. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-session-title'
-import { ToolArgsError } from '@deepseek-ai/dsh-tools'
-import { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type { SessionHeader, SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-projection'
+import type {} from '@komova/kmv-session-query'
+import type {} from '@komova/kmv-session-title'
+import { ToolArgsError } from '@komova/kmv-tools'
+import { WorkspaceId } from '@komova/kmv-workspace'
 
 /** Optional model pagination arguments. */
 export interface PageInput {

@@ -9,11 +9,11 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
-import { type Element, type Fragment, h } from '@deepseek-ai/satori-element'
+import * as Markdown from '@komova/cordis-plugin-im-markdown'
+import { type Element, type Fragment, h } from '@komova/satori-element'
 import {
   expectGolden, mountFakeAdapter, payloadText, renderContent, renderCorpus, runConformance,
-} from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
+} from '@komova/cordis-plugin-im-core/src/testing.ts'
 import {
   CARD_ELEMENT_LIMIT, cardRequestBody, countCardElements, createCardMode, type CardDraft, type CardJson,
   type CardModeConfig, type CardPayload,
@@ -100,8 +100,8 @@ describe('card markdown escaping', () => {
   })
 
   it('gives < and an entity-looking & the entity the platform documents', () => {
-    expect(escapeCardText('/home/agent/.dsh/skills/<name>/SKILL.md')).toBe(
-      '/home/agent/.dsh/skills/&#60;name>/SKILL.md')
+    expect(escapeCardText('/home/agent/.kmv/skills/<name>/SKILL.md')).toBe(
+      '/home/agent/.kmv/skills/&#60;name>/SKILL.md')
     expect(escapeCardText('<at id=all></at> <font color=red>x</font> a<b')).toBe(
       '&#60;at id=all>&#60;/at> &#60;font color=red>x&#60;/font> a&#60;b')
     expect(escapeCardText('a & b &amp; &#60; &x')).toBe('a & b &#38;amp; &#38;#60; &#38;x')
@@ -180,10 +180,10 @@ describe('card markdown escaping', () => {
 describe('card structure', () => {
   it('never shows an action id as the label of a blank button', async () => {
     const { payloads } = await render(h('button-group',
-      h('button', { type: 'action', id: 'dsh:card:x:blank' }, '\u3000'),
-      h('button', { type: 'action', id: 'dsh:card:x:empty' })))
+      h('button', { type: 'action', id: 'kmv:card:x:blank' }, '\u3000'),
+      h('button', { type: 'action', id: 'kmv:card:x:empty' })))
     const json = JSON.stringify(payloads[0])
-    expect(json).not.toMatch(/"content":"dsh:card/)
+    expect(json).not.toMatch(/"content":"kmv:card/)
     expect(json).toContain('"content":"\u3000"')
   })
 
@@ -471,18 +471,18 @@ describe('card structure', () => {
     const rendered = elements(folded.payloads[0])
     expect(rendered.every(element => element.tag === 'markdown')).toBe(true)
     expect(JSON.stringify(rendered)).toContain('[Title]')
-    expect(JSON.stringify(rendered)).toContain('选择: Alpha')
+    expect(JSON.stringify(rendered)).toContain('Select: Alpha')
   })
 
   it('allowAtAll: false renders @all as text', async () => {
     const { payloads, report } = await render(h('p', h('at', { type: 'all' }), ' hi'), { allowAtAll: false })
-    expect(elements(payloads[0])[0]!.content).toBe('@所有人 hi')
+    expect(elements(payloads[0])[0]!.content).toBe('@everyone hi')
     expect(report.degraded).toEqual([expect.objectContaining({ tag: 'at', variant: 'all' })])
   })
 
   it('never mentions everyone for a user whose id spells it', async () => {
-    const { payloads } = await render(h('p', h('at', { type: 'user', id: 'all', name: '所有人' }), ' hi'), { allowAtAll: false })
-    expect(elements(payloads[0])[0]!.content).toBe('@所有人 hi')
+    const { payloads } = await render(h('p', h('at', { type: 'user', id: 'all', name: 'everyone' }), ' hi'), { allowAtAll: false })
+    expect(elements(payloads[0])[0]!.content).toBe('@everyone hi')
   })
 
   it('media split into their own messages; non-opus audio becomes a file', async () => {
@@ -598,7 +598,7 @@ describe('element budget', () => {
       expect(text).toContain(`detail of step ${index}`)
     }
     expect(createCardMode().check!(drafts[0] as CardDraft)).toEqual([])
-    expect(report.summary('en')).toContain(`${report.folded} panels folded`)
+    expect(report.summary()).toContain(`${report.folded} panels folded`)
   })
 
   it('does not fold when the card fits', async () => {

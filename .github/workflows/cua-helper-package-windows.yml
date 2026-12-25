@@ -29,11 +29,11 @@ permissions:
 
 env:
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.KMV_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   package:
-    runs-on: ${{ inputs.sign && 'dsh-win-package-trial' || 'windows-latest' }}
+    runs-on: ${{ inputs.sign && 'kmv-win-package-trial' || 'windows-latest' }}
     concurrency:
       group: ${{ inputs.sign && 'ci4web-package' || format('cua-windows-{0}-{1}', github.run_id, github.run_attempt) }}
       queue: max
@@ -69,8 +69,8 @@ jobs:
         run: |
           node -e 'const { GITHUB_EVENT_NAME, GITHUB_REF } = process.env;
           const version = JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version;
-          if (GITHUB_EVENT_NAME !== "workflow_dispatch" || (GITHUB_REF !== "refs/heads/master" && GITHUB_REF !== "refs/tags/dsh-v" + version))
-            throw Error("Windows npm signing requires a manual release from master or a matching dsh-v* tag");'
+          if (GITHUB_EVENT_NAME !== "workflow_dispatch" || (GITHUB_REF !== "refs/heads/master" && GITHUB_REF !== "refs/tags/kmv-v" + version))
+            throw Error("Windows npm signing requires a manual release from master or a matching kmv-v* tag");'
       - name: Configure the signing runner's writable .NET directory
         if: inputs.sign
         run: '"DOTNET_INSTALL_DIR=$env:RUNNER_TOOL_CACHE/dotnet" >> $env:GITHUB_ENV'
@@ -125,7 +125,7 @@ jobs:
         id: signing
         run: node --import tsx/esm scripts/cua-helper/sign-windows.ts
       # Standalone helper zip contract: flat root with cua-helper.json,
-      # dsh-cua-windows.exe, and its runtime files. Installed providers place
+      # kmv-cua-windows.exe, and its runtime files. Installed providers place
       # the same payload under native/bin/win-x64.
       - name: Add helper metadata
         if: steps.retained.outputs.artifact-id == ''
@@ -135,7 +135,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $directory = (Resolve-Path 'dist/cua-helper-win-x64').Path
-          $exe = Join-Path $directory 'dsh-cua-windows.exe'
+          $exe = Join-Path $directory 'kmv-cua-windows.exe'
           if (-not (Test-Path $exe -PathType Leaf)) { throw "helper executable is missing: $exe" }
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $files = [ordered]@{}
@@ -143,7 +143,7 @@ jobs:
             $relative = [IO.Path]::GetRelativePath($directory, $_.FullName) -replace '\\', '/'
             $files[$relative] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           }
-          # sha256 is the executable alias of files[dsh-cua-windows.exe].
+          # sha256 is the executable alias of files[kmv-cua-windows.exe].
           # signing is an enum: unsigned or authenticode.
           $metadata = [ordered]@{
             schemaVersion = 1
@@ -152,8 +152,8 @@ jobs:
             version = $version
             commit = $env:GITHUB_SHA
             architecture = 'x64'
-            executable = 'dsh-cua-windows.exe'
-            sha256 = $files['dsh-cua-windows.exe']
+            executable = 'kmv-cua-windows.exe'
+            sha256 = $files['kmv-cua-windows.exe']
             signing = if ($env:SIGNED -eq 'true') { 'authenticode' } else { 'unsigned' }
             files = $files
           }
@@ -166,7 +166,7 @@ jobs:
           Compress-Archive -Path dist/cua-helper-win-x64/* -DestinationPath $zipPath
           $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zipPath).Path)
           try {
-            foreach ($name in 'dsh-cua-windows.exe', 'cua-helper.json') {
+            foreach ($name in 'kmv-cua-windows.exe', 'cua-helper.json') {
               if (-not $zip.GetEntry($name)) { throw "Missing root entry in helper ZIP: $name" }
             }
           } finally { $zip.Dispose() }

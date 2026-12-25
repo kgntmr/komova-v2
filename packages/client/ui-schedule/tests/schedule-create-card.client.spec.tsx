@@ -3,15 +3,15 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
-import type { ScheduleId, ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { ToolCallViewProps } from '@komova/kmv-client-ui-tool/client'
+import type { ScheduleId, ScheduleCatalogEntry } from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { ScheduleCreateCard, type ScheduleCreateCardProps } from '../src/client/ScheduleCreateCard.tsx'
 import { narrowScheduleRecord, scheduleCreateCardModel } from '../src/client/schedule-create-card.ts'
 import { zoneLabel } from '../src/client/schedule-format.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 
 type ToolBlock = ToolCallViewProps['block']
 
@@ -250,14 +250,14 @@ describe('ScheduleCreateCard', () => {
   })
 
   it('opens the task in the active locale', () => {
-    render(<ScheduleCreateCard {...props(settled(dailyTask), vi.fn(), makeTranslate(zh))} />)
-    expect(screen.getByRole('button', { name: '打开任务详情：Check the deployment' })).toBeDefined()
-    expect(screen.getByRole('button', { name: '打开' })).toBeDefined()
+    render(<ScheduleCreateCard {...props(settled(dailyTask), vi.fn(), makeTranslate(en))} />)
+    expect(screen.getByRole('button', { name: 'Open task details: Check the deployment' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Open' })).toBeDefined()
   })
 
   it('shows the weekly frequency in the active locale', () => {
-    render(<ScheduleCreateCard {...props(settled(weeklyTask), vi.fn(), makeTranslate(zh))} />)
-    expect(screen.getByText(`每周一、三 09:00（${zoneLabel('Asia/Shanghai', makeTranslate(zh))}）`)).toBeDefined()
+    render(<ScheduleCreateCard {...props(settled(weeklyTask), vi.fn(), makeTranslate(en))} />)
+    expect(screen.getByText(`Weekly on Mon, Wed at 09:00 (${zoneLabel('Asia/Shanghai', makeTranslate(en))})`)).toBeDefined()
   })
 
   it('keeps a pending call as a title row with no open action and no result body', () => {
@@ -302,12 +302,12 @@ describe('ScheduleCreateCard', () => {
     const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/ScheduleCreateCard.module.css'), 'utf8')
     expect(stylesheet).toMatch(/\.title\s*\{[^}]*font-size:\s*13px;[^}]*line-height:\s*20px;[^}]*font-weight:\s*500;/)
     const frequency = /\.frequency\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(frequency).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(frequency).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(frequency).toMatch(/font-size:\s*10px;/)
     expect(frequency).toMatch(/line-height:\s*16px;/)
     const card = /\.card\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
     expect(card).toMatch(/padding:\s*8px 10px;/)
-    expect(card).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
+    expect(card).toMatch(/border-radius:\s*var\(--kmw-radius-lg\);/)
     expect(card).toMatch(/background:\s*var\(--card-fill\);/)
     expect(stylesheet).toMatch(/\.card:has\(\.cardOpen\):hover\s*\{[^}]*background:\s*var\(--card-hover\);/)
     expect(stylesheet).toMatch(/\.row\s*\{[^}]*min-height:\s*44px;/)

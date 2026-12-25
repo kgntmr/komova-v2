@@ -3,22 +3,22 @@
  * hosts from the Session's allowed-hosts records.
  */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@komova/kmv-session'
+import SessionStore, { appendPluginRecord } from '@komova/kmv-session-store'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface PluginRecordMap {
     /** A record of another plugin, which the selection ignores. */
     'plugin:exec-host-policy-test/other': { readonly note: string }
   }
 }
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import { ExecHostSelection } from '../src/selection.ts'
 
 async function setup(): Promise<{ ctx: Context; session: Session }> {

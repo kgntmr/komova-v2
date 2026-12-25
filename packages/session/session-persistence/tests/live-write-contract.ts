@@ -7,20 +7,20 @@
  * ordering. Each provider owns its storage runtime; this suite pins the
  * equivalent observable behavior the seam requires.
  *
- * @module @deepseek-ai/dsh-session-persistence/tests/live-write-contract
+ * @module @komova/kmv-session-persistence/tests/live-write-contract
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type { Session, SessionId } from '@komova/kmv-session'
+import { appendPluginRecord, pluginRecordOf } from '@komova/kmv-session-store'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import type { SessionEvent } from '@komova/kmv-session'
 import type { SessionPersistence } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, type ProviderRequestId, type ProviderTraceId } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, type ProviderRequestId, type ProviderTraceId } from '@komova/kmv-llm'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface PluginRecordMap {
     'plugin:persistence-test/state': { count: number }
   }

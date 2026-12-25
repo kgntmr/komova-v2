@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-12-15-liveshare-viewer-upload.md
 /agent-note-liveshare-viewer-image-and-file-uploads:
-  en: afab0e48c9c888d2
-  zh: ec3789b809c4e214
+  en: ba94d36933ab37d1
+  zh: 7914dc8d3042d77d
 /agent-note-liveshare-viewer-image-and-file-uploads/problem:
   en: 1919007bbb370a79
   zh: 8db00243c13e51ff
 /agent-note-liveshare-viewer-image-and-file-uploads/decision:
-  en: cb3263610dad0cfd
-  zh: 120a8056bd7e25b0
+  en: b0c214f6164f6431
+  zh: cf997ab077bd8a8d
 /agent-note-liveshare-viewer-image-and-file-uploads/alternatives-considered:
-  en: d47422dc1591e642
-  zh: 9ccbf1c6cc38540a
+  en: 5ca951a2e3cd9fbd
+  zh: 4fe07b60d93718a7
 /agent-note-liveshare-viewer-image-and-file-uploads/consequences:
   en: 4fe46e1af2de6395
   zh: e6693c1750a1469e

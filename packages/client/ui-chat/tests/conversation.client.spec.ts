@@ -1,9 +1,9 @@
 /** Chat-owned event-to-view projection. */
 
 import { describe, expect, it } from 'vitest'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ContentBlock } from '@deepseek-ai/dsh-api-remotes/client'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { ContentBlock } from '@komova/kmv-api-remotes/client'
 import {
   displayFailure, emptyAssistantBlock, toAssistantBlock, toAssistantBlocks,
 } from '../src/client/conversation-nodes/event-projection.ts'
@@ -19,13 +19,13 @@ describe('toAssistantBlock', () => {
     }
     const blocks: ContentBlock[] = [
       { type: 'text', text: '正文' },
-      { type: 'reasoning', text: '思考' },
+      { type: 'reasoning', text: 'Think' },
       { type: 'tool-call', id: 'c1', name: 'echo', arguments: '{}' } as ContentBlock,
       { type: 'image', attachment },
     ]
     expect(toAssistantBlocks(blocks)).toEqual([
       { kind: 'text', text: '正文' },
-      { kind: 'reasoning', text: '思考' },
+      { kind: 'reasoning', text: 'Think' },
       { kind: 'tool-call', callId: 'c1', name: 'echo', argsRaw: '{}' },
       { kind: 'image', attachment },
     ])

@@ -1,21 +1,21 @@
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type {} from '@komova/kmv-client-ui-context-menu/client'
 /** Registers the target-neutral Conversation assembly, shell, input, and docks. */
-import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
-import type { Context } from '@deepseek-ai/cordis'
-import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type {} from '@komova/kmv-client-product-analytics/client'
+import type { Context } from '@komova/cordis'
+import type { SyncedConfig } from '@komova/kmv-client-config/types'
 import type { ConversationConfig } from '../types.ts'
-import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
-import { IconPaperclipOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { createSnapshotStore, type BoundActions } from '@deepseek-ai/dsh-client-store'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ISessions, SessionBinding } from '@komova/kmv-api-session-controller/client'
+import { IconPaperclipOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import { createSnapshotStore, type BoundActions } from '@komova/kmv-client-store'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
 // Type-only service and declaration merges used by this assembly.
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { ShortcutCommandId, ShortcutFixedCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import type {} from '@komova/kmv-client-ui-session-status/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type { ShortcutCommandId, ShortcutFixedCommand } from '@komova/kmv-client-shortcuts/client'
 import { UiConversation } from './conversation/assembly.ts'
 import { UserText, PlainUserText, SessionReference } from './user-text/UserText.tsx'
 import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
@@ -29,8 +29,8 @@ import type {
 import type { InputNotice } from './contract/input.ts'
 import type { ReferenceInsert } from './contract/draft-editor.ts'
 import { createConversationStore, readConversationViewPreference } from './stores.ts'
-import { formatFileMention } from '@deepseek-ai/dsh-file-reference/grammar'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+import { formatFileMention } from '@komova/kmv-file-reference/grammar'
+import { workspaceTitleOf } from '@komova/kmv-util-workspace-path'
 import { ConversationController, UnsupportedImageMediaTypeError, isImageMediaType } from './service.ts'
 import type { IConversation } from './service.ts'
 import { ComposerBlockRegistry } from './input/blocks.ts'
@@ -51,10 +51,10 @@ import { todoDockEntry } from './skeleton/TodoPanel.tsx'
 import { installStopShortcut } from './stop-shortcut.ts'
 import { TRAJECTORY_VIEW_ID, resolveActiveView } from './view-selection.ts'
 import { createViewPins } from './view-pins.ts'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type ConversationKey } from './locales.ts'
+import { en, NS, type ConversationKey } from './locales.ts'
 import { CONVERSATION_SETTINGS_NAMESPACE, type ConversationSettings } from '../submission-settings.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Conversation shell, composer, queue, and dock copy. */
     conversation: ConversationKey
@@ -98,18 +98,18 @@ const ABSENT_FILE_UPLOADS = {
 }
 
 /**
- * Browser-shell bridge reporting the harness-host path of a picked file. The
+ * Browser-shell bridge reporting the komova-host path of a picked file. The
  * Desktop preload exposes it on the application document; a served Web page
  * has none, so every non-image file uploads there.
  */
 interface HostPathBridge {
-  /** Absolute harness-host path of one picked file, or empty when the shell has none for it. */
+  /** Absolute komova-host path of one picked file, or empty when the shell has none for it. */
   pathFor(file: File): string
 }
 
 /** The shell-installed bridge, when this document runs inside the Desktop application. */
 function hostPathBridge(): HostPathBridge | undefined {
-  return (globalThis as { __DSH_HOST_PATHS__?: HostPathBridge }).__DSH_HOST_PATHS__
+  return (globalThis as { __KMV_HOST_PATHS__?: HostPathBridge }).__KMV_HOST_PATHS__
 }
 
 interface WorkspaceNavigation {
@@ -186,7 +186,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     yield slots.register({ name: 'conversation.user.text.node', key: 'session', priority: 100 }, SessionReference)
   })
 
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-conversation: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-conversation: dictionaries')
   const t = ctx.locale.bind(NS)
   const conversationStore = createConversationStore()
   const submissionPolicy = new ComposerSubmissionPolicy(

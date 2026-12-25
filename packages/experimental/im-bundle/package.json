@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-im-bundle",
+  "name": "@komova/kmv-im-bundle",
   "description": "Experimental IM automation: Feishu/Lark and QQ bots created from the plugin page, each with its own agent session",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/experimental/im-bundle"
   },
   "type": "module",
@@ -36,45 +36,45 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-attachment-local": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-storage": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-include": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-agent-loop": "workspace:*",
+    "@komova/kmv-agent-preset-registry": "workspace:*",
+    "@komova/kmv-attachment-local": "workspace:*",
+    "@komova/kmv-commands": "workspace:*",
+    "@komova/kmv-fs-local": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-storage": "workspace:*",
+    "@komova/kmv-storage-domain": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-tool-registry-native": "workspace:*",
+    "@komova/kmv-tools": "workspace:*",
+    "@komova/kmv-working-directory": "workspace:*",
     "js-yaml": "^4.1.1"
   },
   "dependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-markdown": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-lark": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/dsh-client-ui-im-connector": "workspace:*",
-    "@deepseek-ai/dsh-im-connector": "workspace:*",
-    "@deepseek-ai/dsh-im-connector-lark": "workspace:*",
-    "@deepseek-ai/dsh-im-connector-qq": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-im-session-commands": "workspace:*"
+    "@komova/cordis-plugin-http": "workspace:~",
+    "@komova/cordis-plugin-im-core": "workspace:~",
+    "@komova/cordis-plugin-im-markdown": "workspace:~",
+    "@komova/cordis-plugin-im-adapter-lark": "workspace:~",
+    "@komova/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@komova/kmv-client-ui-im-connector": "workspace:*",
+    "@komova/kmv-im-connector": "workspace:*",
+    "@komova/kmv-im-connector-lark": "workspace:*",
+    "@komova/kmv-im-connector-qq": "workspace:*",
+    "@komova/kmv-im": "workspace:*",
+    "@komova/kmv-im-session-commands": "workspace:*"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

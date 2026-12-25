@@ -17,11 +17,11 @@
   max-width: calc(100vw - 24px);
   padding: 16px;
   /* A brand-tinted edge marks the notice as product guidance. */
-  --dsh-composer-notice-edge: color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent);
-  border: 1px solid var(--dsh-composer-notice-edge);
-  border-radius: var(--dsw-radius-xl);
-  background: var(--dsw-specific-input-major);
-  box-shadow: var(--dsw-elevation-soft);
+  --kmv-composer-notice-edge: color-mix(in srgb, var(--kmw-alias-state-business-primary) 30%, transparent);
+  border: 1px solid var(--kmv-composer-notice-edge);
+  border-radius: var(--kmw-radius-xl);
+  background: var(--kmw-specific-input-major);
+  box-shadow: var(--kmw-elevation-soft);
   translate: -50% 0;
   white-space: normal;
   text-align: start;
@@ -48,7 +48,7 @@
   width: 16px;
   height: 16px;
   margin-top: 3px;
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 /* The close button ends the title's first line, so the title keeps clear of
@@ -56,7 +56,7 @@
 .title {
   grid-column: 2;
   padding-right: 16px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   line-height: 22px;
   font-weight: 500;
@@ -65,7 +65,7 @@
 .body {
   grid-column: 2;
   margin-top: 6px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
   font-weight: 400;
@@ -82,20 +82,20 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .close:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .close:focus-visible {
-  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: 2px solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
@@ -113,13 +113,13 @@
 /* Hides the border under the arrow; the stroke also covers the border where
    the outline has not yet left it. */
 .arrowArea {
-  fill: var(--dsw-specific-input-major);
-  stroke: var(--dsw-specific-input-major);
+  fill: var(--kmw-specific-input-major);
+  stroke: var(--kmw-specific-input-major);
 }
 
 .arrowEdge {
   fill: none;
-  stroke: var(--dsh-composer-notice-edge);
+  stroke: var(--kmv-composer-notice-edge);
 }
 
 /* Below the access-mode chip's own cut at 460px, the controls before this

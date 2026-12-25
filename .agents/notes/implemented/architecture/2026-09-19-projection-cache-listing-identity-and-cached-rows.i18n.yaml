@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-projection-cache-listing-identity-and-cached-rows.md
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows:
-  en: 04813e762d48995c
-  zh: b0ed6656adc7c5f0
+  en: bdd3af838776c0ae
+  zh: 8b7a31c86ca3d5f8
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem:
   en: 2e7f99c81fbc941f
   zh: b0fac7cd5eb86ffe
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/mechanism:
-  en: 2594af08bbc79dba
-  zh: cdebd5d14d99cf3c
+  en: 67cd85898d937b0f
+  zh: 9b81bcacc01acf17
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/the-cache-s-two-uses-and-where-validation-lives:
   en: 055ead18162ca1cd
   zh: 9046bf04229e45d1
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/the-client-store-cannot-guarantee-that-connected-data-replaces-hints:
-  en: 597b346459a9d8b0
-  zh: f7282a40061d645c
+  en: d3c9aec599848a83
+  zh: ecdda2f1123965f1
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
@@ -30,11 +30,11 @@
   en: 743f2dceda3072aa
   zh: f4d53ddc13a4127e
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/the-client-store-separates-cached-and-sequenced-rows:
-  en: 008424dc32c57a14
-  zh: bac0cab7117c2fb6
+  en: 7d225a9d7f68655d
+  zh: e7a14cf8a859c9d2
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/what-stays-untouched:
-  en: cdf2917b3c873f38
-  zh: b92346fcc89cfc36
+  en: 17928daa3f58e441
+  zh: 4d56458f68095994
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/worst-case-walked-through:
   en: 396d75331b3b0143
   zh: 2eb41ac09de87de0

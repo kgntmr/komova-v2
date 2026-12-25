@@ -7,23 +7,23 @@
  * removes it (HMR safety). The carrier and framework are exercised unmodified.
  */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { TodoItem } from '@deepseek-ai/dsh-tool-todo'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import { createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId } from '@komova/kmv-session'
+import type { TodoItem } from '@komova/kmv-tool-todo'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import UserQuestionService from '@komova/kmv-user-questions'
+import * as ToolTodo from '@komova/kmv-tool-todo'
+import { createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 interface Bench {
   ctx: Context
@@ -31,7 +31,7 @@ interface Bench {
   tailProjections(): Promise<{ asOfSeq: number; values: Record<string, unknown> } | undefined>
 }
 
-async function harness(withTodoTool: boolean): Promise<Bench> {
+async function komova(withTodoTool: boolean): Promise<Bench> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -42,7 +42,7 @@ async function harness(withTodoTool: boolean): Promise<Bench> {
   await ctx.plugin(UserQuestionService)
   await ctx.plugin(AgentRegistry)
   if (withTodoTool) await ctx.plugin(ToolTodo, { allowParallelInProgress: true })
-  const session = await createLiveSession(ctx, { id: brandString<SessionId>('todo-projection-harness') })
+  const session = await createLiveSession(ctx, { id: brandString<SessionId>('todo-projection-komova') })
   await registerTestAgent(ctx, { id: session.id, session, status: 'idle', ctx } as Agent)
   return {
     ctx,
@@ -63,7 +63,7 @@ function seedMessage(session: Session): void {
 
 describe('todos projection provider', () => {
   it('serves null before the first todo/write', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     seedMessage(bench.session)
     const projections = await bench.tailProjections()
     expect(projections?.values.todos).toBeNull()
@@ -71,7 +71,7 @@ describe('todos projection provider', () => {
   })
 
   it('serves the latest whole list after writes, asOfSeq = last event seq', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     const session = bench.session
     seedMessage(session)
     const first: TodoItem[] = [{ content: 'a', status: 'pending' }]
@@ -89,7 +89,7 @@ describe('todos projection provider', () => {
   })
 
   it('clears the standing plan on the next turn/start (turn/end keeps it)', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     const session = bench.session
     seedMessage(session)
     const list: TodoItem[] = [{ content: 'done', status: 'completed' }]
@@ -104,7 +104,7 @@ describe('todos projection provider', () => {
   })
 
   it('has no todos key when tool-todo is not composed', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     seedMessage(bench.session)
     const projections = await bench.tailProjections()
     expect(projections).toBeDefined()
@@ -112,7 +112,7 @@ describe('todos projection provider', () => {
   })
 
   it('drops the key when the tool-todo fiber unloads (HMR safety)', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     seedMessage(bench.session)
     const fiber = await bench.ctx.plugin(ToolTodo, { allowParallelInProgress: true })
     expect((await bench.tailProjections())?.values.todos).toBeNull()

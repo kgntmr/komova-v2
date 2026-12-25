@@ -3,17 +3,17 @@
  * {@link SessionEvent}s as the event-sourced log and carry non-replayable
  * {@link SessionHeader} metadata separately; callers address one stored
  * session through a {@link SessionHandle} obtained from `create`/`open`.
- * @module @deepseek-ai/dsh-session-persistence
+ * @module @komova/kmv-session-persistence
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { SessionEvent, SessionHeader, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { Context, Service } from '@komova/cordis'
+import type { SessionEvent, SessionHeader, SessionId, SessionLogOffset } from '@komova/kmv-session'
 import type { SessionHandle, SessionAccess } from './handle.ts'
 import type { SessionLocation } from './errors.ts'
 import type { SessionPersistenceRevision } from './revision.ts'
 
 // Re-export the metadata vocabulary so Consumers import it from the Service Definition.
-export type { SessionHeader } from '@deepseek-ai/dsh-session'
+export type { SessionHeader } from '@komova/kmv-session'
 export { SessionPersistenceRevision } from './revision.ts'
 export type {
   SessionAccess,
@@ -176,7 +176,7 @@ export interface SessionDeletionReservation extends AsyncDisposable {
   release(): Promise<void>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     sessionPersistence: SessionPersistence
   }
@@ -222,8 +222,8 @@ export abstract class SessionPersistence extends Service {
    * @returns a `write` handle owned by the caller; close it to release ownership.
    * @throws {SessionAlreadyExistsError} when the id already exists.
    * @throws {SessionPersistenceNotFoundError} when the fork parent does not exist.
-   * @throws {HarnessError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
-   * @throws {HarnessError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
+   * @throws {KomovaError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
+   * @throws {KomovaError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
    *   header's inherited count differs from `endSeq`.
    */
   abstract create(header: SessionHeader, options?: SessionPersistenceCreateOptions): Promise<SessionHandle>
@@ -296,7 +296,7 @@ export abstract class SessionPersistence extends Service {
    * @returns the held reservation; the caller must delete or release it.
    * @throws {SessionAlreadyOwnedError} when this process has an active writer
    *   for the session or another process holds its write lock.
-   * @throws {HarnessError} with `SESSION_DELETE_UNSUPPORTED` when
+   * @throws {KomovaError} with `SESSION_DELETE_UNSUPPORTED` when
    *   {@link capabilities} reports `delete: false`.
    */
   abstract reserveDeletion(

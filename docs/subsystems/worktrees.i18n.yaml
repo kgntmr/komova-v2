@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/worktrees.md
 /git-worktrees:
-  en: a0def5edd90e9189
-  zh: 96c3f6fa48eb850d
+  en: 4ca2635616efc5b5
+  zh: 22713b63af17377a
 /git-worktrees/creation-and-retention:
-  en: cc987649926f5cc6
-  zh: 4da37eff225d818a
+  en: cb64c8452e10e581
+  zh: 7b6f75ace3b919f1
 /git-worktrees/request-and-result:
   en: de8e485bd465c722
   zh: 393cf45533a37ac6
 /git-worktrees/session-worktrees:
-  en: b0ea3c5c618ffb44
-  zh: 4238777a74f0553c
+  en: 021f18a2a68a68a4
+  zh: ee06fd62d7793ec5
 /git-worktrees/worktree-surfaces:
-  en: abb2a63aac50b6e1
-  zh: 467595ac643e0602
+  en: dd5e46ee71f4aa9b
+  zh: c89cf08f557d53bb

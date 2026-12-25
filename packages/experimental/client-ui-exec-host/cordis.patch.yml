@@ -3,12 +3,12 @@
 # their Session panel row. A Session of such a workspace may use one machine, so its model is offered no change_host tool.
 - insert:
     - id: exec-host
-      name: '@deepseek-ai/dsh-exec-host'
+      name: '@komova/kmv-exec-host'
     - id: exec-host-ssh-config
-      name: '@deepseek-ai/dsh-exec-host-ssh-config'
+      name: '@komova/kmv-exec-host-ssh-config'
     - id: exec-host-policy
-      name: '@deepseek-ai/dsh-exec-host-policy'
+      name: '@komova/kmv-exec-host-policy'
     - id: client-ui-exec-host
-      name: '@deepseek-ai/dsh-client-ui-exec-host'
+      name: '@komova/kmv-client-ui-exec-host'
       config:
-        workspaces: !!js dshPath('data', 'client-ui-exec-host', 'workspaces')
+        workspaces: !!js kmvPath('data', 'client-ui-exec-host', 'workspaces')

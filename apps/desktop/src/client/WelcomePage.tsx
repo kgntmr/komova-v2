@@ -1,9 +1,9 @@
 /** Desktop welcome presentation; account and credential operations stay in the preload. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.tsx'
-import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/src/client/StateDot.tsx'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import { Toast } from '@komova/kmv-client-ui-primitives/src/client/Toast.tsx'
+import { StateDot } from '@komova/kmv-client-ui-primitives/src/client/StateDot.tsx'
+import type { AccountView } from '@komova/kmv-komova-account/types'
 import type { WelcomeApi, WelcomeNotice } from '../welcome-api.ts'
 
 type Page = 'entry' | 'key' | 'account'
@@ -12,9 +12,10 @@ type Page = 'entry' | 'key' | 'account'
  * Render the standalone welcome flow using shell-owned operations and localized copy.
  * Clearing the account attempt returns the sign-in status page to the initial choices.
  * @param props.api - isolated preload API; no account credentials reach the renderer.
+ * @param props.signIn - whether account sign-in and its key page are offered; otherwise the workspace asks for a provider.
  * @returns welcome pages with fixed bottom actions.
  */
-export function Welcome({ api }: { api: WelcomeApi }) {
+export function Welcome({ api, signIn = false }: { api: WelcomeApi; signIn?: boolean }) {
   const { messages: m } = api
   const [notice, setNotice] = useState<WelcomeNotice>()
   const [page, setPage] = useState<Page>('entry')
@@ -210,7 +211,11 @@ export function Welcome({ api }: { api: WelcomeApi }) {
           disabled={cancelling || phase === 'committing' || phase === 'succeeded' || (phase === 'initializing' && !attempt?.id)}
           onClick={() => { void cancel() }}>{m.welcomeAuthCancel}</button>
       </div>
-      <div id="entry-actions" className="actions" hidden={page !== 'entry'}>
+      {!signIn && <div id="start-actions" className="actions">
+        <button id="get-started" className="primary" type="button" disabled={busy} onClick={() => { setError(''); void skip() }}>{m.welcomeStart}</button>
+        <p id="start-error" className="key-error" role="alert" hidden={error === ''}>{error}</p>
+      </div>}
+      <div id="entry-actions" className="actions" hidden={!signIn || page !== 'entry'}>
         <button id="sign-in" className="primary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'sign_in' }); void start() }}>{m.welcomeSignIn}</button>
         <button ref={keyButton} id="api-key" className="secondary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'api-key' }); navigate('key') }}>{m.welcomeApiKey}</button>
       </div>

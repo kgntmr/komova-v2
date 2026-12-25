@@ -1,14 +1,14 @@
-// Auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
-import type { AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
-import type { Context } from '@deepseek-ai/cordis'
-import { BlockAssembler } from '@deepseek-ai/dsh-llm'
+// Auxiliary-call mechanism adapted from kermanx/kmv-progress-check (MIT).
+import type { AuxiliarySlot } from '@komova/kmv-auxiliary-model'
+import type { Context } from '@komova/cordis'
+import { BlockAssembler } from '@komova/kmv-llm'
 import { ZodError } from 'zod'
 import type { Config } from './config.ts'
 import type { IntervalReport, StoredRequest, Summary } from './records.ts'
 import { languageInstruction, outputLanguage } from './policy.ts'
 import { parseSummary, reportStyle } from './prompt.ts'
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@komova/kmv-llm/types' {
   interface LlmRequestPurposeMap {
     'timeline-report': true
   }

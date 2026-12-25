@@ -5,33 +5,33 @@
 /:
   en: e29affc07acbcf4f
   zh: 10e2da625e145a68
-/deepseek-ai-dsh-chunked-list:
-  en: 5a07c629854f4bd6
-  zh: bc82f5005c4f447e
-/deepseek-ai-dsh-chunked-list/summary:
-  en: 15a30013f54b2076
-  zh: b287f44dfd029f20
-/deepseek-ai-dsh-chunked-list/table-of-contents:
+/komova-kmv-chunked-list:
+  en: cbe90aa8ff2e6628
+  zh: af3af1c29741dbad
+/komova-kmv-chunked-list/summary:
+  en: 47efb493a180f303
+  zh: be1a02d3b51e056f
+/komova-kmv-chunked-list/table-of-contents:
   en: d152484eb41ac6b4
   zh: 75f067b4c4218355
-/deepseek-ai-dsh-chunked-list/use-this-package:
+/komova-kmv-chunked-list/use-this-package:
   en: 6808bfba89c5ffbf
   zh: f80761fdcd3db317
-/deepseek-ai-dsh-chunked-list/understand-the-implementation:
+/komova-kmv-chunked-list/understand-the-implementation:
   en: 7cd6e9d9367246f3
   zh: 127a64392a7dd976
-/deepseek-ai-dsh-chunked-list/further-exploration:
-  en: 44d00e243ff72770
-  zh: 0e318bcf4ec06e48
-/deepseek-ai-dsh-chunked-list/model-experience:
+/komova-kmv-chunked-list/further-exploration:
+  en: 7816c129482a7bc6
+  zh: 5587bfba73df8ea1
+/komova-kmv-chunked-list/model-experience:
   en: bc7e4d8a0c8b8ebb
   zh: e11fe3bd45d4354a
-/deepseek-ai-dsh-chunked-list/model-experience/kv-cache-effect:
+/komova-kmv-chunked-list/model-experience/kv-cache-effect:
   en: e7ba08477bf22c4e
   zh: c38c528fe563bb51
-/deepseek-ai-dsh-chunked-list/known-limitations-and-deferred-work:
+/komova-kmv-chunked-list/known-limitations-and-deferred-work:
   en: fdc87d52574748eb
   zh: e1e7cbd86cd2bde0
-/deepseek-ai-dsh-chunked-list/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-chunked-list/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

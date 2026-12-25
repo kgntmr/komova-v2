@@ -1,13 +1,13 @@
 /** Connectors workspace section with custom MCP servers detail, import action, and confirmation overlay, over `connectors` Remote. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-plugin-manager/types'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-connectors/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context as ClientContext } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-plugin-manager/types'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-connectors/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import { createSnapshotStore } from '@komova/kmv-client-store'
 import { ConnectorsController } from './connectors-store.ts'
 import { createConnectorsSectionSource } from './connectors-section-source.ts'
 import { ConnectorDetail, SERVER_ENTRY_PREFIX } from './ConnectorDetail.tsx'
@@ -18,7 +18,7 @@ import { ImportServersController } from './import-store.ts'
 import { ImportServersOverlay } from './ImportServersAction.tsx'
 import { AddServerDialog } from './AddServerDialog.tsx'
 import { StdioEnableConfirmation } from './StdioEnableConfirmation.tsx'
-import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
+import { en } from './locales.ts'
 
 /** Dictionary namespace owned by this plugin. */
 const NS = 'connectors'
@@ -37,7 +37,7 @@ export const inject = ['slots', 'locale', 'remote', 'remote:pluginManager']
  * @returns the disposer that withdraws the custom servers registrations before their Remote.
  */
 export async function mountConnectors(ctx: ClientContext, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'connectors: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'connectors: dictionaries')
   const controller = new ConnectorsController(ctx)
   ctx.effect(() => () => { controller.dispose() }, 'connectors: controller')
   ctx.effect(() => {
@@ -47,7 +47,7 @@ export async function mountConnectors(ctx: ClientContext, contribution: TypertRe
     ]
     return () => { for (const dispose of disposers) dispose() }
   }, 'connectors: host invalidations')
-  const face = controller.face(process.env.DSH_CLIENT_VERSION)
+  const face = controller.face(process.env.KMV_CLIENT_VERSION)
   const t = ctx.locale.bind(NS)
   const sectionSource = createConnectorsSectionSource(ctx, t, controller)
 

@@ -3,12 +3,12 @@
  * The desktop answer is read once per page; a failed read renders no control. Association answers
  * are recorded per association class so menus can show them without waiting for the Host.
  */
-import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { DesktopFileOpenRequest, NativeFileApplication } from '@deepseek-ai/dsh-api-remotes/client'
+import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@komova/kmv-client-store'
+import type { ClientRemote } from '@komova/kmv-api-gateway/client'
+import type { RemoteResult } from '@komova/kmv-api-remotes/client'
+import type { DesktopFileOpenRequest, NativeFileApplication } from '@komova/kmv-api-remotes/client'
 // Merges the generated `desktopFiles` namespace into the Remote face.
-import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
+import type {} from '@komova/kmv-api-workspace-files/remote'
 import type { OpenInAppOutcome, OpenInAppPathFailure } from './outcome.ts'
 
 type Applications = readonly NativeFileApplication[]

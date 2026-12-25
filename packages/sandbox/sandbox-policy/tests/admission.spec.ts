@@ -1,34 +1,34 @@
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
 /** Actual request admission follows directory and permission changes made after assembly. */
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createDetachedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { Context } from '@komova/cordis'
+import { createUserMessage } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import { createDetachedSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import ApprovalService from '@komova/kmv-user-approval'
 import { describe, expect, it, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 describe.each(['pre-step', 'prepareCall'] as const)('%s context changes', (phase) => {
   it.each([false, true])('admits current directory and permissions with optional context=%s', async (optional) => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-directory-admission-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-directory-admission-')))
     const selected = join(root, 'selected')
     await mkdir(selected)
     const ctx = new Context()
     try {
       await mountAgentLoopTestDependencies(ctx, {
-        workingDirectory: true, systemPrompt: { includeRuntimeContext: optional, includeHarnessIdentity: false },
+        workingDirectory: true, systemPrompt: { includeRuntimeContext: optional, includeKomovaIdentity: false },
       })
       await ctx.plugin(SandboxPolicy, { mode: 'read-only', workspaceRoot: root })
       await ctx.plugin(ApprovalService, { policy: 'never' })
       const adapter = new MockAdapter([textResponse('first reply'), textResponse('notice received')])
       ctx.llm.registerAdapter(['mock'], adapter)
-      const harness = await mountAgentLoopTestHarness(ctx)
-      const agent = await harness.create(brandString<SessionId>(`directory-admission-${phase}-${optional}`), { provider: 'mock', model: 'mock' }, { cwd: root })
+      const komova = await mountAgentLoopTestKomova(ctx)
+      const agent = await komova.create(brandString<SessionId>(`directory-admission-${phase}-${optional}`), { provider: 'mock', model: 'mock' }, { cwd: root })
       let changed = false
       const change = async (): Promise<void> => {
         if (changed) return
@@ -64,9 +64,9 @@ describe.each(['pre-step', 'prepareCall'] as const)('%s context changes', (phase
       const body = snapshots.flatMap(message => message.content).map(block => block.type === 'text' ? block.text : '').join('')
       expect(body).toContain(`Current working directory: ${JSON.stringify(selected)}.`)
       expect(body).not.toContain(`Current working directory: ${JSON.stringify(root)}.`)
-      expect(body.includes('Current DSH file policy: danger-full-access')).toBe(optional)
+      expect(body.includes('Current Komova file policy: danger-full-access')).toBe(optional)
       expect(body.includes('Approval prompts are enabled in this session')).toBe(optional)
-      expect(body).not.toContain('Current DSH file policy: read-only')
+      expect(body).not.toContain('Current Komova file policy: read-only')
       expect(body).not.toContain('Approval prompts are disabled')
       expect(ctx.workingDirectory.get(agent.session)).toBe(selected)
       expect(agent.session.header.cwd).toBe(root)

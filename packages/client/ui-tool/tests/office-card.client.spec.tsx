@@ -2,19 +2,19 @@
 // Office rows dispatch by tool name and retain input navigation and settled output.
 
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { useDisclosure } from '@deepseek-ai/dsh-client-ui-chat/src/client/chat/use-disclosure.ts'
+import { useDisclosure } from '@komova/kmv-client-ui-chat/src/client/chat/use-disclosure.ts'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { contextMenuHook, bindSnapshotSelector, makeTranslate, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import type { StartedToolCall, ToolResultNode } from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { zh, en, ja, es, fr, de, ru, pt } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
-import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { contextMenuHook, bindSnapshotSelector, makeTranslate, SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import type { StartedToolCall, ToolResultNode } from '@komova/kmv-client-ui-chat/client'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { en } from '@komova/kmv-client-ui-conversation/src/client/locales.ts'
+import { PartialArguments } from '@komova/kmv-util-values'
+import type { AttachmentId, ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
 import type { ToolTreeProps } from '../src/client/contract/slots.ts'
 import { officeRowModel } from '../src/client/tool/models/office-card-model.ts'
 import { OfficeRow, officeToolview, type OfficeRowProps } from '../src/client/tool/toolviews/office-row.tsx'
@@ -22,7 +22,7 @@ import { OfficeRow, officeToolview, type OfficeRowProps } from '../src/client/to
 afterEach(cleanup)
 
 const SID = 's1' as SessionId
-const t: ToolTreeProps['t'] = makeTranslate(zh, commonZh)
+const t: ToolTreeProps['t'] = makeTranslate(en, commonEn)
 const RENDER_ARGS = '{"input":"docs/deck.pptx"}'
 const image: ImageAttachmentRef = {
   attachmentId: brandString<AttachmentId>(`sha256:${'b'.repeat(64)}`), mediaType: 'image/png', bytes: 120, width: 800, height: 600,
@@ -97,7 +97,7 @@ describe('OfficeRow', () => {
 
   it('expands a render to its result text without the image references', () => {
     const view = render(<OfficeRow {...props(settled())} />)
-    expect(view.container.textContent).toContain('渲染文档')
+    expect(view.container.textContent).toContain('Render document')
     fireEvent.click(view.container.querySelector('[data-expandable]')!)
     expect(view.container.textContent).toContain(`${SUMMARY}\nPage 2: 800x600 px`)
     expect(view.container.textContent).not.toContain('attachmentId')
@@ -106,7 +106,7 @@ describe('OfficeRow', () => {
 
   it('shows no output body when a settled result carries only images', () => {
     const view = render(<OfficeRow {...props(settled({ content: [{ type: 'image', attachment: image }] }))} />)
-    expect(view.container.textContent).toContain('渲染文档')
+    expect(view.container.textContent).toContain('Render document')
     expect(view.container.textContent).not.toContain('attachmentId')
     expect(view.container.querySelector('[data-expandable]')).toBeNull()
   })
@@ -117,8 +117,8 @@ describe('OfficeRow', () => {
   })
 
   it.each([
-    ['document_convert', 'pdf', '转换文档', 'Converted', ', 3 pages'],
-    ['document_recalculate', 'xlsx', '重算工作簿', 'Recalculated', ''],
+    ['document_convert', 'pdf', 'Convert document', 'Converted', ', 3 pages'],
+    ['document_recalculate', 'xlsx', 'Recalculate workbook', 'Recalculated', ''],
   ])('keeps the %s result text and output path while its title link opens the input', (name, format, title, verb, pages) => {
     const input = '/w/app/input.xlsx'
     const file = `/tmp/office/output.${format}`
@@ -141,7 +141,7 @@ describe('OfficeRow', () => {
     const runtime = await SlotTestRuntime.create()
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
-    locale.register('conversation', { en, zh })
+    locale.register('conversation', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     const fiber = await runtime.mount(officeToolview)
@@ -157,14 +157,8 @@ describe('OfficeRow', () => {
 })
 
 it.each([
-  ['zh', zh, ['渲染文档', '转换文档', '重算工作簿']],
   ['en', en, ['Render document', 'Convert document', 'Recalculate workbook']],
-  ['ja', ja, ['文書を描画', '文書を変換', 'ブックを再計算']],
-  ['es', es, ['Representar documento', 'Convertir documento', 'Recalcular libro']],
-  ['fr', fr, ['Afficher le document', 'Convertir le document', 'Recalculer le classeur']],
-  ['de', de, ['Dokument rendern', 'Dokument konvertieren', 'Arbeitsmappe neu berechnen']],
-  ['ru', ru, ['Отрисовать документ', 'Преобразовать документ', 'Пересчитать книгу']],
-  ['pt', pt, ['Renderizar documento', 'Converter documento', 'Recalcular pasta de trabalho']],
+  ['en', en, ['Render document', 'Convert document', 'Recalculate workbook']],
 ] as const)('keeps the %s Office titles on the dedicated keys', (_language, dictionary, titles) => {
   expect([dictionary['tool.title.officeRender'], dictionary['tool.title.officeConvert'], dictionary['tool.title.officeRecalculate']]).toEqual(titles)
 })

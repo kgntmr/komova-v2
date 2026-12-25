@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 /** The browser half mounts the Remote namespace, follows the view with retries, forwards decisions, and leaves with the plugin. */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type { RemoteStreamOptions } from '@deepseek-ai/dsh-api-gateway/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { StaticRemoteAccess } from '@komova/kmv-client-test-runtime'
+import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import type { RemoteStreamOptions } from '@komova/kmv-api-gateway/client'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session/types'
 import { inject, mountAutoResume } from '../src/client/mount.ts'
 import type { SessionAutoResumeInjected } from '../src/client/RecoveryCard.tsx'
 import type { SessionAutoResumeView } from '../src/types.ts'
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-session-auto-resume', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@komova/kmv-session-auto-resume', descriptors: [] }
 const contexts: Context[] = []
 
 afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
   vi.useRealTimers()
-  vi.doUnmock('@deepseek-ai/dsh-session-auto-resume/remote')
+  vi.doUnmock('@komova/kmv-session-auto-resume/remote')
 })
 
 /** Single-consumer stream the spec drives frame by frame. */
@@ -180,7 +180,7 @@ describe('plugin body', () => {
 
   it('loads the browser entry through its generated Remote contribution', async () => {
     const run = await fixture()
-    vi.doMock('@deepseek-ai/dsh-session-auto-resume/remote', () => ({ default: contribution }))
+    vi.doMock('@komova/kmv-session-auto-resume/remote', () => ({ default: contribution }))
     const browser = await import('../src/client/index.ts')
     expect(browser.inject).toEqual(inject)
     const fiber = run.ctx.plugin({ inject: [...browser.inject], apply: browser.apply })

@@ -3,23 +3,23 @@
  * scroll and element operation before its input is posted. The drawing runs in the animator, a process that this
  * plugin starts from the executable its own native build leaves in the package.
  *
- * @module @deepseek-ai/dsh-cua-animations
+ * @module @komova/kmv-cua-animations
  */
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import type { AgentPauseId } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-cua'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import Schema from '@komova/schemastery'
+import type { AgentPauseId } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-cua'
+import type { SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-settings'
+import type {} from '@komova/kmv-subprocess'
+import { assertNever } from '@komova/kmv-util-values'
 import { Animator, animatorExecutable, type AnimatorMessage } from './animator.ts'
 import { DEFAULT_HINT_LOCALE, HINT_COPY, resolveHintLocale, type HintLocale } from './locales.ts'
 
 /** Loader identity of the animation plugin. */
-export const name = 'dsh-cua-animations'
+export const name = 'kmv-cua-animations'
 /** The managed process owner that runs the animator. */
 export const inject = ['subprocess']
 
@@ -73,6 +73,7 @@ export function apply(ctx: Context, config: Config): void {
   })
   const applyLocale = (tag: string | undefined): void => {
     const next = resolveHintLocale(tag)
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- only one language ships today; a second makes this comparison real
     if (next === locale) return
     locale = next
     if (!animator.running) return
@@ -125,7 +126,7 @@ export function apply(ctx: Context, config: Config): void {
     }
     return animator.request(message)
   }
-  ctx.effect(() => () => animator.dispose(), 'dsh-cua-animations.animator')
+  ctx.effect(() => () => animator.dispose(), 'kmv-cua-animations.animator')
   ctx.on('cua/operation-prepare', ({ sessionId, windowId, input }) => {
     if (input === undefined) return
     switch (input.type) {
@@ -140,7 +141,7 @@ export function apply(ctx: Context, config: Config): void {
       case 'text':
         // The animator draws no keyboard input.
         return
-      /* v8 ignore next -- dsh-cua builds the input from its closed union. */
+      /* v8 ignore next -- kmv-cua builds the input from its closed union. */
       default: return assertNever(input)
     }
   })

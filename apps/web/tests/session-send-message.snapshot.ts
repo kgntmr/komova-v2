@@ -3,19 +3,19 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createUserMessage } from '@komova/kmv-llm'
+import { prepareSessionSnapshotFixtureForComparison } from '@komova/kmv-llm-replay'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import type { Session, SessionId } from '@komova/kmv-session'
 import {
   fixtureContext, formatSystemPromptSnapshot, formatToolSchemasSnapshot, normalizeSessionSnapshots,
   normalizedSystemPrompts, normalizedToolSchemas, parseSnapshotManifest, redactSessionSnapshotIds,
   refreshFixtureReplacements, scrubSessionSnapshot, stabilizeFixtureMessageIds, stabilizeRefreshLog,
   tokenizeSessionFixtureCwd,
-} from '@deepseek-ai/dsh-session-snapshot'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-workspace'
+} from '@komova/kmv-session-snapshot'
+import type {} from '@komova/kmv-api-session-controller'
+import type {} from '@komova/kmv-workspace'
 import {
   launchWebScaffold, normalizeWebSessionVolatiles, rawSessionLog, readPersistedEvents,
   recordedSessionFixturePath, resolveWebSidecar, selectedSessionFixture, webSnapshotMode,
@@ -135,7 +135,7 @@ it.skipIf(MODE === 'record')('delivers Web Session messages through the Session 
       expected = redactSessionSnapshotIds(stabilizeFixtureMessageIds(raw.map((log, index) =>
         tokenizeSessionFixtureCwd(scrubSessionSnapshot(stabilizeRefreshLog(
           prepareSessionSnapshotFixtureForComparison(log), expected[index]!, replacements, context,
-        )), scaffold.workspaceCwd).split(scaffold.harnessHome).join('{{harnessHome}}')), expected))
+        )), scaffold.workspaceCwd).split(scaffold.komovaHome).join('{{komovaHome}}')), expected))
       const writes: Promise<void>[] = expected.map((log, index) =>
         writeFile(recordedSessionFixturePath(paths[index]!, ordered[index]!.header.version), log))
       if (promptSidecar.owned) writes.push(writeFile(promptSidecar.path, promptSnapshot))

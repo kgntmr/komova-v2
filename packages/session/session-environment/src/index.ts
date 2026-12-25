@@ -6,23 +6,23 @@
  * that can be used and names the same directories in the model context. Neither the grants nor the context
  * are stored; the [README](../README.md) states which environment a Session follows and when the
  * directories are listed and inspected.
- * @module @deepseek-ai/dsh-session-environment
+ * @module @komova/kmv-session-environment
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { z as zod } from 'zod'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-fs'
+import type {} from '@komova/kmv-sandbox-policy'
+import type { Session } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-projection'
+import type {} from '@komova/kmv-system-prompt'
+import type {} from '@komova/kmv-workspace'
 import { physicalDirectory, usableDirectories } from './directories.ts'
 import { otherDirectories } from './follow.ts'
 import type { EnvironmentSource } from './follow.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * The saved environment the Session follows from this event on. The last event alone answers which

@@ -2,15 +2,15 @@
  * Exposes arguments left after launcher flags through {@link CmdlineArgs}. Application plugins own
  * parsing, help and errors for their flags.
  * @see [Parsing your flags](../README.md#parsing-your-flags)
- * @module @deepseek-ai/dsh-cmdline
+ * @module @komova/kmv-cmdline
  */
 
 import type { Command } from 'commander'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 
 /**
  * The invocation's inner arguments: everything after the launcher's own flags,
- * verbatim and in argv order. `dsh --profile tui --resume abc` yields
+ * verbatim and in argv order. `kmv --profile tui --resume abc` yields
  * `['--resume', 'abc']`.
  */
 export interface CmdlineArgs {
@@ -41,7 +41,7 @@ export interface AppReady {
   onReady(listener: () => void): () => void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** The invocation's inner arguments; provided by a launcher before the tree mounts. */
     cmdlineArgs?: CmdlineArgs

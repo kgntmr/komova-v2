@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
-import type { SessionLiveEventEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { EMPTY_CHAT_SNAPSHOT } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { EMPTY_CONVERSATION_SNAPSHOT } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { MainPanelId, PanelInfo } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SessionLiveEventEntry } from '@komova/kmv-api-session-controller/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { EMPTY_CHAT_SNAPSHOT } from '@komova/kmv-client-ui-chat/client'
+import { EMPTY_CONVERSATION_SNAPSHOT } from '@komova/kmv-client-ui-conversation/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { WorkspaceId } from '@komova/kmv-api-workspace-controller/client'
+import type { MainPanelId, PanelInfo } from '@komova/kmv-client-ui-layout/client'
+import type { PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import {
   allowAllAccess,
@@ -22,13 +22,13 @@ import {
 const originalLanguages = [...navigator.languages]
 const originalLanguage = navigator.language
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface SlotMap {
     'trt.panel-info': { kind: 'keyed'; scope: 'root'; owner: { label: string } }
   }
 }
 
-usePinnedBrowserLanguages('zh-CN', 'en-US')
+usePinnedBrowserLanguages('en', 'en-US')
 afterEach(cleanup)
 afterAll(() => {
   expect(navigator.languages).toEqual(originalLanguages)
@@ -206,8 +206,8 @@ describe('fixture helpers', () => {
   })
 
   it('pins both browser language fields for the calling suite', () => {
-    expect(navigator.languages).toEqual(['zh-CN', 'en-US'])
-    expect(navigator.language).toBe('zh-CN')
+    expect(navigator.languages).toEqual(['en', 'en-US'])
+    expect(navigator.language).toBe('en')
   })
 })
 

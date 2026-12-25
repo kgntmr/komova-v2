@@ -4,7 +4,7 @@ import { CRASH_REPORT_WAIT_MS, CREDENTIALS_RESET_ARGUMENT, DesktopFatalRecovery,
 import type { CrashReportSource } from '../src/crash-report.ts'
 import { DesktopHostFatalError } from '../src/host-process.ts'
 import { resolveDesktopLocale, type DesktopMessages } from '../src/locale.ts'
-import { invalidCredentialsDocument, type CredentialsDocumentIssue } from '@deepseek-ai/dsh-credentials-local/document-recovery'
+import { invalidCredentialsDocument, type CredentialsDocumentIssue } from '@komova/kmv-credentials-local/document-recovery'
 
 function fixture(
   locale = 'en',
@@ -32,14 +32,14 @@ async function shown(operations: { show: ReturnType<typeof vi.fn> }): Promise<vo
   await vi.waitFor(() => { expect(operations.show).toHaveBeenCalled() })
 }
 
-const REPORT_PATH = 'C:\\Users\\someone\\AppData\\Roaming\\DeepSeek Harness\\logs\\crash-2026-09-22T10-30-00-000Z-host.log'
+const REPORT_PATH = 'C:\\Users\\someone\\AppData\\Roaming\\Komova\\logs\\crash-2026-09-22T10-30-00-000Z-host.log'
 
 afterEach(() => { vi.restoreAllMocks() })
 
-it.each(['en', 'zh-CN'])('offers exit and restart for a listener conflict without a saved report in %s', async (locale) => {
+it.each(['en'])('offers exit and restart for a listener conflict without a saved report in %s', async (locale) => {
   const { operations, choice, stopped, recovery } = fixture(locale)
   const pending = recovery.report(new AggregateError([
-    new Error('webserver (@deepseek-ai/dsh-host-webserver): Error: listen EADDRINUSE: address already in use 127.0.0.1:19387'),
+    new Error('webserver (@komova/kmv-host-webserver): Error: listen EADDRINUSE: address already in use 127.0.0.1:19387'),
   ], 'required startup failure'), 'host')
   await shown(operations)
   const options = operations.show.mock.calls[0]![0]
@@ -69,7 +69,7 @@ it.each(['win32', 'darwin', 'linux'] as const)('offers the same listener conflic
   await pending
 })
 
-it.each(['en', 'zh-CN'])('records the %s native recovery dialog', async (locale) => {
+it.each(['en'])('records the %s native recovery dialog', async (locale) => {
   const { operations, choice, stopped, recovery } = fixture(locale)
   const pending = recovery.report(new AggregateError([new Error('Plugin initialization failed')], 'Desktop Host failed'), 'main')
   await shown(operations)
@@ -136,7 +136,7 @@ it('allows exit after shutdown cleanup fails', async () => {
   expect(operations.exit).toHaveBeenCalledOnce()
 })
 
-it.each(['en', 'zh-CN'])('bounds long diagnostics and recovery-operation errors in %s', async (locale) => {
+it.each(['en'])('bounds long diagnostics and recovery-operation errors in %s', async (locale) => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const { operations, stopped, recovery } = fixture(locale)
   operations.show.mockResolvedValueOnce({ response: 2, checkboxChecked: false })
@@ -155,7 +155,7 @@ it.each(['en', 'zh-CN'])('bounds long diagnostics and recovery-operation errors 
   expect(operations.show.mock.calls[1]![0].detail).toContain('final write failure')
 })
 
-it.each(['en', 'zh-CN'])('names the report file even when the error is short enough to show whole, in %s', async (locale) => {
+it.each(['en'])('names the report file even when the error is short enough to show whole, in %s', async (locale) => {
   const { operations, choice, stopped, recovery } = fixture(locale, async () => REPORT_PATH)
   const pending = recovery.report(new Error('Desktop Host failed\nPlugin initialization failed'), 'host')
   await shown(operations)
@@ -354,11 +354,11 @@ it.each([false, true])('keeps the original attachment when revealing after a rec
   expect(operations.revealReport).toHaveBeenCalledExactlyOnceWith(REPORT_PATH)
 })
 
-const CREDENTIALS_PATH = 'C:\\Users\\someone\\.dsh\\.credentials.yaml'
+const CREDENTIALS_PATH = 'C:\\Users\\someone\\.kmv\\.credentials.yaml'
 
 /** The Host failure the shell receives when the credentials provider rejects its document at startup. */
 function credentialsFailure(issue: CredentialsDocumentIssue = { kind: 'syntax', line: 5, column: 1 }): DesktopHostFatalError {
-  const error = new DesktopHostFatalError('dsh: startup failed: 1 required plugin did not activate', undefined)
+  const error = new DesktopHostFatalError('kmv: startup failed: 1 required plugin did not activate', undefined)
   error.cause = invalidCredentialsDocument(CREDENTIALS_PATH, issue, 'credentials-local: the Host rejected the document')
   return error
 }
@@ -398,7 +398,7 @@ const onScreen = (options: MessageBoxOptions): string[] =>
 
 const PLATFORMS = ['win32', 'linux', 'darwin'] as const
 
-it.each(['en', 'zh-CN'])('records the %s credentials recovery, reset confirmation, and failed reset dialogs', async (locale) => {
+it.each(['en'])('records the %s credentials recovery, reset confirmation, and failed reset dialogs', async (locale) => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   // The recorded button order is the order on screen, which is also what Windows receives.
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
@@ -582,7 +582,7 @@ it('falls back to the format reason for an entry with neither a name nor a posit
 })
 
 it('carries the reset notice into the restart that follows a reset and into no other restart', () => {
-  const launched = ['/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness', '--updated']
+  const launched = ['/Applications/Komova.app/Contents/MacOS/Komova', '--updated']
   expect(relaunchArguments(launched, 'credentials-reset')).toEqual(['--updated', CREDENTIALS_RESET_ARGUMENT])
   // The process a reset relaunched restarts again for another reason: the notice must not follow it.
   const afterReset = [...launched, CREDENTIALS_RESET_ARGUMENT]

@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/README.md
 /desktop-local-verification:
-  en: 5056a9b4d24c1880
-  zh: 4d0c9d8e5f69d153
+  en: ce5f8582e27061fb
+  zh: 80f5b11d27a6642a
 /desktop-local-verification/summary:
-  en: 326e06f0021f4736
-  zh: ef796378d5bba6d4
+  en: a2bdc724d472cfb3
+  zh: 1b7a117753bc2106
 /desktop-local-verification/table-of-contents:
   en: c3e2912b8e4bba4c
   zh: e4165cc2870db381
 /desktop-local-verification/fault-report-verification:
-  en: a418eb04ce93b1ee
-  zh: 1ec04872a66ce1b7
+  en: c2cf69918ee7da2e
+  zh: bc0fafa028b2f456
 /desktop-local-verification/update-dialog-themes:
   en: d086c3b38ce623f1
   zh: 8327c31092f5f174
 /desktop-local-verification/native-overlay-visibility:
-  en: 6f4de4503748f3e2
-  zh: 648370375f16e463
+  en: 2a7c3c7201081ea4
+  zh: 91d748aea4d54013
 /desktop-local-verification/manual-walkthrough:
   en: 149360345ba98ae9
   zh: af8d878aa17e9014
@@ -27,11 +27,11 @@
   en: a44d7f5760689065
   zh: 5b569ab806b880f0
 /desktop-local-verification/manual-installed-upgrade-testing/prepare-the-run:
-  en: 72c20aa4d2061fb8
-  zh: f01b5739e006ad58
+  en: 02dbe03cc5b857bd
+  zh: ab24ecc0852225d7
 /desktop-local-verification/manual-installed-upgrade-testing/point-the-application-at-a-local-feed:
-  en: f6c521faa3893a1b
-  zh: 4d98dd8eef00e2b2
+  en: fe8c352f86eb0024
+  zh: 78614546d937360a
 /desktop-local-verification/manual-installed-upgrade-testing/exercise-the-affected-behavior:
   en: 9c930895a6f4e384
   zh: 4178b3af0d3628ba

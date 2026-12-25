@@ -1,19 +1,19 @@
 /** Client owner for forwarded Remote Event subscriptions and deliveries. */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import type {
   ConnectionGenerationSource,
   ConnectionHostInfo,
   ConnectionHandle,
-} from '@deepseek-ai/dsh-client-connection/client'
+} from '@komova/kmv-client-connection/client'
 import type {
   TypertClientEventListener,
   TypertOwnedValue,
   TypertRemoteEvent,
-} from '@deepseek-ai/dsh-typert-protocol'
-import { isRemoteJsonValue, isTypertOwnedValue } from '@deepseek-ai/dsh-typert-protocol'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import { hasPlainPrototype } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-typert-protocol'
+import { isRemoteJsonValue, isTypertOwnedValue } from '@komova/kmv-typert-protocol'
+import { randomUUID } from '@komova/kmv-util-crypto'
+import { hasPlainPrototype } from '@komova/kmv-util-values'
 import {
   REMOTE_EVENT_RESULT_ENDPOINT,
   REMOTE_EVENT_STREAM_ENDPOINT,

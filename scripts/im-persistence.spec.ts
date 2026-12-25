@@ -1,11 +1,11 @@
 /** IM attribution remains readable without the producer in released V4 and current readers. */
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionFormatEventCollector, type SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
-import { releasedV4SessionFormatCodec as released, restoreReleasedV4Artifact } from '@deepseek-ai/dsh-session-format-v3-to-v4'
-import { sessionFormatCatalog } from '@deepseek-ai/dsh-session-format-catalog'
+import { Context } from '@komova/cordis'
+import { MemorySessionDataService, replaySessionFixture } from '@komova/kmv-agent-loop-testkit'
+import { SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@komova/kmv-session'
+import { SessionFormatEventCollector, type SessionFormatEvent } from '@komova/kmv-session-format'
+import { releasedV4SessionFormatCodec as released, restoreReleasedV4Artifact } from '@komova/kmv-session-format-v3-to-v4'
+import { sessionFormatCatalog } from '@komova/kmv-session-format-catalog'
 
 const header = { version: 4, id: SessionId('im-reader'), createdAt: 1, isSeeded: false, delegationDepth: 0 } satisfies SessionHeader
 

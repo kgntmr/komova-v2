@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { resolveDesktopPublishRoute } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-route.ts'
+import { resolveDesktopPublishRoute } from '@komova/kmv-desktop-publisher/desktop-publish-route.ts'
 
 function fixture() {
   const run = { id: 42, run_attempt: 2, head_sha: 'a'.repeat(40), path: '.github/workflows/macos-package.yml',
@@ -7,8 +7,8 @@ function fixture() {
   const source = { repository: 'owner/repo', runId: '42', attempt: '2', commit: run.head_sha, runnerName: 'mini',
     workflowCommit: run.head_sha, sourceRef: 'master', channel: 'nightly',
     target: 'mac-arm64', preset: 'test', publishRequested: true, qualification: 'notarized' }
-  const jobs = [{ name: 'package', runner_name: 'mini', conclusion: 'success', labels: ['self-hosted', 'dsh-mini'] }]
-  const routes = { mini: { label: 'dsh-mini', target: 'mac-arm64' } }
+  const jobs = [{ name: 'package', runner_name: 'mini', conclusion: 'success', labels: ['self-hosted', 'kmv-mini'] }]
+  const routes = { mini: { label: 'kmv-mini', target: 'mac-arm64' } }
   return { run, source, jobs, routes }
 }
 
@@ -29,16 +29,16 @@ it.each([
 it('routes the exact successful attempt to its registered machine', () => {
   const f = fixture()
   expect(resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes))
-    .toMatchObject({ runId: '42', attempt: '2', runnerLabel: 'dsh-mini', preset: 'test' })
+    .toMatchObject({ runId: '42', attempt: '2', runnerLabel: 'kmv-mini', preset: 'test' })
 })
 
 it.each(['test', 'production'])('explains how to rebuild debugging packages for %s', (preset) => {
-  for (const [qualification, remedy] of [['unsigned', 'signing=signed'], ['unnotarized', '取消勾选“跳过公证”']]) {
+  for (const [qualification, remedy] of [['unsigned', 'signing=signed'], ['unnotarized', 'without skipping notarization']]) {
     const f = fixture()
     f.source.preset = preset
     f.source.qualification = qualification!
     expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow(remedy)
-    expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow('重跑当前发布任务无效')
+    expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow('running this publish job again has no effect')
   }
 })
 
@@ -56,16 +56,16 @@ it.each(['attempt', 'repository', 'commit', 'mode', 'runner', 'workflow'] as con
 it('fails closed when a publishing route or its unique label is missing', () => {
   const f = fixture()
   expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, {})).toThrow(/no configured/u)
-  const duplicates = { ...f.routes, laptop: { label: 'dsh-mini', target: 'mac-arm64' } }
+  const duplicates = { ...f.routes, laptop: { label: 'kmv-mini', target: 'mac-arm64' } }
   expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, duplicates)).toThrow(/unique runner label/u)
 })
 
 it('keeps the packaged source separate from the workflow commit', () => {
   const f = fixture()
   f.source.commit = 'b'.repeat(40)
-  f.source.sourceRef = 'dsh-v1.0.0'
+  f.source.sourceRef = 'kmv-v1.0.0'
   expect(resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes))
-    .toMatchObject({ commit: 'b'.repeat(40), sourceRef: 'dsh-v1.0.0', channel: 'nightly' })
+    .toMatchObject({ commit: 'b'.repeat(40), sourceRef: 'kmv-v1.0.0', channel: 'nightly' })
 })
 
 it('accepts a retained package that did not request publication during packaging', () => {
@@ -92,11 +92,11 @@ it('allows repository branch packages for test but rejects them for production',
 it('matches Intel artifacts to the Intel workflow on a machine serving both architectures', () => {
   const f = fixture()
   f.source.target = 'mac-x64'
-  const routes = { mini: { label: 'dsh-mini', target: ['mac-arm64', 'mac-x64'] } }
+  const routes = { mini: { label: 'kmv-mini', target: ['mac-arm64', 'mac-x64'] } }
   expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, routes)).toThrow(/does not match/u)
   f.run.path = '.github/workflows/macos-intel-package.yml'
   expect(resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, routes))
-    .toMatchObject({ target: 'mac-x64', runnerLabel: 'dsh-mini' })
+    .toMatchObject({ target: 'mac-x64', runnerLabel: 'kmv-mini' })
   expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, f.routes)).toThrow(/no configured/u)
   f.source.target = 'mac-arm64'
   expect(() => resolveDesktopPublishRoute('owner/repo', f.run, { source: f.source }, f.jobs, routes)).toThrow(/does not match/u)
@@ -114,7 +114,7 @@ it.each([null, undefined])('routes from successful package evidence without a ru
   const f = fixture()
   const run = { ...f.run, conclusion }
   expect(resolveDesktopPublishRoute('owner/repo', run, { source: f.source }, f.jobs, f.routes))
-    .toMatchObject({ runId: '42', attempt: '2', runnerLabel: 'dsh-mini' })
+    .toMatchObject({ runId: '42', attempt: '2', runnerLabel: 'kmv-mini' })
   f.jobs[0]!.conclusion = 'failure'
   expect(() => resolveDesktopPublishRoute('owner/repo', run, { source: f.source }, f.jobs, f.routes))
     .toThrow('single successful packaging runner')

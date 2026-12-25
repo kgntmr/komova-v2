@@ -3,7 +3,7 @@ description: "在权威 Session 日志中保存已完成 assistant 消息的评�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-message-feedback
+# @komova/kmv-message-feedback
 
 [English](README.md) | 中文
 
@@ -22,7 +22,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-将 `dsh-message-feedback` 与 `sessions`、`sessionProjections` 一起挂载。提供 Remote 调用的组合还需要 Session 控制器及其持久化栈来配置 `session` 查找。Web 组合提供浏览器消费方，并将备注上限设为 8192 字节。
+将 `kmv-message-feedback` 与 `sessions`、`sessionProjections` 一起挂载。提供 Remote 调用的组合还需要 Session 控制器及其持久化栈来配置 `session` 查找。Web 组合提供浏览器消费方，并将备注上限设为 8192 字节。
 
 ### 配置
 

@@ -10,7 +10,7 @@ import { SearchQuery, getSearchQuery, replaceNext, setSearchQuery } from '@codem
 import { tags } from '@lezer/highlight'
 import { CodeViewer } from '../src/client/CodeViewer.tsx'
 import type { CodeViewerProps } from '../src/client/CodeViewer.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { installCodeMirrorGeometry } from './codemirror-geometry.ts'
 
 let restoreGeometry: () => void
@@ -22,8 +22,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); restoreGeometry(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 /** Translate as the locale plugin does: dictionary copy with `{name}` parameters filled in. */
-function translate(dictionary: typeof en): CodeViewerProps['t'] {
-  return (key, params) => dictionary[key as keyof typeof en].replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
+function translate(dictionary: Record<string, string>): CodeViewerProps['t'] {
+  return (key, params) => dictionary[key]!.replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
 }
 
 const withoutKeyboard: Pick<CodeViewerProps, 'registerEditor' | 'useFindShortcut' | 'useColorScheme'> = {
@@ -167,18 +167,19 @@ describe('CodeViewer', () => {
     document.body.append(externalTrigger)
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
-    view.rerender(<CodeViewer {...initial} t={translate(zh)} />)
+    // A language pack's copy, recognizable by its brackets.
+    const pack = Object.fromEntries(Object.entries(en).map(([key, text]) => [key, `[${text}]`]))
+    view.rerender(<CodeViewer {...initial} t={translate(pack)} />)
     expect(document.activeElement).toBe(externalTrigger)
-    expect(view.getByRole('textbox', { name: '查找' }).getAttribute('placeholder')).toBe('查找')
-    expect(view.getByRole('button', { name: '下一处' })).toBeTruthy()
-    const zhRegex = view.getByRole('button', { name: '正则表达式', pressed: true })
-    expect(zhRegex).toBeTruthy()
-    expect(view.getByText('第 1 项，共 1 项')).toBeTruthy()
+    expect(view.getByRole('textbox', { name: '[Find]' }).getAttribute('placeholder')).toBe('[Find]')
+    expect(view.getByRole('button', { name: '[Next]' })).toBeTruthy()
+    const packRegex = view.getByRole('button', { name: '[Regular expression]', pressed: true })
+    expect(view.getByText('[1 of 1]')).toBeTruthy()
     expect(getSearchQuery(editor(view.container).state).search).toBe('alpha|beta')
 
     // Focus inside a find-panel control is restored to its localized counterpart across a locale switch.
-    zhRegex.focus()
-    expect(document.activeElement).toBe(zhRegex)
+    packRegex.focus()
+    expect(document.activeElement).toBe(packRegex)
     view.rerender(<CodeViewer {...initial} t={translate(en)} />)
     expect(document.activeElement).toBe(view.getByRole('button', { name: 'Regular expression', pressed: true }))
 

@@ -7,7 +7,7 @@ import type {
   TunnelRequestToken,
   TunnelShareSpec,
   TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 import { TunnelWorker } from '../src/host/tunnel-worker.ts'
 import { FakeTunnelChild } from './tunnel-worker-fake-child.ts'
 
@@ -26,7 +26,7 @@ const share = (shareId = 'share-1'): TunnelShareSpec => ({
 
 const token = (): TunnelRequestToken => randomUUID() as TunnelRequestToken
 
-interface Harness {
+interface Komova {
   readonly worker: TunnelWorker
   readonly events: TunnelWorkerEvent[]
   add(shareId?: string): FakeTunnelChild
@@ -38,7 +38,7 @@ interface Harness {
 const workers: TunnelWorker[] = []
 const ownedChildren = new Map<TunnelWorker, FakeTunnelChild[]>()
 
-function harness(): Harness {
+function komova(): Komova {
   const worker = new TunnelWorker({ command: { executable: process.execPath, args: ['-e', ''] } })
   workers.push(worker)
   const events: TunnelWorkerEvent[] = []
@@ -90,7 +90,7 @@ afterEach(async () => {
 
 describe('tunnel worker lifecycle', () => {
   it('starts lazily, replays queued commands on ready, and stops listening when unsubscribed', () => {
-    const h = harness()
+    const h = komova()
     const listener = vi.fn()
     const dispose = h.worker.onEvent(listener)
     const child = h.add()
@@ -113,7 +113,7 @@ describe('tunnel worker lifecycle', () => {
 
   it('ignores events from a replaced process and reports an unreadable worker event', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const first = h.add()
     h.connect(first)
     first.emit('message', { type: 'not-a-worker-event' })
@@ -133,10 +133,10 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('ignores worker events whose registration this host no longer holds', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.emit('message', { type: 'ready' })
-    const h2 = harness()
+    const h2 = komova()
     const other = h2.add('share-2')
     other.emit('message', { type: 'ready' })
     child.emit('message', { type: 'share-connected', registrationToken: h2.registration(other, 'share-2'), shareId: 'share-1' })
@@ -145,7 +145,7 @@ describe('tunnel worker lifecycle', () => {
 
   it('applies the newest committed access state to the registration a restart replays', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.emit('message', { type: 'ready' })
     const registration = h.registration(child)
@@ -187,7 +187,7 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('correlates one request answer with its token, share, id, and registration', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const registration = h.registration(child)
@@ -213,7 +213,7 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('keeps a request until its matching cancel arrives', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const registration = h.registration(child)
@@ -236,7 +236,7 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('drops a request on its matching cancel', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const registration = h.registration(child)
@@ -252,7 +252,7 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('tracks socket loss without forgetting the owner registration', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const registration = h.registration(child)
@@ -263,13 +263,13 @@ describe('tunnel worker lifecycle', () => {
   })
 
   it('queues commands until a process is ready and drops them when the process is gone', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.emit('message', { type: 'ready' })
     h.worker.send({ type: 'remove-share', shareId: 'share-1' })
     expect((child.sent.at(-1) as { type: string }).type).toBe('remove-share')
 
-    const queued = harness()
+    const queued = komova()
     const pending = queued.add('queued')
     // No ready event yet: the command is held, then flushed when ready arrives.
     queued.worker.send({ type: 'remove-share', shareId: 'queued' })
@@ -285,14 +285,14 @@ describe('tunnel worker transport and staleness', () => {
       'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy']) vi.stubEnv(name, undefined)
     vi.stubEnv('NODE_OPTIONS', '--no-warnings')
     vi.stubEnv('NO_PROXY', '')
-    const h = harness()
+    const h = komova()
     h.add()
     expect(FakeTunnelChild.spawned).toHaveLength(1)
     vi.unstubAllEnvs()
   })
 
   it('ignores late spawn and error reports from a replaced process', () => {
-    const h = harness()
+    const h = komova()
     const first = h.add()
     first.emit('spawn')
     first.exit(0)
@@ -303,7 +303,7 @@ describe('tunnel worker transport and staleness', () => {
   })
 
   it('reports a child failure as a share error and leaves the process stopped', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     child.emit('error', new Error('ipc broken'))
@@ -311,7 +311,7 @@ describe('tunnel worker transport and staleness', () => {
   })
 
   it('ignores worker traffic once stop began', async () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const stopped = h.worker.stop()
@@ -322,7 +322,7 @@ describe('tunnel worker transport and staleness', () => {
   })
 
   it('applies a newer committed state that states no expiry', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.emit('message', { type: 'ready' })
     h.connect(child)
@@ -337,7 +337,7 @@ describe('tunnel worker transport and staleness', () => {
 describe('tunnel worker restart', () => {
   it('restarts with backoff, replays current registrations, and drops superseded queued adds', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const first = h.add('a')
     h.connect(first, 'a')
     first.exit(1)
@@ -355,7 +355,7 @@ describe('tunnel worker restart', () => {
 
   it('clears a pending replacement when start is called directly', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const first = h.add()
     h.connect(first)
     first.exit(1)
@@ -368,7 +368,7 @@ describe('tunnel worker restart', () => {
 
   it('replays past a queued command that is not a registration', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const first = h.add()
     h.connect(first)
     first.exit(1)
@@ -381,7 +381,7 @@ describe('tunnel worker restart', () => {
   })
 
   it('holds queued commands when ready arrives without a connected channel', () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.connected = false
     child.emit('message', { type: 'ready' })
@@ -390,7 +390,7 @@ describe('tunnel worker restart', () => {
 
   it('starts the delay schedule over after a process stayed up long enough', () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const first = h.add()
     h.connect(first)
     vi.advanceTimersByTime(30_000)
@@ -407,7 +407,7 @@ describe('tunnel worker restart', () => {
 
   it('stays down when it carries no share and cancels a pending restart on stop', async () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     h.worker.send({ type: 'remove-share', shareId: 'share-1' })
@@ -439,7 +439,7 @@ describe('tunnel worker stop', () => {
 
   it('waits for the worker to exit and kills it only when it hangs', async () => {
     vi.useFakeTimers()
-    const h = harness()
+    const h = komova()
     const child = h.add()
     h.connect(child)
     const stopped = h.worker.stop()
@@ -454,7 +454,7 @@ describe('tunnel worker stop', () => {
   })
 
   it('does not send shutdown down a disconnected channel', async () => {
-    const h = harness()
+    const h = komova()
     const child = h.add()
     child.connected = false
     const before = child.sent.length

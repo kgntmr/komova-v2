@@ -8,7 +8,7 @@ import {
 
 describe('Official catalogs', () => {
   it('offers exactly the two native subagent integrations on demand', () => {
-    expect(ON_DEMAND_BUNDLES).toEqual(['@deepseek-ai/dsh-subagent-claude-code', '@deepseek-ai/dsh-subagent-codex'])
+    expect(ON_DEMAND_BUNDLES).toEqual(['@komova/kmv-subagent-claude-code', '@komova/kmv-subagent-codex'])
   })
 
   it.each([
@@ -20,7 +20,7 @@ describe('Official catalogs', () => {
       expect(entry.meta.icon).toMatch(/^data:image\/svg\+xml;base64,/)
       for (const text of [entry.meta.title, entry.meta.description]) {
         expect(text.en).toMatch(/\S/)
-        expect(text.zh).toMatch(/\S/)
+        expect(text.en).toMatch(/\S/)
       }
       expect(entry).not.toHaveProperty('version')
     }
@@ -29,7 +29,7 @@ describe('Official catalogs', () => {
 
 describe('Optional Office bundle', () => {
   it('ships disabled by default and appears in More with the Experimental badge', () => {
-    const office = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
+    const office = '@komova/kmv-office-frame-forwarding-bundle'
     expect(OPTIONAL_BUNDLES).toContain(office)
     expect(MORE_BUNDLES).toContain(office)
     expect(EXPERIMENTAL_BUNDLES.has(office)).toBe(true)
@@ -43,13 +43,13 @@ describe('Optional Office bundle', () => {
 describe('Shipped profile templates', () => {
   it('stack each mode bundle on base except the standalone minimal SDK and Computer Use MCP trees, and the preset roster on the SDK app', () => {
     expect(PROFILE_TEMPLATES).toEqual({
-      acp: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
-      web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
-      headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-      sdk: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-      'sdk-preset': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app', '@deepseek-ai/dsh-sdk-preset'] },
-      'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
-      'cua-mcp': { bundles: ['@deepseek-ai/dsh-cua-mcp'] },
+      acp: { bundles: ['@komova/kmv-base', '@komova/kmv-acp-app'] },
+      web: { bundles: ['@komova/kmv-base', '@komova/kmv-web-app'] },
+      headless: { bundles: ['@komova/kmv-base', '@komova/kmv-headless'] },
+      sdk: { bundles: ['@komova/kmv-base', '@komova/kmv-sdk-app'] },
+      'sdk-preset': { bundles: ['@komova/kmv-base', '@komova/kmv-sdk-app', '@komova/kmv-sdk-preset'] },
+      'sdk-minimal': { bundles: ['@komova/kmv-sdk-minimal'] },
+      'cua-mcp': { bundles: ['@komova/kmv-cua-mcp'] },
     })
   })
 

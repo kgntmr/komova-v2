@@ -4,17 +4,17 @@ import { existsSync } from 'node:fs'
 import { connect } from 'node:net'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { CuaApplicationId } from '@deepseek-ai/dsh-cua/types'
-import type {} from '@deepseek-ai/dsh-cua'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session/types'
-import type { FrameChannel, FrameRxId, FrameTx, FrameForwardingService } from '@deepseek-ai/dsh-frame-forwarding'
-import type { SubprocessHandle, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import { brandString } from '@komova/kmv-brand'
+import type { Agent } from '@komova/kmv-agent'
+import type { CuaApplicationId } from '@komova/kmv-cua/types'
+import type {} from '@komova/kmv-cua'
+import type { Session } from '@komova/kmv-session'
+import type { SessionEvent, SessionId } from '@komova/kmv-session/types'
+import type { FrameChannel, FrameRxId, FrameTx, FrameForwardingService } from '@komova/kmv-frame-forwarding'
+import type { SubprocessHandle, SubprocessRuntime } from '@komova/kmv-subprocess'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import AppCast, { type AppCastOverlayData, type AppCastOverlaySource } from '../src/index.ts'
 import { Config } from '../src/config.ts'
@@ -1174,7 +1174,7 @@ test('a window that closes during lookup or start leaves the roster without a fa
   expect(f.frames.close).toHaveBeenCalledTimes(2)
 })
 
-test.each([['win32', 'dsh-app-cast-helper.exe'], ['darwin', 'dsh-app-cast-helper']] as const)(
+test.each([['win32', 'kmv-app-cast-helper.exe'], ['darwin', 'kmv-app-cast-helper']] as const)(
   'a %s Host starts the helper executable built for its platform', async (platform, executable) => {
     const f = fixture()
     const descriptor = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -1196,7 +1196,7 @@ test('the Computer Use helper starts the capture helper as its companion over a 
   await f.access('42')()
   const shown = await f.state('streaming')
   expect(f.launches.map(({ kind }) => kind)).toEqual(['app-cast'])
-  expect(f.launches[0]?.socket).toMatch(/dsh-app-cast-[0-9a-f]{12}(?:\.sock)?$/u)
+  expect(f.launches[0]?.socket).toMatch(/kmv-app-cast-[0-9a-f]{12}(?:\.sock)?$/u)
   expect(f.spawned).toEqual([])
   expect(f.holds[0]?.aborted).toBe(false)
   await f.service.dismiss(shown.id)

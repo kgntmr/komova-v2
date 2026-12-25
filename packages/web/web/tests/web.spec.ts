@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import WebRuntime, {
   WebError,
   type WebFetchProvider,
@@ -7,7 +7,7 @@ import WebRuntime, {
   type WebSearchProvider,
   type WebSearchRequest,
   type WebSearchResult,
-} from '@deepseek-ai/dsh-web'
+} from '@komova/kmv-web'
 
 /** A scripted search provider for contract tests. */
 function makeSearchProvider(
@@ -81,7 +81,7 @@ describe('WebRuntime provider listing', () => {
     expect(web.listProviders()).toEqual({ search: [], fetch: [] })
     web.registerSearchProvider({ ...makeSearchProvider('b', available, () => Promise.resolve(searchResult('b'))), title: 'B search' })
     const disposeA = web.registerSearchProvider(makeSearchProvider('a', unavailable, () => Promise.resolve(searchResult('a'))))
-    const description = { en: 'Fetches from this machine.', zh: '本机获取' }
+    const description = { en: 'Fetches from this machine.' }
     web.registerFetchProvider({ ...makeFetchProvider('http', available, fetchResult('http')), title: 'Direct fetch', description })
     expect(web.listProviders()).toEqual({
       search: [{ id: 'b', title: 'B search' }, { id: 'a' }],
@@ -209,7 +209,7 @@ describe('WebRuntime execution resolution', () => {
       return web
     }
 
-    it.each(['deepseek-official', 'deepseek-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
+    it.each(['deepseek-official', 'komova-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
       const web = await mountDeepSeek()
       await expect(web.search({ query: 'q', llmProvider })).resolves.toMatchObject({ content: 'messages' })
     })
@@ -239,6 +239,52 @@ describe('WebRuntime execution resolution', () => {
       web.registerSearchProvider(makeSearchProvider('exa', available, () => Promise.resolve(searchResult('exa'))))
       await expect(web.search({ query: 'q', llmProvider: 'deepseek-official' })).rejects.toThrow(expect.objectContaining({ code: 'WEB_PROVIDER_AMBIGUOUS' }))
       await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'api' })
+    })
+  })
+
+  describe('with Brave Search registered and none configured', () => {
+    /** Mount the seam with Brave Search, answering `ready`, beside both DeepSeek search providers. */
+    async function mountBrave(ready: boolean, config: Parameters<typeof mountWeb>[0] = {}): Promise<WebRuntime> {
+      const { web } = await mountWeb(config)
+      for (const id of ['deepseek-search-api', 'deepseek-official']) {
+        web.registerSearchProvider(makeSearchProvider(id, available, () => Promise.resolve(searchResult(id))))
+      }
+      web.registerSearchProvider({
+        ...makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))), ready: () => Promise.resolve(ready),
+      })
+      return web
+    }
+
+    it.each([undefined, 'openai', 'deepseek-official'])('runs Brave Search on the %s route while its key is configured', async (llmProvider) => {
+      const web = await mountBrave(true)
+      await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } })).resolves.toMatchObject({ content: 'brave' })
+    })
+
+    it('runs a preferred provider that does not report readiness', async () => {
+      const { web } = await mountWeb()
+      web.registerSearchProvider(makeSearchProvider('deepseek-search-api', available, () => Promise.resolve(searchResult('deepseek'))))
+      web.registerSearchProvider(makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))))
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'brave' })
+    })
+
+    it('follows the DeepSeek route rules while Brave Search has no key', async () => {
+      const web = await mountBrave(false)
+      await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'deepseek-search-api' })
+      await expect(web.search({ query: 'q', llmProvider: 'deepseek-official' })).resolves.toMatchObject({ content: 'deepseek-official' })
+    })
+
+    it('leaves a configured provider in charge', async () => {
+      const web = await mountBrave(true, { searchProvider: 'deepseek-search-api' })
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'deepseek-search-api' })
+    })
+
+    it('selects an unready Brave Search only when nothing else is usable', async () => {
+      const { web } = await mountWeb()
+      web.registerSearchProvider({
+        ...makeSearchProvider('brave-search', available, () => Promise.resolve(searchResult('brave'))), ready: () => Promise.resolve(false),
+      })
+      await expect(web.searchReady('openai')).resolves.toBe(false)
+      await expect(web.search({ query: 'q' })).resolves.toMatchObject({ content: 'brave' })
     })
   })
 
@@ -422,7 +468,7 @@ describe('WebRuntime fetch readiness', () => {
 })
 
 describe('WebError', () => {
-  it('is a HarnessError carrying its code', () => {
+  it('is a KomovaError carrying its code', () => {
     const error = new WebError('boom', 'WEB_INVALID_URL')
     expect(error.code).toBe('WEB_INVALID_URL')
     expect(error.name).toBe('WebError')

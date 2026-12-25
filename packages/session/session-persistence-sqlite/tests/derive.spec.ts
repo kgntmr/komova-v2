@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createToolResultMessage } from '@komova/kmv-llm'
+import type { ToolCallId } from '@komova/kmv-llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
 import { DerivedTables } from '../src/derive.ts'
 import type { DerivableEvent, Derivation, DerivationFailure } from '../src/derive.ts'
 import { SqliteSessionPersistence } from '../src/persistence.ts'
@@ -42,7 +42,7 @@ const titleOf = (event: DerivableEvent): string => {
 }
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-derive-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'kmv-sqlite-derive-')), path = join(root, 'sessions.sqlite')
   const stores = [sqliteLogs(path, root, overrides)]
   const inspect = new DatabaseSync(path)
   onTestFinished(async () => {
@@ -509,7 +509,7 @@ describe('rebuilding', () => {
 
 describe('provider reports', () => {
   async function provider(root?: string) {
-    const directory = root ?? await mkdtemp(join(tmpdir(), 'dsh-sqlite-derive-provider-'))
+    const directory = root ?? await mkdtemp(join(tmpdir(), 'kmv-sqlite-derive-provider-'))
     const ctx = new Context()
     if (root === undefined) onTestFinished(() => rm(directory, { recursive: true, force: true }))
     onTestFinished(() => ctx.fiber.dispose())

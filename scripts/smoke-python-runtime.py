@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Literal
 
 if TYPE_CHECKING:
-    from deepseek_harness import Notification, RunResult
+    from komova import Notification, RunResult
 
 
 EXPECTED_TEXT = "runtime smoke ok"
@@ -44,17 +44,17 @@ FS_SEARCH_TEXT = "filesystem search smoke ok"
 FS_SEARCH_MARKER = "PACKAGED_FS_SEARCH_OK"
 MCP_PROMPT = "Exercise the packaged MCP client with one external stdio server."
 MCP_TEXT = "MCP client smoke ok"
-PROFILE_PLUGIN_PROMPT = "Verify the Python-installed dsh profile plugin."
+PROFILE_PLUGIN_PROMPT = "Verify the Python-installed kmv profile plugin."
 PROFILE_PLUGIN_TEXT = "profile plugin smoke ok"
-PROFILE_PLUGIN_MARKER = "PYTHON_INSTALLED_DSH_PROFILE_PLUGIN"
+PROFILE_PLUGIN_MARKER = "PYTHON_INSTALLED_KMV_PROFILE_PLUGIN"
 PLUGIN_INSTALL_PROMPT = "Install SDK bundle: "
 AUTHORING_PROMPT = "Query the packaged Python environment for Office authoring."
 IS_WINDOWS = sys.platform == "win32"
 MINIMAL_SHELL_TOOL = "pwsh" if IS_WINDOWS else "bash"
 MINIMAL_SHELL_COMMAND = (
-    "$global:dshSdkCounter = [int]$global:dshSdkCounter + 1; "
-    'Write-Output "COUNT=$global:dshSdkCounter CWD=$((Get-Location).Path)"; '
-    "if ($global:dshSdkCounter -eq 1) { Set-Location $env:TEMP }"
+    "$global:kmvSdkCounter = [int]$global:kmvSdkCounter + 1; "
+    'Write-Output "COUNT=$global:kmvSdkCounter CWD=$((Get-Location).Path)"; '
+    "if ($global:kmvSdkCounter -eq 1) { Set-Location $env:TEMP }"
     if IS_WINDOWS
     else (
         "counter=$(( ${counter:-0} + 1 )); export counter; "
@@ -239,7 +239,7 @@ def write_profile_patch(
     sessions: Path,
     patches: list[dict[str, object]],
 ) -> Path:
-    """Write one JSON-form dsh profile patch with deterministic persistence."""
+    """Write one JSON-form kmv profile patch with deterministic persistence."""
     path = root / name
     path.write_text(json.dumps([
         {
@@ -277,7 +277,7 @@ def write_advanced_profile_patch(
             },
         },
         {"insert": [
-            {"id": "ptc-runtime", "name": "@deepseek-ai/dsh-ptc-runtime-node"},
+            {"id": "ptc-runtime", "name": "@komova/kmv-ptc-runtime-node"},
         ]},
     ])
 
@@ -287,7 +287,7 @@ def write_mcp_patch(root: Path, sessions: Path, server_script: Path) -> Path:
     return write_profile_patch(root, "mcp.patch.yml", sessions, [{
         "insert": [{
             "id": "mcp-fixture",
-            "name": "@deepseek-ai/dsh-mcp-client",
+            "name": "@komova/kmv-mcp-client",
             "config": {
                 "serverName": "fixture",
                 "transport": "stdio",
@@ -485,7 +485,7 @@ def completion_chunks(body: dict[str, object]) -> list[dict[str, object]]:
     if prompt == "check missing plugin package manager":
         assert_advertised_tool(body, "plugin_manager")
         return tool_call_chunks("python-plugin-install", "plugin_manager", {
-            "action": "install_bundle", "target": "@deepseek-ai/dsh-subagent-codex",
+            "action": "install_bundle", "target": "@komova/kmv-subagent-codex",
         })
     if prompt == SNAPSHOT_DIRECT_CHILD_PROMPT:
         return text_chunks("DIRECT_CHILD_OK")
@@ -861,15 +861,15 @@ def main() -> None:
     # Child processes that sample their own time zone inherit the snapshot zone.
     os.environ["TZ"] = SNAPSHOT_TIME_ZONE
     # Loopback snapshot fixtures exercise the default model endpoint restriction.
-    os.environ.pop("DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS", None)
+    os.environ.pop("KMV_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS", None)
     with MockModel() as model:
         if args.scenario == "sdk-cua-skill" or (args.scenario == "all" and sys.platform in {"darwin", "win32"}):
             smoke_cua_skill(model.url, args.exe)
         if args.scenario == "sdk-plugin-manager":
             assert args.exe is not None
-            with tempfile.TemporaryDirectory(prefix="dsh-sdk-plugin-cache-") as cache:
+            with tempfile.TemporaryDirectory(prefix="kmv-sdk-plugin-cache-") as cache:
                 subprocess.run([str(args.exe.resolve())], check=True, capture_output=True, text=True,
-                               env={**os.environ, "DSH_RESOURCE_CACHE": cache, "DSH_RUNTIME_DOWNLOAD": "primary"})
+                               env={**os.environ, "KMV_RESOURCE_CACHE": cache, "KMV_RUNTIME_DOWNLOAD": "primary"})
                 smoke_sdk_plugin_manager(model.url, args.exe.resolve(), Path(cache))
         if args.scenario in {"all", "sdk-authoring"}:
             assert args.exe is not None
@@ -918,25 +918,25 @@ def main() -> None:
 
 def smoke_cua_skill(base_url: str, executable: Path | None) -> None:
     """Check the first model-visible catalog and the complete skill tool result in the native SDK build."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     platform = {"darwin": "macos", "win32": "windows"}[sys.platform]
     asset = Path(__file__).resolve().parents[1] / "packages/computer-use/cua/assets/computer-use.md"
-    with tempfile.TemporaryDirectory(prefix="dsh-cua-skill-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-cua-skill-") as temporary:
         root = Path(temporary)
         patch = root / "cua.patch.yml"
         patch.write_text(json.dumps([{"insert": [
-            {"id": "computer-use", "name": "@deepseek-ai/dsh-computer-use"},
-            {"id": "native-cua", "name": f"@deepseek-ai/dsh-cua-{platform}",
+            {"id": "computer-use", "name": "@komova/kmv-computer-use"},
+            {"id": "native-cua", "name": f"@komova/kmv-cua-{platform}",
              "config": {"agentPreset": False, "helperPath": str(root / "unused-helper")}},
         ]}]))
         first = len(MockModelHandler.requests)
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official", model="smoke-model", cwd=str(root),
-            dsh_bin=str(executable.resolve()) if executable else None, dsh_home=str(root / "home"),
+            kmv_bin=str(executable.resolve()) if executable else None, kmv_home=str(root / "home"),
             patches=(str(patch),), api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(CUA_SKILL_PROMPT)
+        ) as komova:
+            result = komova.run(CUA_SKILL_PROMPT)
         assert result.final_response == EXPECTED_TEXT, result.final_response
         before, after = MockModelHandler.requests[first:]
         first_turn = "\n".join(message_text(m["content"]) for m in before["messages"] if m["role"] == "user")
@@ -953,19 +953,19 @@ def smoke_cua_skill(base_url: str, executable: Path | None) -> None:
 def smoke_sdk_authoring(base_url: str, executable: Path, update_snapshots: bool) -> None:
     """Query the bundled Python and switch skills without replacing that environment."""
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-authoring-cache-") as cache_directory:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-authoring-cache-") as cache_directory:
         _smoke_sdk_authoring_cached(base_url, executable, update_snapshots, Path(cache_directory))
 
 
 def _smoke_sdk_authoring_cached(base_url: str, executable: Path, update_snapshots: bool, cache: Path) -> None:
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    cache_environment = {**os.environ, "DSH_RESOURCE_CACHE": str(cache), "DSH_RUNTIME_DOWNLOAD": "primary"}
+    cache_environment = {**os.environ, "KMV_RESOURCE_CACHE": str(cache), "KMV_RUNTIME_DOWNLOAD": "primary"}
     primary = Path(json.loads(subprocess.check_output([str(executable)], encoding="utf-8", env=cache_environment)))
     resources = primary.parent
     manifest = json.loads((primary / "runtime.json").read_text())
     for mode in ("default", "replacement", "disabled"):
-        with tempfile.TemporaryDirectory(prefix="dsh-sdk-authoring-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="kmv-sdk-authoring-") as temporary:
             root = Path(temporary).resolve()
             home = root / "home"
             if mode == "replacement":
@@ -984,14 +984,14 @@ def _smoke_sdk_authoring_cached(base_url: str, executable: Path, update_snapshot
                 patch_rows.append({"id": "skill-office", "disabled": True})
             patch.write_text(json.dumps(patch_rows))
             first = len(MockModelHandler.requests)
-            with DeepSeekHarness(
+            with Komova(
                 provider="deepseek-official", model="smoke-model", cwd=str(root),
-                dsh_bin=str(executable), dsh_home=str(home), patches=(str(patch),),
+                kmv_bin=str(executable), kmv_home=str(home), patches=(str(patch),),
                 api_key="sk-keyless-smoke", base_url=base_url,
-                env={"DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1", "DSH_RESOURCE_CACHE": str(cache)},
+                env={"KMV_PERMISSION_MODE": "danger-full-access", "KMV_TELEMETRY_DISABLED": "1", "KMV_RESOURCE_CACHE": str(cache)},
                 request_timeout_seconds=60,
-            ) as harness:
-                result = harness.run(AUTHORING_PROMPT, session_id="authoring", time_zone=SNAPSHOT_TIME_ZONE)
+            ) as komova:
+                result = komova.run(AUTHORING_PROMPT, session_id="authoring", time_zone=SNAPSHOT_TIME_ZONE)
             assert result.final_response == EXPECTED_TEXT, result.final_response
             requests = MockModelHandler.requests[first:]
             assert len(requests) == 2, requests
@@ -1009,7 +1009,7 @@ def _smoke_sdk_authoring_cached(base_url: str, executable: Path, update_snapshot
             assert Path(dependencies["node"]).is_relative_to(resources), dependencies
             assert Path(dependencies["pnpm"]).is_relative_to(resources), dependencies
             assert dependencies["pythonDistributions"] == manifest["pythonPackages"], dependencies
-            assert not (home / "dsh-runtimes").exists()
+            assert not (home / "kmv-runtimes").exists()
             if mode == "default":
                 subprocess.run([
                     str(python), "-I", "-B", str(Path(__file__).parent / "primary-runtime/smoke.py"),
@@ -1036,15 +1036,15 @@ def _smoke_sdk_authoring_cached(base_url: str, executable: Path, update_snapshot
 
 def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> None:
     """Approve a real local installation with bundled pnpm, then load it after restart."""
-    from deepseek_harness import ApprovalRequestParams, DeepSeekHarness
+    from komova import ApprovalRequestParams, Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-plugin-manager-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-plugin-manager-") as temporary:
         root = Path(temporary).resolve()
         plugin = root / "plugin"
         plugin.mkdir()
         (plugin / "package.json").write_text(json.dumps({
-            "name": "dsh-sdk-managed-fixture", "version": "1.0.0", "type": "module",
-            "exports": "./index.js", "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+            "name": "kmv-sdk-managed-fixture", "version": "1.0.0", "type": "module",
+            "exports": "./index.js", "kmv": {"bundle": {"patch": "./cordis.patch.yml"}},
         }))
         (plugin / "index.js").write_text(
             "export const name = 'sdk-managed-fixture'\n"
@@ -1054,78 +1054,78 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
             "})) }\n"
         )
         (plugin / "cordis.patch.yml").write_text(json.dumps([{
-            "insert": [{"id": "sdk-managed-fixture", "name": "dsh-sdk-managed-fixture"}],
+            "insert": [{"id": "sdk-managed-fixture", "name": "kmv-sdk-managed-fixture"}],
         }]))
         home = root / "home"
-        environment = {"PATH": "", "DSH_RESOURCE_CACHE": str(cache),
-                       "DSH_PERMISSION_MODE": "workspace-write", "DSH_TELEMETRY_DISABLED": "1"}
+        environment = {"PATH": "", "KMV_RESOURCE_CACHE": str(cache),
+                       "KMV_PERMISSION_MODE": "workspace-write", "KMV_TELEMETRY_DISABLED": "1"}
         config = dict(provider="deepseek-official", model="smoke-model", cwd=str(root),
-                      dsh_bin=str(executable), dsh_home=str(home), env=environment,
+                      kmv_bin=str(executable), kmv_home=str(home), env=environment,
                       api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60)
         with ThreadPoolExecutor(max_workers=2) as worker:
-            harness = DeepSeekHarness(**config, approval_requests=True)
+            komova = Komova(**config, approval_requests=True)
             try:
-                harness.start()
+                komova.start()
                 manifest_path = home / "profiles/sdk/package.json"
                 before = manifest_path.read_bytes()
                 for decision, expected in (("rejected", "plugin installation rejected"),
                                            ("allowed-once", "plugin installation saved")):
-                    run = worker.submit(harness.run, PLUGIN_INSTALL_PROMPT + json.dumps(str(plugin)) + "\n",
+                    run = worker.submit(komova.run, PLUGIN_INSTALL_PROMPT + json.dumps(str(plugin)) + "\n",
                                         session_id=decision)
-                    request = worker.submit(harness.client.next_request).result(timeout=60)
+                    request = worker.submit(komova.client.next_request).result(timeout=60)
                     assert request.method == "approval/request", request
                     approval = ApprovalRequestParams.model_validate(request.payload)
                     assert approval.toolName == "plugin_manager", approval
                     assert approval.sessionId == decision, approval
-                    harness.client.respond(request.id, {"outcome": decision})
+                    komova.client.respond(request.id, {"outcome": decision})
                     result = run.result(timeout=60)
                     assert result.final_response == expected, result.final_response
                     if decision == "rejected":
                         assert manifest_path.read_bytes() == before
                 manifest = json.loads(manifest_path.read_text())
-                assert "dsh-sdk-managed-fixture" in manifest["dependencies"], manifest
-                assert "dsh-sdk-managed-fixture" in manifest["dsh"]["profile"]["bundles"], manifest
+                assert "kmv-sdk-managed-fixture" in manifest["dependencies"], manifest
+                assert "kmv-sdk-managed-fixture" in manifest["kmv"]["profile"]["bundles"], manifest
             finally:
-                harness.close()
-        with DeepSeekHarness(**config) as restarted:
+                komova.close()
+        with Komova(**config) as restarted:
             result = restarted.run(PROFILE_PLUGIN_PROMPT, session_id="installed-after-restart")
             assert result.final_response == PROFILE_PLUGIN_TEXT, result.final_response
         example = Path(__file__).resolve().parent.parent / "python/sdk/examples/manage_plugins.py"
         example_home = root / "example-home"
         example_environment = {**os.environ, **environment, "DEEPSEEK_BASE_URL": base_url,
                                "DEEPSEEK_API_KEY": "sk-keyless-smoke"}
-        example_args = [sys.executable, str(example), "--dsh-home", str(example_home),
-                        "--workspace", str(root), "--dsh-bin", str(executable)]
+        example_args = [sys.executable, str(example), "--kmv-home", str(example_home),
+                        "--workspace", str(root), "--kmv-bin", str(executable)]
         for decision, expected in (("n", "plugin installation rejected"), ("y", "plugin installation saved")):
             run = subprocess.run([*example_args, PLUGIN_INSTALL_PROMPT + json.dumps(str(plugin)) + "\n"],
                                  input=decision + "\n", env=example_environment, text=True, capture_output=True, timeout=120)
             assert run.returncode == 0, run.stderr
             assert expected in run.stdout, run.stdout
-        assert "dsh-sdk-managed-fixture" in json.loads((example_home / "profiles/sdk/package.json").read_text())["dependencies"]
+        assert "kmv-sdk-managed-fixture" in json.loads((example_home / "profiles/sdk/package.json").read_text())["dependencies"]
 
 
 def smoke_sdk_office(executable: Path) -> None:
     """Exercise the relocated profile's bundled Office API and shell commands."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     checks_path = Path(__file__).resolve().parent / "fixtures/office-render.py"
     checks = runpy.run_path(checks_path)
-    artifacts = os.environ.get("DSH_OFFICE_TEST_ARTIFACTS")
-    with checks["workspace"](None if artifacts is None else Path(artifacts), prefix="dsh-sdk-office-") as root:
+    artifacts = os.environ.get("KMV_OFFICE_TEST_ARTIFACTS")
+    with checks["workspace"](None if artifacts is None else Path(artifacts), prefix="kmv-sdk-office-") as root:
         relocated = root / executable.name
         stem = executable.name.removesuffix(".exe")
-        resources = executable.with_name(stem.removeprefix("deepseek-harness-sdk-runtime-"))
+        resources = executable.with_name(stem.removeprefix("komova-sdk-runtime-"))
         for source in [*executable.parent.glob(f"{stem}*"), resources]:
             destination = root / source.name
             if source.is_dir():
                 shutil.copytree(source, destination)
             else:
                 shutil.copy2(source, destination)
-        cache_environment = {**os.environ, "DSH_RESOURCE_CACHE": str(root / "cache")}
-        office = Path(json.loads(subprocess.check_output([str(relocated)], encoding="utf-8", env={**cache_environment, "DSH_RUNTIME_DOWNLOAD": "office"})))
+        cache_environment = {**os.environ, "KMV_RESOURCE_CACHE": str(root / "cache")}
+        office = Path(json.loads(subprocess.check_output([str(relocated)], encoding="utf-8", env={**cache_environment, "KMV_RUNTIME_DOWNLOAD": "office"})))
         assert not (office.parent / "primary").exists(), "Office download unexpectedly prepared the authoring environment"
         adapter = office / "node_modules/@deepseek-ai/libreoffice-kit/package.json"
-        native = stem.removeprefix("deepseek-harness-sdk-runtime-").replace("win-", "win32-").replace("macos-", "darwin-")
+        native = stem.removeprefix("komova-sdk-runtime-").replace("win-", "win32-").replace("macos-", "darwin-")
         if native.startswith("linux-"):
             native = f"{native}-glibc"
         declared = json.loads(adapter.read_text(encoding="utf-8")).get("optionalDependencies", {})
@@ -1145,7 +1145,7 @@ def smoke_sdk_office(executable: Path) -> None:
         document = documents["docx"]
 
         environment = {key: value for key, value in os.environ.items()
-                       if not key.startswith("DSH_") and not any(part in key.upper() for part in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
+                       if not key.startswith("KMV_") and not any(part in key.upper() for part in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
         environment.update(PATH="")
         node = office / "node/bin" / ("node.exe" if native.startswith("win32-") else "node")
         cli = adapter.parent / "lib/cli.js"
@@ -1165,16 +1165,16 @@ def smoke_sdk_office(executable: Path) -> None:
             "config": {"input": str(document), "output": str(output), "result": str(result_path),
                        "imageInput": str(documents["pptx"]), "imageOutput": str(root / "node-pptx")},
         }]}]))
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=str(relocated),
-            dsh_home=str(root / f"home-{mode}"),
+            kmv_bin=str(relocated),
+            kmv_home=str(root / f"home-{mode}"),
             patches=(str(patch),),
             api_key="sk-keyless-smoke",
             base_url="http://127.0.0.1:9",
-            env={"DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1", "DSH_RESOURCE_CACHE": str(root / "cache")},
+            env={"KMV_PERMISSION_MODE": "danger-full-access", "KMV_TELEMETRY_DISABLED": "1", "KMV_RESOURCE_CACHE": str(root / "cache")},
             # Startup performs three serial Office operations with 120-second engine deadlines.
             initialize_timeout_seconds=480,
             request_timeout_seconds=480,
@@ -1200,7 +1200,7 @@ def smoke_sdk_office(executable: Path) -> None:
 import sys, zipfile
 from pathlib import Path
 from xml.etree import ElementTree
-from deepseek_harness.office import convert, render_images, recalculate
+from komova.office import convert, render_images, recalculate
 root = Path(sys.argv[1])
 assert convert(root / 'color-blocks.docx', root / 'python.pdf').backend == sys.argv[2]
 rendered = render_images(root / 'python.pdf', root / 'images', pages=[1])
@@ -1209,7 +1209,7 @@ recalculate(root / 'input.xlsx', root / 'calculated.xlsx')
 with zipfile.ZipFile(root / 'calculated.xlsx') as archive:
     sheet = ElementTree.fromstring(archive.read('xl/worksheets/sheet1.xml'))
     assert sheet.find('.//{*}c[@r="A1"]/{*}v').text == '3'
-""", str(root), expected_backend], env={name: value for name, value in cache_environment.items() if name != "DSH_OFFICE_SIDECAR"}, check=True, timeout=180)
+""", str(root), expected_backend], env={name: value for name, value in cache_environment.items() if name != "KMV_OFFICE_SIDECAR"}, check=True, timeout=180)
         assert not (office.parent / "primary").exists(), "Python Office API unexpectedly downloaded authoring resources"
         print(f"smoke-python-runtime: relocated Office {result['backend']} DOCX produced {len(pdf)} PDF bytes")
 
@@ -1220,22 +1220,22 @@ def assert_installed_wheel_environment() -> Path:
         raise AssertionError("installed-wheel smoke must run inside a virtual environment")
     if os.environ.get("PYTHONPATH"):
         raise AssertionError("installed-wheel smoke requires PYTHONPATH to be unset")
-    if os.environ.get("DSH_RUNTIME_MODE"):
-        raise AssertionError("installed-wheel smoke requires DSH_RUNTIME_MODE to be unset")
+    if os.environ.get("KMV_RUNTIME_MODE"):
+        raise AssertionError("installed-wheel smoke requires KMV_RUNTIME_MODE to be unset")
 
     repo_root = Path(__file__).resolve().parent.parent
     cwd = Path.cwd().resolve()
     if cwd.is_relative_to(repo_root):
         raise AssertionError(f"installed-wheel smoke must run outside the repository, got {cwd}")
 
-    sdk_version = importlib.metadata.version("deepseek-harness-sdk")
-    runtime_version = importlib.metadata.version("deepseek-harness-runtime-bin")
+    sdk_version = importlib.metadata.version("komova-sdk")
+    runtime_version = importlib.metadata.version("komova-runtime-bin")
     if sdk_version != runtime_version:
         raise AssertionError(
             f"installed SDK/runtime versions differ: {sdk_version} != {runtime_version}"
         )
-    expected_runtime_requirement = f"deepseek-harness-runtime-bin=={sdk_version}"
-    requirements = importlib.metadata.requires("deepseek-harness-sdk") or []
+    expected_runtime_requirement = f"komova-runtime-bin=={sdk_version}"
+    requirements = importlib.metadata.requires("komova-sdk") or []
     if expected_runtime_requirement not in requirements:
         raise AssertionError(
             f"installed SDK does not require {expected_runtime_requirement}: {requirements}"
@@ -1243,7 +1243,7 @@ def assert_installed_wheel_environment() -> Path:
 
     prefix = Path(sys.prefix).resolve()
     imported: dict[str, Path] = {}
-    for name in ("deepseek_harness", "deepseek_harness_runtime"):
+    for name in ("komova", "komova_runtime"):
         module = importlib.import_module(name)
         module_file = getattr(module, "__file__", None)
         if not isinstance(module_file, str):
@@ -1255,12 +1255,12 @@ def assert_installed_wheel_environment() -> Path:
             raise AssertionError(f"installed module {name} came from the repository checkout: {path}")
         imported[name] = path
 
-    runtime_module = sys.modules["deepseek_harness_runtime"]
+    runtime_module = sys.modules["komova_runtime"]
     executable = runtime_module.bundled_runtime_path().resolve()
-    runtime_package = imported["deepseek_harness_runtime"].parent
+    runtime_package = imported["komova_runtime"].parent
     if not executable.is_relative_to(runtime_package):
         raise AssertionError(f"bundled runtime came from outside the installed runtime wheel: {executable}")
-    runtime_files = importlib.metadata.files("deepseek-harness-runtime-bin") or []
+    runtime_files = importlib.metadata.files("komova-runtime-bin") or []
     if not any(Path(file).name == executable.name for file in runtime_files):
         raise AssertionError(f"runtime executable is absent from installed distribution records: {executable}")
     return executable
@@ -1268,7 +1268,7 @@ def assert_installed_wheel_environment() -> Path:
 
 def smoke_sdk_live() -> None:
     """Run a real-model, tool-using two-turn task through installed wheels."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     api_key = os.environ.get("DEEPSEEK_API_KEY")
     base_url = os.environ.get("DEEPSEEK_BASE_URL")
@@ -1277,10 +1277,10 @@ def smoke_sdk_live() -> None:
     if not base_url:
         raise AssertionError("sdk-live requires an explicit DEEPSEEK_BASE_URL")
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-live-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-live-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         marker = root / "live-api-marker.txt"
         session_id = "installed-wheel-live-api"
         shell_tool = "pwsh" if IS_WINDOWS else "bash"
@@ -1289,20 +1289,20 @@ def smoke_sdk_live() -> None:
             f"content {LIVE_API_SENTINEL}, with no newline or byte-order mark. "
             f"Then reply with exactly {LIVE_API_SENTINEL}.\n{marker}"
         )
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="deepseek-v4-flash",
             cwd=str(root),
-            dsh_home=str(dsh_home),
+            kmv_home=str(kmv_home),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key=api_key,
             base_url=base_url,
             request_timeout_seconds=180,
-        ) as harness:
-            created = harness.run(create_prompt, session_id=session_id)
+        ) as komova:
+            created = komova.run(create_prompt, session_id=session_id)
             assert_live_turn("create", created)
             if not marker.is_file():
                 raise AssertionError(f"create turn did not create {marker}")
@@ -1323,7 +1323,7 @@ def smoke_sdk_live() -> None:
                     "not a claim about the source or receipt contents. "
                     f"Then reply with exactly {LIVE_API_SENTINEL}.\n{receipt}"
                 )
-                verified = harness.run(verify_prompt, session_id=session_id)
+                verified = komova.run(verify_prompt, session_id=session_id)
                 assert_live_turn("verify", verified)
                 if not receipt.is_file():
                     raise AssertionError(f"verify turn did not create receipt {receipt}")
@@ -1380,26 +1380,26 @@ def safe_turn_end(value: object) -> object:
 
 
 def smoke_sdk_default(base_url: str) -> None:
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-default-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-default-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
-        with DeepSeekHarness(
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_home=str(dsh_home),
+            kmv_home=str(kmv_home),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run("reply with the smoke text", session_id="default-smoke")
+        ) as komova:
+            result = komova.run("reply with the smoke text", session_id="default-smoke")
         assert result.final_response == EXPECTED_TEXT, (
             f"final={result.final_response!r} finish={result.finish_reason!r} "
             f"events={[event.get('type') for event in result.events]!r} "
@@ -1407,47 +1407,47 @@ def smoke_sdk_default(base_url: str) -> None:
         )
         assert_zstd_session_log(sessions)
         # The installed runtime starts with an empty PATH; no checkout or global pnpm can satisfy the tool.
-        before = (dsh_home / "profiles/sdk/package.json").read_bytes()
-        with DeepSeekHarness(
-            provider="deepseek-official", model="smoke-model", cwd=str(root), dsh_home=str(dsh_home),
-            env={"DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1", "PATH": "",
-                 "DSH_PRIMARY_RUNTIME": "", "DSH_RESOURCE_CACHE": str(root / "empty-resource-cache")},
+        before = (kmv_home / "profiles/sdk/package.json").read_bytes()
+        with Komova(
+            provider="deepseek-official", model="smoke-model", cwd=str(root), kmv_home=str(kmv_home),
+            env={"KMV_PERMISSION_MODE": "danger-full-access", "KMV_TELEMETRY_DISABLED": "1", "PATH": "",
+                 "KMV_PRIMARY_RUNTIME": "", "KMV_RESOURCE_CACHE": str(root / "empty-resource-cache")},
             api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
-        ) as harness:
-            package_result = harness.run("check missing plugin package manager", session_id="missing-pnpm")
+        ) as komova:
+            package_result = komova.run("check missing plugin package manager", session_id="missing-pnpm")
         assert package_result.final_response == EXPECTED_TEXT, package_result.final_response
-        assert (dsh_home / "profiles/sdk/package.json").read_bytes() == before
+        assert (kmv_home / "profiles/sdk/package.json").read_bytes() == before
 
 
 def smoke_sdk_custom(base_url: str, executable: Path) -> None:
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     cases: tuple[tuple[Literal["native", "ptc"], str, str], ...] = (
         ("native", "reply with the smoke text", EXPECTED_TEXT),
         ("ptc", CODE_PROMPT, CODE_WORKER_TEXT),
     )
     for mode, prompt, expected in cases:
-        with tempfile.TemporaryDirectory(prefix=f"dsh-sdk-custom-{mode}-") as temporary:
+        with tempfile.TemporaryDirectory(prefix=f"kmv-sdk-custom-{mode}-") as temporary:
             root = Path(temporary).resolve()
-            dsh_home = root / "home"
-            sessions = dsh_home / "sessions"
+            kmv_home = root / "home"
+            sessions = kmv_home / "sessions"
             patch = write_advanced_profile_patch(root, "custom.patch.yml", sessions, mode)
-            with DeepSeekHarness(
+            with Komova(
                 provider="deepseek-official",
                 model="smoke-model",
                 cwd=str(root),
-                dsh_bin=str(executable),
-                dsh_home=str(dsh_home),
+                kmv_bin=str(executable),
+                kmv_home=str(kmv_home),
                 patches=(str(patch),),
                 env={
-                    "DSH_PERMISSION_MODE": "danger-full-access",
-                    "DSH_TELEMETRY_DISABLED": "1",
+                    "KMV_PERMISSION_MODE": "danger-full-access",
+                    "KMV_TELEMETRY_DISABLED": "1",
                 },
                 api_key="sk-keyless-smoke",
                 base_url=base_url,
                 request_timeout_seconds=60,
-            ) as harness:
-                result = harness.run(prompt, session_id=f"custom-{mode}")
+            ) as komova:
+                result = komova.run(prompt, session_id=f"custom-{mode}")
                 assert result.final_response == expected, result.final_response
             assert_session_log(sessions, root, expected)
 
@@ -1456,14 +1456,14 @@ def smoke_sdk_minimal(
     base_url: str, executable: Path, update_snapshots: bool, *, in_history: bool = False,
 ) -> None:
     """Exercise the shipped standalone minimal profile through the packaged executable."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     # One mock model serves every scenario of a run, so the snapshot takes this turn's slice.
     first_request = len(MockModelHandler.requests)
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-minimal-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-minimal-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patches = ()
         if in_history:
             patch = root / "in-history.patch.yml"
@@ -1477,19 +1477,19 @@ def smoke_sdk_minimal(
                 }]},
             ]))
             patches = (str(patch),)
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
+            kmv_bin=str(executable),
+            kmv_home=str(kmv_home),
             profile="sdk-minimal",
             patches=patches,
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(MINIMAL_PROMPT, session_id="minimal-agent-smoke", time_zone=SNAPSHOT_TIME_ZONE)
+        ) as komova:
+            result = komova.run(MINIMAL_PROMPT, session_id="minimal-agent-smoke", time_zone=SNAPSHOT_TIME_ZONE)
 
         event_text = json.dumps(result.events)
         if MINIMAL_TEXT not in event_text:
@@ -1512,15 +1512,15 @@ def smoke_sdk_minimal(
 
 def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: bool) -> None:
     """Observe native tool changes through the shipped SDK profile and its durable log."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     first_request = len(MockModelHandler.requests)
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-dynamic-tools-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-dynamic-tools-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
+        kmv_home = root / "home"
         user_home = root / "user-home"
         user_home.mkdir()
-        sessions = dsh_home / "sessions"
+        sessions = kmv_home / "sessions"
         # Own the baseline instruction message instead of inheriting host instructions.
         (root / "AGENTS.md").write_text("Use the tools requested by the user.\n", encoding="utf-8")
         task = root / "dynamic-tool-task.txt"
@@ -1539,19 +1539,19 @@ def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: b
                 "name": (Path(__file__).resolve().parent / "fixtures/python-sdk-dynamic-tools.mjs").as_uri(),
             }]},
         ])
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official", model="smoke-model", cwd=str(root),
-            dsh_bin=str(executable), dsh_home=str(dsh_home), patches=(str(patch),),
+            kmv_bin=str(executable), kmv_home=str(kmv_home), patches=(str(patch),),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access", "KMV_TELEMETRY_DISABLED": "1",
                 "HOME": str(user_home), "USERPROFILE": str(user_home),
-                "DSH_AGENTS_HOME": str(user_home / ".agents"),
+                "KMV_AGENTS_HOME": str(user_home / ".agents"),
                 # Pin the tool baseline independently of optional resources in the host cache.
-                "DSH_PRIMARY_RUNTIME": "",
+                "KMV_PRIMARY_RUNTIME": "",
             },
             api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(DYNAMIC_TOOLS_PROMPT, session_id="dynamic-tools-smoke", time_zone=SNAPSHOT_TIME_ZONE)
+        ) as komova:
+            result = komova.run(DYNAMIC_TOOLS_PROMPT, session_id="dynamic-tools-smoke", time_zone=SNAPSHOT_TIME_ZONE)
         assert result.final_response == DYNAMIC_TOOLS_TEXT, result.final_response
         assert task.read_text(encoding="utf-8") == "Call snapshot_ping once.\n"
         logs = read_session_logs(sessions)
@@ -1566,33 +1566,33 @@ def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: b
 
 def smoke_sdk_fs_search(base_url: str, executable: Path) -> None:
     """Exercise real grep and glob spawns through the packaged executable."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-fs-search-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-fs-search-") as temporary:
         root = Path(temporary).resolve()
         (root / "needle.txt").write_text(f"{FS_SEARCH_MARKER}\n")
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patch = write_profile_patch(root, "fs-search.patch.yml", sessions, [
             {"id": "skill-filesystem", "disabled": True},
             {"id": "tool-fs-search", "config": {"sampleOverCapGlobResults": False}},
         ])
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
+            kmv_bin=str(executable),
+            kmv_home=str(kmv_home),
             patches=(str(patch),),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(FS_SEARCH_PROMPT, session_id="fs-search-smoke")
+        ) as komova:
+            result = komova.run(FS_SEARCH_PROMPT, session_id="fs-search-smoke")
 
         assert result.final_response == FS_SEARCH_TEXT, result.final_response
         assert_session_log(sessions, root, FS_SEARCH_TEXT, FS_SEARCH_MARKER, "needle.txt")
@@ -1600,29 +1600,29 @@ def smoke_sdk_fs_search(base_url: str, executable: Path) -> None:
 
 def smoke_sdk_spawn_node(base_url: str, executable: Path) -> None:
     """A shell command starting with `node` must reach the machine's Node, not the executable."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-spawn-node-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-spawn-node-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patch = write_profile_patch(root, "spawn-node.patch.yml", sessions, [])
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
+            kmv_bin=str(executable),
+            kmv_home=str(kmv_home),
             patches=(str(patch),),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(SPAWN_NODE_PROMPT, session_id="spawn-node-smoke")
+        ) as komova:
+            result = komova.run(SPAWN_NODE_PROMPT, session_id="spawn-node-smoke")
 
         assert result.final_response == SPAWN_NODE_TEXT, result.final_response
         assert_session_log(sessions, root, SPAWN_NODE_TEXT, "PKG_EXECPATH=ABSENT")
@@ -1630,32 +1630,32 @@ def smoke_sdk_spawn_node(base_url: str, executable: Path) -> None:
 
 def smoke_sdk_mcp(base_url: str, executable: Path | None) -> None:
     """Discover and call an external stdio MCP tool through the packaged client."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-mcp-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-mcp-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         server_script = root / "mcp_server.py"
         server_script.write_text(MCP_SERVER_SCRIPT)
         patch = write_mcp_patch(root, sessions, server_script)
         discovery_log = server_script.with_suffix(".log")
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=None if executable is None else str(executable),
-            dsh_home=str(dsh_home),
+            kmv_bin=None if executable is None else str(executable),
+            kmv_home=str(kmv_home),
             patches=(str(patch),),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
-            result = harness.run(MCP_PROMPT, session_id="mcp-smoke")
+        ) as komova:
+            result = komova.run(MCP_PROMPT, session_id="mcp-smoke")
 
         assert result.final_response == MCP_TEXT, result.final_response
         assert discovery_log.read_text().splitlines() == [
@@ -1669,25 +1669,25 @@ def smoke_sdk_mcp(base_url: str, executable: Path | None) -> None:
 
 
 def smoke_sdk_profile_plugin(base_url: str) -> None:
-    """Install an external bundle through Python's dsh command and load it in the SDK."""
-    from deepseek_harness import DeepSeekHarness
+    """Install an external bundle through Python's kmv command and load it in the SDK."""
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-profile-plugin-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-profile-plugin-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
+        kmv_home = root / "home"
         plugin = root / "plugin"
         plugin.mkdir()
         (plugin / "package.json").write_text(json.dumps({
-            "name": "dsh-python-blackbox-plugin",
+            "name": "kmv-python-blackbox-plugin",
             "version": "1.0.0",
             "private": True,
             "type": "module",
             "exports": "./index.js",
-            "peerDependencies": {"@deepseek-ai/cordis": "*"},
-            "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+            "peerDependencies": {"@komova/cordis": "*"},
+            "kmv": {"bundle": {"patch": "./cordis.patch.yml"}},
         }, indent=2))
         (plugin / "index.js").write_text(
-            "import { Context } from '@deepseek-ai/cordis'\n"
+            "import { Context } from '@komova/cordis'\n"
             "export const name = 'python-sdk-blackbox-plugin'\n"
             "export const inject = ['systemPrompt']\n"
             "export function apply(ctx) {\n"
@@ -1700,13 +1700,13 @@ def smoke_sdk_profile_plugin(base_url: str) -> None:
             "}\n"
         )
         (plugin / "cordis.patch.yml").write_text(json.dumps([{
-            "insert": [{"id": "python-sdk-blackbox-plugin", "name": "dsh-python-blackbox-plugin"}],
+            "insert": [{"id": "python-sdk-blackbox-plugin", "name": "kmv-python-blackbox-plugin"}],
         }], indent=2))
 
-        dsh = Path(sysconfig.get_path("scripts")) / ("dsh.exe" if IS_WINDOWS else "dsh")
-        environment = {**os.environ, "DSH_HOME": str(dsh_home)}
+        kmv = Path(sysconfig.get_path("scripts")) / ("kmv.exe" if IS_WINDOWS else "kmv")
+        environment = {**os.environ, "KMV_HOME": str(kmv_home)}
         installed = subprocess.run(
-            [str(dsh), "plugin", "--profile", "sdk", "add", f"file:{plugin}"],
+            [str(kmv), "plugin", "--profile", "sdk", "add", f"file:{plugin}"],
             cwd=root,
             env=environment,
             text=True,
@@ -1715,39 +1715,39 @@ def smoke_sdk_profile_plugin(base_url: str) -> None:
         )
         if installed.returncode != 0:
             raise AssertionError(
-                f"Python-installed dsh could not add the external profile plugin: "
+                f"Python-installed kmv could not add the external profile plugin: "
                 f"returncode={installed.returncode} (0x{installed.returncode & 0xffffffff:08x}) "
                 f"stdout={installed.stdout!r} stderr={installed.stderr!r}"
             )
-        manifest = json.loads((dsh_home / "profiles" / "sdk" / "package.json").read_text())
-        if "dsh-python-blackbox-plugin" not in manifest.get("dependencies", {}):
-            raise AssertionError(f"dsh plugin did not record the external dependency: {manifest}")
-        if "dsh-python-blackbox-plugin" not in manifest["dsh"]["profile"]["bundles"]:
-            raise AssertionError(f"dsh plugin did not activate the external bundle: {manifest}")
+        manifest = json.loads((kmv_home / "profiles" / "sdk" / "package.json").read_text())
+        if "kmv-python-blackbox-plugin" not in manifest.get("dependencies", {}):
+            raise AssertionError(f"kmv plugin did not record the external dependency: {manifest}")
+        if "kmv-python-blackbox-plugin" not in manifest["kmv"]["profile"]["bundles"]:
+            raise AssertionError(f"kmv plugin did not activate the external bundle: {manifest}")
 
-        harness = DeepSeekHarness(
+        komova = Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_home=str(dsh_home),
+            kmv_home=str(kmv_home),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
         )
         try:
-            with harness:
-                result = harness.run(PROFILE_PLUGIN_PROMPT, session_id="profile-plugin-smoke")
+            with komova:
+                result = komova.run(PROFILE_PLUGIN_PROMPT, session_id="profile-plugin-smoke")
         except Exception as error:
             raise AssertionError(
-                f"external profile plugin runtime failed: {harness.client._runtime_diagnostics()}"
+                f"external profile plugin runtime failed: {komova.client._runtime_diagnostics()}"
             ) from error
 
         assert result.final_response == PROFILE_PLUGIN_TEXT, result.final_response
-        assert_zstd_session_log(dsh_home / "sessions")
+        assert_zstd_session_log(kmv_home / "sessions")
 
 
 def smoke_sdk_snapshot(base_url: str, executable: Path, update_snapshots: bool) -> None:
@@ -1760,12 +1760,12 @@ def smoke_sdk_snapshot_mode(
     base_url: str, executable: Path, update_snapshots: bool, mode: Literal["native", "ptc"],
 ) -> None:
     """Drive one supported presentation through the SDK and persistent Session log."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-snapshot-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-snapshot-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patch = write_advanced_profile_patch(root, "snapshot.patch.yml", sessions, mode)
         feedback_patch = write_profile_patch(root, "feedback.patch.yml", sessions, [{"insert": [
             {"id": "snapshot-tool", "name": (
@@ -1780,7 +1780,7 @@ def smoke_sdk_snapshot_mode(
                 "parentSessionId": SNAPSHOT_SESSION_ID, "prompt": SNAPSHOT_DIRECT_CHILD_PROMPT,
                 "callId": "advanced-direct-child",
             }},
-            {"id": "snapshot-message-feedback", "name": "@deepseek-ai/dsh-message-feedback",
+            {"id": "snapshot-message-feedback", "name": "@komova/kmv-message-feedback",
              "config": {"maxNoteBytes": 1024}},
             {"id": "snapshot-feedback-producer", "name": (
                 Path(__file__).resolve().parent.parent / "snapshots/sdk/text-turn/feedback-producer.mjs"
@@ -1793,21 +1793,21 @@ def smoke_sdk_snapshot_mode(
                 "name": str(Path(__file__).resolve().parents[1] / "packages/core/agent-loop/tests/fixtures/serial-created.mjs"),
             }]},
         ])
-        with DeepSeekHarness(
+        with Komova(
             provider="deepseek-official",
             model="smoke-model",
             cwd=str(root),
-            dsh_bin=str(executable),
-            dsh_home=str(dsh_home),
+            kmv_bin=str(executable),
+            kmv_home=str(kmv_home),
             patches=(str(patch), str(feedback_patch), str(creation_patch)),
             env={
-                "DSH_PERMISSION_MODE": "danger-full-access",
-                "DSH_TELEMETRY_DISABLED": "1",
+                "KMV_PERMISSION_MODE": "danger-full-access",
+                "KMV_TELEMETRY_DISABLED": "1",
             },
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
-        ) as harness:
+        ) as komova:
             MockModelHandler.direct_child_finished.clear()
 
             def observe_child(notification: "Notification") -> None:
@@ -1815,12 +1815,12 @@ def smoke_sdk_snapshot_mode(
                         and message_text(notification.payload.get("lastAssistantMessage")) == "DIRECT_CHILD_OK"):
                     MockModelHandler.direct_child_finished.set()
 
-            result = harness.run(
+            result = komova.run(
                 SNAPSHOT_PROMPT, session_id=SNAPSHOT_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE,
                 on_notification=observe_child,
             )
 
-        assert result.final_response == SNAPSHOT_FINAL_TEXT, (result.final_response, harness.client._runtime_diagnostics())
+        assert result.final_response == SNAPSHOT_FINAL_TEXT, (result.final_response, komova.client._runtime_diagnostics())
         jobs = [event for event in result.events if event.get("type") in ("job/registered", "job/settled")]
         assert [event["type"] for event in jobs] == ["job/registered", "job/settled"], jobs
         registered, settled = (event["data"] for event in jobs)
@@ -1892,9 +1892,9 @@ def smoke_sdk_snapshot_mode(
 
 def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
     """Migrate persisted V3 history and reopen the published log in a fresh runtime."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-v3-resume-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-v3-resume-") as temporary:
         root = Path(temporary).resolve()
         sessions = root / "sessions"
         session_id = "v3-resume"
@@ -1920,16 +1920,16 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
         patch = write_profile_patch(root, "v3-resume.patch.yml", sessions, [])
         request_count = len(MockModelHandler.requests)
 
-        def connect() -> DeepSeekHarness:
-            return DeepSeekHarness(
+        def connect() -> Komova:
+            return Komova(
                 provider="deepseek-official", model="smoke-model", cwd=str(root),
-                dsh_bin=str(executable), dsh_home=str(root / "home"), patches=(str(patch),),
-                env={"DSH_TELEMETRY_DISABLED": "1"}, api_key="sk-keyless-smoke", base_url=base_url,
+                kmv_bin=str(executable), kmv_home=str(root / "home"), patches=(str(patch),),
+                env={"KMV_TELEMETRY_DISABLED": "1"}, api_key="sk-keyless-smoke", base_url=base_url,
                 request_timeout_seconds=60,
             )
 
-        with connect() as harness:
-            session = harness.resume_session(session_id)
+        with connect() as komova:
+            session = komova.resume_session(session_id)
             assert session.id == session_id, f"migration resumed {session.id!r}"
         logs = read_session_logs(sessions)
         assert set(logs) == {session_id}, f"unexpected persisted sessions: {list(logs)}"
@@ -1939,8 +1939,8 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
         (published,) = latest_persisted_session_paths(sessions)
         migrated = published.read_bytes()
 
-        with connect() as harness:
-            session = harness.resume_session(session_id)
+        with connect() as komova:
+            session = komova.resume_session(session_id)
             assert session.id == session_id, f"restart resumed {session.id!r}"
         assert published.read_bytes().startswith(migrated), "restart rewrote the published session history"
         assert source.read_bytes() == original, "resuming changed the original V3 log"
@@ -1949,36 +1949,36 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
 
 def smoke_sdk_restart_snapshot(base_url: str, executable: Path, update_snapshots: bool) -> None:
     """Check isolated sessions and explicit history restoration across runtime restarts."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-restart-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-restart-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patch = write_advanced_profile_patch(root, "restart.patch.yml", sessions)
         first_request = len(MockModelHandler.requests)
 
-        def connect(model: str = "smoke-model") -> DeepSeekHarness:
-            return DeepSeekHarness(
+        def connect(model: str = "smoke-model") -> Komova:
+            return Komova(
                 provider="deepseek-official",
                 model=model,
                 cwd=str(root),
-                dsh_bin=str(executable),
-                dsh_home=str(dsh_home),
+                kmv_bin=str(executable),
+                kmv_home=str(kmv_home),
                 patches=(str(patch),),
                 env={
-                    "DSH_PERMISSION_MODE": "danger-full-access",
-                    "DSH_TELEMETRY_DISABLED": "1",
+                    "KMV_PERMISSION_MODE": "danger-full-access",
+                    "KMV_TELEMETRY_DISABLED": "1",
                 },
                 api_key="sk-keyless-smoke",
                 base_url=base_url,
                 request_timeout_seconds=60,
             )
 
-        with connect() as harness:
-            first = harness.run(RESTART_FIRST_PROMPT, session_id=RESTART_FIRST_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
-        with connect() as harness:
-            second = harness.run(RESTART_SECOND_PROMPT, session_id=RESTART_SECOND_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
+        with connect() as komova:
+            first = komova.run(RESTART_FIRST_PROMPT, session_id=RESTART_FIRST_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
+        with connect() as komova:
+            second = komova.run(RESTART_SECOND_PROMPT, session_id=RESTART_SECOND_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
         requests = MockModelHandler.requests[first_request:]
         if len(requests) != 2:
             raise AssertionError(f"restart snapshot expected two model requests: {requests}")
@@ -2010,8 +2010,8 @@ def smoke_sdk_restart_snapshot(base_url: str, executable: Path, update_snapshots
             sessions,
         )
         before_resume = logs[RESTART_FIRST_SESSION_ID]
-        with connect("resumed-smoke-model") as harness:
-            session = harness.resume_session(RESTART_FIRST_SESSION_ID, {"permission_mode": "read-only"})
+        with connect("resumed-smoke-model") as komova:
+            session = komova.resume_session(RESTART_FIRST_SESSION_ID, {"permission_mode": "read-only"})
             if session.id != RESTART_FIRST_SESSION_ID:
                 raise AssertionError(f"resume changed the saved identity: {session.id}")
             if len(MockModelHandler.requests) != first_request + 2:
@@ -2086,13 +2086,13 @@ def smoke_sdk_restart_snapshot(base_url: str, executable: Path, update_snapshots
 
 def smoke_sdk_scheduler_recovery(base_url: str, executable: Path, update_snapshots: bool) -> None:
     """Keep a failed tool turn usable through the real Messages serializer and SDK."""
-    from deepseek_harness import DeepSeekHarness
+    from komova import Komova
 
     first_request = len(MockModelHandler.requests)
-    with tempfile.TemporaryDirectory(prefix="dsh-sdk-scheduler-recovery-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-sdk-scheduler-recovery-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         base_patch = write_advanced_profile_patch(root, "base.patch.yml", sessions)
         patch = write_profile_patch(root, "recovery.patch.yml", sessions, [
             {"id": "tool-todo", "disabled": False},
@@ -2107,18 +2107,18 @@ def smoke_sdk_scheduler_recovery(base_url: str, executable: Path, update_snapsho
             }]},
         ])
 
-        def connect() -> DeepSeekHarness:
-            return DeepSeekHarness(
+        def connect() -> Komova:
+            return Komova(
                 provider="deepseek-official", model="smoke-model", cwd=str(root),
-                dsh_bin=str(executable), dsh_home=str(dsh_home),
+                kmv_bin=str(executable), kmv_home=str(kmv_home),
                 patches=(str(base_patch), str(patch)),
-                env={"DSH_PERMISSION_MODE": "danger-full-access", "DSH_TELEMETRY_DISABLED": "1"},
+                env={"KMV_PERMISSION_MODE": "danger-full-access", "KMV_TELEMETRY_DISABLED": "1"},
                 api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
             )
 
-        with connect() as harness:
-            failed = harness.run(RECOVERY_PROMPT, session_id=RECOVERY_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
-            continued = harness.run(RECOVERY_CONTINUE_PROMPT, session_id=RECOVERY_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
+        with connect() as komova:
+            failed = komova.run(RECOVERY_PROMPT, session_id=RECOVERY_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
+            continued = komova.run(RECOVERY_CONTINUE_PROMPT, session_id=RECOVERY_SESSION_ID, time_zone=SNAPSHOT_TIME_ZONE)
         results = [failed, continued]
         if [result.finish_reason for result in results] != ["error", "completed"]:
             outcomes = [
@@ -2176,16 +2176,16 @@ def smoke_sdk_scheduler_recovery(base_url: str, executable: Path, update_snapsho
 
 
 def smoke_direct(base_url: str, executable: Path) -> None:
-    with tempfile.TemporaryDirectory(prefix="dsh-direct-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-direct-") as temporary:
         root = Path(temporary).resolve()
-        dsh_home = root / "home"
-        sessions = dsh_home / "sessions"
+        kmv_home = root / "home"
+        sessions = kmv_home / "sessions"
         patch = write_profile_patch(root, "direct.patch.yml", sessions, [])
         environment = {
             **os.environ,
-            "DSH_HOME": str(dsh_home),
-            "DSH_PERMISSION_MODE": "danger-full-access",
-            "DSH_TELEMETRY_DISABLED": "1",
+            "KMV_HOME": str(kmv_home),
+            "KMV_PERMISSION_MODE": "danger-full-access",
+            "KMV_TELEMETRY_DISABLED": "1",
             "DEEPSEEK_API_KEY": "sk-keyless-smoke",
             "DEEPSEEK_BASE_URL": base_url,
         }
@@ -2218,18 +2218,18 @@ def smoke_direct(base_url: str, executable: Path) -> None:
 
 def smoke_packaged_runner(executable: Path) -> None:
     """Exercise the private subprocess runner through the single-file entry."""
-    with tempfile.TemporaryDirectory(prefix="dsh-packaged-runner-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kmv-packaged-runner-") as temporary:
         root = Path(temporary).resolve()
         target_script = (
             "import os,sys; "
             "ok = (os.getcwd() == os.environ['PACKAGED_RUNNER_EXPECTED_CWD'] "
-            "and os.environ.get('DSH_SUBPROCESS_RUNNER') == 'target-collision-restored'); "
+            "and os.environ.get('KMV_SUBPROCESS_RUNNER') == 'target-collision-restored'); "
             "sys.exit(7 if ok else 9)"
         )
         if not IS_WINDOWS:
             request_path = root / "launch-request.json"
             target_env = dict(os.environ)
-            target_env["DSH_SUBPROCESS_RUNNER"] = "target-collision-restored"
+            target_env["KMV_SUBPROCESS_RUNNER"] = "target-collision-restored"
             target_env["PACKAGED_RUNNER_EXPECTED_CWD"] = str(root)
             request_path.write_text(
                 json.dumps({"cwd": str(root), "env": target_env}),
@@ -2237,7 +2237,7 @@ def smoke_packaged_runner(executable: Path) -> None:
             )
             request_path.chmod(0o600)
             environment = dict(os.environ)
-            environment["DSH_SUBPROCESS_RUNNER"] = str(request_path)
+            environment["KMV_SUBPROCESS_RUNNER"] = str(request_path)
             result = subprocess.run(
                 [str(executable), "--", sys.executable, "-c", target_script],
                 cwd=root,
@@ -2263,7 +2263,7 @@ def smoke_packaged_runner(executable: Path) -> None:
 const [runtime, target, cwd, targetScript] = process.argv.slice(2)
 const child = spawn(runtime, ['--', target, '-c', targetScript], {
   cwd,
-  env: { ...process.env, DSH_SUBPROCESS_RUNNER: 'windows' },
+  env: { ...process.env, KMV_SUBPROCESS_RUNNER: 'windows' },
   stdio: ['ignore', 'ignore', 'ignore', 'ipc', 'pipe', 'pipe', 'pipe'],
 })
 const messages = []
@@ -2281,7 +2281,7 @@ const result = await new Promise((resolve, reject) => {
       cwd,
       env: {
         ...process.env,
-        DSH_SUBPROCESS_RUNNER: 'target-collision-restored',
+        KMV_SUBPROCESS_RUNNER: 'target-collision-restored',
         PACKAGED_RUNNER_EXPECTED_CWD: cwd,
       },
     }, error => { if (error) reject(error) })

@@ -1,13 +1,13 @@
 /** Shared tool invocation policy, cancellation, and result settlement. @module */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import type { ScopeKey } from '@komova/kmv-scope'
+import { scopeTarget } from '@komova/kmv-scope'
+import type { ContentBlock } from '@komova/kmv-llm'
+import { KomovaError } from '@komova/kmv-llm'
+import { errorMessage } from '@komova/kmv-error'
+import type { UserMessage } from '@komova/kmv-session'
+import type {} from '@komova/kmv-user-approval'
+import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@komova/kmv-util-values'
 import { HostUnsupportedError, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, ToolCompositionError, ToolNotFoundError, ToolOutputError } from './contracts.ts'
 import { APPROVAL_CANCELLED, APPROVAL_ERROR_NAME, APPROVAL_REJECTED, APPROVAL_UNAVAILABLE, type ApprovalErrorCode } from './error-codes.ts'
 import { validateJsonSchemaValue } from './json-schema.ts'
@@ -367,7 +367,7 @@ export class ToolExecutionPipeline {
 
   /**
    * Preserve caller cancellation across signal replacements and drain started bodies. Normalize signal
-   * reasons and unbranded AbortError failures after cancellation. Preserve HarnessError identity and
+   * reasons and unbranded AbortError failures after cancellation. Preserve KomovaError identity and
    * unrelated failures.
    */
   private async dispatchToolBody(exec: MutableToolRunContext): Promise<ToolExecutionResult> {
@@ -406,10 +406,10 @@ export class ToolExecutionPipeline {
    * receive post-execute; pipeline failures are already final. Started bodies
    * drain on cancellation before a successful outcome becomes `ABORTED`. After
    * caller cancellation, a wrapper that throws the caller signal's reason or an
-   * `Error` named `AbortError` without `HarnessError` identity keeps its message,
+   * `Error` named `AbortError` without `KomovaError` identity keeps its message,
    * or the canonical abort message for a messageless reason object, and gains
    * `ABORTED`, or `ABORTED_BEFORE_DISPATCH` when the body never started; a
-   * wrapper's `HarnessError` and other failures stay unchanged.
+   * wrapper's `KomovaError` and other failures stay unchanged.
    * @param exec - the execution returned by this pipeline's prepare stage.
    * @returns whether the result still needs post-execute.
    */
@@ -768,10 +768,10 @@ function materializePresentation<T>(candidate: T): T {
   return deepFreeze(detached)
 }
 
-/** Structured `{ name, code }` for a thrown HarnessError, else undefined. */
+/** Structured `{ name, code }` for a thrown KomovaError, else undefined. */
 function errorInfo(error: unknown): ToolErrorInfo | undefined {
   try {
-    return error instanceof HarnessError ? { name: error.name, code: error.code } : undefined
+    return error instanceof KomovaError ? { name: error.name, code: error.code } : undefined
   } catch {
     return undefined
   }
@@ -816,7 +816,7 @@ function isMessagelessObject(error: unknown): boolean {
 
 /** Mint a same-process correlation token whose identity is its value. */
 function createExecutionToken(): ToolExecutionToken {
-  return Symbol('dsh.tool.execution') as ToolExecutionToken
+  return Symbol('kmv.tool.execution') as ToolExecutionToken
 }
 
 function toolErrorResult(error: unknown, info = errorInfo(error)): ToolExecutionResult {

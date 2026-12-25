@@ -4,32 +4,32 @@
  * later wake after the active turn reaches quiescence. The suite
  * covers every landing window plus signal reset, `whenIdle()` quiescence, and
  * the cause each cancelled turn records.
- * @module dsh-agent-loop/tests/cancel
+ * @module kmv-agent-loop/tests/cancel
  */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage, expandAssistantStream } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createUserMessage, expandAssistantStream } from '@komova/kmv-llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import AgentRegistry, { type Agent, type AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import LlmRuntime from '@komova/kmv-llm'
+import { type SessionId, TurnEndReason } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentCancelCause } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
 function driverDone(agent: Agent): Promise<void> {
   return (agent as Agent & { done: Promise<void> }).done
 }
 
-async function harness(adapter: MockAdapter) {
+async function komova(adapter: MockAdapter) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -75,7 +75,7 @@ describe('Agent.cancel()', () => {
     mutate: (cause: AgentCancelCause) => void,
   ): Promise<{ endings: TurnEndReason[]; errors: unknown[]; requests: number }> {
     const adapter = new MockAdapter([textResponse('next turn')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       const agent = await ctx.agentLoop.create(brandString<SessionId>('cancel-mutated-cause'), { provider: 'mock', model: 'mock' })
       const errors: unknown[] = []
@@ -154,7 +154,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel() on an idle agent with nothing queued is a no-op; the next prompt runs (F2 leak guard)', async () => {
     const adapter = new MockAdapter([textResponse('reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // The loop is parked at the idle wait with nothing queued. A cancel here must
@@ -171,7 +171,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel({ keepInbox: true }) returns work a waking send claimed to the head of next-turn, without waking', async () => {
     const adapter = new MockAdapter([textResponse('preserved reply'), textResponse('wake reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({
@@ -204,7 +204,7 @@ describe('Agent.cancel()', () => {
       textResponse('preserved reply'),
       textResponse('wake reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('keep-after-abort'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'active')
@@ -230,7 +230,7 @@ describe('Agent.cancel()', () => {
       textResponse('first preserved'),
       textResponse('second preserved'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('wake-preserved-order'), { provider: 'mock', model: 'mock' })
 
     // No-op when idle with empty inbox.
@@ -264,7 +264,7 @@ describe('Agent.cancel()', () => {
       textResponse('after abort'),
       textResponse('after maintenance'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('wake-latch-and-dispose'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -304,7 +304,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel({ keepInbox: true }) latches a waking send landing in the abort-to-idle window', async () => {
     const adapter = new MockAdapter(['hang', textResponse('B reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('latch-window'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'active')
@@ -329,7 +329,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel() without keepInbox clears a latched wake alongside the inbox', async () => {
     const adapter = new MockAdapter(['hang', textResponse('C reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('latch-cleared'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'active')
@@ -351,7 +351,7 @@ describe('Agent.cancel()', () => {
 
   it('removing the latched wake before convergence suppresses the replay', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('removed-latched-wake'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'active')
@@ -378,7 +378,7 @@ describe('Agent.cancel()', () => {
     // the abort-to-idle window long after `cancel()` returned: the wake must
     // be latched across the whole window, not just the same-tick case.
     const adapter = new MockAdapter(['hang-slow', textResponse('B reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('slow-convergence'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'A')
@@ -396,7 +396,7 @@ describe('Agent.cancel()', () => {
 
   it('does not latch a wake landing after disposal begins', async () => {
     const adapter = new MockAdapter(['hang-slow', textResponse('late reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('dispose-window-wake'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -417,7 +417,7 @@ describe('Agent.cancel()', () => {
 
   it.each(['before scope cleanup', 'during scope cleanup'])('does not start an idle Agent after disposal begins %s', async (window) => {
     const adapter = new MockAdapter([textResponse('late reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const cleanupStarted = Promise.withResolvers<undefined>()
     const releaseCleanup = Promise.withResolvers<undefined>()
     let disposal: Promise<void> | undefined
@@ -450,7 +450,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel after waking send closes its synchronously opened turn without a step', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'drop me first')
@@ -469,7 +469,7 @@ describe('Agent.cancel()', () => {
 
   it('disposal from the running notification drops queued work before turn start', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('dispose-running-session'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -498,7 +498,7 @@ describe('Agent.cancel()', () => {
 
   it('a whenIdle() waiter registered BEFORE a pre-step cancel resolves (F1 hang guard)', async () => {
     const adapter = new MockAdapter([textResponse('x')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // This waiter cannot rely on a running→idle transition because cancellation
@@ -517,7 +517,7 @@ describe('Agent.cancel()', () => {
 
   it('idle-listener cancellation settles its waiter without cancelling later work', async () => {
     const adapter = new MockAdapter([textResponse('first reply'), textResponse('later reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('idle-listener-cancel'), { provider: 'mock', model: 'mock' })
 
     const replacementRegistered = Promise.withResolvers<undefined>()
@@ -556,7 +556,7 @@ describe('Agent.cancel()', () => {
       textResponse('replacement reply'),
       textResponse('wake reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('idle-listener-post-cancel-send'), { provider: 'mock', model: 'mock' })
 
     const replacementRegistered = Promise.withResolvers<undefined>()
@@ -590,7 +590,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel() mid-step aborts the active turn and drops every queued tail item', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const reasons: TurnEndReason[] = []
@@ -614,7 +614,7 @@ describe('Agent.cancel()', () => {
       toolCallResponse('c1', 'danger', {}),
       textResponse('recovered after cancellation'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     let executions = 0
     ctx.tools.register(defineContentToolFixture({
       name: 'danger',
@@ -666,7 +666,7 @@ describe('Agent.cancel()', () => {
 
   it('a prompt sent AFTER a cancelled turn settles runs normally (marker reset)', async () => {
     const adapter = new MockAdapter(['hang', textResponse('second reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // First turn hangs; cancel it mid-step.
@@ -688,7 +688,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel mid-stream finalizes the streamed prefix onto the surface', async () => {
     const adapter = new MockAdapter(['hang', textResponse('after')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('partial-finalize'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -729,7 +729,7 @@ describe('Agent.cancel()', () => {
       type: 'finish', reason: { kind: 'stop' }, replayState,
     }
     const adapter = new MockAdapter([response])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('terminal-cancel-replay'), {
       provider: 'mock', model: 'mock',
     })
@@ -762,7 +762,7 @@ describe('Agent.cancel()', () => {
         { type: 'usage', usage: { inputTokens: 7, outputTokens: 4 } },
       ],
     }])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('reasoning-finalize'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -788,7 +788,7 @@ describe('Agent.cancel()', () => {
         { type: 'tool-call-delta', index: 1, id: brandString<ToolCallId>('c1'), name: 'read', argumentsDelta: '{"pa' },
       ],
     }])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('tool-call-drop'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -809,10 +809,10 @@ describe('Agent.cancel()', () => {
       { type: 'text-delta', index: 0, text: 'doomed partial' },
       { type: 'finish', reason: { kind: 'error', failure: { message: 'boom', code: 'SERVER_ERROR' } } },
     ]])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('recovery-cancel'), { provider: 'mock', model: 'mock' })
     // Cancellation lands while agent/request-finish is in flight — the window
-    // dsh-llm-retry opens when its backoff waits after appending llm/retry.
+    // kmv-llm-retry opens when its backoff waits after appending llm/retry.
     ctx.on('agent/request-finish', async ({ agent: subject }) => {
       if (subject === agent) subject.cancel({ kind: 'user' })
     })
@@ -836,7 +836,7 @@ describe('Agent.cancel()', () => {
       ],
       textResponse('recovered'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('retry-discards-content'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ reason }, next) => reason.kind === 'error' ? { kind: 'retry' as const } : next())
 
@@ -868,7 +868,7 @@ describe('Agent.cancel()', () => {
       { type: 'block-start', index: 0, blockType: 'text' },
       { type: 'text-delta', index: 0, text: 'partial before failure' },
     ]])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('provider-stream-rejection'), { provider: 'mock', model: 'mock' })
     ctx.on('llm/stream', async function* (_options, next) {
       for await (const chunk of next()) {
@@ -896,7 +896,7 @@ describe('Agent.cancel()', () => {
         { type: 'tool-call-delta', index: 0, id: brandString<ToolCallId>('c1'), name: 'read', argumentsDelta: '{"pa' },
       ],
     }])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('nothing-to-finalize'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -909,7 +909,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel from a synchronous step/start session-event listener drops the step (post-step-start window)', async () => {
     const adapter = new MockAdapter([textResponse('should not stream')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // A step/start session-event listener fires AFTER step/start is appended
@@ -977,7 +977,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel during the stopping window ends the turn aborted and runs no further step', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let steps = 0
@@ -1006,7 +1006,7 @@ describe('Agent.cancel()', () => {
 
   it('cancel from a synchronous agent/status(running) listener drops the turn (window 2)', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // `agent/status` is synchronous, so cancellation can land before the
@@ -1029,7 +1029,7 @@ describe('Agent.cancel()', () => {
 
   it('a running-listener cancellation replays replacement work at convergence', async () => {
     const adapter = new MockAdapter([textResponse('A reply'), textResponse('B reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let replaced = false
@@ -1060,7 +1060,7 @@ describe('Agent.cancel()', () => {
 
   it('a prompt queued during pre-step cancellation replays at convergence', async () => {
     const adapter = new MockAdapter([textResponse('A reply'), textResponse('B reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'A')
@@ -1083,7 +1083,7 @@ describe('Agent.cancel()', () => {
 
   it("cancel clears the turn's steering — it is not re-enqueued as a fresh turn", async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -1115,7 +1115,7 @@ describe('Agent.cancel()', () => {
       textResponse('replacement reply'),
       textResponse('wake reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('abort-observer-replacement'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'original')
@@ -1158,7 +1158,7 @@ describe('Agent.cancel()', () => {
 
   it('keeps the first typed cause for an active turn', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('typed-first-wins'), { provider: 'mock', model: 'mock' })
     const supplied: { kind: 'parent' | 'user' } = { kind: 'parent' }
 
@@ -1180,7 +1180,7 @@ describe('Agent.cancel()', () => {
 
   it('preserves the first user cancellation when lifecycle teardown races it', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('cancel-dispose-race'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1206,7 +1206,7 @@ describe('Agent.cancel()', () => {
     const adapter = new MockAdapter(stage === 'tool'
       ? [toolCallResponse('blocked-tool', 'blocked', {})]
       : [textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>(`cooperative-${stage}`), { provider: 'mock', model: 'mock' })
     const started = Promise.withResolvers<undefined>()
     const blockUntilAbort = async (signal: AbortSignal): Promise<void> => {

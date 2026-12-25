@@ -1,31 +1,31 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId  } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
 import {
   type SessionId,
   type SessionEvent,
   type TurnEndReason,
   type UserMessage,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type PostToolDecision, type PreToolDecision } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+} from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { type PostToolDecision, type PreToolDecision } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 import AgentRegistry, {
   type Agent,
   type PreStepDecision,
   type SessionStartSource,
-} from '@deepseek-ai/dsh-agent'
+} from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'a': { kind: 'a' } & ContextFormed
     'accepted source': { kind: 'accepted source' } & ContextFormed
@@ -45,7 +45,7 @@ declare module '@deepseek-ai/dsh-llm' {
  * external protocol — a native plugin uses the typed decisions directly.
  */
 
-async function harness(adapter: MockAdapter) {
+async function komova(adapter: MockAdapter) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -82,7 +82,7 @@ function events(agent: Agent): readonly SessionEvent[] {
 describe('agent/pre-step', () => {
   it('enter (default via next) records the user/message unchanged', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const seen: string[] = []
@@ -104,7 +104,7 @@ describe('agent/pre-step', () => {
       toolCallResponse('c1', 'echo', { text: 'hi' }),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: 'echo',
@@ -129,7 +129,7 @@ describe('agent/pre-step', () => {
 
   it('publishes frozen input without replacing its identity', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('owned-input'), { provider: 'mock', model: 'mock' })
     const entered = Promise.withResolvers<undefined>()
     const decision = Promise.withResolvers<PreStepDecision>()
@@ -181,7 +181,7 @@ describe('agent/pre-step', () => {
 
   it('enter with content rewrites the prompt before it is recorded', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('agent/pre-step', async ({ messages }): Promise<PreStepDecision> =>
@@ -202,7 +202,7 @@ describe('agent/pre-step', () => {
 
   it('enter with additional messages records separately sourced context in the turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('agent/pre-step', async ({ messages }): Promise<PreStepDecision> =>
@@ -229,7 +229,7 @@ describe('agent/pre-step', () => {
 
   it('does not open another step when a completed turn rewrites pending input to empty', async () => {
     const adapter = new MockAdapter([textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('empty-completed-continuation'), {
       provider: 'mock',
       model: 'mock',
@@ -256,7 +256,7 @@ describe('agent/pre-step', () => {
 
   it('reject closes the claimed prompt turn without a step or model call', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('agent/pre-step', async (): Promise<PreStepDecision> => ({ kind: 'reject' }))
@@ -279,7 +279,7 @@ describe('agent/pre-step', () => {
 
   it('stages inject and steer during pre-step for the entered turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('pre-step-outbox'), { provider: 'mock', model: 'mock' })
     const entered = Promise.withResolvers<undefined>()
     const decision = Promise.withResolvers<PreStepDecision>()
@@ -341,7 +341,7 @@ describe('agent/pre-step', () => {
 
   it('preserves input staged after the blocked batch was claimed', async () => {
     const adapter = new MockAdapter([textResponse('retried')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('blocked-pre-step-outbox'), { provider: 'mock', model: 'mock' })
     const entered = Promise.withResolvers<undefined>()
     const decision = Promise.withResolvers<PreStepDecision>()
@@ -391,7 +391,7 @@ describe('agent/pre-step', () => {
       textResponse('continued'),
       textResponse('wake reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('rejected-pre-step-order'), {
       provider: 'mock',
       model: 'mock',
@@ -446,7 +446,7 @@ describe('agent/pre-step', () => {
 
   it('preserves context-only injection staged after pre-step began', async () => {
     const adapter = new MockAdapter([textResponse('continued')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('rejected-pre-step-context'), { provider: 'mock', model: 'mock' })
     const entered = Promise.withResolvers<undefined>()
     const decision = Promise.withResolvers<PreStepDecision>()
@@ -481,7 +481,7 @@ describe('agent/pre-step', () => {
 
   it('leaves inbox state unchanged when its durable append fails', async () => {
     const adapter = new MockAdapter([])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('rejected-pre-step-append-failure'), {
       provider: 'mock',
       model: 'mock',
@@ -504,7 +504,7 @@ describe('agent/pre-step', () => {
       textResponse('safe reply'),
       textResponse('wake reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     ctx.on('agent/pre-step', async ({ messages }, next): Promise<PreStepDecision> => {
@@ -540,7 +540,7 @@ describe('agent/pre-step', () => {
 
   it('a throwing pre-step listener reports the driver error and retains adjacent work', async () => {
     const adapter = new MockAdapter([textResponse('after')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let threw = false
@@ -582,7 +582,7 @@ describe('agent/pre-step', () => {
 describe('agent/created', () => {
   it('fires once with source "startup" for a fresh create, before the first turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
 
     const sources: SessionStartSource[] = []
     ctx.on('agent/created', ({ source }) => void sources.push(source))
@@ -598,7 +598,7 @@ describe('agent/created', () => {
 
   it('a creation listener can inject context the first request sees', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
 
     ctx.on('agent/created', ({ agent }) => {
       agent.inject(createUserMessage({ content: [{ type: 'text', text: 'session preamble' }], source: { kind: 'test' } }))
@@ -617,7 +617,7 @@ describe('agent/created', () => {
 
   it('a throwing creation listener rolls back the agent before its first turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
 
     const reason = new Error('creation hook broke')
     ctx.on('agent/created', () => { throw reason })
@@ -641,7 +641,7 @@ describe('tool additionalContexts buffering across a step', () => {
       { type: 'finish' as const, reason: { kind: 'tool-calls' as const } },
     ]
     const adapter = new MockAdapter([twoCalls, textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo', description: 'echo', parameters: { text: { type: 'string' } },
       async execute(args) { return [{ type: 'text', text: String(args.text) }] },
@@ -680,7 +680,7 @@ describe('tool additionalContexts buffering across a step', () => {
 
   it('appends multiple contexts deferred by one composite tool after its outer result', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'composite', {}), textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'composite', description: 'composite', parameters: {},
       async execute(_args, exec) {
@@ -713,7 +713,7 @@ describe('tool additionalContexts buffering across a step', () => {
 describe('tools/pre-execute gate (native-plugin permission pattern, end-to-end through the loop)', () => {
   it('deny short-circuits dispatch into an isError result the model sees', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'danger', {}), textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     let ran = false
     ctx.tools.register(defineContentToolFixture({
       name: 'danger', description: 'danger', parameters: {},
@@ -738,7 +738,7 @@ describe('tools/pre-execute gate (native-plugin permission pattern, end-to-end t
 })
 
 describe('worked example: a native hook plugin is just a cordis plugin on the seams', () => {
-  // The whole point of the interception taxonomy: a "native hook" needs no dsh-hook-protocol,
+  // The whole point of the interception taxonomy: a "native hook" needs no kmv-hook-protocol,
   // no external command, no hook/* log — it is an ordinary cordis plugin subscribing to the
   // canonical events and returning typed decisions.
   const NativeGuard = {
@@ -777,7 +777,7 @@ describe('worked example: a native hook plugin is just a cordis plugin on the se
 
   it('all four seams fire for a real allowed turn with a tool call', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'echo', { text: 'hi' }), textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     await ctx.plugin(NativeGuard)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo', description: 'echo', parameters: { text: { type: 'string' } },
@@ -804,7 +804,7 @@ describe('worked example: a native hook plugin is just a cordis plugin on the se
 
   it('the same plugin blocks a destructive prompt inside a no-step turn', async () => {
     const adapter = new MockAdapter([textResponse('should not run')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     await ctx.plugin(NativeGuard)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a2'), { provider: 'mock', model: 'mock' })
 
@@ -820,7 +820,7 @@ describe('worked example: a native hook plugin is just a cordis plugin on the se
 
   it('HMR-safety: disposing the plugin fiber removes all four listeners', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const fiber = await ctx.plugin(NativeGuard)
     await fiber.dispose()
 

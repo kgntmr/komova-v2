@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/connector/upstream-skills/README.md
 /:
-  en: 2901b7fe88b3d1e8
-  zh: 231b9b01a75b317f
-/deepseek-ai-dsh-upstream-skills:
-  en: f3158e9291ae2f3d
-  zh: 58b89910c6fa6980
-/deepseek-ai-dsh-upstream-skills/summary:
-  en: 985af9365ec4f322
-  zh: 62bf184310772f11
-/deepseek-ai-dsh-upstream-skills/table-of-contents:
+  en: 250d2769660b193f
+  zh: 888f5bb1a31fed9a
+/komova-kmv-upstream-skills:
+  en: 3167eaa5c37060f7
+  zh: caea2ca4d08abbe0
+/komova-kmv-upstream-skills/summary:
+  en: 57eb07f7cbe3e716
+  zh: 2eb4bf1a53561908
+/komova-kmv-upstream-skills/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3
-/deepseek-ai-dsh-upstream-skills/use-this-package:
+/komova-kmv-upstream-skills/use-this-package:
   en: 4fb803d56a5f4160
   zh: a0746a984d3cb313
-/deepseek-ai-dsh-upstream-skills/use-this-package/when-to-choose-it:
+/komova-kmv-upstream-skills/use-this-package/when-to-choose-it:
   en: 864a01de5a4ba7aa
   zh: 06db4091df86a934
-/deepseek-ai-dsh-upstream-skills/use-this-package/minimal-configuration:
-  en: 2ac0be96902c0c7c
-  zh: a6412287a1ac4487
-/deepseek-ai-dsh-upstream-skills/use-this-package/register-an-entry-skill:
-  en: 8ba04e0ca076a81e
-  zh: 969b585ff95d302b
-/deepseek-ai-dsh-upstream-skills/use-this-package/kept-files-and-verification:
+/komova-kmv-upstream-skills/use-this-package/minimal-configuration:
+  en: 7832f277e4fdc17d
+  zh: c25ef0fbbdf35b94
+/komova-kmv-upstream-skills/use-this-package/register-an-entry-skill:
+  en: d32093ca5dc3da5c
+  zh: cb73f452b2de14aa
+/komova-kmv-upstream-skills/use-this-package/kept-files-and-verification:
   en: 0633b5470e6b4e6c
   zh: 419916b5b305aa7d
-/deepseek-ai-dsh-upstream-skills/use-this-package/replaced-pins:
-  en: 543da0e2871bec3d
-  zh: ed80c0c59040440b
-/deepseek-ai-dsh-upstream-skills/use-this-package/pinning-a-commit:
+/komova-kmv-upstream-skills/use-this-package/replaced-pins:
+  en: 6fb42a1d0e6b8101
+  zh: e9e582556f5862ec
+/komova-kmv-upstream-skills/use-this-package/pinning-a-commit:
   en: ea5587081cc3b471
   zh: e0993a154ae79dc1
-/deepseek-ai-dsh-upstream-skills/understand-the-implementation:
+/komova-kmv-upstream-skills/understand-the-implementation:
   en: 537457cf313ad305
   zh: 758f4b2ad9dd219c
-/deepseek-ai-dsh-upstream-skills/further-exploration:
-  en: 93efa50f20c1113d
-  zh: 6bc5388f438b0967
-/deepseek-ai-dsh-upstream-skills/model-experience:
-  en: 330d735bd7263f89
-  zh: 26096e961db1acc5
-/deepseek-ai-dsh-upstream-skills/model-experience/kv-cache-effect:
-  en: 2a09699bc1130758
-  zh: 972fc624936c8c2f
-/deepseek-ai-dsh-upstream-skills/known-limitations-and-deferred-work:
-  en: ccfee027aaa0129c
-  zh: 86cb268d538447c5
-/deepseek-ai-dsh-upstream-skills/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-upstream-skills/further-exploration:
+  en: 0b2fabb3ad83036b
+  zh: a6525e9d89a360da
+/komova-kmv-upstream-skills/model-experience:
+  en: 5347844486058cd6
+  zh: 6b6e18dc9f911ba3
+/komova-kmv-upstream-skills/model-experience/kv-cache-effect:
+  en: a422d580313b5865
+  zh: c2cda87dc8520999
+/komova-kmv-upstream-skills/known-limitations-and-deferred-work:
+  en: 0a983697bd05f576
+  zh: 2f84b7c9ed8ea34c
+/komova-kmv-upstream-skills/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-core",
+  "name": "@komova/cordis-plugin-im-core",
   "description": "Core components of Satorijs",
   "version": "5.0.3-alpha.3",
   "type": "module",
@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "vendor/im/core"
   },
   "bugs": {
@@ -31,7 +31,7 @@
     "ecosystem": {
       "name": "im",
       "pattern": [
-        "@deepseek-ai/cordis-plugin-im-*"
+        "@komova/cordis-plugin-im-*"
       ]
     },
     "service": {
@@ -41,18 +41,18 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~"
+    "@komova/cordis-plugin-http": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/satori-element": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@komova/satori-element": "workspace:~",
+    "@komova/cordis": "workspace:~",
+    "@komova/cosmokit": "workspace:~",
     "path-to-regexp": "^8.3.0",
     "path-to-regexp-typed": "^8.0.0",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/schemastery": "workspace:~"
   },
   "publishConfig": {
     "access": "public"

@@ -20,17 +20,17 @@ const profiles = {
   source: {
     count: 89,
     indexes: [0, 1, 4, 5],
-    sha256: '3e8b8455827254d6da59afb803d30f062b9fe1264b4df75ce4c8cd6e742b93dd',
+    sha256: '20b140e324d0cf6ee2ae8562ae72228eb5eaaf6d7d5d1f074c4e26502fb4f749',
   },
   example: {
     count: 88,
     indexes: [0, 1, 2, 4, 5],
-    sha256: 'e2b944c028ef1971302d47b2eb0e95c05e740623c7cbaebb4b1312dbf73bf156',
+    sha256: '8f080c6e127cd5b02b25310af2a86ac0d914e7c89730448b66c4a08f97793b34',
   },
   test: {
     count: 84,
     indexes: [0, 3, 4, 5],
-    sha256: '3a874a5b1079263e001d1870b9a8f9a80a40631948bae72d5effb4958abfc263',
+    sha256: 'f71cf8b3601dcb2e6e503627daaf873fa6241604acb6030985e2733160004f6f',
   },
 } as const satisfies Record<string, Profile>
 

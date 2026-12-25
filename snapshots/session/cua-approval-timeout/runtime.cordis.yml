@@ -16,6 +16,6 @@
 
 - insert:
     - id: ui-cua
-      name: '@deepseek-ai/dsh-cua'
+      name: '@komova/kmv-cua'
     - id: cua-unattended
       name: './unattended.mjs'

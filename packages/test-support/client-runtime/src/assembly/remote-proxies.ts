@@ -2,24 +2,24 @@
  * Maps whole-client test calls to scripted Connection endpoints. Match generated clients by converting
  * unary rejections to Gateway failures and passing stream failures through unchanged.
  * @see [Scripting Remote answers and failures](../../README.md#scripting-remote-answers-and-failures)
- * @module @deepseek-ai/dsh-client-test-runtime/src/assembly/remote-proxies
+ * @module @komova/kmv-client-test-runtime/src/assembly/remote-proxies
  */
-import type { Context } from '@deepseek-ai/cordis'
-import { cancelledFailure, carrierFailure } from '@deepseek-ai/dsh-api-gateway/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { RemoteMock } from '@deepseek-ai/dsh-remote-mock'
+import type { Context } from '@komova/cordis'
+import { cancelledFailure, carrierFailure } from '@komova/kmv-api-gateway/client'
+import type { ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type { RemoteMock } from '@komova/kmv-remote-mock'
 import type { ClientPluginModule } from './roster.ts'
 
 /** The assembly row the proxies stand in for; its generated clients exist only in built `lib/`. */
-export const REMOTES_PACKAGE = '@deepseek-ai/dsh-api-remotes'
+export const REMOTES_PACKAGE = '@komova/kmv-api-remotes'
 
 const PREFIX = 'remote:'
 
 /** Namespaces a roster package mounts through its own generated Remote client; a proxy would collide with that mount. */
 const SELF_MOUNTED_NAMESPACES: Readonly<Record<string, string>> = {
-  pluginEvents: '@deepseek-ai/dsh-client-hmr',
-  remoteConnection: '@deepseek-ai/dsh-client-remote-connection',
-  deviceHub: '@deepseek-ai/dsh-device-hub',
+  pluginEvents: '@komova/kmv-client-hmr',
+  remoteConnection: '@komova/kmv-client-remote-connection',
+  deviceHub: '@komova/kmv-device-hub',
 }
 
 /**

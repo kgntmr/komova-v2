@@ -1,23 +1,23 @@
 /**
  * Register a DeepSeek-backed provider in `ctx.web`. It calls the Anthropic-compatible Messages API
- * with native `web_search_20250305`. `ctx.deepseekAuth` releases its credential: a search initiated by
- * a Session whose latest model request used the DeepSeek account route authenticates with the account
+ * with native `web_search_20250305`. `ctx.komovaAuth` releases its credential: a search initiated by
+ * a Session whose latest model request used the Komova account route authenticates with the account
  * sign-in when the search endpoint has the origin of that route's base URL and the account service
  * allows the endpoint; every other search reuses `DEEPSEEK_API_KEY`. The provider
  * does not reuse `DEEPSEEK_BASE_URL`; auxiliary search has its own endpoint configuration. The
  * provider reports itself not ready for a model request whose search would have no credential.
- * @module @deepseek-ai/dsh-web-search-deepseek
+ * @module @komova/kmv-web-search-deepseek
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@komova/cordis'
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-agent'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type { DeepSeekAuthRequest } from '@deepseek-ai/dsh-deepseek-auth'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import type {} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-agent'
+import { credentialRef } from '@komova/kmv-credentials'
+import type { KomovaAuthRequest } from '@komova/kmv-komova-auth'
+import { launchEnvironmentOf } from '@komova/kmv-launch-environment'
+import type {} from '@komova/kmv-session'
+import type {} from '@komova/kmv-web'
 import {
   DeepSeekSearchProvider,
   DEEPSEEK_DEFAULT_API_VERSION,
@@ -43,7 +43,7 @@ export type { DeepSeekSearchLlmRequest, DeepSeekSearchProviderOptions } from './
 export const name = 'web-search-deepseek'
 
 /** The web seam this provider registers into, and the DeepSeek authentication its searches ask for credentials. */
-export const inject = ['web', 'deepseekAuth']
+export const inject = ['web', 'komovaAuth']
 
 const DEFAULT_API_KEY_ENV = 'DEEPSEEK_API_KEY'
 
@@ -87,13 +87,13 @@ const SEARCH_BASE_URL_ENV = 'DEEPSEEK_SEARCH_BASE_URL'
 /** Settings namespace carrying this provider's endpoint, model, and key reference. */
 export const WEB_SEARCH_DEEPSEEK_SETTINGS_NAMESPACE = 'web-search-deepseek'
 
-/** Options for one search, with what the search asks `ctx.deepseekAuth`. */
+/** Options for one search, with what the search asks `ctx.komovaAuth`. */
 type SearchOptions = DeepSeekSearchProviderOptions & {
   /**
    * The request a search to `endpoint` makes for a model request on `route`, or `undefined` when the literal key is
    * the only credential it can send.
    */
-  readonly authRequest: (route: string | undefined, endpoint: string) => DeepSeekAuthRequest | undefined
+  readonly authRequest: (route: string | undefined, endpoint: string) => KomovaAuthRequest | undefined
 }
 
 /**
@@ -114,9 +114,9 @@ function resolveOptions(
   const baseURL = config.baseURL
     ?? launchEnvironmentOf(ctx).get(SEARCH_BASE_URL_ENV)?.value
     ?? DEEPSEEK_DEFAULT_BASE_URL
-  const authRequest = (route: string | undefined, endpoint: string): DeepSeekAuthRequest | undefined => {
+  const authRequest = (route: string | undefined, endpoint: string): KomovaAuthRequest | undefined => {
     // The account sign-in pays only for a conversation on the account route, and only through that route.
-    const accountConversation = ctx.deepseekAuth.routeKind(route) === 'account'
+    const accountConversation = ctx.komovaAuth.routeKind(route) === 'account'
     if (literalApiKey !== undefined && !accountConversation) return undefined
     return {
       consumer: name,
@@ -139,7 +139,7 @@ function resolveOptions(
       // request which called this search, as account sign-out reads it.
       const route = ctx.get('agents')?.currentInitiator()?.session.requestContext()?.provider
       const request = authRequest(route, endpoint)
-      return request === undefined ? undefined : await ctx.deepseekAuth.authorize(request, signal)
+      return request === undefined ? undefined : await ctx.komovaAuth.authorize(request, signal)
     },
     apiKeyEnv: reference,
     baseURL,
@@ -172,7 +172,7 @@ async function searchConfigured(
   ctx: Context, options: SearchOptions, route: string | undefined,
 ): Promise<boolean> {
   const request = options.authRequest(route, `${options.baseURL}/messages`)
-  for (const candidate of request === undefined ? [] : ctx.deepseekAuth.candidates(request)) {
+  for (const candidate of request === undefined ? [] : ctx.komovaAuth.candidates(request)) {
     // The search stops at a route whose settings do not resolve before it reads any credential.
     if ('unresolved' in candidate) return false
     try { if (await candidate.configured()) return true }

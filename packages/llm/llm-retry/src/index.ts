@@ -2,17 +2,17 @@
  * Provider-routed model-request retry policy on the agent loop's request
  * recovery extension point. Each scheduled retry is durable before its cancellable wait.
  *
- * @module @deepseek-ai/dsh-llm-retry
+ * @module @komova/kmv-llm-retry
  */
 
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { z as zod } from 'zod'
-import type { Agent, RequestFinishAction, RequestFinishPayload } from '@deepseek-ai/dsh-agent'
-import type { LlmFailure, ResolvedRetryPolicy } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent, RequestFinishAction, RequestFinishPayload } from '@komova/kmv-agent'
+import type { LlmFailure, ResolvedRetryPolicy } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
 import type { RetryId } from './brand.ts'
 import type { LlmRetryEventData } from './types.ts'
 

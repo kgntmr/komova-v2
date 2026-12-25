@@ -8,13 +8,13 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
-import type { TunnelWorkerEvent } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import TypertGateway from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import { Peer } from '@komova/kmv-client-connection'
+import type { TunnelWorkerEvent } from '@komova/kmv-experimental-liveshare-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { apply } from '../src/host/share-host.ts'
@@ -37,7 +37,7 @@ vi.mock('../src/host/tunnel-worker.ts', () => ({
 
 const actor = { providerId: 'mock', tenantId: 'tenant', subjectId: 'viewer' }
 
-interface Harness {
+interface Komova {
   readonly owner: Peer
   readonly viewer: Peer
   readonly invoke: (peer: Peer, method: string, args: Record<string, unknown>) => Promise<unknown>
@@ -48,7 +48,7 @@ interface Harness {
  * Mount a real Gateway and remote access service over an owner host whose worker is a recorder.
  * @returns Peers and the direct Remote invocation used by both cases.
  */
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const directory = mkdtempSync(join(tmpdir(), 'liveshare-share-remote-'))
   const stateFile = join(directory, 'owner-shares.json')
   const ctx = new Context()
@@ -83,7 +83,7 @@ async function harness(): Promise<Harness> {
   // The Session resource kind's default resolver is registered by the Session Controller, the domain
   // that owns the kind, so these calls decide against that registration and not a stand-in.
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await createSessionTestController(ctx, {
     cwd: process.cwd(),
     defaultModelSelection: () => ({ provider: 'unused', model: 'unused' }),
@@ -107,12 +107,12 @@ async function harness(): Promise<Harness> {
 
 describe('liveshare owner share management over Remote', () => {
   it('serves the owner Peer\u2019s share list', async () => {
-    const { invoke, owner } = await harness()
+    const { invoke, owner } = await komova()
     await expect(invoke(owner, 'list', {})).resolves.toEqual({ shares: [] })
   })
 
   it('refuses every management method to a share viewer Peer without side effects', async () => {
-    const { invoke, owner, viewer, stateFile } = await harness()
+    const { invoke, owner, viewer, stateFile } = await komova()
     const calls: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
       ['list', {}],
       ['create', { request: { sessionId: 'session-1' } }],
@@ -141,7 +141,7 @@ describe('liveshare owner share management over Remote', () => {
   })
 
   it('resolves create\u2019s request Session through the Session default resolver', async () => {
-    const { invoke, viewer } = await harness()
+    const { invoke, viewer } = await komova()
     const decide = vi.spyOn(RemoteAccessService.prototype, 'decide')
     onTestFinished(() => { decide.mockRestore() })
     await expect(invoke(viewer, 'create', { request: { sessionId: 'session-1' } })).rejects.toMatchObject({
@@ -160,7 +160,7 @@ describe('liveshare owner share management over Remote', () => {
   })
 
   it('serves create to the owner Peer without a Gateway resource decision', async () => {
-    const { invoke, owner } = await harness()
+    const { invoke, owner } = await komova()
     const decide = vi.spyOn(RemoteAccessService.prototype, 'decide')
     onTestFinished(() => { decide.mockRestore() })
     // The owner Peer reaches the operation, whose own credential gate refuses this host; no Gateway

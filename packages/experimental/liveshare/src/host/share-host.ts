@@ -2,12 +2,12 @@
 
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remote-access'
+import type {} from '@komova/kmv-api-session-controller'
+import type {} from '@komova/kmv-client-connection'
+import type { SessionId } from '@komova/kmv-session/types'
+import type {} from '@komova/kmv-workspace'
 import {
   loadOwnerState,
   writeOwnerState,
@@ -52,11 +52,11 @@ import { createViewerImageReader } from './viewer-image.ts'
 import { createViewerUploadSink } from './viewer-upload.ts'
 import type { ForkShareState } from './fork-policy.ts'
 import type { ForkToolExecution } from './fork-tool-guard.ts'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
 import {
   identityKeyOf,
   type IdentityActor,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 
 export const name = 'liveshare-share-host'
 export const inject = ['connection']
@@ -684,7 +684,7 @@ export async function apply(ctx: Context, config: Config): Promise<() => Promise
 /**
  * Take this host's claim on the owner state directory.
  *
- * A second host on the same DSH home reads the shares without publishing them: it must not move the
+ * A second host on the same Komova home reads the shares without publishing them: it must not move the
  * holder's Relay registrations, and a share operation there would otherwise run against a state
  * another process is serving.
  * @param dir - Directory that holds the owner state file.
@@ -695,7 +695,7 @@ function takeOwnerStateClaim(dir: string): OwnerHostClaim | undefined {
     return claimOwnerHost(dir)
   } catch (error: unknown) {
     if (!(error instanceof OwnerHostClaimHeldError)) throw error
-    console.warn(`[liveshare] the owner state is held by dsh pid ${String(error.holderPid)}; this instance reads the shares without registering them`)
+    console.warn(`[liveshare] the owner state is held by kmv pid ${String(error.holderPid)}; this instance reads the shares without registering them`)
     return undefined
   }
 }
@@ -713,8 +713,8 @@ function bundleGroupingOf(titles: ReadonlyMap<string, BundleTitleEntry>): Plugin
 }
 
 function defaultOwnerStateFile(): string {
-  const dshHome = nonEmpty(process.env.DSH_HOME) ?? join(homedir(), '.dsh')
-  return join(dshHome, 'liveshare', 'owner-shares.json')
+  const kmvHome = nonEmpty(process.env.KMV_HOME) ?? join(homedir(), '.kmv')
+  return join(kmvHome, 'liveshare', 'owner-shares.json')
 }
 
 function nonEmpty(value: string | undefined): string | undefined {

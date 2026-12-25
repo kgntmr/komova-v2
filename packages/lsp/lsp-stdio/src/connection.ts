@@ -2,13 +2,13 @@
  * Correlates JSON-RPC requests for one language server. Answer configuration reads, refuse workspace edits
  * and close on framing or decoding errors. The owning instance terminates the subprocess.
  * @see [Protocol behavior](../README.md#protocol-behavior)
- * @module @deepseek-ai/dsh-lsp-stdio/connection
+ * @module @komova/kmv-lsp-stdio/connection
  */
 
 import type { Writable } from 'node:stream'
-import { LspError } from '@deepseek-ai/dsh-lsp'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SubprocessHandle, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
+import { LspError } from '@komova/kmv-lsp'
+import { KomovaError } from '@komova/kmv-error'
+import type { SubprocessHandle, SubprocessSpawnSpec } from '@komova/kmv-subprocess'
 import { encodeMessage, MessageDecoder } from './framing.ts'
 
 /** How to launch the server and answer its config requests. */
@@ -63,7 +63,7 @@ const writeConnectionMessage: ConnectionWriter = (stdin, message, done) => {
 /**
  * A live JSON-RPC endpoint bound to one child process. Request and write failures are `LspError`s:
  * `LSP_SERVER_EXITED` when the process exits or its stdin fails, `LSP_SPAWN_FAILED` when the
- * subprocess provider fails to start or run it (a provider `HarnessError` keeps its own identity),
+ * subprocess provider fails to start or run it (a provider `KomovaError` keeps its own identity),
  * `LSP_PROTOCOL_ERROR` or `LSP_MESSAGE_TOO_LARGE` when its stdout breaks framing, and
  * `LSP_SERVER_ERROR` when it answers a request with a JSON-RPC error.
  */
@@ -105,7 +105,7 @@ export class LspConnection {
       },
       graceMs: spec.killGraceMs,
       // The seam merges explicit config entries after its ambient scrub, so a
-      // configured credential or DSH_* fact reaches the child deliberately.
+      // configured credential or KMV_* fact reaches the child deliberately.
       env: spec.env,
     })
     /* v8 ignore start -- 'pipe' dispositions expose both streams by the seam contract; defensive. */
@@ -348,11 +348,11 @@ export class LspConnection {
 }
 
 /**
- * Convert a subprocess `done` rejection to `LSP_SPAWN_FAILED`; a provider `HarnessError` already
+ * Convert a subprocess `done` rejection to `LSP_SPAWN_FAILED`; a provider `KomovaError` already
  * carries the classification and propagates unchanged.
  */
 function spawnFailure(error: unknown): Error {
-  if (error instanceof HarnessError) return error
+  if (error instanceof KomovaError) return error
   return new LspError(`language server process failed: ${asError(error).message}`, 'LSP_SPAWN_FAILED', { cause: error })
 }
 

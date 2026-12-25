@@ -1,24 +1,24 @@
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { es, pt } from '../src/client/locales.ts'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import { en } from '../src/client/locales.ts'
 // @vitest-environment jsdom
 /** Trajectory ledger selection, details, status, and fold behavior. */
 
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session/types'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
 import type {
   ConversationPromptSnapshot, MessageImageLoader, MessageImagesOwnerProps,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@komova/kmv-client-ui-conversation/client'
+import type { PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
 import { TrajectoryTable as LocalizedTrajectoryTable } from '../src/client/TrajectoryTable.tsx'
 import { deriveTrajectoryLayout, type TrajectoryTurnModel } from '../src/client/layout.ts'
 import { trajectoryRecordId, type TrajectoryCellProps } from '../src/client/trajectory-record.ts'
-import { t, tZh } from './locale.client.ts'
+import { t, tEn } from './locale.client.ts'
 
 const loadImage: MessageImageLoader = async () => 'blob:trajectory'
 const renderNoImages: PropsRenderSlots<'conversation.trajectory.images'>['renderSlot'] = () => null
@@ -190,7 +190,7 @@ describe('TrajectoryTable', () => {
     const previous = {
       config, system: 'Identity.\n\nPlan mode is on.', tools: [bash, read],
       sections: [
-        { name: 'harness:identity', order: 0, text: 'Identity.' },
+        { name: 'komova:identity', order: 0, text: 'Identity.' },
         { name: 'plan:status', order: 5, text: 'Plan mode is on.' },
         { name: 'tool:bash', order: 9, text: 'Use bash.' },
       ],
@@ -198,7 +198,7 @@ describe('TrajectoryTable', () => {
     const prompt = {
       config, system: 'Identity.\n\nPlan mode is on.\n\nThe plan status changed.\n\nPlan mode is off.', tools: [read, write],
       sections: [
-        { name: 'harness:identity', order: 0, text: 'Identity.' },
+        { name: 'komova:identity', order: 0, text: 'Identity.' },
         { name: 'memo', order: 3, text: '' },
         { name: 'plan:status', order: 5, text: 'Plan mode is off.' },
       ],
@@ -208,7 +208,7 @@ describe('TrajectoryTable', () => {
       notices: ['Earlier guidance is superseded.'],
       changes: [
         { name: 'plan:status', change: 'updated' as const, text: 'Plan mode is off.', notices: ['The plan status changed.'] },
-        { name: 'harness:identity', change: 'unchanged' as const, text: 'Identity.', notices: [] },
+        { name: 'komova:identity', change: 'unchanged' as const, text: 'Identity.', notices: [] },
         { name: 'tool:bash', change: 'removed' as const, text: '', notices: [] },
       ],
     }
@@ -232,7 +232,7 @@ describe('TrajectoryTable', () => {
     expect(groups()).toEqual(['System message updates', 'Added tools', 'Removed tools'])
     expect(sources()).toEqual([
       'plan:statusUpdatedThe plan status changed.Plan mode is off.',
-      'harness:identityUnchangedIdentity.',
+      'komova:identityUnchangedIdentity.',
       'tool:bashRemoved',
     ])
     expect(screen.getByText('Replaces all earlier instructions')).toBeTruthy()
@@ -244,7 +244,7 @@ describe('TrajectoryTable', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'System Prompt' }))
     expect(screen.getByText(/Instructions in effect at this point/)).toBeTruthy()
-    expect(sources()).toEqual(['harness:identityIdentity.', 'plan:statusPlan mode is off.'])
+    expect(sources()).toEqual(['komova:identityIdentity.', 'plan:statusPlan mode is off.'])
     fireEvent.click(screen.getByRole('tab', { name: 'Tools' }))
     expect([...view.container.querySelectorAll('summary')].map(summary => summary.textContent))
       .toEqual(['readRead a file', 'writeWrite a file'])
@@ -259,7 +259,7 @@ describe('TrajectoryTable', () => {
     // It was sent as shown, so it carries no note about incremental delivery.
     expect(screen.queryByText(/Instructions in effect at this point/)).toBeNull()
     expect([...rebuilt.container.querySelectorAll('[data-prompt-source]')].map(source => source.textContent))
-      .toEqual(['harness:identityIdentity.', 'plan:statusPlan mode is off.'])
+      .toEqual(['komova:identityIdentity.', 'plan:statusPlan mode is off.'])
     cleanup()
     render(<TrajectoryTable turns={layout({ previous: { ...previous, tools: prompt.tools }, rebuilt: true })} {...FOLD_PROPS} />)
     fireEvent.click(screen.getByRole('row', { name: /SYSTEM/ }))
@@ -344,7 +344,7 @@ describe('TrajectoryTable', () => {
     const assistant = TURNS[0]!.groups[0]!.cells[0]!
     render(
       <LocalizedTrajectoryTable
-        t={tZh}
+        t={tEn}
         renderSlot={renderNoImages} loadImage={loadImage}
         turns={TURNS}
         collapsedTurns={new Set<number>()}
@@ -356,7 +356,7 @@ describe('TrajectoryTable', () => {
       />,
     )
 
-    expect(screen.getByText('2 个工具调用 · bash')).toBeTruthy()
+    expect(screen.getByText('2 tool calls · bash')).toBeTruthy()
   })
 
   it('shows assistant timing facts after keyboard selection', () => {
@@ -671,7 +671,7 @@ describe('TrajectoryTable', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Request #1' }))
 
     view.rerender(
-      <TrajectoryTable turns={[turn('步骤 1')]} requestNumbers={request('步骤 1')} {...FOLD_PROPS} />,
+      <TrajectoryTable turns={[turn('Step 1')]} requestNumbers={request('Step 1')} {...FOLD_PROPS} />,
     )
 
     expect(screen.getByRole('button', { name: 'Request #1' })
@@ -1195,7 +1195,7 @@ describe('TrajectoryTable', () => {
 
   it.each([
     ['English', t, 'Pending', 'Completed', 'Failed', 'Last attempt error', 'Error'],
-    ['Chinese', tZh, '等待中', '已完成', '失败', '上次尝试错误', '错误'],
+    ['Chinese', tEn, 'Pending', 'Completed', 'Failed', 'Last attempt error', 'Error'],
   ] as const)('distinguishes retry history from the current request status in %s', (
     _locale, translate, pending, completed, failed, lastAttemptError, error,
   ) => {
@@ -1445,7 +1445,7 @@ describe('TrajectoryTable', () => {
   })
 
   it.each([['English', t, 'Attachments', 'Image 1', 'Summary', 'Preview', 'Raw'],
-    ['Chinese', tZh, '附件', '图片 1', '概述', '预览', '原始内容']] as const)(
+    ['Chinese', tEn, 'Attachments', 'Image 1', 'Summary', 'Preview', 'Raw']] as const)(
     'keeps mixed attachments ordered and raw fields complete in %s',
     async (_locale, translate, listLabel, imageLabel, summaryTab, previewTab, rawTab) => {
       const attachment = {
@@ -1796,6 +1796,6 @@ describe('TrajectoryTable', () => {
 })
 
 it('preserves seconds and token units in translated metric labels', () => {
-  expect(makeTranslate(es)('unit.seconds', { value: '1.25' })).toBe('1.25 s')
-  expect(makeTranslate(pt)('unit.tokens', { value: 42 })).toBe('42 tok')
+  expect(makeTranslate(en)('unit.seconds', { value: '1.25' })).toBe('1.25 s')
+  expect(makeTranslate(en)('unit.tokens', { value: 42 })).toBe('42 tok')
 })

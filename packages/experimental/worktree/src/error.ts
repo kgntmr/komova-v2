@@ -1,6 +1,6 @@
 /** Machine-routable worktree creation, entry, exit, restoration, Session request, and execution-host selection failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Every {@link WorktreeError} code:
@@ -46,7 +46,7 @@ export const WORKTREE_ERROR_CODES = [
 export type WorktreeErrorCode = typeof WORKTREE_ERROR_CODES[number]
 
 /** Worktree failure carrying a stable {@link WorktreeErrorCode}. */
-export class WorktreeError extends HarnessError {
+export class WorktreeError extends KomovaError {
   override readonly code: WorktreeErrorCode
 
   /**

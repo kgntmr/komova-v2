@@ -1,19 +1,19 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, Inbox, InboxState } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { Agent, Inbox, InboxState } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SessionControlController } from '../src/control.ts'
 import type { SessionControlFrame } from '../src/types.ts'
 import {
   createLiveSession,
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+  mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'fixture': { kind: 'fixture' } & ContextFormed
   }
@@ -25,7 +25,7 @@ afterEach(async () => {
   ownedContexts.clear()
 })
 
-async function harness(): Promise<{
+async function komova(): Promise<{
   ctx: Context
   control: SessionControlController
   agent: Agent
@@ -34,7 +34,7 @@ async function harness(): Promise<{
   const ctx = new Context()
   ownedContexts.add(ctx)
   await mountAgentLoopTestDependencies(ctx)
-  const loop = await mountAgentLoopTestHarness(ctx)
+  const loop = await mountAgentLoopTestKomova(ctx)
   const agent = await loop.create(brandString<SessionId>('queue-session'))
   return { ctx, control: new SessionControlController(ctx), agent, inbox: agent.inbox }
 }
@@ -64,7 +64,7 @@ describe('Session control Inbox projection', () => {
   }
 
   it('projects both pending lists in baselines and live replacement frames', async () => {
-    const { control, inbox } = await harness()
+    const { control, inbox } = await komova()
     const queued = message('queued')
     const steering = message('steering')
     const context = message('context', 'plugin')
@@ -102,7 +102,7 @@ describe('Session control Inbox projection', () => {
     const ctx = new Context()
     ownedContexts.add(ctx)
     await mountAgentLoopTestDependencies(ctx)
-    const loop = await mountAgentLoopTestHarness(ctx)
+    const loop = await mountAgentLoopTestKomova(ctx)
     const control = new SessionControlController(ctx)
     const agent = await loop.create(brandString<SessionId>('late-projection-queue'))
     const { inbox } = agent
@@ -130,7 +130,7 @@ describe('Session control Inbox projection', () => {
   })
 
   it('projects inbox state for live and cold sessions', async () => {
-    const { ctx, control, inbox } = await harness()
+    const { ctx, control, inbox } = await komova()
     inbox.append('next-turn', message('queued'))
     const cold = await createLiveSession(ctx, { id: brandString<SessionId>('cold-session') })
 
@@ -147,7 +147,7 @@ describe('Session control Inbox projection', () => {
   })
 
   it('projects the prompt rpcId from a user-rpc source and omits it elsewhere', async () => {
-    const { control, inbox } = await harness()
+    const { control, inbox } = await komova()
     const identified = createUserMessage({
       content: [{ type: 'text', text: 'browser prompt' }],
       source: { kind: 'user', rpcId: 'req-42' as never },
@@ -168,7 +168,7 @@ describe('Session control Inbox projection', () => {
   })
 
   it('publishes Inbox values for sessions without a live Agent', async () => {
-    const { ctx, control } = await harness()
+    const { ctx, control } = await komova()
     const abort = new AbortController()
     const iterator = control.control(abort.signal)[Symbol.asyncIterator]()
     await iterator.next()
@@ -186,7 +186,7 @@ describe('Session control Inbox projection', () => {
   })
 
   it('drops broadcasts after cancellation has ended its queue', async () => {
-    const { control, inbox } = await harness()
+    const { control, inbox } = await komova()
     const abort = new AbortController()
     const iterator = control.control(abort.signal)[Symbol.asyncIterator]()
     await iterator.next()
@@ -200,7 +200,7 @@ describe('Session control Inbox projection', () => {
   })
 
   it('ends active streams on context disposal after flushing buffered frames', async () => {
-    const { ctx, control, inbox } = await harness()
+    const { ctx, control, inbox } = await komova()
     const iterator = control.control(new AbortController().signal)[Symbol.asyncIterator]()
     await iterator.next()
     const first = message('first')

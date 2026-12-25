@@ -1,5 +1,5 @@
 /**
- * Shared harness for the body specs: a real store instance, a real face over a
+ * Shared komova for the body specs: a real store instance, a real face over a
  * scripted paged read, a scripted `useResource`, and the owner props a tab
  * record carries.
  *
@@ -7,21 +7,21 @@
  * read, behind one documented cast, so the specs exercise the components and
  * not the slot runtime.
  */
-import { sessionSnapshot, contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { sessionSnapshot, contextMenuHook } from '@komova/kmv-client-test-runtime'
 import { onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { ResourceRegistry } from '../../resources/src/client/resources.ts'
-import type { PropsRenderFactories, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { PropsRenderFactories, PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
 import type { Mock } from 'vitest'
 import { act } from '@testing-library/react'
 import { createElement, useSyncExternalStore } from 'react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ResourceSnapshot } from '@deepseek-ai/dsh-client-resources/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceFileStat, WorkspaceFileText } from '@deepseek-ai/dsh-api-workspace-files/types'
-import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-store/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-api-remotes/client'
+import type { ResourceSnapshot } from '@komova/kmv-client-resources/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { WorkspaceFileStat, WorkspaceFileText } from '@komova/kmv-api-workspace-files/types'
+import type { SessionSnapshot } from '@komova/kmv-api-session-controller/client'
+import type { SnapshotSelectorHook } from '@komova/kmv-client-store/client'
 import type { TextPreviewProps } from '../src/client/TextPreview.tsx'
 import { textFace } from '../src/client/face.ts'
 import type { TextInjected } from '../src/client/face.ts'
@@ -29,11 +29,11 @@ import type { DocumentFileBytes, ReadDocumentBytes, ReadWorkspaceFilePage, Sessi
 import { createTextStore } from '../src/client/store.ts'
 import type { TextStore } from '../src/client/store.ts'
 import type { DocumentPreviewProps } from '../src/client/document/contract.ts'
-import type { CodeViewerInput } from '@deepseek-ai/dsh-client-ui-code-viewer/client'
-import { CodeViewer } from '@deepseek-ai/dsh-client-ui-code-viewer/src/client/CodeViewer.tsx'
+import type { CodeViewerInput } from '@komova/kmv-client-ui-code-viewer/client'
+import { CodeViewer } from '@komova/kmv-client-ui-code-viewer/src/client/CodeViewer.tsx'
 import { TextBody } from '../src/client/text/TextBody.tsx'
 import { textBodyDefinition } from '../src/client/text/index.ts'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { TabId } from '@komova/kmv-client-ui-dockkit/client'
 
 type BodySlot = PropsRenderSlots<'sidebar.right.tab.document'>['renderSlot']
 
@@ -75,7 +75,7 @@ export const ROOT = '/host/project'
 export const PATH = 'work/notes.md'
 export const ABSOLUTE_PATH = `${ROOT}/work/notes.md`
 /** The tab's address: the file under this session's scope. */
-export const ADDRESS = 'dsh-resource://file/session/s-1/work/notes.md'
+export const ADDRESS = 'kmv-resource://file/session/s-1/work/notes.md'
 /** What the address names, as the face receives it. */
 export const FILE: SessionFile = { sessionId: SESSION, path: PATH }
 
@@ -119,8 +119,8 @@ export async function settle(): Promise<void> {
   })
 }
 
-/** What one tab record's harness hands a spec. Named so the helper's declaration stays portable. */
-export interface Harness {
+/** What one tab record's komova hands a spec. Named so the helper's declaration stays portable. */
+export interface Komova {
   /** The live store instance both components read. */
   instance: ReturnType<TextStore['create']>
   /** The face bound to the scripted read. */
@@ -158,17 +158,17 @@ export interface Harness {
 }
 
 /**
- * One tab record's harness.
+ * One tab record's komova.
  * @param script - the page each offset resolves to; an unscripted offset fails `not-found`.
  * @param tabId - owning tab record.
  * @param address - the tab's content address, when a spec needs one other than {@link ADDRESS}.
  * @returns the store, the scripted faces, and a props builder.
  */
-export function harness(
+export function komova(
   script: Record<number, RemoteResult<WorkspaceFileText>> = {},
   tabId = TAB_ID,
   address = ADDRESS,
-): Harness {
+): Komova {
   const instance = createTextStore().create()
   const pages: Record<number, RemoteResult<WorkspaceFileText>> = { ...script }
   const read = vi.fn<ReadWorkspaceFilePage>((_session, _path, offset) =>

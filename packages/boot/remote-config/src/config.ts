@@ -1,9 +1,9 @@
 /** Deployment settings for bounded periodic configuration retrieval. */
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@komova/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 
-/** Public configuration endpoint; deployments may override it. */
-export const CONFIG_ENDPOINT = 'https://harness.deepseek.com/api/v0/config'
+/** Reserved address that never resolves; a deployment that serves configuration sets its own. */
+export const CONFIG_ENDPOINT = 'https://config.komova.invalid/api/v0/config'
 
 /** Request limits and completion-based refresh scheduling. */
 export interface Config {

@@ -3,7 +3,7 @@
  * providers on first consumption, so mutating that collection could switch routes mid-step. Share sign-in
  * state across snapshots and give explicit credential references priority.
  * @see [Understand the implementation](../README.md#understand-the-implementation)
- * @module dsh-llm-pi-ai/adapter
+ * @module kmv-llm-pi-ai/adapter
  */
 
 import type {
@@ -27,7 +27,7 @@ import {
   offloadedImageText,
   requestImageHandleText,
   textOnlyImageText,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 import type {
   GenerateOptions,
   ImageAttachmentAccess,
@@ -40,10 +40,10 @@ import type {
   ResolvedRetryPolicy,
   StreamChunk,
   ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
+} from '@komova/kmv-llm'
+import type { AttachmentStore, ImageAttachmentRef } from '@komova/kmv-attachment'
+import { brandString } from '@komova/kmv-brand'
+import { idleWatchdog, timeoutOf } from '@komova/kmv-timeout'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
 import { resolveImageRequestBudget } from './image-policy.ts'
@@ -103,7 +103,7 @@ export interface PiAiAdapterOptions {
    * TypeError details and non-Error values are replaced with safe guidance.
    * @param request - immutable routing metadata from the prepared call.
    * @param headers - request-owned headers initialized from the profile.
-   * @returns headers to pass to pi-ai after applying Harness attribution.
+   * @returns headers to pass to pi-ai after applying Komova attribution.
    */
   prepareHeaders?: (request: PiAiRequestHeaderContext, headers: Headers) => Headers
   /** Resolve the optional durable attachment service at request time. */
@@ -181,7 +181,7 @@ function impliedReasoningLevel(model: Model<Api>): ModelThinkingLevel | undefine
   return getSupportedThinkingLevels(model).find(level => level === 'off')
 }
 
-/** Validate an explicit Harness/profile effort without invoking pi-ai's clamp. */
+/** Validate an explicit Komova/profile effort without invoking pi-ai's clamp. */
 function resolveReasoningLevel(
   model: Model<Api>,
   effort: ReasoningEffortIdType | ModelThinkingLevel | undefined,

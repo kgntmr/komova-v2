@@ -21,7 +21,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .notice {
@@ -31,7 +31,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   overflow-wrap: anywhere;
 }
 
@@ -43,7 +43,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The geometry of the Plugins page's Add plugin button. */
@@ -52,7 +52,7 @@
   font-size: 13px;
   line-height: 20px;
   padding: 0 12px;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
 }
 
 .list {
@@ -81,8 +81,8 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-lg);
 }
 
 .main {
@@ -108,13 +108,13 @@
 
 .summary {
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .reason {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   overflow-wrap: anywhere;
 }
 
@@ -122,7 +122,7 @@
   overflow: hidden;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -131,7 +131,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   overflow-wrap: anywhere;
 }
 
@@ -174,7 +174,7 @@
   align-items: center;
   gap: 12px;
   padding-top: 12px;
-  border-top: 0.5px solid var(--dsw-alias-border-l3);
+  border-top: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .footerEnd {
@@ -211,15 +211,15 @@
 
 /* The Plugins page's Uninstall colors. The outline variant takes its stroke and its hover background from the two custom properties. */
 .danger {
-  color: var(--dsw-alias-state-error-primary);
-  --dsh-button-outline-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);
-  --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
+  color: var(--kmw-alias-state-error-primary);
+  --kmv-button-outline-color: color-mix(in srgb, var(--kmw-alias-state-error-primary) 30%, transparent);
+  --kmw-alias-interactive-bg-hover: color-mix(in srgb, var(--kmw-alias-state-error-primary) 8%, transparent);
 }
 
 /* The removal confirmation fills with the error color, as the Plugins page's uninstall confirmation does. */
 .dangerButton {
-  --dsw-alias-button-primary-fill: var(--dsw-alias-state-error-primary);
-  --dsw-alias-button-primary-hover: var(--dsw-alias-state-error-primary);
+  --kmw-alias-button-primary-fill: var(--kmw-alias-state-error-primary);
+  --kmw-alias-button-primary-hover: var(--kmw-alias-state-error-primary);
 }
 
 .form {
@@ -241,7 +241,7 @@
 .label {
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .rows {
@@ -278,8 +278,8 @@
   height: 32px;
   font-size: 13px;
   line-height: 20px;
-  border: 1px dashed var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
+  border: 1px dashed var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-md);
 }
 
 .problems {
@@ -287,5 +287,5 @@
   padding-left: 18px;
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }

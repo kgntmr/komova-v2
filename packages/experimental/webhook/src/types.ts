@@ -1,7 +1,7 @@
 /** Provider-neutral webhook deliveries, rules, and Session requests. */
 
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { JsonValue } from '@komova/kmv-util-values'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import type { WebhookDeliveryId, WebhookRuleId, WebhookSourceId } from './brand.ts'
 export type { WebhookDeliveryId, WebhookRuleId, WebhookSourceId } from './brand.ts'
 
@@ -78,7 +78,7 @@ export interface WebhookRule<K extends string = string> {
   ): WebhookSessionRequest | null | Promise<WebhookSessionRequest | null>
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     /** Programmatic input admitted from one verified webhook rule. */
     webhook: {

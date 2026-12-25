@@ -1,7 +1,7 @@
 /** Localized text of bot states, platforms, access, answering agents, readiness issues and Remote failures. */
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { StateDotState } from '@komova/kmv-client-ui-primitives/client'
+import { assertNever } from '@komova/kmv-util-values'
+import type { TranslateNS } from '@komova/kmv-client-ui-slots/client'
 import type { ImBotIssueView, ImBotStateView, ImBotView } from '../types.ts'
 import type { ImConnectorKey, NS } from './locales.ts'
 

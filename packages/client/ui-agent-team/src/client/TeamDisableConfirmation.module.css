@@ -12,7 +12,7 @@
 .copy {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 14px;
   line-height: 22px;
 }
@@ -26,6 +26,6 @@
 }
 
 .error {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   overflow-wrap: anywhere;
 }

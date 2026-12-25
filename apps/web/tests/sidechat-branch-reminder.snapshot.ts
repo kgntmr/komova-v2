@@ -3,18 +3,18 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { createUserMessage } from '@komova/kmv-llm'
+import { prepareSessionSnapshotFixtureForComparison } from '@komova/kmv-llm-replay'
+import type { Session } from '@komova/kmv-session'
 import {
   fixtureContext, formatSystemPromptSnapshot, normalizeSessionSnapshots,
   normalizedSystemPrompts, normalizedToolSchemas, parseToolSchemasSnapshot,
   redactSessionSnapshotIds, reconcileCatalogCreationTimes, refreshFixtureReplacements, scrubSessionSnapshot,
   stabilizeFixtureMessageIds, stabilizeRefreshLog, tokenizeSessionFixtureCwd,
-} from '@deepseek-ai/dsh-session-snapshot'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-client-ui-sidechat'
-import type {} from '@deepseek-ai/dsh-goal'
+} from '@komova/kmv-session-snapshot'
+import type {} from '@komova/kmv-api-session-controller'
+import type {} from '@komova/kmv-client-ui-sidechat'
+import type {} from '@komova/kmv-goal'
 import {
   launchWebScaffold, normalizeWebSessionVolatiles, rawSessionLog, readPersistedEvents,
   recordedSessionFixturePath, selectedSessionFixture, webSnapshotMode,
@@ -141,7 +141,7 @@ it.skipIf(MODE === 'record')('admits the read-only sidechat:policy prompt sectio
       expected = reconcileCatalogCreationTimes(redactSessionSnapshotIds(stabilizeFixtureMessageIds(raw.map((log, index) =>
         tokenizeSessionFixtureCwd(scrubSessionSnapshot(stabilizeRefreshLog(
           prepareSessionSnapshotFixtureForComparison(log), expected[index]!, replacements, context,
-        )), scaffold.workspaceCwd).split(scaffold.harnessHome).join('{{harnessHome}}')), expected)), 'preserve-headers')
+        )), scaffold.workspaceCwd).split(scaffold.komovaHome).join('{{komovaHome}}')), expected)), 'preserve-headers')
       await Promise.all([
         ...expected.map((log, index) => writeFile(
           recordedSessionFixturePath(paths[index]!, sessions[index]!.header.version), log,

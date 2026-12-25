@@ -2,21 +2,21 @@
 // plus the shared estimator's pricing branches.
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createMessage, createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, ToolSchema } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionId, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ContextBreakdownProjection } from '@deepseek-ai/dsh-token-meter/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { createMessage, createSystemMessage, createUserMessage } from '@komova/kmv-llm'
+import type { ContentBlock, ToolSchema } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionId, SessionSeq as SessionSeqType } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { ContextBreakdownProjection } from '@komova/kmv-token-meter/client'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 import { contextBreakdownProjectionDefinition } from '../src/breakdown-projection.ts'
 import {
   estimateContent,
@@ -25,7 +25,7 @@ import {
   estimateToolsTokens,
 } from '../src/estimate.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -46,14 +46,14 @@ const TOOLS: ToolSchema[] = [{
 
 const SYSTEM_SOURCE = { kind: 'system-prompt' } as const
 
-async function harness(): Promise<{ ctx: Context; session: Session }> {
+async function komova(): Promise<{ ctx: Context; session: Session }> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(TokenMeter)
-  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('token-breakdown-harness') }) }
+  return { ctx, session: await createLiveSession(ctx, { id: brandString<SessionId>('token-breakdown-komova') }) }
 }
 
 /** The Session's complete log, as a checkpoint replay resumes it. */
@@ -120,12 +120,12 @@ function appendSummaryMeter(ctx: Context, session: Session, start: SessionSeqTyp
 
 describe('contextBreakdown session projection', () => {
   it('serves zeros for an empty log', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     expect(projected(ctx, session)).toEqual({ systemTokens: 0, toolsTokens: 0, messageTokens: 0 })
   })
 
   it('prices the system node and the newest envelope last-wins and pushes no change for a restated envelope', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const systemNode = appendSystem(session, 'You are terse.')
     session.append('request/header', {
       header: { config: CONFIG, tools: TOOLS },
@@ -161,7 +161,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('keeps the system node out of the message figure across appends and a system replacement', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const systemNode = appendSystem(session, 'You are terse.')
     appendUser(session, 'abcd')
     expect(projected(ctx, session)).toMatchObject({ systemTokens: 8, messageTokens: 9 })
@@ -177,7 +177,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('counts all system additions separately from user messages across compaction', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const agree = (): ContextBreakdownProjection => {
       const projection = projected(ctx, session)
       expect(projection.systemTokens + projection.messageTokens).toBe(ctx.tokenMeter.measure(session).surfaceTokens)
@@ -212,7 +212,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('restores the surviving head when compaction removes the newest large prompt', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     appendSystem(session, 'head')
     const question = appendUser(session, 'abcd')
     const newest = appendSystem(session, 'x'.repeat(4000))
@@ -228,7 +228,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('sums surface appends and skips an empty-content assistant message', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     appendUser(session, 'abcd')
     session.append('step/start', { turn: 1, step: 1 })
     session.append('assistant/message', {
@@ -249,7 +249,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('shrinks the message figure when a metered replacement compacts the surface', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const first = appendUser(session, 'before compaction, a longer message')
     const second = appendUser(session, 'and a second entry')
     const summary = createUserMessage({
@@ -265,7 +265,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('keeps the message figure equal to the service result across appends and a compaction', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     // The panel's composition rows and `measure()` answer the same question in
     // the same vocabulary; one shared fold is what makes that true.
     const agree = (): number => {
@@ -311,7 +311,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('folds an unmetered non-system replacement at zero delta and rejects contradicting claims without mutating prior state', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const first = appendUser(session, 'first message')
     const last = appendUser(session, 'last message')
     const definition = contextBreakdownProjectionDefinition
@@ -342,7 +342,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('counts surviving system additions despite rewrites and extra source citations', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     let head = appendSystem(session, 'head')
     let question = appendUser(session, 'question')
     const middle = appendSystem(session, 'middle prompt')
@@ -382,7 +382,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('ignores dormant empty system tails across per-node clearing and head fallback', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     let head = appendSystem(session, 'head')
     appendUser(session, 'question')
     const middle = appendSystem(session, 'middle')
@@ -400,7 +400,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('retains only system prompts and one surface total as history grows and compacts', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     appendSystem(session, 'head')
     const first = appendUser(session, 'the first of many messages')
     for (let index = 0; index < 24; index += 1) appendUser(session, `message number ${index} with some text`)
@@ -425,7 +425,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('retains wire identity when a same-price rewrite changes only checkpoint positions', async () => {
-    const { session } = await harness()
+    const { session } = await komova()
     const head = appendSystem(session, 'head')
     const definition = contextBreakdownProjectionDefinition
     const state = session.snapshotEvents().reduce(definition.apply, definition.init())
@@ -479,7 +479,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('discards lower-layer version-3 scalar caches and refolds the full surface', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     try {
       appendSystem(session, 'You are terse.')
       session.append('request/header', { header: { config: CONFIG, tools: TOOLS }, reason: 'initial' })
@@ -534,7 +534,7 @@ describe('contextBreakdown session projection', () => {
   })
 
   it('expires an armed shadow price at the next event so a later replacement folds at zero delta', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const breakdown = await ctx.sessionProjections.register(contextBreakdownProjectionDefinition)
     const first = appendUser(session, 'first message')
     const last = appendUser(session, 'last message')

@@ -3,9 +3,9 @@ import { load } from 'js-yaml'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { desktopWebsiteInstallerUrl } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
-import type { DesktopRetainedSource } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
-import type { desktopDeploymentEnvironment } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-route.ts'
+import { desktopWebsiteInstallerUrl } from '@komova/kmv-desktop-publisher/desktop-auto-update-environment.mjs'
+import type { DesktopRetainedSource } from '@komova/kmv-desktop-publisher/desktop-release-store.ts'
+import type { desktopDeploymentEnvironment } from '@komova/kmv-desktop-publisher/desktop-publish-route.ts'
 import type { DesktopUploadPlan } from './desktop-upload-plan.ts'
 
 function text(value: string): string {
@@ -25,6 +25,7 @@ function link(url: string, label = url): string { return `<a href="${text(url)}"
  * @param uploadWebsite Whether the selected operation also replaces the production website installer.
  * @param environment Deployment environment selected by the preparation job.
  * @param bucketOverride Bucket name used when website-only publication has no channel upload plan.
+ * @param origin Production download origin from the publishing configuration.
  * @returns GitHub-flavored Markdown with final URLs and upload-byte fingerprints, without credentials or local paths.
  */
 export async function desktopPublicationSummary(
@@ -33,7 +34,8 @@ export async function desktopPublicationSummary(
   approval: string,
   uploadWebsite: boolean,
   environment: ReturnType<typeof desktopDeploymentEnvironment>,
-  bucketOverride?: string,
+  bucketOverride: string | undefined,
+  origin: string,
 ): Promise<string> {
   const first = plans[0]?.plan
   const environmentName = first?.environment ?? source.preset
@@ -45,7 +47,7 @@ export async function desktopPublicationSummary(
   const installers: string[] = []
   const feeds: string[] = []
   const percentageRows: string[] = []
-  const signingResult = target.startsWith('win-') ? 'EXE 签名校验通过' : 'DMG 校验通过<br>ZIP 内应用校验通过'
+  const signingResult = target.startsWith('win-') ? 'EXE signature verified' : 'DMG verified<br>App inside the ZIP verified'
   const installerExtension = { 'mac-arm64': '.dmg', 'mac-x64': '.dmg', 'win-x64': '.exe', 'win-arm64': '.exe', 'linux-x64': '.AppImage' }[target]
   for (const { channel, plan } of plans) {
     const origin = new URL(plan.publicUrl).origin
@@ -55,58 +57,58 @@ export async function desktopPublicationSummary(
       let size = 0
       const bytes = file.contents === undefined ? createReadStream(file.path) : [Buffer.from(file.contents)]
       for await (const chunk of bytes) { size += chunk.length; hash.update(chunk) }
-      files.push(row(link(url(file.key), file.filename), `${size} 字节 | ${code(hash.digest('hex'))}`))
+      files.push(row(link(url(file.key), file.filename), `${size} bytes | ${code(hash.digest('hex'))}`))
       if (!file.channelMetadata && file.filename.endsWith(installerExtension)) installers.push(link(url(file.key)))
       if (file.channelMetadata) {
         feeds.push(link(url(file.key)))
         const metadata = z.object({ stagingPercentage: z.number().optional() }).parse(load(file.contents!))
-        const label = plans.length > 1 ? `更新灰度比例（${channel}）` : '更新灰度比例'
-        percentageRows.push(row(label, metadata.stagingPercentage === undefined ? '全量（未设置）' : `${metadata.stagingPercentage}%`))
+        const label = plans.length > 1 ? `Update rollout percentage (${channel})` : 'Update rollout percentage'
+        percentageRows.push(row(label, metadata.stagingPercentage === undefined ? 'everyone (not set)' : `${metadata.stagingPercentage}%`))
       }
     }
   }
   const runUrl = `https://github.com/${source.repository}/actions/runs/${source.runId}/attempts/${source.attempt}`
   const automatic = environment === 'desktop-production-nightly'
   return [
-    '', '## 发布前确认', '',
-    automatic ? `通过校验后由 ${code(environment)} 自动发布。`
-      : `核对以下信息后，点击 **Review deployments**，选择 ${code(environment)} 并点击 **Approve and deploy**；信息有误请点击 **Reject**。`, '',
-    '| 项目 | 发布信息 |', '| --- | --- |',
-    row('发布环境', code(environmentName)),
-    row('版本号', code(version)),
-    row('包内渠道标记', code(source.channel)),
-    row('发布目标渠道', targetChannels.length > 0 ? targetChannels.map(channel => code(channel)).join('、') : '不发布自动更新渠道（仅官网安装包）'),
+    '', '## Confirm before publishing', '',
+    automatic ? `Published automatically by ${code(environment)} after the checks pass.`
+      : `Check the details below, then select **Review deployments**, choose ${code(environment)} and select **Approve and deploy**. If anything is wrong, select **Reject**.`, '',
+    '| Item | Release |', '| --- | --- |',
+    row('Environment', code(environmentName)),
+    row('Version', code(version)),
+    row('Channel in the package', code(source.channel)),
+    row('Release channels', targetChannels.length > 0 ? targetChannels.map(channel => code(channel)).join(', ') : 'no update channel (website installer only)'),
     ...percentageRows,
-    row('平台', code(target)),
-    ...(environmentName === 'test' ? [row('测试 release ID', `${code(source.testReleaseId!)}<br>测试下载路径的随机前缀，用于降低地址被猜到的可能性；连续升级测试需使用相同值。`)] : []),
+    row('Platform', code(target)),
+    ...(environmentName === 'test' ? [row('Test release ID', `${code(source.testReleaseId!)}<br>Random prefix of the test download path, so the address is hard to guess. Use the same value when testing consecutive updates.`)] : []),
     ...(plans.length > 0 ? [
-      row('下载地址预览', `${installers.join('<br>')}<br>发布后的目标地址，审批前不保证可下载。`),
-      row('升级 YAML', `${feeds.join('<br>')}<br>本次发布将更新此文件；审批前可能不存在或仍指向旧版本。`),
+      row('Download address preview', `${installers.join('<br>')}<br>Address after publishing. It may not work before approval.`),
+      row('Update YAML', `${feeds.join('<br>')}<br>This release updates the file. Before approval it may be missing or still name the old version.`),
     ] : []),
-    row('打包来源', `${link(runUrl, `查看打包运行 #${source.runId} · 第 ${source.attempt} 次尝试`)}<br>源码：${code(`${source.sourceRef} @ ${source.commit}`)}<br>打包机器：${code(source.runnerName)}`),
-    target === 'linux-x64' ? row('AppImage 完整性', '大小与 SHA-512 校验通过') : row('签名与公证', signingResult),
-    ...(uploadWebsite && environmentName === 'production' ? [row('官网固定安装包',
-      `${link(desktopWebsiteInstallerUrl(target))}<br>替换为版本 ${code(version)}；已有安装包会被替换，无防降级保护；官网上传与刷新在后续 job 中执行，可能需另行审批。`)] : []),
-    '', automatic ? '### 自动发布步骤' : '### 批准后将执行', '',
+    row('Packaging source', `${link(runUrl, `Packaging run #${source.runId} · attempt ${source.attempt}`)}<br>Source: ${code(`${source.sourceRef} @ ${source.commit}`)}<br>Packaging machine: ${code(source.runnerName)}`),
+    target === 'linux-x64' ? row('AppImage integrity', 'Size and SHA-512 verified') : row('Signing and notarization', signingResult),
+    ...(uploadWebsite && environmentName === 'production' ? [row('Fixed website installer',
+      `${link(desktopWebsiteInstallerUrl(target, origin))}<br>Replaced by version ${code(version)}, without downgrade protection. A later job uploads it and purges the cache, and may need its own approval.`)] : []),
+    '', automatic ? '### Automatic release steps' : '### After approval', '',
     ...(plans.length > 0 ? [
-      '1. 重新校验产物与发布目标；若与审批摘要不一致则停止。',
-      '2. 逐个所选渠道独立加锁，上传缺少的文件并跳过内容一致的已有文件；发现内容冲突则停止。',
-      '3. 更新上述升级 YAML，并按单渠道保存独立发布记录。',
+      '1. Check the build and the release target again; stop if they differ from the approved summary.',
+      '2. Lock each selected channel, upload missing files and skip identical ones; stop on a content conflict.',
+      '3. Update the YAML above and save one release record per channel.',
     ] : [
-      '1. 跳过自动更新渠道发布，由后续官网 job 校验生产安装包 SHA-512 后替换官网固定下载包并刷新缓存。',
+      '1. Skip the update channels. A later website job verifies the production installer SHA-512, replaces the fixed website download and purges the cache.',
     ]), '',
-    ...(environmentName === 'test' ? ['**本次只发布 test，不修改 production。**', ''] : []),
-    '<details>', '<summary>技术详情与文件清单</summary>', '',
-    `COS 存储桶：${code(bucket)}`, '',
+    ...(environmentName === 'test' ? ['**This release changes only test, not production.**', ''] : []),
+    '<details>', '<summary>Technical details and file list</summary>', '',
+    `COS bucket: ${code(bucket)}`, '',
     ...(environmentName === 'test' ? [
-      'release ID 取自原打包产物清单。打包时优先使用表单 `test_release_id`；留空则使用机器 `presets/test.env` 中的 `DOWNLOAD_TEST_RELEASE_ID`。发布时不重新选择。', '',
+      'The release ID comes from the original packaging manifest. Packaging uses the form value `test_release_id`, or `DOWNLOAD_TEST_RELEASE_ID` from `presets/test.env` on the machine when that is empty. Publishing does not choose it again.', '',
     ] : []),
-    `审批摘要 SHA-256：${code(approval)}`, '',
+    `Approval digest SHA-256: ${code(approval)}`, '',
     ...(files.length > 0 ? [
-      `共 ${files.length} 个文件；大小及 SHA-256 对应实际上传字节，包括更新后的 YAML 内容。`, '',
-      '| 文件 | 大小 | SHA-256 |', '| --- | --- | --- |', ...files, '',
-    ] : ['本次未勾选自动更新渠道，无渠道文件上传清单。', '']),
+      `${files.length} files. Sizes and SHA-256 describe the uploaded bytes, including the updated YAML.`, '',
+      '| File | Size | SHA-256 |', '| --- | --- | --- |', ...files, '',
+    ] : ['No update channel is selected, so there is no list of channel files.', '']),
     '</details>', '',
-    '若仓库为公开仓库，此摘要中的下载路径及 test 发布的 release ID 也会公开。随机前缀不能替代访问鉴权。', '',
+    'In a public repository, the download paths in this summary and the test release ID are public too. A random prefix does not replace access control.', '',
   ].join('\n')
 }

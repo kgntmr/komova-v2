@@ -96,7 +96,7 @@ test('rejects invalid approval score policies', () => {
   }
 })
 
-test('parses DSH_PRODUCT_APPROVAL_TEAM slugs and rejects malformed entries', () => {
+test('parses KMV_PRODUCT_APPROVAL_TEAM slugs and rejects malformed entries', () => {
   assert.equal(parseApprovalTeam(undefined), null)
   assert.equal(parseApprovalTeam(''), null)
   assert.equal(parseApprovalTeam('  \n\t '), null)
@@ -105,7 +105,7 @@ test('parses DSH_PRODUCT_APPROVAL_TEAM slugs and rejects malformed entries', () 
   assert.equal(parseApprovalTeam('a'), 'a')
   for (const [source, message] of [
     [123, /must be a string/u],
-    ['deepseek-harness/product-approvers', /valid GitHub team slug/u],
+    ['komova/product-approvers', /valid GitHub team slug/u],
     ['@product-approvers', /valid GitHub team slug/u],
     ['-leading', /valid GitHub team slug/u],
     ['trailing-', /valid GitHub team slug/u],
@@ -123,37 +123,37 @@ test('fetches paginated Product Approver team members dynamically and rejects in
     if (path.endsWith('page=1')) {
       return [
         ...Array.from({ length: 99 }, (_, index) => ({ id: index + 1, login: `member-${index + 1}` })),
-        { id: 999, login: 'deepseek-ai-harness' },
+        { id: 999, login: 'komova-bot' },
       ]
     }
     return [
       { id: 1, login: 'member-1' },
       { id: 500, login: 'Product-Reviewer' },
-      { id: 501, login: 'dsh-weighted-approval[bot]' },
+      { id: 501, login: 'kmv-weighted-approval[bot]' },
     ]
-  }, 'deepseek-harness/deepseek-harness', 'product-approvers')
+  }, 'komova/komova', 'product-approvers')
   assert.deepEqual(pages, [
-    '/orgs/deepseek-harness/teams/product-approvers/members?per_page=100&page=1',
-    '/orgs/deepseek-harness/teams/product-approvers/members?per_page=100&page=2',
+    '/orgs/komova/teams/product-approvers/members?per_page=100&page=1',
+    '/orgs/komova/teams/product-approvers/members?per_page=100&page=2',
   ])
   assert.equal(approvers.size, 100)
   assert.equal(approvers.get('product-reviewer'), 'Product-Reviewer')
-  assert.equal(approvers.has('deepseek-ai-harness'), false)
-  assert.equal(approvers.has('dsh-weighted-approval[bot]'), false)
+  assert.equal(approvers.has('komova-bot'), false)
+  assert.equal(approvers.has('kmv-weighted-approval[bot]'), false)
 
   await assert.rejects(
-    listTeamApprovers(undefined, 'deepseek-harness/deepseek-harness', 'product-approvers'),
+    listTeamApprovers(undefined, 'komova/komova', 'product-approvers'),
     /TEAM_READ_TOKEN is not set/u,
   )
   for (const [members, message] of [
     [[], /has no eligible members/u],
-    [[{ id: 359_032_549, login: 'deepseek-ai-harness' }], /has no eligible members/u],
+    [[{ id: 359_032_549, login: 'komova-bot' }], /has no eligible members/u],
     [[null], /member is not an object/u],
     [[{ id: 1, login: 'bad login' }], /invalid login/u],
     [[{ login: 'product-reviewer' }], /valid account ID/u],
   ]) {
     await assert.rejects(
-      listTeamApprovers(async () => members, 'deepseek-harness/deepseek-harness', 'product-approvers'),
+      listTeamApprovers(async () => members, 'komova/komova', 'product-approvers'),
       message,
     )
   }
@@ -179,7 +179,7 @@ test('uses each reviewer current decision and clears it on dismissal', () => {
 
 test('resolves a review workflow run to the current pull request and rejects stale heads', async () => {
   const workflowRunEvent = {
-    repository: { full_name: 'deepseek-harness/deepseek-harness' },
+    repository: { full_name: 'komova/komova' },
     workflow_run: {
       name: 'weighted-approval-review-event:42',
       path: '.github/workflows/weighted-approval-review-event.yml',
@@ -193,7 +193,7 @@ test('resolves a review workflow run to the current pull request and rejects sta
   const current = await approvalEventFromWorkflowRun({
     event: workflowRunEvent,
     api: async path => {
-      assert.equal(path, '/repos/deepseek-harness/deepseek-harness/pulls/42')
+      assert.equal(path, '/repos/komova/komova/pulls/42')
       return pullRequestEvent().pull_request
     },
   })
@@ -562,7 +562,7 @@ test('counts merged history through the production API path', async () => {
     readApi: async (path, options) => {
       if (path.includes('/comments?')) return []
       if (path === '/graphql') {
-        assert.equal(options.body.variables.owner, 'deepseek-harness')
+        assert.equal(options.body.variables.owner, 'komova')
         return { data: { repository: { pullRequests: {
           nodes: Array.from({ length: 25 }, (_, i) => ({
             number: i + (options.body.variables.after ? 200 : 100), author: { id: event.pull_request.user.node_id },
@@ -948,7 +948,7 @@ test('comment events resolve the live PR head and skip ordinary issues and close
   const event = { repository: pullRequestEvent().repository, issue: { number: 42, pull_request: {} } }
   const pull = { ...pullRequestEvent().pull_request, state: 'open' }
   const resolved = await approvalEventFromComment({ event, api: async path => {
-    assert.equal(path, '/repos/deepseek-harness/deepseek-harness/pulls/42')
+    assert.equal(path, '/repos/komova/komova/pulls/42')
     return pull
   } })
   assert.deepEqual(resolved.pull_request, pull)
@@ -1076,7 +1076,7 @@ test('pull-request events use live state and skip closed, merged, and superseded
 })
 
 const teamApiOf = (...logins) => async path => {
-  assert.equal(path, '/orgs/deepseek-harness/teams/product-approvers/members?per_page=100&page=1')
+  assert.equal(path, '/orgs/komova/teams/product-approvers/members?per_page=100&page=1')
   return logins.map((login, index) => ({ id: 2000 + index, login }))
 }
 
@@ -1150,7 +1150,7 @@ test('two points and no blocking change requests remain mandatory with both titl
 test('Tech approval applies to the default and protected release branches and requires a direct eligible review', async () => {
   const title = '[no-product-changes] Refactor the parser'
   const approved = review('tech-lead', 'APPROVED')
-  for (const base of ['master', 'release/dsh-1.0.0']) {
+  for (const base of ['master', 'release/kmv-1.0.0']) {
     const result = await evaluateTeams({ title, base, reviews: [twoPoints, approved], getApprovalScope: noDiff })
     assert.equal(result.state, 'success')
     assert.deepEqual(result.techApproval.approvers, ['tech-lead'])
@@ -1225,7 +1225,7 @@ test('a cross-team review request after adding a keyword requires direct approva
   }
 })
 
-test('skips Product Approval team lookup and diff inspection when DSH_PRODUCT_APPROVAL_TEAM is unset', async () => {
+test('skips Product Approval team lookup and diff inspection when KMV_PRODUCT_APPROVAL_TEAM is unset', async () => {
   let diffCalls = 0
   let teamCalls = 0
   const result = await evaluateApproval({

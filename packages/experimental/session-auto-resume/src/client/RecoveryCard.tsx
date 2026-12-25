@@ -5,11 +5,11 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import clsx from 'clsx'
-import { Button, Checkbox, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Button, Checkbox, StateDot, type StateDotState } from '@komova/kmv-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import type { LocaleSnapshot } from '@komova/kmv-client-locale/client'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
+import type { SessionId } from '@komova/kmv-session/types'
 import type {
   SessionAutoResumeDecision, SessionAutoResumeItem, SessionAutoResumeReportItem, SessionAutoResumeStatus, SessionAutoResumeView,
 } from '../types.ts'
@@ -284,7 +284,7 @@ export function RecoveryCard({ useAutoResume, useLocale, decide, openSession, t 
   let announced = ''
   if (progress.length > 0) announced = progressText
   else if (awaiting.length > 0) announced = askText
-  const dateFormat = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : language, { dateStyle: 'medium', timeStyle: 'short' })
+  const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' })
   return (
     <section ref={panel} tabIndex={-1} className={css.panel} aria-label={t('panel.label')}>
       <span className={css.visuallyHidden} role="status">{announced}</span>

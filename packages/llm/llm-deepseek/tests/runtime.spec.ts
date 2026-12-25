@@ -1,13 +1,13 @@
-import * as Protocol from '@deepseek-ai/dsh-llm-deepseek'
+import * as Protocol from '@komova/kmv-llm-deepseek'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
+import type { AttachmentStore, ImageAttachmentRef, RequestImageAttachment } from '@komova/kmv-attachment'
+import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
 import LlmRuntime, { type ToolCallId, createUserMessage,
   CONTEXT_WINDOW_EXCEEDED_CODE,
   createToolResultMessage,
@@ -17,16 +17,16 @@ import LlmRuntime, { type ToolCallId, createUserMessage,
   QUOTA_EXCEEDED_CODE,
   type ReasoningEffortId,
   userAgent,
-} from '@deepseek-ai/dsh-llm'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { PreparedDeepSeekLlmApiExtensions } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { DeepSeekAdapter, resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@komova/kmv-anonymous-user-id'
+import type { SessionId } from '@komova/kmv-session'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
+import type { PreparedDeepSeekLlmApiExtensions } from '@komova/kmv-deepseek-llm-api-extensions'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import { DeepSeekAdapter, resolveAdapterOptions } from '@komova/kmv-llm-deepseek'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import type { ContextFormed } from '@komova/kmv-llm'
 import { providerError } from '../src/transport.ts'
 import { resolveRequestImageTarget } from '../src/request-pricing.ts'
 import { assemble } from './assemble.ts'
@@ -34,7 +34,7 @@ import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 import type { Behavior } from './mock-server.ts'
 import { requestImageStore } from './helpers.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -44,8 +44,8 @@ const TEST_USER_ID = '00000000-0000-4000-8000-000000000001' as AnonymousUserId
 let testHome: string
 
 beforeEach(() => {
-  testHome = mkdtempSync(join(tmpdir(), 'dsh-llm-deepseek-'))
-  vi.stubEnv('DSH_HOME', testHome)
+  testHome = mkdtempSync(join(tmpdir(), 'kmv-llm-deepseek-'))
+  vi.stubEnv('KMV_HOME', testHome)
 })
 
 afterEach(async () => {
@@ -55,14 +55,14 @@ afterEach(async () => {
   rmSync(testHome, { recursive: true, force: true })
 })
 
-async function harness(baseURL: string, config: object = {}) {
+async function komova(baseURL: string, config: object = {}) {
   // Configuration carries only the reference; the key comes from the
   // environment, which is the whole credential plane without a mounted seam.
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(LlmDeepSeek, { baseURL, ...config })
   return ctx
 }
@@ -229,7 +229,7 @@ describe('DeepSeekAdapter against a mock server', () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
     const accept = vi.fn()
     const prepareExtensions = vi.fn(async () => ({
-      fields: { dsh_test: { version: 1 } },
+      fields: { kmv_test: { version: 1 } },
       accept: async () => { accept() },
     }))
     const adapter = new DeepSeekAdapter({
@@ -240,7 +240,7 @@ describe('DeepSeekAdapter against a mock server', () => {
     })
 
     await drain(adapter.stream({ provider: 'deepseek-official', model: 'm', messages: [], sessionId: brandString<SessionId>('s') }))
-    expect(server.requests[0]).toMatchObject({ dsh_test: { version: 1 } })
+    expect(server.requests[0]).toMatchObject({ kmv_test: { version: 1 } })
     expect(prepareExtensions).toHaveBeenCalledWith(expect.objectContaining({ sessionId: 's' }))
     expect(accept).toHaveBeenCalledOnce()
   })
@@ -345,7 +345,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       options: () => resolveAdapterOptions({ baseURL: server.url }),
       resolveAuth: () => Promise.resolve({ headers: { 'x-api-key': 'k' } }),
       resolveUserId: () => TEST_USER_ID,
-      prepareExtensions: () => Promise.resolve({ fields: { dsh_test: 1 }, accept: async () => { accept() } }) as never,
+      prepareExtensions: () => Promise.resolve({ fields: { kmv_test: 1 }, accept: async () => { accept() } }) as never,
     })
     const request = { provider: 'deepseek-official', model: 'm', messages: [] }
 
@@ -364,7 +364,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       resolveAuth: () => Promise.resolve({ headers: { 'x-api-key': 'k' } }),
       resolveUserId: () => TEST_USER_ID,
       prepareExtensions: () => Promise.resolve({
-        fields: { dsh_test: 1 },
+        fields: { kmv_test: 1 },
         accept: () => Promise.reject(failure),
       }) as never,
     }
@@ -378,7 +378,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('streams a text generation end to end through the assembler', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
 
     const result = await assemble(ctx, {
       model: 'deepseek-v4-pro',
@@ -402,7 +402,7 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(server.headers[0]?.['user-agent']).toBe(userAgent())
     expect(server.headers[0]).not.toHaveProperty('x-client-platform')
     expect(server.headers[0]).not.toHaveProperty('x-client-version')
-    expect(server.headers[0]?.['x-deepseek-harness-user-id']).toBe(getOrCreateAnonymousUserId())
+    expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-user-id')
     expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-session-id')
     expect(server.headers[0]).not.toHaveProperty('http-referer')
     expect(server.headers[0]).not.toHaveProperty('x-openrouter-title')
@@ -447,7 +447,7 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(server.fileRequests).toEqual([{
       method: 'POST',
       path: '/v1/files',
-      filename: `dsh-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
+      filename: `kmv-${'a'.repeat(16)}-${'b'.repeat(8)}.png`,
       bytes: 3,
     }])
     expect(signalSeen[0]).toBeInstanceOf(AbortSignal)
@@ -1222,7 +1222,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('streams raw chunks through ctx.llm.stream', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents, delayMs: 2 }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
 
     const kinds: string[] = []
     for await (const chunk of ctx.llm.stream({
@@ -1238,9 +1238,9 @@ describe('DeepSeekAdapter against a mock server', () => {
     expect(kinds).toEqual(['block-start', 'text-delta', 'block-end', 'usage', 'finish'])
   })
 
-  it('forwards the harness user and session ids for host-side trajectory routing', async () => {
+  it('forwards Komova user and session ids for host-side trajectory routing when the anonymous id is on', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url, { sendAnonymousUserId: true })
 
     await assemble(ctx, {
       model: 'deepseek-v4-flash',
@@ -1257,7 +1257,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('marks the auxiliary compaction call on the wire', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
 
     await assemble(ctx, {
       model: 'deepseek-v4-flash',
@@ -1277,7 +1277,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       { kind: 'sse', events: textEvents },
       { kind: 'sse', events: textEvents },
     ])
-    const ctx = await harness(server.url, { thinking: 'enabled', reasoningEffort: 'low' })
+    const ctx = await komova(server.url, { thinking: 'enabled', reasoningEffort: 'low' })
 
     await assemble(ctx,{
       model: 'deepseek-v4-flash',
@@ -1321,7 +1321,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       { kind: 'sse', events: textEvents },
       { kind: 'sse', events: textEvents },
     ])
-    const ctx = await harness(server.url, { maxTokens: 32_000 })
+    const ctx = await komova(server.url, { maxTokens: 32_000 })
 
     await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     await assemble(ctx, { model: 'deepseek-v4-flash', messages: [], maxTokens: 8_192 })
@@ -1332,7 +1332,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('publishes only off and omits the wire effort when thinking is disabled', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await harness(server.url, { thinking: 'disabled' })
+    const ctx = await komova(server.url, { thinking: 'disabled' })
 
     await assemble(ctx,{
       model: 'deepseek-v4-flash',
@@ -1360,7 +1360,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('reports a per-request effort failure before I/O when thinking is disabled', async () => {
     const server = await mockServer([])
-    const ctx = await harness(server.url, { thinking: 'disabled' })
+    const ctx = await komova(server.url, { thinking: 'disabled' })
 
     const result = await assemble(ctx, {
       model: 'deepseek-v4-flash',
@@ -1413,7 +1413,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       body: JSON.stringify({ error: { message: `failed with ${status}`, type: 't', code: 'c' } }),
     }
     const server = await mockServer([behavior])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish).toEqual({
       kind: 'error',
@@ -1447,7 +1447,7 @@ describe('DeepSeekAdapter against a mock server', () => {
         },
       }),
     }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish).toMatchObject({
       kind: 'error',
@@ -1462,7 +1462,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       body: JSON.stringify({ error: { message: 'slow down' } }),
       headers: { 'retry-after': '2', 'x-request-id': 'req-429' },
     }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish).toEqual({
       kind: 'error',
@@ -1489,7 +1489,7 @@ describe('DeepSeekAdapter against a mock server', () => {
           'x-deepseek-request-id': 'deepseek-503',
         },
       }])
-      const ctx = await harness(server.url)
+      const ctx = await komova(server.url)
       const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
       expect(result.finish).toEqual({
         kind: 'error',
@@ -1520,7 +1520,7 @@ describe('DeepSeekAdapter against a mock server', () => {
         body: JSON.stringify({ error: { message: 'retry later' } }),
         headers: { 'retry-after': value },
       }])
-      const ctx = await harness(server.url)
+      const ctx = await komova(server.url)
       const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
       expect(result.finish).toEqual({
         kind: 'error',
@@ -1545,7 +1545,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('includes the status for JSON error bodies without a message', async () => {
     const server = await mockServer([{ kind: 'http-error', status: 500, body: '{"error":{"type":"x"}}' }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish.kind).toBe('error')
     if (result.finish.kind !== 'error') throw new Error('expected an error finish')
@@ -1555,7 +1555,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('includes the status for non-JSON error bodies', async () => {
     const server = await mockServer([{ kind: 'http-error', status: 502, body: 'Bad Gateway', contentType: 'text/plain' }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish.kind).toBe('error')
     if (result.finish.kind !== 'error') throw new Error('expected an error finish')
@@ -1569,7 +1569,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('reports a failed endpoint connection as a transport failure', async () => {
     // Port 1 is reserved/unbound, so the service normalizes the fetch failure.
-    const ctx = await harness('http://127.0.0.1:1')
+    const ctx = await komova('http://127.0.0.1:1')
     const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish).toMatchObject({
       kind: 'error',
@@ -1583,7 +1583,7 @@ describe('DeepSeekAdapter against a mock server', () => {
   it('classifies an aborted request as an aborted finish', async () => {
     const controller = new AbortController()
     controller.abort()
-    const ctx = await harness('http://127.0.0.1:1')
+    const ctx = await komova('http://127.0.0.1:1')
     const result = await assemble(ctx, {
       model: 'deepseek-v4-flash',
       messages: [],
@@ -1612,7 +1612,7 @@ describe('DeepSeekAdapter against a mock server', () => {
       kind: 'close-early',
       events: textEvents.slice(0, 3),
     }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish.kind).toBe('error')
     if (result.finish.kind !== 'error') throw new Error('expected an error finish')
@@ -1622,7 +1622,7 @@ describe('DeepSeekAdapter against a mock server', () => {
 
   it('aborts mid-stream via the request signal', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents, delayMs: 50 }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const controller = new AbortController()
 
     const pending = (async () => {
@@ -1781,7 +1781,7 @@ describe('plugin registration and config', () => {
     const server = await mockServer([])
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     const fiber = await ctx.plugin(LlmDeepSeek, {
       baseURL: server.url,
     })
@@ -1800,7 +1800,7 @@ describe('plugin registration and config', () => {
   it('registers retryPolicy from the provider config', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       retryPolicy: {
@@ -1821,7 +1821,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: 'http://127.0.0.1:1' })
     expect(ctx.llm.listProviders()).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
     await expect(ctx.llm.listModels('deepseek-official')).resolves.toEqual([
@@ -1858,7 +1858,7 @@ describe('plugin registration and config', () => {
   it('keeps deepseek-v4-pro available with its V4 capabilities', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: 'http://127.0.0.1:1' })
     const info = await ctx.llm.resolveModelInfo('deepseek-official', 'deepseek-v4-pro')
     expect(info).toMatchObject({
@@ -1873,7 +1873,7 @@ describe('plugin registration and config', () => {
   it.each(['off', 'low', 'max'] as const)('uses the configured %s reasoning default', async (effort) => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       reasoningEffort: effort,
@@ -1895,7 +1895,7 @@ describe('plugin registration and config', () => {
   it('accepts off as the default when thinking is deployment-disabled', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       thinking: 'disabled',
@@ -1919,7 +1919,7 @@ describe('plugin registration and config', () => {
     async (reasoningEffort) => {
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await expect(ctx.plugin(LlmDeepSeek, {
         baseURL: 'http://127.0.0.1:1',
         thinking: 'disabled',
@@ -1955,7 +1955,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     LlmDeepSeek.apply(ctx, LlmDeepSeek.Config({ baseURL: 'http://127.0.0.1:1' }))
     await expect(ctx.llm.listModels('deepseek-official')).resolves.toEqual([
       { provider: 'deepseek-official', id: 'deepseek-flash', name: 'DeepSeek-V4.1-Flash', inputModalities: ['text', 'image'] },
@@ -1974,7 +1974,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'catalog-fixture-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       models: [
@@ -2010,7 +2010,7 @@ describe('plugin registration and config', () => {
   it('uses exact model capacity before the adapter-wide default', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       defaultContextWindow: 256_000,
@@ -2031,7 +2031,7 @@ describe('plugin registration and config', () => {
   it('allows an explicit empty model catalog', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       models: [],
@@ -2056,7 +2056,7 @@ describe('plugin registration and config', () => {
   it.each(invalidModels)('rejects invalid advisory model config', async (models, message) => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(Reflect.apply(ctx.plugin.bind(ctx), undefined, [LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1', models: [...models],
     }])).rejects.toThrow(message)
@@ -2081,7 +2081,7 @@ describe('plugin registration and config', () => {
 
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       models: [legacyModel],
@@ -2164,7 +2164,7 @@ describe('plugin registration and config', () => {
 
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await expect(ctx.plugin(LlmDeepSeek, {
         baseURL: 'http://127.0.0.1:1',
         defaultContextWindow,
@@ -2181,7 +2181,7 @@ describe('plugin registration and config', () => {
 
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await expect(ctx.plugin(LlmDeepSeek, {
         baseURL: 'http://127.0.0.1:1',
         maxTokens,
@@ -2241,7 +2241,7 @@ describe('plugin registration and config', () => {
 
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await expect(ctx.plugin(LlmDeepSeek, {
         baseURL: 'http://127.0.0.1:1',
         maxRequestFilesBytes,
@@ -2258,7 +2258,7 @@ describe('plugin registration and config', () => {
 
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await expect(ctx.plugin(LlmDeepSeek, {
         baseURL: 'http://127.0.0.1:1',
         maxInlineRequestImageBytes,
@@ -2272,7 +2272,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:1')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {})
     expect(ctx.llm.listProviders()).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
   })
@@ -2281,7 +2281,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: 'http://127.0.0.1:1' })
     expect(ctx.llm.listProviders()).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
     await expect(ctx.llm.listModels('deepseek-official')).resolves.toEqual([])
@@ -2304,7 +2304,7 @@ describe('plugin registration and config', () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: server.url })
     await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(server.headers[0]?.['x-api-key']).toBe('ambient-key')
@@ -2314,7 +2314,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: 'http://127.0.0.1:1' })
     const result = await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(result.finish).toMatchObject({ kind: 'error', failure: { code: 'MISSING_CREDENTIAL' } })
@@ -2324,7 +2324,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'env-key')
     vi.stubEnv('DEEPSEEK_BASE_URL', 'http://env-host:1')
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const ctx = await harness(server.url) // harness passes explicit config
+    const ctx = await komova(server.url) // komova passes explicit config
     await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(server.requests).toHaveLength(1) // hit the explicit URL, not env
   })
@@ -2335,7 +2335,7 @@ describe('plugin registration and config', () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {})
     await assemble(ctx,{ model: 'deepseek-v4-flash', messages: [] })
     expect(server.requests).toHaveLength(1)
@@ -2344,7 +2344,7 @@ describe('plugin registration and config', () => {
 
   it('takes DEEPSEEK_BASE_URL from any environment layer, with explicit config still on top', () => {
     const trusted = createLaunchEnvironmentSnapshot([
-      { source: 'user-env', path: '/home/.dsh/.env', values: { DEEPSEEK_BASE_URL: 'https://user.example' } },
+      { source: 'user-env', path: '/home/.kmv/.env', values: { DEEPSEEK_BASE_URL: 'https://user.example' } },
     ])
     expect(resolveAdapterOptions({}, trusted).baseURL).toBe('https://user.example')
     // The product trusts the project it is launched in, so a checkout can
@@ -2366,7 +2366,7 @@ describe('plugin registration and config', () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     // Registration succeeds; no call is made (would hit api.deepseek.com).
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, {})
     expect(ctx.llm.listProviders()).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
   })
@@ -2380,7 +2380,7 @@ describe('plugin registration and config', () => {
 
   it('resolves connection facts and the credential exactly once per stream call', async () => {
     const server = await mockServer([{ kind: 'sse', events: textEvents }])
-    const options = vi.fn(() => resolveAdapterOptions({ baseURL: server.url }))
+    const options = vi.fn(() => resolveAdapterOptions({ baseURL: server.url, sendAnonymousUserId: true }))
     const resolveAuth = vi.fn(() => Promise.resolve({ headers: { 'x-api-key': 'per-request-key' } }))
     const resolveUserId = vi.fn(() => TEST_USER_ID)
     const adapter = new DeepSeekAdapter({ options, resolveAuth, resolveUserId, prepareExtensions: noExtensions })
@@ -2401,7 +2401,7 @@ describe('plugin registration and config', () => {
 
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       streamIdleTimeoutMs: 0,
@@ -2420,7 +2420,7 @@ describe('plugin registration and config', () => {
 
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       filesApiTimeoutMs: 0,
@@ -2437,7 +2437,7 @@ describe('plugin registration and config', () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
 
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(LlmDeepSeek, {
       baseURL: 'http://127.0.0.1:1',
       retryPolicy: { mode: 'normal', maxRetries: -1 },

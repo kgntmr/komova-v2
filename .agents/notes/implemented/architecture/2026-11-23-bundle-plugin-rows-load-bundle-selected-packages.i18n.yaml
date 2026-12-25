@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.md
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select:
-  en: 3e8a9e80c194e072
-  zh: f6f7467a3f739923
+  en: a05adc590a25ecdf
+  zh: 60daf168a007eea3
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/problem:
-  en: 36e5af01b5f093e5
-  zh: bf501a87896d43a3
+  en: 26289fde3ec725f4
+  zh: f19a445a5cd26be9
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision:
   en: e213e3b1ab018127
   zh: a483931c5766d7a9
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision/binding:
-  en: 94e1810041de3219
-  zh: 26a6149659bf2578
+  en: 10d52bcb42fdd35f
+  zh: 2d381ba8dd1182fa
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision/matching:
   en: 2284f33aba7ca776
   zh: 9d791c0a924fe7fa
@@ -21,8 +21,8 @@
   en: 0df3497888a8143e
   zh: e864e13665c7af4a
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/alternatives-considered:
-  en: f0a6ebe2223c5fa4
-  zh: 2b6c06a20722b532
+  en: cb80ee46f704cc5f
+  zh: 6a79742736a21447
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/consequences:
-  en: 8c8794d888dba2c8
-  zh: 2df252385c1ee124
+  en: e594698daae4fee8
+  zh: 409a99cc7a8e9711

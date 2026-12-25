@@ -3,19 +3,19 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PassThrough } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as Domains from '@deepseek-ai/dsh-storage-domain'
-import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import Subprocess from '@deepseek-ai/dsh-subprocess'
-import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionRequest } from '@deepseek-ai/dsh-user-questions'
-import type { AskUserQuestionRequestEvent } from '@deepseek-ai/dsh-user-questions/types'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import ComputerUseRegistry from '@komova/kmv-computer-use'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import Storage from '@komova/kmv-storage'
+import * as Domains from '@komova/kmv-storage-domain'
+import * as JsonStorage from '@komova/kmv-storage-json'
+import SubagentRuntime from '@komova/kmv-subagent'
+import Subprocess from '@komova/kmv-subprocess'
+import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionRequest } from '@komova/kmv-user-questions'
+import type { AskUserQuestionRequestEvent } from '@komova/kmv-user-questions/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import { ApplicationAccess, ApplicationAuthorizationResult } from '../src/application-access.ts'
@@ -43,7 +43,7 @@ async function setup(options: {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(SubagentRuntime)
   if (options.questions !== false) await ctx.plugin(UserQuestions)
   if (options.profileDir !== undefined && options.storageRoot !== undefined) {
@@ -97,7 +97,7 @@ function createFakeChannel(onRequest: (method: string) => unknown): NativeChanne
 }
 
 it('asks once and persists dismissal across reloads in the same profile', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cua-first-use-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-cua-first-use-'))
   const storageRoot = join(root, 'storages')
   const profileDir = join(root, 'profile')
   await mkdir(profileDir)
@@ -311,7 +311,7 @@ it.each([false, true])('emits first-use notice on getApp and applies the default
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(ComputerUseRegistry)
   await ctx.plugin(Subprocess, [])
   await ctx.plugin(UserQuestions)

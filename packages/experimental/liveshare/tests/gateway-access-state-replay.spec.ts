@@ -13,11 +13,11 @@ import {
   type TunnelRegistrationToken,
   type TunnelWorkerCommand,
   type TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@komova/kmv-experimental-liveshare-protocol'
 
 type RequestEvent = Extract<TunnelWorkerEvent, { type: 'share-rpc-request' }>
 
-async function harness() {
+async function komova() {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 })
   const sockets: Array<{ socket: WebSocket; registration: URL }> = []
   const processState: { child?: ChildProcess } = {}
@@ -106,7 +106,7 @@ function registrationFields(url: URL) {
 
 describe('Gateway committed access-state replay', () => {
   it('keeps the newest socket snapshot for reconnect and rejects older or equal versions', async () => {
-    const h = await harness()
+    const h = await komova()
     h.send({ type: 'add-share', registrationToken: h.registrationToken, share: h.share })
     await expect.poll(() => h.sockets.length).toBe(1)
     const original = h.sockets[0]!
@@ -146,7 +146,7 @@ describe('Gateway committed access-state replay', () => {
   })
 
   it('uses an explicit owner remove/add specification instead of the prior socket snapshot', async () => {
-    const h = await harness()
+    const h = await komova()
     h.send({ type: 'add-share', registrationToken: h.registrationToken, share: h.share })
     await expect.poll(() => h.sockets.length).toBe(1)
     const original = h.sockets[0]!

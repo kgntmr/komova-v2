@@ -1,15 +1,15 @@
 ---
-description: "Recognize complete recordings with the DeepSeek speech recognition API, authenticated by the DeepSeek account or API key."
+description: "Recognize complete recordings with the DeepSeek speech recognition API, authenticated by the Komova account or API key."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-speech-to-text-deepseek
+# @komova/kmv-speech-to-text-deepseek
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-This provider registers `deepseek-asr` with `speech-to-text` and sends each complete recording to the DeepSeek speech recognition API, `/v1/tools/asr`. [`ctx.deepseekAuth`](../../account/deepseek-auth/README.md) authenticates each request with the DeepSeek account sign-in or, without one, the DeepSeek API key, so recordings are accepted while either is configured. Activation contacts no service.
+This provider registers `deepseek-asr` with `speech-to-text` and sends each complete recording to the DeepSeek speech recognition API, `/v1/tools/asr`. [`ctx.komovaAuth`](../../account/komova-auth/README.md) authenticates each request with the Komova account sign-in or, without one, the DeepSeek API key, so recordings are accepted while either is configured. Activation contacts no service.
 
 ## Table of Contents
 
@@ -25,9 +25,9 @@ This provider registers `deepseek-asr` with `speech-to-text` and sends each comp
 <a id="use-this-package"></a>
 ## Use this package
 
-The [voice input bundle](../voice-input-bundle/README.md) enables this row. It needs no configuration: the endpoint and the credential come from `ctx.deepseekAuth`, which every composition with a DeepSeek model route mounts. `timeoutMs` (30,000 ms) bounds the request including its response body; `maxRequestBytes` (8 MiB), `maxDurationSeconds` (120) and `maxResponseBytes` (65,536) bound one request.
+The [voice input bundle](../voice-input-bundle/README.md) enables this row. It needs no configuration: the endpoint and the credential come from `ctx.komovaAuth`, which every composition with a DeepSeek model route mounts. `timeoutMs` (30,000 ms) bounds the request including its response body; `maxRequestBytes` (8 MiB), `maxDurationSeconds` (120) and `maxResponseBytes` (65,536) bound one request.
 
-The provider asks `ctx.deepseekAuth` for the account sign-in first and for the API key second, both bound to `/v1/tools/asr` under the origin of that credential's deployment: the account route's base URL and the account service's token for it, or the API-key route's base URL and key, `DEEPSEEK_API_KEY` at `https://api.deepseek.com` without that route. It is ready while either credential is configured and `unavailable` with `sign-in-required` while neither is. A deployment whose base URL points at a service without `/v1/tools/asr` fails each recording as `service-unavailable`. The billing order differs from the Search and Fetch APIs, which try the API key first outside a conversation.
+The provider asks `ctx.komovaAuth` for the account sign-in first and for the API key second, both bound to `/v1/tools/asr` under the origin of that credential's deployment: the account route's base URL and the account service's token for it, or the API-key route's base URL and key, `DEEPSEEK_API_KEY` at `https://api.deepseek.com` without that route. It is ready while either credential is configured and `unavailable` with `sign-in-required` while neither is. A deployment whose base URL points at a service without `/v1/tools/asr` fails each recording as `service-unavailable`. The billing order differs from the Search and Fetch APIs, which try the API key first outside a conversation.
 
 Cloud recognition is billed by audio duration to the credential that authenticated the request; the bundle details link DeepSeek's speech recognition guide in the UI language.
 
@@ -79,6 +79,6 @@ No direct effect; ordinary submission owns the message content.
 <details>
 <summary>Maintainer details — click to expand</summary>
 
-Tests run against loopback service doubles: `tests/service-double.ts` with the real `DeepSeekAuth` for the provider, and `apps/web/tests/voice-input-cloud.e2e.ts` for browser sign-in and dictation through the shipped composition. No test calls the production API, because its account token comes only from an interactive browser sign-in.
+Tests run against loopback service doubles: `tests/service-double.ts` with the real `KomovaAuth` for the provider, and `apps/web/tests/voice-input-cloud.e2e.ts` for browser sign-in and dictation through the shipped composition. No test calls the production API, because its account token comes only from an interactive browser sign-in.
 
 </details>

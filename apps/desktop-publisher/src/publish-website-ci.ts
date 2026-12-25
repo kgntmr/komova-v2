@@ -46,7 +46,7 @@ export async function publishWebsiteCi(mode: 'upload' | 'purge', env: NodeJS.Pro
     || !/^[1-9]\d*$/u.test(env.GITHUB_RUN_ATTEMPT || '')) throw new Error('website publication: invalid Actions identity or original machine')
   const root = desktopReleasesRoot(env)
   const manifest = await readRetainedDesktopManifest(root, route.runId, route.attempt)
-  const config = await readDesktopPublishConfig(z.string().parse(env.DSH_PACKAGING_CONFIG_DIR), 'production')
+  const config = await readDesktopPublishConfig(z.string().parse(env.KMV_PACKAGING_CONFIG_DIR), 'production')
   const approval = websiteApproval(manifest, config.bucket)
   if (!env.DESKTOP_WEBSITE_APPROVAL || env.DESKTOP_WEBSITE_APPROVAL !== approval) throw new Error('website publication: approved build or destination changed')
   const zoneId = requireDesktopEdgeOneZoneId(config)
@@ -66,7 +66,7 @@ export async function publishWebsiteCi(mode: 'upload' | 'purge', env: NodeJS.Pro
   const credentials = await readDesktopUploadCredentials(config)
   if (mode === 'upload') {
     const installer = await prepareWebsiteInstaller(retainedDesktopPath(root, route.runId, route.attempt), manifest, route,
-      env.GITHUB_REPOSITORY || '', config.bucket)
+      env.GITHUB_REPOSITORY || '', config.bucket, config.origin)
     try {
       const outcome = await withDesktopChannelLock(join(dirname(root), 'publish-locks'), `${config.bucket}/${installer.plan.artifacts[0].key}`, async () => {
         const previouslyUploaded = state.uploadConfirmed === true || state.upload === 'uploaded'
@@ -86,7 +86,7 @@ export async function publishWebsiteCi(mode: 'upload' | 'purge', env: NodeJS.Pro
   }
   if (state.upload !== 'uploaded') throw new Error('website publication: upload completion is not confirmed; recover the upload job first')
   const { desktopWebsiteInstallerUrl } = await import('./desktop-auto-update-environment.mjs')
-  const publicUrl = desktopWebsiteInstallerUrl(route.target)
+  const publicUrl = desktopWebsiteInstallerUrl(route.target, config.origin)
   const { teo } = await import('tencentcloud-sdk-nodejs-teo')
   const client = new teo.v20220901.Client({ credential: credentials, region: '',
     profile: { httpProfile: { endpoint: 'teo.tencentcloudapi.com', reqTimeout: 30 } } })
@@ -104,13 +104,13 @@ export async function publishWebsiteCi(mode: 'upload' | 'purge', env: NodeJS.Pro
   })
   const details = `${publicUrl}\nTask: ${result.jobId ?? 'unknown'}\nObserved: ${result.observedAt}\n${result.diagnostic ?? ''}\n`
   if (result.status === 'unknown') {
-    const acceptance = result.jobId ? '刷新已提交，执行结果未确认' : '刷新提交未确认，可能尚未提交'
-    process.stdout.write(`::warning title=官网缓存刷新结果未确认::官网资源已上传；${acceptance}。请核对 EdgeOne 任务记录后人工恢复。\n${details}`)
+    const acceptance = result.jobId ? 'The purge was submitted but its result is not confirmed' : 'The purge submission is not confirmed and may not have happened'
+    process.stdout.write(`::warning title=Website cache purge not confirmed::The website files are uploaded. ${acceptance}. Check the EdgeOne task record and recover by hand.\n${details}`)
     if (env.GITHUB_STEP_SUMMARY) {
       let existing = ''
       try { existing = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8') }
       catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error }
-      await writeFile(env.GITHUB_STEP_SUMMARY, `# ⚠ 官网资源已上传，缓存刷新结果未确认\n\n${acceptance}\n\n${details}${existing ? `\n${existing}` : ''}`)
+      await writeFile(env.GITHUB_STEP_SUMMARY, `# ⚠ Website files uploaded, cache purge not confirmed\n\n${acceptance}\n\n${details}${existing ? `\n${existing}` : ''}`)
     }
   } else {
     process.stdout.write(`Website cache purge completed\n${details}`)

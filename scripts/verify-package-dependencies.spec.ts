@@ -27,7 +27,7 @@ import {
   type WorkspacePackageManifest,
 } from './verify-package-dependencies.ts'
 
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@komova/cordis'
 const roots: string[] = []
 
 afterEach(() => {
@@ -67,26 +67,26 @@ function facts(manifest: PackageDependencyManifest): PackageDependencyFacts {
     manifest,
     workspaceNames: new Set([
       CORDIS,
-      '@deepseek-ai/dsh-runtime',
-      '@deepseek-ai/dsh-types',
-      '@deepseek-ai/dsh-stale',
-      '@deepseek-ai/schemastery',
+      '@komova/kmv-runtime',
+      '@komova/kmv-types',
+      '@komova/kmv-stale',
+      '@komova/schemastery',
     ]),
     allSourceUses: new Map([
-      ['@deepseek-ai/dsh-runtime', ['packages/core/probe/src/index.ts']],
-      ['@deepseek-ai/dsh-types', ['packages/core/probe/src/types.ts']],
+      ['@komova/kmv-runtime', ['packages/core/probe/src/index.ts']],
+      ['@komova/kmv-types', ['packages/core/probe/src/types.ts']],
     ]),
     hostRuntimeSourceUses: new Map([
-      ['@deepseek-ai/dsh-runtime', ['packages/core/probe/src/index.ts']],
+      ['@komova/kmv-runtime', ['packages/core/probe/src/index.ts']],
     ]),
     hostRuntimeExportUses: [{
-      packageName: '@deepseek-ai/dsh-runtime',
-      specifier: '@deepseek-ai/dsh-runtime',
+      packageName: '@komova/kmv-runtime',
+      specifier: '@komova/kmv-runtime',
       exportName: 'runtimeValue',
       sourcePath: 'packages/core/probe/src/index.ts',
       line: 1,
       column: 10,
-      sourceLine: "import { runtimeValue } from '@deepseek-ai/dsh-runtime'",
+      sourceLine: "import { runtimeValue } from '@komova/kmv-runtime'",
     }],
     peerRequiredHostDependencies: new Set(),
     configurationOnlyDevDependencies: new Set(),
@@ -101,7 +101,7 @@ async function sourceFacts(
   manifest: Partial<PackageDependencyManifest> = {},
   role: PackageDependencyRole = 'client-host',
 ): Promise<PackageDependencyFacts> {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-source-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-dependency-source-'))
   roots.push(root)
   const subject = pkg('@f/probe', 'packages/g/probe/package.json', manifest)
   for (const [path, source] of Object.entries(files)) {
@@ -113,14 +113,14 @@ async function sourceFacts(
 }
 
 function generatedHostFixture(mode: 'schema' | 'object'): { root: string; manifestPath: string; source: string } {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-generated-host-dependencies-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-generated-host-dependencies-'))
   roots.push(root)
   const manifestPath = 'packages/client/probe/package.json'
   const source = `/** @typert ${mode} */\nexport interface Payload { value: string }\n`
   const manifest = {
     name: '@fixture/generated',
     type: 'module',
-    dsh: { client: {} },
+    kmv: { client: {} },
     exports: {
       '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
       './typert': { types: './lib/typert.host.d.ts', default: './lib/typert.host.js' },
@@ -192,7 +192,7 @@ function workspaceFixture(manifests: Readonly<Record<string, PackageDependencyMa
   rootManifest: PackageDependencyManifest
   packages: WorkspacePackageManifest[]
 } {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-root-type-packages-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-root-type-packages-'))
   roots.push(root)
   for (const [path, manifest] of Object.entries(manifests)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -212,76 +212,76 @@ function rootTypeRemoval(path: string, entry: string): string {
 describe('package dependency scope', () => {
   it('keeps the measured Host relay roster explicit', () => {
     expect(PACKAGE_DEPENDENCY_POLICY.clientFaceExclude).toEqual([
-      '@deepseek-ai/dsh-api-session-controller',
-      '@deepseek-ai/dsh-api-workspace-controller',
+      '@komova/kmv-api-session-controller',
+      '@komova/kmv-api-workspace-controller',
     ])
     expect(PACKAGE_DEPENDENCY_POLICY.hostPackages).toEqual([
-      '@deepseek-ai/dsh-llm',
-      '@deepseek-ai/dsh-session',
-      '@deepseek-ai/dsh-session-store',
+      '@komova/kmv-llm',
+      '@komova/kmv-session',
+      '@komova/kmv-session-store',
     ])
     expect(PACKAGE_DEPENDENCY_POLICY.requiredServicePeers).toEqual({
-      '@deepseek-ai/dsh-api-terminal-controller': ['@deepseek-ai/dsh-subprocess'],
-      '@deepseek-ai/dsh-session': ['@deepseek-ai/dsh-llm'],
-      '@deepseek-ai/dsh-session-store': ['@deepseek-ai/dsh-session-data'],
+      '@komova/kmv-api-terminal-controller': ['@komova/kmv-subprocess'],
+      '@komova/kmv-session': ['@komova/kmv-llm'],
+      '@komova/kmv-session-store': ['@komova/kmv-session-data'],
     })
     expect(PACKAGE_DEPENDENCY_POLICY.configurationOnlyDevDependencies).toEqual({
-      '@deepseek-ai/dsh-client-locale': ['@deepseek-ai/dsh-api-remotes'],
-      '@deepseek-ai/dsh-client-ui-conversation': [
-        '@deepseek-ai/dsh-api-remotes',
-        '@deepseek-ai/dsh-client-ui-workspace',
+      '@komova/kmv-client-locale': ['@komova/kmv-api-remotes'],
+      '@komova/kmv-client-ui-conversation': [
+        '@komova/kmv-api-remotes',
+        '@komova/kmv-client-ui-workspace',
       ],
-      '@deepseek-ai/dsh-client-ui-model-selection': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-      '@deepseek-ai/dsh-client-ui-sidebar': ['@deepseek-ai/dsh-client-ui-workspace'],
-      '@deepseek-ai/dsh-client-ui-subagent': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-      '@deepseek-ai/dsh-client-ui-theme': ['@deepseek-ai/dsh-api-remotes'],
-      '@deepseek-ai/dsh-client-ui-tool': ['@deepseek-ai/dsh-api-remotes'],
+      '@komova/kmv-client-ui-model-selection': ['@komova/kmv-client-ui-input-trigger'],
+      '@komova/kmv-client-ui-sidebar': ['@komova/kmv-client-ui-workspace'],
+      '@komova/kmv-client-ui-subagent': ['@komova/kmv-client-ui-input-trigger'],
+      '@komova/kmv-client-ui-theme': ['@komova/kmv-api-remotes'],
+      '@komova/kmv-client-ui-tool': ['@komova/kmv-api-remotes'],
     })
     expect(PACKAGE_DEPENDENCY_POLICY.duplicateSafePackages).toEqual([
-      '@deepseek-ai/dsh-brand',
-      '@deepseek-ai/dsh-lazy-require',
-      '@deepseek-ai/dsh-typert-protocol',
-      '@deepseek-ai/dsh-util-code-language',
-      '@deepseek-ai/dsh-util-crypto',
-      '@deepseek-ai/dsh-util-text-search',
-      '@deepseek-ai/dsh-util-values',
+      '@komova/kmv-brand',
+      '@komova/kmv-lazy-require',
+      '@komova/kmv-typert-protocol',
+      '@komova/kmv-util-code-language',
+      '@komova/kmv-util-crypto',
+      '@komova/kmv-util-text-search',
+      '@komova/kmv-util-values',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-deque']).toEqual(['Deque'])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/schemastery']).toEqual(['default'])
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-session/types']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@deepseek-ai/dsh-typert-protocol']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-scope']).toEqual([
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@komova/kmv-deque']).toEqual(['Deque'])
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@komova/schemastery']).toEqual(['default'])
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@komova/kmv-session/types']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.safeHostDependencyExports['@komova/kmv-typert-protocol']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-scope']).toEqual([
       'carrierKeyOf', 'createScope', 'scopeChainOf', 'scopeOf', 'scopeTarget',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-typert-protocol']).toBeUndefined()
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-translator'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-typert-protocol']).toBeUndefined()
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-experimental-translator'])
       .toEqual(['default', 'TranslationError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-forge'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-experimental-forge'])
       .toEqual(['changeRequestKey'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-experimental-worktree'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-experimental-worktree'])
       .toEqual(['WorktreeError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-fs']).toEqual(['FsError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-agent']).toEqual(['emitAgentEvent'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session']).toEqual([
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-fs']).toEqual(['FsError'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-agent']).toEqual(['emitAgentEvent'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session']).toEqual([
       'SESSION_FORMAT_VERSION', 'SessionLogOffset',
       'MESSAGE_PROJECTION_EVENT_TYPES', 'SessionSeq', 'assertSourceEventReferences', 'checkSessionLog',
       'deriveEventMessage', 'needsInheritedSeedMarker', 'validateSessionEventData', 'validateSurfaceMetadata',
     ])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-store'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-store'])
       .toEqual(['appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-query']).toEqual(['SessionQueryError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-session-title']).toEqual(['normalizeSessionTitle'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@deepseek-ai/dsh-timeout']).toEqual(['deadline', 'timeoutOf'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-query']).toEqual(['SessionQueryError'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-title']).toEqual(['normalizeSessionTitle'])
+    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-timeout']).toEqual(['deadline', 'timeoutOf'])
   })
 
-  it('discovers the Client directory, dsh.client declarations, and configured Host packages', () => {
+  it('discovers the Client directory, kmv.client declarations, and configured Host packages', () => {
     const packages = [
       pkg('@f/static', 'packages/client/static/package.json'),
-      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { dsh: { client: {} } }),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { kmv: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { kmv: { client: {} } }),
       pkg('@f/export-only', 'packages/api/export-only/package.json', { exports: { './client': './lib/client.js' } }),
       pkg('@f/forced-client', 'packages/api/forced/package.json'),
-      pkg('@f/excluded', 'packages/api/excluded/package.json', { dsh: { client: {} } }),
+      pkg('@f/excluded', 'packages/api/excluded/package.json', { kmv: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
 
@@ -304,7 +304,7 @@ describe('package dependency scope', () => {
   it('rejects stale, redundant, overlapping, and unknown configuration', () => {
     const packages = [
       pkg('@f/client', 'packages/client/client/package.json'),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { kmv: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
     const found = discoverPackageDependencyScope(packages, policy({
@@ -317,7 +317,7 @@ describe('package dependency scope', () => {
       expect.stringContaining('clientFaceInclude redundantly names automatically discovered package @f/dual'),
       expect.stringContaining('@f/host appears in both clientFaceInclude and clientFaceExclude'),
       expect.stringContaining('clientFaceExclude cannot exempt packages/client package @f/client'),
-      expect.stringContaining('clientFaceExclude names @f/host, which declares no dsh.client entry'),
+      expect.stringContaining('clientFaceExclude names @f/host, which declares no kmv.client entry'),
       expect.stringContaining('hostPackages redundantly names Client-faced package @f/dual'),
       expect.stringContaining('clientFaceInclude names unknown package @f/missing'),
     ]))
@@ -371,7 +371,7 @@ describe('package dependency scope', () => {
 
 /** Write a temporary repository whose files are JSON-encoded unless given as strings. */
 function writeWorkspace(files: Readonly<Record<string, string | object>>): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-workspace-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-dependency-workspace-'))
   roots.push(root)
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -385,16 +385,16 @@ const CORDIS_PEER = { peerDependencies: { [CORDIS]: 'workspace:~' }, devDependen
 describe('experimental packages and Host build entries', () => {
   it('applies the published policy to an experimental Client package that declares browser packages as peers', async () => {
     const root = writeWorkspace({
-      'packages/client/ui-probe/package.json': { name: '@deepseek-ai/dsh-client-ui-probe', ...CORDIS_PEER },
+      'packages/client/ui-probe/package.json': { name: '@komova/kmv-client-ui-probe', ...CORDIS_PEER },
       'packages/experimental/client-ui-probe/package.json': {
-        name: '@deepseek-ai/dsh-experimental-client-ui-probe',
-        dsh: { client: {} },
-        peerDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-client-ui-probe': 'workspace:*' },
-        devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-client-ui-probe': 'workspace:*' },
+        name: '@komova/kmv-experimental-client-ui-probe',
+        kmv: { client: {} },
+        peerDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-client-ui-probe': 'workspace:*' },
+        devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-client-ui-probe': 'workspace:*' },
       },
       'packages/experimental/client-ui-probe/src/index.ts': 'export function apply() {}\n',
       'packages/experimental/client-ui-probe/src/client/index.ts':
-        "import { Button } from '@deepseek-ai/dsh-client-ui-probe'\nexport const control = Button\n",
+        "import { Button } from '@komova/kmv-client-ui-probe'\nexport const control = Button\n",
     })
 
     const state = await readPackageDependencyState(root, policy())
@@ -403,7 +403,7 @@ describe('experimental packages and Host build entries', () => {
       ['packages/experimental/client-ui-probe/package.json', 'client-host'],
     )
     expect(collectPackageDependencyViolations(state)).toEqual([
-      'packages/experimental/client-ui-probe/package.json: @deepseek-ai/dsh-client-ui-probe (existing non-Cordis peer, '
+      'packages/experimental/client-ui-probe/package.json: @komova/kmv-client-ui-probe (existing non-Cordis peer, '
       + 'packages/experimental/client-ui-probe/src/client/index.ts) must be devDependencies-only at workspace:*; '
       + 'found devDependencies + peerDependencies',
     ])
@@ -411,11 +411,11 @@ describe('experimental packages and Host build entries', () => {
 
   it('accepts an experimental package in the configured Host roster', async () => {
     const root = writeWorkspace({
-      'packages/experimental/host-probe/package.json': { name: '@deepseek-ai/dsh-experimental-host-probe', ...CORDIS_PEER },
+      'packages/experimental/host-probe/package.json': { name: '@komova/kmv-experimental-host-probe', ...CORDIS_PEER },
       'packages/experimental/host-probe/src/index.ts': 'export function apply() {}\n',
     })
 
-    const state = await readPackageDependencyState(root, policy({ hostPackages: ['@deepseek-ai/dsh-experimental-host-probe'] }))
+    const state = await readPackageDependencyState(root, policy({ hostPackages: ['@komova/kmv-experimental-host-probe'] }))
 
     expect(state.policyViolations).toEqual([])
     expect(state.facts.map(fact => [fact.manifestPath, fact.role])).toEqual(
@@ -426,8 +426,8 @@ describe('experimental packages and Host build entries', () => {
   it('reads Host Worker entries from the package build configuration', async () => {
     const root = writeWorkspace({
       'packages/g/inspect/package.json': {
-        name: '@deepseek-ai/dsh-inspect-probe',
-        dsh: { client: {} },
+        name: '@komova/kmv-inspect-probe',
+        kmv: { client: {} },
         dependencies: { ws: '^8.0.0' },
         ...CORDIS_PEER,
       },
@@ -455,9 +455,9 @@ describe('experimental packages and Host build entries', () => {
 
   it('evaluates every build face and keeps only Host entries outside the Client source tree', async () => {
     const root = writeWorkspace({
-      'packages/g/faces/package.json': { name: '@deepseek-ai/dsh-faces-probe' },
+      'packages/g/faces/package.json': { name: '@komova/kmv-faces-probe' },
       'packages/g/faces/tsdown.config.ts': [
-        'export default ({ env }: { env: { DSH_BUILD_FACE?: string } }) => env.DSH_BUILD_FACE === \'host\'',
+        'export default ({ env }: { env: { KMV_BUILD_FACE?: string } }) => env.KMV_BUILD_FACE === \'host\'',
         "  ? [{ entry: '' }, { entry: { runner: './lib/types/runner.js' }, platform: 'neutral' }]",
         "  : [{ entry: ['lib/types/index.js', 'src/helper.ts', 'lib/types/optional/*.js'] },",
         "    { entry: { 'client.node': 'lib/types/client/index.js' }, platform: 'node' },",
@@ -469,7 +469,7 @@ describe('experimental packages and Host build entries', () => {
       'packages/g/faces/src/helper.ts': 'export {}\n',
       'packages/g/faces/src/client/index.ts': 'export {}\n',
     })
-    const subject = pkg('@deepseek-ai/dsh-faces-probe', 'packages/g/faces/package.json')
+    const subject = pkg('@komova/kmv-faces-probe', 'packages/g/faces/package.json')
 
     expect((await readHostBuildEntries(root, subject)).map(path => relative(root, path).split(sep).join('/'))).toEqual([
       'packages/g/faces/src/helper.ts',
@@ -486,12 +486,12 @@ describe('experimental packages and Host build entries', () => {
     ["export default { entry: 'lib/types/missing.js' }", 'tsdown entry lib/types/missing.js has no source module'],
   ])('rejects a build configuration Host entry discovery cannot follow: %s', async (config, message) => {
     const root = writeWorkspace({
-      'packages/g/broken/package.json': { name: '@deepseek-ai/dsh-broken-probe' },
+      'packages/g/broken/package.json': { name: '@komova/kmv-broken-probe' },
       'packages/g/broken/tsdown.config.ts': `${config}\n`,
       'packages/g/broken/src/index.ts': 'export {}\n',
     })
 
-    await expect(readHostBuildEntries(root, pkg('@deepseek-ai/dsh-broken-probe', 'packages/g/broken/package.json')))
+    await expect(readHostBuildEntries(root, pkg('@komova/kmv-broken-probe', 'packages/g/broken/package.json')))
       .rejects.toThrow(`packages/g/broken/tsdown.config.ts: ${message}`)
   })
 })
@@ -736,8 +736,8 @@ describe('face-aware source classification', () => {
     'does not classify the package-asset export %j as Host code', async (target) => {
       const root = writeWorkspace({
         'packages/client/ui-probe/package.json': {
-          name: '@deepseek-ai/dsh-client-ui-probe',
-          dsh: { client: { platform: 'web' } },
+          name: '@komova/kmv-client-ui-probe',
+          kmv: { client: { platform: 'web' } },
           exports: {
             '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
             './client': { types: './lib/types/client/index.d.ts', default: './lib/client.js' },
@@ -772,7 +772,7 @@ describe('face-aware source classification', () => {
   })
 
   it('fails when a managed Host package has no Host entry', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-missing-host-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-package-missing-host-'))
     roots.push(root)
     const subject = pkg('@f/host', 'packages/g/host/package.json')
 
@@ -781,10 +781,10 @@ describe('face-aware source classification', () => {
   })
 
   it('classifies Host values, required services, and Client build inputs separately', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-faces-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-package-faces-'))
     roots.push(root)
     const subject = pkg('@f/dual', 'packages/g/dual/package.json', {
-      dsh: { client: { inject: ['@f/injected'] } },
+      kmv: { client: { inject: ['@f/injected'] } },
     })
     const files = {
       'packages/g/dual/src/index.ts': [
@@ -847,10 +847,10 @@ describe('face-aware source classification', () => {
   })
 
   it('requires the packages a Bundle patch mounts in dependencies or optionalDependencies, even when the source imports only their types', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-bundle-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-package-bundle-'))
     roots.push(root)
     const subject = pkg('@f/bundle', 'packages/g/bundle/package.json', {
-      dsh: { client: {}, bundle: { patch: ['./first.yml', './second.yml'] } },
+      kmv: { client: {}, bundle: { patch: ['./first.yml', './second.yml'] } },
       optionalDependencies: { '@f/optional': 'workspace:~' },
     })
     const files = {
@@ -863,12 +863,12 @@ describe('face-aware source classification', () => {
         '    - group: true',
         '      config:',
         "        - name: '@f/grouped/sub'",
-        "    - name: '@deepseek-ai/dsh-agent-preset'",
+        "    - name: '@komova/kmv-agent-preset'",
         '      config:',
         '        id: preset',
         '        plugins:',
         "          - name: '@f/preset-child'",
-        "    - name: '@deepseek-ai/cordis-plugin-include'",
+        "    - name: '@komova/cordis-plugin-include'",
         '      config:',
         '        patches:',
         "          - name: '@f/included'",
@@ -884,24 +884,25 @@ describe('face-aware source classification', () => {
     }
     const workspace = new Set([
       CORDIS, '@f/registry', '@f/local', '@f/grouped', '@f/preset-child', '@f/targeted', '@f/included', '@f/included-row', '@f/optional',
-      '@deepseek-ai/cordis-plugin-include',
+      '@komova/cordis-plugin-include',
     ])
     const found = await readPackageDependencyFacts(root, subject, 'client-only', workspace, policy())
 
     expect([...found.bundlePlugins].sort()).toEqual([
-      '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-agent-preset', '@f/grouped', '@f/included', '@f/included-row',
+      '@f/grouped', '@f/included', '@f/included-row',
       '@f/optional', '@f/preset-child', '@f/registry', '@f/targeted',
+      '@komova/cordis-plugin-include', '@komova/kmv-agent-preset',
     ])
     const expected = expectedPackageDependencies(found)
-    expect(expected.get('@f/registry')).toEqual({ section: 'dependencies', origins: ['dsh.bundle.patch', 'packages/g/bundle/src/index.ts'] })
+    expect(expected.get('@f/registry')).toEqual({ section: 'dependencies', origins: ['kmv.bundle.patch', 'packages/g/bundle/src/index.ts'] })
     expect(expected.get('@f/included-row')?.section).toBe('dependencies')
     expect(expected.get('@f/optional')?.section).toBe('optionalDependencies')
     const violations = collectPackageDependencyViolations({ facts: [found], packages: [], policyViolations: [], workspaceNames: workspace })
-    expect(violations).toContain('packages/g/bundle/package.json: @f/registry (dsh.bundle.patch, packages/g/bundle/src/index.ts) must be dependencies-only at workspace:~; found no dependency section')
+    expect(violations).toContain('packages/g/bundle/package.json: @f/registry (kmv.bundle.patch, packages/g/bundle/src/index.ts) must be dependencies-only at workspace:~; found no dependency section')
     expect(violations.join('\n')).not.toContain('@f/optional')
     expect(expected.get('@f/local')?.section).toBe('devDependencies')
     // A row naming a package outside the workspace leaves its section to the other rules.
-    expect(expected.has('@deepseek-ai/dsh-agent-preset')).toBe(false)
+    expect(expected.has('@komova/kmv-agent-preset')).toBe(false)
     const unbundled = await readPackageDependencyFacts(root, pkg('@f/plain', 'packages/g/bundle/package.json'), 'client-only', workspace, policy())
     expect(unbundled.bundlePlugins.size).toBe(0)
   })
@@ -916,16 +917,14 @@ describe('face-aware source classification', () => {
       "export * from '@f/star'",
       "void import('@f/dynamic')",
       "void require('@f/required')",
-      "import { createLazyRequire as lazy } from '@deepseek-ai/dsh-lazy-require'",
-      "import * as lazyModule from '@deepseek-ai/dsh-lazy-require'",
+      "import { createLazyRequire as lazy } from '@komova/kmv-lazy-require'",
+      "import * as lazyModule from '@komova/kmv-lazy-require'",
       "void lazy('@f/lazy', import.meta.url)",
       "void lazyModule.createLazyRequire('@f/lazy-namespace', import.meta.url)",
       'void defaultValue; void local; void namespace',
     ].join('\n')
     const uses = collectRuntimeSourceExportUses('probe.ts', source)
     expect(uses.map(({ specifier, exportName }) => ({ specifier, exportName }))).toEqual([
-      { specifier: '@deepseek-ai/dsh-lazy-require', exportName: '*' },
-      { specifier: '@deepseek-ai/dsh-lazy-require', exportName: 'createLazyRequire' },
       { specifier: '@f/dynamic', exportName: '*' },
       { specifier: '@f/effect', exportName: '(side effect)' },
       { specifier: '@f/lazy', exportName: '*' },
@@ -936,6 +935,8 @@ describe('face-aware source classification', () => {
       { specifier: '@f/root', exportName: 'default' },
       { specifier: '@f/root', exportName: 'value' },
       { specifier: '@f/star', exportName: '*' },
+      { specifier: '@komova/kmv-lazy-require', exportName: '*' },
+      { specifier: '@komova/kmv-lazy-require', exportName: 'createLazyRequire' },
     ])
     expect(uses.find(use => use.specifier === '@f/root' && use.exportName === 'value')).toMatchObject({
       line: 1,
@@ -1020,10 +1021,10 @@ describe('dependency sections', () => {
   })
 
   it('validates every third-party range before writing any manifest in a repair batch', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-dependency-batch-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-dependency-batch-'))
     roots.push(root)
-    const valid = { ...facts({ name: '@deepseek-ai/dsh-first' }), manifestPath: 'first.json' }
-    const base = facts({ name: '@deepseek-ai/dsh-second' })
+    const valid = { ...facts({ name: '@komova/kmv-first' }), manifestPath: 'first.json' }
+    const base = facts({ name: '@komova/kmv-second' })
     const invalid: PackageDependencyFacts = {
       ...base,
       manifestPath: 'second.json',
@@ -1046,9 +1047,9 @@ describe('dependency sections', () => {
 
   it('moves browser-only third-party imports to development dependencies without changing their ranges', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*', external: '^1.2.3' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*' },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/kmv-runtime': 'workspace:*', external: '^1.2.3' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
     const base = facts(manifest)
@@ -1073,15 +1074,15 @@ describe('dependency sections', () => {
 
   it('does not leak repository configuration into captured dependency facts', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-client-locale',
-      dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*' },
+      name: '@komova/kmv-client-locale',
+      dependencies: { '@komova/kmv-runtime': 'workspace:*' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
     const base = facts(manifest)
     const subject: PackageDependencyFacts = {
       ...base,
-      workspaceNames: new Set([...base.workspaceNames, '@deepseek-ai/dsh-api-remotes']),
+      workspaceNames: new Set([...base.workspaceNames, '@komova/kmv-api-remotes']),
     }
 
     expect(collectPackageDependencyViolations({
@@ -1092,16 +1093,16 @@ describe('dependency sections', () => {
   /** A probe whose Host entry imports `external`, declared in devDependencies; `bundled` records it as bundled. */
   function externalHostImportFixture(bundled: boolean) {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*', external: '^1.0.0' },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/kmv-runtime': 'workspace:*' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-types': 'workspace:*', external: '^1.0.0' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
     const base = facts(manifest)
     const subject: PackageDependencyFacts = {
       ...base,
       hostRuntimeSourceUses: new Map([
-        ['@deepseek-ai/dsh-runtime', ['packages/core/probe/src/index.ts']],
+        ['@komova/kmv-runtime', ['packages/core/probe/src/index.ts']],
         ['external', ['packages/core/probe/src/index.ts']],
       ]),
       allSourceUses: new Map([
@@ -1153,14 +1154,14 @@ describe('dependency sections', () => {
 
   it('accepts Host dependencies, development-only inputs, and shared Cordis', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
+      name: '@komova/kmv-probe',
       dependencies: {
-        '@deepseek-ai/dsh-runtime': 'workspace:*',
-        '@deepseek-ai/schemastery': 'workspace:~',
+        '@komova/kmv-runtime': 'workspace:*',
+        '@komova/schemastery': 'workspace:~',
         external: '^1.0.0',
       },
       devDependencies: {
-        '@deepseek-ai/dsh-types': 'workspace:*',
+        '@komova/kmv-types': 'workspace:*',
         [CORDIS]: 'workspace:~',
       },
       peerDependencies: { [CORDIS]: 'workspace:~' },
@@ -1171,20 +1172,20 @@ describe('dependency sections', () => {
   })
 
   it('lists managed Host runtime dependencies for fix review', () => {
-    const subject = facts({ name: '@deepseek-ai/dsh-probe' })
+    const subject = facts({ name: '@komova/kmv-probe' })
     expect(formatManagedRuntimeDependencies({
       facts: [subject], packages: [], policyViolations: [], workspaceNames: subject.workspaceNames,
     })).toEqual([
       'verify-package-dependencies: 1 managed Host runtime edge(s) remain in dependencies across 1 package(s):',
-      '  @deepseek-ai/dsh-probe -> @deepseek-ai/dsh-runtime: @deepseek-ai/dsh-runtime#runtimeValue',
+      '  @komova/kmv-probe -> @komova/kmv-runtime: @komova/kmv-runtime#runtimeValue',
     ])
   })
 
   it('reports an unapproved Host runtime export without rewriting its dependency section', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*' },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/kmv-runtime': 'workspace:*' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
     const subject = facts(manifest)
@@ -1198,23 +1199,23 @@ describe('dependency sections', () => {
     }
 
     expect(safetyViolations).toEqual([
-      'packages/core/probe/src/index.ts:1:10: @deepseek-ai/dsh-runtime#runtimeValue is not classified as '
-      + 'safe or peer-required — import { runtimeValue } from \'@deepseek-ai/dsh-runtime\'',
+      'packages/core/probe/src/index.ts:1:10: @komova/kmv-runtime#runtimeValue is not classified as '
+      + 'safe or peer-required — import { runtimeValue } from \'@komova/kmv-runtime\'',
     ])
     expect(fixPackageDependencies('/unused', state)).toEqual([])
-    expect(manifest.dependencies).toEqual({ '@deepseek-ai/dsh-runtime': 'workspace:*' })
+    expect(manifest.dependencies).toEqual({ '@komova/kmv-runtime': 'workspace:*' })
   })
 
   it('keeps an edge as a peer when one imported export requires shared identity', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-types': 'workspace:*' },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/kmv-runtime': 'workspace:*' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
     const subject: PackageDependencyFacts = {
       ...facts(manifest),
-      peerRequiredHostDependencies: new Set(['@deepseek-ai/dsh-runtime']),
+      peerRequiredHostDependencies: new Set(['@komova/kmv-runtime']),
     }
     expect(collectHostDependencyExportPolicyViolations(
       [subject],
@@ -1222,7 +1223,7 @@ describe('dependency sections', () => {
       {
         safeHostDependencyExports: {},
         peerRequiredHostExports: {
-          '@deepseek-ai/dsh-runtime': ['runtimeValue'],
+          '@komova/kmv-runtime': ['runtimeValue'],
         },
       },
     )).toEqual([])
@@ -1231,28 +1232,28 @@ describe('dependency sections', () => {
     expect(manifest.dependencies).toBeUndefined()
     expect(manifest.peerDependencies).toMatchObject({
       [CORDIS]: 'workspace:~',
-      '@deepseek-ai/dsh-runtime': 'workspace:*',
+      '@komova/kmv-runtime': 'workspace:*',
     })
     expect(manifest.devDependencies).toMatchObject({
       [CORDIS]: 'workspace:~',
-      '@deepseek-ai/dsh-runtime': 'workspace:*',
+      '@komova/kmv-runtime': 'workspace:*',
     })
     expect(formatPeerRequiredRuntimeDependencies({
       facts: [subject], packages: [], policyViolations: [], workspaceNames: subject.workspaceNames,
     })).toEqual([
       'verify-package-dependencies: 1 Host runtime edge(s) remain in peerDependencies for shared exports or required services across 1 package(s):',
-      '  @deepseek-ai/dsh-probe -> @deepseek-ai/dsh-runtime: @deepseek-ai/dsh-runtime#runtimeValue',
+      '  @komova/kmv-probe -> @komova/kmv-runtime: @komova/kmv-runtime#runtimeValue',
     ])
   })
 
   it('requires both peer and development declarations for a service without a value import', () => {
-    const dependency = '@deepseek-ai/dsh-runtime'
+    const dependency = '@komova/kmv-runtime'
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
+      name: '@komova/kmv-probe',
       devDependencies: {
         [CORDIS]: 'workspace:~',
         [dependency]: 'workspace:*',
-        '@deepseek-ai/dsh-types': 'workspace:*',
+        '@komova/kmv-types': 'workspace:*',
       },
       peerDependencies: { [CORDIS]: 'workspace:~' },
     }
@@ -1288,39 +1289,39 @@ describe('dependency sections', () => {
 
   it('reports wrong sections, workspace ranges, and stale peer metadata', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/dsh-types': 'workspace:^' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      peerDependencies: { [CORDIS]: 'workspace:*', '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      peerDependenciesMeta: { '@deepseek-ai/dsh-missing': { optional: true } },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/kmv-types': 'workspace:^' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-runtime': 'workspace:*' },
+      peerDependencies: { [CORDIS]: 'workspace:*', '@komova/kmv-runtime': 'workspace:*' },
+      peerDependenciesMeta: { '@komova/kmv-missing': { optional: true } },
     }
     const state = {
       facts: [facts(manifest)], packages: [], policyViolations: [], workspaceNames: facts(manifest).workspaceNames,
     }
     const violations = collectPackageDependencyViolations(state)
     expect(violations).toEqual(expect.arrayContaining([
-      expect.stringContaining('@deepseek-ai/dsh-runtime'),
-      expect.stringContaining('@deepseek-ai/dsh-types'),
+      expect.stringContaining('@komova/kmv-runtime'),
+      expect.stringContaining('@komova/kmv-types'),
       expect.stringContaining(`${CORDIS} must be matching peerDependencies + devDependencies`),
-      expect.stringContaining('dependencies.@deepseek-ai/dsh-types must use workspace:*'),
-      expect.stringContaining('peerDependenciesMeta.@deepseek-ai/dsh-missing has no matching'),
+      expect.stringContaining('dependencies.@komova/kmv-types must use workspace:*'),
+      expect.stringContaining('peerDependenciesMeta.@komova/kmv-missing has no matching'),
     ]))
   })
 
   it('repairs owned relationships without changing unrelated dependencies', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-package-dependencies-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-package-dependencies-'))
     roots.push(root)
     const manifestPath = 'package.json'
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      dependencies: { '@deepseek-ai/schemastery': 'workspace:*', external: '^1.0.0' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-runtime': 'workspace:*' },
+      name: '@komova/kmv-probe',
+      dependencies: { '@komova/schemastery': 'workspace:*', external: '^1.0.0' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-runtime': 'workspace:*' },
       peerDependencies: {
         [CORDIS]: 'workspace:~',
-        '@deepseek-ai/dsh-runtime': 'workspace:*',
-        '@deepseek-ai/dsh-stale': 'workspace:*',
+        '@komova/kmv-runtime': 'workspace:*',
+        '@komova/kmv-stale': 'workspace:*',
       },
-      peerDependenciesMeta: { '@deepseek-ai/dsh-stale': { optional: true } },
+      peerDependenciesMeta: { '@komova/kmv-stale': { optional: true } },
     }
     writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 2)}\n`)
     const subject = { ...facts(manifest), manifestPath }
@@ -1329,14 +1330,14 @@ describe('dependency sections', () => {
     expect(fixPackageDependencies(root, state)).toEqual([manifestPath])
     const fixed = JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as PackageDependencyManifest
     expect(fixed.dependencies).toEqual({
-      '@deepseek-ai/schemastery': 'workspace:~',
+      '@komova/schemastery': 'workspace:~',
       external: '^1.0.0',
-      '@deepseek-ai/dsh-runtime': 'workspace:*',
+      '@komova/kmv-runtime': 'workspace:*',
     })
     expect(fixed.devDependencies).toEqual({
       [CORDIS]: 'workspace:~',
-      '@deepseek-ai/dsh-types': 'workspace:*',
-      '@deepseek-ai/dsh-stale': 'workspace:*',
+      '@komova/kmv-types': 'workspace:*',
+      '@komova/kmv-stale': 'workspace:*',
     })
     expect(fixed.peerDependencies).toEqual({ [CORDIS]: 'workspace:~' })
     expect(fixed.peerDependenciesMeta).toBeUndefined()
@@ -1344,12 +1345,12 @@ describe('dependency sections', () => {
 
   it('repairs an in-memory manifest for benchmark simulation', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@deepseek-ai/dsh-probe',
-      peerDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-runtime': 'workspace:*' },
-      devDependencies: { [CORDIS]: 'workspace:~', '@deepseek-ai/dsh-runtime': 'workspace:*' },
+      name: '@komova/kmv-probe',
+      peerDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-runtime': 'workspace:*' },
+      devDependencies: { [CORDIS]: 'workspace:~', '@komova/kmv-runtime': 'workspace:*' },
     }
     repairPackageDependencyManifest(facts(manifest))
-    expect(manifest.dependencies).toEqual({ '@deepseek-ai/dsh-runtime': 'workspace:*' })
+    expect(manifest.dependencies).toEqual({ '@komova/kmv-runtime': 'workspace:*' })
     expect(manifest.peerDependencies).toEqual({ [CORDIS]: 'workspace:~' })
   })
 })

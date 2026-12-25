@@ -28,7 +28,7 @@ export interface DesktopToolchainProbeFailure {
 async function probeTar(): Promise<string | undefined> {
   // GNU tar reads the colon in an absolute Windows path as a remote-host separator, which the
   // release scripts avoid by running beside the archive; this probe confirms the archive reader works there.
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-tar-probe-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-tar-probe-'))
   try {
     const member = join(directory, 'probe.txt')
     await writeFile(member, 'probe\n')
@@ -77,9 +77,9 @@ async function probeWindowsInstallerToolchain(environment: NodeJS.ProcessEnv): P
     }
   }
   // NSIS needs the x86 helper even when the application is built with the ARM64 toolchain.
-  if (process.platform === 'win32' && environment.DSH_DESKTOP_TARGET_ARCH !== undefined) {
+  if (process.platform === 'win32' && environment.KMV_DESKTOP_TARGET_ARCH !== undefined) {
     try {
-      nativeBuildEnvironment(environment.DSH_DESKTOP_TARGET_ARCH, scrubWindowsSigningEnvironment(environment))
+      nativeBuildEnvironment(environment.KMV_DESKTOP_TARGET_ARCH, scrubWindowsSigningEnvironment(environment))
     } catch (error) {
       failures.push({ tool: 'MSVC', detail: error instanceof Error ? error.message : String(error) })
     }

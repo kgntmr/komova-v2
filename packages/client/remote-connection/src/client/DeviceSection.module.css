@@ -17,25 +17,25 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline: var(--identity-indent) 0;
-  border-block-start: .5px solid var(--dsw-alias-border-l2);
+  border-block-start: .5px solid var(--kmw-alias-border-l2);
 }
-.row:focus-visible { border-radius: var(--dsw-radius-xs); outline-offset: 4px; }
+.row:focus-visible { border-radius: var(--kmw-radius-xs); outline-offset: 4px; }
 .details { grid-area: details; display: grid; grid-template-columns: var(--identity-indent) minmax(0, 1fr); }
 .icon { margin-block-start: 3px; }
 .text { min-width: 0; }
 .titleLine, .record { display: flex; flex-wrap: wrap; align-items: baseline; }
 .titleLine { align-items: center; gap: 2px 8px; }
 .name { font-size: 14px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
-.record, .presence { color: var(--dsw-alias-label-secondary); }
+.record, .presence { color: var(--kmw-alias-label-secondary); }
 .record, .presence, .current { font-size: 12px; line-height: 18px; }
 .record { grid-area: record; min-width: 0; gap: 0 6px; margin: 4px 0 0; padding-inline-start: var(--identity-indent); }
 .record dt, .record time { white-space: nowrap; }
 .record dd { margin: 0; font-variant-numeric: tabular-nums; }
-.presence, .current { border-radius: var(--dsw-radius-xs); padding-inline: 6px; white-space: nowrap; }
-.presence { display: inline-flex; align-items: center; background: var(--dsw-alias-interactive-bg-active); }
+.presence, .current { border-radius: var(--kmw-radius-xs); padding-inline: 6px; white-space: nowrap; }
+.presence { display: inline-flex; align-items: center; background: var(--kmw-alias-interactive-bg-active); }
 .current {
-  color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 70%, var(--dsw-alias-label-primary));
-  background: var(--dsw-alias-state-business-tertiary);
+  color: color-mix(in srgb, var(--kmw-alias-state-business-primary) 70%, var(--kmw-alias-label-primary));
+  background: var(--kmw-alias-state-business-tertiary);
 }
 .presence::before {
   content: '';
@@ -48,8 +48,8 @@
   background: currentColor;
 }
 .presence[data-live] {
-  color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 48%, var(--dsw-alias-label-primary));
-  background: var(--dsw-alias-state-success-tertiary);
+  color: color-mix(in srgb, var(--kmw-alias-state-success-primary) 48%, var(--kmw-alias-label-primary));
+  background: var(--kmw-alias-state-success-tertiary);
 }
 button.action, button.reload { background-clip: padding-box; }
 button.action {
@@ -75,7 +75,7 @@ button.action {
   align-self: center;
   height: 10px;
   border-radius: 4px;
-  background: var(--dsw-alias-bg-skeleton);
+  background: var(--kmw-alias-bg-skeleton);
 }
 .skeleton i:nth-child(1) { grid-area: icon; width: 16px; height: 16px; }
 .skeleton i:nth-child(2) { grid-area: name; width: min(220px, 100%); }
@@ -92,12 +92,12 @@ button.action {
 .dialog { max-height: 100%; overflow: auto; }
 .dialog h2 { overflow-wrap: anywhere; text-wrap: balance; }
 .dialog button.danger {
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 74%, var(--dsw-alias-label-primary));
-  color: var(--dsw-alias-label-primary-foreground);
+  background: color-mix(in srgb, var(--kmw-alias-state-error-primary) 74%, var(--kmw-alias-label-primary));
+  color: var(--kmw-alias-label-primary-foreground);
 }
 @media (hover: hover) {
   button.action:hover:not(:disabled), button.reload:hover:not(:disabled) { background-clip: padding-box; }
-  .dialog button.danger:hover { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 86%, var(--dsw-alias-label-primary)); }
+  .dialog button.danger:hover { background: color-mix(in srgb, var(--kmw-alias-state-error-primary) 86%, var(--kmw-alias-label-primary)); }
 }
 @container devices (width < 552px) {
   .collection { --identity-indent: 23px; padding-inline: 12px; }

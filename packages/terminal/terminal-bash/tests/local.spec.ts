@@ -1,23 +1,23 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
-import type { TerminalSendOperation } from '@deepseek-ai/dsh-terminal'
-import SandboxProvider from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { resolvePwshPath } from '@deepseek-ai/dsh-pwsh-local/src/resolve.ts'
-import * as ptyLocal from '@deepseek-ai/dsh-terminal-bash'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import TerminalSessionService from '@komova/kmv-terminal'
+import type { TerminalSendOperation } from '@komova/kmv-terminal'
+import SandboxProvider from '@komova/kmv-sandbox'
+import type { ConfinedArgv, SandboxPolicy } from '@komova/kmv-sandbox'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import { resolvePwshPath } from '@komova/kmv-pwsh-local/src/resolve.ts'
+import * as ptyLocal from '@komova/kmv-terminal-bash'
+import { brandString } from '@komova/kmv-brand'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -53,12 +53,12 @@ async function stubAgent(ctx: Context, rawId: string): Promise<Agent> {
   return agent
 }
 
-async function harness(
+async function komova(
   mode: 'danger-full-access' | 'workspace-write',
   timing: { idleSilenceMs?: number; handoffGraceMs?: number; timeoutMs?: number } = {},
   dialect: 'bash' | 'pwsh' = 'bash',
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-pty-local-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-pty-local-'))
   roots.push(root)
   const ctx = new Context()
   // The Agents' Sessions record no directory, so the directory service's default is their workspace.
@@ -90,7 +90,7 @@ async function harness(
 
 // TerminalSendOperation.append drops output once the operation settles, so this only
 // observes a marker the child prints while `operation` is still active. A caller
-// whose child is slow to print must raise the harness `timing` bounds too;
+// whose child is slow to print must raise Komova `timing` bounds too;
 // extending this deadline alone cannot recover output the operation never collected.
 async function waitForOutput(operation: TerminalSendOperation, expected: string, timeoutMs = 2_000): Promise<void> {
   const deadline = Date.now() + timeoutMs
@@ -142,24 +142,24 @@ function canReadLinuxProcessSyscall(pid: number): boolean {
 // Windows has no bash, and its pwsh counterpart lives in the describe below.
 describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => {
   it('persists cwd and environment across sends, scrubs secrets, and closes', async () => {
-    const previous = process.env.DSH_TEST_SECRET
-    process.env.DSH_TEST_SECRET = 'must-not-leak'
+    const previous = process.env.KMV_TEST_SECRET
+    process.env.KMV_TEST_SECRET = 'must-not-leak'
     try {
-      const { ctx, root, agent } = await harness('danger-full-access')
+      const { ctx, root, agent } = await komova('danger-full-access')
       const created = await ctx.terminals.spawn(agent, { type: 'shell', name: 'main', cwd: root })
-      expect(created.motd).toContain('dsh> ')
+      expect(created.motd).toContain('kmv> ')
 
       const first = ctx.terminals.startSend(agent, created.sessionId, { text: 'export KEEP=ok; cd /', submit: true })
       expect((await first.done).waitReason).toBe('stdin_read')
-      const second = ctx.terminals.startSend(agent, created.sessionId, { text: 'printf "cwd=%s keep=%s secret=%s\\n" "$PWD" "$KEEP" "${DSH_TEST_SECRET-unset}"', submit: true })
+      const second = ctx.terminals.startSend(agent, created.sessionId, { text: 'printf "cwd=%s keep=%s secret=%s\\n" "$PWD" "$KEEP" "${KMV_TEST_SECRET-unset}"', submit: true })
       expect((await second.done).viewport).toContain('cwd=/ keep=ok secret=unset')
 
       expect(ctx.terminals.read(agent, created.sessionId, { offset: 0, count: 20 }).text).toContain('cwd=/ keep=ok secret=unset')
       expect(await ctx.terminals.kill(agent, created.sessionId)).toBe(true)
       expect(ctx.terminals.list(agent)).toEqual([])
     } finally {
-      if (previous === undefined) delete process.env.DSH_TEST_SECRET
-      else process.env.DSH_TEST_SECRET = previous
+      if (previous === undefined) delete process.env.KMV_TEST_SECRET
+      else process.env.KMV_TEST_SECRET = previous
     }
   }, 10_000)
 
@@ -167,7 +167,7 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
     // The silence tier is pushed beyond every assertion below, so each settle
     // proves prompt-based readiness survives the override rather than the
     // inferred_idle fallback absorbing a broken prompt.
-    const { ctx, agent } = await harness('danger-full-access', {
+    const { ctx, agent } = await komova('danger-full-access', {
       idleSilenceMs: 5_000,
       timeoutMs: 8_000,
     })
@@ -179,12 +179,12 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
     const after = ctx.terminals.startSend(agent, created.sessionId, { text: 'printf "healed=[%s]\\n" "$PS1"', submit: true })
     const result = await after.done
     expect(result.waitReason).toBe('stdin_read')
-    expect(result.viewport).toContain('healed=[dsh> ]')
+    expect(result.viewport).toContain('healed=[kmv> ]')
     await ctx.terminals.kill(agent, created.sessionId)
   }, 20_000)
 
   it.skipIf(process.platform !== 'linux')('recognizes a foreground read opened through /dev/tty', async () => {
-    const { ctx, root, agent } = await harness('danger-full-access', {
+    const { ctx, root, agent } = await komova('danger-full-access', {
       idleSilenceMs: 5_000,
       timeoutMs: 8_000,
     })
@@ -192,7 +192,7 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
     const readerPidFile = join(root, 'tty-reader.pid')
 
     const waiting = ctx.terminals.startSend(agent, created.sessionId, {
-      text: `bash -c 'exec </dev/tty; printf "%s" "$BASHPID" > "$1"; printf "WAITING\\n"; read -r answer; printf "ANSWER=%s\\n" "$answer"' dsh "${readerPidFile}"`,
+      text: `bash -c 'exec </dev/tty; printf "%s" "$BASHPID" > "$1"; printf "WAITING\\n"; read -r answer; printf "ANSWER=%s\\n" "$answer"' kmv "${readerPidFile}"`,
       submit: true,
     })
     const result = await waiting.done
@@ -214,7 +214,7 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
   }, 20_000)
 
   it('wraps the exact shell argv under confined policy and unregisters on reload', async () => {
-    const { ctx, root, agent, fiber, sandbox } = await harness('workspace-write')
+    const { ctx, root, agent, fiber, sandbox } = await komova('workspace-write')
     const created = await ctx.terminals.spawn(agent, { type: 'shell' })
     expect(sandbox.calls).toEqual([{
       argv: ['/bin/bash', '--noprofile', '--norc', '-i'],
@@ -227,7 +227,7 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
   }, 10_000)
 
   it('signals a foreground command and kills a TERM-ignoring background descendant', async () => {
-    const { ctx, agent } = await harness('danger-full-access')
+    const { ctx, agent } = await komova('danger-full-access')
     const created = await ctx.terminals.spawn(agent, { type: 'shell' })
 
     const foreground = ctx.terminals.startSend(agent, created.sessionId, { text: 'sleep 60', submit: true })
@@ -250,13 +250,13 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
   }, 10_000)
 
   it('quiesces a disowned same-session descendant after the shell exits naturally', async () => {
-    const { ctx, root, agent } = await harness('danger-full-access')
+    const { ctx, root, agent } = await komova('danger-full-access')
     const created = await ctx.terminals.spawn(agent, { type: 'shell' })
     const pidFile = join(root, 'disowned.pid')
     let pid: number | undefined
     try {
       const background = ctx.terminals.startSend(agent, created.sessionId, {
-        text: `sh -c 'trap "" TERM; printf "%s" "$$" > "$1"; sleep 60' dsh "${pidFile}" & disown`,
+        text: `sh -c 'trap "" TERM; printf "%s" "$$" > "$1"; sleep 60' kmv "${pidFile}" & disown`,
         submit: true,
       })
       await background.done
@@ -291,14 +291,14 @@ describe.skipIf(process.platform === 'win32')('terminal-bash real shell', () => 
   }, 10_000)
 
   it('cancels a slow-starting raw-mode foreground process with a real SIGINT', async () => {
-    const { ctx, agent } = await harness('danger-full-access', {
+    const { ctx, agent } = await komova('danger-full-access', {
       idleSilenceMs: 10_000,
       timeoutMs: 15_000,
     })
     const created = await ctx.terminals.spawn(agent, { type: 'shell' })
     const controller = new AbortController()
     const ready = 'RAW_READY'
-    // Delay readiness beyond the shared harness's short send bound so this
+    // Delay readiness beyond the shared komova's short send bound so this
     // process test owns enough slack for loaded macOS startup and shell echo.
     // The interactive shell echoes the command, so only child output may contain the readiness marker.
     const command = 'python3 -c \'import signal,sys,termios,time; signal.signal(signal.SIGINT, lambda *_: (print("SIGINT_SEEN", flush=True), sys.exit(0))); attrs=termios.tcgetattr(0); attrs[3] &= ~termios.ISIG; termios.tcsetattr(0, termios.TCSANOW, attrs); time.sleep(2.1); print("RAW_" + "READY", flush=True); time.sleep(60)\''
@@ -332,10 +332,10 @@ const hasPwsh = spawnSync(
 
 describe.skipIf(!hasPwsh)('terminal-bash pwsh real shell', () => {
   it.each([false, true])('bootstraps a persistent pwsh, persists state, and scrubs secrets (hold command: %s)', async (holdCommand) => {
-    const previous = process.env.DSH_TEST_SECRET
-    process.env.DSH_TEST_SECRET = 'must-not-leak'
+    const previous = process.env.KMV_TEST_SECRET
+    process.env.KMV_TEST_SECRET = 'must-not-leak'
     try {
-      const { ctx, root, agent } = await harness('danger-full-access', {
+      const { ctx, root, agent } = await komova('danger-full-access', {
         idleSilenceMs: 300,
         handoffGraceMs: 300,
         timeoutMs: 8_000,
@@ -343,7 +343,7 @@ describe.skipIf(!hasPwsh)('terminal-bash pwsh real shell', () => {
       const created = await ctx.terminals.spawn(agent, { type: 'shell', name: 'main', cwd: root })
       // stdin_read can precede delivery of the printable prompt to the PTY reader.
       await expect.poll(() => ctx.terminals.read(agent, created.sessionId, { offset: 0, count: 100 }).text,
-        { timeout: 8_000 }).toContain('dsh> ')
+        { timeout: 8_000 }).toContain('kmv> ')
 
       const releaseFile = join(root, 'release-command')
       // Hold the command across the silence settlement without relying on host load.
@@ -356,7 +356,7 @@ describe.skipIf(!hasPwsh)('terminal-bash pwsh real shell', () => {
       })
       expect(['stdin_read', 'inferred_idle']).toContain((await first.done).waitReason)
       const expected = 'keep=ok cwd=/ secret=END'
-      const command = "Write-Output ('keep={0} cwd={1} secret={2}END' -f $env:KEEP, (Get-Location).Path, $env:DSH_TEST_SECRET)"
+      const command = "Write-Output ('keep={0} cwd={1} secret={2}END' -f $env:KEEP, (Get-Location).Path, $env:KMV_TEST_SECRET)"
       expect(command).not.toContain(expected)
       const second = ctx.terminals.startSend(agent, created.sessionId, { text: command, submit: true })
       const result = await second.done
@@ -375,13 +375,13 @@ describe.skipIf(!hasPwsh)('terminal-bash pwsh real shell', () => {
       expect(await ctx.terminals.kill(agent, created.sessionId)).toBe(true)
       expect(ctx.terminals.list(agent)).toEqual([])
     } finally {
-      if (previous === undefined) delete process.env.DSH_TEST_SECRET
-      else process.env.DSH_TEST_SECRET = previous
+      if (previous === undefined) delete process.env.KMV_TEST_SECRET
+      else process.env.KMV_TEST_SECRET = previous
     }
   }, 30_000)
 
   it('pins UTF-8 output encoding so non-ASCII output survives the byte decode', async () => {
-    const { ctx, root, agent } = await harness('danger-full-access', {
+    const { ctx, root, agent } = await komova('danger-full-access', {
       idleSilenceMs: 300,
       handoffGraceMs: 300,
       timeoutMs: 8_000,

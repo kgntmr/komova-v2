@@ -1,21 +1,21 @@
 /** Host reader of configured plugin market indexes for the Discover page and the `plugin_market` tool. */
 
 import { isAbsolute, join, resolve } from 'node:path'
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context, Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
 import semver from 'semver'
-import { evaluatePluginCompatibility, getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import { marketInstallTarget, type MarketIndex, type MarketPlugin, type MarketVersion } from '@deepseek-ai/dsh-plugin-market-index'
-import { parseGitMarketIndexSource } from '@deepseek-ai/dsh-plugin-market-index/source'
-import type { BundleInfo } from '@deepseek-ai/dsh-plugin-manager/types'
+import { evaluatePluginCompatibility, getKmvRuntimeVersion } from '@komova/kmv-app-boot'
+import { marketInstallTarget, type MarketIndex, type MarketPlugin, type MarketVersion } from '@komova/kmv-plugin-market-index'
+import { parseGitMarketIndexSource } from '@komova/kmv-plugin-market-index/source'
+import type { BundleInfo } from '@komova/kmv-plugin-manager/types'
 // Also declares the `pluginManager` service this one reads bundles from.
-import { pinnedGitOrigin } from '@deepseek-ai/dsh-plugin-manager'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { pinnedGitOrigin } from '@komova/kmv-plugin-manager'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
 import {
   DetailFailure, detailImageResponse, languageChain, NPM_FILE_SOURCES, npmFileSourceOrder, npmFiles,
-} from '@deepseek-ai/dsh-plugin-detail'
-import type { NpmFileSource } from '@deepseek-ai/dsh-plugin-detail/types'
+} from '@komova/kmv-plugin-detail'
+import type { NpmFileSource } from '@komova/kmv-plugin-detail/types'
 import { DetailReader, repositoryOf, type DetailLocation, type RepositoryLocation } from './detail.ts'
 import { repositoryFiles, type RepositoryFileOptions } from './detail-files.ts'
 import { normalizeIndexUrl } from './index-url.ts'
@@ -23,9 +23,9 @@ import { RepositoryCache } from './repository-cache.ts'
 import { parseIndexInWorker } from './parse-thread.ts'
 import { MarketSearch } from './search.ts'
 // Type-only: `settings.update`, the Loader's `loader/volatile-update` event, and the `connection` Fetch routes.
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-client-connection'
+import type {} from '@komova/kmv-settings'
+import type {} from '@komova/cordis-plugin-loader'
+import type {} from '@komova/kmv-client-connection'
 import type {
   MarketCompatibility, MarketIndexSummary, MarketInstallation, MarketListingEntry, MarketListingVersion, MarketQuery, MarketSearchResult,
   PluginDetail,
@@ -34,7 +34,7 @@ import type {
 export type * from './types.ts'
 export { PluginMarketError, type PluginMarketErrorCode } from './error.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Configured plugin market index sources and their validated listings. */
     pluginMarket: PluginMarket
@@ -140,7 +140,7 @@ export default class PluginMarket extends TypertRemoteService {
     const cacheDir = profile === undefined
       ? config.detailCacheDir
       : resolve(profile.dir, config.detailCacheDir ?? join('.plugin-market', 'repositories'))
-    if (cacheDir === undefined || !isAbsolute(cacheDir)) throw new Error('plugin-market: detailCacheDir must be an absolute path when the service runs without a dsh profile')
+    if (cacheDir === undefined || !isAbsolute(cacheDir)) throw new Error('plugin-market: detailCacheDir must be an absolute path when the service runs without a kmv profile')
     const lifetime = this.lifetime.signal
     this.repositories = new RepositoryCache({
       dir: cacheDir, maxRepositoryBytes: config.detailRepositoryMaxBytes, maxCacheBytes: config.detailCacheMaxBytes,
@@ -377,7 +377,7 @@ export default class PluginMarket extends TypertRemoteService {
   private async annotator(names: readonly string[]): Promise<(plugin: MarketPlugin) => MarketListingEntry> {
     const bundles = await this.ctx.pluginManager.listBundles({ names })
     const { exemptions } = this.ctx.pluginManager.listVersionExemptions()
-    const runtimeVersion = getDshRuntimeVersion()
+    const runtimeVersion = getKmvRuntimeVersion()
     return plugin => listingOf(plugin, bundles, exemptions, runtimeVersion)
   }
 
@@ -546,7 +546,7 @@ function installationOf(bundle: BundleInfo | undefined, version: string): Market
 function compatibilityOf(
   name: string, version: MarketVersion, exemptions: Readonly<Record<string, readonly string[]>>, runtimeVersion: string,
 ): MarketCompatibility {
-  const manifest = { name, version: version.version, ...version.engines.dsh === undefined ? {} : { engines: { dsh: version.engines.dsh } } }
+  const manifest = { name, version: version.version, ...version.engines.kmv === undefined ? {} : { engines: { kmv: version.engines.kmv } } }
   const issue = evaluatePluginCompatibility(manifest, exemptions, runtimeVersion)
   if (issue === undefined) return { compatible: true }
   return { compatible: false, runtimeVersion: issue.runtimeVersion, requirements: issue.requirements, exempted: issue.exempted }

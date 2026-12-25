@@ -9,8 +9,8 @@ import os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 
-from deepseek_harness import DeepSeekHarness, Notification
-from deepseek_harness.api import final_response
+from komova import Komova, Notification
+from komova.api import final_response
 
 
 def display(notification: Notification) -> dict | None:
@@ -32,19 +32,19 @@ def display(notification: Notification) -> dict | None:
 def main() -> None:
     """Observe goal state before waiting for the final activity interval."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dsh-home", required=True, type=Path)
+    parser.add_argument("--kmv-home", required=True, type=Path)
     parser.add_argument("--workspace", type=Path, default=Path.cwd())
-    parser.add_argument("--model", default=os.environ.get("DSH_MODEL", "deepseek-v4-flash"))
+    parser.add_argument("--model", default=os.environ.get("KMV_MODEL", "deepseek-v4-flash"))
     parser.add_argument("--timeout-seconds", type=float, default=300)
     parser.add_argument("objective", help="Objective for the native /goal command")
     args = parser.parse_args()
     if not args.objective.strip() or not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
         parser.error("objective must be non-blank and timeout-seconds must be finite and positive")
-    with DeepSeekHarness(
-        dsh_home=str(args.dsh_home.resolve()), cwd=str(args.workspace.resolve()),
-        profile="sdk", model=args.model, env={"DSH_PERMISSION_MODE": "workspace-write"},
-    ) as harness:
-        session = harness.start_session()
+    with Komova(
+        kmv_home=str(args.kmv_home.resolve()), cwd=str(args.workspace.resolve()),
+        profile="sdk", model=args.model, env={"KMV_PERMISSION_MODE": "workspace-write"},
+    ) as komova:
+        session = komova.start_session()
         with ThreadPoolExecutor(max_workers=1) as worker:
             running = worker.submit(
                 session.run, f"/goal {args.objective}",
@@ -56,7 +56,7 @@ def main() -> None:
                 raise TimeoutError("Goal observation timed out") from error
             finally:
                 if not running.done():
-                    harness.close()
+                    komova.close()
         if result.finish_reason != "completed":
             raise RuntimeError(f"Goal activity ended with {result.finish_reason}: {result.final_response}")
 

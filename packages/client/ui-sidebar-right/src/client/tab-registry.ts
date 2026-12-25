@@ -4,11 +4,11 @@
  * no registration.
  * @see [Extension seats](../../README.md#extension-seats)
  */
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
 import type { ComponentType } from 'react'
-import type { Context } from '@deepseek-ai/cordis'
-import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { notifySubscribers } from '@deepseek-ai/dsh-client-store'
+import type { Context } from '@komova/cordis'
+import type { IconProps } from '@komova/kmv-client-ui-primitives/client'
+import { notifySubscribers } from '@komova/kmv-client-store'
 // The POSIX build: the browser bundle must not reach for node's `path`, and
 // addresses are `/`-separated regardless of the host platform.
 import picomatch from 'picomatch/posix'
@@ -91,8 +91,8 @@ export interface SidebarRightTabDefinition {
    * opened by kind and recognizes no address.
    *
    * A pattern containing `:` is matched against the whole address
-   * (`dsh-resource://file/**`); one without is matched against the URI's path at
-   * any depth (`*.md` matches `dsh-resource://file/session/s1/home/me/notes.md`),
+   * (`kmv-resource://file/**`); one without is matched against the URI's path at
+   * any depth (`*.md` matches `kmv-resource://file/session/s1/home/me/notes.md`),
    * and an address that is not a URI matches no such pattern. Matching ignores
    * case and does not hide dotfiles.
    */
@@ -174,7 +174,7 @@ interface Ranked {
 
 /**
  * The address's URI path: what a pattern with no scheme separator matches
- * against. `dsh-resource://file/session/s1/home/me/b.md` gives `/session/s1/home/me/b.md`;
+ * against. `kmv-resource://file/session/s1/home/me/b.md` gives `/session/s1/home/me/b.md`;
  * `sidebar://guide` gives `''`; an address that is not a URI gives nothing.
  */
 function pathOf(address: string): string | undefined {

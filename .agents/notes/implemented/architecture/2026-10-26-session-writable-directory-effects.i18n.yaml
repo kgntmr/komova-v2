@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-26-session-writable-directory-effects.md
 /agent-note-session-writable-directory-effects:
-  en: fc26f83bf31a17f6
-  zh: f3f62d79767935e6
+  en: ad9b9d2a159f260a
+  zh: dec43430b8713be7
 /agent-note-session-writable-directory-effects/problem:
   en: 2a32db1f27371403
   zh: 89cf04705ef66769
 /agent-note-session-writable-directory-effects/decision:
-  en: b7a69977acd3e892
-  zh: be1a6d750efd9744
+  en: 324a6437225ac398
+  zh: 453b2ef17edebed5
 /agent-note-session-writable-directory-effects/alternatives-considered:
   en: dad77744dea17bde
   zh: bb3838f9f9099944
 /agent-note-session-writable-directory-effects/consequences:
-  en: 1c2468df41bfbb46
-  zh: 2118230c0091b20e
+  en: 57375a1fab8f2553
+  zh: 5cae5e89f92f4492

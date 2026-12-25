@@ -1,22 +1,22 @@
 /** Skill activation and request-header retention through real AgentLoop and Session lifecycles. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, LlmAdapter, type ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import { type EpochHeader, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
-import { executeToolFixture, stepToolNames } from '@deepseek-ai/dsh-tool-testkit'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import { agentEvents, type Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, LlmAdapter, type ToolCallId, type GenerateOptions, type StreamChunk } from '@komova/kmv-llm'
+import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@komova/kmv-ptc-runtime'
+import { type EpochHeader, type SessionId, SessionLogOffset } from '@komova/kmv-session'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import SkillRegistry from '@komova/kmv-skill'
+import * as ToolSkill from '@komova/kmv-tool-skill'
+import { executeToolFixture, stepToolNames } from '@komova/kmv-tool-testkit'
+import { projectToolSchema } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
 import * as ToolDocument from '../src/index.ts'
 
 const NAMES = ['document_convert', 'document_recalculate', 'document_render']
@@ -63,7 +63,7 @@ class SkillRuntime extends PtcRuntime {
   }
 }
 
-async function harness(script: StreamChunk[][] = [], options: {
+async function komova(script: StreamChunk[][] = [], options: {
   ptc?: boolean
   root?: string
   skills?: string[]
@@ -75,7 +75,7 @@ async function harness(script: StreamChunk[][] = [], options: {
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true, tools: { mode: options.ptc ? 'ptc' : 'native' } })
   if (options.ptc) await ctx.plugin(SkillRuntime)
   if (options.root !== undefined) await ctx.plugin(JsonlPersistence, { root: options.root, compression: 'none' })
-  const loop = await mountAgentLoopTestHarness(ctx)
+  const loop = await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(SkillRegistry)
   for (const name of [...SKILLS, 'office-docx', 'other', 'custom-office']) ctx.skills.register({ name, source: 'runtime', description: name, content: `${name} instructions` })
   if (!options.officeFirst) await ctx.plugin(ToolSkill)
@@ -109,7 +109,7 @@ async function callable(ctx: Context, agent: Agent): Promise<string[]> {
 
 describe('Office skill admission', () => {
   it.each(SKILLS)('admits all tools on the step after the model loads %s', async (name) => {
-    const { agent, adapter } = await harness([response('skill', { name }), response()])
+    const { agent, adapter } = await komova([response('skill', { name }), response()])
     await turn(agent)
     expect(adapter.requests).toHaveLength(2)
     expect(names(adapter.requests[0])).toEqual([])
@@ -117,7 +117,7 @@ describe('Office skill admission', () => {
   })
 
   it('observes successful nested PTC results and admits the next step bindings', async () => {
-    const { ctx, agent, adapter } = await harness([
+    const { ctx, agent, adapter } = await komova([
       response('run_code', { code: 'return tools.skill({name: "office"})', description: 'Load Office' }), response(),
     ], { ptc: true })
     const nested: boolean[] = []
@@ -132,7 +132,7 @@ describe('Office skill admission', () => {
 
   it.each([false, true])('ignores failed Office loads and other skills (PTC=%s)', async (ptc) => {
     for (const name of ['office', 'other']) {
-      const { ctx, agent } = await harness([
+      const { ctx, agent } = await komova([
         ptc ? response('run_code', { code: 'return tools.skill({name: "fixture"})', description: 'Load skill' }) : response('skill', { name }), response(),
       ], { ptc })
       if (ptc) (ctx.ptcRuntime as SkillRuntime).skill = name
@@ -146,7 +146,7 @@ describe('Office skill admission', () => {
   })
 
   it.each([false, true])('marks committed user skill injections independently of plugin order (officeFirst=%s)', async (officeFirst) => {
-    const { agent, adapter } = await harness([response('skill', { name: 'other' }), response()], { officeFirst })
+    const { agent, adapter } = await komova([response('skill', { name: 'other' }), response()], { officeFirst })
     await turn(agent, '/office')
     expect(names(adapter.requests[0])).toEqual([])
     expect(names(adapter.requests[1])).toEqual(NAMES)
@@ -154,7 +154,7 @@ describe('Office skill admission', () => {
   })
 
   it('activates on direct invocation without requiring a model skill call', async () => {
-    const { ctx, agent, adapter } = await harness([response(), response()])
+    const { ctx, agent, adapter } = await komova([response(), response()])
     const other = (await ctx.agents.create({ sessionId: brandString<SessionId>(`office-unrelated-${randomUUID()}`) })).agent
     await turn(agent, '/office')
     expect(names(adapter.requests[0])).toEqual([])
@@ -165,7 +165,7 @@ describe('Office skill admission', () => {
   })
 
   it('ignores a skill invocation on a Session that the registered Agent no longer owns', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const other = (await ctx.agents.create({ sessionId: brandString<SessionId>(`office-other-${randomUUID()}`) })).agent
     const get = vi.spyOn(ctx.agents, 'get').mockReturnValue(other)
     agent.session.append('user/message', createUserMessage({
@@ -178,13 +178,13 @@ describe('Office skill admission', () => {
   })
 
   it.each(['other', 'office-docx'])('does not activate for user invocation of the unlisted skill %s', async (name) => {
-    const { ctx, agent } = await harness([response()])
+    const { ctx, agent } = await komova([response()])
     await turn(agent, `/${name}`)
     expect(admitted(ctx, agent)).toEqual([])
   })
 
   it('returns UNKNOWN_TOOL before activation with or without a model step', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const toolStep = ToolStep.capture(ctx.tools, agent)
     for (const name of NAMES) {
       for (const step of [undefined, toolStep]) {
@@ -196,7 +196,7 @@ describe('Office skill admission', () => {
   })
 
   it.each(NAMES)('retains the whole group when the request header contains only %s', async (name) => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     agent.session.append('request/header', { reason: 'initial', header: {
       config: { provider: 'fixture', model: 'fixture' },
       tools: ctx.tools.getAll().filter(tool => tool.name === name).map(tool => projectToolSchema(tool, true)),
@@ -210,7 +210,7 @@ describe('Office skill admission', () => {
     const load = ptc
       ? response('run_code', { code: 'return tools.skill({name: "office"})', description: 'Load Office' })
       : response('skill', { name: 'office' })
-    const { ctx, agent, fiber } = await harness([load, response()], { ptc })
+    const { ctx, agent, fiber } = await komova([load, response()], { ptc })
     const unrelated = (await ctx.agents.create({ sessionId: brandString<SessionId>(`office-loaded-${randomUUID()}`) })).agent
     await turn(agent)
     expect(await callable(ctx, agent)).toEqual(NAMES)
@@ -223,7 +223,7 @@ describe('Office skill admission', () => {
   })
 
   it.each(['office_convert', 'office_recalculate', 'office_render'])('activates the renamed tools for an earlier Session whose header declares only %s', async (name) => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const [definition] = ctx.tools.getAll().filter(tool => tool.name === name.replace('office_', 'document_'))
     agent.session.append('request/header', { reason: 'initial', header: {
       config: { provider: 'fixture', model: 'fixture' }, tools: [{ ...projectToolSchema(definition!, true), name }],
@@ -234,7 +234,7 @@ describe('Office skill admission', () => {
   })
 
   it.each(['"{{tools}}"', '[null, "document_render", {"name": 7}]'])('resumes an Agent whose recorded header tools are %s without adding the tools', async (tools) => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     // A seeded fixture keeps the {{tools}} placeholder, and a log can carry entries that are not schemas.
     const header = JSON.parse(`{"config": {"provider": "fixture", "model": "fixture"}, "tools": ${tools}}`) as EpochHeader
     agent.session.append('request/header', { reason: 'initial', header })
@@ -244,7 +244,7 @@ describe('Office skill admission', () => {
 
   it('validates the configured skill set and activates only its names', async () => {
     for (const activationSkills of [[], [''], ['Office'], ['has space'], [1]]) expect(() => ToolDocument.Config({ activationSkills } as never)).toThrow()
-    const { ctx, agent } = await harness([response(), response()], { skills: ['custom-office'] })
+    const { ctx, agent } = await komova([response(), response()], { skills: ['custom-office'] })
     await turn(agent, '/office')
     expect(admitted(ctx, agent)).toEqual([])
     await turn(agent, '/custom-office')
@@ -254,7 +254,7 @@ describe('Office skill admission', () => {
   it.each([false, true])('uses only recorded native declarations after persisted resume and fork (PTC=%s)', async (ptc) => {
     const root = await mkdtemp(join(tmpdir(), 'office-resume-'))
     onTestFinished(() => rm(root, { recursive: true, force: true }))
-    const first = await harness([response(), response()], { root, ptc })
+    const first = await komova([response(), response()], { root, ptc })
     await turn(first.agent, '/office')
     await turn(first.agent)
     const sessionId = first.agent.session.id
@@ -262,7 +262,7 @@ describe('Office skill admission', () => {
     expect(await callable(first.ctx, first.agent)).toEqual(NAMES)
     await first.ctx.fiber.dispose()
 
-    const next = await harness([response(), response()], { root, ptc })
+    const next = await komova([response(), response()], { root, ptc })
     const resumed = (await next.ctx.agents.resume({ resumeSessionId: sessionId })).agent
     expect(await callable(next.ctx, resumed)).toEqual(ptc ? [] : NAMES)
     await turn(resumed)
@@ -279,7 +279,7 @@ describe('Office skill admission', () => {
   })
 
   it('keeps the header after replacing conversation history with a summary', async () => {
-    const { ctx, agent, fiber } = await harness([response(), response()])
+    const { ctx, agent, fiber } = await komova([response(), response()])
     await turn(agent, '/office')
     await turn(agent)
     const header = agent.session.requestHeader()
@@ -297,7 +297,7 @@ describe('Office skill admission', () => {
   })
 
   it('loses a pre-header activation when the plugin reloads and activates again on the next skill load', async () => {
-    const { ctx, agent, fiber } = await harness([response()])
+    const { ctx, agent, fiber } = await komova([response()])
     await turn(agent, '/office')
     expect(admitted(ctx, agent)).toEqual(NAMES)
     expect(agent.session.requestHeader()?.tools?.map(tool => tool.name).filter(name => NAMES.includes(name))).toEqual([])

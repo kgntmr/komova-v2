@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/workspace.md
 /workspaces:
-  en: b704854667d08f4f
-  zh: 637a90cf2e1ffccf
+  en: 6d2d9af307072875
+  zh: 27e63864f1c6e4a6
 /workspaces/identity:
-  en: b9833f72683a833e
-  zh: 645cef2b5072e61b
+  en: 22fe9fee39907bc1
+  zh: cc4b0bb32362841f
 /workspaces/saved-environments:
-  en: f486c924d6ae4fe7
-  zh: ec186c493156af5e
+  en: 6e57d9d1e72ad328
+  zh: f29589521176ee52
 /workspaces/the-workspace-entity:
   en: a4c91dc2cd2322ee
   zh: ac81664c68eb9e80
 /workspaces/the-registry-ctx-workspaceregistry:
-  en: 7ad2b2b3fec17e5c
-  zh: b475413668c53d4e
+  en: 65c0d3f6ae640ec8
+  zh: 9d26c04a3f93f516
 /workspaces/default-workspace-initialization:
-  en: c4307480e504ba81
-  zh: dc8a98e1b447b900
+  en: f9e1c6d8a809485c
+  zh: c7f1c2c32dc44098
 /workspaces/environments-over-remote:
-  en: 858b5599e926fe4b
-  zh: bd09b41fdc0cd0af
+  en: 4f65561f58f87812
+  zh: c45f3b487558294f
 /workspaces/session-pinning:
   en: 3f5ab940adbfab1e
   zh: f759cd34e3b06ca1
 /workspaces/archive-admission:
-  en: 1826d1624b340fd0
-  zh: 9285a029df7862af
+  en: a4681a64342a8be1
+  zh: 444838c5b4c3b1b4
 /workspaces/consumers:
-  en: 0246afcb663b6686
-  zh: afcbcda986a6b39b
+  en: 6cdcdd2082642b25
+  zh: 12f76239bfae1be6
 /workspaces/desktop-file-actions:
-  en: c36c4bcf16380d7d
-  zh: 64b4405477dcc8b4
+  en: 6ed1a9ab206cce7e
+  zh: e98af57dee59def8

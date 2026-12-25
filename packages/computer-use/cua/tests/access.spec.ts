@@ -1,14 +1,14 @@
 /** Application decisions are checked at dispatch and revocation cancels owned work. */
 import { setImmediate } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import UserQuestions, { type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import NodeRuntime from '@komova/kmv-ptc-runtime-node'
+import Sandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import SubagentRuntime from '@komova/kmv-subagent'
+import Subprocess from '@komova/kmv-subprocess-local'
+import type { SessionId } from '@komova/kmv-session'
+import UserQuestions, { type AskUserQuestionAnswer } from '@komova/kmv-user-questions'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ApplicationAuthorizationResult, installCuaAccess } from '../src/access.ts'
@@ -18,7 +18,7 @@ import type { CuaApplicationGrant } from '../src/access-types.ts'
 import type { CuaAppHandle } from '../src/types.ts'
 import { NativeClient, NativeError } from '../src/native-client.ts'
 import { permissionFixture } from './permission-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const native = vi.hoisted(() => ({ instances: [] as Array<{
   disposed: boolean
@@ -69,7 +69,7 @@ async function setup(choice = 'Allow for this session', options: {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(SubagentRuntime)
   if (options.questions !== false) await ctx.plugin(UserQuestions)
   const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-access-test') })
@@ -545,7 +545,7 @@ it('omits the Windows helper PID while retaining its diagnostic name and path', 
   const f = await setup()
   await f.ctx.cuaAccess.systemStatus()
   const status = { platform: 'windows', sessionLocked: null, captureAvailable: true, elevated: false }
-  const helper = { name: 'dsh-cua-windows', path: 'C:/fixture/dsh-cua-windows.exe' }
+  const helper = { name: 'kmv-cua-windows', path: 'C:/fixture/kmv-cua-windows.exe' }
   native.instances.at(-1)!.request.mockResolvedValueOnce({ ...status, helper: { ...helper, pid: 4 } })
   expect(await f.ctx.cuaAccess.systemStatus()).toEqual({ ...status, helper })
 })

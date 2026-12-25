@@ -4,17 +4,17 @@
  * operations this browser started. The surfaces read the shared copy from this package's dictionary and each
  * registrant's text from the Host.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
 import {
   ConnectorAccountActivationEntry, ConnectorAccountBadgeEntry, ConnectorAccountFactory, ConnectorAccountSectionEntry,
   ConnectorAccountToastEntry,
 } from './components.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { BrowserAccounts } from './state.ts'
 import type { ConnectorAccountFace } from './types.ts'
 
@@ -23,7 +23,7 @@ export type {
   ConnectorAccountFace, ConnectorAccountFactoryInput, ConnectorAccountNotice, ConnectorAccountsState, ConnectorBundleAccountFace,
 } from './types.ts'
 
-/** The `connectorAccounts` Remote that `dsh-api-remotes` mounts, and the services the slot registrations need. */
+/** The `connectorAccounts` Remote that `kmv-api-remotes` mounts, and the services the slot registrations need. */
 export const inject = ['remote', 'remote:connectorAccounts', 'slots', 'locale']
 
 function registerBundle(ctx: Context, face: ConnectorAccountFace, packageName: string, account: string): () => void {
@@ -45,7 +45,7 @@ function registerBundle(ctx: Context, face: ConnectorAccountFace, packageName: s
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'connector-account: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'connector-account: dictionaries')
   const remote = ctx.remote.connectorAccounts
   const browser = new BrowserAccounts(ctx, remote)
   ctx.effect(() => async () => { await browser.dispose() }, 'connector-account: stream')

@@ -1,10 +1,10 @@
 /** Exact Host projections and stopped output without invented file effects. */
 import { expect, it, vi } from 'vitest'
-import * as Patch from '@deepseek-ai/dsh-fs-patch'
+import * as Patch from '@komova/kmv-fs-patch'
 import { presentPatchCall, presentPatchResult } from '../src/apply-patch-presentation.ts'
 import { renderPatch, patchPresentationMeta, type PatchToolValue } from '../src/apply-patch-output.ts'
 import { stoppedFromMeta } from '../src/diff.ts'
-import { add, move, patch, remove, setup, update } from './patch/harness.ts'
+import { add, move, patch, remove, setup, update } from './patch/komova.ts'
 
 it('previews every operation using raw paths, counting distinct files including move endpoints', async () => {
   const text = patch(add('a'), update('b'), remove('c'), move('d', 'e'), '*** Update File: empty\n@@\n+insert', update('b', 'new', 'last'))

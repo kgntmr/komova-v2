@@ -1,7 +1,7 @@
 /** Coordinates onboarding navigation, transitions and the shared native recharge page. */
-import type { ProductEventMap } from '@deepseek-ai/dsh-client-product-analytics/client'
+import type { ProductEventMap } from '@komova/kmv-client-product-analytics/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button } from '@komova/kmv-client-ui-primitives/client'
 import type { OnboardingProcess, OnboardingPurpose } from '../onboarding-settings.ts'
 import { hasOnboardingCredit } from './onboarding-balance.ts'
 import { OnboardingSurface } from './OnboardingSurface.tsx'
@@ -27,7 +27,7 @@ const onboardingPages = {
  * @returns the active first-run page.
  */
 export function DesktopOnboarding({
-  state, account, openPlatformPage, update, complete, retry, t, locale, colorScheme, track, exiting = false, reducedMotion,
+  state, account, openPlatformPage, update, complete, retry, t, colorScheme, track, exiting = false, reducedMotion,
 }: DesktopOnboardingProps) {
   const [dialog, setDialog] = useState<OnboardingConfirmationKind | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -129,9 +129,9 @@ export function DesktopOnboarding({
   if (!state.visible || pageName === undefined) return null
   return <>
     <OnboardingSurface exiting={exiting}>
-      <section key={step} ref={page} className={`${css.page} ${dialog !== null ? css.blurred : ''}`} data-desktop-onboarding={step} lang={locale} aria-labelledby="desktop-onboarding-title" aria-busy={busy}>
-        {step === 'welcome' && <OnboardingWelcomeStep t={t} locale={locale} colorScheme={colorScheme} heading={heading} busy={busy} onStart={startOnboarding} />}
-        {step === 'credit' && <OnboardingCreditStep t={t} locale={locale} colorScheme={colorScheme} heading={heading} busy={busy}
+      <section key={step} ref={page} className={`${css.page} ${dialog !== null ? css.blurred : ''}`} data-desktop-onboarding={step} aria-labelledby="desktop-onboarding-title" aria-busy={busy}>
+        {step === 'welcome' && <OnboardingWelcomeStep t={t} colorScheme={colorScheme} heading={heading} busy={busy} onStart={startOnboarding} />}
+        {step === 'credit' && <OnboardingCreditStep t={t} colorScheme={colorScheme} heading={heading} busy={busy}
           funded={state.creditFunded} canRecharge={canRecharge} onContinue={continueFromCredit}
           onRecharge={rechargeCredit} onLater={laterCredit} />}
         {step === 'purpose' && <OnboardingPurposeStep t={t} heading={heading} busy={busy} purpose={progress.purpose}

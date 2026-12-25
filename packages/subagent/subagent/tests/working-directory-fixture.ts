@@ -1,7 +1,7 @@
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import { resolve } from 'node:path'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@komova/kmv-agent'
+import type { Session } from '@komova/kmv-session'
 
 /** Directory selection for orchestration fixtures whose paths are symbolic and whose logs exclude context providers. */
 export class FixtureWorkingDirectory extends Service {

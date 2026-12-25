@@ -15,7 +15,7 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import type { LanguageDescription } from '@codemirror/language'
 import { closeSearchPanel, openSearchPanel, search, searchPanelOpen, selectNextOccurrence } from '@codemirror/search'
 import { tags } from '@lezer/highlight'
-import { CODE_HIGHLIGHT_EXTENSIONS, languageForPath } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { CODE_HIGHLIGHT_EXTENSIONS, languageForPath } from '@komova/kmv-client-ui-primitives/client'
 import { diffExtensions } from './diff.ts'
 import { grammarFor } from './grammar.ts'
 import type { CodeKeyAction } from './keys.ts'
@@ -117,15 +117,15 @@ function highlightTheme(dark: boolean): Extension {
 const editorTheme = EditorView.theme({
   '&.cm-editor': {
     height: '100%',
-    color: 'var(--dsw-alias-label-primary)',
+    color: 'var(--kmw-alias-label-primary)',
     background: 'transparent',
-    font: 'var(--dsw-font-markdown-code-block)',
+    font: 'var(--kmw-font-markdown-code-block)',
   },
   '&.cm-editor.cm-focused': {
     outline: 'none',
   },
   '&.cm-editor .cm-cursor': {
-    borderLeftColor: 'var(--dsw-alias-label-primary)',
+    borderLeftColor: 'var(--kmw-alias-label-primary)',
   },
   '&.cm-editor .cm-scroller': {
     flex: '1 1 auto',
@@ -140,56 +140,56 @@ const editorTheme = EditorView.theme({
     padding: '0 16px 0 8px',
   },
   "&.cm-editor [data-diff-line='meta']": {
-    color: 'var(--dsw-alias-label-tertiary)',
+    color: 'var(--kmw-alias-label-tertiary)',
   },
   "&.cm-editor [data-diff-line='hunk']": {
-    color: 'var(--dsw-alias-label-secondary)',
+    color: 'var(--kmw-alias-label-secondary)',
   },
   // Translucent fills keep CodeMirror's `.cm-selectionLayer` behind `.cm-content` visible across changed lines.
   "&.cm-editor [data-diff-line='add']": {
-    background: 'var(--dsw-alias-code-diff-added)',
-    boxShadow: 'inset 3px 0 0 var(--dsw-alias-file-diff-added-marker)',
+    background: 'var(--kmw-alias-code-diff-added)',
+    boxShadow: 'inset 3px 0 0 var(--kmw-alias-file-diff-added-marker)',
   },
   "&.cm-editor [data-diff-line='del']": {
-    background: 'var(--dsw-alias-code-diff-deleted)',
-    boxShadow: 'inset 3px 0 0 var(--dsw-alias-file-diff-deleted-marker)',
+    background: 'var(--kmw-alias-code-diff-deleted)',
+    boxShadow: 'inset 3px 0 0 var(--kmw-alias-file-diff-deleted-marker)',
   },
   '&.cm-editor [data-diff-marker]': {
     marginInlineEnd: '1ch',
   },
   "&.cm-editor [data-diff-line='add'] [data-diff-marker]": {
-    color: 'var(--dsw-alias-file-diff-added-marker)',
+    color: 'var(--kmw-alias-file-diff-added-marker)',
   },
   "&.cm-editor [data-diff-line='del'] [data-diff-marker]": {
-    color: 'var(--dsw-alias-file-diff-deleted-marker)',
+    color: 'var(--kmw-alias-file-diff-deleted-marker)',
   },
   '&.cm-editor .cm-gutters': {
     border: '0',
-    background: 'var(--dsw-alias-bg-base)',
-    color: 'var(--dsw-alias-label-tertiary)',
+    background: 'var(--kmw-alias-bg-base)',
+    color: 'var(--kmw-alias-label-tertiary)',
   },
   '&.cm-editor .cm-lineNumbers .cm-gutterElement': {
     padding: '0 8px 0 16px',
   },
   '&.cm-editor .cm-selectionBackground, &.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
-    background: 'var(--dsw-alias-bg-document-selection)',
+    background: 'var(--kmw-alias-bg-document-selection)',
   },
   '&.cm-editor .cm-content::selection, &.cm-editor .cm-content ::selection': {
-    background: 'var(--dsw-alias-bg-document-selection)',
+    background: 'var(--kmw-alias-bg-document-selection)',
   },
   '&.cm-editor .cm-searchMatch': {
-    background: 'var(--dsw-alias-bg-document-selection)',
+    background: 'var(--kmw-alias-bg-document-selection)',
   },
   '&.cm-editor .cm-searchMatch-selected': {
-    background: 'var(--dsw-alias-bg-document-selection)',
-    outline: '1px solid var(--dsw-alias-state-business-primary)',
+    background: 'var(--kmw-alias-bg-document-selection)',
+    outline: '1px solid var(--kmw-alias-state-business-primary)',
   },
   // Docked above `.cm-scroller` so first-line matches stay uncovered at every scroll offset and pane width.
   '&.cm-editor .cm-panels, &.cm-editor .cm-panels-top': {
-    color: 'var(--dsw-alias-label-primary)',
-    background: 'var(--dsw-alias-bg-layer-1)',
-    borderTop: '0.5px solid var(--dsw-alias-border-l2)',
-    borderBottom: '0.5px solid var(--dsw-alias-border-l2)',
+    color: 'var(--kmw-alias-label-primary)',
+    background: 'var(--kmw-alias-bg-layer-1)',
+    borderTop: '0.5px solid var(--kmw-alias-border-l2)',
+    borderBottom: '0.5px solid var(--kmw-alias-border-l2)',
   },
   '&.cm-editor .cm-panel.cm-search': {
     display: 'flex',
@@ -197,7 +197,7 @@ const editorTheme = EditorView.theme({
     flexWrap: 'wrap',
     gap: '4px',
     padding: '6px 16px',
-    font: 'var(--dsw-font-markdown-small)',
+    font: 'var(--kmw-font-markdown-small)',
   },
   '&.cm-editor .cm-panel.cm-search :is(input, button)': {
     margin: '0',
@@ -211,9 +211,9 @@ const editorTheme = EditorView.theme({
     gap: '2px',
     minWidth: '0',
     padding: '1px',
-    background: 'var(--dsw-alias-bg-base)',
-    border: '0.5px solid var(--dsw-alias-border-l2)',
-    borderRadius: 'var(--dsw-radius-sm)',
+    background: 'var(--kmw-alias-bg-base)',
+    border: '0.5px solid var(--kmw-alias-border-l2)',
+    borderRadius: 'var(--kmw-radius-sm)',
   },
   "&.cm-editor .cm-panel.cm-search input[name='search']": {
     flex: '1 1 0',
@@ -230,7 +230,7 @@ const editorTheme = EditorView.theme({
     minWidth: '64px',
     marginRight: 'auto',
     padding: '0 4px',
-    color: 'var(--dsw-alias-label-secondary)',
+    color: 'var(--kmw-alias-label-secondary)',
     whiteSpace: 'nowrap',
   },
   '&.cm-editor .cm-panel.cm-search button': {
@@ -241,10 +241,10 @@ const editorTheme = EditorView.theme({
     width: '24px',
     height: '24px',
     padding: '0',
-    color: 'var(--dsw-alias-label-secondary)',
+    color: 'var(--kmw-alias-label-secondary)',
     background: 'transparent',
     border: '0',
-    borderRadius: 'var(--dsw-radius-sm)',
+    borderRadius: 'var(--kmw-radius-sm)',
     cursor: 'pointer',
   },
   '&.cm-editor .cm-panel.cm-search button:disabled': {
@@ -257,25 +257,25 @@ const editorTheme = EditorView.theme({
   '&.cm-editor .cm-panel.cm-search [data-search-field] button': {
     width: '22px',
     height: '22px',
-    font: '500 11px/1 var(--dsw-font-family)',
+    font: '500 11px/1 var(--kmw-font-family)',
   },
   "&.cm-editor .cm-panel.cm-search button[name='word']": {
     textDecoration: 'underline',
     textUnderlineOffset: '2px',
   },
   "&.cm-editor .cm-panel.cm-search button[aria-pressed='true']": {
-    color: 'var(--dsw-alias-state-business-primary)',
-    background: 'var(--dsw-alias-interactive-bg-hover-accent)',
+    color: 'var(--kmw-alias-state-business-primary)',
+    background: 'var(--kmw-alias-interactive-bg-hover-accent)',
   },
   '&.cm-editor .cm-search [data-search-field]:has(input:focus-visible), &.cm-editor .cm-search button:focus-visible': {
-    outline: '1px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary))',
+    outline: '1px solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary))',
     outlineOffset: '-1px',
   },
   '&.cm-editor [data-code-viewer-mark]': {
     animation: 'cm-code-viewer-reveal 2s ease-in forwards',
   },
   '@keyframes cm-code-viewer-reveal': {
-    '0%, 30%': { background: 'var(--dsw-alias-interactive-bg-hover-accent)' },
+    '0%, 30%': { background: 'var(--kmw-alias-interactive-bg-hover-accent)' },
     to: { background: 'transparent' },
   },
   // Omit `&` inside `@media` blocks: `style-mod` substitutes the outer `@media` key for `&` and scopes bare selectors to the editor root.
@@ -286,7 +286,7 @@ const editorTheme = EditorView.theme({
   },
   '@media (hover: hover)': {
     ".cm-panel.cm-search button:not(:disabled):not([aria-pressed='true']):hover": {
-      background: 'var(--dsw-alias-interactive-bg-hover)',
+      background: 'var(--kmw-alias-interactive-bg-hover)',
     },
   },
 })

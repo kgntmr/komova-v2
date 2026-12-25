@@ -2,20 +2,20 @@
  * Combines the providers dictionary with individual pi-ai routes in composition order. The last
  * declaration wins. Requests read live settings. Route and retry policy changes renew registration.
  * @see [Configure provider routes](../README.md#configure-provider-routes)
- * @module @deepseek-ai/dsh-llm-pi-ai
+ * @module @komova/kmv-llm-pi-ai
  */
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@komova/kmv-settings'
 
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@komova/cordis-plugin-loader'
 
-import type { Context } from '@deepseek-ai/cordis'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
-import type { ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
-import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
-import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-fs'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import { launchEnvironmentOf } from '@komova/kmv-launch-environment'
+import { normalizeApiKey } from '@komova/kmv-credentials'
+import type { ApiKeyRejection } from '@komova/kmv-credentials'
+import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from '@komova/kmv-llm'
+import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-fs'
+import { deepEqualJson } from '@komova/kmv-util-values'
 import { PiAiAdapter } from './adapter.ts'
 import { authContextFrom, credentialStoreFrom } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
@@ -51,20 +51,20 @@ export { supportedProtocols } from './provider.ts'
 export const name = 'llm-pi-ai'
 export const inject = ['llm']
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Events {
     /**
      * Prepare headers for one pi-ai inference call, excluding model discovery.
      * Listeners run synchronously and must call next(); they may edit only the
      * request-owned headers and must not retain them. Throws fail the call with
-     * REQUEST_HEADERS before inference I/O. Harness attribution wins afterward.
+     * REQUEST_HEADERS before inference I/O. Komova attribution wins afterward.
      * Non-TypeError messages are user-visible and must exclude secrets. TypeError
      * details and non-Error values are replaced with safe guidance.
      * @mode waterfall
      * @param request - immutable routing metadata from the exact prepared call.
      * @param headers - fresh profile headers, shared only within this dispatch.
      * @param next - continue header preparation through the remaining listeners.
-     * @returns headers passed to pi-ai after Harness attribution is applied.
+     * @returns headers passed to pi-ai after Komova attribution is applied.
      */
     'llm-pi-ai/request-headers'(request: PiAiRequestHeaderContext, headers: Headers, next: () => Headers): Headers
   }

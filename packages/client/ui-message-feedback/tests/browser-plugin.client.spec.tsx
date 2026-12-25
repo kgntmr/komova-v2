@@ -9,15 +9,15 @@
  * and registration plus surface disposal ride the plugin fiber (HMR safety).
  * The node half stays inert.
  */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@komova/cordis'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup } from '@testing-library/react'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { MessageFeedbackItem, MessageFeedbackVersion } from '@deepseek-ai/dsh-message-feedback/types'
-import type { CommandDecoration } from '@deepseek-ai/dsh-client-ui-commands/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import type { MessageId } from '@komova/kmv-api-remotes/client'
+import type { MessageFeedbackItem, MessageFeedbackVersion } from '@komova/kmv-message-feedback/types'
+import type { CommandDecoration } from '@komova/kmv-client-ui-commands/client'
 import type { FeedbackDialogInjected, MessageFeedbackInjected } from '../src/client/slots.ts'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as nodeApply } from '../src/index.ts'

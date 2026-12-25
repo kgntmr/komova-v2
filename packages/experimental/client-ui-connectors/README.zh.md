@@ -3,7 +3,7 @@ description: "启用插件工作区的“连接器”分组，用来列出、安
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-client-ui-connectors
+# @komova/kmv-client-ui-connectors
 
 [English](README.md) | 中文
 
@@ -27,9 +27,9 @@ kind: "package-bundle"
 
 自定义 MCP 编辑器与内置设置共享 960px 的最大宽度，并在工作区详情内容列中水平居中。紧凑布局保留工作区侧边留白，新建与导入弹窗沿用各自布局。
 
-打开**插件**，在**实验性插件**下启用**连接器**。也可在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，将 `@deepseek-ai/dsh-client-ui-connectors` 加入 `dsh.profile.bundles`。之后“已安装”侧栏的“内置”与“实验性”之间会出现“连接器”分组；关闭这个 bundle 会移除该分组，并将已安装的官方连接器恢复回“已安装”分组。
+打开**插件**，在**实验性插件**下启用**连接器**。也可在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，将 `@komova/kmv-client-ui-connectors` 加入 `kmv.profile.bundles`。之后“已安装”侧栏的“内置”与“实验性”之间会出现“连接器”分组；关闭这个 bundle 会移除该分组，并将已安装的官方连接器恢复回“已安装”分组。
 
-每一行以界面语言显示连接器的品牌图标、名称和简介。点选 profile 未持有的官方连接器会在工作区打开它的详情视图，显示该连接器的图标、名称、**未安装**、简介、16:9 功能预览、**安装**，不显示版本信息区及其分隔线。**安装**使用带包加号图标的共享 primary 按钮，与详情启用控件保持相同的 36px 高度（粗指针下为 44px），点击后打开插件页的安装对话框并直接进入检查步骤，安装目标是该连接器在当前 DSH 版本的包；安装完成后，对话框提供**立即启用**。构建中没有 DSH 版本时，不显示“安装”。已安装的连接器显示一个开关，连接器已启用时开关为开，点选后在工作区打开标准包详情页。已安装的连接器无论这个 bundle 是否开启都会继续运行。
+每一行以界面语言显示连接器的品牌图标、名称和简介。点选 profile 未持有的官方连接器会在工作区打开它的详情视图，显示该连接器的图标、名称、**未安装**、简介、16:9 功能预览、**安装**，不显示版本信息区及其分隔线。**安装**使用带包加号图标的共享 primary 按钮，与详情启用控件保持相同的 36px 高度（粗指针下为 44px），点击后打开插件页的安装对话框并直接进入检查步骤，安装目标是该连接器在当前 Komova 版本的包；安装完成后，对话框提供**立即启用**。构建中没有 Komova 版本时，不显示“安装”。已安装的连接器显示一个开关，连接器已启用时开关为开，点选后在工作区打开标准包详情页。已安装的连接器无论这个 bundle 是否开启都会继续运行。
 
 profile 运行 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)、[配置编辑器](../../boot/config-editor/README.zh.md)、[插件管理器](../../boot/plugin-manager/README.zh.md)和凭据服务时，官方连接器下方会出现自定义服务器区块。区块列出 profile 组合中的每一个 MCP 服务器行，无论这一行由 profile 补丁添加，还是由 bundle 等其他组合层添加，也无论它是开启还是关闭。连接器注册的服务器没有对应的行，不在列表中。每一行显示默认插件图标、服务器的名称、URL 或命令和开关。已开启且使用 OAuth 的服务器还显示账号状态，已开启但未能启动的服务器显示原因。表单无法读取的行显示**无法识别的条目**，既不能打开也不能开关：它的配置没有 `serverName`，或者指定了 `stdio` 和 `streamable-http` 之外的传输方式，或者含有 `!!js` 表达式。
 
@@ -55,11 +55,11 @@ profile 运行 [MCP 管理器](../../mcp/mcp-manager/README.zh.md)、[配置编�
 <details>
 <summary>实现细节 — 点击展开</summary>
 
-bundle 补丁插入本包自己的一行。Host 入口提供 `connectors` 服务，浏览器入口把 `connectors` 分组注册到 `ctx.pluginSections`，并把详情渲染器注册到 `plugins.section.detail`。`ConnectorsController` 在挂载时调用一次 `pluginManager.listBundles({ names })`，只读取官方连接器的 bundle；收到 `plugin-manager/changed` 和 `connection/reset` 时再次读取，只采用最新一次读取的结果。已安装的官方连接器通过 `ownedPackages` 归属到连接器分组，从而直接复用工作区标准详情页与开关且不在“已安装”分组重复列出；未安装的官方连接器在详情视图中显示功能预览和**安装**，以 `<包名>@<DSH_CLIENT_VERSION>` 调用插件页提供的 `install`。每个连接器的品牌图标是其 bundle 所声明 `icon.svg` 的副本，两张功能预览是该 bundle 的 `docs/preview.svg` 和 `docs/preview.zh.svg` 的副本，都放在 `src/client/assets/` 下；`connector-assets.client.spec.ts` 逐字节比对。详情视图在中文界面显示中文预览，在其他语言显示英文预览，与各 bundle 的 locale 文件对详情文档的选择一致。连接器名单以及每个连接器的名称、简介、图标和预览都放在本包中，所以分组不读取连接器的包也能显示 profile 尚未持有的连接器。
+bundle 补丁插入本包自己的一行。Host 入口提供 `connectors` 服务，浏览器入口把 `connectors` 分组注册到 `ctx.pluginSections`，并把详情渲染器注册到 `plugins.section.detail`。`ConnectorsController` 在挂载时调用一次 `pluginManager.listBundles({ names })`，只读取官方连接器的 bundle；收到 `plugin-manager/changed` 和 `connection/reset` 时再次读取，只采用最新一次读取的结果。已安装的官方连接器通过 `ownedPackages` 归属到连接器分组，从而直接复用工作区标准详情页与开关且不在“已安装”分组重复列出；未安装的官方连接器在详情视图中显示功能预览和**安装**，以 `<包名>@<KMV_CLIENT_VERSION>` 调用插件页提供的 `install`。每个连接器的品牌图标是其 bundle 所声明 `icon.svg` 的副本，两张功能预览是该 bundle 的 `docs/preview.svg` 和 `docs/preview.svg` 的副本，都放在 `src/client/assets/` 下；`connector-assets.client.spec.ts` 逐字节比对。详情视图在中文界面显示中文预览，在其他语言显示英文预览，与各 bundle 的 locale 文件对详情文档的选择一致。连接器名单以及每个连接器的名称、简介、图标和预览都放在本包中，所以分组不读取连接器的包也能显示 profile 尚未持有的连接器。
 
 浏览器入口挂载生成的 `connectors` Remote。`remote:connectors` 和 `remote:mcpManager` 都存在后，它把 `CustomServersSection` 注册到 `connectors.custom`，并在 `shell.overlay` 中独立注册 `AddServerDialog`、`ImportServersOverlay`、`StdioEnableConfirmation` 与 `CustomServersFailureToast`。`ConnectorDetail` 将 `entryId`（`server:<行 id>`）映射为 `CustomServersView` 并透传 `clearSelection`，使删除服务器后清空详情选中，同时由常驻的 `CustomServersFailureToast` 在编辑器卸载后（或未选中自定义服务器时操作侧栏开关失败时）继续提示 Host 返回的冲突或拒绝原因。`CustomServersController` 在挂载时打开 Remote 的 `watchServers` 流，并把每次修改作为一次调用发出，调用中带上这次修改所依据的列表 revision：`saveServer(draft, revision, id?)`、`removeServer(id, revision)` 或 `setServerEnabled(id, enabled, revision)`。流失败后保持关闭，直到用户点击**重试**。`AddServerDialog` 与 `ImportServersOverlay` 展示期间不选择或替换工作区条目；新建弹窗使用与已有编辑器相同的 `ServerDetail` 表单和独立控件 id，打开期间在弹窗内显示失败提示，保存后通过 `pluginNavigation.openSection()` 选中新服务器。
 
-Host 服务从 [`ctx.configEditor.configuration()`](../../boot/config-editor/README.zh.md) 读取行：模块为 `@deepseek-ai/dsh-mcp-manager/server` 的每一行，连同它是否关闭、是否在运行或为什么没有运行、是否由 profile 补丁添加，以及表单能读取时它按原样写出的配置。`watchServers` 在订阅时发送列表，并在每次 `app-boot/config-reload`、每次 `plugin-manager/changed` 以及每次经本服务做出的修改之后再次发送。列表的 revision 是一个摘要，涵盖各行的 id、配置和开关，以及哪些行由 profile 补丁添加。配置编辑器、插件管理器、凭据服务或 MCP 管理器缺失期间，服务返回 `{ available: false }`，区块不渲染任何内容。
+Host 服务从 [`ctx.configEditor.configuration()`](../../boot/config-editor/README.zh.md) 读取行：模块为 `@komova/kmv-mcp-manager/server` 的每一行，连同它是否关闭、是否在运行或为什么没有运行、是否由 profile 补丁添加，以及表单能读取时它按原样写出的配置。`watchServers` 在订阅时发送列表，并在每次 `app-boot/config-reload`、每次 `plugin-manager/changed` 以及每次经本服务做出的修改之后再次发送。列表的 revision 是一个摘要，涵盖各行的 id、配置和开关，以及哪些行由 profile 补丁添加。配置编辑器、插件管理器、凭据服务或 MCP 管理器缺失期间，服务返回 `{ available: false }`，区块不渲染任何内容。
 
 Host 服务一次只执行一个修改。它对过期的 revision 返回 `connectors/conflict`，区块报告冲突后重新打开流；遇到第一个被拒绝的步骤时返回 `connectors/refused`。保存时，服务用表单自己的规则和行插件的 `Config` 校验草稿，删除被去掉的 OAuth 授权，用编辑器的 `insert()` 或 `editRow()` 写入行，保存密钥，再删除这一行不再使用的密钥。写入被拒绝时不保存任何密钥；行引用的密钥保存之后，管理器会重新连接已写入的行。删除时，服务删除授权，调用编辑器的 `remove()`，再删除服务器的密钥。开关调用 `pluginManager.setPluginEnabled`，由它把开关写入 profile 补丁；`applied` 之外的任何结果都是拒绝。已开启的服务器的授权通过 `mcpManager.signOut` 删除。对于关闭或未能启动的服务器，服务从凭据服务中删除它的 `oauth.credentialKey` 所指的记录，除非另一个服务器行指向同一条记录，或者管理器中某个服务器的名称构成了这条记录的键：连接器的服务器把授权保存在 `mcp-client/<名称>` 下。
 
@@ -103,11 +103,11 @@ MCP 账号服务和配置编辑器运行期间，Host 服务把每个已开启�
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 名单只包含 DSH 发布的连接器；新增连接器时，要在这里加上它的包名、文案、图标和预览。每一行的名称和简介是本包的文案，须跟随连接器自身的显示名称，没有检查比对两者。
+- 名单只包含 Komova 发布的连接器；新增连接器时，要在这里加上它的包名、文案、图标和预览。每一行的名称和简介是本包的文案，须跟随连接器自身的显示名称，没有检查比对两者。
 - 每一行不显示账号连接状态，连接状态在连接器的详情页查看。选择**立即启用**后，连接器提供的账号引导显示在“已安装”标签中。
 - 在本标签中开启连接器时不显示账号引导；更改需要重启才生效时，也不显示重启提示。连接器在“已安装”标签中卡片上的开关会显示这两项。本标签的开关不发送 `plugin_toggle` 分析事件。
-- 安装要求连接器包已按当前 DSH 版本发布；开发构建改用 `dsh plugin add` 安装连接器。
-- profile 未持有的连接器的页面显示该连接器的功能预览；连接器详情文档中的其他内容，要在安装之后的详情页查看。14 张预览副本让本包增加约 1.9 MB，每个 DSH 安装都会带上；之后每增加一个连接器再增加约 0.3 MB。
+- 安装要求连接器包已按当前 Komova 版本发布；开发构建改用 `kmv plugin add` 安装连接器。
+- profile 未持有的连接器的页面显示该连接器的功能预览；连接器详情文档中的其他内容，要在安装之后的详情页查看。14 张预览副本让本包增加约 1.9 MB，每个 Komova 安装都会带上；之后每增加一个连接器再增加约 0.3 MB。
 - 自定义服务器不能与已加载连接器注册的服务器同名，因为管理器拒绝同一个名称的第二次注册：以这个名称保存会被拒绝；这样的连接器与已有的自定义服务器一同加载时，两者中后注册的那个无法启动。两者的 OAuth 授权也都会保存在 `mcp-client/<名称>` 下。
 - 区块按原样显示行的配置，所以组合文件中以明文而不是凭据引用保存的密钥会出现在表单中。
 - 配置被 home 补丁或命令行覆盖文件覆盖的行无法保存；由这类组合层决定的开关也不会改变。
@@ -124,7 +124,7 @@ MCP 账号服务和配置编辑器运行期间，Host 服务把每个已开启�
 - 行无法保留条目中的某个值时，条目同样被拒绝：命令、参数、工作目录或 URL 中的 `${…}` 表达式，这包括 Claude Code 从环境中展开的 `${NAME}`；或者服务器表单拒绝的名称，即超过 32 个字符，或含有字母、数字、`-` 和 `_` 之外的字符。
 - 导入会丢弃条目的其他所有字段，其中有超时、Codex 和 Kimi Code 的工具允许和禁止列表，以及 Codex 的审批设置。
 - `CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`KIMI_CODE_HOME` 和 `HOME` 取 Host 进程继承到的值。只在运行工具的终端中导出的变量，不会传到在别处启动的 Host，Host 这时读取默认位置。
-- DSH 不设置 `CLAUDE_PROJECT_DIR`，Claude Code 会为它启动的服务器设置这个变量。
+- Komova 不设置 `CLAUDE_PROJECT_DIR`，Claude Code 会为它启动的服务器设置这个变量。
 - 没有写明工作目录的导入命令在 Host 的工作目录中运行，这不一定是原工具启动它时所在的目录，所以其中的相对路径可能无法解析。
 
 -----

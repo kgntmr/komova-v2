@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId , createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId , createMessage, createToolResultMessage } from '@komova/kmv-llm'
 import { interruptedTurnClosers as repairInterruptedTurn, SessionSeq, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN, ToolCallRecovery } from '../src/index.ts'
 import { openTurnClosers as closeOpenTurn, type OpenTurnCloseCause } from '../src/repair.ts'
 import type { SessionEvent as LogicalSessionEvent, SurfaceEvent } from '../src/index.ts'
@@ -172,7 +172,7 @@ describe.each(causes)('openTurnClosers (cause %o)', (cause) => {
     expect(result.type === 'tool/result' && result.data.message.content).toEqual([{
       type: 'text', text: cause.kind === 'forked'
         ? 'The history inherited by this branch has no record of this tool call starting. The parent session may have executed it after the fork point. Decide whether to retry from the tool semantics: retry only if the operation is read-only or idempotent; if it may have side effects, first verify external state or ask the user. Do not retry blindly.'
-        : 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.',
+        : 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.',
     }])
   })
 
@@ -405,7 +405,7 @@ describe('openTurnClosers model-visible wording', () => {
     [
       { kind: 'interrupted' } satisfies OpenTurnCloseCause,
       false,
-      'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.',
+      'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.',
     ],
     [
       { kind: 'interrupted' } satisfies OpenTurnCloseCause,

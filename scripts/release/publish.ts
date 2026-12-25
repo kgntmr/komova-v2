@@ -171,7 +171,7 @@ async function publishTarball(
 
 /**
  * Publish packed artifacts, preserving occupied explicit channels and existing version integrity.
- * DSH publication requires one Windows CUA provider built from the checked-out commit.
+ * Komova publication requires one Windows CUA provider built from the checked-out commit.
  * @param familyId - release family whose default channels apply when no override is supplied.
  * @param directory - packed artifact directory containing the publication order.
  * @param distTag - optional explicit npm channel, checked across the whole batch before uploading.
@@ -189,13 +189,13 @@ export async function publishRelease(familyId: string, directory: string, distTa
     return { tarball, ...packedIdentity(tarball) }
   })
   const root = resolve(import.meta.dirname, '../..')
-  if (family.id === 'dsh') {
-    const [windows, duplicate] = order.filter(member => member.name === '@deepseek-ai/dsh-cua-windows')
-    if (!windows || duplicate) throw new Error('DSH publication requires exactly one Windows CUA package in publish-order.txt')
+  if (family.id === 'kmv') {
+    const [windows, duplicate] = order.filter(member => member.name === '@komova/kmv-cua-windows')
+    if (!windows || duplicate) throw new Error('Komova publication requires exactly one Windows CUA package in publish-order.txt')
     verifyWindowsHelperTarball(windows.tarball, { commit: capture('git', ['rev-parse', 'HEAD'], { cwd: root }) })
   }
   for (const member of order) {
-    if (member.name !== '@deepseek-ai/dsh-cua-macos') continue
+    if (member.name !== '@komova/kmv-cua-macos') continue
     await verifyCuaHelperTarball(member.tarball, { sourceDigest: cuaHelperSourceDigest(root) })
   }
   if (distTag !== undefined) {
@@ -242,7 +242,7 @@ async function main(): Promise<void> {
     allowPositionals: false,
   })
   if (values.family === undefined || values.from === undefined) {
-    throw new Error('usage: publish.ts --family <dsh|vendor> --from <packed directory> [--dist-tag <tag>]')
+    throw new Error('usage: publish.ts --family <kmv|vendor> --from <packed directory> [--dist-tag <tag>]')
   }
   await publishRelease(values.family, resolve(process.cwd(), values.from), values['dist-tag'])
 }

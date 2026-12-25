@@ -9,33 +9,33 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AuthorizationService from '@deepseek-ai/dsh-authorization'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import DeepSeekAccount, { type AccountClientMetadata } from '@deepseek-ai/dsh-deepseek-account'
-import LlmRuntime, { APP_IDENTITY, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import * as AccountRoute from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import AuthorizationService from '@komova/kmv-authorization'
+import { brandString } from '@komova/kmv-brand'
+import { credentialKey } from '@komova/kmv-credentials'
+import LocalCredentials from '@komova/kmv-credentials-local'
+import KomovaAccount, { type AccountClientMetadata } from '@komova/kmv-komova-account'
+import LlmRuntime, { APP_IDENTITY, type StreamChunk } from '@komova/kmv-llm'
+import * as AccountRoute from '@komova/kmv-llm-komova-account'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
 import { sourceModuleLoader, sse, start, user } from './helpers.ts'
 
-const PROVIDER = 'deepseek-account'
+const PROVIDER = 'komova-account'
 const MODEL = 'deepseek-flash'
 const CLIENT: AccountClientMetadata = { version: '1.2.3', locale: 'en', timezoneOffsetSeconds: 28_800 }
-const SIGNED_OUT = { kind: 'aborted', reason: { kind: 'hook', reason: 'deepseek-account/signed-out' } }
+const SIGNED_OUT = { kind: 'aborted', reason: { kind: 'hook', reason: 'komova-account/signed-out' } }
 
 const cleanup: Array<() => Promise<unknown>> = []
 afterEach(async () => {
@@ -105,24 +105,24 @@ async function upstream() {
 
 /** Boot the profile through the Loader with a signed-in account whose inference origin is the stand-in. */
 async function boot(origin: string) {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-account-signout-'))
+  const home = await mkdtemp(join(tmpdir(), 'kmv-account-signout-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', home)
+  vi.stubEnv('KMV_HOME', home)
   vi.stubEnv('DEEPSEEK_BASE_URL', '')
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   const modules = new Map<string, { module: unknown; config?: object }>([
-    ['@deepseek-ai/dsh-llm', { module: LlmRuntime }], ['@deepseek-ai/dsh-session-store', { module: SessionStore }], ['@deepseek-ai/dsh-session-data-persisted', { module: PersistedSessionDataService }],
-    ['@deepseek-ai/dsh-session-projection', { module: SessionProjectionRegistry }], ['@deepseek-ai/dsh-system-prompt', { module: SystemPrompt }],
-    ['@deepseek-ai/dsh-tools', { module: ToolRuntime }], ['@deepseek-ai/dsh-tool-registry-native', { module: NativeToolRegistry }],
-    ['@deepseek-ai/dsh-agent', { module: AgentRegistry }], ['@deepseek-ai/dsh-agent-loop', { module: AgentLoop, config: {} }],
-    ['@deepseek-ai/dsh-credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
-    ['@deepseek-ai/dsh-authorization', { module: AuthorizationService }],
-    ['@deepseek-ai/dsh-deepseek-account', { module: DeepSeekAccount, config: {
+    ['@komova/kmv-llm', { module: LlmRuntime }], ['@komova/kmv-session-store', { module: SessionStore }], ['@komova/kmv-session-data-persisted', { module: PersistedSessionDataService }],
+    ['@komova/kmv-session-projection', { module: SessionProjectionRegistry }], ['@komova/kmv-system-prompt', { module: SystemPrompt }],
+    ['@komova/kmv-tools', { module: ToolRuntime }], ['@komova/kmv-tool-registry-native', { module: NativeToolRegistry }],
+    ['@komova/kmv-agent', { module: AgentRegistry }], ['@komova/kmv-agent-loop', { module: AgentLoop, config: {} }],
+    ['@komova/kmv-credentials-local', { module: LocalCredentials, config: { path: join(home, '.credentials.yaml'), watch: false } }],
+    ['@komova/kmv-authorization', { module: AuthorizationService }],
+    ['@komova/kmv-komova-account', { module: KomovaAccount, config: {
       platformOrigin: origin, inferenceOrigin: origin, allowLoopbackHttp: true, logoutRetryDelayMs: 1,
     } }],
-    ['@deepseek-ai/dsh-deepseek-auth', { module: DeepSeekAuth }],
-    ['@deepseek-ai/dsh-llm-deepseek-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
+    ['@komova/kmv-komova-auth', { module: KomovaAuth }],
+    ['@komova/kmv-llm-komova-account', { module: AccountRoute, config: { baseURL: `${origin}/anthropic` } }],
   ])
   await writeFile(join(home, 'cordis.yml'), JSON.stringify(
     [...modules].map(([name, { config }]) => ({ name, ...config === undefined ? {} : { config } })),
@@ -142,12 +142,12 @@ async function boot(origin: string) {
     return found.module
   })
   const patchPath = await profileComposition(ctx, home, join(home, 'cordis.yml'))
-  await ctx.credentials.modifyRecord(credentialKey('deepseek-account-platform', 'default'), () => Promise.resolve({
+  await ctx.credentials.modifyRecord(credentialKey('komova-account-platform', 'default'), () => Promise.resolve({
     kind: 'grant', payload: { version: 1, issuer: origin, token: 'test-platform-grant' },
   }))
   /** Switch the account route off through the profile patch, as the plugin switch does. */
   const disableRoute = async (): Promise<void> => {
-    await writeFile(patchPath, '- id: llm-deepseek-account\n  disabled: true\n')
+    await writeFile(patchPath, '- id: llm-komova-account\n  disabled: true\n')
     await ctx.hmr.runExclusive(() => ctx.hmr.reconcileProfile())
   }
   return { ctx, disableRoute }
@@ -178,7 +178,7 @@ it.each([
     expect(agent.status).toBe('running')
   }
   const response = await http.streaming(0)
-  await ctx.deepseekAccount.signOut(CLIENT)
+  await ctx.komovaAccount.signOut(CLIENT)
   await agent.whenIdle()
   await response.closed
   const end = agent.session.snapshotEvents().at(-1)
@@ -193,11 +193,11 @@ it('ends an account model request outside an Agent turn at sign-out, as a sign-i
     for await (const chunk of ctx.llm.stream({ provider: PROVIDER, model: MODEL, messages: [user()] })) chunks.push(chunk)
   })()
   const response = await http.streaming(2)
-  await ctx.deepseekAccount.signOut(CLIENT)
+  await ctx.komovaAccount.signOut(CLIENT)
   await consumed
   await response.closed
   expect(chunks.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'error', failure: {
     code: 'ACCOUNT_SIGN_IN_REQUIRED',
-    message: 'The DeepSeek account signed out before this request finished. Sign in to DeepSeek to use the account provider.',
+    message: 'The Komova account signed out before this request finished. Sign in to Komova to use the account provider.',
   } } })
 })

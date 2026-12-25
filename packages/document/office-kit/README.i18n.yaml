@@ -5,33 +5,33 @@
 /:
   en: 3aa02c9e17e94752
   zh: 1157a4f1863e19de
-/deepseek-ai-dsh-office-kit:
-  en: 37156fb2f1de123c
-  zh: 44b77def8f181d4b
-/deepseek-ai-dsh-office-kit/summary:
+/komova-kmv-office-kit:
+  en: 9797fcfe7b35e978
+  zh: 4a8683cb5d287793
+/komova-kmv-office-kit/summary:
   en: 48ed53fb21d0e85c
   zh: a23906e60ae09ae3
-/deepseek-ai-dsh-office-kit/table-of-contents:
+/komova-kmv-office-kit/table-of-contents:
   en: d152484eb41ac6b4
   zh: a134331a31395608
-/deepseek-ai-dsh-office-kit/use-this-package:
-  en: 69811b8a8dda2653
-  zh: a5a277681dc9d300
-/deepseek-ai-dsh-office-kit/understand-the-implementation:
-  en: ae535a0a276f6622
-  zh: 23e1bc19e9985df8
-/deepseek-ai-dsh-office-kit/further-exploration:
-  en: 899b172c6aa3f98e
-  zh: a05945a28e172f5d
-/deepseek-ai-dsh-office-kit/model-experience:
-  en: a416fcd599de7097
-  zh: 784881503b170fcf
-/deepseek-ai-dsh-office-kit/model-experience/kv-cache-effect:
+/komova-kmv-office-kit/use-this-package:
+  en: 49b1e9c2b0c8658a
+  zh: 8ebaa1eb6f4a8348
+/komova-kmv-office-kit/understand-the-implementation:
+  en: 29055d2190ff2b45
+  zh: 0199fc7f2f8cd6d9
+/komova-kmv-office-kit/further-exploration:
+  en: 5c93a0843ff10899
+  zh: 6a55179d00f3541e
+/komova-kmv-office-kit/model-experience:
+  en: 427634d7170510ad
+  zh: bd4f8ebf83b1716b
+/komova-kmv-office-kit/model-experience/kv-cache-effect:
   en: cd1110fd1b70aaa0
   zh: 623d77245348d129
-/deepseek-ai-dsh-office-kit/known-limitations-and-deferred-work:
-  en: 91a0e789bf641b2d
-  zh: 73eabbc9a26c7cda
-/deepseek-ai-dsh-office-kit/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-office-kit/known-limitations-and-deferred-work:
+  en: 08a654d92a6c92d4
+  zh: 02828abb5ff03924
+/komova-kmv-office-kit/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

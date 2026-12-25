@@ -3,23 +3,23 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent, AgentFactory, AgentSetup } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, prepareStoredSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { buildSessionHeader, SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@komova/cordis'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import AgentRegistry from '@komova/kmv-agent'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { Agent, AgentFactory, AgentSetup } from '@komova/kmv-agent'
+import { createLiveSession, prepareStoredSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { buildSessionHeader, SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionHeader } from '@komova/kmv-session'
+import type { SessionData } from '@komova/kmv-session-data'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSessionTestRemote, mountTestPersistence, storeSession } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 /** Booted contexts and their temp roots, torn down after each test. */
 const contexts: Context[] = []
@@ -39,7 +39,7 @@ interface StoredSession {
   readonly events: readonly SessionEvent[]
 }
 
-interface HarnessOptions {
+interface KomovaOptions {
   /** Declared presets; the first is the default. Omitted, no roster is composed. */
   readonly presets?: readonly string[]
   /** Stored Sessions keyed by id. */
@@ -64,8 +64,8 @@ interface HarnessOptions {
 
 const WORKSPACE = 'workspace-1' as WorkspaceId
 
-async function harness(options: HarnessOptions = {}) {
-  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-')))
+async function komova(options: KomovaOptions = {}) {
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-')))
   tempDirs.push(cwd)
   const ctx = new Context()
   contexts.push(ctx)
@@ -229,7 +229,7 @@ function completedTurn(seq: number): SessionEvent[] {
 
 describe('session.create Agent preset identity', () => {
   it('records the canonical spelling of the requested project directory', async () => {
-    const { ctx, remote, cwd } = await harness({ presets: ['standard'] })
+    const { ctx, remote, cwd } = await komova({ presets: ['standard'] })
     await ctx.plugin(LocalFileSystem, { cwd })
     const real = join(cwd, 'real')
     const link = join(cwd, 'link')
@@ -247,7 +247,7 @@ describe('session.create Agent preset identity', () => {
   })
 
   it('records the requested preset on the Session header', async () => {
-    const { ctx, remote } = await harness({ presets: ['standard', 'minimal'] })
+    const { ctx, remote } = await komova({ presets: ['standard', 'minimal'] })
 
     const created = await remote.create({ sessionId: brandString<SessionId>('s1'), agentPreset: 'minimal' })
 
@@ -256,7 +256,7 @@ describe('session.create Agent preset identity', () => {
   })
 
   it('records the roster default when the caller names no preset', async () => {
-    const { ctx, remote } = await harness({ presets: ['standard', 'minimal'] })
+    const { ctx, remote } = await komova({ presets: ['standard', 'minimal'] })
 
     await remote.create({ sessionId: brandString<SessionId>('s2') })
 
@@ -264,7 +264,7 @@ describe('session.create Agent preset identity', () => {
   })
 
   it('rejects an unknown preset', async () => {
-    const { remote } = await harness({ presets: ['standard'] })
+    const { remote } = await komova({ presets: ['standard'] })
 
     const response = await remote.create({ sessionId: brandString<SessionId>('s3'), agentPreset: 'nope' })
 
@@ -272,7 +272,7 @@ describe('session.create Agent preset identity', () => {
   })
 
   it('leaves the header preset-less when no roster is composed', async () => {
-    const { ctx, remote } = await harness()
+    const { ctx, remote } = await komova()
 
     await remote.create({ sessionId: brandString<SessionId>('s6') })
 
@@ -282,7 +282,7 @@ describe('session.create Agent preset identity', () => {
 
 describe('session.create reuse of a live blank Session', () => {
   it('recomposes a blank Session under the default when the caller names no preset', async () => {
-    const { remote, selections, presetOf } = await harness({ presets: ['standard', 'minimal'] })
+    const { remote, selections, presetOf } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
 
     const reused = await remote.create({ sessionId: brandString<SessionId>('draft') })
@@ -293,7 +293,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('recomposes a blank Session under the named preset', async () => {
-    const { remote, selections } = await harness({ presets: ['standard', 'minimal'] })
+    const { remote, selections } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('draft') })
 
     const reused = await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
@@ -303,7 +303,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('keeps a blank Session that already runs the requested preset', async () => {
-    const { ctx, remote, selections } = await harness({ presets: ['standard', 'minimal'] })
+    const { ctx, remote, selections } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('draft') })
     ctx.sessions.get(brandString<SessionId>('draft'))?.append('agent-preset/selected', { agentPreset: 'minimal' })
 
@@ -314,7 +314,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('validates the requested preset before touching the blank Session', async () => {
-    const { remote, selections, presetOf } = await harness({ presets: ['standard', 'minimal'] })
+    const { remote, selections, presetOf } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
 
     const response = await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'deleted' })
@@ -325,7 +325,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('keeps the blank Session unchanged when the requested preset fails to activate', async () => {
-    const { remote, selections, presetOf } = await harness({
+    const { remote, selections, presetOf } = await komova({
       presets: ['standard', 'broken'],
       broken: new Set(['broken']),
     })
@@ -339,7 +339,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('creates a new Session instead of reusing one that has started', async () => {
-    const { ctx, remote, selections, presetOf } = await harness({ presets: ['standard', 'minimal'] })
+    const { ctx, remote, selections, presetOf } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('talk'), agentPreset: 'minimal' })
     const talk = ctx.sessions.get(brandString<SessionId>('talk'))
     talk?.append('turn/start', { turn: 1 })
@@ -355,7 +355,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('creates a new Session when a turn starts before the preset switch', async () => {
-    const { remote } = await harness({
+    const { remote } = await komova({
       presets: ['standard', 'minimal'],
       locked: new Set([brandString<SessionId>('racing')]),
     })
@@ -368,7 +368,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('serializes concurrent reuse of one Session in request order', async () => {
-    const { remote, selections, presetOf } = await harness({ presets: ['standard', 'minimal'] })
+    const { remote, selections, presetOf } = await komova({ presets: ['standard', 'minimal'] })
     await remote.create({ sessionId: brandString<SessionId>('draft') })
 
     const [first, second] = await Promise.all([
@@ -387,7 +387,7 @@ describe('session.create reuse of a live blank Session', () => {
 
   it('claims one Session in arrival order when an earlier preset resolves later', async () => {
     const minimal = Promise.withResolvers<undefined>()
-    const { remote, selections, presetOf } = await harness({
+    const { remote, selections, presetOf } = await komova({
       presets: ['standard', 'minimal'], resolving: new Map([['minimal', minimal.promise]]),
     })
     await remote.create({ sessionId: brandString<SessionId>('draft') })
@@ -407,7 +407,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('shares one creation between concurrent callers of a new identity', async () => {
-    const { ctx, remote } = await harness({ presets: ['standard'] })
+    const { ctx, remote } = await komova({ presets: ['standard'] })
 
     const results = await Promise.all([
       remote.create({ sessionId: brandString<SessionId>('fresh') }),
@@ -422,8 +422,8 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('refuses a Session in another directory', async () => {
-    const { ctx, remote } = await harness({ presets: ['standard'] })
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-elsewhere-')))
+    const { ctx, remote } = await komova({ presets: ['standard'] })
+    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-elsewhere-')))
     tempDirs.push(elsewhere)
     await remote.create({ sessionId: brandString<SessionId>('other'), cwd: elsewhere })
 
@@ -437,8 +437,8 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('refuses a Session in another directory before resolving the requested preset', async () => {
-    const { remote } = await harness({ presets: ['standard'] })
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-elsewhere-')))
+    const { remote } = await komova({ presets: ['standard'] })
+    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-elsewhere-')))
     tempDirs.push(elsewhere)
     await remote.create({ sessionId: brandString<SessionId>('other'), cwd: elsewhere })
 
@@ -448,7 +448,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('leaves a subagent identity to subagent routing', async () => {
-    const { ctx, remote, cwd } = await harness({ presets: ['standard'] })
+    const { ctx, remote, cwd } = await komova({ presets: ['standard'] })
     await createLiveSession(ctx, {
       id: brandString<SessionId>('child'),
       meta: { cwd, parentSession: brandString<SessionId>('parent'), origin: 'subagent' },
@@ -460,7 +460,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('reuses a preset-less blank Session unchanged when no roster is composed', async () => {
-    const { ctx, remote } = await harness()
+    const { ctx, remote } = await komova()
     await remote.create({ sessionId: brandString<SessionId>('s5') })
 
     const reused = await remote.create({ sessionId: brandString<SessionId>('s5') })
@@ -470,7 +470,7 @@ describe('session.create reuse of a live blank Session', () => {
   })
 
   it('explains why a preset-less Session cannot be adopted under one', async () => {
-    const { remote } = await harness()
+    const { remote } = await komova()
     await remote.create({ sessionId: brandString<SessionId>('s7') })
 
     const response = await remote.create({ sessionId: brandString<SessionId>('s7'), agentPreset: 'standard' })
@@ -494,13 +494,13 @@ describe('session.create reuse of a live blank Session', () => {
 describe('session.create reuse of a stored blank Session', () => {
   it('resumes a blank Session whose header records the canonical spelling of a symlinked request', async () => {
     const draft = brandString<SessionId>('linked-draft')
-    const base = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const base = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(base)
     const real = join(base, 'real')
     const link = join(base, 'link')
     mkdirSync(real)
     symlinkSync(real, link)
-    const { ctx, remote, resumed } = await harness({
+    const { ctx, remote, resumed } = await komova({
       presets: ['standard'],
       stored: new Map([[draft, { header: storedHeader(draft, realpathSync.native(real)), events: [modelSelection(0)] }]]),
     })
@@ -512,9 +512,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session whose recorded preset is no longer declared under the default', async () => {
     const draft = brandString<SessionId>('stale-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, resumed, presetOf, selectedEvents } = await harness({
+    const { remote, resumed, presetOf, selectedEvents } = await komova({
       presets: ['standard', 'minimal'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'liangshen' }), events: [modelSelection(0)] }]]),
     })
@@ -529,9 +529,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session under the default even when its previous choice is still declared', async () => {
     const draft = brandString<SessionId>('picked-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, presetOf, selectedEvents } = await harness({
+    const { remote, presetOf, selectedEvents } = await komova({
       presets: ['standard', 'minimal'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'standard' }), events: [presetSelection(0, 'minimal')] }]]),
     })
@@ -545,9 +545,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('resumes a blank Session under its recorded preset when the caller names it', async () => {
     const draft = brandString<SessionId>('restored-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, presetOf, selectedEvents } = await harness({
+    const { remote, presetOf, selectedEvents } = await komova({
       presets: ['standard', 'minimal'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'standard' }), events: [presetSelection(0, 'minimal')] }]]),
     })
@@ -561,9 +561,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('rejects a named preset that is no longer declared without resuming the Session', async () => {
     const draft = brandString<SessionId>('stale-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { ctx, remote, resumed } = await harness({
+    const { ctx, remote, resumed } = await komova({
       presets: ['standard'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'liangshen' }), events: [modelSelection(0)] }]]),
     })
@@ -580,9 +580,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session instead of resuming one that has started', async () => {
     const talk = brandString<SessionId>('stored-talk')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, resumed } = await harness({
+    const { remote, resumed } = await komova({
       presets: ['standard'],
       stored: new Map([[talk, { header: storedHeader(talk, cwd, { agentPreset: 'liangshen' }), events: completedTurn(0) }]]),
     })
@@ -597,9 +597,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session when another owner holds the blank Session', async () => {
     const draft = brandString<SessionId>('held-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { ctx, remote } = await harness({
+    const { ctx, remote } = await komova({
       presets: ['standard'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'standard' }), events: [modelSelection(0)] }]]),
       held: new Set([draft]),
@@ -614,9 +614,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('reuses the Agent another resume published while holding the writer', async () => {
     const draft = brandString<SessionId>('contended-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, selections, presetOf } = await harness({
+    const { remote, selections, presetOf } = await komova({
       presets: ['standard', 'minimal'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'minimal' }), events: [modelSelection(0)] }]]),
       publishedByOtherResume: new Set([draft]),
@@ -630,7 +630,7 @@ describe('session.create reuse of a stored blank Session', () => {
   })
 
   it('reports an unreadable Session instead of creating another one', async () => {
-    const { ctx, remote } = await harness({ presets: ['standard'] })
+    const { ctx, remote } = await komova({ presets: ['standard'] })
     vi.spyOn(ctx.sessionQuery, 'observeSession').mockRejectedValue(new Error('storage offline'))
 
     const response = await remote.create({ sessionId: brandString<SessionId>('unreadable') })
@@ -641,9 +641,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('reports a storage failure instead of creating another Session', async () => {
     const draft = brandString<SessionId>('unreadable-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { ctx, remote } = await harness({
+    const { ctx, remote } = await komova({
       presets: ['standard'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'standard' }), events: [modelSelection(0)] }]]),
       unreadable: new Set([draft]),
@@ -657,9 +657,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('creates a new Session when the blank Session started after it was observed', async () => {
     const draft = brandString<SessionId>('overtaken-draft')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { ctx, remote, resumed } = await harness({
+    const { ctx, remote, resumed } = await komova({
       presets: ['standard', 'minimal'],
       stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'minimal' }), events: [modelSelection(0)] }]]),
       writtenSinceObservation: new Map([[draft, completedTurn(1)]]),
@@ -675,9 +675,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('refuses a stored Session in another directory', async () => {
     const other = brandString<SessionId>('stored-other')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, resumed } = await harness({
+    const { remote, resumed } = await komova({
       presets: ['standard'],
       stored: new Map([[other, { header: storedHeader(other, '/elsewhere'), events: [modelSelection(0)] }]]),
     })
@@ -693,9 +693,9 @@ describe('session.create reuse of a stored blank Session', () => {
 
   it('leaves a stored subagent identity to subagent routing', async () => {
     const child = brandString<SessionId>('stored-child')
-    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-session-preset-stored-')))
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'kmv-session-preset-stored-')))
     tempDirs.push(cwd)
-    const { remote, resumed } = await harness({
+    const { remote, resumed } = await komova({
       presets: ['standard'],
       stored: new Map([[child, {
         header: storedHeader(child, cwd, { parentSession: brandString<SessionId>('parent'), origin: 'subagent' }),
@@ -713,7 +713,7 @@ describe('session.create reuse of a stored blank Session', () => {
 describe('session.create Workspace placement', () => {
   it('reuses a blank member of the requested Workspace', async () => {
     const draft = brandString<SessionId>('member-draft')
-    const { remote } = await harness({ presets: ['standard'], workspace: { members: [draft], archived: [] } })
+    const { remote } = await komova({ presets: ['standard'], workspace: { members: [draft], archived: [] } })
     await remote.create({ sessionId: draft })
 
     const reused = await remote.create({ sessionId: draft, workspaceId: WORKSPACE })
@@ -726,7 +726,7 @@ describe('session.create Workspace placement', () => {
     { name: 'archived', members: [brandString<SessionId>('placed-draft')], archived: [brandString<SessionId>('placed-draft')] },
   ])('creates a new Session instead of reusing a blank Session $name', async ({ members, archived }) => {
     const draft = brandString<SessionId>('placed-draft')
-    const { remote, selections, presetOf } = await harness({ presets: ['standard', 'minimal'], workspace: { members, archived } })
+    const { remote, selections, presetOf } = await komova({ presets: ['standard', 'minimal'], workspace: { members, archived } })
     await remote.create({ sessionId: draft, agentPreset: 'minimal' })
 
     const created = await remote.create({ sessionId: draft, workspaceId: WORKSPACE })

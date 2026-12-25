@@ -1,12 +1,12 @@
 /** Fetch optional popularity counts separately from immutable package metadata. */
-import type { MarketSortKeyDeclaration } from '@deepseek-ai/dsh-plugin-market-index'
+import type { MarketSortKeyDeclaration } from '@komova/kmv-plugin-market-index'
 import { PUBLIC_NPM_REGISTRY, type FetchLimits } from './fetchers.ts'
 import type { GeneratedEntry } from './generate.ts'
 
 /** Declarations for the standardized metric definitions. */
 export const METRIC_DECLARATIONS = {
-  github_stars: { title: { en: 'GitHub stars', zh: 'GitHub 星标数' }, order: 'desc' },
-  npm_weekly_downloads: { title: { en: 'npm weekly downloads', zh: 'npm 周下载量' }, order: 'desc' },
+  github_stars: { title: { en: 'GitHub stars' }, order: 'desc' },
+  npm_weekly_downloads: { title: { en: 'npm weekly downloads' }, order: 'desc' },
 } satisfies Record<string, MarketSortKeyDeclaration>
 
 /**

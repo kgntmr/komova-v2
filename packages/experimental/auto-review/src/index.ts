@@ -5,21 +5,21 @@
  * Under the `ask` approval policy a reviewer denial asks the user; under
  * `never` it is final.
  *
- * @module @deepseek-ai/dsh-experimental-auto-review
+ * @module @komova/kmv-experimental-auto-review
  */
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@komova/kmv-llm/types' {
   interface LlmRequestPurposeMap {
     'auto-review': true
   }
 }
 
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { AuxiliaryModel, type AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-instructions'
+import type {} from '@komova/kmv-tool-registry-ptc/types'
+import type {} from '@komova/kmv-working-directory'
+import { Context, FiberState } from '@komova/cordis'
+import { AuxiliaryModel, type AuxiliarySlot } from '@komova/kmv-auxiliary-model'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-agent-instructions'
 import {
   BlockAssembler,
   type ContentBlock,
@@ -29,17 +29,17 @@ import {
   type StreamChunk,
   type ToolCallId,
   type ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-user-approval'
+} from '@komova/kmv-llm'
+import { deepFreeze } from '@komova/kmv-util-values'
+import { AUTO_PRESET } from '@komova/kmv-permission-presets'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import type {} from '@komova/kmv-subagent'
+import type {} from '@komova/kmv-user-approval'
 import {
   RUN_CODE_NAME,
   type PreToolDecision,
   type ToolExecution,
-} from '@deepseek-ai/dsh-tools'
+} from '@komova/kmv-tools'
 import { deniedDisplayReason } from './locales.ts'
 
 /** Structured error name persisted for every final reviewer denial. */
@@ -741,8 +741,7 @@ export function apply(ctx: Context): void {
   const slot = AuxiliaryModel.bindSlot(ctx, {
     id: 'auto-review', defaultModel: 'primary', defaultEffort: 'inherit', notice: 'fullAccess',
     label: {
-      en: 'Auto review', zh: '自动审查', ja: '自動レビュー', de: 'Automatische Prüfung',
-      es: 'Revisión automática', fr: 'Vérification automatique', pt: 'Revisão automática', ru: 'Автопроверка',
+      en: 'Auto review',
     },
   })
   let accepting = true

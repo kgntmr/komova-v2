@@ -1,5 +1,5 @@
-import type { Context, Fiber } from '@deepseek-ai/cordis'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context, Fiber } from '@komova/cordis'
+import type { ToolDefinition } from '@komova/kmv-tools'
 import type { McpCloseResult, McpConnectionStatus } from './types.ts'
 
 /**

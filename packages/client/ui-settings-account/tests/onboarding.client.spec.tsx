@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
 /** The credential onboarding step owns login until dismissal or completion. */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { GlobalStandardProps } from '@komova/kmv-client-ui-slots/client'
+import type { ThemeSnapshot } from '@komova/kmv-client-ui-theme/client'
 import { AccountOnboarding } from '../src/client/AccountOnboarding.tsx'
 import type { AccountSnapshot } from '../src/client/AccountSection.tsx'
-import { allowAllAccess, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { allowAllAccess, makeTranslate } from '@komova/kmv-client-test-runtime'
 import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
@@ -29,7 +29,7 @@ it('claims onboarding while loading, offers API key fallback, and completes afte
   }
   const props = {
     ...globals,
-    hasRunningAccountTasks: vi.fn(async () => false),
+    signInOffered: true, hasRunningAccountTasks: vi.fn(async () => false),
     complete: vi.fn(), useApiKey: vi.fn(), setOnboarding: vi.fn(), showLogin: vi.fn(),
     useAccount: <T,>(select: (snapshot: AccountSnapshot) => T) => select(account),
     useTheme: <T,>(select: (snapshot: ThemeSnapshot) => T) => select(theme),

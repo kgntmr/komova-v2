@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import { sessionFormatCatalog } from '@deepseek-ai/dsh-session-format-catalog'
-import type { SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { MemorySessionDataService, replaySessionFixture } from '@komova/kmv-agent-loop-testkit'
+import { type SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@komova/kmv-session'
+import { sessionFormatCatalog } from '@komova/kmv-session-format-catalog'
+import type { SessionFormatEvent } from '@komova/kmv-session-format'
+import { brandString } from '@komova/kmv-brand'
 
 type Row = { type: string; data: Record<string, unknown>; surfaceOp?: unknown; sourceEventSeqs?: number[]; ignorable?: true }
 const row = (type: string, data: Record<string, unknown>): Row => ({ type, data })
@@ -101,7 +101,7 @@ describe('mandatory V4 lifecycle restoration', () => {
   })
 
   it('accepts exact not-started repairs with preserved historical identity suffixes', () => {
-    const repaired = result('call', { id: 'interrupted-tool-result-call-200', isError: true, content: [{ type: 'text', text: 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.' }] })
+    const repaired = result('call', { id: 'interrupted-tool-result-call-200', isError: true, content: [{ type: 'text', text: 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.' }] })
     repaired.data['error'] = { name: 'ToolNotStartedError', code: 'TOOL_NOT_STARTED' }
     expect(() => reopen(ctx, [...begin(), assistant(), repaired, ...end()])).not.toThrow()
     for (const extra of [{ id: 'made-up' }, { id: 'interrupted-tool-result-call-01' }, { id: 'interrupted-tool-result-call-9007199254740992' }, { content: [] }, { content: [{ type: 'text', text: 'invented repair' }] }]) {

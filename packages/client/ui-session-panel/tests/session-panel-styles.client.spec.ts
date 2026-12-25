@@ -109,12 +109,12 @@ describe('SessionPanel.module.css docking geometry', () => {
     const panel = declarationsOf('.panel')
     expect(panel['right']).toBe('var(--panel-edge)')
     expect(panel['width']).toBe(
-      'clamp(var(--panel-min-width), calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)), 360px)',
+      'clamp(var(--panel-min-width), calc(var(--kmv-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)), 360px)',
     )
     const probe = declarationsOf('.dockProbe')
     expect(probe['width']).toBe(
-      'max(calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),'
-      + ' var(--dsh-session-panel-reserve-room))',
+      'max(calc(var(--kmv-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),'
+      + ' var(--kmv-session-panel-reserve-room))',
     )
     expect(probe['max-width']).toBe('1px')
   })
@@ -122,13 +122,13 @@ describe('SessionPanel.module.css docking geometry', () => {
   it('mirrors the reserve maximum ui-conversation declares, replacing only its published inputs', () => {
     const body = new RegExp('(?:^|})\\s*\\.body\\s*\\{([^{}]*)\\}').exec(conversationRootCss)
     if (body === null) throw new Error('ConversationRoot.module.css has no `.body` rule')
-    const maximum = rawDeclaration(body[1] ?? '', '--dsh-chat-end-reserve-max')
+    const maximum = rawDeclaration(body[1] ?? '', '--kmv-chat-end-reserve-max')
     expect(maximum.startsWith('calc(') && maximum.endsWith(')')).toBe(true)
     // The probe repeats the body's own expression, with each input the body keeps to itself replaced by what the aside inherits.
     const publishedInputs = new Map([
-      ['var(--dsh-conversation-viewport-width)', 'round(nearest, 100cqw, 1px)'],
-      ['var(--dsh-chat-content-width-resolved)', 'var(--dsh-chat-content-width, 0px)'],
-      ['var(--dsh-composer-side-clearance)', 'var(--dsh-composer-side-clearance, 16px)'],
+      ['var(--kmv-conversation-viewport-width)', 'round(nearest, 100cqw, 1px)'],
+      ['var(--kmv-chat-content-width-resolved)', 'var(--kmv-chat-content-width, 0px)'],
+      ['var(--kmv-composer-side-clearance)', 'var(--kmv-composer-side-clearance, 16px)'],
     ])
     let inherited = maximum.slice('calc('.length, -1)
     for (const [published, local] of publishedInputs) {
@@ -138,15 +138,15 @@ describe('SessionPanel.module.css docking geometry', () => {
     // What follows the maximum is the panel's own share and the step; its three lengths come from the metrics rule above.
     const panelShare = Object.keys(metrics).filter(name => name.startsWith('--panel-')).map(name => `var(${name})`)
     expect(panelShare).toHaveLength(3)
-    expect(declarationsOf(MAIN_PROBE)['--dsh-session-panel-reserve-room']).toBe(
+    expect(declarationsOf(MAIN_PROBE)['--kmv-session-panel-reserve-room']).toBe(
       `clamp(0px, calc((${inherited} - ${panelShare.join(' - ')}) * 10000000 + 1px), 1px)`,
     )
     // The probe is the only declaration of the step. Nothing publishes it from the
     // Conversation body or resets it in the message flow, so flipping it restyles the probe alone.
-    expect(css.match(/--dsh-session-panel-reserve-room:/g)).toHaveLength(1)
-    expect(css).not.toContain('--dsh-chat-end-reserve-max')
+    expect(css.match(/--kmv-session-panel-reserve-room:/g)).toHaveLength(1)
+    expect(css).not.toContain('--kmv-chat-end-reserve-max')
     expect(css.replace(/\s+/g, ' ')).toContain(
-      "@property --dsh-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }",
+      "@property --kmv-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }",
     )
   })
 
@@ -156,7 +156,7 @@ describe('SessionPanel.module.css docking geometry', () => {
     // The sole declaration selects the probe only under a body that is not the embedded variant; every other
     // probe keeps the registered initial 0px, and only the gutter term can then give it room.
     expect(MAIN_PROBE).toContain(":not([data-conversation-variant='embedded'])")
-    expect(css.replace(/\s+/g, ' ')).toContain("@property --dsh-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }")
+    expect(css.replace(/\s+/g, ' ')).toContain("@property --kmv-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }")
     const embeddedProbeWidth = (gutter: number): number => Math.min(1, Math.max(0, gutter - clear - edge - minWidth + 1, 0))
     expect([embeddedProbeWidth(0), embeddedProbeWidth(347), embeddedProbeWidth(348), embeddedProbeWidth(1200)]).toEqual([0, 0, 1, 1])
   })
@@ -236,21 +236,21 @@ describe('SessionPanel.module.css docking geometry', () => {
     // One subject-compound :has() matches the body that contains the probe and sets the request there; the body
     // derives the end inset from it (ui-conversation's end reserve).
     const request = declarationsOf(':global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve])')
-    expect(request).toEqual({ '--dsh-chat-end-reserve': 'calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width))' })
-    expect(css.match(/--dsh-chat-end-reserve:/g)).toHaveLength(1)
+    expect(request).toEqual({ '--kmv-chat-end-reserve': 'calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width))' })
+    expect(css.match(/--kmv-chat-end-reserve:/g)).toHaveLength(1)
   })
 
   it('reads the published composer and viewport heights in the panel box only, resetting them below it', () => {
     expect(declarationsOf('.panel')['max-height'])
-      .toBe('calc(var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px) - 24px)')
+      .toBe('calc(var(--kmv-conversation-viewport-height, 100dvh) - var(--kmv-composer-height, 152px) - 24px)')
     // The lengths the Conversation publishes for live layout, reset below the box that reads them.
     expect(declarationsOf('.panel > .section')).toEqual({
-      '--dsh-composer-height': 'initial',
-      '--dsh-conversation-viewport-height': 'initial',
-      '--dsh-chat-end-inset': 'initial',
+      '--kmv-composer-height': 'initial',
+      '--kmv-conversation-viewport-height': 'initial',
+      '--kmv-chat-end-inset': 'initial',
     })
     // Sections are the panel's only children, and no other rule in this sheet reads either measurement.
-    expect(css.match(/var\(--dsh-(?:composer-height|conversation-viewport-height)/g)).toHaveLength(2)
+    expect(css.match(/var\(--kmv-(?:composer-height|conversation-viewport-height)/g)).toHaveLength(2)
   })
 
   it('keeps the probe out of sight, out of the layout flow, and away from the pointer', () => {
@@ -274,7 +274,7 @@ describe('SessionPanel.module.css section reordering', () => {
     // Out of the row's flow: 2px in and 24px wide puts its center 14px from the row's end, the rows' More column.
     expect(declarationsOf('.grip')).toMatchObject({
       'position': 'absolute', 'top': '0', 'right': '2px', 'z-index': '1', 'width': '24px', 'height': '24px',
-      'color': 'var(--dsw-alias-label-tertiary)', 'opacity': '0',
+      'color': 'var(--kmw-alias-label-tertiary)', 'opacity': '0',
       'cursor': 'var(--section-grip-cursor)', 'pointer-events': 'var(--section-grip-pointer-events)',
     })
   })
@@ -297,21 +297,21 @@ describe('SessionPanel.module.css section reordering', () => {
   it('plays the entrance and the exit only on a panel that carries the mark', () => {
     const motion = '160ms cubic-bezier(0.4, 0, 0.2, 1)'
     expect(declarationsOf('.panel')['animation']).toBeUndefined()
-    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `dsh-session-panel-enter ${motion}` })
+    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `kmv-session-panel-enter ${motion}` })
     // The exit holds its last frame until the panel is removed, and a leaving panel takes no presses.
     expect(declarationsOf(".panel[data-session-panel-motion='exit']")).toEqual({
-      'animation': `dsh-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
+      'animation': `kmv-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
     })
     // The moving mark stays the only signal; the scrollport and the aside layer watch the probe in their own
     // stylesheets, so this one publishes nothing on the Conversation body while the panel moves.
     expect(css).not.toContain('data-session-panel-moving')
-    expect(css).not.toContain('--dsh-chat-end-reserve-transition')
+    expect(css).not.toContain('--kmv-chat-end-reserve-transition')
     // The two keyframes mirror each other: transparent at the scrollport's end edge, the panel's own edge inset away,
     // so the slide never puts the panel past that edge.
     const frames = (name: string): string => (new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '').replace(/\s+/g, ' ').trim()
-    expect(frames('dsh-session-panel-enter'))
+    expect(frames('kmv-session-panel-enter'))
       .toBe('from { opacity: 0; transform: translateX(var(--panel-edge)); } to { opacity: 1; transform: translateX(0); }')
-    expect(frames('dsh-session-panel-exit'))
+    expect(frames('kmv-session-panel-exit'))
       .toBe('from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(var(--panel-edge)); }')
   })
 
@@ -319,7 +319,7 @@ describe('SessionPanel.module.css section reordering', () => {
     expect(declarationsOf('.section')['position']).toBe('relative')
     expect(declarationsOf('.section[data-dragging]')).toEqual({ opacity: '0.5' })
     expect(declarationsOf('.section[data-drop-target]::after')).toMatchObject({
-      'position': 'absolute', 'height': '2px', 'background': 'var(--dsw-alias-state-business-primary)', 'pointer-events': 'none',
+      'position': 'absolute', 'height': '2px', 'background': 'var(--kmw-alias-state-business-primary)', 'pointer-events': 'none',
     })
     expect(declarationsOf(".section[data-drop-target='before']::after")).toEqual({ top: '-1px' })
     expect(declarationsOf(".section[data-drop-target='after']::after")).toEqual({ bottom: '-2px' })
@@ -351,7 +351,7 @@ describe('SessionPanel.module.css row rules', () => {
     expect(row(`${tall} > [data-row-part='icon']`)).toEqual({ height: '20px' })
     expect(row("[data-session-panel-row] [data-row-part='lines']")).toMatchObject({ 'display': 'flex', 'flex-direction': 'column', 'min-width': '0' })
     expect(row("[data-session-panel-row] [data-row-part='detail']")).toMatchObject({
-      'color': 'var(--dsw-alias-label-tertiary)', 'font-size': '12px', 'line-height': '17px', 'text-overflow': 'ellipsis', 'white-space': 'nowrap',
+      'color': 'var(--kmw-alias-label-tertiary)', 'font-size': '12px', 'line-height': '17px', 'text-overflow': 'ellipsis', 'white-space': 'nowrap',
     })
     // The two-line rules follow the one-line ones they adjust, since every rule for a part has the same specificity.
     expect(rowAt(tall)).toBeGreaterThan(rowAt("[data-session-panel-row] > button[data-row-part='body']"))
@@ -367,7 +367,7 @@ describe('SessionPanel.module.css row rules', () => {
 
   it('gives a plain button in the menu a 24px target and a tertiary glyph without a fill', () => {
     expect(row("[data-session-panel-row] > [data-row-part='menu']", ' button')).toMatchObject({
-      width: '24px', height: '24px', margin: '-4px', background: 'transparent', color: 'var(--dsw-alias-label-tertiary)',
+      width: '24px', height: '24px', margin: '-4px', background: 'transparent', color: 'var(--kmw-alias-label-tertiary)',
     })
   })
 
@@ -379,13 +379,13 @@ describe('SessionPanel.module.css row rules', () => {
     expect(row(`[data-session-panel-row] ${menu}:is(:empty, :has(${emptyFactory}))`)).toEqual({ display: 'none' })
     // Only an open control in the menu part keeps the row highlighted; an expanded body button does not.
     expect(row("[data-session-panel-row]:has(> [data-row-part='menu'] [aria-expanded='true'])"))
-      .toEqual({ background: 'var(--dsw-alias-interactive-bg-hover)' })
+      .toEqual({ background: 'var(--kmw-alias-interactive-bg-hover)' })
     expect(css).not.toMatch(/:has\(\[aria-expanded='true'\]\)\)\s*\{\s*background/)
     expect(row("[data-session-panel-row] > [data-row-part='menu']:has([aria-expanded='true'])")['opacity']).toBe('1')
     // Hover rules stay inside the hover media query, where the menu hides until the row is hovered or focused.
     const hover = [...css.matchAll(/@media \(hover: hover\) \{([\s\S]*?)\n\}/g)].map(block => block[1]).join('\n')
     const flatHover = hover.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')
-    expect(flatHover).toContain(`.panel :where(${interactive}), .fold:where(:hover) { background: var(--dsw-alias-interactive-bg-hover); }`)
+    expect(flatHover).toContain(`.panel :where(${interactive}), .fold:where(:hover) { background: var(--kmw-alias-interactive-bg-hover); }`)
     expect(hover).toMatch(/\[data-row-part='menu'\]\) \{\s*opacity: 0;/)
     expect(css.replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/g, '')).not.toContain(':hover')
   })
@@ -393,12 +393,12 @@ describe('SessionPanel.module.css row rules', () => {
   it('sets a fold control in the quiet type of the section counts with a 14px chevron, darker on hover and keyboard focus', () => {
     const fold = rulesWith('.fold').at(-1)!
     expect(fold.declarations).toEqual({
-      'color': 'var(--dsw-alias-label-tertiary)', 'font': 'var(--dsw-font-xxs-12)', 'font-variant-numeric': 'tabular-nums',
+      'color': 'var(--kmw-alias-label-tertiary)', 'font': 'var(--kmw-font-xxs-12)', 'font-variant-numeric': 'tabular-nums',
     })
     const chevron = rulesWith(".fold :where([data-row-part='icon']) svg")[0]!
     expect(chevron.declarations).toEqual({ width: '14px', height: '14px' })
-    expect(rulesWith('.fold:where(:has(> button:focus-visible))')[0]!.declarations).toEqual({ color: 'var(--dsw-alias-label-secondary)' })
-    expect(rulesWith('.fold:where(:hover)').at(-1)!.declarations).toEqual({ color: 'var(--dsw-alias-label-secondary)' })
+    expect(rulesWith('.fold:where(:has(> button:focus-visible))')[0]!.declarations).toEqual({ color: 'var(--kmw-alias-label-secondary)' })
+    expect(rulesWith('.fold:where(:hover)').at(-1)!.declarations).toEqual({ color: 'var(--kmw-alias-label-secondary)' })
     // The fold rules follow the row rules they adjust, since every rule for a part has the same specificity.
     expect(fold.at).toBeGreaterThan(rowAt('[data-session-panel-row]'))
     expect(chevron.at).toBeGreaterThan(rowAt("[data-session-panel-row] [data-row-part='icon']", ' svg'))
@@ -443,7 +443,7 @@ describe('ActivitySection.module.css row geometry', () => {
     expect(activityRule(".actions:has(> [data-slot] > [data-activity-action='goto'])")).toMatch(/pointer-events:\s*none/)
     const button = activityRule('.actions :where(button)')
     expect(button).toMatch(/width:\s*24px;[\s\S]*height:\s*24px;[\s\S]*margin:\s*-4px;/)
-    expect(button).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\)/)
+    expect(button).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\)/)
   })
 
   it('keeps an activity row on one 28px line, with the stop target overhanging it', () => {
@@ -505,7 +505,7 @@ describe('ProjectRow.module.css tree line', () => {
       'inset-inline-start': '-7px',
       'top': '0',
       'bottom': '0',
-      'border-inline-start': '1px solid var(--dsw-alias-border-l3)',
+      'border-inline-start': '1px solid var(--kmw-alias-border-l3)',
       'pointer-events': 'none',
     })
     expect(projectRule('.child.last::before')).toEqual({
@@ -513,8 +513,8 @@ describe('ProjectRow.module.css tree line', () => {
       'box-sizing': 'border-box',
       'width': '7px',
       'height': '14.5px',
-      'border-block-end': '1px solid var(--dsw-alias-border-l3)',
-      'border-end-start-radius': 'var(--dsw-radius-xs)',
+      'border-block-end': '1px solid var(--kmw-alias-border-l3)',
+      'border-end-start-radius': 'var(--kmw-radius-xs)',
     })
     expect(projectRowCss).not.toContain('::after')
   })

@@ -1,4 +1,4 @@
-/** Durable attachment vocabulary. @module @deepseek-ai/dsh-attachment/types */
+/** Durable attachment vocabulary. @module @komova/kmv-attachment/types */
 
 import type { AttachmentId, ImageVariantId } from './brand.ts'
 

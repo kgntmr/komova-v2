@@ -199,7 +199,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-command-goal",
+        "definitionId": "@komova/kmv-command-goal",
         "name": "goal",
         "description": "Set or view the goal for a long-running task",
         "input": {
@@ -208,7 +208,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-permission-presets",
+        "definitionId": "@komova/kmv-permission-presets",
         "name": "permission",
         "description": "Switch the permission preset (sandbox mode + approval policy)",
         "input": {
@@ -216,7 +216,7 @@
         }
       },
       {
-        "definitionId": "@deepseek-ai/dsh-plan-mode",
+        "definitionId": "@komova/kmv-plan-mode",
         "name": "plan",
         "description": "Enter or leave plan mode",
         "input": {
@@ -297,7 +297,7 @@
               "lastUsed": null,
               "next": null
             },
-            "title": "Fixture 历史会话",
+            "title": "Fixture history session",
             "todos": [
               {
                 "content": "梳理需求",
@@ -535,9 +535,9 @@
       "request": {
         "questions": [
           {
-            "id": "harness-profile",
+            "id": "komova-profile",
             "header": "偏好",
-            "question": "你现在更想招哪类 Agent/Harness 候选人？",
+            "question": "你现在更想招哪类 Agent/Komova 候选人？",
             "options": [
               {
                 "label": "工程落地型 (Recommended)",
@@ -4752,7 +4752,7 @@
                   "type": "tool-call",
                   "id": "fx-call-70",
                   "name": "web_search",
-                  "arguments": "{\"queries\":[\"deepseek harness architecture\"]}"
+                  "arguments": "{\"queries\":[\"deepseek Komova architecture\"]}"
                 }
               ],
               "source": {
@@ -4788,7 +4788,7 @@
                     "type": "tool-call",
                     "id": "fx-call-70",
                     "name": "web_search",
-                    "arguments": "{\"queries\":[\"deepseek harness architecture\"]}"
+                    "arguments": "{\"queries\":[\"deepseek Komova architecture\"]}"
                   }
                 }
               },
@@ -4830,7 +4830,7 @@
             "step": 0,
             "callId": "fx-call-70",
             "name": "web_search",
-            "arguments": "{\"queries\":[\"deepseek harness architecture\"]}"
+            "arguments": "{\"queries\":[\"deepseek Komova architecture\"]}"
           }
         }
       },
@@ -4855,27 +4855,27 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Search results for deepseek harness architecture."
+                  "text": "Search results for deepseek Komova architecture."
                 }
               ],
               "isError": false
             },
             "meta": {
-              "answer": "DeepSeek Harness is a plugin-based agent harness on vendored Cordis where **every capability is a plugin**.",
+              "answer": "Komova is a plugin-based agent app on vendored Cordis where **every capability is a plugin**.",
               "sources": [
                 {
-                  "url": "https://github.com/deepseek-ai/deepseek-harness",
-                  "title": "DeepSeek Harness — plugin-based agent harness",
+                  "url": "https://github.com/kgntmr/komova-v2",
+                  "title": "Komova — plugin-based agent app",
                   "snippet": "Everything is a plugin: session, tools, agent-loop, and LLM adapters all mount on the same Cordis context.",
                   "publishedAt": "2026-07-01"
                 },
                 {
-                  "url": "https://www.deepseek.com/blog/harness-architecture",
+                  "url": "https://www.deepseek.com/blog/komova-architecture",
                   "snippet": "The capability-seam pattern splits each capability into interface, implementation, and consumer packages."
                 },
                 {
-                  "url": "https://docs.deepseek.com/harness/plugins",
-                  "title": "Writing a harness plugin",
+                  "url": "https://docs.deepseek.com/komova/plugins",
+                  "title": "Writing a komova plugin",
                   "publishedAt": "2026-06-15"
                 }
               ],
@@ -4972,7 +4972,7 @@
                   "type": "tool-call",
                   "id": "fx-call-71",
                   "name": "web_fetch",
-                  "arguments": "{\"url\":\"https://www.deepseek.com/blog/harness-architecture\"}"
+                  "arguments": "{\"url\":\"https://www.deepseek.com/blog/komova-architecture\"}"
                 }
               ],
               "source": {
@@ -5008,7 +5008,7 @@
                     "type": "tool-call",
                     "id": "fx-call-71",
                     "name": "web_fetch",
-                    "arguments": "{\"url\":\"https://www.deepseek.com/blog/harness-architecture\"}"
+                    "arguments": "{\"url\":\"https://www.deepseek.com/blog/komova-architecture\"}"
                   }
                 }
               },
@@ -5050,7 +5050,7 @@
             "step": 0,
             "callId": "fx-call-71",
             "name": "web_fetch",
-            "arguments": "{\"url\":\"https://www.deepseek.com/blog/harness-architecture\"}"
+            "arguments": "{\"url\":\"https://www.deepseek.com/blog/komova-architecture\"}"
           }
         }
       },
@@ -5075,13 +5075,13 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "# Harness architecture\n\nEverything is a plugin."
+                  "text": "# Komova architecture\n\nEverything is a plugin."
                 }
               ],
               "isError": false
             },
             "meta": {
-              "url": "https://www.deepseek.com/blog/harness-architecture",
+              "url": "https://www.deepseek.com/blog/komova-architecture",
               "statusCode": 200,
               "truncated": false
             }
@@ -5702,7 +5702,7 @@
           "lastUsed": null,
           "next": null
         },
-        "title": "Fixture 历史会话",
+        "title": "Fixture history session",
         "todos": [
           {
             "content": "梳理需求",

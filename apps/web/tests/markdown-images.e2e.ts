@@ -7,12 +7,12 @@ import { crc32, deflateSync } from 'node:zlib'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createMessage, createUserMessage } from '@komova/kmv-llm'
 import {
   SESSION_FORMAT_VERSION,
-} from '@deepseek-ai/dsh-session'
+} from '@komova/kmv-session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@komova/kmv-session-title'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -148,7 +148,7 @@ async function markdownImageFixture(remoteUrl: string, outsidePath: string): Pro
           '',
           '![Encoded path]({{cwd}}/test%20workspace/测试图.png)',
           '',
-          '![Encoded filename]({{cwd}}/test%20workspace/测试%23100%25.png)',
+          '![Encoded filename]({{cwd}}/test%20workspace/Tests%23100%25.png)',
           '',
           '![Oversized image]({{cwd}}/oversized.png)',
           '',
@@ -231,7 +231,7 @@ describe('web e2e: Markdown image rendering', () => {
     await writeFile(join(scaffold.workspaceCwd, 'local-image.png'), PNG)
     await mkdir(join(scaffold.workspaceCwd, 'test workspace'))
     await writeFile(join(scaffold.workspaceCwd, 'test workspace/测试图.png'), PNG)
-    await writeFile(join(scaffold.workspaceCwd, 'test workspace/测试#100%.png'), PNG)
+    await writeFile(join(scaffold.workspaceCwd, 'test workspace/Tests#100%.png'), PNG)
     await writeFile(join(scaffold.workspaceCwd, 'corrupt.png'), 'invalid image')
     await writeFile(join(scaffold.workspaceCwd, 'page.png'), grayPng(640, 120))
     const oversized = await open(join(scaffold.workspaceCwd, 'oversized.png'), 'w')
@@ -408,7 +408,7 @@ describe('web e2e: Markdown image rendering', () => {
       [join(scaffold.workspaceCwd, 'valid.png'), 200],
       [join(scaffold.workspaceCwd, 'local-image.png'), 200],
       [join(scaffold.workspaceCwd, 'test workspace/测试图.png'), 200],
-      [join(scaffold.workspaceCwd, 'test workspace/测试#100%.png'), 200],
+      [join(scaffold.workspaceCwd, 'test workspace/Tests#100%.png'), 200],
       [join(scaffold.workspaceCwd, 'oversized.png'), 413],
       [join(scaffold.persistenceRoot, 'outside.png'), 200],
       [join(scaffold.workspaceCwd, 'missing.png'), 404],
@@ -424,7 +424,7 @@ describe('web e2e: Markdown image rendering', () => {
     for (const windows of [true, false]) {
       await page.evaluate((value) => {
         document.documentElement.toggleAttribute('data-windows-titlebar', value)
-        document.documentElement.style.setProperty('--dsh-windows-titlebar-height', value ? '40px' : '')
+        document.documentElement.style.setProperty('--kmv-windows-titlebar-height', value ? '40px' : '')
       }, windows)
       // The Windows caption stays unpainted and the close control sits below it.
       expect((await lightboxMask.boundingBox())?.y).toBe(windows ? 40 : 0)

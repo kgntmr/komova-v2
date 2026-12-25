@@ -4,10 +4,10 @@
  * new worktree can start from.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-fs'
+import type {} from '@komova/kmv-sandbox-policy'
+import type { Session } from '@komova/kmv-session'
 import { within } from './session-worktree.ts'
 import type { SessionWorktreeProjectionState } from './session-worktree.ts'
 import type { MissingSessionWorktree, SessionWorktreeBlocker, WorktreeBaseBranch, WorktreeBases, WorktreeRemoteDefault } from './types.ts'

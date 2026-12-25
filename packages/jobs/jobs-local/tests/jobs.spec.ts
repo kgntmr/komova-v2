@@ -1,22 +1,22 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { bindScopeParent, createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { createUserMessage } from '@komova/kmv-llm'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { bindScopeParent, createScope, scopeOf } from '@komova/kmv-scope'
+import type { ScopeKey } from '@komova/kmv-scope'
+import type { JobId } from '@komova/kmv-jobs'
 import type {
   JobErrorCode, JobEvent, JobEventFilter, JobHandle, JobHooks, JobKind, JobOutcome, JobOutputSource, JobSpec, JobView,
-} from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry, { type Config as JobsConfig } from '@deepseek-ai/dsh-jobs-local'
-import { createDetachedSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@komova/kmv-jobs'
+import LocalJobRegistry, { type Config as JobsConfig } from '@komova/kmv-jobs-local'
+import { createDetachedSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 vi.mock('node:crypto', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:crypto')>()
@@ -25,7 +25,7 @@ vi.mock('node:crypto', async (importOriginal) => {
 
 const randomUuid = vi.mocked(randomUUID)
 
-declare module '@deepseek-ai/dsh-jobs' {
+declare module '@komova/kmv-jobs' {
   interface JobKindMap {
     'test-task': 'test-task'
   }
@@ -119,7 +119,7 @@ function producer(overrides: ProducerOverrides = {}) {
   }
 }
 
-async function harness(config: JobsConfig = {}) {
+async function komova(config: JobsConfig = {}) {
   const ctx = new Context()
   await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
@@ -187,7 +187,7 @@ describe('LocalJobRegistry.start', () => {
     const ctx = new Context()
     await ctx.plugin(LocalJobRegistry)
     expect(() => ctx.jobs.start(producer().spec))
-      .toThrow('background jobs unavailable: no job controller serves this agent (load @deepseek-ai/dsh-tool-jobs in its composition)')
+      .toThrow('background jobs unavailable: no job controller serves this agent (load @komova/kmv-tool-jobs in its composition)')
     expect(() => ctx.jobs.start(producer().spec)).toThrow(expect.objectContaining(jobError('JOB_CONTROLLER_UNAVAILABLE')))
   })
 
@@ -230,7 +230,7 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('rejects an empty kind, empty label, and invalid output limit', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     expect(() => ctx.jobs.start(producer({ kind: '' as JobKind }).spec)).toThrow('invalid job kind')
     expect(() => ctx.jobs.start(producer({ label: '' }).spec)).toThrow('invalid job label')
     expect(() => ctx.jobs.start(producer({ outputLimitBytes: 0 }).spec)).toThrow('outputLimitBytes')
@@ -251,12 +251,12 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('accepts the largest safe integer limit', async () => {
-    const ctx = await harness({ maxConcurrentJobsPerOwner: Number.MAX_SAFE_INTEGER })
+    const ctx = await komova({ maxConcurrentJobsPerOwner: Number.MAX_SAFE_INTEGER })
     expect(ctx.jobs).toBeInstanceOf(LocalJobRegistry)
   })
 
   it('defaults each owner bucket to ten active jobs', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const live = Array.from({ length: 10 }, () => producer())
     for (const job of live) ctx.jobs.start(job.spec)
 
@@ -270,7 +270,7 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('rejects before producer start and id allocation, then admits immediately after settlement', async () => {
-    const ctx = await harness({ maxConcurrentJobsPerOwner: 1 })
+    const ctx = await komova({ maxConcurrentJobsPerOwner: 1 })
     const first = producer()
     expect(ctx.jobs.start(first.spec)).toMatch(/^bash-[0-9a-f]{16}$/)
 
@@ -286,7 +286,7 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('keeps a stopping job in the bucket until producer settlement', async () => {
-    const ctx = await harness({ maxConcurrentJobsPerOwner: 1 })
+    const ctx = await komova({ maxConcurrentJobsPerOwner: 1 })
     const first = producer()
     const id = ctx.jobs.start(first.spec)
     expect(ctx.jobs.kill(id)).toBe('requested')
@@ -302,7 +302,7 @@ describe('LocalJobRegistry.start', () => {
   it.each(['completed', 'killed', 'failed'] as const)(
     'releases the bucket after a %s terminal outcome',
     async (status) => {
-      const ctx = await harness({ maxConcurrentJobsPerOwner: 1 })
+      const ctx = await komova({ maxConcurrentJobsPerOwner: 1 })
       const first = producer()
       ctx.jobs.start(first.spec)
       first.settle({ status })
@@ -312,7 +312,7 @@ describe('LocalJobRegistry.start', () => {
   )
 
   it('buckets by exact owner: a same-session replacement and the unowned bucket count separately', async () => {
-    const ctx = await harness({ maxConcurrentJobsPerOwner: 1 })
+    const ctx = await komova({ maxConcurrentJobsPerOwner: 1 })
     const oldOwner = await stubAgent(ctx, 'shared-session')
     const detachOld = await registerTestAgent(ctx, oldOwner)
     const oldTask = producer({ owner: oldOwner })
@@ -337,7 +337,7 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('issues unique kind-prefixed ids', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const first = ctx.jobs.start(producer().spec)
     const second = ctx.jobs.start(producer().spec)
     expect(first).toMatch(/^bash-[0-9a-f]{16}$/)
@@ -347,7 +347,7 @@ describe('LocalJobRegistry.start', () => {
   })
 
   it('retries a short UUID collision without replacing a live job', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     randomUuid
       .mockReturnValueOnce('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
       .mockReturnValueOnce('aaaaaaaa-aaaa-4aaa-8aaa-bbbbbbbbbbbb')
@@ -366,7 +366,7 @@ describe('LocalJobRegistry.start', () => {
 
 describe('LocalJobRegistry reads and settlement', () => {
   it('read consumes the ring from the model cursor and advances it; readAt never moves it', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     const jobs = ctx.jobs
@@ -387,7 +387,7 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it('hands the producer result out once, on the first read after settlement', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer({ kind: 'test-task', label: 'research job' })
     const id = ctx.jobs.start(p.spec)
     const jobs = ctx.jobs
@@ -403,7 +403,7 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it('a settled job without a result reads as empty', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer({ kind: 'test-task' })
     const id = ctx.jobs.start(p.spec)
     p.settle({ status: 'failed', detail: 'max-tokens' })
@@ -412,7 +412,7 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it('projects a producer-owned model output limit into views', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer({ outputLimitBytes: 64 })
     const id = ctx.jobs.start(p.spec)
     expect(ctx.jobs.get(id)).toMatchObject({ outputLimitBytes: 64 })
@@ -420,14 +420,14 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it('throws for unknown job ids', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     expect(() => ctx.jobs.read(brandString<JobId>('bash-99'))).toThrow('unknown job bash-99')
     expect(() => ctx.jobs.get(brandString<JobId>('bash-99'))).toThrow('unknown job bash-99')
     expect(() => ctx.jobs.get(brandString<JobId>('bash-99'))).toThrow(expect.objectContaining(jobError('JOB_NOT_FOUND')))
   })
 
   it('announces settlement once with containment across listeners', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     ctx.jobs.events.subscribe({ owners: 'all' }, () => { throw new Error('listener boom') })
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
@@ -442,7 +442,7 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it("contains rejection from the producer's done promise as a failed outcome (producer contract violation)", async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -454,7 +454,7 @@ describe('LocalJobRegistry reads and settlement', () => {
   })
 
   it('unregisters event listeners with the contributing fiber (HMR safety)', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen: string[] = []
     const fiber = await ctx.plugin(Object.assign((inner: Context) => {
       inner.jobs.events.subscribe({ owners: 'all' }, event => void seen.push(event.type))
@@ -474,7 +474,7 @@ describe('LocalJobRegistry reads and settlement', () => {
 
 describe('LocalJobRegistry.kill', () => {
   it('cancels a live job with the forwarded reason and settles with cause kill', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['stopping', 'settled'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -494,7 +494,7 @@ describe('LocalJobRegistry.kill', () => {
   })
 
   it('merges a reason without producer detail and keeps producer detail alone when the job outran the kill', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const killed = producer()
     const killedId = ctx.jobs.start(killed.spec)
     ctx.jobs.kill(killedId, undefined, 'cancelled by the user')
@@ -509,7 +509,7 @@ describe('LocalJobRegistry.kill', () => {
   })
 
   it('reports the producer exit code on the view only once settled', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     expect(ctx.jobs.get(id)).not.toHaveProperty('exitCode')
@@ -519,7 +519,7 @@ describe('LocalJobRegistry.kill', () => {
   })
 
   it('reports an already-finished job instead of failing', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     p.settle({ status: 'completed' })
@@ -528,7 +528,7 @@ describe('LocalJobRegistry.kill', () => {
   })
 
   it('propagates a throwing producer cancel and leaves the job untouched', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['stopping', 'settled'])
     let broken = true
     let settle!: (outcome: JobOutcome) => void
@@ -556,7 +556,7 @@ describe('LocalJobRegistry.kill', () => {
 
 describe('LocalJobRegistry.wait', () => {
   it('resolves with the terminal projection when the job settles, before the settled event', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const order: string[] = []
     ctx.jobs.events.subscribe({ owners: 'all' }, (event) => { if (event.type === 'settled') order.push('event') })
     const p = producer()
@@ -572,13 +572,13 @@ describe('LocalJobRegistry.wait', () => {
   })
 
   it('returns the live projection on timeout', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const id = ctx.jobs.start(producer().spec)
     expect(await ctx.jobs.wait(id, 5)).toMatchObject({ status: 'running' })
   })
 
   it('unregisters timed-out and aborted wait resolvers while the job remains live', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const id = ctx.jobs.start(producer().spec)
 
     for (let index = 0; index < 3; index += 1) {
@@ -598,7 +598,7 @@ describe('LocalJobRegistry.wait', () => {
   })
 
   it('returns immediately for an already-finished job', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     p.settle({ status: 'completed' })
@@ -607,14 +607,14 @@ describe('LocalJobRegistry.wait', () => {
   })
 
   it('rejects a non-positive or non-finite timeout', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const id = ctx.jobs.start(producer().spec)
     await expect(ctx.jobs.wait(id, 0)).rejects.toThrow('invalid wait timeout')
     await expect(ctx.jobs.wait(id, Number.NaN)).rejects.toThrow('invalid wait timeout')
   })
 
   it('an aborted signal rejects the wait only — the job stays alive', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const id = ctx.jobs.start(producer().spec)
 
     const controller = new AbortController()
@@ -631,7 +631,7 @@ describe('LocalJobRegistry.wait', () => {
   })
 
   it('an abort racing settlement in the same tick rejects the wait and leaves the settlement intact', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -645,7 +645,7 @@ describe('LocalJobRegistry.wait', () => {
   })
 
   it('an abort landing after settlement still delivers the terminal projection it owes', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const controller = new AbortController()
     // The listener aborts after settlement released this waiter but before its
     // resolve microtask runs. Releasing waiters ahead of the announcement is
@@ -662,7 +662,7 @@ describe('LocalJobRegistry.wait', () => {
 
 describe('LocalJobRegistry settled event awaited flag', () => {
   it('reports a settlement that released a live wait as awaited', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -673,7 +673,7 @@ describe('LocalJobRegistry settled event awaited flag', () => {
   })
 
   it('reports a settlement nobody waited on, or whose waits timed out or aborted, as not awaited', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
     const unwatched = producer()
     const unwatchedId = ctx.jobs.start(unwatched.spec)
@@ -696,7 +696,7 @@ describe('LocalJobRegistry settled event awaited flag', () => {
   })
 
   it('counts a wait still owed the projection even when another wait on the job timed out', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -710,7 +710,7 @@ describe('LocalJobRegistry settled event awaited flag', () => {
 
 describe('LocalJobRegistry.remove', () => {
   it('drops a settled record from the visible set and announces the removal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owners: 'all' }, ['removed'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -723,7 +723,7 @@ describe('LocalJobRegistry.remove', () => {
   })
 
   it('refuses a live job, an unknown id, and a foreign caller', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'owner')
     const p = producer({ owner })
     const id = ctx.jobs.start(p.spec)
@@ -739,7 +739,7 @@ describe('LocalJobRegistry.remove', () => {
 
 describe('LocalJobRegistry owner isolation', () => {
   it('fences every view operation to the owning session and keeps unowned jobs open', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'owner')
     const other = await stubAgent(ctx, 'other')
 
@@ -762,7 +762,7 @@ describe('LocalJobRegistry owner isolation', () => {
   })
 
   it('list() shows only caller-owned plus unowned jobs', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const alice = await liveAgent(ctx, 'alice')
     const bob = await liveAgent(ctx, 'bob')
 
@@ -789,7 +789,7 @@ describe('LocalJobRegistry owner isolation', () => {
   })
 
   it('rejects a session without a live agent and attaches cleanup once it has one', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const ghost = await stubAgent(ctx, 'ghost') // never registered in ctx.agents
 
     // Owner resolution precedes registry mutation and cleanup attachment.
@@ -818,7 +818,7 @@ describe('LocalJobRegistry owner isolation', () => {
   })
 
   it('binds a session id to the agent that is live now, and reads stay keyed by that id', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const staleOwner = await stubAgent(ctx, 'owner')
     const unregisterStale = await registerTestAgent(ctx, staleOwner)
     await unregisterStale()
@@ -842,7 +842,7 @@ describe('LocalJobRegistry owner isolation', () => {
 
 describe('LocalJobRegistry owner cleanup', () => {
   it('drains the owner: cancels live jobs, awaits settlement, removes the rows', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'owner')
     const seen = collect(ctx, { owner: owner.id }, ['removed'])
 
@@ -872,7 +872,7 @@ describe('LocalJobRegistry owner cleanup', () => {
   })
 
   it('announces teardown settlements with cause teardown', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'owner')
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
 
@@ -892,7 +892,7 @@ describe('LocalJobRegistry owner cleanup', () => {
   })
 
   it('attaches one cleanup per owner and drains all owned jobs with the scope', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'owner')
 
     const first = producer({ owner })
@@ -908,7 +908,7 @@ describe('LocalJobRegistry owner cleanup', () => {
   })
 
   it('does not let an old scope cleanup cancel a same-session replacement job', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const oldOwner = await stubAgent(ctx, 'owner')
     const detachOld = await registerTestAgent(ctx, oldOwner)
     const cancels: string[] = []
@@ -967,7 +967,7 @@ describe('LocalJobRegistry owner cleanup', () => {
   })
 
   it('force-fails a throwing teardown cancel without awaiting producer done, first outcome wins', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const owner = await liveAgent(ctx, 'owner')
     const seen = collect(ctx, { owners: 'all' }, ['settled'])
@@ -1152,7 +1152,7 @@ describe('LocalJobRegistry disposal', () => {
 
 describe('LocalJobRegistry events', () => {
   it('announces registration, progress, stopping, and settlement with the committed projection', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'alice')
     const seen = collect(ctx, { owner: owner.id }, ['registered', 'progress', 'stopping', 'settled'])
 
@@ -1177,7 +1177,7 @@ describe('LocalJobRegistry events', () => {
   })
 
   it('announces an unowned job to every session filter, since every caller can see it', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx, { owner: brandString<SessionId>('anyone') }, ['registered'])
     const id = ctx.jobs.start(producer().spec)
     expect(seen).toMatchObject([{ type: 'registered', job: { id } }])
@@ -1185,7 +1185,7 @@ describe('LocalJobRegistry events', () => {
   })
 
   it('announces the owner-disposal removal, and stays silent when that owner had none', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'alice')
     const bystander = await liveAgent(ctx, 'bob')
     const p = producer({ owner })
@@ -1206,7 +1206,7 @@ describe('LocalJobRegistry events', () => {
   })
 
   it('contains a throwing listener so the lifecycle commit still stands', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     ctx.jobs.events.subscribe({ owners: 'all' }, () => { throw new Error('observer boom') })
     const seen = collect(ctx, { owners: 'all' }, ['registered'])
@@ -1218,7 +1218,7 @@ describe('LocalJobRegistry events', () => {
   })
 
   it('announces the stopping transition during owner teardown, before settlement', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await liveAgent(ctx, 'alice')
     const p = producer({ owner })
     ctx.jobs.start(p.spec)
@@ -1242,7 +1242,7 @@ describe('LocalJobRegistry events', () => {
   })
 
   it('delivers scoped subscriptions to the owning composition only', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const mount = createScope(ctx, {})
     const otherMount = createScope(ctx, {})
     const alice = await liveAgent(ctx, 'alice', scopeOf(mount.ctx))
@@ -1270,7 +1270,7 @@ describe('LocalJobRegistry events', () => {
 
 describe('LocalJobRegistry output ring', () => {
   it('appends advance absolute offsets and reach observers as output events', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const outputs = collect(ctx, { owners: 'all' }, ['output'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -1297,7 +1297,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('staged starter writes surface at the registration commit without observer signals', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const seen = collect(ctx)
     let settle!: (outcome: JobOutcome) => void
     const id = ctx.jobs.start({
@@ -1323,7 +1323,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('drops an empty append without waking observers', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const outputs = collect(ctx, { owners: 'all' }, ['output'])
     const p = producer()
     const id = ctx.jobs.start(p.spec)
@@ -1333,7 +1333,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('rejects a negative or fractional read offset', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     expect(() => ctx.jobs.readAt(id, -1)).toThrow(/invalid output read offset/)
@@ -1342,7 +1342,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('keeps the spill file each source currently reports as job metadata, beyond any chunk', async () => {
-    const ctx = await harness({ retainBytes: 4, pumpPollMs: 5 })
+    const ctx = await komova({ retainBytes: 4, pumpPollMs: 5 })
     let withdrawn = false
     const out: JobOutputSource = {
       channel: 'stdout',
@@ -1371,7 +1371,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('announces registration before the pump drains a source that is readable at once', async () => {
-    const ctx = await harness({ pumpPollMs: 5 })
+    const ctx = await komova({ pumpPollMs: 5 })
     const events = collect(ctx)
     const source: JobOutputSource = {
       read: from => from === 0 ? { text: 'boot', nextOffset: 4, lossy: false } : { text: '', nextOffset: from, lossy: false },
@@ -1387,7 +1387,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('evicts whole head chunks past the live cap and flags stale readers lossy', async () => {
-    const ctx = await harness({ retainBytes: 8 })
+    const ctx = await komova({ retainBytes: 8 })
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     p.job().append('aaaa')
@@ -1405,7 +1405,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('settlement keeps the unconsumed stream for the model; the terminal read trims to the settled cap, ends the stream, and later writes drop', async () => {
-    const ctx = await harness({ retainBytes: 1024, settledRetainBytes: 4 })
+    const ctx = await komova({ retainBytes: 1024, settledRetainBytes: 4 })
     const warn = vi.fn()
     ctx.logger.warn = warn as never
     const outputs = collect(ctx, { owners: 'all' }, ['output'])
@@ -1438,7 +1438,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('a settlement after the model consumed the stream trims to the settled cap at once', async () => {
-    const ctx = await harness({ retainBytes: 1024, settledRetainBytes: 4 })
+    const ctx = await komova({ retainBytes: 1024, settledRetainBytes: 4 })
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     p.job().append('abcdefgh')
@@ -1451,7 +1451,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('settlement clears the progress line; the terminal detail is the outcome alone', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     p.job().updateProgress('3/10 agents done')
@@ -1465,7 +1465,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('a teardown-forced settlement also ends the ring', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const warn = vi.fn()
     ctx.logger.warn = warn as never
     const owner = await liveAgent(ctx, 'owner')
@@ -1482,7 +1482,7 @@ describe('LocalJobRegistry output ring', () => {
   })
 
   it('hands out fresh projections, never live registry state', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const p = producer()
     const id = ctx.jobs.start(p.spec)
     const before = ctx.jobs.get(id)
@@ -1494,7 +1494,7 @@ describe('LocalJobRegistry output ring', () => {
 
 describe('LocalJobRegistry pull sources', () => {
   it('pumps the spec sources into the ring and drains them once more before settlement', async () => {
-    const ctx = await harness({ pumpPollMs: 1 })
+    const ctx = await komova({ pumpPollMs: 1 })
     const out = scriptedSource([{ text: 'a' }, { text: 'bc' }], 'stdout')
     // stderr only becomes readable once the producer has settled: the pump's
     // final drain is the only read that can collect it.
@@ -1524,7 +1524,7 @@ describe('LocalJobRegistry pull sources', () => {
   })
 
   it('contains a throwing source: warns once, keeps the job live, and settles on the producer', async () => {
-    const ctx = await harness({ pumpPollMs: 1 })
+    const ctx = await komova({ pumpPollMs: 1 })
     const warn = vi.fn()
     ctx.logger.warn = warn as never
     const broken: JobOutputSource = { channel: 'stdout', read() { throw new Error('reader boom') } }
@@ -1541,7 +1541,7 @@ describe('LocalJobRegistry pull sources', () => {
   })
 
   it('stops pumping silently after a forced settlement', async () => {
-    const ctx = await harness({ pumpPollMs: 1 })
+    const ctx = await komova({ pumpPollMs: 1 })
     const warn = vi.fn()
     ctx.logger.warn = warn as never
     const owner = await liveAgent(ctx, 'owner')
@@ -1565,7 +1565,7 @@ describe('LocalJobRegistry pull sources', () => {
 
 describe('owned job Session lifecycle records', () => {
   let ctx: Context
-  beforeEach(async () => { ctx = await harness() })
+  beforeEach(async () => { ctx = await komova() })
   afterEach(async () => { await ctx.fiber.dispose() })
 
   it('records lifecycle commits before synchronous hub reactions', async () => {
@@ -1658,7 +1658,7 @@ describe('owned job Session lifecycle records', () => {
   })
 
   it('keeps job identity distinct across fresh registries with the same owner', async () => {
-    const other = await harness()
+    const other = await komova()
     try {
       const ids: JobId[] = []
       const executions: string[] = []

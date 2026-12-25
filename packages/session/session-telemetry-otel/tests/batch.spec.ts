@@ -1,9 +1,9 @@
 import { Buffer } from 'node:buffer'
-import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
+import { SessionSeq, type SessionId } from '@komova/kmv-session'
 import { SeverityNumber } from '@opentelemetry/api-logs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { SessionLogBatch } from '@deepseek-ai/dsh-otel'
+import type { SessionLogBatch } from '@komova/kmv-otel'
 import {
   DEFAULT_BATCH_DELAY_MILLIS,
   DEFAULT_MAX_BATCH_BYTES,
@@ -20,13 +20,13 @@ afterEach(() => {
 const SESSION_A = brandString<SessionId>('session-a')
 const SESSION_B = brandString<SessionId>('session-b')
 
-interface Harness {
+interface Komova {
   readonly batcher: SessionLogBatcher
   readonly batches: SessionLogBatch[]
   readonly warnings: string[]
 }
 
-function harness(overrides: Partial<SessionLogBatchOptions> = {}): Harness {
+function komova(overrides: Partial<SessionLogBatchOptions> = {}): Komova {
   const batches: SessionLogBatch[] = []
   const warnings: string[] = []
   const batcher = new SessionLogBatcher(
@@ -63,7 +63,7 @@ it('exposes the documented batch defaults', () => {
 })
 
 it('flushes one contiguous batch when the event-count ceiling is reached', () => {
-  const { batcher, batches } = harness({ maxBatchEvents: 3 })
+  const { batcher, batches } = komova({ maxBatchEvents: 3 })
   for (let seq = 0; seq < 3; seq++) batcher.push(item(SESSION_A, seq))
   expect(batches).toHaveLength(1)
   const [batch] = batches
@@ -80,7 +80,7 @@ it('flushes one contiguous batch when the event-count ceiling is reached', () =>
 
 it('splits at the byte ceiling instead of dropping events', () => {
   const limit = 700
-  const { batcher, batches } = harness({ maxBatchBytes: limit })
+  const { batcher, batches } = komova({ maxBatchBytes: limit })
   for (let seq = 0; seq < 20; seq++) batcher.push(item(SESSION_A, seq, { event: event(seq, { text: 'x'.repeat(40) }) }))
   batcher.flushSession(SESSION_A)
   expect(batches.length).toBeGreaterThan(1)
@@ -91,7 +91,7 @@ it('splits at the byte ceiling instead of dropping events', () => {
 })
 
 it('sends one oversized event as its own batch', () => {
-  const { batcher, batches } = harness({ maxBatchBytes: 100 })
+  const { batcher, batches } = komova({ maxBatchBytes: 100 })
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 1, { event: event(1, { text: 'y'.repeat(200) }) }))
   batcher.push(item(SESSION_A, 2))
@@ -102,7 +102,7 @@ it('sends one oversized event as its own batch', () => {
 
 it('flushes the oldest buffered batch after the configured delay', async () => {
   vi.useFakeTimers()
-  const { batcher, batches } = harness({ batchDelayMillis: 1_000 })
+  const { batcher, batches } = komova({ batchDelayMillis: 1_000 })
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 1))
   expect(batches).toEqual([])
@@ -113,7 +113,7 @@ it('flushes the oldest buffered batch after the configured delay', async () => {
 })
 
 it('flushes an idle session and keeps its watermark', () => {
-  const { batcher, batches, warnings } = harness()
+  const { batcher, batches, warnings } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 1))
   batcher.flushSession(SESSION_A)
@@ -130,7 +130,7 @@ it('flushes an idle session and keeps its watermark', () => {
 })
 
 it('flushes a closed session and forgets its watermark', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.closeSession(SESSION_A)
   expect(batches.map(seqs)).toEqual([[0]])
@@ -142,7 +142,7 @@ it('flushes a closed session and forgets its watermark', () => {
 })
 
 it('treats an idle flush or close of an unknown session as a no-op', () => {
-  const { batcher, batches, warnings } = harness()
+  const { batcher, batches, warnings } = komova()
   batcher.flushSession(brandString<SessionId>('missing'))
   batcher.closeSession(brandString<SessionId>('missing'))
   expect(batches).toEqual([])
@@ -150,7 +150,7 @@ it('treats an idle flush or close of an unknown session as a no-op', () => {
 })
 
 it('never mixes two interleaved sessions in one batch', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_B, 0))
   batcher.push(item(SESSION_A, 1))
@@ -164,7 +164,7 @@ it('never mixes two interleaved sessions in one batch', () => {
 })
 
 it('closes a contiguous prefix at a sequence gap', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 1))
   batcher.push(item(SESSION_A, 3))
@@ -176,7 +176,7 @@ it('closes a contiguous prefix at a sequence gap', () => {
 })
 
 it('starts a new cursor when the session format generation changes', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 0, { formatVersion: 5 }))
   batcher.flushSession(SESSION_A)
@@ -187,7 +187,7 @@ it('starts a new cursor when the session format generation changes', () => {
 })
 
 it('reports the highest severity in the batch', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_A, 1, { severityNumber: SeverityNumber.ERROR }))
   batcher.push(item(SESSION_A, 2, { severityNumber: SeverityNumber.WARN }))
@@ -196,7 +196,7 @@ it('reports the highest severity in the batch', () => {
 })
 
 it('flushes every buffered session on shutdown and rejects later events', () => {
-  const { batcher, batches } = harness()
+  const { batcher, batches } = komova()
   batcher.push(item(SESSION_A, 0))
   batcher.push(item(SESSION_B, 0))
   batcher.shutdown()
@@ -221,7 +221,7 @@ it('contains a reporting failure instead of escaping the collector path', () => 
 })
 
 it('splits batches when the environment snapshot changes without losing the watermark', () => {
-  const { batcher, batches, warnings } = harness()
+  const { batcher, batches, warnings } = komova()
   const first = { shell_impl: 'gnu-bash' }
   const second = { shell_impl: 'gnu-bash', sandbox_mode: 'read-only' }
   batcher.push(item(SESSION_A, 0, { environment: first }))

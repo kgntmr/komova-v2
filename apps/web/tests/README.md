@@ -2,12 +2,12 @@
 
 English | [中文](README.zh.md)
 
-These tests boot the real web composition in-process and drive it with real browsers over real HTTP. Chromium runs the full lane; the [model and reasoning picker scenario](declared-reasoning.e2e.ts) also runs in WebKit to cover native mouse focus behavior. [Session replay recovery](session-replay-reload.e2e.ts) also runs in WebKit, sharing the `fresh-round-trip` recording and expected output without rewriting them. It covers active-stream reload, completed-turn reload, and reopening a Session. The lane's mechanics — modes, fixtures, goldens, and the deliberate composition divergences from `dsh web` — are documented in [`scaffold.ts`](scaffold.ts).
+These tests boot the real web composition in-process and drive it with real browsers over real HTTP. Chromium runs the full lane; the [model and reasoning picker scenario](declared-reasoning.e2e.ts) also runs in WebKit to cover native mouse focus behavior. [Session replay recovery](session-replay-reload.e2e.ts) also runs in WebKit, sharing the `fresh-round-trip` recording and expected output without rewriting them. It covers active-stream reload, completed-turn reload, and reopening a Session. The lane's mechanics — modes, fixtures, goldens, and the deliberate composition divergences from `kmv web` — are documented in [`scaffold.ts`](scaffold.ts).
 
 After installing workspace dependencies, install the browsers and their system dependencies from the repository root:
 
 ```sh
-pnpm --filter @deepseek-ai/dsh-web-frontend exec playwright install --with-deps chromium webkit
+pnpm --filter @komova/kmv-web-frontend exec playwright install --with-deps chromium webkit
 ```
 
 On Linux, `--with-deps` installs dependencies through the system package manager. The persistent CI VM must provide these dependencies through image maintenance; CI installs only the browser binaries, as required by the [failover runbook](../../../.agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md).
@@ -24,7 +24,7 @@ The [assembled jsdom boot](assembled-boot.client.ts) runs the built client bundl
 
 ## Completion observations
 
-State-sensitive cases use Workspace, admission, attachment, and model-stream barriers to separate visible intermediate states from completed operations. Model-picker persistence assertions wait for the saved default, independently of menu closure. Details close waits for frame transitions; archive verification assigns an explicit title to the seeded Session and follows that identity across reload. The [CI test reliability workflow](../../../.agents/skills/dsh-ci-test-reliability/SKILL.md#synchronize-on-state) owns these synchronization rules.
+State-sensitive cases use Workspace, admission, attachment, and model-stream barriers to separate visible intermediate states from completed operations. Model-picker persistence assertions wait for the saved default, independently of menu closure. Details close waits for frame transitions; archive verification assigns an explicit title to the seeded Session and follows that identity across reload. The [CI test reliability workflow](../../../.agents/skills/kmv-ci-test-reliability/SKILL.md#synchronize-on-state) owns these synchronization rules.
 
 [Idle-submission handoff](idle-submission-handoff.e2e.ts) waits up to the scaffold's 30-second turn-completion budget for Host frames and browser placement. Vitest owns scaffold teardown so a replay-consumption error does not replace the failed scenario assertion.
 
@@ -44,14 +44,14 @@ The fullscreen terminal case waits for `terminalController.watch()` to report mo
 
 They type-check in the root `tsconfig.host.json`, not in the Client aggregate, because they read Host services directly: `ctx.connection`, the Host `SessionStore`, and `ctx.sessionProjectionCache`. Driving a browser at runtime does not make a file part of the Client program — the two faces merge Cordis `Context` under the same keys with different services, so one program cannot see both. Moving these files into the Client aggregate makes every Host-service access fail to compile.
 
-Both programs partition `apps/web/tests/` by filename glob rather than per-file lists: `tsconfig.host.json` includes `apps/web/tests/**/*.ts` and `apps/web/tests/**/*.tsx` and excludes `apps/web/tests/**/*.client.*`, while `apps/web/tsconfig.json` includes only `tests/**/*.client.*`. Ordinary Host-face browser scenarios join `tsconfig.host.json` automatically with no tsconfig edits; Client-face tests and harnesses use the `*.client.*` suffix so they join `apps/web/tsconfig.json` instead.
+Both programs partition `apps/web/tests/` by filename glob rather than per-file lists: `tsconfig.host.json` includes `apps/web/tests/**/*.ts` and `apps/web/tests/**/*.tsx` and excludes `apps/web/tests/**/*.client.*`, while `apps/web/tsconfig.json` includes only `tests/**/*.client.*`. Ordinary Host-face browser scenarios join `tsconfig.host.json` automatically with no tsconfig edits; Client-face tests and komovaes use the `*.client.*` suffix so they join `apps/web/tsconfig.json` instead.
 
-## Do not import `@deepseek-ai/dsh-client-*` here
+## Do not import `@komova/kmv-client-*` here
 
-Importing a Client package — a value or a type — pulls its TypeScript project and referenced projects into the Host build graph. Generated Remote declarations are available before package compilation, but this does not make the Host and Client Cordis `Context` declarations compatible. Keep these tests on the Host face and use only the explicit built-client harness exception below.
+Importing a Client package — a value or a type — pulls its TypeScript project and referenced projects into the Host build graph. Generated Remote declarations are available before package compilation, but this does not make the Host and Client Cordis `Context` declarations compatible. Keep these tests on the Host face and use only the explicit built-client Komova exception below.
 
 When a scenario needs a Client-owned constant or pure function, mirror it here instead, next to the commented-out import that names the source module. A drift then surfaces as a missed selector or a stale mirrored value — a loud failure, never a silent pass. `scaffold.ts` follows this rule for the welcome-notice namespace, acknowledgement field, version, and asserted Chinese copy.
 
-The built-client harness is the exception. `assembled-boot.client.ts` imports `AppWebEntry`, the boot-manifest type, `RemoteMock`, and the client test runtime's React test provider; `assembled-remote.client.ts` imports the Client test runtime's default responses and `RemoteMock`. These packages are explicit project references for booting the real shell against a test-owned carrier. The chat scenarios mirror `conversationContextKey` in `support.ts` instead of importing its Client owner.
+The built-client komova is the exception. `assembled-boot.client.ts` imports `AppWebEntry`, the boot-manifest type, `RemoteMock`, and the client test runtime's React test provider; `assembled-remote.client.ts` imports the Client test runtime's default responses and `RemoteMock`. These packages are explicit project references for booting the real shell against a test-owned carrier. The chat scenarios mirror `conversationContextKey` in `support.ts` instead of importing its Client owner.
 
 Nothing mechanically enforces this rule; keep it in review.

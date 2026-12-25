@@ -10,9 +10,9 @@ import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, Menu,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ChangeRequestCheck, ChangeRequestReviewer, ChangeRequestSnapshot } from '@deepseek-ai/dsh-experimental-forge/types'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import type { ChangeRequestCheck, ChangeRequestReviewer, ChangeRequestSnapshot } from '@komova/kmv-experimental-forge/types'
 import {
   ChangesRow, FinishedRow, MergeStateRow, reviewOutcome, type ChangeRequestActions,
 } from '../ChangeRequestCard.tsx'

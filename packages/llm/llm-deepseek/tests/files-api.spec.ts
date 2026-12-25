@@ -1,8 +1,8 @@
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { describe, expect, it, vi } from 'vitest'
-import { LlmError, userAgent } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { LlmError, userAgent } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
 import type { DeepSeekFileId } from '../src/file-id.ts'
 import {
   DeepSeekFilesClient,
@@ -386,7 +386,7 @@ describe('DeepSeekFilesClient', () => {
   })
 })
 
-it('authenticates Files with the raw DSH token', async () => {
+it('authenticates Files with the raw Komova token', async () => {
   const client = new DeepSeekFilesClient({
     baseURL: 'https://api.deepseek.com', headers: { 'x-dsh-auth-token': 'account-token' },
     fetch: (_url, init) => {

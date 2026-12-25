@@ -2,19 +2,19 @@
  * Inject changed tmux context on the first step only after matching the pane TTY to the controlling
  * terminal. Inherited variables alone prove nothing. Query failures must leave the turn running.
  * @see [When the location is known](../README.md#when-the-location-is-known)
- * @module @deepseek-ai/dsh-tmux-context
+ * @module @komova/kmv-tmux-context
  */
 
-import type { Context, LoggerService } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context, LoggerService } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { z as zod } from 'zod'
-import type { PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type { ShellExecutor, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import type { PreStepDecision } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-session-projection'
+import type { ShellExecutor, ShellRunResult } from '@komova/kmv-shell'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     /** Location attribution; readers preserve the content without this producer.
      * Its projection uses the kind to avoid repeated injection.

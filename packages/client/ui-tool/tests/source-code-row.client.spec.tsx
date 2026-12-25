@@ -2,16 +2,16 @@
 // The source row of a program call shows the program and its output without the call's description.
 
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
-import { useDisclosure } from '@deepseek-ai/dsh-client-ui-chat/src/client/chat/use-disclosure.ts'
+import { useDisclosure } from '@komova/kmv-client-ui-chat/src/client/chat/use-disclosure.ts'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { makeTranslate, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import type { ToolResultNode } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { en, zh } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
-import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { makeTranslate, SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import type { ToolResultNode } from '@komova/kmv-client-ui-chat/client'
+import { en } from '@komova/kmv-client-ui-conversation/src/client/locales.ts'
+import { PartialArguments } from '@komova/kmv-util-values'
+import type { AttachmentId, ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
 import type { ToolTreeProps } from '../src/client/contract/slots.ts'
 import { SourceCodeRow, sourceCodeToolview } from '../src/client/tool/toolviews/source-code-row.tsx'
 
@@ -56,7 +56,7 @@ describe('SourceCodeRow', () => {
     const runtime = await SlotTestRuntime.create()
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
-    locale.register('conversation', { en, zh })
+    locale.register('conversation', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     const fiber = await runtime.mount(sourceCodeToolview)

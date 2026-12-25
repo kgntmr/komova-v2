@@ -56,7 +56,7 @@ int wmain() {
     const std::wstring broken = L"ERROR: " + spacedArchive + L"\r\napp-64.7z\r\nOpen ERROR: Cannot open the file as [7z] archive\r\n\r\n\r\nERRORS:\r\nIs not archive\r\n";
     assert(Headline(2, broken, spacedArchive) == L"Open ERROR: Cannot open the file as [7z] archive");
     assert(Headline(2, L"ERROR: app-64.7z\r\nOpen ERROR: Is not archive\r\n", spacedArchive) == L"Open ERROR: Is not archive");
-    const std::wstring locked = L"ERROR: Cannot delete output file : The process cannot access the file. : C:\\Apps\\Harness.new-1\\resources\\app.node\r\n";
+    const std::wstring locked = L"ERROR: Cannot delete output file : The process cannot access the file. : C:\\Apps\\Komova.new-1\\resources\\app.node\r\n";
     assert(Headline(2, locked, spacedArchive) == Trim(locked));
     assert(Headline(2, L"ERROR: " + spacedArchive + L"\r\n" + locked, spacedArchive) == Trim(locked));
     assert(Headline(-ERROR_ACCESS_DENIED, L"", spacedArchive) == DescribeResult(-ERROR_ACCESS_DENIED));
@@ -67,10 +67,10 @@ int wmain() {
     assert(headline.size() == kHeadlineLimit && headline.back() == kEllipsis);
 
     // The report carries the result, both paths, and 7-Zip's output verbatim.
-    const std::wstring report = Compose(2, L"C:\\Temp\\app-64.7z", L"C:\\Apps\\Harness.new-1", locked, L"2026-09-22 10:59:49", L"10.0.26100");
+    const std::wstring report = Compose(2, L"C:\\Temp\\app-64.7z", L"C:\\Apps\\Komova.new-1", locked, L"2026-09-22 10:59:49", L"10.0.26100");
     assert(Contains(report, L"Result: 7-Zip exit code 2 (fatal error)\r\n"));
     assert(Contains(report, L"Archive: C:\\Temp\\app-64.7z\r\n"));
-    assert(Contains(report, L"Destination: C:\\Apps\\Harness.new-1\r\n"));
+    assert(Contains(report, L"Destination: C:\\Apps\\Komova.new-1\r\n"));
     assert(Contains(report, L"Windows: 10.0.26100\r\n"));
     assert(Contains(report, L"\r\n7-Zip output:\r\n" + Trim(locked) + L"\r\n"));
     assert(Contains(Compose(2, L"a", L"b", L"   \r\n", L"t", L"w"), L"7-Zip output:\r\n(none)\r\n"));
@@ -124,19 +124,19 @@ int wmain() {
     WCHAR temp[MAX_PATH];
     const DWORD tempLength = GetTempPathW(MAX_PATH, temp);
     assert(tempLength);
-    const std::wstring root = std::wstring(temp) + L"dsh-extract-report-" + std::to_wstring(GetCurrentProcessId());
+    const std::wstring root = std::wstring(temp) + L"kmv-extract-report-" + std::to_wstring(GetCurrentProcessId());
     const BOOL created = CreateDirectoryW(root.c_str(), nullptr);
     assert(created);
     const std::wstring log = root + L"\\extract.log";
-    WriteBytes(log, "ERROR: Cannot open output file : Access is denied. : C:\\Apps\\Harness.new-1\\\xE6\x96\x87\xE4\xBB\xB6.dll\r\n");
+    WriteBytes(log, "ERROR: Cannot open output file : Access is denied. : C:\\Apps\\Komova.new-1\\\xE6\x96\x87\xE4\xBB\xB6.dll\r\n");
     const std::wstring reportPath = root + L"\\nested\\logs\\extract-failure.log";
-    const int written = InstallerReportExtractFailure(nullptr, 2, L"C:\\Temp\\app-64.7z", L"C:\\Apps\\Harness.new-1", log.c_str(), reportPath.c_str(), 0,
+    const int written = InstallerReportExtractFailure(nullptr, 2, L"C:\\Temp\\app-64.7z", L"C:\\Apps\\Komova.new-1", log.c_str(), reportPath.c_str(), 0,
         L"title", L"heading", L"hint", L"copy", L"expand", L"collapse", L"saved %s", L"unsaved", L"copied");
     assert(written == 1);
     const std::string saved = ReadBytes(reportPath);
     assert(saved.rfind("\xEF\xBB\xBF", 0) == 0);
     assert(saved.find("Result: 7-Zip exit code 2 (fatal error)") != std::string::npos);
-    assert(saved.find("Access is denied. : C:\\Apps\\Harness.new-1\\\xE6\x96\x87\xE4\xBB\xB6.dll") != std::string::npos);
+    assert(saved.find("Access is denied. : C:\\Apps\\Komova.new-1\\\xE6\x96\x87\xE4\xBB\xB6.dll") != std::string::npos);
     const std::wstring missingLogReport = root + L"\\missing.log.txt";
     const int withoutLog = InstallerReportExtractFailure(nullptr, -ERROR_ACCESS_DENIED, L"a", L"b", (root + L"\\absent.log").c_str(), missingLogReport.c_str(), 0,
         L"title", L"heading", L"hint", L"copy", L"expand", L"collapse", L"saved %s", L"unsaved", L"copied");

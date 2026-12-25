@@ -1,8 +1,8 @@
 /** Native root registry for direct tool calls, optionally limited by name. @module */
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-tools'
+import { NativeToolRegistry } from '@komova/kmv-tools/pipeline'
 
 export { NativeToolRegistry }
 

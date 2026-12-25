@@ -3,7 +3,7 @@
  * enforcement is partial. Reuse workspace grants but revoke each Session's private temp grants on
  * disposal.
  * @see [Runner selection](../README.md#runner-selection)
- * @module @deepseek-ai/dsh-sandbox-local
+ * @module @komova/kmv-sandbox-local
  */
 
 import { spawnSync } from 'node:child_process'
@@ -16,15 +16,15 @@ import {
   LAUNCHER_FAILURE_EXIT,
   launcherPath as landlockLauncherPath,
   probe as defaultProbeLandlock,
-} from '@deepseek-ai/node-addon-system/landlock-run'
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { SandboxPreparationError, SandboxProvider, SandboxUnavailableError, canonicalPath } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, ConfinedSandboxMode, RunnerFailureRule, SandboxBackendDescription, SandboxEnforcement, SandboxPolicy, SandboxRunner } from '@deepseek-ai/dsh-sandbox'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { AclWriteGrant, isTempRootInsideWorkspace, registerAclDiagnosisSkill, tempWriteSid, workspaceWriteSid } from '@deepseek-ai/dsh-sandbox-windows-acl'
-import { BWRAP_DENIAL_SIGNATURES, BWRAP_RUNNER_FAILURE_RULES, bwrapProfileArgs, bwrapRunnerArgv } from '@deepseek-ai/dsh-util-bwrap'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/node-addon-system/landlock-run'
+import { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { SandboxPreparationError, SandboxProvider, SandboxUnavailableError, canonicalPath } from '@komova/kmv-sandbox'
+import type { ConfinedArgv, ConfinedSandboxMode, RunnerFailureRule, SandboxBackendDescription, SandboxEnforcement, SandboxPolicy, SandboxRunner } from '@komova/kmv-sandbox'
+import type { SessionId } from '@komova/kmv-session'
+import { AclWriteGrant, isTempRootInsideWorkspace, registerAclDiagnosisSkill, tempWriteSid, workspaceWriteSid } from '@komova/kmv-sandbox-windows-acl'
+import { BWRAP_DENIAL_SIGNATURES, BWRAP_RUNNER_FAILURE_RULES, bwrapProfileArgs, bwrapRunnerArgv } from '@komova/kmv-util-bwrap'
+import { assertNever } from '@komova/kmv-util-values'
 import { landlockProfileArgs, seatbeltProfileArgs } from './profiles.ts'
 
 /**
@@ -164,7 +164,7 @@ interface AclTempCapability {
 const PLATFORM_CHAINS: Record<string, readonly SelectedRunner['runner'][]> = {
   linux: ['bwrap', 'landlock'],
   darwin: ['seatbelt'],
-  // The Windows restricted-token runner (@deepseek-ai/dsh-sandbox-windows-acl):
+  // The Windows restricted-token runner (@komova/kmv-sandbox-windows-acl):
   // a sole candidate, selected without a probe — its execution-time refusal
   // fails closed through its stderr signature (windows-acl-run:) and exit 127.
   win32: ['windows-acl'],
@@ -451,7 +451,7 @@ export class LocalSandboxProvider extends SandboxProvider {
     if (existing !== undefined) return existing
     let tempDir: string
     try {
-      tempDir = mkdtempSync(join(tmpdir(), 'dsh-'))
+      tempDir = mkdtempSync(join(tmpdir(), 'kmv-'))
     } catch (error) {
       throw aclPreparationFailure('private temp directory creation', error)
     }
@@ -599,9 +599,9 @@ export class LocalSandboxProvider extends SandboxProvider {
   private windowsAclRunnerInvocation(): string[] {
     const override = this.internals.windowsAclRunnerArgs
     if (override !== undefined) return override
-    const builtEntry = this.internals.windowsAclRunnerEntry ?? fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-sandbox-windows-acl/runner'))
+    const builtEntry = this.internals.windowsAclRunnerEntry ?? fileURLToPath(import.meta.resolve('@komova/kmv-sandbox-windows-acl/runner'))
     if (existsSync(builtEntry)) return [process.execPath, builtEntry]
-    const sourceEntry = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-sandbox-windows-acl/src/runner.ts'))
+    const sourceEntry = fileURLToPath(import.meta.resolve('@komova/kmv-sandbox-windows-acl/src/runner.ts'))
     const sourceConfig = fileURLToPath(new URL('../../../../tsconfig.base.json', import.meta.url))
     const registration = `import { register } from ${JSON.stringify(import.meta.resolve('tsx/esm/api'))}; register({ tsconfig: ${JSON.stringify(sourceConfig)} });`
     return [process.execPath, '--import', `data:text/javascript,${encodeURIComponent(registration)}`, sourceEntry]

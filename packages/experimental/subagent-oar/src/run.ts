@@ -1,8 +1,8 @@
 /**
  * One-shot OAR execution, root-answer selection, and owned session disposal.
- * Native records remain in OAR; DSH receives assistant text and fixed failure facts.
+ * Native records remain in OAR; Komova receives assistant text and fixed failure facts.
  *
- * @module @deepseek-ai/dsh-experimental-subagent-oar/run
+ * @module @komova/kmv-experimental-subagent-oar/run
  */
 
 import { randomUUID } from 'node:crypto'
@@ -15,10 +15,10 @@ import type {
   TurnOutcome,
 } from '@botiverse/oar'
 import { awaitTurnEnd } from '@botiverse/oar/observe'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
+import type { ContentBlock } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import {
   assertUsableCwd,
   settleRunResult,
@@ -27,8 +27,8 @@ import {
   type SubagentResult,
   type SubagentRun,
   type SubagentStopReason,
-} from '@deepseek-ai/dsh-subagent'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-subagent'
+import { assertNever } from '@komova/kmv-util-values'
 import { oarEnvironment } from './environment.ts'
 
 /** Resolved deployment settings and the runtime owned by one provider instance. */
@@ -91,7 +91,7 @@ const stageCodes: Readonly<Record<FailureStage, OarFailureCode>> = {
 }
 
 /** OAR delegation failure carrying a stable {@link OarFailureCode}; native causes stay in `cause` and can contain secrets. */
-export class OarFailure extends HarnessError {
+export class OarFailure extends KomovaError {
   override readonly code: OarFailureCode
 
   /**
@@ -282,7 +282,7 @@ function publishRun(
 }
 
 /**
- * Open one OAR session and return a one-shot DSH run. OAR cannot interrupt session
+ * Open one OAR session and return a one-shot Komova run. OAR cannot interrupt session
  * startup; cancellation during that await disposes the returned session before rejection.
  * @param request - text task, resolved child directory, parent, and cancellation signal.
  * @param spec - selected runtime, native settings, deadline, and safe diagnostic observer.

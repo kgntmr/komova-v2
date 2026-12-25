@@ -7,14 +7,14 @@
   min-height: 20px;
   margin: 0 0 10px;
   padding: 0 4px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-secondary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   line-height: 20px;
 }
 
 .fill {
-  border-radius: var(--dsw-radius-xs);
-  background: var(--dsw-alias-bg-skeleton);
+  border-radius: var(--kmw-radius-xs);
+  background: var(--kmw-alias-bg-skeleton);
   animation: forge-skeleton-pulse 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
 }
 
@@ -30,8 +30,8 @@
 
 .file {
   overflow: clip;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-lg);
   background: var(--forge-changes-bg);
 }
 
@@ -52,8 +52,8 @@
   box-sizing: border-box;
   min-height: 36px;
   padding: 0 10px 0 12px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
-  background: linear-gradient(var(--dsw-alias-interactive-bg-hover), var(--dsw-alias-interactive-bg-hover)), var(--forge-changes-bg);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
+  background: linear-gradient(var(--kmw-alias-interactive-bg-hover), var(--kmw-alias-interactive-bg-hover)), var(--forge-changes-bg);
 }
 
 .folded .header {
@@ -88,7 +88,7 @@
 }
 
 .column + .column {
-  border-left: 0.5px solid var(--dsw-alias-border-l3);
+  border-left: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .line {

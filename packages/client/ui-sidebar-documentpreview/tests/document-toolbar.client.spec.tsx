@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { OwnerOf } from '@komova/kmv-client-ui-slots/client'
 import { TextPreview } from '../src/client/TextPreview.tsx'
 import type { TextPreviewProps } from '../src/client/TextPreview.tsx'
 import type { DocumentPreviewDefinition } from '../src/client/document/registry.ts'
@@ -12,7 +12,7 @@ import { textBodyDefinition, PLAIN_BODY_ID } from '../src/client/text/index.ts'
 import { pdfBodyDefinition } from '../src/client/pdf/index.ts'
 import { imageBodyDefinition } from '../src/client/image/index.ts'
 import { htmlBodyDefinition } from '../src/client/html/index.ts'
-import { codeViewerFactory, documentSlots, ABSOLUTE_PATH, FILE, harness, page, settle, TAB_ID } from './fixtures.client.ts'
+import { codeViewerFactory, documentSlots, ABSOLUTE_PATH, FILE, komova, page, settle, TAB_ID } from './fixtures.client.ts'
 
 afterEach(cleanup)
 
@@ -25,7 +25,7 @@ function editorText(content: HTMLElement): string {
   return Array.from(content.querySelectorAll('.cm-line'), line => line.textContent ?? '').join('\n')
 }
 
-function codeProps(h: ReturnType<typeof harness>): TextPreviewProps {
+function codeProps(h: ReturnType<typeof komova>): TextPreviewProps {
   onTestFinished(installCodeMirrorGeometry())
   const props = h.props()
   const definition: DocumentPreviewDefinition = {
@@ -46,7 +46,7 @@ describe('document toolbar', () => {
     ['report.docx', false], ['sheet.xlsx', false], ['slides.pptx', false],
     ['report.pdf', false], ['image.png', false], ['image.SVG', true], ['page.html', true],
   ])('offers plain text for %s only when supported', async (path, supportsText) => {
-    const h = harness()
+    const h = komova()
     const props = h.props()
     const info = props.useTabInfo()
     const definitions = [
@@ -60,7 +60,7 @@ describe('document toolbar', () => {
     if (!supportsText) h.instance.actions.selected(TAB_ID, PLAIN_BODY_ID)
     const view = render(<TextPreview
       {...props}
-      useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: `dsh-resource://file/session/s-1/${path}` } })}
+      useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: `kmv-resource://file/session/s-1/${path}` } })}
       useDocumentPreviews={selector => selector(definitions)}
       renderSlot={() => null}
     />)
@@ -79,7 +79,7 @@ describe('document toolbar', () => {
   })
 
   it('shows no implementation picker when plain text is the only viewer', async () => {
-    const h = harness({ 1: page(1, ['held'], true) })
+    const h = komova({ 1: page(1, ['held'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     expect(view.queryByRole('button', { name: 'openWith' })).toBeNull()
@@ -87,7 +87,7 @@ describe('document toolbar', () => {
   })
 
   it('shows document preparation before the first page and reload, retaining code during pagination', async () => {
-    const h = harness()
+    const h = komova()
     const first = Promise.withResolvers<Awaited<ReturnType<typeof h.read>>>()
     const next = Promise.withResolvers<Awaited<ReturnType<typeof h.read>>>()
     const reload = Promise.withResolvers<Awaited<ReturnType<typeof h.read>>>()
@@ -130,7 +130,7 @@ describe('document toolbar', () => {
   })
 
   it('mounts the code renderer after an empty file page completes', async () => {
-    const h = harness()
+    const h = komova()
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof h.read>>>()
     onTestFinished(async () => {
       h.controller.abort()
@@ -149,7 +149,7 @@ describe('document toolbar', () => {
   })
 
   it('shows the shared loading indicator until a complete read settles', async () => {
-    const h = harness()
+    const h = komova()
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof h.bytes>>>()
     const result = { ok: true as const, value: { absolutePath: ABSOLUTE_PATH, version: 'v1', offset: 0, data: new TextEncoder().encode('all'), bytes: 3, eof: true } }
     onTestFinished(async () => {
@@ -175,7 +175,7 @@ describe('document toolbar', () => {
   })
 
   it('mounts a renderer-owned body before content is available and withholds the previous pages', async () => {
-    const h = harness({ 1: page(1, ['previous reader content'], true) })
+    const h = komova({ 1: page(1, ['previous reader content'], true) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     const renderSlot = vi.fn(() => null)
@@ -190,7 +190,7 @@ describe('document toolbar', () => {
   })
 
   it('retries and refreshes complete content when metadata lookup fails', async () => {
-    const h = harness()
+    const h = komova()
     const result = { ok: true as const, value: { absolutePath: ABSOLUTE_PATH, version: 'v1', offset: 0, data: new TextEncoder().encode('all'), bytes: 3, eof: true } }
     const read = h.bytes.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'socket closed', {}),
@@ -217,7 +217,7 @@ describe('document toolbar', () => {
   })
 
   it('keeps displayed content but does not request reads while the provider is absent', async () => {
-    const h = harness({ 1: page(1, ['held'], false) })
+    const h = komova({ 1: page(1, ['held'], false) })
     const view = render(<TextPreview {...h.props()} />)
     await settle()
     h.useResource.mockReturnValue({ status: 'none', value: undefined, failure: undefined })
@@ -230,7 +230,7 @@ describe('document toolbar', () => {
   })
 
   it('drops the plain-text fallback for a declared binary suffix and hides the viewer control entirely', async () => {
-    const h = harness()
+    const h = komova()
     h.bytes.mockResolvedValue({ ok: true, value: { absolutePath: '/host/project/work/photo.png', version: 'v1', offset: 0, data: new TextEncoder().encode('x'), bytes: 1, eof: true } })
     const image: DocumentPreviewDefinition = {
       id: 'image', extensions: ['png', 'svg'], binaryExtensions: ['png'], title: () => 'Image', loading: 'bytes-complete',
@@ -240,7 +240,7 @@ describe('document toolbar', () => {
     }
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/photo.png'
+    const address = 'kmv-resource://file/session/s-1/work/photo.png'
     const props: TextPreviewProps = {
       ...base,
       useTabInfo: () => ({ ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }),
@@ -255,7 +255,7 @@ describe('document toolbar', () => {
   })
 
   it('keeps the plain-text fallback in the picker for a non-binary suffix of the same viewer', async () => {
-    const h = harness()
+    const h = komova()
     h.bytes.mockResolvedValue({ ok: true, value: { absolutePath: '/host/project/work/logo.svg', version: 'v1', offset: 0, data: new TextEncoder().encode('<svg/>'), bytes: 6, eof: true } })
     const image: DocumentPreviewDefinition = {
       id: 'image', extensions: ['png', 'svg'], binaryExtensions: ['png'], title: () => 'Image', loading: 'bytes-complete',
@@ -265,7 +265,7 @@ describe('document toolbar', () => {
     }
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/logo.svg'
+    const address = 'kmv-resource://file/session/s-1/work/logo.svg'
     const props: TextPreviewProps = {
       ...base,
       useTabInfo: () => ({ ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }),
@@ -281,7 +281,7 @@ describe('document toolbar', () => {
   })
 
   it('dismisses the implementation picker with Escape without changing the selected implementation', async () => {
-    const h = harness({ 1: page(1, ['held'], true) })
+    const h = komova({ 1: page(1, ['held'], true) })
     const props = codeProps(h)
     const view = render(<TextPreview {...props} useDocumentPreviews={selector => selector([
       ...props.useDocumentPreviews(value => value), textBodyDefinition(() => 'viewer.text'),
@@ -296,10 +296,10 @@ describe('document toolbar', () => {
   })
 
   it('shows the unsupported empty state for a known binary suffix with no renderer, reading nothing', async () => {
-    const h = harness()
+    const h = komova()
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/clip.mp4'
+    const address = 'kmv-resource://file/session/s-1/work/clip.mp4'
     const props: TextPreviewProps = {
       ...base,
       useTabInfo: () => ({ ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }),
@@ -322,10 +322,10 @@ describe('document toolbar', () => {
   })
 
   it('keeps the plain-text fallback for an unlisted unknown suffix', async () => {
-    const h = harness({ 1: page(1, ['plain line'], true) })
+    const h = komova({ 1: page(1, ['plain line'], true) })
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/server.log'
+    const address = 'kmv-resource://file/session/s-1/work/server.log'
     const props: TextPreviewProps = {
       ...base,
       useTabInfo: () => ({ ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }),

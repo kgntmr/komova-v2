@@ -1,15 +1,15 @@
 /**
  * Durable pi-ai replay metadata and assistant-history reconstruction.
  *
- * Harness content remains the durable source for text and tool calls. This
+ * Komova content remains the durable source for text and tool calls. This
  * module stores only the provider-native metadata needed to reconstruct a
  * pi-ai assistant message on a later request.
  *
- * @module dsh-llm-pi-ai/replay
+ * @module kmv-llm-pi-ai/replay
  */
 
-import { LlmError } from '@deepseek-ai/dsh-llm'
-import type { AssistantMessage as HarnessAssistantMessage, ModelMessageSource, ReplayEnvelope } from '@deepseek-ai/dsh-llm'
+import { LlmError } from '@komova/kmv-llm'
+import type { AssistantMessage as KomovaAssistantMessage, ModelMessageSource, ReplayEnvelope } from '@komova/kmv-llm'
 import type { Api, AssistantMessage, ToolCall, Usage as PiUsage } from '@earendil-works/pi-ai'
 import type { PrefixDigests } from './prefix-binding.ts'
 
@@ -156,7 +156,7 @@ function readReplayState(value: unknown): PiAiReplayState {
 }
 
 /** Convert provider-neutral blocks without trusting them as same-model replay. */
-function foreignAssistant(message: HarnessAssistantMessage): AssistantMessage {
+function foreignAssistant(message: KomovaAssistantMessage): AssistantMessage {
   const source = message.source
   const content: AssistantMessage['content'] = []
   for (const block of message.content) {
@@ -181,7 +181,7 @@ function foreignAssistant(message: HarnessAssistantMessage): AssistantMessage {
     content,
     // Deliberately never equals a catalog API: absent replay state is foreign
     // even if source names the same provider/model as this request.
-    api: 'dsh-foreign',
+    api: 'kmv-foreign',
     provider: source.provider,
     model: source.model,
     usage: emptyPiUsage(),
@@ -190,9 +190,9 @@ function foreignAssistant(message: HarnessAssistantMessage): AssistantMessage {
   }
 }
 
-/** Recombine durable Harness content with validated pi-ai replay metadata. */
+/** Recombine durable Komova content with validated pi-ai replay metadata. */
 function replayedAssistant(
-  message: HarnessAssistantMessage,
+  message: KomovaAssistantMessage,
   source: ModelMessageSource,
   rawState: unknown,
   prefixDigests?: PrefixDigests,
@@ -224,8 +224,8 @@ function replayedAssistant(
         ...replay.type === 'tool-call' && replay.thoughtSignature !== undefined ? { thoughtSignature: replay.thoughtSignature } : {},
         ...replay.type === 'tool-call' && replay.namespace !== undefined ? { namespace: replay.namespace } : {},
       }
-      /* v8 ignore next -- readReplayState rejects unknown replay tags, so an equal plugin-added Harness tag cannot reach this switch */
-      default: return invalidReplay(`block ${index} has an unsupported Harness type`)
+      /* v8 ignore next -- readReplayState rejects unknown replay tags, so an equal plugin-added Komova tag cannot reach this switch */
+      default: return invalidReplay(`block ${index} has an unsupported Komova type`)
     }
   })
   const assistant: AssistantMessage = {
@@ -246,7 +246,7 @@ function replayedAssistant(
 }
 
 /**
- * Convert one durable Harness assistant message into pi-ai history.
+ * Convert one durable Komova assistant message into pi-ai history.
  *
  * Durable content is the authoritative record; replay metadata only restores
  * native fidelity (ids, signatures). A replay state this build cannot use —
@@ -260,7 +260,7 @@ function replayedAssistant(
  * @returns a native pi-ai assistant message reconstructed from durable content.
  */
 export function toPiAssistant(
-  message: HarnessAssistantMessage,
+  message: KomovaAssistantMessage,
   onDegrade?: (reason: string) => void,
   prefixDigests?: PrefixDigests,
 ): AssistantMessage {

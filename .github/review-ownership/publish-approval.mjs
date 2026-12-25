@@ -397,15 +397,15 @@ function remainingPoints(points, required) {
 // request the configured scope does not select even if that filter stops applying.
 function requireReviewScope(scope, pullNumber) {
   if (scope === undefined || scope === '') {
-    throw new Error('DSH_APPROVAL_REVIEW_SCOPE is not set; refusing to publish a machine review')
+    throw new Error('KMV_APPROVAL_REVIEW_SCOPE is not set; refusing to publish a machine review')
   }
   if (scope === 'all') return
   const number = Number(scope)
   if (!CANONICAL_PULL_NUMBER.test(scope) || !Number.isSafeInteger(number)) {
-    throw new Error(`DSH_APPROVAL_REVIEW_SCOPE must be 'all' or a canonical pull-request number, not ${JSON.stringify(scope)}`)
+    throw new Error(`KMV_APPROVAL_REVIEW_SCOPE must be 'all' or a canonical pull-request number, not ${JSON.stringify(scope)}`)
   }
   if (number !== pullNumber) {
-    throw new Error(`DSH_APPROVAL_REVIEW_SCOPE selects pull request #${number}, not #${pullNumber}`)
+    throw new Error(`KMV_APPROVAL_REVIEW_SCOPE selects pull request #${number}, not #${pullNumber}`)
   }
 }
 
@@ -431,7 +431,7 @@ async function main() {
   const commentToken = process.env.COMMENT_TOKEN
   const reviewApi = reviewToken ? createGitHubApi({ token: reviewToken, apiUrl }) : undefined
   // Both outputs come from the same pinned installation-token mint. Do not construct a client for a foreign App.
-  const commentApi = commentToken && process.env.COMMENT_APP_SLUG === 'dsh-weighted-approval'
+  const commentApi = commentToken && process.env.COMMENT_APP_SLUG === 'kmv-weighted-approval'
     ? createGitHubApi({ token: commentToken, apiUrl }) : undefined
   purgeWriteCredentials()
   event = await resolveApprovalEvent({ event, readApi })
@@ -439,14 +439,14 @@ async function main() {
     process.stdout.write('Skipped an issue, closed pull request, or superseded pull-request head.\n')
     return
   }
-  requireReviewScope(process.env.DSH_APPROVAL_REVIEW_SCOPE, pullRequestFromEvent(event).number)
+  requireReviewScope(process.env.KMV_APPROVAL_REVIEW_SCOPE, pullRequestFromEvent(event).number)
   const reviewResult = process.env.REVIEW_RESULT_HEAD_SHA === pullRequestFromEvent(event).headSha
     ? parseReviewResult(process.env.REVIEW_RESULT_JSON)
     : null
   await runApprovalCheck({
     event,
     policySource,
-    productApprovalTeamSource: process.env.DSH_PRODUCT_APPROVAL_TEAM,
+    productApprovalTeamSource: process.env.KMV_PRODUCT_APPROVAL_TEAM,
     readApi,
     teamApi,
     commentApi,

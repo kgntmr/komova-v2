@@ -4,38 +4,38 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import { RemoteError, type PeerId, type Principal, type RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import Storage from '@komova/kmv-storage'
+import { DomainFacility } from '@komova/kmv-storage-domain'
+import { RemoteError, type PeerId, type Principal, type RemoteInvocation } from '@komova/kmv-typert-protocol'
 import WorkspaceRegistry, {
   EnvironmentResourcesInvalidError, EnvironmentUnknownError, type Environment,
-} from '@deepseek-ai/dsh-workspace'
-import type { EnvironmentId, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import RemoteAccessService, { type RemoteAccessCondition, type RemoteAccessRole } from '@deepseek-ai/dsh-api-remote-access'
+} from '@komova/kmv-workspace'
+import type { EnvironmentId, WorkspaceId } from '@komova/kmv-workspace/types'
+import RemoteAccessService, { type RemoteAccessCondition, type RemoteAccessRole } from '@komova/kmv-api-remote-access'
 import WorkspaceController from '../src/index.ts'
 import { DEFAULT_WORKSPACE_DIRECTORY } from '../src/default-workspace.ts'
 import { WorkspaceFeed } from '../src/feed.ts'
 import type { EnvironmentView, WorkspaceFollowFrame } from '../src/types.ts'
 import { MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DirectoryResource } from '@deepseek-ai/dsh-workspace/types'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { DirectoryResource } from '@komova/kmv-workspace/types'
 
 /** Directory resources of the given paths, in order. */
 const dirs = (...paths: string[]): DirectoryResource[] => paths.map(path => ({ kind: 'dir', path }))
 
 // The controller relays whatever families the providers report; this suite merges its own.
-declare module '@deepseek-ai/dsh-workspace/types' {
+declare module '@komova/kmv-workspace/types' {
   interface SessionActivityKindMap {
     probe: true
     'probe-items': true
   }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     'fixture/failure': {}
   }
@@ -62,8 +62,8 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve }
 }
 
-async function harness(options: { systemDocuments?: boolean } = {}) {
-  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-workspace-controller-')))
+async function komova(options: { systemDocuments?: boolean } = {}) {
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'kmv-workspace-controller-')))
   tempDirs.push(root)
   const ctx = new Context()
   roots.push(ctx)
@@ -87,7 +87,7 @@ async function harness(options: { systemDocuments?: boolean } = {}) {
   return { controller, ctx, root, storageDomain }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
@@ -139,7 +139,7 @@ function viewOf(environment: Environment): EnvironmentView {
 
 describe('WorkspaceController commands', () => {
   it('serializes concurrent path adoption and preserves an existing title', async () => {
-    const { controller, root } = await harness()
+    const { controller, root } = await komova()
     const path = stageDir(root, 'alpha')
     const results = await Promise.all([
       controller.create({ path }),
@@ -160,7 +160,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('maps invalid paths, blank names, and unknown ids to stable failures, and accepts a title that another workspace holds', async () => {
-    const { controller, root } = await harness()
+    const { controller, root } = await komova()
     const first = await controller.create({ path: stageDir(root, 'first') })
     const second = await controller.create({ path: stageDir(root, 'second') })
 
@@ -180,7 +180,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('preserves Remote failures and propagates unexpected registry failures', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const remoteFailure = new RemoteError('fixture/failure', 'already mapped', {})
     const resolveByPath = vi.spyOn(ctx.workspaceRegistry, 'resolveByPath')
       .mockRejectedValueOnce(remoteFailure)
@@ -230,7 +230,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('resolves queued Workspace identities when their operation starts', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const target = await controller.create({ path: stageDir(root, 'target') })
     const blockerPath = stageDir(root, 'blocker')
     const gate = deferred<undefined>()
@@ -254,7 +254,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('reorders Workspaces and Sessions and archives only known Sessions', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const first = await controller.create({ path: stageDir(root, 'first') })
     const second = await controller.create({ path: stageDir(root, 'second') })
     await expect(controller.insertBefore({
@@ -328,7 +328,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('archives every unarchived Session of one Workspace and refuses while any of them runs', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const created = await controller.create({ path: stageDir(root, 'archive-all') })
     const workspace = ctx.workspaceRegistry.get(created.workspace.workspaceId)!
     for (const id of ['busy', 'idle']) {
@@ -357,7 +357,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('pins only known unarchived Sessions and unpins idempotently', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const created = await controller.create({ path: stageDir(root, 'pins') })
     const session = await createLiveSession(ctx, {
       id: brandString<SessionId>('pin-me'),
@@ -386,7 +386,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('replaces the resources of the environment a Workspace owns', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     const shop = stageDir(root, 'shop')
     const docs = stageDir(root, 'docs')
@@ -410,7 +410,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('reports which resources are unavailable now, also for a list no environment stores', async () => {
-    const { controller, root } = await harness()
+    const { controller, root } = await komova()
     const shop = stageDir(root, 'shop')
     const docs = stageDir(root, 'docs')
     const { workspace } = await controller.create({ path: shop })
@@ -423,7 +423,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('maps a refused directory list and an unknown environment to stable failures', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     const directory = stageDir(root, 'kept')
     const missing = join(root, 'missing')
@@ -451,7 +451,7 @@ describe('WorkspaceController commands', () => {
   })
 
   it('propagates an unexpected failure of an environment write as it is', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const { workspace: created } = await controller.create({ path: stageDir(root, 'project') })
     const failure = new Error('environment storage failed')
 
@@ -463,7 +463,7 @@ describe('WorkspaceController commands', () => {
 
 describe('WorkspaceController follow', () => {
   it('seeds a new feed from existing rows and rejects an inconsistent registry commit', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const existing = await ctx.workspaceRegistry.create(stageDir(root, 'existing'))
     const feed = new WorkspaceFeed(ctx)
     expect(feed.baseline()).toMatchObject({
@@ -489,7 +489,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('rejects a committed Workspace record that names a missing environment', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const existing = await ctx.workspaceRegistry.create(stageDir(root, 'existing'))
 
     // The registry refuses to store such a record, so the commit is announced directly.
@@ -513,7 +513,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('publishes the new main directory of the Workspace whose environment changed and nothing for another', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const firstPath = stageDir(root, 'first')
     const first = await ctx.workspaceRegistry.create(firstPath)
     const otherPath = stageDir(root, 'other')
@@ -554,7 +554,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('starts a fresh feed with existing pins and follows their removal', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('already-pinned'), meta: { cwd: root } })
     await controller.pinSession({ sessionId: session.id })
     const feed = new WorkspaceFeed(ctx)
@@ -573,7 +573,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('starts with a complete baseline and emits committed increments in domain order', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const abort = new AbortController()
     const iterator = controller.follow(abort.signal)[Symbol.asyncIterator]()
     await expect(nextFrame(iterator)).resolves.toEqual({
@@ -655,7 +655,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('follows only the Workspaces and Sessions a non-owner may follow', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     // oxlint-disable-next-line typescript/unbound-method -- the assertion inspects the spy and never calls it.
     expect(ctx.typert.resources.register).toHaveBeenCalledWith('workspace', { field: 'workspaceId' })
     const shown = await controller.create({ path: stageDir(root, 'shown') })
@@ -717,7 +717,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('sends a non-owner a replace increment when a delivered Workspace loses visibility, so it can reappear', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const firstWorkspace = (await controller.create({ path: stageDir(root, 'first') })).workspace
     const first = firstWorkspace.workspaceId
     const second = (await controller.create({ path: stageDir(root, 'second') })).workspace.workspaceId
@@ -770,7 +770,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('withholds the changed environment of a Workspace a non-owner lost, and replaces the state', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     const keptPath = stageDir(root, 'kept')
     const kept = (await controller.create({ path: keptPath })).workspace
@@ -815,7 +815,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('gives the owner the default environment of every Workspace, in Workspace order', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     const older = await ctx.workspaceRegistry.create(stageDir(root, 'older'))
     const newer = await ctx.workspaceRegistry.create(stageDir(root, 'newer'))
@@ -841,7 +841,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('gives a non-owner only the default environments of the Workspaces delivered to it', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     const shownPath = stageDir(root, 'shown')
     const shown = (await controller.create({ path: shownPath })).workspace
@@ -892,7 +892,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('gives a late reader the environment a new Workspace had when it was committed, also after both were deleted', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const environments = ctx.workspaceRegistry.environments
     /** Workspaces the guest may follow; the policy lists its bindings again at every check. */
     const shared: WorkspaceId[] = []
@@ -935,7 +935,7 @@ describe('WorkspaceController follow', () => {
   })
 
   it('ignores unrelated domain writes and closes active followers on disposal', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const abort = new AbortController()
     const iterator = controller.follow(abort.signal)[Symbol.asyncIterator]()
     await nextFrame(iterator)
@@ -969,7 +969,7 @@ describe('WorkspaceController follow', () => {
 
 describe('first-use Remote', () => {
   it('reuses an initialized Workspace without looking up system Documents', async () => {
-    const { controller, ctx, root } = await harness({ systemDocuments: true })
+    const { controller, ctx, root } = await komova({ systemDocuments: true })
     const workspace = await ctx.workspaceRegistry.initializeDefault(async () => root)
     const signal = AbortSignal.abort()
     await expect(controller.initializeDefault(signal))
@@ -977,10 +977,10 @@ describe('first-use Remote', () => {
   })
 
   it('returns a durable Workspace named after its fixed directory without allocating a Session', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     const signal = new AbortController().signal
     const result = await controller.initializeDefault(signal)
-    expect(result!.workspace.path).toBe(join(root, 'deepseek-harness', DEFAULT_WORKSPACE_DIRECTORY))
+    expect(result!.workspace.path).toBe(join(root, 'komova-workspaces', DEFAULT_WORKSPACE_DIRECTORY))
     expect(result!.workspace.title).toBe(DEFAULT_WORKSPACE_DIRECTORY)
     expect(existsSync(result!.workspace.path)).toBe(true)
     expect(ctx.sessions.list()).toEqual([])
@@ -988,7 +988,7 @@ describe('first-use Remote', () => {
   })
 
   it('skips ineligible first use and propagates preparation failures', async () => {
-    const { controller, ctx, root } = await harness()
+    const { controller, ctx, root } = await komova()
     await ctx.workspaceRegistry.create(root)
     await expect(controller.initializeDefault(new AbortController().signal))
       .resolves.toBeUndefined()

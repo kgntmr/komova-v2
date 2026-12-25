@@ -1,7 +1,7 @@
 /** Lets each snapshot Session use this machine and the Build box, so its model is offered the host tools. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-exec-host-policy'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-exec-host-policy'
 
 /** Cordis plugin name. */
 export const name = 'snapshot-allow-hosts'

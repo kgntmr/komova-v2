@@ -1,29 +1,29 @@
-import { Service } from '@deepseek-ai/cordis'
+import { Service } from '@komova/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, type SessionId, SessionLogOffset, type UserMessage } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents } from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { createUserMessage, KomovaError } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { buildForkSeed, type SessionId, SessionLogOffset, type UserMessage } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId } from '@komova/kmv-goal/types'
 import GoalService, {
   GoalError,
   decodeGoalChange,
   foldGoal,
-} from '@deepseek-ai/dsh-goal'
-import type { GoalChangeMeta, GoalRef, GoalSnapshotChangeMeta } from '@deepseek-ai/dsh-goal'
+} from '@komova/kmv-goal'
+import type { GoalChangeMeta, GoalRef, GoalSnapshotChangeMeta } from '@komova/kmv-goal'
 import {
   checkpointRowsOf, createDetachedSession, createLiveSession, createUnpublishedSession, MemorySessionDataService,
   unsupportedModel, createInboxStub,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
+} from '@komova/kmv-agent-loop-testkit'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -33,7 +33,7 @@ async function memoryFixtureContext(): Promise<Context> {
   return fixtureCtx
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
     'ordinary-user-message': { kind: 'ordinary-user-message' } & ContextFormed
@@ -97,7 +97,7 @@ function stubAgentForSession(session: SessionInterface, suppliedCtx?: Context): 
 /** Build a registry-compatible agent around a fresh session. */
 async function stubAgent(
   rawId: string,
-  seed?: readonly import('@deepseek-ai/dsh-session').SessionEvent[],
+  seed?: readonly import('@komova/kmv-session').SessionEvent[],
   ctx?: Context,
 ): Promise<StubAgent> {
   const id = brandString<SessionId>(rawId)
@@ -108,7 +108,7 @@ async function stubAgent(
   return stubAgentForSession(session, ctx)
 }
 
-async function harness(config: { defaultMaxGoalRounds?: number } = {}) {
+async function komova(config: { defaultMaxGoalRounds?: number } = {}) {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -142,7 +142,7 @@ describe('GoalService creation and replay', () => {
   it('applies the configured default and writes one durable goal change', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(1_700_000_000_000)
-    const { ctx, agent, session } = await harness({ defaultMaxGoalRounds: 17 })
+    const { ctx, agent, session } = await komova({ defaultMaxGoalRounds: 17 })
     const seen: string[] = []
     ctx.on('goal/changed', ({ change }) => { seen.push(change.operation) })
 
@@ -174,7 +174,7 @@ describe('GoalService creation and replay', () => {
   })
 
   it('uses 256 rounds by default and validates create input inside create', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     expect(() => ctx.goals.create(agent, { objective: '   ' })).toThrow(expect.objectContaining({
       code: 'GOAL_INVALID_OBJECTIVE',
     }))
@@ -182,7 +182,7 @@ describe('GoalService creation and replay', () => {
       code: 'GOAL_INVALID_MAX_ROUNDS',
     }))
     expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(GoalError)
-    expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(HarnessError)
+    expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(KomovaError)
     expect(() => ctx.goals.create(agent, {
       objective: 'x', maxGoalRounds: Number.MAX_SAFE_INTEGER + 1,
     })).toThrow(GoalError)
@@ -228,7 +228,7 @@ describe('GoalService creation and replay', () => {
   })
 
   it('restores a seeded goal and rounds with activation disarmed', async () => {
-    const first = await harness()
+    const first = await komova()
     const created = first.ctx.goals.create(first.agent, { objective: 'seed me', maxGoalRounds: 9 })
     appendRound(first.session, created, 1)
     appendRound(first.session, created, 2)
@@ -281,7 +281,7 @@ describe('GoalService creation and replay', () => {
   })
 
   it('disarms live activation on every session-start edge', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     const activations: Array<{ activation: string | undefined; id: string | undefined; revision: number | undefined }> = []
     ctx.on('goal/activation-changed', ({ goal }) => {
       activations.push({ activation: goal?.activation, id: goal?.id, revision: goal?.revision })
@@ -299,7 +299,7 @@ describe('GoalService creation and replay', () => {
   })
 
   it('lets a lifecycle owner disarm without writing a durable revision', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     const goal = ctx.goals.create(agent, { objective: 'survive driver reload' })
     const before = session.snapshotEvents().length
     expect(ctx.goals.disarm(agent)).toMatchObject({
@@ -338,7 +338,7 @@ describe('GoalService creation and replay', () => {
   })
 
   it('requires the exact live registry instance for reads and mutations', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     // A same-id agent backed by a different session object — the live-instance
     // check must reject it even though the ids match.
     const impostor = { ...agent, session: await createUnpublishedSession(await memoryFixtureContext(), { id: agent.id }) } as Agent
@@ -352,7 +352,7 @@ describe('GoalService creation and replay', () => {
 
 describe('GoalService mutations', () => {
   it('adapts Remote creation and reuses business methods for later mutations', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const created = ctx.goals.remoteExportCreate(agent, { objective: 'remote lifecycle' })
     const edited = ctx.goals.edit(agent, created.ref, { objective: 'edited remotely' })
     const paused = ctx.goals.pause(agent, edited)
@@ -368,7 +368,7 @@ describe('GoalService mutations', () => {
   })
 
   it('edits with compare-and-set revisions and rejects empty edits', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const created = ctx.goals.create(agent, { objective: 'old', maxGoalRounds: 4 })
     expect(() => ctx.goals.edit(agent, created, {})).toThrow(expect.objectContaining({ code: 'GOAL_INVALID_EDIT' }))
     const objective = ctx.goals.edit(agent, created, { objective: ' new ' })
@@ -384,7 +384,7 @@ describe('GoalService mutations', () => {
   })
 
   it('supports pause, resume, block, and completion transitions', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     let goal = ctx.goals.create(agent, { objective: 'lifecycle' })
     goal = ctx.goals.pause(agent, goal)
     expect(goal).toMatchObject({ phase: 'paused', activation: 'disarmed', revision: 2 })
@@ -406,7 +406,7 @@ describe('GoalService mutations', () => {
   it('allows completion from every stopped phase and replacement only after completion', async () => {
     const phases = ['paused', 'blocked'] as const
     for (const phase of phases) {
-      const { ctx, agent } = await harness()
+      const { ctx, agent } = await komova()
       let goal = ctx.goals.create(agent, { objective: phase })
       goal = phase === 'paused'
         ? ctx.goals.pause(agent, goal)
@@ -420,7 +420,7 @@ describe('GoalService mutations', () => {
   })
 
   it('rejects replacement and invalid phase transitions while a resumable goal exists', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const goal = ctx.goals.create(agent, { objective: 'still active' })
     expect(() => ctx.goals.create(agent, { objective: 'replacement' })).toThrow(expect.objectContaining({
       code: 'GOAL_ALREADY_EXISTS',
@@ -436,7 +436,7 @@ describe('GoalService mutations', () => {
   })
 
   it('records canonical blocker reasons and enforces the round cap on resume', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     let goal = ctx.goals.create(agent, { objective: 'bounded', maxGoalRounds: 2 })
     for (const reason of [null, [], { code: 1, message: 'invalid code' }, { code: 'round-limit', message: 1 }]) {
       expect(() => ctx.goals.block(agent, goal, reason as never)).toThrow(expect.objectContaining({
@@ -471,7 +471,7 @@ describe('GoalService mutations', () => {
   })
 
   it('clears through a revisioned tombstone and permits a fresh goal', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     const goal = ctx.goals.create(agent, { objective: 'temporary' })
     const tombstone = ctx.goals.clear(agent, goal)
     expect(tombstone).toEqual({ id: goal.id, revision: 2 })
@@ -485,7 +485,7 @@ describe('GoalService mutations', () => {
   it('keeps per-goal mutation timestamps monotonic when the wall clock moves backward', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(100)
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     let goal = ctx.goals.create(agent, { objective: 'monotonic time' })
     vi.setSystemTime(90)
     goal = ctx.goals.pause(agent, goal)
@@ -502,7 +502,7 @@ describe('GoalService mutations', () => {
   })
 
   it('contains goal notification failures and preserves later listeners', async () => {
-    const { ctx, agent } = await harness()
+    const { ctx, agent } = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const seen: string[] = []
     ctx.on('goal/changed', () => { throw new Error('broken observer') })
@@ -513,7 +513,7 @@ describe('GoalService mutations', () => {
   })
 
   it('commits consecutive revisions through durable goal events', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     let goal = ctx.goals.create(agent, { objective: 'deferred', maxGoalRounds: 5 })
     goal = ctx.goals.edit(agent, goal, { objective: 'deferred edit' })
     goal = ctx.goals.pause(agent, goal)
@@ -565,7 +565,7 @@ describe('GoalService mutations', () => {
   })
 
   it('observes an external goal change and disarms local activation', async () => {
-    const { ctx, agent, session } = await harness()
+    const { ctx, agent, session } = await komova()
     const created = ctx.goals.create(agent, { objective: 'before external edit', maxGoalRounds: 4 })
     expect(created.activation).toBe('armed')
     const change: GoalSnapshotChangeMeta = {

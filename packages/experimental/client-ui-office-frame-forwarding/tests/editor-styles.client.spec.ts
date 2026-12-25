@@ -26,8 +26,8 @@ describe('Editor.module.css native layout', () => {
       expect(declarations(selector), selector).not.toMatch(/(?:^|; )(?:margin[^:]*|padding[^:]*|border[^:]*|(?:row-|column-)?gap):/)
     }
     expect(declarations('.headerCorner, .columnHeaders button, .rowHeaders button')).toContain('border-radius: 0;')
-    expect(declarations('.headerCorner, .columnHeaders')).toBe('border-bottom: 0.5px solid var(--dsw-alias-border-l3);')
-    expect(declarations('.headerCorner, .rowHeaders')).toBe('border-right: 0.5px solid var(--dsw-alias-border-l3);')
+    expect(declarations('.headerCorner, .columnHeaders')).toBe('border-bottom: 0.5px solid var(--kmw-alias-border-l3);')
+    expect(declarations('.headerCorner, .rowHeaders')).toBe('border-right: 0.5px solid var(--kmw-alias-border-l3);')
   })
 
   it('retains document overlay levels and sheet header colors', () => {
@@ -38,7 +38,7 @@ describe('Editor.module.css native layout', () => {
     expect(declarations('.pageLoading')).toContain('z-index: 3;')
     expect(declarations('.painting')).toContain('z-index: 3;')
     expect(declarations('.playbackControls')).toContain('z-index: 2;')
-    expect(declarations('.headerCorner, .columnHeaders, .rowHeaders')).toContain('background: var(--dsw-alias-bg-layer-1);')
+    expect(declarations('.headerCorner, .columnHeaders, .rowHeaders')).toContain('background: var(--kmw-alias-bg-layer-1);')
     expect(declarations('.viewport')).toContain('overflow: auto;')
   })
 

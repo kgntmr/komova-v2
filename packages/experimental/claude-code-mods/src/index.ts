@@ -1,28 +1,28 @@
 /**
- * Adapts mod registrations to Harness events and commands. Hooks access the composed Host services through
+ * Adapts mod registrations to Komova events and commands. Hooks access the composed Host services through
  * {@link createHostOps}.
  * @see [Which events your mod receives](../README.md#which-events-your-mod-receives)
- * @module @deepseek-ai/dsh-experimental-claude-code-mods
+ * @module @komova/kmv-experimental-claude-code-mods
  */
 
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import z from '@deepseek-ai/schemastery'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { AssistantMessage, ContentBlock, TokenUsage } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import { validateJsonSchemaValue } from '@deepseek-ai/dsh-tools'
-import type { PostToolDecision, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import { FiberState, type Context } from '@komova/cordis'
+import type {} from '@komova/kmv-working-directory'
+import z from '@komova/schemastery'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import { Remote, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import type { AssistantMessage, ContentBlock, TokenUsage } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { UserMessage } from '@komova/kmv-session'
+import { validateJsonSchemaValue } from '@komova/kmv-tools'
+import type { PostToolDecision, ToolExecutionResult, ToolExecutionToken } from '@komova/kmv-tools'
 import type { LoadedMod } from './chain.ts'
 import { RewriteRefusedError } from './chain.ts'
 import { ModsEngine } from './engine.ts'
 import { createHostOps, toolCallResultOf } from './host-ops.ts'
 import type { AgentBinding } from './host-ops.ts'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { SurfaceTable } from './surfaces.ts'
 import { createToolNameAliases } from './tool-names.ts'
 import { messageOf, record, stringify } from './values.ts'
@@ -32,7 +32,7 @@ import type {
   SurfaceSnapshot, TurnStartResult, TurnUsage, UiRenderInput, UiRenderResult,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     claudeCodeMods: ClaudeCodeMods
   }
@@ -53,7 +53,7 @@ export interface Config {
   catchTimeoutMs?: number
   /** Default `$.process.run` and `$.http.fetch` timeout in milliseconds (Claude Code: 30 seconds). */
   processTimeoutMs?: number
-  /** Claude Code tool name → harness tool name entries added to the built-in alias table. */
+  /** Claude Code tool name → komova tool name entries added to the built-in alias table. */
   toolAliases?: Record<string, string>
   /** Columns the band above the prompt reports to `ui.render` as `bodyColumns` and `viewport.columns`. */
   bandColumns?: number
@@ -185,7 +185,7 @@ function modAnswered(text: string, code: 'MOD_DENIED' | 'MOD_ANSWERED', rendered
 }
 
 /**
- * The bridge service: loaded mods, their hooks, and the harness listeners
+ * The bridge service: loaded mods, their hooks, and the Komova listeners
  * that raise their events. Mods join through {@link ClaudeCodeMods.add},
  * which {@link defineMod} calls when a mod plugin mounts. The Remote methods
  * let a Client draw each session's band above the prompt and press its buttons.

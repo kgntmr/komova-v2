@@ -8,17 +8,17 @@
  */
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { TimerService } from '@deepseek-ai/cordis-plugin-timer'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { TimerService } from '@komova/cordis-plugin-timer'
 import { describe, expect, it, vi } from 'vitest'
 import type {
   ApprovalRequestId, CordisDynamicPackageId, CordisDynamicPluginId, CordisDynamicPluginRunId,
   DynamicCordisInvokeResult, SessionId,
-} from '@deepseek-ai/dsh-api-remotes/client'
+} from '@komova/kmv-api-remotes/client'
 // Type-only: resolves the `ctx.remote.$on` surface.
-import type {} from '@deepseek-ai/dsh-api-gateway/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@komova/kmv-api-gateway/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
 import * as NodeHalf from '../src/index.ts'
 import * as ClientHalf from '../src/client/index.ts'
 
@@ -365,7 +365,7 @@ describe('browser half', () => {
     const codes = [
       ['plugin-not-running', /found no active Host half/],
       ['stale-run', /activation that has already been replaced/],
-      ['method-not-found', /must declare it with harness\.handle\("ping", fn\)/],
+      ['method-not-found', /must declare it with komova\.handle\("ping", fn\)/],
       ['handler-error', /failed inside the host handler: boom/],
     ] as const
     for (const [code, expected] of codes) {

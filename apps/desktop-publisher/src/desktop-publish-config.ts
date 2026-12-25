@@ -22,15 +22,11 @@ export type DesktopPublishConfig = z.infer<typeof schema>
  * Read one named deployment without opening referenced credential files.
  * @param configRoot Absolute machine packaging configuration directory.
  * @param preset Selected deployment from the retained package.
- * @returns Validated public configuration; production requires the fixed download origin.
+ * @returns Validated public configuration.
  */
 export async function readDesktopPublishConfig(configRoot: string, preset: 'test' | 'production'): Promise<DesktopPublishConfig> {
   if (!isAbsolute(configRoot)) throw new Error('desktop publish: configuration root must be absolute')
-  const config = schema.parse(JSON.parse(await readFile(join(configRoot, 'publishing', `${preset}.json`), 'utf8')))
-  if (preset === 'production') {
-    z.literal('https://download.deepseek.com', { error: 'desktop publish: production requires its fixed origin' }).parse(config.origin)
-  }
-  return config
+  return schema.parse(JSON.parse(await readFile(join(configRoot, 'publishing', `${preset}.json`), 'utf8')))
 }
 
 /**

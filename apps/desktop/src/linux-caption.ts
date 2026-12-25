@@ -17,7 +17,7 @@ export function installLinuxCaption(welcomeLocale?: string): void {
     const sheet = new CSSStyleSheet()
     sheet.replaceSync(`
       :host { position: fixed; top: 0; right: 0; z-index: 1100; display: flex;
-        height: var(--dsh-windows-titlebar-height, 40px); }
+        height: var(--kmv-windows-titlebar-height, 40px); }
       :host-context(html[data-fullscreen]) { display: none; }
       :host-context(body[data-ds-dark-theme])::after {
         content: ''; position: fixed; inset: 0; pointer-events: none;
@@ -25,9 +25,9 @@ export function installLinuxCaption(welcomeLocale?: string): void {
         box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
       }
       :host([data-maximized])::after { display: none; }
-      button { -webkit-app-region: no-drag; border: 0; background: transparent; color: var(--dsw-alias-label-primary);
+      button { -webkit-app-region: no-drag; border: 0; background: transparent; color: var(--kmw-alias-label-primary);
         font: 16px system-ui; width: 44px; padding: 0; }
-      button:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-border-l2)); }
+      button:hover { background: var(--kmw-alias-interactive-bg-hover, var(--kmw-alias-border-l2)); }
       button:last-child:hover { color: white; background: #c42b1c; }
     `)
     shadow.adoptedStyleSheets = [sheet]

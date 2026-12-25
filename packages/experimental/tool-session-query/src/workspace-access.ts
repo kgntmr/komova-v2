@@ -1,22 +1,22 @@
 /**
  * Caller identity, workspace authorization, and visible lineage projection.
  *
- * @module @deepseek-ai/dsh-tool-session-query/workspace-access
+ * @module @komova/kmv-tool-session-query/workspace-access
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-llm'
 import {
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import type { TurnBoundaryProjection } from '@deepseek-ai/dsh-agent'
+} from '@komova/kmv-session'
+import type { TurnBoundaryProjection } from '@komova/kmv-agent'
 import type {
   SessionLineageNode,
   SessionRecord,
-} from '@deepseek-ai/dsh-session-query'
-import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
+} from '@komova/kmv-session-query'
+import type { ToolRunContext } from '@komova/kmv-tools'
 import { serviceBoundary } from './service-boundary.ts'
 
 interface Caller {
@@ -55,7 +55,7 @@ interface DescendantVisit {
 function callerOf(exec: ToolRunContext, ctx: Context): Caller {
   const agent = exec.agent
   if (agent === undefined) {
-    throw new HarnessError(
+    throw new KomovaError(
       'session query tools require an agent-bound caller',
       'SESSION_QUERY_TOOL_MISSING_AGENT',
     )

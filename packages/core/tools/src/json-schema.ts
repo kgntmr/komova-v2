@@ -2,11 +2,11 @@
  * Validates the JSON Schema subset shared by tool inputs, outputs and PTC. Unsupported keywords
  * are rejected. Consumers requiring an object root must also apply {@link assertObjectJsonSchema}.
  * @see [Register a tool](../README.md#register-a-tool)
- * @module dsh-tools/json-schema
+ * @module kmv-tools/json-schema
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { assertNever, isJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import { KomovaError } from '@komova/kmv-llm'
+import { assertNever, isJsonValue, type JsonValue } from '@komova/kmv-util-values'
 
 /** Scalar JSON values supported by `enum` and `const`. */
 export type JsonSchemaScalar = string | number | boolean | null
@@ -56,7 +56,7 @@ export type ObjectJsonSchema = JsonSchemaNode & { type: 'object' }
  * Thrown when a raw schema falls outside the enforced subset. `violations`
  * lists every offending path instead of stopping at the first author error.
  */
-export class JsonSchemaError extends HarnessError {
+export class JsonSchemaError extends KomovaError {
   /** Individual schema violations in walk order. */
   readonly violations: string[]
 

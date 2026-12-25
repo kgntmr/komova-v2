@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { DirectoryPickerError } from '@deepseek-ai/dsh-host-directory-picker'
-import type { DirectoryPickerBrowseCapability } from '@deepseek-ai/dsh-host-directory-picker'
+import { Context } from '@komova/cordis'
+import { DirectoryPickerError } from '@komova/kmv-host-directory-picker'
+import type { DirectoryPickerBrowseCapability } from '@komova/kmv-host-directory-picker'
 import BrowseDirectoryPicker, { boundedInsert, fullyQualified, raceAbort } from '../src/index.ts'
 import type { ListingCandidate } from '../src/index.ts'
 
@@ -15,9 +15,9 @@ let capability: DirectoryPickerBrowseCapability
 let dispose: () => Promise<void>
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-browse-'))
+  root = await mkdtemp(join(tmpdir(), 'kmv-browse-'))
   await mkdir(join(root, 'projects'))
-  await mkdir(join(root, 'projects', 'harness'))
+  await mkdir(join(root, 'projects', 'komova'))
   await mkdir(join(root, '.hidden-dir'))
   await writeFile(join(root, 'notes.txt'), 'not a directory')
   await symlink(join(root, 'projects'), join(root, 'linked'), 'junction')
@@ -69,13 +69,13 @@ describe('BrowseDirectoryPicker', () => {
       expect(cut.truncated).toBe(true)
       // Exactly at the bound is complete, not truncated.
       const exact = await bounded.list(join(root, 'projects'))
-      expect(exact.entries.map(entry => entry.name)).toEqual(['harness'])
+      expect(exact.entries.map(entry => entry.name)).toEqual(['komova'])
       expect(exact.truncated).toBe(false)
       // A level that fits the window but exceeds the bound (two rows, bound
       // one): the in-window extra row proves the cut without any eviction.
-      await mkdir(join(root, 'projects', 'harness', 'a'))
-      await mkdir(join(root, 'projects', 'harness', 'b'))
-      const inWindow = await bounded.list(join(root, 'projects', 'harness'))
+      await mkdir(join(root, 'projects', 'komova', 'a'))
+      await mkdir(join(root, 'projects', 'komova', 'b'))
+      const inWindow = await bounded.list(join(root, 'projects', 'komova'))
       expect(inWindow.entries.map(entry => entry.name)).toEqual(['a'])
       expect(inWindow.truncated).toBe(true)
     } finally {

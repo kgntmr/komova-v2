@@ -5,20 +5,20 @@
  * HTTP session, and disposal stopping reconnection.
  * Isolated file so vi.mock of the MCP SDK doesn't pollute other test suites.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it, vi, beforeEach, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { ProtocolError, SdkError, SdkErrorCode, SdkHttpError, type Transport } from '@modelcontextprotocol/client'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import McpResources from '@komova/kmv-mcp-resources'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
 import { TestCredentials } from './credential-fixture.ts'
-import type { Config } from '@deepseek-ai/dsh-mcp-client'
+import type { Config } from '@komova/kmv-mcp-client'
 
 // ---- Mock MCP SDK ----
 
@@ -92,11 +92,11 @@ vi.mock('@modelcontextprotocol/client/stdio', () => ({
 
 // vi.mock is hoisted above static imports, so the modules under test see the
 // mocked SDK even through a static import.
-import { Config as ConfigSchema, apply } from '@deepseek-ai/dsh-mcp-client/src/index.ts'
-import { connectionStatusIn as connectionStatusOf } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@deepseek-ai/dsh-mcp-client/src/connection.ts'
-import { McpStatusCell } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { McpGeneration } from '@deepseek-ai/dsh-mcp-client/src/generation.ts'
+import { Config as ConfigSchema, apply } from '@komova/kmv-mcp-client/src/index.ts'
+import { connectionStatusIn as connectionStatusOf } from '@komova/kmv-mcp-client/src/status.ts'
+import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@komova/kmv-mcp-client/src/connection.ts'
+import { McpStatusCell } from '@komova/kmv-mcp-client/src/status.ts'
+import { McpGeneration } from '@komova/kmv-mcp-client/src/generation.ts'
 
 // ---- Helpers ----
 
@@ -941,7 +941,7 @@ describe('reconnect supervisor', () => {
     const { warns } = captureLogs(ctx)
     mockConnect.mockRejectedValueOnce(new Error('initialize failed'))
     // Model the SDK's fire-and-forget close after initialize fails: the
-    // harness's second close call returns, but the child has not exited yet.
+    // komova's second close call returns, but the child has not exited yet.
     mockClose.mockResolvedValue(undefined)
 
     const applying = apply(ctx, stdioConfig({ initialDelayMs: 2, maxDelayMs: 8, maxAttempts: 2 }))

@@ -1,37 +1,37 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@komova/kmv-tool-testkit'
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, HarnessError } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { RUN_CODE_NAME, defineTool } from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId, KomovaError } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionEvent } from '@komova/kmv-session'
+import { RUN_CODE_NAME, defineTool } from '@komova/kmv-tools'
+import type { ToolExecutionResult } from '@komova/kmv-tools'
+import type { Agent } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import NodeRuntime, { type Config as NodeRuntimeConfig } from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
-import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { LocalBashExecutor } from '@komova/kmv-bash-local'
+import * as BashEnvPlugin from '@komova/kmv-shell-env'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as ToolBash from '@komova/kmv-tool-bash'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import NodeRuntime, { type Config as NodeRuntimeConfig } from '@komova/kmv-ptc-runtime-node'
+import Sandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import * as ToolFs from '@komova/kmv-tool-fs'
+import * as AgentInstructions from '@komova/kmv-agent-instructions'
+import LocalJobRegistry from '@komova/kmv-jobs-local'
+import * as ToolJobs from '@komova/kmv-tool-jobs'
+import CordisHostRunner from '@komova/kmv-cordis-host-runner'
+import * as ToolCordis from '@komova/kmv-tool-cordis'
 
 /**
  * With-key PTC mode proof: a real model receives only `run_code`, composes two
@@ -65,39 +65,39 @@ afterEach(async () => {
   workdir = undefined
 })
 
-async function ptcModeHarness(cwd: string): Promise<Context> {
-  const harness = new Context()
-  await mountAgentLoopTestDependencies(harness, {
+async function ptcModeKomova(cwd: string): Promise<Context> {
+  const komova = new Context()
+  await mountAgentLoopTestDependencies(komova, {
     workingDirectory: true,
     systemPrompt: { personaPrefix: PERSONA },
     tools: { mode: 'ptc' },
   })
-  await harness.plugin(AgentLoop, {})
-  await harness.plugin(DeepSeekAuth)
-  await harness.plugin(LlmDeepSeek)
-  if (harness.get('subprocess') === undefined) await harness.plugin(LocalSubprocessRuntime)
-  await harness.plugin(BashEnvPlugin)
-  await harness.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
-  await harness.plugin(ToolBash)
-  await mountRuntime(harness, PER_CALL)
-  return harness
+  await komova.plugin(AgentLoop, {})
+  await komova.plugin(KomovaAuth)
+  await komova.plugin(LlmDeepSeek)
+  if (komova.get('subprocess') === undefined) await komova.plugin(LocalSubprocessRuntime)
+  await komova.plugin(BashEnvPlugin)
+  await komova.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
+  await komova.plugin(ToolBash)
+  await mountRuntime(komova, PER_CALL)
+  return komova
 }
 
-async function workspacePtcModeHarness(): Promise<Context> {
-  const harness = new Context()
-  await harness.plugin(LocalFileSystem, { cwd: '/' })
-  await mountAgentLoopTestDependencies(harness, {
+async function workspacePtcModeKomova(): Promise<Context> {
+  const komova = new Context()
+  await komova.plugin(LocalFileSystem, { cwd: '/' })
+  await mountAgentLoopTestDependencies(komova, {
     workingDirectory: true,
     systemPrompt: { personaPrefix: PERSONA },
     tools: { mode: 'ptc' },
   })
-  await harness.plugin(ToolFs)
-  await harness.plugin(AgentInstructions, { maxBytes: 65536 })
-  await harness.plugin(AgentLoop, {})
-  await harness.plugin(DeepSeekAuth)
-  await harness.plugin(LlmDeepSeek, { models: [{ id: 'deepseek-v4-flash' }] })
-  await mountRuntime(harness, PER_CALL)
-  return harness
+  await komova.plugin(ToolFs)
+  await komova.plugin(AgentInstructions, { maxBytes: 65536 })
+  await komova.plugin(AgentLoop, {})
+  await komova.plugin(KomovaAuth)
+  await komova.plugin(LlmDeepSeek, { models: [{ id: 'deepseek-v4-flash' }] })
+  await mountRuntime(komova, PER_CALL)
+  return komova
 }
 
 let keylessCall = 0
@@ -105,12 +105,12 @@ const testToolSignal = new AbortController().signal
 
 /** Execute one outer PTC mode call through the real registry and Node process. */
 function runCode(
-  harness: Context,
+  komova: Context,
   code: string,
   signal: AbortSignal = testToolSignal,
   agent?: Agent,
 ): Promise<ToolExecutionResult> {
-  return executeModelToolFixture(harness, {
+  return executeModelToolFixture(komova, {
     callId: brandString<ToolCallId>(`keyless-code-${++keylessCall}`),
     name: RUN_CODE_NAME,
     arguments: { code, description: 'Run the e2e program' },
@@ -132,53 +132,53 @@ function completion(result: ToolExecutionResult): unknown {
   return JSON.parse(text)
 }
 
-async function mountRuntime(harness: Context, mode: PtcMode): Promise<void> {
-  onTestFinished(async () => { await harness.fiber.dispose() })
-  if (!harness.get('sessions')) await harness.plugin(SessionStore)
-  if (!harness.get('fs')) await harness.plugin(LocalFileSystem)
-  if (!harness.get('subprocess')) await harness.plugin(LocalSubprocessRuntime)
-  if (!harness.get('sandbox')) await harness.plugin(Sandbox, {})
-  if (!harness.get('sessionProjections')) await harness.plugin(SessionProjectionRegistry)
-  if (!harness.get('sandboxPolicy')) await harness.plugin(SandboxPolicy, { mode: 'danger-full-access' })
-  await harness.plugin(NodeRuntime, mode.config)
+async function mountRuntime(komova: Context, mode: PtcMode): Promise<void> {
+  onTestFinished(async () => { await komova.fiber.dispose() })
+  if (!komova.get('sessions')) await komova.plugin(SessionStore)
+  if (!komova.get('fs')) await komova.plugin(LocalFileSystem)
+  if (!komova.get('subprocess')) await komova.plugin(LocalSubprocessRuntime)
+  if (!komova.get('sandbox')) await komova.plugin(Sandbox, {})
+  if (!komova.get('sessionProjections')) await komova.plugin(SessionProjectionRegistry)
+  if (!komova.get('sandboxPolicy')) await komova.plugin(SandboxPolicy, { mode: 'danger-full-access' })
+  await komova.plugin(NodeRuntime, mode.config)
 }
 
-/** Keyless real-process harness for direct typed-binding acceptance tests. */
-async function typedPtcModeHarness(mode: PtcMode): Promise<Context> {
-  const harness = new Context()
-  await mountAgentLoopTestDependencies(harness, { workingDirectory: true, tools: { mode: 'ptc' } })
-  await mountRuntime(harness, mode)
-  return harness
+/** Keyless real-process komova for direct typed-binding acceptance tests. */
+async function typedPtcModeKomova(mode: PtcMode): Promise<Context> {
+  const komova = new Context()
+  await mountAgentLoopTestDependencies(komova, { workingDirectory: true, tools: { mode: 'ptc' } })
+  await mountRuntime(komova, mode)
+  return komova
 }
 
-/** The same harness under a native root, which offers the tools a PTC root binds only in programs. */
-async function typedNativeHarness(mode: PtcMode): Promise<Context> {
-  const harness = new Context()
-  await mountAgentLoopTestDependencies(harness, { workingDirectory: true })
-  await mountRuntime(harness, mode)
-  return harness
+/** The same Komova under a native root, which offers the tools a PTC root binds only in programs. */
+async function typedNativeKomova(mode: PtcMode): Promise<Context> {
+  const komova = new Context()
+  await mountAgentLoopTestDependencies(komova, { workingDirectory: true })
+  await mountRuntime(komova, mode)
+  return komova
 }
 
-/** Keyless real-process harness with the task-owned bash lifecycle. */
-async function backgroundPtcModeHarness(mode: PtcMode, cwd: string): Promise<Context> {
-  const harness = await typedPtcModeHarness(mode)
-  await harness.plugin(LocalJobRegistry)
-  await harness.plugin(ToolJobs, {})
-  if (harness.get('subprocess') === undefined) await harness.plugin(LocalSubprocessRuntime)
-  await harness.plugin(BashEnvPlugin)
-  await harness.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
-  await harness.plugin(ToolBash)
-  return harness
+/** Keyless real-process Komova with the task-owned bash lifecycle. */
+async function backgroundPtcModeKomova(mode: PtcMode, cwd: string): Promise<Context> {
+  const komova = await typedPtcModeKomova(mode)
+  await komova.plugin(LocalJobRegistry)
+  await komova.plugin(ToolJobs, {})
+  if (komova.get('subprocess') === undefined) await komova.plugin(LocalSubprocessRuntime)
+  await komova.plugin(BashEnvPlugin)
+  await komova.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
+  await komova.plugin(ToolBash)
+  return komova
 }
 
 describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process contracts', (mode) => {
   it('returns formatted read content from inspect through the real outer run_code result', async () => {
-    workdir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ptc-inspect-read-')))
+    workdir = await realpath(await mkdtemp(join(tmpdir(), 'kmv-ptc-inspect-read-')))
     const path = join(workdir, 'a.txt')
     await writeFile(path, 'alpha\nbeta\n')
-    ctx = await typedPtcModeHarness(mode)
+    ctx = await typedPtcModeKomova(mode)
     await ctx.plugin(ToolFs)
-    const reference = await typedNativeHarness(mode)
+    const reference = await typedNativeKomova(mode)
     await reference.plugin(ToolFs)
 
     const formatted = `<path>${path}</path>\n<type>file</type>\n<content>\n1: alpha\n2: beta\n\n(End of file - total 2 lines)\n</content>`
@@ -198,7 +198,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it.each(['renderer', 'policy'])('keeps an empty %s output silent while preserving program data', async (source) => {
-    ctx = await typedPtcModeHarness(mode)
+    ctx = await typedPtcModeKomova(mode)
     ctx.tools.register(defineTool({
       name: 'silent_result', description: 'Return data without display text.', parameters: {},
       output: {
@@ -219,7 +219,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('crosses a large intermediate value intact and exposes only typed tool failure fields', async () => {
-    ctx = await typedPtcModeHarness(mode)
+    ctx = await typedPtcModeKomova(mode)
     ctx.tools.register(defineTool({
       name: 'large_value',
       description: 'Return a large canonical string.',
@@ -235,7 +235,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
       description: 'Fail for ToolCallError coverage.',
       parameters: {},
       output: { schema: { type: 'null' }, render: () => [] },
-      execute: () => Promise.reject(new HarnessError('expected failure', 'EXPECTED_INTERNAL_CODE')),
+      execute: () => Promise.reject(new KomovaError('expected failure', 'EXPECTED_INTERNAL_CODE')),
     }))
 
     const value = completion(await runCode(ctx, `
@@ -272,8 +272,8 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('returns a background job id, settles the outer run, and polls that id to completion', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-background-'))
-    ctx = await backgroundPtcModeHarness(mode, workdir)
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-ptc-background-'))
+    ctx = await backgroundPtcModeKomova(mode, workdir)
 
     const jobId = completion(await runCode(ctx, `
       const started = await tools.bash({
@@ -295,8 +295,8 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   }, 15_000)
 
   it('pre-abort spawns nothing; post-publication abort leaves job_kill as the cancellation owner', { timeout: 15_000, retry: 0 }, async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-task-cancel-'))
-    ctx = await backgroundPtcModeHarness(mode, workdir)
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-ptc-task-cancel-'))
+    ctx = await backgroundPtcModeKomova(mode, workdir)
 
     const pre = new AbortController()
     pre.abort('pre-aborted')
@@ -345,8 +345,8 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('keeps foreground bash coupled to the outer signal', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-foreground-cancel-'))
-    ctx = await backgroundPtcModeHarness(mode, workdir)
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-ptc-foreground-cancel-'))
+    ctx = await backgroundPtcModeKomova(mode, workdir)
     const controller = new AbortController()
     const startedAt = Date.now()
     const pending = runCode(ctx, `
@@ -360,7 +360,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   }, 15_000)
 
   it('uses runtime inspection results directly through PTC', async () => {
-    ctx = await typedPtcModeHarness(mode)
+    ctx = await typedPtcModeKomova(mode)
     await ctx.plugin(CordisHostRunner)
     await ctx.plugin(ToolCordis)
     const agent = {
@@ -383,9 +383,9 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 })
 
-function waitForIdle(harness: Context, agent: Agent): Promise<void> {
+function waitForIdle(komova: Context, agent: Agent): Promise<void> {
   return new Promise((resolve) => {
-    const dispose = harness.on('agent/status', ({ agent: subject, status }) => {
+    const dispose = komova.on('agent/status', ({ agent: subject, status }) => {
       if (subject === agent && status === 'idle') {
         dispose()
         resolve()
@@ -396,8 +396,8 @@ function waitForIdle(harness: Context, agent: Agent): Promise<void> {
 
 describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a program over real tools', () => {
   it('collapses the wire tool list to [run_code], bridges sub-calls, and returns curated output', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-e2e-'))
-    ctx = await ptcModeHarness(workdir)
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-ptc-e2e-'))
+    ctx = await ptcModeKomova(workdir)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-ptc'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, { cwd: workdir })
 
     agent.followup(createUserMessage({
@@ -441,12 +441,12 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a pr
   }, 180_000)
 
   it('projects nested workspace instructions discovered by an fs sub-call', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-workspace-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-ptc-workspace-e2e-'))
     await mkdir(join(workdir, '.git'), { recursive: true })
     await mkdir(join(workdir, 'pkg/deep'), { recursive: true })
     await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)
     await writeFile(join(workdir, 'pkg/deep/task.txt'), 'Touch this file to discover the nested instructions.\n')
-    ctx = await workspacePtcModeHarness()
+    ctx = await workspacePtcModeKomova()
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('e2e-ptc-workspace-session'),
       meta: { cwd: workdir },

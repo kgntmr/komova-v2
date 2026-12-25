@@ -1,16 +1,16 @@
 /** Application decisions are checked at dispatch and revocation cancels owned work. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
-import * as Domains from '@deepseek-ai/dsh-storage-domain'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
-import type { AskUserQuestionRequestEvent } from '@deepseek-ai/dsh-user-questions/types'
+import Storage from '@komova/kmv-storage'
+import * as JsonStorage from '@komova/kmv-storage-json'
+import * as Domains from '@komova/kmv-storage-domain'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import SubagentRuntime from '@komova/kmv-subagent'
+import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer } from '@komova/kmv-user-questions'
+import type { AskUserQuestionRequestEvent } from '@komova/kmv-user-questions/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import { ApplicationAuthorizationResult, ApplicationAccess } from '../src/application-access.ts'
@@ -19,7 +19,7 @@ import type { CuaAppHandle } from '../src/types.ts'
 import { NativeClient, NativeError } from '../src/native-client.ts'
 import { permissionFixture } from './permission-fixture.ts'
 import { CuaPermissionStore } from '../src/permission-store.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const native = vi.hoisted(() => ({ instances: [] as Array<{
   disposed: boolean
@@ -60,7 +60,7 @@ async function setup(
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(SubagentRuntime)
   if (options.questions !== false) await ctx.plugin(UserQuestions)
   const owner = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-access-test') })
@@ -261,20 +261,12 @@ it.each([
       : 'Once allowed, the agent can view and operate this app for this session.',
     intent: { kind: 'approval', approve: 'Allow for this session', reject: 'Deny',
       subject: { name: 'Test application' }, display: {
-        question: { en: 'Allow agent to control this application via computer use?',
-          zh: '允许智能体自动操作此应用吗？',
-          ja: 'エージェントが Computer Use でこのアプリを操作することを許可しますか？' },
+        question: { en: 'Allow agent to control this application via computer use?' },
         detail: writable
-          ? { en: 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.',
-            zh: '允许后，智能体将能够查看并操作此应用。你可随时在插件设置中管理应用权限。',
-            ja: '許可すると、エージェントはこのアプリの内容を確認して操作できます。アプリの権限はプラグイン設定からいつでも管理できます。' }
-          : { en: 'Once allowed, the agent can view and operate this app for this session.',
-            zh: '允许后，智能体将能在本会话内查看并操作此应用。',
-            ja: '許可すると、エージェントはこのセッション中にこのアプリの内容を確認して操作できます。' },
+          ? { en: 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.' }
+          : { en: 'Once allowed, the agent can view and operate this app for this session.' },
         ...(writable ? {} : {
-          approve: { en: 'Allow for this session', zh: '本会话允许', ja: 'このセッションで許可',
-            es: 'Permitir durante esta sesión', fr: 'Autoriser pour cette session', de: 'Für diese Sitzung zulassen',
-            ru: 'Разрешить для этой сессии', pt: 'Permitir nesta sessão' },
+          approve: { en: 'Allow for this session' },
         }),
       },
     },
@@ -1069,7 +1061,7 @@ it('awaits helper disposal and active operation settlement on Always deny and lo
   await Promise.all([denied, rejected])
   expect(invalidate).not.toHaveBeenCalled()
   expect(dispose).toHaveBeenCalledOnce()
-  expect(logged).toHaveBeenCalledWith('dsh-cua helper cleanup failed after persistent denial: %s', expect.any(Error))
+  expect(logged).toHaveBeenCalledWith('kmv-cua helper cleanup failed after persistent denial: %s', expect.any(Error))
 })
 
 it('merges observed attributes and revokes newly bridged aliases when hitting an existing Always deny', async () => {

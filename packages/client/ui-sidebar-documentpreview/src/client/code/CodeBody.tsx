@@ -4,9 +4,9 @@
  */
 import { useCallback, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import type {} from '@deepseek-ai/dsh-client-ui-code-viewer/client'
-import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type {} from '@komova/kmv-client-ui-code-viewer/client'
+import type { PropsRenderFactories } from '@komova/kmv-client-ui-slots/client'
+import { parseFileAddress } from '@komova/kmv-util-workspace-path'
 import type { DocumentPreviewProps } from '../document/contract.ts'
 import { TextBody } from '../text/TextBody.tsx'
 

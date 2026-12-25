@@ -4,8 +4,8 @@
 .dialog.dialog {
   width: min(680px, 100%);
   height: min(500px, 100%);
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 /* The header keeps its height and the body takes the rest, where the log is the part that scrolls. */
@@ -19,7 +19,7 @@
 /* The hint or the failure reason, in the type of a Modal description. */
 .lead {
   margin: 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 14px;
   line-height: 22px;
 }
@@ -34,7 +34,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
 }
@@ -44,7 +44,7 @@
   width: 100%;
   height: 6px;
   margin-top: 8px;
-  accent-color: var(--dsw-alias-state-business-primary);
+  accent-color: var(--kmw-alias-state-business-primary);
 }
 
 /* The reversed column keeps the newest line in view while lines arrive, without script. The surface repeats the
@@ -57,13 +57,13 @@
   margin-top: 16px;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-markdown-code-block);
-  --dsh-scrollbar-track-margin: 12px;
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-markdown-code-block);
+  --kmv-scrollbar-track-margin: 12px;
 }
 
 .log:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 

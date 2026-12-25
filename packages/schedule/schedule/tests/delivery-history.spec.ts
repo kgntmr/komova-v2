@@ -1,14 +1,14 @@
 /** Saved delivery queries use task storage, never Session history or Agent activation. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import type { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm/types'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ScheduleInputError, createAfterScheduleRecord } from '../src/domain.ts'
 import { scheduleDomain, type ScheduleTask } from '../src/storage.ts'
 import { appendDelivery } from '../src/delivery-history.ts'
 import type { ScheduleDeliveryRecord, ScheduleId } from '../src/types.ts'
-import { agentFor, boundTask, harness, seedTasks, taskTable } from './harness.ts'
+import { agentFor, boundTask, komova, seedTasks, taskTable } from './komova.ts'
 
 const contexts: Context[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-09-16T00:00:00.000Z')) })
@@ -17,8 +17,8 @@ afterEach(async () => {
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
-async function setup(options: Parameters<typeof harness>[0] = {}) {
-  return harness({ ...options, onContext: ctx => contexts.push(ctx) })
+async function setup(options: Parameters<typeof komova>[0] = {}) {
+  return komova({ ...options, onContext: ctx => contexts.push(ctx) })
 }
 const sessionId = brandString<SessionId>('history-owner')
 const id = brandString<ScheduleId>('history-task')

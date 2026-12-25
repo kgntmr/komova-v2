@@ -3,15 +3,15 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
+import type { AccountView } from '@komova/kmv-komova-account/types'
+import type {} from '@komova/kmv-komova-account'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
-import { ZH_BROWSER_LOCALE } from './support.ts'
+import { APP_BROWSER_LOCALE } from './support.ts'
 
-const PROFILE_NAME = '小鲸'
+const PROFILE_NAME = '小科'
 const HEADLINE_SLOT = '[data-slot="conversation.hero.headline"]'
 /** Where the headline slot forwards the default headline; a greeting replaces it. */
 const DEFAULT_HEADLINE_OUTLET = '[data-slot-children="conversation.hero.headline"]'
@@ -24,13 +24,13 @@ const EXPECTED_DIR = fileURLToPath(new URL('./expected/home-greeting', import.me
  * greets. Minutes 30 to 32 of a daytime hour pick the three daytime lines in turn.
  */
 const HOMES = [
-  [ZH_BROWSER_LOCALE, '01:30:01', true],
-  [ZH_BROWSER_LOCALE, '08:30:01', true],
-  [ZH_BROWSER_LOCALE, '14:30:01', true],
-  [ZH_BROWSER_LOCALE, '14:31:01', true],
-  [ZH_BROWSER_LOCALE, '14:32:01', true],
-  [ZH_BROWSER_LOCALE, '20:30:01', true],
-  [ZH_BROWSER_LOCALE, '08:30:05', false],
+  [APP_BROWSER_LOCALE, '01:30:01', true],
+  [APP_BROWSER_LOCALE, '08:30:01', true],
+  [APP_BROWSER_LOCALE, '14:30:01', true],
+  [APP_BROWSER_LOCALE, '14:31:01', true],
+  [APP_BROWSER_LOCALE, '14:32:01', true],
+  [APP_BROWSER_LOCALE, '20:30:01', true],
+  [APP_BROWSER_LOCALE, '08:30:05', false],
   ['en-US', '01:30:01', true],
   ['en-US', '14:29:01', true],
   ['en-US', '20:30:01', true],
@@ -41,8 +41,10 @@ describe('account greeting on the blank home of the default web profile', () => 
   let browser: Browser
 
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({ firstUse: true })
-    const account = scaffold.ctx.deepseekAccount
+    scaffold = await launchWebScaffold({
+      firstUse: true, extraOverlayPath: fileURLToPath(new URL('./fixtures/account-sign-in/cordis.patch.yml', import.meta.url)),
+    })
+    const account = scaffold.ctx.komovaAccount
     const state: AccountView = {
       status: 'credential-stored', attempt: null,
       links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' },

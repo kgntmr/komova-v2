@@ -1,8 +1,8 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
 import type {
   UserTextDataMap, UserTextEvaluator, UserTextNode, UserTextRule,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@komova/kmv-client-ui-conversation/client'
 import { UserTextRegistry } from '../src/client/conversation/user-text-registry.ts'
 
 type JsonValue = string | number | null | readonly string[] | { readonly value: string }
@@ -12,7 +12,7 @@ interface AnnotationData {
   readonly nested?: { readonly values: readonly (string | number | boolean | null)[] }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
+declare module '@komova/kmv-client-ui-conversation/client' {
   interface UserTextDataMap {
     'test.annotation': AnnotationData
     'test.json': { readonly value: JsonValue }
@@ -38,7 +38,7 @@ declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context { userTextTestRegistry: UserTextRegistry }
 }
 
@@ -273,11 +273,11 @@ describe('sessionReferenceRule', () => {
     const { sessionReferenceRule } = await import('../src/client/user-text/session-reference-rule.ts')
     const { registry } = setup()
     registry.register(sessionReferenceRule)
-    const wire = '@[查看并分析图片](dsh-session:InNlc3Npb24tNDM0)'
+    const wire = '@[Inspect and 分析Image](kmv-session:InNlc3Npb24tNDM0)'
     const text = `看看 ${wire} 的结论`
     const nodes = registry.createEvaluator()({ text, facts: {} })
     expect(nodes).toEqual([
-      plain('看看 '), { id: 'session', start: 3, end: 3 + wire.length, data: { label: '查看并分析图片' } },
+      plain('看看 '), { id: 'session', start: 3, end: 3 + wire.length, data: { label: 'Inspect and 分析Image' } },
       plain(' 的结论', 3 + wire.length),
     ])
     assertCoverage(text, nodes)
@@ -288,22 +288,22 @@ describe('sessionReferenceRule', () => {
     const { registry } = setup()
     registry.register(sessionReferenceRule)
     const evaluate = registry.createEvaluator()
-    const text = '@会话一 收尾 @会话一， @会话 @未知'
-    const nodes = evaluate({ text, facts: { sessionLabels: ['会话', '会话一', '会话一'] } })
+    const text = '@Session一 收尾 @Session一， @Session @Unknown'
+    const nodes = evaluate({ text, facts: { sessionLabels: ['Session', 'Session一', 'Session一'] } })
     expect(nodes.filter(node => node.id === 'session').map(node => ({ raw: text.slice(node.start, node.end), data: node.data })))
       .toEqual([
-        { raw: '@会话一', data: { label: '会话一' } }, { raw: '@会话一', data: { label: '会话一' } },
-        { raw: '@会话', data: { label: '会话' } },
+        { raw: '@Session一', data: { label: 'Session一' } }, { raw: '@Session一', data: { label: 'Session一' } },
+        { raw: '@Session', data: { label: 'Session' } },
       ])
     assertCoverage(text, nodes)
-    expect(evaluate({ text: '@会话', facts: {} })).toEqual([plain('@会话')])
+    expect(evaluate({ text: '@Session', facts: {} })).toEqual([plain('@Session')])
   })
 
   it('prefers complete wire syntax over an overlapping supplied label', async () => {
     const { sessionReferenceRule } = await import('../src/client/user-text/session-reference-rule.ts')
     const { registry } = setup()
     registry.register(sessionReferenceRule)
-    const text = '@[a](dsh-session:x)'
+    const text = '@[a](kmv-session:x)'
     expect(registry.createEvaluator()({ text, facts: { sessionLabels: ['[a]'] } })).toEqual([
       { id: 'session', start: 0, end: text.length, data: { label: 'a' } },
     ])

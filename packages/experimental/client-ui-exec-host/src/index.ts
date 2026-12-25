@@ -4,18 +4,18 @@
  * of a directory on a host, which the workspace registry adopts as a workspace. Each top-level Session of such a
  * workspace may use that host alone and runs its tool calls in that directory: the plugin records both through
  * `ctx.execHostPolicy` when the Session's Agent is created.
- * @module @deepseek-ai/dsh-client-ui-exec-host
+ * @module @komova/kmv-client-ui-exec-host
  */
 
 import { posix, resolve, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, SessionStartSource } from '@deepseek-ai/dsh-agent'
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { ExecHostFiles } from '@deepseek-ai/dsh-fs-exec-host'
-import type { AllowedHost } from '@deepseek-ai/dsh-exec-host-policy'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import type { Agent, SessionStartSource } from '@komova/kmv-agent'
+import type { ExecHostRegistry } from '@komova/kmv-exec-host'
+import { KomovaError } from '@komova/kmv-error'
+import { ExecHostFiles } from '@komova/kmv-fs-exec-host'
+import type { AllowedHost } from '@komova/kmv-exec-host-policy'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import z from '@komova/schemastery'
 import type {
   ExecHostOptionConnectProgress, ExecHostOptionDirectory, ExecHostOptionHost, ExecHostOptionListing,
   ExecHostOptionUnavailableReason, ExecHostOptionWorkspace,
@@ -26,7 +26,7 @@ export type * from './types.ts'
 export { ExecHostWorkspaceError } from './workspaces.ts'
 export type { ExecHostWorkspaceErrorCode } from './workspaces.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Host half of remote workspaces; present while this bundle is enabled. */
     execHostOption: ExecHostOptionService
@@ -37,7 +37,7 @@ declare module '@deepseek-ai/cordis' {
 export interface Config {
   /**
    * Directory that holds the local directory of each workspace of a folder on an execution host, and the record of
-   * the host and folder it stands for. The bundle sets it to a directory of the Harness home.
+   * the host and folder it stands for. The bundle sets it to a directory of the Komova home.
    */
   workspaces: string
 }
@@ -64,7 +64,7 @@ function unavailableFailure(host: string, error: unknown): RemoteError<'execHost
   const seen = new Set<Error>()
   for (let cause = error; cause instanceof Error && !seen.has(cause); cause = cause.cause) {
     seen.add(cause)
-    const reason = cause instanceof HarnessError ? UNAVAILABLE_REASONS.get(cause.code) : undefined
+    const reason = cause instanceof KomovaError ? UNAVAILABLE_REASONS.get(cause.code) : undefined
     if (reason !== undefined) {
       return new RemoteError('execHostOption/unavailable', messageOf(error), { host, reason }, { cause: error })
     }
@@ -124,7 +124,7 @@ function parentPath(path: string): string | null {
  * @returns the coded failure to report.
  */
 function readFailure(host: string, path: string, error: unknown): RemoteError {
-  const code = error instanceof HarnessError ? error.code : undefined
+  const code = error instanceof KomovaError ? error.code : undefined
   if (code === 'FS_NOT_FOUND' || code === 'FS_NOT_DIRECTORY') {
     return new RemoteError('execHostOption/not-a-directory', messageOf(error), { path, parent: parentPath(path) }, { cause: error })
   }

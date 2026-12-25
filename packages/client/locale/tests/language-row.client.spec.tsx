@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@komova/kmv-client-test-runtime'
+import type { GlobalStandardProps } from '@komova/kmv-client-ui-slots/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { WorkspaceSnapshot } from '@komova/kmv-api-workspace-controller/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { allowAllAccess, bindSnapshotSelector } from '@komova/kmv-client-test-runtime'
 import { LanguageRow } from '../src/client/LanguageRow.tsx'
 import type { LanguageRowComponentProps } from '../src/client/LanguageRow.tsx'
 import { createLanguageRowStore } from '../src/client/settings-store.ts'
@@ -17,7 +17,7 @@ const usePanelInfo: GlobalStandardProps['usePanelInfo'] = selector => selector({
 
 afterEach(cleanup)
 
-const OPTIONS = [{ id: 'zh', label: '中文' }, { id: 'en', label: 'English' }]
+const OPTIONS = [{ id: 'ja', label: '日本語' }, { id: 'en', label: 'English' }]
 
 function emptySessions() {
   const store = createSnapshotStore<SessionListState>(
@@ -35,10 +35,10 @@ type AttentionSnapshot = Parameters<Parameters<LanguageRowComponentProps['useSes
 const noAttention: AttentionSnapshot = new Map()
 const useSessionStatus: LanguageRowComponentProps['useSessionStatus'] = selector => selector(noAttention)
 
-function mount(active = 'en') {
+function mount(active = 'en', options = OPTIONS) {
   // Real store instance — the sanctioned zero-machinery path for tests.
   const store = createLanguageRowStore().create()
-  store.actions.sync(active, OPTIONS, 0)
+  store.actions.sync(active, options, 0)
   const setLocale = vi.fn()
   const props: LanguageRowComponentProps = {
     useSessions: emptySessions(),
@@ -58,6 +58,11 @@ function mount(active = 'en') {
 }
 
 describe('LanguageRow', () => {
+  it('hides while there is only one language', () => {
+    mount('en', [{ id: 'en', label: 'English' }])
+    expect(screen.queryByText('Language')).toBeNull()
+  })
+
   it('shows the title and the active locale label on the selector pill', () => {
     mount('en')
     expect(screen.getByText('Language')).toBeDefined()
@@ -70,25 +75,25 @@ describe('LanguageRow', () => {
     const trigger = screen.getByRole('button', { name: /English/ })
     fireEvent.click(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    fireEvent.click(screen.getByRole('menuitem', { name: '中文' }))
-    expect(b.setLocale).toHaveBeenCalledWith('zh')
+    fireEvent.click(screen.getByRole('menuitem', { name: '日本語' }))
+    expect(b.setLocale).toHaveBeenCalledWith('ja')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(screen.queryByRole('menuitem', { name: '中文' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: '日本語' })).toBeNull()
   })
 
   it('closes on outside pointerdown without selecting', () => {
     const b = mount('en')
     fireEvent.click(screen.getByRole('button', { name: /English/ }))
-    expect(screen.getByRole('menuitem', { name: '中文' })).toBeDefined()
+    expect(screen.getByRole('menuitem', { name: '日本語' })).toBeDefined()
     fireEvent.pointerDown(document.body)
-    expect(screen.queryByRole('menuitem', { name: '中文' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: '日本語' })).toBeNull()
     expect(b.setLocale).not.toHaveBeenCalled()
   })
 
   it('follows store changes; an unknown active id falls back to the id itself', () => {
     const b = mount('en')
-    act(() => { b.store.actions.sync('zh', OPTIONS, 1) })
-    expect(screen.getByRole('button', { name: /中文/ })).toBeDefined()
+    act(() => { b.store.actions.sync('ja', OPTIONS, 1) })
+    expect(screen.getByRole('button', { name: /日本語/ })).toBeDefined()
     act(() => { b.store.actions.sync('fr', OPTIONS, 2) })
     expect(screen.getByRole('button', { name: /fr/ })).toBeDefined()
   })

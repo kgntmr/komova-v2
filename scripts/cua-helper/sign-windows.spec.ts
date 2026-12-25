@@ -10,10 +10,10 @@ const directory = resolve(import.meta.dirname, '../../dist/cua-helper-win-x64')
 const desktop = resolve(import.meta.dirname, '../../apps/desktop')
 const fixture = vi.hoisted(() => ({
   environment: {
-    DSH_DESKTOP_WINDOWS_CER_FILE: '',
-    DSH_DESKTOP_WINDOWS_SIGNTOOL: 'fixture-signtool.exe',
-    DSH_DESKTOP_WINDOWS_KEY_CONTAINER: 'fixture-container',
-    DSH_DESKTOP_WINDOWS_TOKEN_PIN: 'fixture-pin',
+    KMV_DESKTOP_WINDOWS_CER_FILE: '',
+    KMV_DESKTOP_WINDOWS_SIGNTOOL: 'fixture-signtool.exe',
+    KMV_DESKTOP_WINDOWS_KEY_CONTAINER: 'fixture-container',
+    KMV_DESKTOP_WINDOWS_TOKEN_PIN: 'fixture-pin',
   },
   stage: vi.fn(async (_options: { stage: string; record: (event: object) => void }, action: () => Promise<void>) => action()),
   createSigner: vi.fn(), tokenSigner: vi.fn(), signCode: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock('../release/process.ts', () => ({ isEntry: () => true }))
 vi.mock('../../apps/desktop/scripts/desktop-package-environment.mjs', () => ({
   loadDesktopPackageEnvironment: (platform: string, env: NodeJS.ProcessEnv) => {
     expect(platform).toBe('win32')
-    expect(env.DSH_PACKAGING_PRESET).toBe('production')
+    expect(env.KMV_PACKAGING_PRESET).toBe('production')
     return fixture.environment
   },
 }))
@@ -52,16 +52,16 @@ it.each(['valid', 'preflight', 'signing', 'signing and journal', 'untrusted', 'w
     const thumbprint = new X509Certificate(certificate).fingerprint.replaceAll(':', '')
     const certificateFile = join(root, 'fixture.cer')
     writeFileSync(certificateFile, certificate)
-    fixture.environment.DSH_DESKTOP_WINDOWS_CER_FILE = outcome === 'no certificate' ? '' : certificateFile
+    fixture.environment.KMV_DESKTOP_WINDOWS_CER_FILE = outcome === 'no certificate' ? '' : certificateFile
     fixture.createSigner.mockReturnValue(fixture.tokenSigner)
     if (outcome === 'preflight') fixture.preflight.mockRejectedValueOnce(new Error('preflight failed'))
     const signingFailed = outcome === 'signing' || outcome === 'signing and journal'
     const inherited = signingFailed ? join(root, 'outer-run') : undefined
-    vi.stubEnv('DSH_DESKTOP_PACKAGING_RUN_DIR', inherited)
+    vi.stubEnv('KMV_DESKTOP_PACKAGING_RUN_DIR', inherited)
     onTestFinished(() => { vi.unstubAllEnvs() })
     let signingRunDirectory: string | undefined
     fixture.signCode.mockImplementation(async () => {
-      signingRunDirectory = process.env.DSH_DESKTOP_PACKAGING_RUN_DIR
+      signingRunDirectory = process.env.KMV_DESKTOP_PACKAGING_RUN_DIR
       if (signingFailed) throw new Error('signing failed fixture-pin fixture-container')
     })
     if (outcome === 'signing and journal') fixture.finish.mockImplementationOnce(() => { throw new Error('result.json write failed') })
@@ -80,7 +80,7 @@ it.each(['valid', 'preflight', 'signing', 'signing and journal', 'untrusted', 'w
     else if (outcome === 'signing and journal') await expect(signing).rejects.toThrow('result.json write failed')
     else await expect(signing).rejects.toThrow('Windows CUA signing failed')
     expect(fixture.finish).toHaveBeenCalledExactlyOnceWith(outcome === 'valid')
-    expect(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR).toBe(inherited)
+    expect(process.env.KMV_DESKTOP_PACKAGING_RUN_DIR).toBe(inherited)
     expect(fixture.stage.mock.calls.map(([options]) => options.stage)).toEqual(['cua-helper-win-x64'])
     expect(fixture.stage).toHaveBeenCalledBefore(fixture.preflight)
     expect(fixture.preflight).toHaveBeenCalledExactlyOnceWith('preflight:windows-signing', process.execPath,
@@ -105,7 +105,7 @@ it.each(['valid', 'preflight', 'signing', 'signing and journal', 'untrusted', 'w
       expect(stderr.mock.calls.flat().join('')).toContain('signing failed [REDACTED] [REDACTED]')
     }
     if (outcome === 'valid') {
-      expect(fixture.inspect).toHaveBeenCalledExactlyOnceWith(join(directory, 'dsh-cua-windows.exe'))
+      expect(fixture.inspect).toHaveBeenCalledExactlyOnceWith(join(directory, 'kmv-cua-windows.exe'))
       expect(fixture.signCode).toHaveBeenCalledBefore(fixture.inspect)
       expect(fixture.record).toHaveBeenCalledOnce()
     } else expect(fixture.record).not.toHaveBeenCalled()
@@ -119,8 +119,8 @@ it('holds the signing lock until the supervisor terminates a stalled preflight',
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
   onTestFinished(() => { stderr.mockRestore() })
-  fixture.environment.DSH_DESKTOP_WINDOWS_CER_FILE = join(root, 'fixture.cer')
-  writeFileSync(fixture.environment.DSH_DESKTOP_WINDOWS_CER_FILE, rootCertificates[0]!)
+  fixture.environment.KMV_DESKTOP_WINDOWS_CER_FILE = join(root, 'fixture.cer')
+  writeFileSync(fixture.environment.KMV_DESKTOP_WINDOWS_CER_FILE, rootCertificates[0]!)
   const { createPackagingRun } = await vi.importActual<typeof import('../../apps/desktop/scripts/packaging-run.mjs')>(
     '../../apps/desktop/scripts/packaging-run.mjs')
   const supervisor = createPackagingRun(root, {})

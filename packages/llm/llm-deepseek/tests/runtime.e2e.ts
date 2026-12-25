@@ -1,21 +1,21 @@
-import * as Protocol from '@deepseek-ai/dsh-llm-deepseek'
+import * as Protocol from '@komova/kmv-llm-deepseek'
 import { readFileSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId, createMessage, createSystemMessage } from '@deepseek-ai/dsh-llm'
-import type { Message, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId, ImageVariantId } from '@deepseek-ai/dsh-attachment/types'
-import LocalAttachments from '@deepseek-ai/dsh-attachment-local'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId, createMessage, createSystemMessage } from '@komova/kmv-llm'
+import type { Message, ToolSchema } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import AttachmentStore from '@komova/kmv-attachment'
+import type { AttachmentId, ImageVariantId } from '@komova/kmv-attachment/types'
+import LocalAttachments from '@komova/kmv-attachment-local'
 import type {
   ImageAttachmentLimits,
   ImageAttachmentRef,
@@ -23,17 +23,17 @@ import type {
   RequestImageAttachment,
   SaveImageAttachment,
   StoredImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
-import { LocalCredentialProvider } from '@deepseek-ai/dsh-credentials-local'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as PluginPackageInventoryDeepSeek from '@deepseek-ai/dsh-plugin-package-inventory-deepseek'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import type { Options as Config } from '@deepseek-ai/dsh-llm-deepseek'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-attachment'
+import { LocalCredentialProvider } from '@komova/kmv-credentials-local'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
+import * as PluginPackageInventoryDeepSeek from '@komova/kmv-plugin-package-inventory-deepseek'
+import * as SessionLogDeepSeek from '@komova/kmv-session-log-deepseek'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import type { Options as Config } from '@komova/kmv-llm-deepseek'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import type { WireRequest } from '../src/wire-types.ts'
 import { assemble, type AssembledResult } from './assemble.ts'
 
@@ -108,16 +108,16 @@ class E2eAttachmentStore extends AttachmentStore {
 }
 
 beforeEach(async () => {
-  identityHome = await mkdtemp(join(tmpdir(), 'dsh-e2e-user-id-'))
-  vi.stubEnv('DSH_HOME', identityHome)
+  identityHome = await mkdtemp(join(tmpdir(), 'kmv-e2e-user-id-'))
+  vi.stubEnv('KMV_HOME', identityHome)
 })
 
-async function harness(model: string, config: Partial<Config> = {}) {
+async function komova(model: string, config: Partial<Config> = {}) {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(E2eAttachmentStore)
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(LlmDeepSeek, {
     baseURL: Protocol.PUBLIC_BASE_URL,
     ...model === VISION ? { models: [{ id: VISION, inputModalities: ['text', 'image'] }] } : {},
@@ -163,7 +163,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
     contexts.push(ctx)
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(LocalAttachments)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: Protocol.PUBLIC_BASE_URL, maxTokens: 4096 })
     const model = 'deepseek-flash'
     await expect(ctx.llm.resolveModelInfo('deepseek-official', model)).resolves.toMatchObject({
@@ -192,7 +192,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
     const key = process.env.DEEPSEEK_API_KEY
     if (key === undefined) throw new Error('e2e ran without DEEPSEEK_API_KEY')
     const baseURL = Protocol.PUBLIC_BASE_URL
-    const ctx = await harness(VISION, { baseURL })
+    const ctx = await komova(VISION, { baseURL })
     await ctx.plugin(E2eAttachmentStore)
     const attachments = ctx.attachments as E2eAttachmentStore
     let uploadedFile: Protocol.DeepSeekFileIdType | undefined
@@ -245,7 +245,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
     await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
     await ctx.plugin(SessionLogDeepSeek, { enabled: true })
     await ctx.plugin(PluginPackageInventoryDeepSeek)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(LlmDeepSeek, { baseURL: Protocol.PUBLIC_BASE_URL, thinking: 'disabled' })
     const parent = await createLiveSession(ctx, { id: brandString<SessionId>('real-subagent-header-parent') })
     const session = await createLiveSession(ctx, {
@@ -268,7 +268,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
   it('serves a real request with the key held only by a credentials-local document', async () => {
     const key = process.env.DEEPSEEK_API_KEY
     if (key === undefined) throw new Error('e2e ran without DEEPSEEK_API_KEY')
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-e2e-credentials-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-e2e-credentials-'))
     try {
       // JSON.stringify quotes the value: YAML is a JSON superset, so a real
       // key survives whatever characters it happens to carry.
@@ -280,7 +280,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
       contexts.push(ctx)
       await ctx.plugin(LlmRuntime)
       await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(LlmDeepSeek, { baseURL: Protocol.PUBLIC_BASE_URL })
 
       const result = await assemble(ctx, {
@@ -297,7 +297,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
   })
 
   it('flash dynamically switches from off to low', async () => {
-    const ctx = await harness(FLASH, { reasoningEffort: 'off' })
+    const ctx = await komova(FLASH, { reasoningEffort: 'off' })
     const withoutThinking = await assemble(ctx,{
       model: FLASH,
       messages: ask('Reply with exactly the word: pong'),
@@ -324,7 +324,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
   it(
     'flash + thinking enabled (effort max): tool-call round trip with reasoning passback',
     async () => {
-      const ctx = await harness(FLASH, { thinking: 'enabled' })
+      const ctx = await komova(FLASH, { thinking: 'enabled' })
 
       // Turn 1: the model must call the tool (and think before it).
       const first = await assemble(ctx,{
@@ -375,7 +375,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
     'an in-history model follows a mid-history system message and keeps the cached prefix',
     async () => {
       const model = IN_HISTORY_MODEL as string
-      const ctx = await harness(model, {
+      const ctx = await komova(model, {
         thinking: 'disabled',
         models: [{ id: model, systemPromptUpdate: 'in-history' }],
       })
@@ -461,7 +461,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-deepseek e2e (real API)', ()
   )
 
   it('streams raw chunks in protocol order', async () => {
-    const ctx = await harness(FLASH, { thinking: 'disabled' })
+    const ctx = await komova(FLASH, { thinking: 'disabled' })
     const kinds: string[] = []
     for await (const chunk of ctx.llm.stream({
       provider: 'deepseek-official',

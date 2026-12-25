@@ -3,19 +3,19 @@
  * search and invalidates its result. Preserve separate scroll positions for the tree and search results.
  * @see [Search](../../README.md#search)
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ClientRemote, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SidebarRightTabNavigation } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { relativeDirectoryUnder, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { Context } from '@komova/cordis'
+import type { ClientRemote, RemoteResult } from '@komova/kmv-api-remotes/client'
+import { createSnapshotStore, type SnapshotStore } from '@komova/kmv-client-store'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import type { SidebarRightTabNavigation } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { HostObservable } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { relativeDirectoryUnder, sessionFileAddress } from '@komova/kmv-util-workspace-path'
 import {
   childPath, locateFile, relativeFileOf, type DirLevel, type FilesSearchResult, type FilesStoreInstance,
 } from './store.ts'
-import type { WorkspaceFileWatchFrame } from '@deepseek-ai/dsh-api-workspace-files/types'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import type { WorkspaceFileWatchFrame } from '@komova/kmv-api-workspace-files/types'
+import { RemoteError, remoteErrorOf } from '@komova/kmv-typert-protocol'
 import { DirectoryNode } from './directory-node.ts'
 import { FILL_BELOW, FULLSCREEN_QUERY } from './navigator-layout.ts'
 import type { WorkspaceSearchPreferenceBook } from './search-preferences.ts'

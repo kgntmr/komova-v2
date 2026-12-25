@@ -1,10 +1,10 @@
-/** Registration, credential order and availability through `ctx.deepseekAuth`, failure classes, and disposal. */
-import { Context } from '@deepseek-ai/cordis'
-import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { DeepSeekAccount } from '@deepseek-ai/dsh-deepseek-account'
-import TextToSpeech, { SpeechSynthesisError } from '@deepseek-ai/dsh-text-to-speech'
-import type { SynthesisAvailability, SynthesisProviderId } from '@deepseek-ai/dsh-text-to-speech/types'
+/** Registration, credential order and availability through `ctx.komovaAuth`, failure classes, and disposal. */
+import { Context } from '@komova/cordis'
+import { credentialKey, credentialRef } from '@komova/kmv-credentials'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import type { KomovaAccount } from '@komova/kmv-komova-account'
+import TextToSpeech, { SpeechSynthesisError } from '@komova/kmv-text-to-speech'
+import type { SynthesisAvailability, SynthesisProviderId } from '@komova/kmv-text-to-speech/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as Provider from '../src/index.ts'
 import { audio, cut, failed, serviceDouble, silent, stalled } from './service-double.ts'
@@ -27,7 +27,7 @@ function account(signedIn: boolean) {
     },
   }
   return {
-    service: service as Partial<DeepSeekAccount> as DeepSeekAccount, rejected,
+    service: service as Partial<KomovaAccount> as KomovaAccount, rejected,
     signIn: () => { current = true },
     signOut: () => { current = false; revoked.abort(); revoked = new AbortController() },
   }
@@ -45,11 +45,13 @@ async function rejection(pending: Promise<unknown>): Promise<SpeechSynthesisErro
 interface Setup {
   /** Deployment both kinds are connected to. */
   readonly baseURL: string
-  readonly account?: DeepSeekAccount
+  readonly account?: KomovaAccount
   /** Stored API keys by reference. */
   readonly stored?: Record<string, string>
   /** Settings of the connected account route; a throw marks the kind unresolved. */
   readonly accountConnection?: () => { baseURL: string }
+  /** Settings of the connected API key route; a throw marks the kind unresolved. */
+  readonly keyConnection?: Parameters<KomovaAuth['connect']>[2]
   /** Credential store failure on every read. */
   readonly storeFailure?: Error
   readonly config?: Partial<Provider.Config>
@@ -65,10 +67,10 @@ async function host(setup: Setup) {
     resolve: (ref: string) => read(stored.has(ref) ? { value: stored.get(ref) } : undefined),
     describe: (ref: string) => read({ configured: (stored.get(ref)?.length ?? 0) > 0 }),
   } as never)
-  if (setup.account !== undefined) ctx.provide('deepseekAccount', setup.account)
-  await ctx.plugin(DeepSeekAuth)
-  ctx.deepseekAuth.connect('account', 'deepseek-account', setup.accountConnection ?? (() => ({ baseURL: setup.baseURL })))
-  ctx.deepseekAuth.connect('api-key', 'deepseek-official', () => ({ baseURL: setup.baseURL, reference: KEY }))
+  if (setup.account !== undefined) ctx.provide('komovaAccount', setup.account)
+  await ctx.plugin(KomovaAuth)
+  ctx.komovaAuth.connect('account', 'komova-account', setup.accountConnection ?? (() => ({ baseURL: setup.baseURL })))
+  ctx.komovaAuth.connect('api-key', 'deepseek-official', setup.keyConnection ?? (() => ({ baseURL: setup.baseURL, reference: KEY })))
   const fiber = ctx.plugin(Provider, setup.config ?? {})
   await fiber
   const tts = ctx.get('textToSpeech')!
@@ -132,10 +134,10 @@ it('waits for a credential without contacting the service and follows credential
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'ready' }) })
   stored.delete(KEY)
   ctx.provide('unrelated', {})
-  ctx.provide('deepseekAccount', user.service)
+  ctx.provide('komovaAccount', user.service)
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'unavailable', reason: 'sign-in-required' }) })
   user.signIn()
-  ctx.emit('credentials/record-updated', credentialKey('deepseek-account-platform', 'default'))
+  ctx.emit('credentials/record-updated', credentialKey('komova-account-platform', 'default'))
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'ready' }) })
   expect(requests).toHaveLength(0)
 })
@@ -146,15 +148,24 @@ it('stops at an account deployment whose settings do not resolve', async () => {
   const { ctx, state, spoken } = await host({ baseURL, account: account(true).service, stored: { [KEY]: 'sk-key' },
     accountConnection: () => { throw failure } })
   await vi.waitFor(() => {
-    expect(state()).toEqual({ phase: 'failed', message: 'The DeepSeek account connection does not resolve: bad account settings' })
+    expect(state()).toEqual({ phase: 'failed', message: 'The Komova account connection does not resolve: bad account settings' })
   })
   const unresolved = await rejection(spoken())
   expect([unresolved.code, unresolved.message])
-    .toEqual(['service-error', 'The DeepSeek account connection does not resolve: bad account settings'])
+    .toEqual(['service-error', 'The Komova account connection does not resolve: bad account settings'])
   failure = 'settings offline'
   ctx.emit('credentials/reference-updated', KEY)
-  const offline = 'The DeepSeek account connection does not resolve: settings offline'
+  const offline = 'The Komova account connection does not resolve: settings offline'
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'failed', message: offline }) })
+  expect(requests).toHaveLength(0)
+})
+
+it('names DeepSeek when the settings of its API key do not resolve', async () => {
+  const { baseURL, requests } = await serviceDouble(audio(pcm(1, 1)))
+  const { state, spoken } = await host({ baseURL, keyConnection: () => { throw new Error('bad key settings') } })
+  const message = 'The DeepSeek api-key connection does not resolve: bad key settings'
+  await vi.waitFor(() => { expect(state()).toEqual({ phase: 'failed', message }) })
+  expect((await rejection(spoken())).message).toBe(message)
   expect(requests).toHaveLength(0)
 })
 
@@ -174,12 +185,12 @@ it('reports an unusable API key and a credential store failure', async () => {
 
 it('invalidates a rejected account sign-in and reports a rejected API key', async () => {
   const errors = quietErrors()
-  const { baseURL, endpoint } = await serviceDouble(failed(401, 'Authentication Fails (invalid dsh token)'))
+  const { baseURL, endpoint } = await serviceDouble(failed(401, 'Authentication Fails (invalid kmv token)'))
   const user = account(true)
   const signedIn = await host({ baseURL, account: user.service })
   await vi.waitFor(() => { expect(signedIn.state()).toEqual({ phase: 'ready' }) })
   const expired = await rejection(signedIn.spoken())
-  expect([expired.code, expired.message]).toEqual(['sign-in-required', 'The DeepSeek account sign-in was rejected (HTTP 401)'])
+  expect([expired.code, expired.message]).toEqual(['sign-in-required', 'The Komova account sign-in was rejected (HTTP 401)'])
   expect(user.rejected).toEqual([endpoint])
   expect(errors).toHaveBeenCalledWith('[text-to-speech-deepseek]', '/v1/tools/tts rejected the account credential: HTTP 401')
   const keyed = await host({ baseURL, stored: { [KEY]: 'sk-wrong' } })
@@ -253,7 +264,7 @@ it('ends the request when the caller cancels, when the consumer stops early, and
   await signedOut.next()
   const interrupted = rejection(signedOut.next())
   user.signOut()
-  expect(await interrupted).toMatchObject({ code: 'sign-in-required', message: 'The DeepSeek account signed out during synthesis' })
+  expect(await interrupted).toMatchObject({ code: 'sign-in-required', message: 'The Komova account signed out during synthesis' })
   user.signIn()
   const mute = await serviceDouble(silent)
   const before = await host({ baseURL: mute.baseURL, account: user.service })

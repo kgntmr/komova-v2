@@ -3,18 +3,18 @@
  * Each step that admits user input adds one durable, source-attributed line
  * with the date, weekday, platform, and language.
  *
- * @module @deepseek-ai/dsh-latest-reminder
+ * @module @komova/kmv-latest-reminder
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, UserMessage } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { PreStepDecision } from '@komova/kmv-agent'
+import { createUserMessage, KomovaError } from '@komova/kmv-llm'
+import type { ContextFormed, UserMessage } from '@komova/kmv-llm'
 import { REMINDER_LANGUAGES, reminderLanguage, renderReminder } from './reminder.ts'
 import type { ReminderLanguage } from './reminder.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     /**
      * One reminder line appended behind the user input it describes.
@@ -67,7 +67,7 @@ function reminderMessage(text: string): UserMessage {
  * reminder behind them; tool-result steps and steps without such a message receive none.
  * @param ctx - plugin context; the listener is disposed with it.
  * @param config - reminder language and fallback zone.
- * @throws a `HarnessError` with code `LATEST_REMINDER_INVALID_CONFIG` when the configured zone is not an IANA zone the platform accepts.
+ * @throws a `KomovaError` with code `LATEST_REMINDER_INVALID_CONFIG` when the configured zone is not an IANA zone the platform accepts.
  */
 export function apply(ctx: Context, config: Config): void {
   const host = new Intl.DateTimeFormat().resolvedOptions()
@@ -76,7 +76,7 @@ export function apply(ctx: Context, config: Config): void {
   try {
     renderReminder(0, fallbackTimeZone, language)
   } catch (error: unknown) {
-    throw new HarnessError(
+    throw new KomovaError(
       `latest-reminder: invalid IANA timeZone ${JSON.stringify(fallbackTimeZone)}`,
       'LATEST_REMINDER_INVALID_CONFIG',
       { cause: error },

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness.models import CommandExecution
-from deepseek_harness import RunResult
-from deepseek_harness.errors import JsonRpcError
+from komova.models import CommandExecution
+from komova import RunResult
+from komova.errors import JsonRpcError
 from test_commands_runtime import (
     _Completion, _SESSION_ID, _WAIT_SECONDS, _command_pair, _native_result, _of_type,
     _read_events, _request_texts, _runtime, _wait_activity,
@@ -65,7 +65,7 @@ def test_plan_image_reaches_the_model_and_persists_as_a_reference(
     text = {"type": "text", "text": line}
     content = [picture, text] if image_first else [text, picture]
     with _runtime(tmp_path, [_Completion("IMAGE_PLAN_READY")], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         execution = runtime.call(session.run, content)
         assert isinstance(execution, RunResult)
         assert execution.finish_reason == "completed" and execution.final_response == "IMAGE_PLAN_READY"
@@ -91,7 +91,7 @@ def test_plan_image_reaches_the_model_and_persists_as_a_reference(
 def test_plan_off_compact_and_permission_reject_images_without_applying_the_command(tmp_path: Path) -> None:
     picture = _image()
     with _runtime(tmp_path, [], model=_IMAGE_MODEL, initial_permission="workspace-write") as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         _command(runtime, session, "/plan")
         executions = []
         for line in ["/plan off", "/compact", "/permission danger-full-access"]:
@@ -122,11 +122,11 @@ def test_goal_create_and_edit_images_reach_following_requests_as_durable_referen
     first = _Completion("ORIGINAL_GOAL_IMAGE", blocked=True)
     second = _Completion("REVISED_GOAL_IMAGE", blocked=True)
     with _runtime(tmp_path, [first, second], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        created = runtime.call(runtime.harness.client._query, session.id, [original, {"type": "text", "text": "/goal Inspect the original picture."}])
+        session = runtime.komova.start_session(_SESSION_ID)
+        created = runtime.call(runtime.komova.client._query, session.id, [original, {"type": "text", "text": "/goal Inspect the original picture."}])
         assert isinstance(created, CommandExecution) and created.result.kind == "success"
         assert first.entered.wait(_WAIT_SECONDS), runtime.model.failures
-        edited = runtime.call(runtime.harness.client._query, session.id, [revised, {"type": "text", "text": "/goal edit Inspect the revised picture."}])
+        edited = runtime.call(runtime.komova.client._query, session.id, [revised, {"type": "text", "text": "/goal edit Inspect the revised picture."}])
         assert isinstance(edited, CommandExecution) and edited.result.kind == "success"
         _command(runtime, session, "/goal clear")
         assert not first.release.is_set()
@@ -159,11 +159,11 @@ def test_cleared_goal_waits_for_its_image_input_queued_during_compaction(tmp_pat
     summary = _Completion("Retain the earlier task.", blocked=True)
     reply = _Completion("REFERENCE_INPUT_REPLY", blocked=True)
     with _runtime(tmp_path, [_Completion("EARLIER_REPLY"), summary, reply], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         runtime.call(session.run, "Retain this earlier task. " * 256)
         compacting = runtime.workers.submit(session.run, "/compact")
         assert summary.entered.wait(_WAIT_SECONDS), runtime.model.failures
-        with runtime.harness.client.subscribe_session_notifications(session.id) as notices:
+        with runtime.komova.client.subscribe_session_notifications(session.id) as notices:
             running = runtime.workers.submit(session.run, [
                 {"type": "text", "text": "/goal Inspect the reference."}, picture,
             ])
@@ -186,8 +186,8 @@ def test_cleared_goal_waits_for_its_image_input_queued_during_compaction(tmp_pat
 def test_goal_controls_with_images_leave_the_active_request_and_goal_unchanged(tmp_path: Path) -> None:
     first = _Completion("CURRENT_GOAL_REQUEST_FINISHED", blocked=True)
     with _runtime(tmp_path, [first], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        with runtime.harness.client.subscribe_session_notifications(session.id) as notices:
+        session = runtime.komova.start_session(_SESSION_ID)
+        with runtime.komova.client.subscribe_session_notifications(session.id) as notices:
             _command(runtime, session, "/goal Keep the current goal.")
             assert first.entered.wait(_WAIT_SECONDS), runtime.model.failures
             rejected = []
@@ -217,7 +217,7 @@ def test_prompt_images_queue_during_an_active_turn(tmp_path: Path, image_first: 
     content = [picture, text] if image_first else [text, picture]
     first = _Completion("BEFORE_IMAGE", blocked=True)
     with _runtime(tmp_path, [first, _Completion("IMAGE_RECEIVED")], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         running = runtime.workers.submit(session.run, "Start without an image.")
         assert first.entered.wait(_WAIT_SECONDS), runtime.model.failures
         accepted = threading.Event()
@@ -249,7 +249,7 @@ def test_prompt_images_queue_during_an_active_turn(tmp_path: Path, image_first: 
 def test_top_level_run_accepts_an_image_without_text(tmp_path: Path) -> None:
     picture = _image()
     with _runtime(tmp_path, [_Completion("IMAGE_ONLY_REPLY")], model=_IMAGE_MODEL) as runtime:
-        result = runtime.call(runtime.harness.run, [picture], session_id=_SESSION_ID)
+        result = runtime.call(runtime.komova.run, [picture], session_id=_SESSION_ID)
         assert isinstance(result, RunResult) and result.final_response == "IMAGE_ONLY_REPLY"
         [request] = runtime.model.captured()
         _assert_request_images(request, picture)
@@ -261,7 +261,7 @@ def test_top_level_run_accepts_an_image_without_text(tmp_path: Path) -> None:
 def test_invalid_image_batch_cannot_enter_plan_mode_or_deliver_a_partial_prompt(tmp_path: Path) -> None:
     images = [_image(), _image("invalid.png", "not canonical base64")]
     with _runtime(tmp_path, [], model=_IMAGE_MODEL) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
+        session = runtime.komova.start_session(_SESSION_ID)
         with pytest.raises(JsonRpcError) as ambiguous:
             runtime.call(session.run, [
                 {"type": "text", "text": "/plan off"}, _image(),

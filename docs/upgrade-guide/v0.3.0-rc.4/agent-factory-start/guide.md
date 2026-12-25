@@ -9,9 +9,9 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The published `@deepseek-ai/dsh-agent` package replaces the factory methods `createAgent`, `createFromData` and `resume` with `AgentFactory.start(ownerCtx, request)`. The registry still exposes three methods returning caller-owned `AgentHandle` objects. `ctx.agents.create()` accepts an omitted ID and starts an empty Session. `ctx.agents.createFromData(data)` accepts writable data for a new, imported or forked Session and announces `startup`. Only `ctx.agents.resume({ resumeSessionId })` reopens a persisted Session and announces `resume`.
+The published `@komova/kmv-agent` package replaces the factory methods `createAgent`, `createFromData` and `resume` with `AgentFactory.start(ownerCtx, request)`. The registry still exposes three methods returning caller-owned `AgentHandle` objects. `ctx.agents.create()` accepts an omitted ID and starts an empty Session. `ctx.agents.createFromData(data)` accepts writable data for a new, imported or forked Session and announces `startup`. Only `ctx.agents.resume({ resumeSessionId })` reopens a persisted Session and announces `resume`.
 
-Plugins passing a nonempty `seed`, a positive `inheritedEventCount`, `parentSource` or `meta.isSeeded: true` to `create` receive a `HarnessError` with code `AGENT_INVALID_OPTIONS` before factory startup. Passing `mode: 'restore'` to `createFromData` raises the same error after the registry attempts to close the data. An empty seed, zero inherited events, `meta.isSeeded: false` and the old `mode: 'create'` still work at runtime. Existing Session logs need no conversion.
+Plugins passing a nonempty `seed`, a positive `inheritedEventCount`, `parentSource` or `meta.isSeeded: true` to `create` receive a `KomovaError` with code `AGENT_INVALID_OPTIONS` before factory startup. Passing `mode: 'restore'` to `createFromData` raises the same error after the registry attempts to close the data. An empty seed, zero inherited events, `meta.isSeeded: false` and the old `mode: 'create'` still work at runtime. Existing Session logs need no conversion.
 
 If you cancel while `sessionData.create`, `fork` or `sessionData.open(id, { mode: 'write', signal })` is waiting for a writer, the data service stops waiting and closes any late writer. The same ID may still be in use until the writer closes. Committed history remains in storage.
 

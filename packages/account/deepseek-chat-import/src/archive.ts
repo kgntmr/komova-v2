@@ -6,7 +6,7 @@
  * archive is never held in memory.
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 import { fromFdPromise } from 'yauzl'
 import type { Entry, ZipFile } from 'yauzl'
 import type { DeepseekChatImportFailureReason } from './types.ts'
@@ -50,7 +50,7 @@ export interface ExportStreamHandler {
  * The upload cannot be imported as a whole. `code` is always `CHAT_IMPORT_FAILED`; `reason` is the category the import
  * routes send to the browser, which selects the user-facing explanation.
  */
-export class ExportSourceError extends HarnessError {
+export class ExportSourceError extends KomovaError {
   override readonly code: 'CHAT_IMPORT_FAILED'
 
   /**
@@ -72,7 +72,7 @@ export type ExportEntryErrorCode = 'CHAT_IMPORT_ENTRY_TOO_LARGE' | 'CHAT_IMPORT_
  * One entry cannot be read. The import skips the conversation or image of a corrupt entry, and rejects the export
  * when a too-large or corrupt entry is its manifest or index.
  */
-export class ExportEntryError extends HarnessError {
+export class ExportEntryError extends KomovaError {
   override readonly code: ExportEntryErrorCode
 
   /**

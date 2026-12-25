@@ -1,29 +1,29 @@
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import * as ModelSlot from '@deepseek-ai/dsh-auxiliary-model/slot'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import * as ModelSlot from '@komova/kmv-auxiliary-model/slot'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import LlmRuntime, { createUserMessage, isAgentLoopRequest, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@deepseek-ai/dsh-llm'
+import LlmRuntime, { createUserMessage, isAgentLoopRequest, LlmAdapter, type ReasoningEffortId, type ToolCallId } from '@komova/kmv-llm'
 import type {
   FinishReason,
   GenerateOptions,
   LlmResolvedModelInfo,
   StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
-import type { SessionTitleProviderRequest } from '@deepseek-ai/dsh-session-title'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+} from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { SessionTitleProviderId } from '@komova/kmv-session-title/types'
+import type { SessionTitleProviderRequest } from '@komova/kmv-session-title'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 import {
   bindSessionTitleModel,
   executeSessionTitleLlm,
   resolveSessionTitleLlmConfig,
   SESSION_TITLE_TIMEOUT_CODE,
-} from '@deepseek-ai/dsh-session-title-llm'
-import type { SessionTitleLlmConfig, SessionTitleLlmPreparedRequest } from '@deepseek-ai/dsh-session-title-llm'
+} from '@komova/kmv-session-title-llm'
+import type { SessionTitleLlmConfig, SessionTitleLlmPreparedRequest } from '@komova/kmv-session-title-llm'
 
 class RecordingAdapter extends LlmAdapter {
   readonly requests: GenerateOptions[] = []

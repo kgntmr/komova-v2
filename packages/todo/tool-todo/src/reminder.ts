@@ -1,13 +1,13 @@
 /**
  * Advisory reminders for unfinished session todo lists that remain unchanged across model steps.
- * Activated by `dsh-tool-todo` when `config.reminder.enabled` is true.
+ * Activated by `kmv-tool-todo` when `config.reminder.enabled` is true.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { z as zod } from 'zod'
-import type { PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-session-projection'
+import type { PreStepDecision } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-session-projection'
 import type { TodoItem } from './types.ts'
 
 /** Model-facing name of the Todo replacement tool. */

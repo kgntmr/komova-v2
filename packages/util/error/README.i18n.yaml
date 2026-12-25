@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/error/README.md
 /:
-  en: 765d60b0cc7f8cf1
-  zh: 66b731f7143ccc5c
-/deepseek-ai-dsh-error:
-  en: 78fc89983568c13f
-  zh: 12bb37d45b49562b
-/deepseek-ai-dsh-error/summary:
-  en: eefb4278f326243a
-  zh: 681e25fc7d65865e
-/deepseek-ai-dsh-error/table-of-contents:
+  en: e558737372ce8178
+  zh: f145bd09096fd10f
+/komova-kmv-error:
+  en: c99f9a625f0c7e25
+  zh: da727a7a69c7dbd9
+/komova-kmv-error/summary:
+  en: 50aef3d491784f73
+  zh: 79ff7042bcf3c005
+/komova-kmv-error/table-of-contents:
   en: c992e0cd2e7042d6
   zh: 2e8cd826664632d1
-/deepseek-ai-dsh-error/use-this-package:
-  en: c3c930cbbe640c9a
-  zh: e76158a660ecdd3e
-/deepseek-ai-dsh-error/understand-the-implementation:
+/komova-kmv-error/use-this-package:
+  en: add5e51727465612
+  zh: 110b1f2d60a62755
+/komova-kmv-error/understand-the-implementation:
   en: 42b15ac6321706aa
   zh: 4ed0861911abaf5d
-/deepseek-ai-dsh-error/understand-the-implementation/source-map:
-  en: a2e80abfe169f97f
-  zh: eb37e22c32f66add
-/deepseek-ai-dsh-error/understand-the-implementation/why-it-stays-dependency-free:
-  en: 60e0b148266a2d0c
-  zh: e04f91f402382fd0
-/deepseek-ai-dsh-error/further-exploration:
-  en: 530bc3a0690a4012
-  zh: 192682c5a8571dfe
-/deepseek-ai-dsh-error/dev-note:
+/komova-kmv-error/understand-the-implementation/source-map:
+  en: ded5abb4db04bfbc
+  zh: a283ace84371bde6
+/komova-kmv-error/understand-the-implementation/why-it-stays-dependency-free:
+  en: fc576e38af77dd8b
+  zh: 585107d10584767a
+/komova-kmv-error/further-exploration:
+  en: a008e06146c7458e
+  zh: 14fda466a96a998c
+/komova-kmv-error/dev-note:
   en: 5de1d6304e00c58f
   zh: 0087361e6f535488

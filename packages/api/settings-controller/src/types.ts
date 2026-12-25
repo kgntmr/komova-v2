@@ -1,16 +1,16 @@
 /**
  * Browser-safe failure vocabulary and model catalog values of the configuration
  * surfaces this package serves. The redacted views live with their seam in
- * `@deepseek-ai/dsh-settings/types`, whose Cordis event declarations already
+ * `@komova/kmv-settings/types`, whose Cordis event declarations already
  * register that file for the Client compilation face.
  *
- * @module @deepseek-ai/dsh-api-settings-controller/types
+ * @module @komova/kmv-api-settings-controller/types
  */
 
-import type { AuxiliarySlotDescriptor } from '@deepseek-ai/dsh-auxiliary-model/types'
-import type { LlmModelBadge } from '@deepseek-ai/dsh-llm/types'
+import type { AuxiliarySlotDescriptor } from '@komova/kmv-auxiliary-model/types'
+import type { LlmModelBadge } from '@komova/kmv-llm/types'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /**
      * Every seam refusal that is not a stale write: an unregistered or malformed

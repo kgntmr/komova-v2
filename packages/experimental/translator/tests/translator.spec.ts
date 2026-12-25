@@ -1,7 +1,7 @@
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { TimeoutReason } from '@deepseek-ai/dsh-timeout'
-import { boot } from '@deepseek-ai/dsh-app-boot'
+import { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { TimeoutReason } from '@komova/kmv-timeout'
+import { boot } from '@komova/kmv-app-boot'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { once } from 'node:events'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -58,7 +58,7 @@ const googlePayload = [[['你好', 'Hello', null, null], ['，世界。', 'world
 const bingPayload = [{ translations: [{ text: '你好，世界。', to: 'zh-Hans' }] }]
 
 describe('anonymous translator', () => {
-  it.each(['deepseek-account', 'deepseek-official'])('explains how to keep %s billing when migrating a profile', (provider) => {
+  it.each(['komova-account', 'deepseek-official'])('explains how to keep %s billing when migrating a profile', (provider) => {
     expect(Translator.Config['~standard'].validate({ provider })).toMatchObject({
       issues: [{
         path: ['provider'],
@@ -232,7 +232,7 @@ describe('anonymous translator', () => {
 
   it('boots a real Loader composition and translates through its configured provider', async () => {
     const { config, requests } = await fixture((_req, res) => { json(res, bingPayload) })
-    const root = await mkdtemp(join(tmpdir(), 'dsh-translator-composition-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-translator-composition-'))
     cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
     const source = await readFile(new URL('./fixtures/cordis.yml', import.meta.url), 'utf8')
     const path = join(root, 'cordis.yml')

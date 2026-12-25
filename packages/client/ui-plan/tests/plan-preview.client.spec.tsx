@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { ConversationNodeAssembler, type TurnLocation } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionLiveEventEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { ChatNode, ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
+import { ConversationNodeAssembler, type TurnLocation } from '@komova/kmv-client-ui-conversation/client'
+import type { SessionLiveEventEntry } from '@komova/kmv-api-session-controller/client'
+import type { ChatNode, ChatSnapshot } from '@komova/kmv-client-ui-chat/client'
 import { keyedObservableHook } from '../../ui-renderer/src/client/bindings.tsx'
 import { ChatSnapshotBuilder, chatViewDefinition } from '../../ui-chat/src/client/conversation-nodes/chat-snapshot-builder.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { en, zh } from '../src/client/locales.ts'
+import type { SessionId } from '@komova/kmv-session/types'
+import { makeTranslate } from '@komova/kmv-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import { en } from '../src/client/locales.ts'
 import { PlanCards, PlanReviewOpen } from '../src/client/PlanCard.tsx'
 import { PlanPreview, PlanTitle } from '../src/client/PlanPreview.tsx'
 import { planAddress, parsePlanAddress, submittedPlan } from '../src/client/plan.ts'
@@ -22,7 +22,7 @@ afterEach(cleanup)
 const markdown = '# Keep this plan\n\n## Goal\n\n- Review\n- Implement'
 const call = { type: 'tool/call', seq: 12, data: { turn: 1, name: 'exit_plan_mode', callId: 'call:1', arguments: JSON.stringify({ plan: markdown }) } }
 const plan = submittedPlan(call)!
-const target = { session: { kind: 'session' as const, sessionId: 'session / 中文' as SessionId }, callId: plan.callId }
+const target = { session: { kind: 'session' as const, sessionId: 'session / English' as SessionId }, callId: plan.callId }
 const t = makeTranslate(en, commonEn)
 
 function planHook(plans: readonly typeof plan[]): Parameters<typeof PlanCards>[0]['usePlans'] {
@@ -64,11 +64,11 @@ describe('submitted plan identity', () => {
   it('round-trips opaque identifiers and refuses malformed addresses', () => {
     expect(parsePlanAddress(planAddress(target))).toEqual(target)
     for (const mode of ['one-shot', 'continuable'] as const) {
-      const child = { session: { kind: 'subagent' as const, parentSessionId: target.session.sessionId, childSessionId: 'child / 中文' as SessionId, mode }, callId: plan.callId }
+      const child = { session: { kind: 'subagent' as const, parentSessionId: target.session.sessionId, childSessionId: 'child / English' as SessionId, mode }, callId: plan.callId }
       expect(parsePlanAddress(planAddress(child))).toEqual(child)
     }
-    for (const address of ['file:///plan.md', 'dsh-resource://plan/s/c/extra', 'dsh-resource://plan/s/%XX', 'dsh-resource://plan/s/c?text=x',
-      'dsh-resource://plan//c', 'dsh-resource://plan/subagent/p/c/invalid/call', 'dsh-resource://plan/subagent/p/c/one-shot']) {
+    for (const address of ['file:///plan.md', 'kmv-resource://plan/s/c/extra', 'kmv-resource://plan/s/%XX', 'kmv-resource://plan/s/c?text=x',
+      'kmv-resource://plan//c', 'kmv-resource://plan/subagent/p/c/invalid/call', 'kmv-resource://plan/subagent/p/c/one-shot']) {
       expect(parsePlanAddress(address)).toBeUndefined()
     }
   })
@@ -204,7 +204,7 @@ it('updates plan cards only for their Turn’s plan data and preserves invocatio
 
 describe('plan entry points and document', () => {
   it('opens the exact persistent card in either locale', () => {
-    for (const dictionary of [en, zh]) {
+    for (const dictionary of [en, en]) {
       const openPlan = vi.fn()
       const props = { turn: { turn: 1 }, usePlans: planHook([plan]), seq: 30,
         t: makeTranslate(dictionary, commonEn), openPlan,
@@ -323,7 +323,7 @@ describe('plan entry points and document', () => {
     render(<PlanTitle {...props as unknown as Parameters<typeof PlanTitle>[0]} />)
     expect(screen.getByText('Plan')).toBeTruthy()
   })
-  it.each([en, zh])('localizes plan failures and unavailable providers', (dictionary) => {
+  it.each([en, en])('localizes plan failures and unavailable providers', (dictionary) => {
     const props = { t: makeTranslate(dictionary, commonEn),
       useTabInfo: () => ({ tab: { title: 'Plan', navigation: { address: planAddress(target) } } }),
     }

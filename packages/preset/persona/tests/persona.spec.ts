@@ -1,18 +1,18 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { Context } from '@deepseek-ai/cordis'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import { bindScopeParent, createScope, type ScopeKey } from '@deepseek-ai/dsh-scope'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { Context } from '@komova/cordis'
+import SystemPrompt, { renderPrompt } from '@komova/kmv-system-prompt'
+import { bindScopeParent, createScope, type ScopeKey } from '@komova/kmv-scope'
 import { afterEach, describe, expect, it } from 'vitest'
-import * as Persona from '@deepseek-ai/dsh-persona'
-import { PERSONA_SUFFIX_SECTION, PERSONA_PREFIX_SECTION } from '@deepseek-ai/dsh-persona'
+import * as Persona from '@komova/kmv-persona'
+import { PERSONA_SUFFIX_SECTION, PERSONA_PREFIX_SECTION } from '@komova/kmv-persona'
 
 const contexts: Context[] = []
 afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
 })
 
-async function harness(deploymentPersona: string): Promise<Context> {
+async function komova(deploymentPersona: string): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(PersistedSessionDataService)
@@ -41,7 +41,7 @@ describe('the persona row', () => {
       const fiber = await scope.ctx.plugin(Persona, { prefix: 'Preset.', suffix: 'Workspace {{cwd}}.' })
       const assembly = await ctx.systemPrompt.assemble({ scope: key })
       expect(assembly.sections.find(section => section.name === PERSONA_SUFFIX_SECTION)?.text).toBe('Workspace {{cwd}}.')
-      expect(renderPrompt(assembly)).toBe('You are an AI agent powered by DeepSeek Harness.\n\nPreset.\n\nUse tools.\n\nWorkspace /local.')
+      expect(renderPrompt(assembly)).toBe('You are an AI agent powered by Komova.\n\nPreset.\n\nUse tools.\n\nWorkspace /local.')
       expect(renderPrompt(await ctx.systemPrompt.assemble())).toContain('Global workspace.')
       await fiber.dispose()
       const restored = renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))
@@ -70,7 +70,7 @@ describe('the persona row', () => {
   })
 
   it('overrides deployment defaults globally and restores them on disposal', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const fiber = await ctx.plugin(Persona, { prefix: 'composition identity' })
     expect(await personaText(ctx)).toBe('composition identity')
     await fiber.dispose()
@@ -78,7 +78,7 @@ describe('the persona row', () => {
   })
 
   it('resolves the nearest prefix and mode independently of suffix and registration order', async () => {
-    const ctx = await harness('Deployment.')
+    const ctx = await komova('Deployment.')
     try {
       const parentKey = { preset: 'parent' }
       const childKey = { agent: 'child' }
@@ -94,7 +94,7 @@ describe('the persona row', () => {
       ctx.systemPrompt.section({ name: 'guidance', order: 100, text: 'Use tools.' })
 
       expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: childKey })))
-        .toBe('You are an AI agent powered by DeepSeek Harness.\n\nChild.\n\nUse tools.\n\nInherited policy.')
+        .toBe('You are an AI agent powered by Komova.\n\nChild.\n\nUse tools.\n\nInherited policy.')
       expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: parentKey }))).toBe('Parent only.')
       await childPersona.dispose()
       expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: childKey }))).toBe('Parent only.')
@@ -104,7 +104,7 @@ describe('the persona row', () => {
   })
 
   it('keeps captured persona values when its plugin is disposed during assembly', async () => {
-    const ctx = await harness('Deployment.')
+    const ctx = await komova('Deployment.')
     const entered: PromiseWithResolvers<void> = Promise.withResolvers()
     const release: PromiseWithResolvers<void> = Promise.withResolvers()
     try {
@@ -129,7 +129,7 @@ describe('the persona row', () => {
   })
 
   it('inherits the prefix when a child configures only its suffix', async () => {
-    const ctx = await harness('Deployment.')
+    const ctx = await komova('Deployment.')
     try {
       const parentKey = { preset: 'parent' }
       const childKey = { agent: 'child' }
@@ -144,32 +144,32 @@ describe('the persona row', () => {
       }, { inject: ['systemPrompt'] }))
 
       expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: childKey })))
-        .toBe('You are an AI agent powered by DeepSeek Harness.\n\nParent.\n\nChild policy.')
+        .toBe('You are an AI agent powered by Komova.\n\nParent.\n\nChild policy.')
       await childPersona.dispose()
       expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: childKey })))
-        .toBe('You are an AI agent powered by DeepSeek Harness.\n\nParent.\n\nParent policy.')
+        .toBe('You are an AI agent powered by Komova.\n\nParent.\n\nParent policy.')
     } finally {
       await ctx.fiber.dispose()
     }
   })
 
   it('stacks persona plugins in the same scope and restores the earlier registration', async () => {
-    const ctx = await harness('Deployment.')
+    const ctx = await komova('Deployment.')
     const key = { agent: 'stacked-persona' }
     const scope = createScope(ctx, key)
     const first = await scope.ctx.plugin(Persona, { prefix: 'First.', suffix: 'First suffix.' })
     const second = await scope.ctx.plugin(Persona, { prefix: 'Second.', suffix: 'Second suffix.' })
     expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key })))
-      .toBe('You are an AI agent powered by DeepSeek Harness.\n\nSecond.\n\nSecond suffix.')
+      .toBe('You are an AI agent powered by Komova.\n\nSecond.\n\nSecond suffix.')
     await second.dispose()
     expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key })))
-      .toBe('You are an AI agent powered by DeepSeek Harness.\n\nFirst.\n\nFirst suffix.')
+      .toBe('You are an AI agent powered by Komova.\n\nFirst.\n\nFirst suffix.')
     await first.dispose()
     expect(await personaText(ctx, key)).toBe('Deployment.')
   })
 
   it('shadows the deployment default for one scope only', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
     const scope = createScope(ctx, key)
 
@@ -180,7 +180,7 @@ describe('the persona row', () => {
   })
 
   it('gives two scopes independent personas', async () => {
-    const ctx = await harness('')
+    const ctx = await komova('')
     const first: ScopeKey = { agent: 'a1' }
     const second: ScopeKey = { agent: 'a2' }
 
@@ -192,7 +192,7 @@ describe('the persona row', () => {
   })
 
   it('shadows the deployment persona away entirely when its text is empty', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
 
     await createScope(ctx, key).ctx.plugin(Persona, { prefix: '' })
@@ -204,7 +204,7 @@ describe('the persona row', () => {
   })
 
   it('restores the shadowed default when its fiber unloads', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
     const scope = createScope(ctx, key)
     const fiber = await scope.ctx.plugin(Persona, { prefix: 'preset identity' })
@@ -216,7 +216,7 @@ describe('the persona row', () => {
   })
 
   it('interpolates prompt variables strictly, like any other section', async () => {
-    const ctx = await harness('')
+    const ctx = await komova('')
     const key: ScopeKey = { agent: 'a1' }
     ctx.systemPrompt.variable('model', () => 'deepseek-v4-pro')
 
@@ -230,7 +230,7 @@ describe('the persona row', () => {
   })
 
   it('makes a complete persona the exact prompt after every other contribution', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
     const scope = createScope(ctx, key)
     ctx.systemPrompt.section({ name: 'global:extra', order: 100, text: 'global guidance' })
@@ -247,7 +247,7 @@ describe('the persona row', () => {
   })
 
   it('can suppress runtime context for its scope without changing the global assembly', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
     const scope = createScope(ctx, key)
     ctx.systemPrompt.context({ name: 'policy', order: 1, text: 'global policy' })
@@ -270,7 +270,7 @@ describe('the persona row', () => {
   })
 
   it('keeps runtime context by default when apply bypasses schema defaults', async () => {
-    const ctx = await harness('deployment identity')
+    const ctx = await komova('deployment identity')
     const key: ScopeKey = { agent: 'a1' }
     ctx.systemPrompt.context({ name: 'policy', order: 1, text: 'global policy' })
 

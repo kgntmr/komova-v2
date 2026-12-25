@@ -13,5 +13,5 @@ description: "模型目录未指定请求图片的宽度或高度上限时，pi-
 
 ## 迁移
 
-1. 如果 2000 像素已够用，保留默认设置即可。需要更高上限时，在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中为该提供商设置 `requestImageMaxDimension`，选择端点对宽度和高度都接受的值。
+1. 如果 2000 像素已够用，保留默认设置即可。需要更高上限时，在 `$KMV_HOME/profiles/<profile>/cordis.patch.yml` 中为该提供商设置 `requestImageMaxDimension`，选择端点对宽度和高度都接受的值。
 2. 发送一张长截图，在网关查看请求中的图片尺寸。总像素和字节数限制可能让图片进一步缩小。

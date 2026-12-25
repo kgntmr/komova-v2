@@ -32,10 +32,10 @@ def main():
     if args.artifacts:
         args.artifacts.mkdir(parents=True, exist_ok=True)
     transcript = []
-    with tempfile.TemporaryDirectory(prefix='dsh-cua-electron-') as directory:
+    with tempfile.TemporaryDirectory(prefix='kmv-cua-electron-') as directory:
         root = Path(directory)
         state_path = root / 'state.json'
-        # The fixture receives only launch essentials, not the harness environment.
+        # The fixture receives only launch essentials, not the Komova environment.
         environment = {key: value for key, value in os.environ.items() if key in {'PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL'}}
         with (root / 'electron.stderr.log').open('w+') as diagnostics:
             fixture = subprocess.Popen([str(executable.resolve()), str(ROOT / 'tests/electron-fixture.mjs'), directory],
@@ -57,7 +57,7 @@ def main():
                 deadline = time.monotonic() + 15
                 while True:
                     windows = call('listWindows', owner)
-                    selected = [window for window in windows if window['title'] == 'DSH CUA Electron fixture' and window['isOnScreen']
+                    selected = [window for window in windows if window['title'] == 'Komova CUA Electron fixture' and window['isOnScreen']
                                 and window['bounds']['width'] > 0 and window['bounds']['height'] > 0]
                     if len(selected) == 1:
                         break

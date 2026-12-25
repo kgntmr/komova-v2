@@ -87,9 +87,9 @@ describe('My Plugins workspace styles', () => {
     const group = mine.match(/^\.group\s*\{([^}]+)\}/m)?.[1]
     expect(shell).toContain('padding-inline: var(--mine-start-inset);')
     expect(list).toContain('margin-inline-end: calc(2px - var(--mine-start-inset));')
-    expect(list).toContain('calc(var(--mine-start-inset) - var(--dsh-scrollbar-width) - 2px)')
+    expect(list).toContain('calc(var(--mine-start-inset) - var(--kmv-scrollbar-width) - 2px)')
     expect(list).toContain('scrollbar-gutter: stable;')
-    expect(sessionSearch).toContain('calc(var(--dsh-sidebar-inline-padding) - var(--dsh-scrollbar-width) - 2px)')
+    expect(sessionSearch).toContain('calc(var(--kmv-sidebar-inline-padding) - var(--kmv-scrollbar-width) - 2px)')
     expect(search).toContain('width: calc(100% - 2 * var(--mine-search-edge-inset));')
     expect(group).toContain('width: 100%;')
     expect(mine).not.toContain('--mine-end-inset')
@@ -118,7 +118,7 @@ describe('My Plugins workspace styles', () => {
 
   it('keeps sidebar padding at 6px without transparent row borders and preserves installation highlight strokes', () => {
     const entry = mine.match(/^\.entry\s*\{([^}]+)\}/m)?.[1]
-    expect(page).toContain('--plugin-mine-row-inset: var(--dsh-sidebar-row-padding, 6px);')
+    expect(page).toContain('--plugin-mine-row-inset: var(--kmv-sidebar-row-padding, 6px);')
     expect(entry).not.toContain('border-inline:')
     expect(entry).toContain('padding: 5px 6px;')
     expect(mine).toContain('box-shadow: inset 0 0 0 2px')
@@ -158,8 +158,8 @@ describe('My Plugins workspace styles', () => {
     expect(page).toContain('gap: 6px;')
     const sub = page.match(/^\.versionSummarySub\s*\{([^}]+)\}/m)?.[1]
     const end = page.match(/^\.versionSummaryEnd\s*\{([^}]+)\}/m)?.[1]
-    expect(sub).toContain('color: var(--dsw-alias-label-tertiary);')
-    expect(end).toContain('color: var(--dsw-alias-label-tertiary);')
+    expect(sub).toContain('color: var(--kmw-alias-label-tertiary);')
+    expect(end).toContain('color: var(--kmw-alias-label-tertiary);')
     expect(end).toContain('font-size: 12px;')
     expect(end).toContain('line-height: 18px;')
   })
@@ -183,7 +183,7 @@ describe('My Plugins workspace styles', () => {
   it('draws the header separator only once and keeps image skeletons inside their own icon box', () => {
     const workspace = mine.match(/\.workspace\s*\{([^}]+)\}/)?.[1]
     expect(workspace).not.toContain('border-top:')
-    expect(page).toContain('border-bottom: 0.5px solid var(--dsw-alias-border-l3);')
+    expect(page).toContain('border-bottom: 0.5px solid var(--kmw-alias-border-l3);')
     const pending = mine.match(/\.icon\[data-icon-loading\] img\s*\{([^}]+)\}/)?.[1]
     expect(pending).toContain('visibility: hidden;')
     const icon = mine.match(/\.iconSkeleton\s*\{([^}]+)\}/)?.[1]
@@ -231,7 +231,7 @@ describe('My Plugins workspace styles', () => {
   it('shares the macOS chrome row instead of reserving the titlebar clearance, and clears collapsed controls inline', () => {
     expect(page).toContain(":global([data-platform='darwin']) .pageBody > .pageBar.pageBarWorkspace > .pageHead {")
     expect(page).toContain('--plugin-header-compact-height: 52px;')
-    expect(page).toContain('padding-inline-start: calc(var(--dsh-frame-leading-clearance, 0px) + 8px);')
+    expect(page).toContain('padding-inline-start: calc(var(--kmv-frame-leading-clearance, 0px) + 8px);')
     // The workspace header keeps no titlebar clearance on macOS; the base entry-page rule still owns it.
     const macHead = page.match(
       /:global\(\[data-platform='darwin'\]\) \.pageBody > \.pageBar\.pageBarWorkspace > \.pageHead \{([^}]+)\}/,
@@ -257,12 +257,12 @@ describe('My Plugins workspace styles', () => {
   it('shares session-sidebar search borders, typography, and clear control geometry with 16px touch floor', () => {
     for (const declaration of [
       'height: 32px;',
-      'border: 0.5px solid var(--dsw-alias-border-l4);',
-      'border-radius: var(--dsw-radius-md);',
+      'border: 0.5px solid var(--kmw-alias-border-l4);',
+      'border-radius: var(--kmw-radius-md);',
       'background: transparent;',
       'font-size: 13px;',
       'line-height: 18px;',
-      'color: var(--dsw-alias-label-primary);',
+      'color: var(--kmw-alias-label-primary);',
       'width: 24px;',
       'height: 24px;',
     ]) {
@@ -308,6 +308,6 @@ describe('My Plugins workspace styles', () => {
     expect(pageTabList).toContain('margin-inline: calc(-1 * var(--plugin-tab-inline-padding)) 0;')
     expect(page).toContain('inset: auto 0 -8px;')
     expect(page).toContain('border-bottom: 2px solid transparent;')
-    expect(page).toContain('border-bottom-color: var(--dsw-alias-label-primary);')
+    expect(page).toContain('border-bottom-color: var(--kmw-alias-label-primary);')
   })
 })

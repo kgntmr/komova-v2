@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 import { sandboxDefineTool } from '../src/guard.ts'
 import { syntaxErrorContext } from '../src/sandbox.ts'
 import { AGENT_A, call, CONTENT_OUTPUT_CODE, mount, setup, text, running } from './helpers.ts'
@@ -71,8 +71,8 @@ describe('dynamic tool execution failures', () => {
     })
   })
 
-  it('keeps a HarnessError and a failure after cancellation unchanged', async () => {
-    const coded = new HarnessError('service failed', 'SERVICE_FAILED')
+  it('keeps a KomovaError and a failure after cancellation unchanged', async () => {
+    const coded = new KomovaError('service failed', 'SERVICE_FAILED')
     await expect(run(() => Promise.reject(coded))).rejects.toBe(coded)
     const controller = new AbortController()
     const reason = new Error('cancelled')
@@ -99,8 +99,8 @@ describe('dynamic tool execution failures', () => {
 
 describe('sandbox isolation and Node-API traps', () => {
   it('isolates sandbox globals: no process/Buffer, and globalThis writes do not leak to the host', async () => {
-    const harness = await setup()
-    await mount(harness, `
+    const komova = await setup()
+    await mount(komova, `
       globalThis.__cordis_runner_leak = 'leaked'
       return { name: 'probe-' + typeof process + '-' + typeof Buffer, apply(ctx) {} }
     `)
@@ -112,18 +112,18 @@ describe('sandbox isolation and Node-API traps', () => {
     ['setTimeout(() => {}, 5)', 'setTimeout is not available in the dynamic package sandbox', 'ctx.timeout / ctx.interval'],
     ['fetch(\'https://example.com\')', 'fetch is not available in the dynamic package sandbox', 'ctx.web'],
   ])('traps the Node API call %s with a redirect to the cordis alternative', async (invocation, trapMessage, redirect) => {
-    const harness = await setup()
-    const failure = await mount(harness, `${invocation}\nreturn (ctx) => {}`).catch((error: unknown) =>
+    const komova = await setup()
+    const failure = await mount(komova, `${invocation}\nreturn (ctx) => {}`).catch((error: unknown) =>
       error instanceof Error ? error.message : String(error))
     expect(failure).toContain(trapMessage)
     expect(failure).toContain(redirect)
-    expect(running(harness.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
+    expect(running(komova.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
   })
 
   it('lets a host half schedule through the cordis timer service (inject: [\'timer\'])', async () => {
-    const harness = await setup()
+    const komova = await setup()
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const id = await mount(harness, `
+    const id = await mount(komova, `
       return {
         name: 'ticker',
         inject: ['timer'],
@@ -138,10 +138,10 @@ describe('sandbox isolation and Node-API traps', () => {
   })
 
   it('provides btoa/atob and the tagged console variants inside the sandbox', async () => {
-    const harness = await setup()
+    const komova = await setup()
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const id = await mount(harness, `
+    const id = await mount(komova, `
       console.warn('warned')
       console.error('errored')
       const round = atob(btoa('hi'))
@@ -158,13 +158,13 @@ describe('sandbox isolation and Node-API traps', () => {
     // The args a tool's execute receives are HOST-realm objects; without the dual-realm
     // Symbol.hasInstance prelude, `args.items instanceof Array` in sandbox code is silently
     // false.
-    const harness = await setup()
-    await mount(harness, `
+    const komova = await setup()
+    await mount(komova, `
       return {
         name: 'probe-instanceof',
         inject: ['tools'],
         apply(ctx) {
-          harness.registerTool(ctx, harness.defineTool({
+          komova.registerTool(ctx, komova.defineTool({
             name: 'probe_instanceof',
             description: 'report instanceof checks across realms',
             parameters: { items: { type: 'array', required: true, items: { type: 'string' } } },
@@ -182,7 +182,7 @@ describe('sandbox isolation and Node-API traps', () => {
         },
       }
     `)
-    const probed = await call(harness.ctx, 'probe_instanceof', { items: ['a'] })
+    const probed = await call(komova.ctx, 'probe_instanceof', { items: ['a'] })
     expect(probed.isError).toBe(false)
     expect(JSON.parse(text(probed))).toEqual({ hostArray: true, hostObject: true, vmArray: true, vmObject: true })
     // The host realm's constructors keep their default instanceof: no own
@@ -192,9 +192,9 @@ describe('sandbox isolation and Node-API traps', () => {
   })
 
   it('honors the configured vmTimeoutMs for the synchronous portion', async () => {
-    const harness = await setup({ vmTimeoutMs: 50 })
-    await expect(mount(harness, 'while (true) {}')).rejects.toThrow(/timed? ?out/i)
-    expect(running(harness.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
+    const komova = await setup({ vmTimeoutMs: 50 })
+    await expect(mount(komova, 'while (true) {}')).rejects.toThrow(/timed? ?out/i)
+    expect(running(komova.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
   })
 })
 
@@ -206,39 +206,39 @@ describe('host-half failures leave nothing running', () => {
     ['const plugin = (ctx) => {}', 'did you forget `return`?'],
     ['return { name: \'broken\', apply(ctx) { throw new Error(\'apply exploded\') } }', 'apply exploded'],
   ])('refuses %j with a teaching message', async (code, message) => {
-    const harness = await setup()
-    await expect(mount(harness, code)).rejects.toThrow(message)
-    expect(running(harness.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
+    const komova = await setup()
+    await expect(mount(komova, code)).rejects.toThrow(message)
+    expect(running(komova.runner, AGENT_A)).toEqual([{ id: 'probe-1', running: false }])
   })
 
   it('passes a null throw through untouched (no SyntaxError misclassification)', async () => {
-    const harness = await setup()
-    await expect(mount(harness, 'throw null')).rejects.toThrow()
+    const komova = await setup()
+    await expect(mount(komova, 'throw null')).rejects.toThrow()
   })
 })
 
 describe('parse failures teach the fix', () => {
   it('answers TypeScript syntax in the plain-JS sandbox with the fix, at define time', async () => {
-    const harness = await setup()
+    const komova = await setup()
     // The precheck runs inside define, so unparseable code never reaches the registry.
-    expect(() => harness.runner.define({
+    expect(() => komova.runner.define({
       sessionId: AGENT_A.id,
       plugin: { kind: 'new', idPrefix: 'probe' },
       name: 'ts',
       purpose: 'p',
       code: { host: 'return { name: \'ts\' as const, apply(ctx) {} }' },
     })).toThrow('plain JavaScript, not TypeScript')
-    expect(running(harness.runner, AGENT_A)).toEqual([])
+    expect(running(komova.runner, AGENT_A)).toEqual([])
   })
 
   it('surfaces the offending line + caret and the bracket-balance hint on a syntax error', async () => {
-    const harness = await setup()
+    const komova = await setup()
     // The canonical model mistake: closing the returned object with `});` as
     // if it were a callback argument. The word "as" in a STRING elsewhere must
     // not trigger the TypeScript hint — the heuristic reads the failing line.
     let message = ''
     try {
-      harness.runner.define({
+      komova.runner.define({
         sessionId: AGENT_A.id,
         plugin: { kind: 'new', idPrefix: 'probe' },
         name: 'oops',
@@ -265,10 +265,10 @@ describe('parse failures teach the fix', () => {
   })
 
   it('handles a runtime-thrown SyntaxError (no source-line prelude) with the generic hint', async () => {
-    const harness = await setup()
+    const komova = await setup()
     // Thrown at RUN time (the define precheck compiles fine), so the evaluator's
     // own SyntaxError branch classifies it.
-    await expect(mount(harness, 'throw new SyntaxError(\'user-crafted\')'))
+    await expect(mount(komova, 'throw new SyntaxError(\'user-crafted\')'))
       .rejects.toThrow('user-crafted')
   })
 })

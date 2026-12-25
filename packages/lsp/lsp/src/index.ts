@@ -2,11 +2,11 @@
  * Routes LSP queries by final extension. Reserve the provider ID and all extensions atomically and release
  * them together so selection never depends on registration order.
  * @see [Understand the implementation](../README.md#understand-the-implementation)
- * @module @deepseek-ai/dsh-lsp
+ * @module @komova/kmv-lsp
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { Context, Service } from '@komova/cordis'
+import { KomovaError } from '@komova/kmv-llm'
 import type { LspProviderId } from './brand.ts'
 import type {
   LspProvider,
@@ -29,20 +29,20 @@ export type {
   LspService,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     lsp: LspService
   }
 }
 
 /**
- * Structured LSP failure. Extends {@link HarnessError} with a stable `code` that callers route on
+ * Structured LSP failure. Extends {@link KomovaError} with a stable `code` that callers route on
  * instead of parsing `message`. The seam raises `LSP_INVALID_PROVIDER`, `LSP_CONFLICT`, and
  * `LSP_UNAVAILABLE`; providers raise `LSP_DISPOSED`, `LSP_UNSUPPORTED_OPERATION`, and
  * `LSP_MALFORMED_RESPONSE`. Providers and consumers add their own documented codes, so `code`
  * stays open and consumers tolerate codes they do not know.
  */
-export class LspError extends HarnessError {
+export class LspError extends KomovaError {
   /**
    * @param message - actionable description of the failure.
    * @param code - stable failure code.

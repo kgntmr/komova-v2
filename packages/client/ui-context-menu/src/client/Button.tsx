@@ -1,9 +1,9 @@
 /** Shared ellipsis control for explicit context-menu targets. */
-import { Button, IconEllipsisOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, IconEllipsisOutlineRegular, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { FactoryComponentPropsOf } from '@komova/kmv-client-ui-slots/client'
 import { useId } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
 import type { ContextMenus, ContextMenuTarget, MenuPoint } from './types.ts'
 import css from './Button.module.css'
 

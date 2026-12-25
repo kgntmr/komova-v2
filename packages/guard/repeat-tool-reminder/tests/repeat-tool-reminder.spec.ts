@@ -1,21 +1,21 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as RepeatToolGuard from '@deepseek-ai/dsh-repeat-tool-reminder'
-import type { Config } from '@deepseek-ai/dsh-repeat-tool-reminder'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import type { Agent } from '@komova/kmv-agent'
+import type { ToolExecutionResult } from '@komova/kmv-tools'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import * as RepeatToolGuard from '@komova/kmv-repeat-tool-reminder'
+import type { Config } from '@komova/kmv-repeat-tool-reminder'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -32,7 +32,7 @@ const testToolSignal = new AbortController().signal
  */
 
 /** Boot the core spine + the guard; the caller registers adapters and extra listeners. */
-async function harness(config: Config = {}): Promise<Context> {
+async function komova(config: Config = {}): Promise<Context> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(AgentLoop, {})
@@ -66,7 +66,7 @@ const guardSource = (tool: string, count: number) => ({
 
 describe('threshold escalation', () => {
   it('reminds gently at the first default threshold (3) and in detail at the second (5)', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const adapter = new MockAdapter([
       ...Array.from({ length: 5 }, (_, i) => toolCallResponse(`c${i}`, 'probe', { q: 'same' })),
       textResponse('done'),
@@ -87,7 +87,7 @@ describe('threshold escalation', () => {
   })
 
   it('keys the gentle text to thresholds[0], not the literal 3', async () => {
-    const ctx = await harness({ thresholds: [4, 2] }) // unsorted on purpose: normalized ascending
+    const ctx = await komova({ thresholds: [4, 2] }) // unsorted on purpose: normalized ascending
     const adapter = new MockAdapter([
       ...Array.from({ length: 4 }, (_, i) => toolCallResponse(`c${i}`, 'probe', {})),
       textResponse('done'),
@@ -106,7 +106,7 @@ describe('threshold escalation', () => {
 
 describe('chain semantics', () => {
   it.each(['composite', 'other'])('nested %s calls neither count nor reset the model-direct chain', async (nestedName) => {
-    const ctx = await harness()
+    const ctx = await komova()
     onTestFinished(async () => { await ctx.fiber.dispose() })
     const downstreamContext = createUserMessage({
       content: [{ type: 'text', text: 'nested policy context' }],
@@ -170,7 +170,7 @@ describe('chain semantics', () => {
   })
 
   it('caps the detailed reminder arguments at argumentsPreviewChars (detection still keys on the full string)', async () => {
-    const ctx = await harness({ thresholds: [2, 3], argumentsPreviewChars: 24 })
+    const ctx = await komova({ thresholds: [2, 3], argumentsPreviewChars: 24 })
     const bigPayload = 'x'.repeat(400)
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { body: bigPayload }),
@@ -192,7 +192,7 @@ describe('chain semantics', () => {
   })
 
   it('a different tracked call resets the chain', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { q: 1 }),
       toolCallResponse('c2', 'probe', { q: 1 }),
@@ -211,7 +211,7 @@ describe('chain semantics', () => {
   })
 
   it('excluded calls are transparent: they neither count nor reset', async () => {
-    const ctx = await harness({ exclude: ['other'] })
+    const ctx = await komova({ exclude: ['other'] })
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { q: 1 }),
       toolCallResponse('c2', 'other', {}), // excluded → invisible to the chain
@@ -231,7 +231,7 @@ describe('chain semantics', () => {
   })
 
   it('restartCountAfter calls end the chain without counting, even when include or exclude skips them', async () => {
-    const ctx = await harness({ include: ['probe'], exclude: ['other'], restartCountAfter: ['oth*'] })
+    const ctx = await komova({ include: ['probe'], exclude: ['other'], restartCountAfter: ['oth*'] })
     const adapter = new MockAdapter([
       ...Array.from({ length: 5 }, (_, i) => toolCallResponse(`w${i}`, 'other', {})), // repeated waits never count
       toolCallResponse('c1', 'probe', {}),
@@ -250,7 +250,7 @@ describe('chain semantics', () => {
   })
 
   it('failed restartCountAfter calls count like any other call', async () => {
-    const ctx = await harness({ restartCountAfter: ['failing'] })
+    const ctx = await komova({ restartCountAfter: ['failing'] })
     ctx.tools.register(defineContentToolFixture({ name: 'failing', description: 'f', parameters: {}, async execute() { throw new Error('unknown job') } }))
     const adapter = new MockAdapter([
       ...Array.from({ length: 3 }, (_, i) => toolCallResponse(`c${i}`, 'failing', {})),
@@ -265,7 +265,7 @@ describe('chain semantics', () => {
   })
 
   it('include patterns track only matching tools (wildcard star)', async () => {
-    const ctx = await harness({ include: ['pro*'] })
+    const ctx = await komova({ include: ['pro*'] })
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'other', {}),
       toolCallResponse('c2', 'other', {}),
@@ -286,7 +286,7 @@ describe('chain semantics', () => {
   })
 
   it('escapes regex metacharacters in patterns (a dot matches only a literal dot)', async () => {
-    const ctx = await harness({ exclude: ['pr.be'] }) // would match 'probe' as a regex; must not as a wildcard
+    const ctx = await komova({ exclude: ['pr.be'] }) // would match 'probe' as a regex; must not as a wildcard
     const adapter = new MockAdapter([
       ...Array.from({ length: 3 }, (_, i) => toolCallResponse(`c${i}`, 'probe', {})),
       textResponse('done'),
@@ -300,7 +300,7 @@ describe('chain semantics', () => {
   })
 
   it('canonicalization ignores property order, deeply', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { a: 1, nested: { x: [1, 2], y: null } }),
       toolCallResponse('c2', 'probe', { nested: { y: null, x: [1, 2] }, a: 1 }),
@@ -316,7 +316,7 @@ describe('chain semantics', () => {
   })
 
   it('keys chains per agent: one agent repeating never trips another', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     ctx.llm.registerAdapter(['mock-a'], new MockAdapter([
       toolCallResponse('a1', 'probe', { q: 1 }),
       toolCallResponse('a2', 'probe', { q: 1 }),
@@ -339,7 +339,7 @@ describe('chain semantics', () => {
   })
 
   it('a new user prompt resets the chain', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { q: 1 }),
       toolCallResponse('c2', 'probe', { q: 1 }),
@@ -358,7 +358,7 @@ describe('chain semantics', () => {
   })
 
   it('drops an agent chain on disposal', async () => {
-    const ctx = await harness({ thresholds: [2] })
+    const ctx = await komova({ thresholds: [2] })
     ctx.llm.registerAdapter(['mock'], new MockAdapter([
       toolCallResponse('c1', 'probe', { q: 1 }),
       textResponse('done'),
@@ -384,7 +384,7 @@ describe('chain semantics', () => {
   })
 
   it('counts denied calls: hammering a denied tool still draws the reminder', async () => {
-    const ctx = await harness({ thresholds: [2] })
+    const ctx = await komova({ thresholds: [2] })
     ctx.on('tools/pre-execute', async () => ({ kind: 'deny' as const, reason: 'sealed' }))
     const adapter = new MockAdapter([
       toolCallResponse('c1', 'probe', { q: 1 }),
@@ -400,7 +400,7 @@ describe('chain semantics', () => {
   })
 
   it('ignores direct executes with no agent (they neither crash nor advance any chain)', async () => {
-    const ctx = await harness({ thresholds: [2] })
+    const ctx = await komova({ thresholds: [2] })
     const direct = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>('d1'), name: 'probe', arguments: { q: 1 } })
     expect(direct.isError).toBe(false)
 
@@ -418,7 +418,7 @@ describe('chain semantics', () => {
 
 describe('fold onto the downstream decision', () => {
   it('folds the reminder onto a downstream block and keeps its feedback', async () => {
-    const ctx = await harness({ thresholds: [2] })
+    const ctx = await komova({ thresholds: [2] })
     ctx.on('tools/post-execute', async () => ({
       kind: 'block' as const,
       feedback: [{ type: 'text' as const, text: 'nope' }],
@@ -454,7 +454,7 @@ describe('fold onto the downstream decision', () => {
   })
 
   it('preserves a downstream canonical value replacement while folding', async () => {
-    const ctx = await harness({ thresholds: [2] })
+    const ctx = await komova({ thresholds: [2] })
     ctx.on('tools/post-execute', async () => ({
       kind: 'accept' as const,
       value: [{ type: 'text' as const, text: 'replaced' }],

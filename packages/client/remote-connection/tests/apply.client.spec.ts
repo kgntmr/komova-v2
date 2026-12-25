@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 /** Generated Remote methods and settings registrations leave with the plugin fiber. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { createElement, Fragment, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSlotRenderer, StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { resolveSlotLabel, type PropsRenderSlots, type StandardSourceBinding } from '@deepseek-ai/dsh-client-ui-slots/client'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import * as deviceHub from '@deepseek-ai/dsh-device-hub/client'
-import { apply as gatewayApply, inject as gatewayInject } from '@deepseek-ai/dsh-api-gateway/client'
-import { apply as resourcesApply, inject as resourcesInject } from '@deepseek-ai/dsh-client-resources/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { createSlotRenderer, StaticRemoteAccess } from '@komova/kmv-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { resolveSlotLabel, type PropsRenderSlots, type StandardSourceBinding } from '@komova/kmv-client-ui-slots/client'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import * as deviceHub from '@komova/kmv-device-hub/client'
+import { apply as gatewayApply, inject as gatewayInject } from '@komova/kmv-api-gateway/client'
+import { apply as resourcesApply, inject as resourcesInject } from '@komova/kmv-client-resources/client'
 import type { PairingRequestId } from '../src/types.ts'
 import type { PairingInjected } from '../src/client/PairingRequests.tsx'
-import type { ConnectionGeneration, ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { RemoteConnectionContentProps, RemoteConnectionExtensionProps } from '@deepseek-ai/dsh-client-remote-connection/client'
-import { en, zh } from '../src/client/locales.ts'
+import type { ConnectionGeneration, ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type { RemoteConnectionContentProps, RemoteConnectionExtensionProps } from '@komova/kmv-client-remote-connection/client'
+import { en } from '../src/client/locales.ts'
 import { apply, inject } from '../src/client/index.ts'
 
-vi.mock('@deepseek-ai/dsh-client-remote-connection/remote', async () => import('./remote-fixture.ts'))
+vi.mock('@komova/kmv-client-remote-connection/remote', async () => import('./remote-fixture.ts'))
 
 afterEach(cleanup)
 
@@ -124,7 +124,7 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
   }, Root)
   onTestFinished(disposeRoot)
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
+  locale.setLocale('en')
   ctx.provide('locale', locale)
   slots.installLocale(locale)
   await beforeMount?.(ctx)
@@ -140,7 +140,7 @@ async function bench(call: ConnectionHandle['rpc']['call'], beforeMount?: (ctx: 
 
 describe('remote connection settings registration', () => {
   it('keeps the Remote mounted without registering settings or polling in Desktop', async () => {
-    vi.stubGlobal('dshDesktop', { protocolVersion: 1 })
+    vi.stubGlobal('kmvDesktop', { protocolVersion: 1 })
     onTestFinished(() => { vi.unstubAllGlobals() })
     const call = vi.fn<ConnectionHandle['rpc']['call']>()
     const { ctx, slots } = await bench(call)
@@ -154,19 +154,19 @@ describe('remote connection settings registration', () => {
     const call = vi.fn<ConnectionHandle['rpc']['call']>(async (_channel, endpoint) => ({
       ok: true, value: endpoint === 'deviceHub/list'
         ? { hostId: 'host', currentDeviceId: 'self', devices: [
-          { id: 'self', kind: 'browser', secure: true, states: [{ source: 'dsh/gateway', status: 'live' }] },
+          { id: 'self', kind: 'browser', secure: true, states: [{ source: 'kmv/gateway', status: 'live' }] },
         ], pollIntervalMs: 60_000 }
         : { url: 'https://host.example/', availability: 'available', loginUrlAllowed: false, ticket: 'none', pollIntervalMs: 1000 },
     }))
     const { ctx, slots } = await bench(call, undefined, action => allowed && (action === 'deviceHub/list' || action === 'deviceHub/requestLogout'))
     render(slots.renderSlot('root', {}))
-    const region = () => screen.queryByRole('region', { name: '设备管理' })
+    const region = () => screen.queryByRole('region', { name: 'Device management' })
     expect(region()).toBeNull()
-    expect(screen.getByRole('button', { name: '生成二维码' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create QR code' })).toBeTruthy()
     const hub = ctx.plugin(deviceHub)
     await act(async () => { await hub.await() })
     if (allowed) {
-      await screen.findByText('当前设备')
+      await screen.findByText('This device')
       expect(region()).toBeTruthy()
       act(() => { ctx.emit('connection/reset') })
       await vi.waitFor(() => { expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'deviceHub/list')).toHaveLength(2) })
@@ -187,22 +187,22 @@ describe('remote connection settings registration', () => {
     }))
     const { ctx, slots, fiber } = await bench(call)
     render(createElement(Fragment, null, slots.renderSlot('root', {})))
-    await screen.findByRole('button', { name: '生成二维码' })
-    expect(await screen.findByRole('region', { name: '配对申请' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: zh.qrTitle })).toBeTruthy()
-    expect(screen.getByRole('region', { name: zh.addressTitle })).toBeTruthy()
+    await screen.findByRole('button', { name: 'Create QR code' })
+    expect(await screen.findByRole('region', { name: 'Pairing requests' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: en.qrTitle })).toBeTruthy()
+    expect(screen.getByRole('region', { name: en.addressTitle })).toBeTruthy()
     expect(slots.entries('settings.section')).toHaveLength(1)
     const replacement = ctx.plugin(replacementPlugin)
     await act(async () => { await replacement.await() })
-    expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
-    expect(screen.queryByRole('region', { name: zh.addressTitle })).toBeNull()
-    expect(screen.queryByRole('button', { name: '生成二维码' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
+    expect(screen.queryByRole('region', { name: en.addressTitle })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create QR code' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Custom connection' })).toBeTruthy()
     expect(slots.entries('settings.section')).toHaveLength(1)
     await act(async () => { await replacement.dispose() })
-    expect(await screen.findByRole('region', { name: '配对申请' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '生成二维码' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: zh.addressTitle })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Pairing requests' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create QR code' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: en.addressTitle })).toBeTruthy()
     await act(async () => { await fiber.dispose() })
     expect(slots.entries('settings.remoteConnection.content')).toEqual([])
     expect(slots.entries('shell.overlay')).toEqual([])
@@ -211,7 +211,7 @@ describe('remote connection settings registration', () => {
   it('registers localized content and removes the section and generated namespace when unloaded', async () => {
     const status = vi.fn<ConnectionHandle['rpc']['call']>().mockImplementation(async (_channel, endpoint) => ({ ok: true, value: endpoint === 'remoteConnection/loginUrl'
       ? 'https://host.example/?token=private' : { url: 'https://host.example/', availability: 'available', loginUrlAllowed: true, ticket: 'none', pollIntervalMs: 1000 } }))
-    const { ctx, slots, locale, fiber } = await bench(status)
+    const { ctx, slots, fiber } = await bench(status)
     await vi.waitFor(() => { expect(status).toHaveBeenCalledWith('/api', 'remoteConnection/status', { args: { id: null } }, expect.any(AbortSignal)) })
     const entry = slots.entries('settings.section')[0]!
     expect(entry.options.id).toBe('remote-connection')
@@ -224,16 +224,7 @@ describe('remote connection settings registration', () => {
     expect(typeof face?.decide).toBe('function')
     expect(face?.hooks).toBeDefined()
     expect(slots.spec('settings.remoteConnection.extensions')?.inject).toBe(face)
-    for (const [language, title] of Object.entries({
-      zh: '远程连接', en: 'Remote connection', ja: 'リモート接続', es: 'Conexión remota',
-      fr: 'Connexion à distance', de: 'Fernverbindung', ru: 'Удалённое подключение', pt: 'Conexão remota',
-    })) {
-      if (language !== 'zh' && language !== 'en') {
-        onTestFinished(locale.addLanguage({ id: language, label: language, fallback: 'en' }))
-      }
-      locale.setLocale(language)
-      expect(resolveSlotLabel(entry.options.label)).toBe(title)
-    }
+    expect(resolveSlotLabel(entry.options.label)).toBe('Remote connection')
     expect(ctx.get('remote:remoteConnection')).toBeDefined()
     expect(slots.entries('shell.overlay')).toHaveLength(2)
     await fiber.dispose()
@@ -314,8 +305,8 @@ describe('remote connection settings registration', () => {
     })
     const { ctx, slots, close } = await bench(call)
     render(slots.renderSlot('root', {}))
-    fireEvent.click(await screen.findByRole('button', { name: zh.generate }))
-    const qr = await screen.findByRole('img', { name: zh.qr })
+    fireEvent.click(await screen.findByRole('button', { name: en.generate }))
+    const qr = await screen.findByRole('img', { name: en.qr })
     const later = ctx.plugin(extensionPlugin('Later options', 20))
     await act(async () => { await later.await() })
     const laterRegion = screen.getByRole('region', { name: 'Later options' })
@@ -324,10 +315,10 @@ describe('remote connection settings registration', () => {
     await act(async () => { await earlier.await() })
     const earlierRegion = screen.getByRole('region', { name: 'Earlier options' })
     expect(screen.getAllByRole('region')).toEqual(
-      [zh.title, zh.addressTitle, zh.qrTitle, zh['pairing.title'], 'Earlier options', 'Later options']
+      [en.title, en.addressTitle, en.qrTitle, en['pairing.title'], 'Earlier options', 'Later options']
         .map(name => screen.getByRole('region', { name })),
     )
-    expect(screen.getByRole('img', { name: zh.qr })).toBe(qr)
+    expect(screen.getByRole('img', { name: en.qr })).toBe(qr)
     expect(earlierRegion.dataset).toMatchObject({ phase: 'pending', ticket: 'extension-invitation', link: 'ready' })
     expect(laterRegion.dataset).toMatchObject({ phase: 'pending', ticket: 'extension-invitation', link: 'ready' })
     fireEvent.click(within(earlierRegion).getByRole('button', { name: 'Reload link' }))
@@ -339,15 +330,15 @@ describe('remote connection settings registration', () => {
     expect(screen.queryByRole('region', { name: 'Earlier options' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Later options' })).toBe(laterRegion)
     expect(within(laterRegion).getByRole('textbox')).toHaveProperty('value', 'Keep this draft')
-    expect(screen.getByRole('img', { name: zh.qr })).toBe(qr)
+    expect(screen.getByRole('img', { name: en.qr })).toBe(qr)
     fireEvent.click(within(laterRegion).getByRole('button', { name: 'Cancel invitation' }))
     await vi.waitFor(() => { expect(laterRegion.dataset.phase).toBe('cancelled') })
-    expect(screen.queryByRole('img', { name: zh.qr })).toBeNull()
+    expect(screen.queryByRole('img', { name: en.qr })).toBeNull()
     fireEvent.click(within(laterRegion).getByRole('button', { name: 'Create invitation' }))
-    await screen.findByRole('img', { name: zh.qr })
+    await screen.findByRole('img', { name: en.qr })
     await act(async () => { await later.dispose() })
     expect(screen.queryByRole('region', { name: 'Later options' })).toBeNull()
-    expect(screen.getByRole('img', { name: zh.qr })).toBeTruthy()
+    expect(screen.getByRole('img', { name: en.qr })).toBeTruthy()
     expect(slots.entries('settings.section')).toHaveLength(1)
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/create')).toHaveLength(2)
   })
@@ -366,8 +357,8 @@ describe('remote connection settings registration', () => {
     })
     const { ctx, slots, close } = await bench(call)
     render(createElement(Fragment, null, slots.renderSlot('root', {})))
-    fireEvent.click(await screen.findByRole('button', { name: '生成二维码' }))
-    await screen.findByRole('img', { name: '一次性登录二维码' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Create QR code' }))
+    await screen.findByRole('img', { name: 'One-time login QR code' })
     const extension = ctx.plugin(extensionPlugin('Connection options', 0))
     await act(async () => { await extension.await() })
     const options = screen.getByRole('region', { name: 'Connection options' })
@@ -376,7 +367,7 @@ describe('remote connection settings registration', () => {
     const replacement = ctx.plugin(replacementPlugin)
     await act(async () => { await replacement.await() })
     const custom = screen.getByRole('region', { name: 'Custom connection' })
-    expect(screen.queryByRole('region', { name: '远程连接' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Remote connection' })).toBeNull()
     expect(slots.entries('settings.section')).toHaveLength(1)
     expect(custom.dataset).toMatchObject({ phase: 'pending', ticket: 'invitation-a', seconds: '120' })
     expect(screen.getByRole('region', { name: 'Connection options' })).toBe(options)
@@ -390,8 +381,8 @@ describe('remote connection settings registration', () => {
 
     await act(async () => { await replacement.dispose() })
     expect(screen.queryByRole('region', { name: 'Custom connection' })).toBeNull()
-    expect(screen.getByRole('img', { name: '一次性登录二维码' })).toBeTruthy()
-    expect(screen.getByRole('timer').textContent).toBe('115 秒后过期')
+    expect(screen.getByRole('img', { name: 'One-time login QR code' })).toBeTruthy()
+    expect(screen.getByRole('timer').textContent).toBe('Expires in 115s')
     expect(within(options).getByRole('textbox')).toHaveProperty('value', 'Keep this draft')
     expect(slots.entries('settings.section')).toHaveLength(1)
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/create')).toHaveLength(1)
@@ -456,25 +447,25 @@ describe('remote connection settings registration', () => {
     }))
     const { slots, reconnect } = await bench(call)
     render(slots.renderSlot('root', {}))
-    const copy = await screen.findByRole('button', { name: zh.copyLink })
+    const copy = await screen.findByRole('button', { name: en.copyLink })
     await screen.findByText(url)
     fireEvent.click(copy)
-    await screen.findByText(zh.linkCopied)
+    await screen.findByText(en.linkCopied)
     expect(write).toHaveBeenCalledWith(url)
-    expect(screen.getByText(zh.linkWarning)).toBeTruthy()
+    expect(screen.getByText(en.linkWarning)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }))
-    expect(screen.queryByRole('region', { name: zh.title })).toBeNull()
-    expect(screen.getByRole('alert').textContent).toBe(zh.linkCopied)
+    expect(screen.queryByRole('region', { name: en.title })).toBeNull()
+    expect(screen.getByRole('alert').textContent).toBe(en.linkCopied)
     fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }))
-    expect(screen.queryByText(zh.linkWarning)).toBeNull()
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     write.mockRejectedValueOnce(new Error('clipboard permission'))
-    fireEvent.click(await screen.findByRole('button', { name: zh.copyLink }))
-    await screen.findByText(zh.copyFailed)
-    expect(screen.queryByText(zh.linkWarning)).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: en.copyLink }))
+    await screen.findByText(en.copyFailed)
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     expect(screen.getByText(url)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.copyLink }))
-    await screen.findByText(zh.linkWarning)
-    expect(screen.getByRole('alert').textContent).toBe(zh.linkCopied)
+    fireEvent.click(screen.getByRole('button', { name: en.copyLink }))
+    await screen.findByText(en.linkWarning)
+    expect(screen.getByRole('alert').textContent).toBe(en.linkCopied)
     call.mockImplementation(async (_channel, endpoint) => ({
       ok: true, value: endpoint === 'remoteConnection/pairingRequests' ? { requests: [], pollIntervalMs: 60_000 }
         : endpoint === 'remoteConnection/loginUrl' ? `${url}-new`
@@ -482,16 +473,16 @@ describe('remote connection settings registration', () => {
     }))
     act(reconnect)
     await screen.findByText(`${url}-new`)
-    expect(screen.queryByText(zh.linkWarning)).toBeNull()
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
     vi.useFakeTimers()
     try {
-      await act(async () => { fireEvent.click(screen.getByRole('button', { name: zh.copyLink })) })
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.copyLink })) })
       expect(write).toHaveBeenLastCalledWith(`${url}-new`)
-      expect(screen.getByRole('alert').textContent).toBe(zh.linkCopied)
+      expect(screen.getByRole('alert').textContent).toBe(en.linkCopied)
       act(() => { vi.advanceTimersByTime(4000) })
       expect(screen.queryByRole('alert')).toBeNull()
-      expect(screen.getByText(zh.linkWarning)).toBeTruthy()
+      expect(screen.getByText(en.linkWarning)).toBeTruthy()
     } finally {
       vi.useRealTimers()
     }
@@ -516,18 +507,18 @@ describe('remote connection settings registration', () => {
     const { slots } = await bench(call)
     render(slots.renderSlot('root', {}))
     await screen.findByText(url)
-    fireEvent.click(screen.getByRole('button', { name: zh.copyLink }))
+    fireEvent.click(screen.getByRole('button', { name: en.copyLink }))
     expect(write).toHaveBeenCalledExactlyOnceWith(url)
     fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }))
     fireEvent.click(screen.getByRole('button', { name: 'Toggle settings' }))
-    expect(screen.getByRole('button', { name: zh.copyLink })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: en.copyLink })).toHaveProperty('disabled', true)
     await act(async () => { writing.resolve(undefined); await writing.promise })
-    await screen.findByText(zh.linkCopied)
-    expect(screen.queryByText(zh.linkWarning)).toBeNull()
+    await screen.findByText(en.linkCopied)
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     expect(screen.getByText(url)).toBeTruthy()
-    await vi.waitFor(() => { expect(screen.getByRole('button', { name: zh.copyLink })).toHaveProperty('disabled', false) })
-    fireEvent.click(screen.getByRole('button', { name: zh.copyLink }))
-    await screen.findByText(zh.linkWarning)
+    await vi.waitFor(() => { expect(screen.getByRole('button', { name: en.copyLink })).toHaveProperty('disabled', false) })
+    fireEvent.click(screen.getByRole('button', { name: en.copyLink }))
+    await screen.findByText(en.linkWarning)
     expect(write).toHaveBeenCalledTimes(2)
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/loginUrl')).toHaveLength(2)
   })
@@ -547,7 +538,7 @@ describe('remote connection settings registration', () => {
     act(() => { generation.set(undefined) })
     expect(face.hooks.loginLink.getSnapshot().url).toBeNull()
     expect(screen.getByText(window.location.origin)).toBeTruthy()
-    expect(screen.getByRole('button', { name: zh.copyLink })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: en.copyLink })).toHaveProperty('disabled', true)
     face.reloadLink()
     face.copyLink()
     expect(reads()).toBe(1)
@@ -577,14 +568,14 @@ describe('remote connection settings registration', () => {
     const face = slots.spec('settings.remoteConnection.content')!.inject
     render(slots.renderSlot('root', {}))
     await screen.findByText(link)
-    fireEvent.click(screen.getByRole('button', { name: zh.generate }))
+    fireEvent.click(screen.getByRole('button', { name: en.generate }))
     await vi.waitFor(() => { expect(probe).toHaveBeenCalledOnce() })
     expect(face.hooks.loginLink.getSnapshot().url).toBeNull()
     expect(probe).toHaveBeenCalledWith(new URL('.', document.baseURI), expect.objectContaining({
       method: 'HEAD', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
     }))
     await act(async () => { response.resolve(new Response(null, { status: 401 })) })
-    expect(screen.getByRole('button', { name: zh.copyLink })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: en.copyLink })).toHaveProperty('disabled', true)
     await act(async () => { face.copyLink() })
     expect(face.hooks.loginLink.getSnapshot().notice).toBeNull()
     await act(async () => { face.reload() })
@@ -610,7 +601,7 @@ describe('remote connection settings registration', () => {
     render(slots.renderSlot('root', {}))
     try {
       await screen.findByText(link)
-      fireEvent.click(screen.getByRole('button', { name: zh.generate }))
+      fireEvent.click(screen.getByRole('button', { name: en.generate }))
       await vi.waitFor(() => { expect(call).toHaveBeenCalledWith('/api', 'remoteConnection/create', expect.anything(), expect.any(AbortSignal)) })
       if (transition === 'reopened') {
         const toggle = screen.getByRole('button', { name: 'Toggle settings' })
@@ -622,7 +613,7 @@ describe('remote connection settings registration', () => {
       }
       await act(async () => { settle.resolve(undefined) })
       await screen.findByText(link)
-      expect(screen.getByRole('button', { name: zh.copyLink })).toHaveProperty('disabled', false)
+      expect(screen.getByRole('button', { name: en.copyLink })).toHaveProperty('disabled', false)
       expect(probe).not.toHaveBeenCalled()
     } finally {
       settle.resolve(undefined)
@@ -677,11 +668,11 @@ describe('remote connection settings registration', () => {
     act(reconnect)
     await vi.waitFor(() => { expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/loginUrl')).toHaveLength(1) })
     await vi.waitFor(() => { expect(face.hooks.loginLink.getSnapshot().url).toBe(link) })
-    const address = within(screen.getByRole('region', { name: zh.addressTitle }))
+    const address = within(screen.getByRole('region', { name: en.addressTitle }))
     expect(address.getByText(link)).toBeTruthy()
-    expect(screen.queryByRole('region', { name: zh.qrTitle })).toBeNull()
-    fireEvent.click(address.getByRole('button', { name: zh.copyLink }))
-    await screen.findByText(zh.linkWarning)
+    expect(screen.queryByRole('region', { name: en.qrTitle })).toBeNull()
+    fireEvent.click(address.getByRole('button', { name: en.copyLink }))
+    await screen.findByText(en.linkWarning)
     expect(write).toHaveBeenLastCalledWith(link)
     loginUrlAllowed = false
     act(reconnect)
@@ -693,7 +684,7 @@ describe('remote connection settings registration', () => {
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/loginUrl')).toHaveLength(1)
     expect(face.hooks.loginLink.getSnapshot().url).toBeNull()
     expect(screen.queryByText(link)).toBeNull()
-    expect(screen.queryByText(zh.linkWarning)).toBeNull()
+    expect(screen.queryByText(en.linkWarning)).toBeNull()
     face.reloadLink()
     await vi.waitFor(() => { expect(face.hooks.loginLink.getSnapshot().phase).toBe('ready') })
     expect(call.mock.calls.filter(([, endpoint]) => endpoint === 'remoteConnection/loginUrl')).toHaveLength(1)
@@ -735,8 +726,8 @@ describe('remote connection settings registration', () => {
     await vi.waitFor(() => { expect(face.hooks.loginLink.getSnapshot().url).toBe(`${local}?token=local`) })
   })
 
-  it.each(['en', 'zh'] as const)('copies the clean address after a credential read fails and reports clipboard outcomes in %s', async (language) => {
-    const copy = language === 'en' ? en : zh
+  it.each(['en'] as const)('copies the clean address after a credential read fails and reports clipboard outcomes in %s', async (language) => {
+    const copy = en
     const write = vi.fn<(text: string) => Promise<void>>().mockRejectedValueOnce(new Error('clipboard permission')).mockResolvedValue(undefined)
     const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: write } })
@@ -794,7 +785,7 @@ describe('remote connection settings registration', () => {
     }))
     const { slots, fiber } = await bench(call)
     render(slots.renderSlot('root', {}))
-    const copy = await screen.findByRole('button', { name: zh.copyLink })
+    const copy = await screen.findByRole('button', { name: en.copyLink })
     await vi.waitFor(() => { expect(copy).toHaveProperty('disabled', false) })
     try {
       fireEvent.click(copy)
@@ -858,23 +849,23 @@ it('shares owner approval with appended options across panel replacement', async
   const extension = ctx.plugin(pairingExtensionPlugin)
   await extension.await()
   render(createElement(Fragment, null, slots.renderSlot('root', {})))
-  const approval = await screen.findByRole('button', { name: zh['pairing.approve'] })
+  const approval = await screen.findByRole('button', { name: en['pairing.approve'] })
   const options = within(screen.getByRole('region', { name: 'Pairing extension' }))
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('ready')
   fireEvent.click(options.getByRole('button', { name: 'Approve request' }))
   expect(approval.hasAttribute('disabled')).toBe(true)
   expect(options.getByRole('button', { name: 'Approve request' }).hasAttribute('disabled')).toBe(true)
   await act(async () => { decision.resolve({ ok: true, value: 'approved' }) })
-  await screen.findByText(zh['pairing.approved'])
+  await screen.findByText(en['pairing.approved'])
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('approved')
   expect(screen.queryByText('ABCD 2345')).toBeNull()
   expect(call).toHaveBeenCalledWith('/api', 'remoteConnection/decidePairing', { args: { id: 'request-one', decision: 'allow' } }, expect.any(AbortSignal))
   const replacement = ctx.plugin(replacementPlugin)
   await act(async () => { await replacement.await() })
-  expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('approved')
   fireEvent.click(options.getByRole('button', { name: 'Dismiss approval' }))
-  expect(screen.queryByText(zh['pairing.approved'])).toBeNull()
+  expect(screen.queryByText(en['pairing.approved'])).toBeNull()
   expect(approvalFace(slots).hooks.approval.getSnapshot().notice).toBeNull()
   await act(async () => { await extension.dispose() })
   expect(screen.queryByRole('region', { name: 'Pairing extension' })).toBeNull()
@@ -890,10 +881,10 @@ it('preserves QR navigation while refusing pairing controls and reads without ow
   const { ctx, slots, fiber } = await bench(call, undefined, false)
   await ctx.plugin(pairingExtensionPlugin).await()
   render(createElement(Fragment, null, slots.renderSlot('root', {})))
-  await screen.findByRole('button', { name: '生成二维码' })
+  await screen.findByRole('button', { name: 'Create QR code' })
   expect(slots.entries('settings.section')).toHaveLength(1)
   expect(slots.entries('shell.overlay').map(entry => entry.options.id)).toEqual(['remote-connection-copy'])
-  expect(screen.queryByRole('region', { name: '配对申请' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Pairing requests' })).toBeNull()
   const options = within(screen.getByRole('region', { name: 'Pairing extension' }))
   expect(options.getByRole('status', { name: 'Approval status' }).textContent).toBe('unavailable')
   expect(options.getByRole('button', { name: 'Approve request' }).hasAttribute('disabled')).toBe(true)
@@ -919,7 +910,7 @@ it('aborts a pending pairing read and decision when the shared plugin unloads', 
   const { ctx, slots, fiber } = await bench(call)
   const pin = new AbortController()
   onTestFinished(() => { pin.abort() })
-  ctx.resources.pin('dsh-resource://device-pairing/requests', pin.signal)
+  ctx.resources.pin('kmv-resource://device-pairing/requests', pin.signal)
   const face = approvalFace(slots)
   const decision = face.decide('request-one' as PairingRequestId, 'deny')
   await vi.waitFor(() => { expect(signals).toHaveLength(2) })

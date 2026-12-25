@@ -1,21 +1,21 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 import { setImmediate } from 'node:timers/promises'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { checkpointRowsOf, createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { checkpointRowsOf, createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import SubagentRuntime from '@komova/kmv-subagent'
+import LocalJobRegistry from '@komova/kmv-jobs-local'
+import * as SubagentSpawn from '@komova/kmv-subagent-spawn-in-process'
+import * as ToolSubagent from '@komova/kmv-tool-subagent'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
 it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed teardowns', async (failures) => {
@@ -82,7 +82,7 @@ it.each([0, 1, 2])('retains Agent resources until all work exits with %i failed 
 it.each(['loop', 'root'] as const)('unloads %s while a background child is stopping', async (owner) => {
   const ctx = new Context()
   const release = Promise.withResolvers<undefined>()
-  const root = mkdtempSync(join(tmpdir(), 'dsh-resource-lifecycle-'))
+  const root = mkdtempSync(join(tmpdir(), 'kmv-resource-lifecycle-'))
   onTestFinished(async () => {
     release.resolve(undefined)
     await ctx.fiber.dispose()

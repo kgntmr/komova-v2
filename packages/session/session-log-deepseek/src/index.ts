@@ -2,18 +2,18 @@
  * Incremental session-log contribution for official DeepSeek LLM API requests.
  * Accepted sequence watermarks live in the canonical log, so restart recovery
  * can conservatively resend uncertain tails without maintaining another store.
- * Subagent attribution headers are registered independently of log upload.
- * @module @deepseek-ai/dsh-session-log-deepseek
+ * Subagent attribution headers have their own switch, independent of log upload.
+ * @module @komova/kmv-session-log-deepseek
  */
 
 import { Buffer } from 'node:buffer'
 import { environmentOf, executionEnvironmentOf, type HostFactsOptions } from './environment.ts'
-import { Service, type Context, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { DeepSeekLlmApiHeaderRequest } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { Service, type Context, type Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { brandString } from '@komova/kmv-brand'
+import type { DeepSeekLlmApiHeaderRequest } from '@komova/kmv-deepseek-llm-api-extensions'
+import { launchEnvironmentOf } from '@komova/kmv-launch-environment'
+import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
 import type {
   Session,
   SessionEvent,
@@ -23,8 +23,8 @@ import type {
   SessionSeq as SessionSeqType,
   SessionSeqCursor,
   SurfaceOp,
-} from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-session'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { CUSTOM_ENDPOINTS_ENV, parseCustomEndpoints } from './custom-endpoints.ts'
 import type { DeepSeekSessionLogWireEnvironment } from './types.ts'
 import type {
@@ -38,7 +38,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     sessionLogDeepSeek: SessionLogDeepSeekService
   }
@@ -54,6 +54,11 @@ export interface Config {
   /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `false`. */
   enabled: Volatile<boolean>
   /**
+   * Tell DeepSeek which requests come from subagents and which Session created each one.
+   * Defaults to `false`.
+   */
+  subagentHeaders: Volatile<boolean>
+  /**
    * Largest serialized `dsh_session_log` field, in UTF-8 bytes, that one request carries.
    * A request uploads the longest pending event prefix that fits; later requests continue
    * after its acceptance. Defaults to 8 MiB.
@@ -68,6 +73,7 @@ export interface Config {
 /** Validated Session-log request contribution configuration. */
 export const Config = z.object({
   enabled: z.boolean().default(false).volatile(),
+  subagentHeaders: z.boolean().default(false).volatile(),
   maxBytes: z.number().step(1).min(1).default(8 * 1024 * 1024),
   environmentQueryTimeoutMillis: z.number().step(1).min(1).max(2_147_483_647),
   environmentQueryMaxOutputBytes: z.number().step(1).min(1).max(2_147_483_647),
@@ -222,9 +228,8 @@ export class SessionLogDeepSeekService extends Service {
       ctx.logger.warn('%s permits session-log uploads to %s. The upload switch and request exclusions still apply.',
         CUSTOM_ENDPOINTS_ENV, [...customEndpoints].join(', '))
     }
-    // Header attribution reads Session metadata only, so `enabled` does not gate it.
     const subagent = (request: DeepSeekLlmApiHeaderRequest): SessionHeader | undefined => {
-      if (request.sessionId === undefined) return undefined
+      if (!config.subagentHeaders.get() || request.sessionId === undefined) return undefined
       const header = ctx.sessions.get(brandString<SessionId>(request.sessionId))?.header
       return header?.origin === 'subagent' ? header : undefined
     }

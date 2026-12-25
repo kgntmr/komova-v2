@@ -6,8 +6,8 @@ import type { ParityException } from './parity.ts'
 
 const modelSelection = 'Desktop enables subagent model selection and discovery; SDK delegation inherits the caller model by default.'
 const webSurface = 'Desktop tells the model about the Web GUI that serves it; the SDK has no graphical surface.'
-const harnessSource = 'Desktop composes harness-dev-context to name the Harness checkout that serves its GUI; SDK embedders do not run the GUI.'
-const primaryRuntime = 'Desktop always ships the primary runtime and selects it for the desktop profile; the SDK uses it only when the caller provides DSH_PRIMARY_RUNTIME or downloads it, and otherwise points the Office skills at the user Python.'
+const komovaSource = 'Desktop composes dev-context to name the Komova checkout that serves its GUI; SDK embedders do not run the GUI.'
+const primaryRuntime = 'Desktop always ships the primary runtime and selects it for the desktop profile; the SDK uses it only when the caller provides KMV_PRIMARY_RUNTIME or downloads it, and otherwise points the Office skills at the user Python.'
 const presetRegistry = 'Desktop mounts each Session agent from an agent preset selected through the registry; the SDK composes its agent rows directly, so its base row stays disabled.'
 const sdkTransport = 'The SDK serves JSON-RPC over stdio instead of a Web server; the rows contribute no model context.'
 
@@ -21,8 +21,8 @@ export const parityExceptions: readonly ParityException[] = [
   { kind: 'config', key: 'tool-subagent:/config/modelDiscovery', reason: modelSelection },
   { kind: 'section', key: 'app:web-surface', side: 'desktop', reason: webSurface },
   { kind: 'section', key: 'runtime-context/app:web-surface', side: 'desktop', reason: webSurface },
-  { kind: 'section', key: 'harness:source', side: 'desktop', reason: harnessSource },
-  { kind: 'section', key: 'runtime-context/harness:source', side: 'desktop', reason: harnessSource },
+  { kind: 'section', key: 'komova:source', side: 'desktop', reason: komovaSource },
+  { kind: 'section', key: 'runtime-context/komova:source', side: 'desktop', reason: komovaSource },
   { kind: 'config', key: 'tool-plugin-manager:/disabled',
     reason: 'Desktop gates the tool on a profile-backed Host; the SDK always boots a profile, so both expose plugin_manager.' },
   { kind: 'config', key: 'tool-plugin-market', side: 'desktop',
@@ -45,8 +45,8 @@ export const parityExceptions: readonly ParityException[] = [
 const graphicalContext: readonly ParityException[] = [
   { kind: 'section', key: 'app:web-surface', side: 'desktop', reason: webSurface },
   { kind: 'section', key: 'runtime-context/app:web-surface', side: 'desktop', reason: webSurface },
-  { kind: 'section', key: 'harness:source', side: 'desktop', reason: harnessSource },
-  { kind: 'section', key: 'runtime-context/harness:source', side: 'desktop', reason: harnessSource },
+  { kind: 'section', key: 'komova:source', side: 'desktop', reason: komovaSource },
+  { kind: 'section', key: 'runtime-context/komova:source', side: 'desktop', reason: komovaSource },
 ]
 
 /**
@@ -92,7 +92,7 @@ export const presetConfigParityExceptions: readonly ParityException[] = [
     reason: 'Device Hub tracks browser logins and presence for the Web client. The SDK has no browser login.' },
   ...desktopOnlyRows(desktopOnly, ['desktop-product-telemetry', 'product-analytics']),
   { kind: 'config', key: 'web-runtime', side: 'desktop', reason: webSurface },
-  { kind: 'config', key: 'harness-dev-context', side: 'desktop', reason: harnessSource },
+  { kind: 'config', key: 'dev-context', side: 'desktop', reason: komovaSource },
   { kind: 'config', key: 'session-reference', side: 'desktop',
     reason: 'A Session reference enters a prompt through the Web composer; the SDK protocol carries text and image blocks only.' },
   { kind: 'config', key: 'mcp-account', side: 'desktop',

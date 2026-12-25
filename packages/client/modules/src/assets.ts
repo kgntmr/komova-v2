@@ -5,7 +5,7 @@
  * browser reference. Changing any value here changes a published URL or
  * package-manifest requirement, so the preset, the route, and the gates read
  * it from this one module.
- * @module @deepseek-ai/dsh-client-modules/src/assets
+ * @module @komova/kmv-client-modules/src/assets
  */
 
 import { createHash } from 'node:crypto'
@@ -62,9 +62,9 @@ export function packageAssetRevision(bytes: Uint8Array): string {
 
 /**
  * Name the emitted file of one asset by inserting its revision before the extension.
- * @param assetPath - `/`-separated path below `src/client/assets/`, such as `icons/whale@2x.png`.
+ * @param assetPath - `/`-separated path below `src/client/assets/`, such as `icons/sample@2x.png`.
  * @param rev - {@link packageAssetRevision} of the asset bytes.
- * @returns the path below `lib/assets/`, such as `icons/whale@2x-<rev>.png`.
+ * @returns the path below `lib/assets/`, such as `icons/sample@2x-<rev>.png`.
  */
 export function packageAssetRevisionedPath(assetPath: string, rev: string): string {
   const dot = assetPath.lastIndexOf('.')

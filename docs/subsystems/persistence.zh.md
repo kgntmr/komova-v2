@@ -4,7 +4,7 @@
 
 事件日志的**持久性 seam**。[session.md](session.zh.md) 描述了内存中的 `Session`：仅追加的 `SessionEvent` 日志即为真源。本页描述如何使该日志持久化：抽象的 `SessionPersistence` 服务、它的提供方模型与随产品交付的 JSONL 后端、flush 检查点、崩溃恢复，以及随日志一同存储的元数据头。日志承载的事件词汇在生成的[持久化日志事件目录](../persistence-catalog.zh.md)中逐项列举。
 
-该 seam 是一个[能力 seam](../glossary.zh.md#capability-seam)：一个抽象服务（[dsh-session-persistence](../../packages/session/session-persistence)，`ctx.sessionPersistence`）在现有 `SessionEvent` 上暴露 `create`/`open`/`stat`/`list`——**没有平行的持久化事件类型**——其中 `create` 与 `open` 返回逐会话的 `SessionHandle`（`read`/`append`/`flush`/`close`），它承载全部日志访问与单写者所有权。仓库随产品交付 [dsh-session-persistence-jsonl](../../packages/session/session-persistence-jsonl) 作为其 provider；仓库外 provider 可以实现同一服务约定。见 [session-persistence reference](../../packages/session/session-persistence/README.zh.md)。
+该 seam 是一个[能力 seam](../glossary.zh.md#capability-seam)：一个抽象服务（[kmv-session-persistence](../../packages/session/session-persistence)，`ctx.sessionPersistence`）在现有 `SessionEvent` 上暴露 `create`/`open`/`stat`/`list`——**没有平行的持久化事件类型**——其中 `create` 与 `open` 返回逐会话的 `SessionHandle`（`read`/`append`/`flush`/`close`），它承载全部日志访问与单写者所有权。仓库随产品交付 [kmv-session-persistence-jsonl](../../packages/session/session-persistence-jsonl) 作为其 provider；仓库外 provider 可以实现同一服务约定。见 [session-persistence reference](../../packages/session/session-persistence/README.zh.md)。
 
 ## `SessionHandle`——通向已存储会话的一条打开通道
 
@@ -322,7 +322,7 @@ interface SessionPersistenceSnapshot {
 
 ## 会话删除
 
-删除是可选的后端能力，由 `capabilities().delete` 报告。`reserveDeletion(id)` 不等待地获取并持有该会话的跨进程写锁，返回 `SessionDeletionReservation`。本进程或其他进程有写入者持有该会话时，它以 `SessionAlreadyOwnedError` 拒绝；后端不能删除时，以错误码为 `SESSION_DELETE_UNSUPPORTED` 的 `HarnessError` 拒绝。会话不存在时仍返回预留，它只持有发起进程内的写认领。
+删除是可选的后端能力，由 `capabilities().delete` 报告。`reserveDeletion(id)` 不等待地获取并持有该会话的跨进程写锁，返回 `SessionDeletionReservation`。本进程或其他进程有写入者持有该会话时，它以 `SessionAlreadyOwnedError` 拒绝；后端不能删除时，以错误码为 `SESSION_DELETE_UNSUPPORTED` 的 `KomovaError` 拒绝。会话不存在时仍返回预留，它只持有发起进程内的写认领。
 - 持有预留期间，已存储会话在任何进程中的 `create` 与写模式打开都会被拒绝；尚无存储历史的会话只在持有预留的进程内被拒绝。`open(id, 'read')`、`stat` 与 `list` 照常工作，所以所有者在删除前仍能读取日志。`reservation.delete()` 删除已存储历史；之后 `stat` 返回 `undefined`，`list` 不再包含该会话，`open` 抛出 `SessionPersistenceNotFoundError`。`reservation.release()` 与释放（dispose）都会结束预留而不删除。预留只在持有它的进程存活期间有效。
 
 删除一个会话绝不改变其他已存储会话：以复制的 `parentSource` 前缀从它创建的 fork 保留各自的历史。JSONL 后端先把会话目录重命名为残留再删除；SQLite 后端因为 fork 共享已存储的 Segment 而报告 `delete: false`。
@@ -331,8 +331,8 @@ interface SessionPersistenceSnapshot {
 
 随产品交付的多个 provider 实现抽象 `SessionPersistence` 约定（`create`/`open`/`stat`/`list`，逐会话 `SessionHandle` 承载 `read`/`append`/`flush`/`close`，全程可选支持取消），并通过共享的持久化契约套件：
 
-- **[dsh-session-persistence-jsonl](../../packages/session/session-persistence-jsonl)**——逐会话仅追加的逻辑 JSONL 日志，默认存储为带 checksum 的连续 Zstandard frame，也可配置为原始行；具备崩溃安全的原子实体化、逐批 `fsync` 的 append，以及在第一次新 append 之前截断撕裂尾部。`stat`/`list` 携带 `sizeBytes` 与尽力而为的、由 `fs.stat` 派生的修订号。
-- **[dsh-session-persistence-sqlite](../../packages/session/session-persistence-sqlite)**——带索引元数据及前驱关联 Segment 的逻辑 JSON 事件存储，每个事件一行，序号、类型和时间各占一列，较大的载荷默认以 Zstandard 压缩，另有派生表供 SQL 查询模型调用、工具调用和上下文压缩。此可选提供者在首次打开时导入现有 JSONL，并协调并发读者及每个 Session 的唯一写者；`stat`/`list` 不导入历史。
+- **[kmv-session-persistence-jsonl](../../packages/session/session-persistence-jsonl)**——逐会话仅追加的逻辑 JSONL 日志，默认存储为带 checksum 的连续 Zstandard frame，也可配置为原始行；具备崩溃安全的原子实体化、逐批 `fsync` 的 append，以及在第一次新 append 之前截断撕裂尾部。`stat`/`list` 携带 `sizeBytes` 与尽力而为的、由 `fs.stat` 派生的修订号。
+- **[kmv-session-persistence-sqlite](../../packages/session/session-persistence-sqlite)**——带索引元数据及前驱关联 Segment 的逻辑 JSON 事件存储，每个事件一行，序号、类型和时间各占一列，较大的载荷默认以 Zstandard 压缩，另有派生表供 SQL 查询模型调用、工具调用和上下文压缩。此可选提供者在首次打开时导入现有 JSONL，并协调并发读者及每个 Session 的唯一写者；`stat`/`list` 不导入历史。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -354,7 +354,7 @@ Serves the owner-only upload and account import routes and the limits the browse
  * may import, so every other principal is refused.
  * @param signal - Client cancellation or Remote withdrawal.
  * @returns the largest accepted archive size, the most Sessions one import writes, and whether the Host can import
- * from the DeepSeek account.
+ * from the Komova account.
  * @throws {RemoteError} `deepseekChatImport/owner-only` for a caller that is not the owner.
  */
 @Remote limits(signal: AbortSignal): DeepseekChatImportLimits
@@ -387,8 +387,8 @@ Freshness: once an `append` or `flush` resolves, reads started afterwards on thi
  * @returns a `write` handle owned by the caller; close it to release ownership.
  * @throws {SessionAlreadyExistsError} when the id already exists.
  * @throws {SessionPersistenceNotFoundError} when the fork parent does not exist.
- * @throws {HarnessError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
- * @throws {HarnessError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
+ * @throws {KomovaError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events.
+ * @throws {KomovaError} with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded
  *   header's inherited count differs from `endSeq`.
  */
 abstract create(header: SessionHeader, options?: SessionPersistenceCreateOptions): Promise<SessionHandle>
@@ -461,7 +461,7 @@ abstract capabilities(): SessionPersistenceCapabilities
  * @returns the held reservation; the caller must delete or release it.
  * @throws {SessionAlreadyOwnedError} when this process has an active writer
  *   for the session or another process holds its write lock.
- * @throws {HarnessError} with `SESSION_DELETE_UNSUPPORTED` when
+ * @throws {KomovaError} with `SESSION_DELETE_UNSUPPORTED` when
  *   {@link capabilities} reports `delete: false`.
  */
 abstract reserveDeletion( id: SessionId, options?: SessionPersistenceReserveDeletionOptions, ): Promise<SessionDeletionReservation>

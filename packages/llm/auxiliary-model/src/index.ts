@@ -1,15 +1,15 @@
 /** Independent task preferences over the primary model and one shared auxiliary model. */
 import { addAbortListener } from 'node:events'
 import { isDeepStrictEqual } from 'node:util'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { HarnessError, LlmError, type ConfigureCall, type LlmCallConfig } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@komova/cordis-plugin-loader'
+import { Context, Service, type Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { KomovaError, LlmError, type ConfigureCall, type LlmCallConfig } from '@komova/kmv-llm'
+import type {} from '@komova/kmv-settings'
 import { exact, reasoningEffort, SLOT_PREFIX } from './preference.ts'
 import type { AuxiliarySlotDescriptor, AuxiliaryTaskPreference } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Live preferences for plugin-declared auxiliary tasks. */
     auxiliaryModel: AuxiliaryModel
@@ -23,7 +23,7 @@ type PrimaryModel = Route | (() => Promise<Route | undefined>)
 type AuxiliaryModelErrorCode = 'AUXILIARY_MODEL_UNAVAILABLE' | 'AUXILIARY_TASK_CONFLICT'
 
 /** A missing primary model or a duplicate task declaration. */
-export class AuxiliaryModelError extends HarnessError {
+export class AuxiliaryModelError extends KomovaError {
   declare readonly code: AuxiliaryModelErrorCode
 
   constructor(message: string, code: AuxiliaryModelErrorCode) {
@@ -98,7 +98,7 @@ export class AuxiliaryModel extends Service {
     model: z.union(['automatic', exact]).default('automatic').volatile(),
     reasoningEffort: reasoningEffort.volatile(),
     candidates: z.array(exact).default([
-      { provider: 'deepseek-account', model: 'deepseek-flash' },
+      { provider: 'komova-account', model: 'deepseek-flash' },
       { provider: 'deepseek-official', model: 'deepseek-flash' },
     ]),
   })

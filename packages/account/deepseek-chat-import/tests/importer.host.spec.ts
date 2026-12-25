@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { AttachmentId } from '@deepseek-ai/dsh-attachment'
-import type { FileAttachmentRef, ImageAttachmentRef, SaveImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { AttachmentId } from '@komova/kmv-attachment'
+import type { FileAttachmentRef, ImageAttachmentRef, SaveImageAttachment } from '@komova/kmv-attachment'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
+import { MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { importDeepseekChatExport } from '../src/importer.ts'
 import type { DeepseekChatImportDependencies, DeepseekChatImportLimits, DeepseekChatImportWorkspace } from '../src/importer.ts'
 import type { ExportSessionFile } from '../src/format.ts'
@@ -47,7 +47,7 @@ const LIMITS: DeepseekChatImportLimits = { maxSessions: 1000, maxEntryBytes: 64 
 let root = ''
 let WORKSPACE_PATH = ''
 beforeAll(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-deepseek-importer-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-deepseek-importer-')))
   WORKSPACE_PATH = root
 })
 afterAll(async () => { await rm(root, { recursive: true, force: true }) })
@@ -101,12 +101,12 @@ interface Stored {
   disposed: boolean
 }
 
-/** One in-memory `sessionData` provider; each harness creates its own ids on it. */
+/** One in-memory `sessionData` provider; each Komova creates its own ids on it. */
 const dataCtx = new Context()
 await dataCtx.plugin(MemorySessionDataService)
 afterAll(() => dataCtx.fiber.dispose())
 
-function harness(overrides: Partial<DeepseekChatImportDependencies> = {}) {
+function komova(overrides: Partial<DeepseekChatImportDependencies> = {}) {
   const stored: Stored[] = []
   const attached: string[] = []
   const warnings: string[] = []
@@ -150,7 +150,7 @@ const titleOf = (record: Stored | undefined): unknown => {
 
 describe('importDeepseekChatExport', () => {
   it('imports the conversations the index selects in update order and reports progress', async () => {
-    const { run, stored, attached, warnings, progress } = harness()
+    const { run, stored, attached, warnings, progress } = komova()
     const result = await run(zip(exportEntries([
       chat('oldest', 1_000), chat('newest', 9_000), chat('middle', 5_000), chat('tie-b', 3_000), chat('tie-a', 3_000),
     ])), { maxSessions: 4 })
@@ -177,7 +177,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('orders index rows by update time, then insertion time, then id', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const result = await run(zip(exportEntries([chat('a', 1), chat('b', 2), chat('c', 3), chat('d', 4)], {
       index: [
         indexRow('a', 5_000, 1_000), indexRow('b', 5_000, 3_000),
@@ -189,7 +189,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('imports a conversation the index selects without parsing the ones it does not', async () => {
-    const { run, stored, warnings } = harness()
+    const { run, stored, warnings } = komova()
     const result = await run(zip(exportEntries([chat('chosen', 2_000)], {
       extra: { 'chat_sessions/other.json': '{not json' },
     })))
@@ -236,7 +236,7 @@ describe('importDeepseekChatExport', () => {
         { id: 6, parent_id: 5, role: 'ASSISTANT', status: 'FINISHED', inserted_at: at(32), fragments: [{ type: 'RESPONSE', content: 'abandoned answer' }] },
       ],
     }
-    const { run, stored, warnings } = harness()
+    const { run, stored, warnings } = komova()
     const result = await run(zip(exportEntries([file], { index: [indexRow('new-format', 22)] })))
 
     expect(result).toMatchObject({ conversationCount: 1, omittedByLimit: 0, skipped: [], sessionIds: [stored[0]?.header.id] })
@@ -278,7 +278,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('pulls the next older indexed conversation when a chosen conversation fails conversion', async () => {
-    const { run, stored, warnings } = harness()
+    const { run, stored, warnings } = komova()
     const result = await run(zip(exportEntries([
       chat('newest', 9_000, 'Withdrawn', 'CONTENT_FILTER'), chat('middle', 8_000), chat('older', 7_000),
     ])), { maxSessions: 2 })
@@ -292,7 +292,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('reports chosen conversations the archive does not carry and replaces them', async () => {
-    const { run, stored, warnings } = harness()
+    const { run, stored, warnings } = komova()
     const result = await run(zip(exportEntries([], {
       index: [indexRow('missing-newest', 9_000), indexRow('missing-older', 8_000)],
     })), { maxSessions: 1 })
@@ -309,7 +309,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('reports an oversized chosen conversation and pulls the next older one, ignoring the entries it did not choose', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const result = await run(zip(exportEntries([chat('older', 8_000)], {
       index: [indexRow('bomb', 9_000), indexRow('older', 8_000), indexRow('ignored-bomb', 7_000)],
       extra: {
@@ -326,7 +326,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('does not import a conversation twice when the index repeats a row', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const result = await run(zip(exportEntries([chat('once', 1_000)], {
       index: [indexRow('once', 1_000), indexRow('once', 900)],
     })))
@@ -335,7 +335,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('reports a Session that was stored but not added to the workspace and continues', async () => {
-    const { run, stored, workspace } = harness()
+    const { run, stored, workspace } = komova()
     const target = workspace()
     let calls = 0
     const flaky = {
@@ -351,21 +351,21 @@ describe('importDeepseekChatExport', () => {
 
   it('stops with workspace-not-found when the workspace is removed during the import', async () => {
     let registered = true
-    const removed = harness({ workspaceRegistered: () => registered })
+    const removed = komova({ workspaceRegistered: () => registered })
     const archive = zip(exportEntries([chat('first', 1_000), chat('second', 2_000)]))
     const target = removed.workspace()
     const removing = { ...target, attachSession: (id: SessionId) => { registered = false; return target.attachSession(id) } }
     await expect(removed.run(archive, {}, undefined, removing))
       .rejects.toThrow(expect.objectContaining({ reason: 'workspace-not-found', message: 'workspace workspace-1 was removed during the import' }))
     expect(removed.stored).toHaveLength(1)
-    const gone = harness()
+    const gone = komova()
     await expect(gone.run(archive, {}, undefined, { ...gone.workspace(), path: join(root, 'deleted') }))
       .rejects.toMatchObject({ reason: 'workspace-not-found' })
     expect(gone.stored).toEqual([])
   })
 
   it('reports an import the Agent factory refuses', async () => {
-    const { run } = harness({
+    const { run } = komova({
       agents: { async createFromData(data) {
         await data.close()
         throw new Error('factory closed')
@@ -378,7 +378,7 @@ describe('importDeepseekChatExport', () => {
   it('hands the stored data to the Agent registry and forwards the import signal to both services', async () => {
     const create = vi.spyOn(dataCtx.sessionData, 'create')
     onTestFinished(() => { create.mockRestore() })
-    const { run, deps } = harness()
+    const { run, deps } = komova()
     const start = vi.spyOn(deps.agents, 'createFromData')
     const signal = new AbortController().signal
     const result = await run(zip(exportEntries([chat('only', 1_000)])), {}, signal)
@@ -390,7 +390,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('normalizes titles', async () => {
-    const { deps, stored, workspace } = harness()
+    const { deps, stored, workspace } = komova()
     await importDeepseekChatExport(deps, {
       archiveFd: await archiveFile(zip(exportEntries([chat('untitled', 1_000, null), chat('long', 2_000, `Line one\nline two ${'x'.repeat(100)}`)]))),
       workspace: workspace(), limits: { ...LIMITS, maxTitleBytes: 20 }, onProgress: () => {},
@@ -399,7 +399,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('rejects archives it cannot import before writing anything', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const base = exportEntries([chat('a', 1)])
     await expect(run(zip({ 'chat_sessions/a.json': JSON.stringify(chat('a', 1)) })))
       .rejects.toMatchObject({ reason: 'missing-manifest' })
@@ -427,14 +427,14 @@ describe('importDeepseekChatExport', () => {
 
   it('stops at cancellation and keeps the Sessions already written', async () => {
     const controller = new AbortController()
-    const { run, stored, workspace } = harness()
+    const { run, stored, workspace } = komova()
     const archive = zip(exportEntries([chat('first', 1_000), chat('second', 2_000)]))
     const target = workspace()
     const aborting = { ...target, attachSession: (id: SessionId) => { controller.abort(new Error('closed')); return target.attachSession(id) } }
     await expect(run(archive, {}, controller.signal, aborting)).rejects.toThrow('closed')
     expect(stored).toHaveLength(1)
     const restart = new AbortController()
-    const failing = harness({ agents: { async createFromData(data) {
+    const failing = komova({ agents: { async createFromData(data) {
       restart.abort(new Error('aborted write'))
       await data.close()
       throw new Error('write failed')
@@ -443,14 +443,14 @@ describe('importDeepseekChatExport', () => {
     expect(failing.attached).toEqual([])
     await expect(run(archive, {}, AbortSignal.abort(new Error('before start')))).rejects.toThrow('before start')
     const listing = new AbortController()
-    const reading = harness({ warn: () => { listing.abort(new Error('during the pass')) } })
+    const reading = komova({ warn: () => { listing.abort(new Error('during the pass')) } })
     await expect(reading.run(zip(exportEntries([], {
       index: [indexRow('broken', 1)], extra: { 'chat_sessions/broken.json': '{' },
     })), {}, listing.signal)).rejects.toThrow('during the pass')
   })
 
   it('reports a replacement conversation that also fails conversion', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const result = await run(zip(exportEntries([
       chat('newest', 9_000, 'Withdrawn', 'CONTENT_FILTER'),
       chat('middle', 8_000, 'Withdrawn too', 'CONTENT_FILTER'),
@@ -462,7 +462,7 @@ describe('importDeepseekChatExport', () => {
   })
 
   it('reports a chosen conversation file with an unknown shape', async () => {
-    const { run, stored } = harness()
+    const { run, stored } = komova()
     const result = await run(zip(exportEntries([], {
       index: [indexRow('wrong-shape', 1_000)],
       extra: { 'chat_sessions/wrong-shape.json': JSON.stringify({ id: 'wrong-shape' }) },
@@ -475,7 +475,7 @@ describe('importDeepseekChatExport', () => {
 
   it('reports a non-Error storage rejection', async () => {
     // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- a non-Error rejection still names its value
-    const { run } = harness({ sessionData: { create: () => Promise.reject('quota') }, warn: () => {} })
+    const { run } = komova({ sessionData: { create: () => Promise.reject('quota') }, warn: () => {} })
     const result = await run(zip(exportEntries([chat('only', 1_000)])))
     expect(result.skipped).toEqual([{ conversationId: 'only', title: 'title only', reason: 'quota' }])
   })
@@ -525,7 +525,7 @@ describe('image attachments', () => {
       { id: uuid(1), name: 'chart.png', path },
     ])
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const base = harness({ attachments: { saveImage } })
+    const base = komova({ attachments: { saveImage } })
     const target = {
       ...base.workspace(),
       attachSession: () => Promise.reject(new Error('ledger write failed')),
@@ -552,7 +552,7 @@ describe('image attachments', () => {
       { id: uuid(4), name: 'report.pdf', path: null, image: false },
     ])
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored, warnings } = harness({ attachments: { saveImage } })
+    const { run, stored, warnings } = komova({ attachments: { saveImage } })
     // The image pass runs before any conversion, so an archive that puts the
     // images first still attaches them.
     const result = await run(zip({
@@ -618,7 +618,7 @@ describe('image attachments', () => {
       ],
     }
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored, warnings } = harness({ attachments: { saveImage } })
+    const { run, stored, warnings } = komova({ attachments: { saveImage } })
     const result = await run(zip({
       'manifest.json': '{"export_format_version":3}',
       'user.json': '{"id":"u"}',
@@ -659,7 +659,7 @@ describe('image attachments', () => {
       { id: uuid(1), name: 'chart.png', path },
     ])
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored } = harness({ attachments: { saveImage } })
+    const { run, stored } = komova({ attachments: { saveImage } })
     await run(zip(exportEntries([conversation], { extra: { [path]: new Uint8Array([1]) } })))
     expect(saveImage.mock.calls.map(([input]) => input.name)).toEqual(['chart.png'])
     expect(userContent(stored[0])).toEqual([{ type: 'image', attachment: ref('chart.png') }, { type: 'text', text: 'Explain' }])
@@ -670,7 +670,7 @@ describe('image attachments', () => {
     const conversation = withFiles('pictured', [
       { id: uuid(1), name: 'chart.png', path },
     ])
-    const { run, stored, warnings } = harness()
+    const { run, stored, warnings } = komova()
     const result = await run(zip(exportEntries([conversation], {
       extra: { [path]: new Uint8Array([1]) },
     })))
@@ -687,7 +687,7 @@ describe('image attachments', () => {
       { id: uuid(2), name: 'bomb.png', path: bomb },
     ])
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored, warnings } = harness({ attachments: { saveImage } })
+    const { run, stored, warnings } = komova({ attachments: { saveImage } })
     await run(zip(exportEntries([conversation], {
       extra: { [bomb]: new Uint8Array(LIMITS.maxEntryBytes + 1) },
     })))
@@ -707,7 +707,7 @@ describe('image attachments', () => {
       { id: uuid(2), name: 'huge.JPG', path: rejected },
     ])
     const saveImage = vi.fn(() => Promise.reject(new Error('image too large')))
-    const { run, stored, warnings } = harness({ attachments: { saveImage } })
+    const { run, stored, warnings } = komova({ attachments: { saveImage } })
     await run(zip(exportEntries([conversation], {
       extra: {
         [bitmap]: new Uint8Array([4]),
@@ -731,7 +731,7 @@ describe('image attachments', () => {
     const plain = chat('plain', 2_000)
     const pictures = withFiles('pictures', [{ id: uuid(3), name: 'chart.png', path: chart }])
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, warnings } = harness({ attachments: { saveImage } })
+    const { run, warnings } = komova({ attachments: { saveImage } })
     const result = await run(zip(exportEntries([plain, pictures], {
       index: [indexRow('plain', 2_000), indexRow('pictures', 1_000)],
       extra: {
@@ -765,7 +765,7 @@ describe('image attachments', () => {
     const saveImage = vi.fn((input: SaveImageAttachment) => input.name === 'huge.JPG'
       ? Promise.reject(new Error('image too large'))
       : Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored, warnings } = harness({ attachments: { saveImage } })
+    const { run, stored, warnings } = komova({ attachments: { saveImage } })
     const result = await run(zip(exportEntries([replacement], {
       index: [indexRow('withdrawn', 9_000), indexRow('replacement', 8_000)],
       extra: {
@@ -800,7 +800,7 @@ describe('image attachments', () => {
     const conversation = withFiles('many', images.map(image => ({ id: image.id, name: image.name, path: image.path })))
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
     const filler = Object.fromEntries(Array.from({ length: 300 }, (_, index) => [`chat_sessions/filler-${index}.json`, '{"id":"filler"}']))
-    const { run, stored } = harness({ attachments: { saveImage } })
+    const { run, stored } = komova({ attachments: { saveImage } })
     await run(zip(exportEntries([conversation], {
       extra: {
         ...Object.fromEntries(images.map((image, index) => [image.path, new Uint8Array([index])])),
@@ -824,7 +824,7 @@ describe('image attachments', () => {
       }],
     }
     const saveImage = vi.fn((input: SaveImageAttachment) => Promise.resolve(ref(input.name ?? 'unnamed')))
-    const { run, stored } = harness({ attachments: { saveImage } })
+    const { run, stored } = komova({ attachments: { saveImage } })
     // The image plan of a replacement conversation walks the same tree, so a
     // missing parent must fail that conversation, not the whole import.
     const result = await run(zip(exportEntries([chat('valid', 7_000)], {

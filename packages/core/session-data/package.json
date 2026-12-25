@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session-data",
-  "description": "Session data layer for the DeepSeek Harness: the data views behind ctx.sessions and the abstract ctx.sessionData service that creates and opens them",
+  "name": "@komova/kmv-session-data",
+  "description": "Session data layer for the Komova: the data views behind ctx.sessions and the abstract ctx.sessionData service that creates and opens them",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/core/session-data"
   },
   "type": "module",
@@ -30,19 +30,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-session": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent-loop-testkit": "workspace:*",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-store": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@komova/kmv-error": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
     "zod": "4.6.6"
   }
 }

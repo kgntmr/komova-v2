@@ -15,17 +15,17 @@ it('packages selected Linux releases and archives the verified attempt on its or
   expect(workflow.jobs.package!.if).toBe('${{ !inputs.runner_check_only }}')
   expect(workflow.jobs.package!.permissions).toEqual({ contents: 'read' })
   expect(workflow.jobs['upload-artifact']!.permissions).toEqual({ contents: 'read' })
-  expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'dsh-linux-package'])
+  expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'kmv-linux-package'])
   expect(workflow.jobs.package!.concurrency).toEqual({ group: 'ci4web-package', queue: 'max', 'cancel-in-progress': false })
   expect(workflow.jobs.package!.env).toMatchObject({
-    DSH_PACKAGING_PRESET: '${{ inputs.preset }}', DSH_DESKTOP_UPDATE_CHANNEL: '${{ inputs.update_channel }}',
+    KMV_PACKAGING_PRESET: '${{ inputs.preset }}', KMV_DESKTOP_UPDATE_CHANNEL: '${{ inputs.update_channel }}',
     PACKAGE_SOURCE_REF: '${{ inputs.source_ref }}', PACKAGE_VERSION_MODE: '${{ inputs.version_mode }}',
     PACKAGE_BUILD_VERSION: '${{ inputs.build_version }}',
   })
   expect(workflow.on.workflow_dispatch.inputs).toMatchObject({
     preset: { options: ['test', 'production'], default: 'test' },
     update_channel: { options: ['stable', 'develop', 'nightly'], default: 'stable' },
-    version_mode: { options: ['default', 'follow-dsh', 'build-number', 'manual'] },
+    version_mode: { options: ['default', 'follow-kmv', 'build-number', 'manual'] },
   })
   const steps = workflow.jobs.package!.steps
   expect(steps.find(step => step.id === 'checkout')).toMatchObject({ with: { ref: '${{ inputs.source_ref }}' } })
@@ -46,13 +46,13 @@ it('shares the workspace store across jobs and reserves packaging caches for the
     const steps = jobs[name]!.steps
     const setup = steps.findIndex(step => step.uses?.startsWith('pnpm/action-setup@'))
     const cache = steps.slice(0, setup).find(step => step.env?.CACHE_ROOT)
-    expect(cache?.env?.CACHE_ROOT).toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
+    expect(cache?.env?.CACHE_ROOT).toBe('${{ runner.tool_cache }}/kmv-desktop-package-cache')
     expect(cache?.run).toContain('PNPM_CONFIG_STORE_DIR=$CACHE_ROOT/workspace-pnpm-store')
     if (name === 'package') {
-      expect(cache?.run).toContain('DSH_DESKTOP_PACKAGE_CACHE_DIR=$CACHE_ROOT')
+      expect(cache?.run).toContain('KMV_DESKTOP_PACKAGE_CACHE_DIR=$CACHE_ROOT')
       expect(cache?.run).toContain('ELECTRON_BUILDER_CACHE=$CACHE_ROOT/electron-builder')
     } else {
-      expect(cache?.run).not.toMatch(/DSH_DESKTOP_PACKAGE_CACHE_DIR|ELECTRON_BUILDER_CACHE/)
+      expect(cache?.run).not.toMatch(/KMV_DESKTOP_PACKAGE_CACHE_DIR|ELECTRON_BUILDER_CACHE/)
     }
   }
 })

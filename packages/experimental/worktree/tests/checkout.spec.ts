@@ -1,15 +1,15 @@
 import { access, mkdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import type { Session, SessionId } from '@komova/kmv-session'
 import { inspectSource, listWorktreeBases, parseWorktreeBases, remoteRepository } from '../src/checkout.ts'
 import type { GitQuery, SourceCheckout } from '../src/checkout.ts'
-import { git, repository } from './harness.ts'
-import { commitAt, open, prompt, proposeStep, scratch } from './session-harness.ts'
-import type { Opened, OpenOptions } from './session-harness.ts'
+import { git, repository } from './komova.ts'
+import { commitAt, open, prompt, proposeStep, scratch } from './session-komova.ts'
+import type { Opened, OpenOptions } from './session-komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -20,7 +20,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 async function directory(): Promise<string> {
-  const { path, remove } = await scratch('dsh-worktree-checkout-')
+  const { path, remove } = await scratch('kmv-worktree-checkout-')
   cleanups.push(remove)
   return path
 }

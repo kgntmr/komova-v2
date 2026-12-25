@@ -1,28 +1,28 @@
 /** Browser half: `/side` forks the conversation at its latest event into the right Sidebar through the `sidechat` Remote. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-resources/client'
-import type {} from '@deepseek-ai/dsh-client-shortcuts/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { IconQueueOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-commands/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-session-controller/client'
+import type {} from '@komova/kmv-api-workspace-controller/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-resources/client'
+import type {} from '@komova/kmv-client-shortcuts/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type {} from '@komova/kmv-client-ui-chat/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-context-menu/client'
+import { IconQueueOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-client-ui-commands/client'
+import type { SessionPanelActivityItem } from '@komova/kmv-client-ui-session-panel/client'
+import type {} from '@komova/kmv-client-ui-session-status/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import { SidechatControl } from './control.ts'
 import { SIDECHAT_SHORTCUT_ID, SidechatGuideArtwork, SidechatGuideEntry, type SidechatGuideInjected } from './guide.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { parseSidechatAddress, SIDECHAT_ADDRESS, sidechatAddress, sidechatResourceProvider } from './resource.ts'
 import { sidechatActivities, SidechatActivityIcon } from './section.tsx'
 import {
@@ -52,8 +52,8 @@ export async function mountSidechat(ctx: Context, contribution: TypertRemoteCont
 }
 
 function registerUi(ctx: Context): void {
-  const id = '@deepseek-ai/dsh-client-ui-sidechat'
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'sidechat: dictionaries')
+  const id = '@komova/kmv-client-ui-sidechat'
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'sidechat: dictionaries')
   const t = ctx.locale.bind(NS)
   const control = new SidechatControl(ctx, t)
   ctx.effect(() => () => { control.dispose() }, 'sidechat: in-flight operations')
@@ -92,7 +92,7 @@ function registerUi(ctx: Context): void {
     aliases: ['side conversation', 'sidechat', 'side'],
     regions: ['page', 'editable', 'terminal'],
     modals: [],
-    // `dsh-client-shortcuts` restricts `web:linux` defaults to its three-combination browser set, so Linux Web leaves it unbound.
+    // `kmv-client-shortcuts` restricts `web:linux` defaults to its three-combination browser set, so Linux Web leaves it unbound.
     defaults: {
       'desktop:macos': defaultShortcut,
       'desktop:windows': defaultShortcut,

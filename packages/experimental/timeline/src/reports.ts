@@ -1,10 +1,10 @@
-// Scheduler and auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
+// Scheduler and auxiliary-call mechanism adapted from kermanx/kmv-progress-check (MIT).
 import assert from 'node:assert/strict'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/cordis-plugin-loader'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import type { Agent } from '@komova/kmv-agent'
+import type { GenerateOptions } from '@komova/kmv-llm'
 import { newId, reportId } from './records.ts'
 import type { IntervalReport, StoredRequest } from './records.ts'
 import type { Config } from './config.ts'
@@ -74,8 +74,7 @@ export function installReports(ctx: Context, config: Config, storage: TimelineSt
   const slot = AuxiliaryModel.bindSlot(ctx, {
     id: 'timeline-report', defaultModel: 'auxiliary', defaultEffort: 'inherit', notice: 'history',
     label: {
-      en: 'Timeline reports', zh: '时间线报告', ja: 'タイムラインレポート', de: 'Zeitleistenberichte',
-      es: 'Informes de cronología', fr: 'Rapports chronologiques', pt: 'Relatórios da linha do tempo', ru: 'Отчёты хронологии',
+      en: 'Timeline reports',
     },
   })
   const work = new Map<Agent['session']['id'], Work>()

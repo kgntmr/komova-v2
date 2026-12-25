@@ -10,8 +10,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-base);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-bg-base);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -23,8 +23,8 @@
   overflow: auto;
   scrollbar-gutter: stable;
   /* A 9px rail carries the 5px thumb inset 2px from the pane edge (ui-theme styles/scrollbar.css). */
-  --dsh-scrollbar-width: 9px;
-  --dsh-scrollbar-thumb-border: 2px;
+  --kmv-scrollbar-width: 9px;
+  --kmv-scrollbar-thumb-border: 2px;
 }
 
 /* The Plugins page's 960px column and responsive inline insets; the top inset belongs to the heading row. */
@@ -53,7 +53,7 @@
 
 /* macOS hiddenInset titlebar: 28px plus the frame's top clearance, the same total as the Plugins and Automation tasks heads. */
 :global([data-platform='darwin']) .pageHeading {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+  padding-top: calc(28px + var(--kmv-frame-top-clearance, 0px));
 }
 
 .headingText {
@@ -73,14 +73,14 @@
   margin: 4px 0 0;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 /* The Plugins toolbar's 32px Add action with a 13px label. */
 .headerAction {
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   font-size: 13px;
   line-height: 20px;
 }
@@ -94,8 +94,8 @@
   margin: 0 0 20px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--dsw-specific-sidebar-fill);
-  color: var(--dsw-alias-label-secondary);
+  background: var(--kmw-specific-sidebar-fill);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 20px;
 }
@@ -120,16 +120,16 @@
   position: relative;
   min-width: 0;
   margin: 0 -8px;
-  border-radius: var(--dsw-radius-xl);
+  border-radius: var(--kmw-radius-xl);
 }
 
 .card:active {
-  background: var(--dsw-alias-interactive-bg-active);
+  background: var(--kmw-alias-interactive-bg-active);
 }
 
 @media (hover: hover) {
   .card:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -147,9 +147,9 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-lg);
-  color: var(--dsw-alias-label-secondary);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-lg);
+  color: var(--kmw-alias-label-secondary);
   overflow: hidden;
 }
 
@@ -194,7 +194,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--dsw-radius-xl);
+  border-radius: var(--kmw-radius-xl);
 }
 
 .cardOpen:focus-visible {
@@ -202,7 +202,7 @@
 }
 
 .cardOpen:focus-visible::after {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
@@ -222,7 +222,7 @@
   overflow: hidden;
   font-size: 13px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   white-space: nowrap;
 }
 
@@ -248,7 +248,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   overflow-wrap: anywhere;
 }
 
@@ -266,18 +266,18 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border-radius: var(--dsw-radius-sm);
-  color: var(--dsw-alias-label-tertiary);
+  border-radius: var(--kmw-radius-sm);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .moreButton[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 /* First-read placeholders keep the row's layout; the pulse matches the Plugins page's. */
 .skeletonFill {
-  background: var(--dsw-alias-bg-skeleton);
-  animation: dsh-im-bots-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+  background: var(--kmw-alias-bg-skeleton);
+  animation: kmv-im-bots-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
 }
 
 .skeletonText {
@@ -289,7 +289,7 @@
 .skeletonBar {
   width: 100%;
   height: 12px;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
 }
 
 .skeletonTitle { width: min(144px, 60%); }
@@ -297,7 +297,7 @@
 .skeletonIcon { border-color: transparent; }
 .skeletonActions { width: 76px; height: 20px; }
 
-@keyframes dsh-im-bots-skeleton {
+@keyframes kmv-im-bots-skeleton {
   0% { opacity: 1; }
   40% { opacity: 0.6; }
   80%, 100% { opacity: 1; }
@@ -314,7 +314,7 @@
   flex-direction: column;
   padding: 48px 20px;
   text-align: center;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 14px;
 }
 
@@ -325,7 +325,7 @@
 
 .empty h2 {
   margin-bottom: 4px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 14px;
   line-height: 1.6;
   font-weight: 400;
@@ -335,12 +335,12 @@
   max-width: 360px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .emptyGlyph {
   margin-bottom: 12px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .emptyAction {
@@ -370,7 +370,7 @@
 .summaryCount {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .summaryRow {
@@ -385,9 +385,9 @@
   margin: 0;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .summaryAction {
-  --dsh-button-outline-color: var(--dsw-alias-border-l2);
+  --kmv-button-outline-color: var(--kmw-alias-border-l2);
 }

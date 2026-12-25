@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-kit-package/guide.md
 /:
-  en: 0e3fae218b0fe86f
-  zh: 31fa1f4ac5cfffe6
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf:
-  en: e9c8bf48217b3e1c
-  zh: 710a0cd0489a65b7
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/change:
-  en: 885088211bc994ac
-  zh: ee8192f950f2597b
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/migration:
-  en: 9871a035772e8bbd
-  zh: 53f05c66de3ceb0e
+  en: b9ebf26c2b02f49e
+  zh: 5912f4059ab0dbf3
+/komova-kmv-office-kit-replaces-komova-kmv-office-to-pdf:
+  en: c3677bdbbd0ae39d
+  zh: d2993765b86d793d
+/komova-kmv-office-kit-replaces-komova-kmv-office-to-pdf/change:
+  en: 15b8b77049b7f5fc
+  zh: 24776fec89d81136
+/komova-kmv-office-kit-replaces-komova-kmv-office-to-pdf/migration:
+  en: 3531511d7352ffb3
+  zh: 05d7775bec555b2c

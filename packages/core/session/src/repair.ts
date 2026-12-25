@@ -2,12 +2,12 @@
  * Pending tool-result recovery shared by failed live steps, interrupted logs,
  * and fork seeds. Tail repair preserves closed steps and supplies only missing
  * tool results and lifecycle boundaries, with cause-specific retry guidance.
- * @module @deepseek-ai/dsh-session/repair
+ * @module @komova/kmv-session/repair
  */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId, ToolCallId, ToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId, ToolCallId, ToolResultMessage } from '@komova/kmv-llm'
+import { deepFreeze } from '@komova/kmv-util-values'
 import { SessionSeq } from './types.ts'
 import type { SessionEvent, SessionSeq as SessionSeqType } from './types.ts'
 
@@ -32,7 +32,7 @@ export type OpenTurnCloseCause = { readonly kind: 'interrupted' } | { readonly k
 const CLOSER_TEXT = {
   interrupted: {
     started: 'The tool call was interrupted after it was recorded, but no result was durably recorded. Its outcome is unknown. Decide whether to retry from the tool semantics: retry only if the operation is read-only or idempotent; if it may have side effects, first verify external state or ask the user. Do not retry blindly.',
-    notStarted: 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.',
+    notStarted: 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.',
   },
   forked: {
     started: 'The history inherited by this branch records this tool call starting but does not include its result. The parent session may have completed it after the fork point. Decide whether to retry from the tool semantics: retry only if the operation is read-only or idempotent; if it may have side effects, first verify external state or ask the user. Do not retry blindly.',

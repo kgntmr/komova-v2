@@ -1,27 +1,27 @@
 /** The plugin between Computer Use events and a scripted animator process, hand-mounted and through the Loader. */
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { AppCastOverlaySource } from '@deepseek-ai/dsh-app-cast'
-import type { Agent, AgentPauseId } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@deepseek-ai/dsh-cua'
-import type { CuaApplicationId } from '@deepseek-ai/dsh-cua/types'
-import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { SettingsNamespace } from '@deepseek-ai/dsh-settings'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import type { AppCastOverlaySource } from '@komova/kmv-app-cast'
+import type { Agent, AgentPauseId } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@komova/kmv-cua'
+import type { CuaApplicationId } from '@komova/kmv-cua/types'
+import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@komova/kmv-session'
+import type { SettingsNamespace } from '@komova/kmv-settings'
+import type { SubprocessRuntime } from '@komova/kmv-subprocess'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as Animations from '../src/index.ts'
 import { animatorExecutable } from '../src/animator.ts'
-import { resolveHintLocale } from '../src/locales.ts'
+import { HINT_COPY, resolveHintLocale } from '../src/locales.ts'
 import { processes } from './process.ts'
 
 // Whether this package holds a built animator depends on the machine; each test decides it.
 const built = vi.hoisted(() => ({ animator: true }))
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<typeof import('node:fs')>()
-  return { ...fs, existsSync: (path: string) => /dsh-cua-animator(?:\.exe)?$/u.test(path) ? built.animator : fs.existsSync(path) }
+  return { ...fs, existsSync: (path: string) => /kmv-cua-animator(?:\.exe)?$/u.test(path) ? built.animator : fs.existsSync(path) }
 })
 
 const cleanup: (() => void | Promise<void>)[] = []
@@ -40,7 +40,7 @@ const notes = { ...app, windowId: '42' }
 
 const configure = (id: number, reducedMotion = false) => ({
   id, method: 'configure', reducedMotion,
-  defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+  defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
 })
 
 async function fixture() {
@@ -294,7 +294,7 @@ test('the animation preference declares availability and switches the animator t
   const animator = await p.animator(0)
   expect(await animator.at(0)).toEqual({
     id: 1, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   expect(await animator.at(1)).toEqual({ id: 2, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   animator.answer(1)
@@ -305,7 +305,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(2)).toEqual({
     id: 3, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   animator.answer(3)
   notify()
@@ -313,7 +313,7 @@ test('the animation preference declares availability and switches the animator t
   notify()
   expect(await animator.at(3)).toEqual({
     id: 4, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   animator.answer(4)
   expect(p.spawn).toHaveBeenCalledOnce()
@@ -325,7 +325,7 @@ test('the animation preference declares availability and switches the animator t
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual({
     id: 5, method: 'configure', reducedMotion: true,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   expect(await restarted.at(1)).toEqual({ id: 6, method: 'point', owner: session, window: '42', pointer, timeoutMs: 2500 })
   restarted.answer(5)
@@ -336,7 +336,7 @@ test('the animation preference declares availability and switches the animator t
   await vi.waitFor(() => { expect(preference.available()).toBe(false) })
   expect(await restarted.at(2)).toEqual({
     id: 7, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness is operating', defaultShortHint: 'Operating',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   restarted.answer(7)
   await plugin.dispose()
@@ -442,7 +442,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
 
   pause('p1')
   expect(await animator.at(2)).toEqual({
-    id: 3, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 3, method: 'hint', owner: session, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(3)
 
@@ -468,7 +468,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Another agent pausing uses the same unified paused message.
   pause('p3', otherAgent)
   expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 5, method: 'hint', owner: child, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   animator.answer(5)
 
@@ -480,7 +480,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   const restarted = await p.animator(1)
   expect(await restarted.at(0)).toEqual(configure(6))
   expect(await restarted.at(1)).toEqual({
-    id: 7, method: 'hint', owner: child, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 7, method: 'hint', owner: child, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   expect(await restarted.at(2)).toEqual({ id: 8, method: 'settle', owner: session, window: '42' })
   restarted.answer(6)
@@ -504,7 +504,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // Cancelled resume keeps the paused appearance until turn/end clears it (no cobalt flash during fade-out).
   pause('p4')
   expect(await third.at(2)).toEqual({
-    id: 12, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 12, method: 'hint', owner: session, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   third.answer(12)
   resume('p4', agent, true)
@@ -516,7 +516,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If a cancelled pause is followed by another pause or a new operation without turn/end, state stays coherent.
   pause('p5')
   expect(await third.at(4)).toEqual({
-    id: 14, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 14, method: 'hint', owner: session, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   third.answer(14)
   resume('p5', agent, true)
@@ -534,7 +534,7 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   // If the animator exits while pendingUnpause is set, the next operation starts cleanly without sending a stale unpause.
   pause('p7')
   expect(await third.at(7)).toEqual({
-    id: 17, method: 'hint', owner: session, text: 'DeepSeek Harness is paused', shortText: 'Paused', paused: true,
+    id: 17, method: 'hint', owner: session, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   third.answer(17)
   resume('p7', agent, true)
@@ -549,14 +549,44 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   fourth.answer(19)
 })
 
-test('hint copy follows the Harness locale setting and updates live for running and paused agents', async () => {
+test('hint copy follows an added language live for running and paused agents', async () => {
+  const copies: Record<string, typeof HINT_COPY.en> = HINT_COPY
+  copies.eo = { automating: 'Komova laboras', automatingShort: 'Laboras', paused: 'Komova paŭzas', pausedShort: 'Paŭzas' }
+  cleanup.push(() => { delete copies.eo })
+  const { ctx, p, submit } = await fixture()
+  let preference = 'en'
+  ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference } }] } as never)
+  await Promise.resolve()
+  const changeTo = (next: string, seq: number) => {
+    preference = next
+    ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, seq)
+  }
+
+  // Before the animator runs, a change only selects the copy its startup sends.
+  changeTo('eo', 1)
+  ctx.emit('agent/paused', { agent: { id: session } as Agent, id: brandString<AgentPauseId>('p1') })
+  submit('screenshot', notes)
+  const animator = await p.animator(0)
+  expect(await animator.at(0)).toMatchObject({ method: 'configure', defaultHint: 'Komova laboras' })
+  expect(await animator.at(1)).toMatchObject({ method: 'hint', text: 'Komova paŭzas', paused: true })
+  await animator.at(2)
+  for (const id of [1, 2, 3]) animator.answer(id)
+
+  changeTo('en', 2)
+  expect(await animator.at(3)).toMatchObject({ method: 'configure', defaultHint: 'Komova is operating', defaultShortHint: 'Operating' })
+  expect(await animator.at(4)).toMatchObject({ method: 'hint', owner: session, text: 'Komova is paused', paused: true })
+  animator.answer(4)
+  animator.answer(5)
+})
+
+test('hint copy stays English for running and paused agents under any locale setting', async () => {
   expect(resolveHintLocale(undefined)).toBe('en')
-  expect(resolveHintLocale('zh-CN')).toBe('zh')
+  expect(resolveHintLocale('en')).toBe('en')
   expect(resolveHintLocale('ko-KR')).toBe('en')
 
   const { ctx, p, submit } = await fixture()
   const agent = { id: session } as Agent
-  let localeValue: Record<string, unknown> | null = { preference: 'zh-CN' }
+  let localeValue: Record<string, unknown> | null = { preference: 'en' }
   const settings = {
     describe: () => (localeValue === null ? [] : [{ ns: 'locale', value: localeValue }]),
   } as never as Context['settings']
@@ -569,10 +599,10 @@ test('hint copy follows the Harness locale setting and updates live for running 
   const animator = await p.animator(0)
   expect(await animator.at(0)).toEqual({
     id: 1, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness 正在操作', defaultShortHint: '操作中',
+    defaultHint: 'Komova is operating', defaultShortHint: 'Operating',
   })
   expect(await animator.at(1)).toEqual({
-    id: 2, method: 'hint', owner: session, text: 'DeepSeek Harness 已暂停', shortText: '已暂停', paused: true,
+    id: 2, method: 'hint', owner: session, text: 'Komova is paused', shortText: 'Paused', paused: true,
   })
   expect(await animator.at(2)).toEqual({ id: 3, method: 'settle', owner: session, window: '42' })
   animator.answer(1)
@@ -583,37 +613,10 @@ test('hint copy follows the Harness locale setting and updates live for running 
   ctx.emit('settings/document-updated', 'ui-theme' as SettingsNamespace, 1)
   expect(animator.received).toHaveLength(3)
 
-  // Switching locale live updates both defaultHint and active paused owners.
+  // English is the only shipped language, so another preference sends nothing new.
   localeValue = { preference: 'ja' }
   ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 2)
-  expect(await animator.at(3)).toEqual({
-    id: 4, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness が操作中です', defaultShortHint: '操作中',
-  })
-  expect(await animator.at(4)).toEqual({
-    id: 5, method: 'hint', owner: session, text: 'DeepSeek Harness は一時停止中です', shortText: '一時停止中', paused: true,
-  })
-  animator.answer(4)
-  animator.answer(5)
-
-  // Emitting with the same resolved locale is a no-op.
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 3)
-  expect(animator.received).toHaveLength(5)
-
-  // Missing preference falls back to the system locale.
-  const resolvedSpy = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
-    locale: 'fr-FR', calendar: 'gregory', numberingSystem: 'latn', timeZone: 'UTC',
-  })
   localeValue = null
-  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 4)
-  expect(await animator.at(5)).toEqual({
-    id: 6, method: 'configure', reducedMotion: false,
-    defaultHint: 'DeepSeek Harness opère', defaultShortHint: 'Opère',
-  })
-  expect(await animator.at(6)).toEqual({
-    id: 7, method: 'hint', owner: session, text: 'DeepSeek Harness est en pause', shortText: 'En pause', paused: true,
-  })
-  animator.answer(6)
-  animator.answer(7)
-  resolvedSpy.mockRestore()
+  ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, 3)
+  expect(animator.received).toHaveLength(3)
 })

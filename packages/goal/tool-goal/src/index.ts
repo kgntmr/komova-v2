@@ -1,23 +1,23 @@
 /**
  * Model-facing `get_goal`, `create_goal`, and `update_goal` tools over the
  * persisted same-session goal domain.
- * @module @deepseek-ai/dsh-tool-goal
+ * @module @komova/kmv-tool-goal
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId, GoalRef, GoalView } from '@deepseek-ai/dsh-goal/types'
-import { boundContextSummary, createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId, GoalRef, GoalView } from '@komova/kmv-goal/types'
+import { boundContextSummary, createUserMessage, KomovaError } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'tool-goal': { kind: 'tool-goal' } & ContextFormed
   }
 }
 
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView } from '@deepseek-ai/dsh-tools'
+import { defineTool } from '@komova/kmv-tools'
+import type { GenericCallView } from '@komova/kmv-tools'
 import {
   completionAuthority,
   goalToolExecution,
@@ -147,7 +147,7 @@ function hasRoundCap(value: number | undefined): value is number {
 function goalRef(goalId: string, revision: number): GoalRef {
   if (goalId.length === 0 || goalId !== goalId.trim()
     || !Number.isSafeInteger(revision) || revision < 1) {
-    throw new HarnessError(
+    throw new KomovaError(
       'goal_id must be non-empty and revision must be a positive safe integer',
       'GOAL_TOOL_INVALID_UPDATE',
     )
@@ -283,7 +283,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         const current = ctx.goals.get(execution.agent)
         if (args.action === 'resume' && current?.id === ref.id && current.revision === ref.revision
           && current.phase === 'paused') {
-          throw new HarnessError(
+          throw new KomovaError(
             'the model cannot resume a paused goal; the user must resume it',
             'GOAL_TOOL_RESUME_PAUSED',
           )
@@ -296,11 +296,11 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const authority = completionAuthority(ctx, execution)
       if (args.action === 'blocked'
         && (args.blocked_reason === undefined || args.blocked_reason.trim().length === 0)) {
-        throw new HarnessError('blocked_reason is required with action blocked', 'GOAL_TOOL_INVALID_UPDATE')
+        throw new KomovaError('blocked_reason is required with action blocked', 'GOAL_TOOL_INVALID_UPDATE')
       }
       if (args.action === 'blocked' && authority.kind === 'goal-round'
         && authority.goal.roundsStarted < resolved.blockedAfterConsecutiveRounds) {
-        throw new HarnessError(
+        throw new KomovaError(
           `blocked requires at least ${resolved.blockedAfterConsecutiveRounds} consecutive goal rounds; `
           + `current round is ${authority.goal.roundsStarted}`,
           'GOAL_TOOL_BLOCK_THRESHOLD',

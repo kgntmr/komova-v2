@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-config",
+  "name": "@komova/kmv-client-config",
   "description": "Types of browser-synced plugin configuration",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/config"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [],
       "platform": "web"
@@ -41,12 +41,12 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-client-store": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*"
   },
   "files": [
     "locale/*.json",

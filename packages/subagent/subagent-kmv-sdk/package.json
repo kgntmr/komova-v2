@@ -1,0 +1,70 @@
+{
+  "name": "@komova/kmv-subagent-kmv-sdk",
+  "description": "Out-of-process SDK subagent backend: drives a child Komova runtime subprocess over stdio JSON-RPC through the TypeScript SDK client",
+  "version": "0.4.0-alpha.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
+    "directory": "packages/subagent/subagent-kmv-sdk"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sdk-client": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-subagent": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*"
+  },
+  "dependencies": {
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-agent": "workspace:*",
+    "@komova/kmv-agent-instructions": "workspace:*",
+    "@komova/kmv-app-boot": "workspace:*",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-llm-deepseek": "workspace:*",
+    "@komova/kmv-llm-deepseek-api-key": "workspace:*",
+    "@komova/kmv-loader-smoke": "workspace:*",
+    "@komova/kmv-sdk-client": "workspace:*",
+    "@komova/kmv-sdk-protocol": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-session-checkpoint-policy": "workspace:*",
+    "@komova/kmv-session-persistence-jsonl": "workspace:*",
+    "@komova/kmv-session-projection": "workspace:*",
+    "@komova/kmv-skill-filesystem": "workspace:*",
+    "@komova/kmv-subagent": "workspace:*",
+    "@komova/kmv-subprocess": "workspace:*",
+    "@komova/kmv-system-prompt": "workspace:*",
+    "@komova/kmv-tool-subagent": "workspace:*",
+    "@komova/kmv-session-data-persisted": "workspace:*"
+  }
+}

@@ -39,7 +39,7 @@
       "path": "../../llm/llm"
     },
     {
-      "path": "../../account/deepseek-auth"
+      "path": "../../account/komova-auth"
     }
   ]
 }

@@ -1,30 +1,30 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, LlmAdapter  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { Context, type Fiber } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, LlmAdapter  } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
 const testToolSignal = new AbortController().signal
 
-interface Harness {
+interface Komova {
   ctx: Context
   agentsFiber: Fiber
   loopFiber: Fiber
 }
 
-async function harness(adapter: LlmAdapter): Promise<Harness> {
+async function komova(adapter: LlmAdapter): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -85,7 +85,7 @@ class TestCapabilityTransport {
   async request(path: string): Promise<Record<string, string>> {
     await Promise.resolve()
     const headers = {
-      'X-Harness-Session-Id': this.agents.requireInitiator().session.id,
+      'X-Komova-Session-Id': this.agents.requireInitiator().session.id,
     }
     this.requests.push({ path, headers })
     return headers
@@ -163,7 +163,7 @@ describe('AgentLoop initiator scope', () => {
       textResponse('first done'),
       textResponse('second done'),
     ])
-    const { ctx } = await harness(adapter)
+    const { ctx } = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('signal-owner'), { provider: 'mock', model: 'mock' })
     let signals: AbortSignal[] = []
     let preStepSignals: AbortSignal[] = []
@@ -232,7 +232,7 @@ describe('AgentLoop initiator scope', () => {
       textResponse('child done'),
       textResponse('parent done'),
     ])
-    const { ctx } = await harness(adapter)
+    const { ctx } = await komova(adapter)
     let parentDuringSetup: Agent | undefined
     let explicitChild: Agent | undefined
     let childDuringDriver: Agent | undefined
@@ -295,7 +295,7 @@ describe('AgentLoop initiator scope', () => {
       toolCallResponse('capability', 'capability-request', { path: '/v1/capability' }),
       textResponse('done'),
     ])
-    const { ctx } = await harness(adapter)
+    const { ctx } = await komova(adapter)
     const transport = new TestCapabilityTransport(ctx.agents)
     let directAmbient: Agent | undefined
     let captured: Agent | undefined
@@ -341,10 +341,10 @@ describe('AgentLoop initiator scope', () => {
 
     expect(transport.requests).toEqual([{
       path: '/v1/capability',
-      headers: { 'X-Harness-Session-Id': 'transport-session' },
+      headers: { 'X-Komova-Session-Id': 'transport-session' },
     }])
     const schema = adapter.requests[0]?.tools?.find(tool => tool.name === 'capability-request')
-    expect(JSON.stringify(schema?.parameters)).not.toMatch(/session|harness/i)
+    expect(JSON.stringify(schema?.parameters)).not.toMatch(/session|komova/i)
     const call = handle.agent.session.snapshotEvents().find(event => event.type === 'tool/call')
     expect(call?.type === 'tool/call' ? call.data.arguments : undefined)
       .toBe(JSON.stringify({ path: '/v1/capability' }))
@@ -357,7 +357,7 @@ describe('AgentLoop initiator scope', () => {
 
   it('drains the old driver before disabling ALS during agent-service restart', async () => {
     const adapter = new ReloadAdapter()
-    const { ctx, agentsFiber, loopFiber } = await harness(adapter)
+    const { ctx, agentsFiber, loopFiber } = await komova(adapter)
     const oldService = ctx.agents
     adapter.agents = oldService
     const oldHandle = await ctx.agents.create({

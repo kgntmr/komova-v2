@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import AgentRegistry, { assembleContextFor } from '@deepseek-ai/dsh-agent'
+import { createScope } from '@komova/kmv-scope'
+import AgentRegistry, { assembleContextFor } from '@komova/kmv-agent'
 import { entryListProblem } from '../src/index.ts'
-import { currentKey, harness, declare, contribution, agentOn, liveRegistries, plugin } from './harness.ts'
+import { currentKey, komova, declare, contribution, agentOn, liveRegistries, plugin } from './komova.ts'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import Loader from '@komova/cordis-plugin-loader'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import AgentPresets from '../src/index.ts'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
 
 const contexts: Context[] = []
 afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.dispose() })
-async function setup() { const ctx = await harness(); contexts.push(ctx); return ctx }
+async function setup() { const ctx = await komova(); contexts.push(ctx); return ctx }
 
 describe('declarative preset revisions', () => {
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
@@ -184,7 +184,7 @@ it('retains a retired revision for an in-flight cold read', async () => {
 
 it.each([['throws', 'refused'], ['global-service', 'require isolate realms']])('contains a %s plugin activation failure', async (name, reason) => {
   const ctx = await setup()
-  const { plugin } = await import('./harness.ts')
+  const { plugin } = await import('./komova.ts')
   await declare(ctx, { id: 'invalid', plugins: [{ name: plugin(name), config: { message: 'refused', service: 'fixtureService' } }] })
   expect((await ctx.agentPresets.resolve('invalid')).broken).toContain(reason)
   expect(ctx.get('fixtureService')).toBeUndefined()
@@ -193,7 +193,7 @@ it.each([['throws', 'refused'], ['global-service', 'require isolate realms']])('
 
 it('keeps a row waiting for an absent service mounted, reports it, and refuses bindings', async () => {
   const ctx = await setup()
-  const { plugin } = await import('./harness.ts')
+  const { plugin } = await import('./komova.ts')
   await declare(ctx, { id: 'invalid', plugins: [{ name: plugin('needs-missing') }] })
   expect((await ctx.agentPresets.resolve('invalid')).broken).toContain('waiting for serviceThatDoesNotExist')
   expect(ctx.agentPresets.inspectCompositions()).toHaveLength(1)
@@ -203,7 +203,7 @@ it('keeps a row waiting for an absent service mounted, reports it, and refuses b
 
 it('waits for a Host provider still activating instead of recording the preset as broken', async () => {
   const ctx = await setup()
-  const { plugin } = await import('./harness.ts')
+  const { plugin } = await import('./komova.ts')
   let release!: () => void
   const paused = new Promise<void>((resolve) => { release = resolve })
   let entered!: () => void
@@ -234,7 +234,7 @@ it('waits for a Host provider still activating instead of recording the preset a
 
 it('allows an isolated service and resolves it through the Agent composition', async () => {
   const ctx = await setup()
-  const { plugin } = await import('./harness.ts')
+  const { plugin } = await import('./komova.ts')
   await declare(ctx, { id: 'standard', plugins: [{ name: 'cordis:group', group: true,
     isolate: { fixtureService: true }, config: [{ name: plugin('global-service'), config: { service: 'fixtureService', label: 'scoped' } }] }] })
   const scope = createScope(ctx, {})
@@ -245,7 +245,7 @@ it('allows an isolated service and resolves it through the Agent composition', a
 })
 
 it('resolves the saved default over the deployment default, and drops a removed override', async () => {
-  const ctx = await harness({ live: true })
+  const ctx = await komova({ live: true })
   contexts.push(ctx)
   const live = liveRegistries.get(ctx)!
   await live.update({ selectedDefault: 'minimal' })
@@ -255,7 +255,7 @@ it('resolves the saved default over the deployment default, and drops a removed 
 })
 
 it('ignores a retired modeSelectionEnabled field in the user patch', async () => {
-  const ctx = await harness({ live: true })
+  const ctx = await komova({ live: true })
   contexts.push(ctx)
   const live = liveRegistries.get(ctx)!
   await declare(ctx, contribution('minimal'))
@@ -494,7 +494,7 @@ it('refuses to inherit a revision owned by a different registry', async () => {
 
 it('validates malformed child YAML at the declaring plugin and retains diagnostics', async () => {
   const ctx = await setup()
-  const { default: Preset } = await import('@deepseek-ai/dsh-agent-preset')
+  const { default: Preset } = await import('@komova/kmv-agent-preset')
   ctx.loader.builtins.preset = Preset
   await ctx.loader.root.update([{ id: 'invalid', name: 'cordis:preset', config: { id: 'invalid', plugins: [1] } }])
   expect((await ctx.agentPresets.resolve('invalid')).broken).toContain('not a plugin row')

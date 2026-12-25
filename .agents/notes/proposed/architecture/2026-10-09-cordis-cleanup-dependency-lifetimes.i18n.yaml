@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-10-09-cordis-cleanup-dependency-lifetimes.md
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish:
-  en: 5697ed719fc785dc
-  zh: 6752482fc87287bd
+  en: 33b16d66f0173e54
+  zh: 1781514f130ed15d
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/problem:
   en: 8097f1f18de77ada
   zh: 6ac996a2e319b376
@@ -15,14 +15,14 @@
   en: 630ab3bad5d44193
   zh: 71d3ba982c6f9a42
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/session-persistence-drops-events-emitted-during-cleanup:
-  en: 65cc1615835db35c
-  zh: 16dfeba22d9cb7c9
+  en: 5ab2dbb5c002f58b
+  zh: 0a6dddd910b6c643
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/storage-closes-before-schedule-commits-accepted-delivery:
   en: 8a9578bbc700c0bf
   zh: 8ee46e5ef1cf3972
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/authorization-loses-required-observation-or-an-accepted-credential-write:
-  en: 0532e871788d6ef7
-  zh: 75131f43216bd05f
+  en: 6b3d96b71bf1874e
+  zh: 55dd433871f6d240
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/p0-findings/ssh-disables-cleanup-requests-before-dependent-process-cleanup-finishes:
   en: 85fb2b564bc40230
   zh: 97c3e794124f8044
@@ -30,8 +30,8 @@
   en: faa50d48dca589c5
   zh: a9e651ccff96ae31
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/scope-and-existing-decisions:
-  en: 5f5383609a382aca
-  zh: 246666e68c844226
+  en: ddd3d8c7c0d47c82
+  zh: 377a76271e56668d
 /agent-note-keep-cleanup-dependencies-usable-until-consumers-finish/alternatives-considered:
   en: 383a83fd09d3fe0d
   zh: cf55505415b6f197

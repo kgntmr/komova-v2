@@ -1,6 +1,6 @@
 /** The `shell.overlay` entry that renders the account feature's shared native Platform page. */
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-layout/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 import type { PlatformPageClaim } from './platform-pages.ts'
 import { PlatformOverlay, type PlatformBridge } from './PlatformOverlay.tsx'
 
@@ -28,7 +28,7 @@ export function AccountPlatformHost({ platform, usePage, closePage, t, useDocume
   const Portal = useDocumentPortal()
   const claim = usePage(current => current)
   if (claim === null) return null
-  return <PlatformOverlay Portal={Portal} bridge={platform} page={claim.page} backLabel={t('backToHarness')}
+  return <PlatformOverlay Portal={Portal} bridge={platform} page={claim.page} backLabel={t('backToKomova')}
     loadingLabel={t('loading')} failureLabel={t('platformFailed')} retryLabel={t('platformRetry')}
     onClose={closePage} />
 }

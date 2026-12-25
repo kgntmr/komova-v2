@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, it, onTestFinished } from 'vitest'
 
-const repository = 'deepseek-harness/deepseek-harness'
+const repository = 'komova/komova'
 const commit = 'c'.repeat(40)
 const key = 'a'.repeat(64)
 const jobName = 'cua-helper-windows / package'
@@ -102,7 +102,7 @@ it.each(['unsigned', 'different SDK', 'different commit', 'expired', 'skipped si
 it.each(['manual', 'internal', 'fork', 'ambiguous'])('rejects %s producer evidence', (change) => {
   const f = fixture()
   if (change === 'manual') f.run.path = '.github/workflows/cua-helper-package-windows.yml'
-  if (change === 'internal') f.run.path = '.github/workflows/dsh-internal-release.yml'
+  if (change === 'internal') f.run.path = '.github/workflows/kmv-internal-release.yml'
   if (change === 'fork') f.run.head_repository.full_name = 'outsider/fork'
   if (change === 'ambiguous') f.artifacts.push({ ...f.artifact, id: 457 })
   expect(() => f.select('123')).toThrow('CUA reuse:')

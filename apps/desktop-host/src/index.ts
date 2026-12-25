@@ -3,14 +3,14 @@
 import { delimiter, isAbsolute, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { randomUUID } from 'node:crypto'
-import type { PluginOperationRunId } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
+import type { PluginOperationRunId } from '@komova/kmv-plugin-manager/diagnostic'
 import { formatFatalDiagnostic, formatFatalMessage } from './fatal-diagnostic.ts'
-import { credentialsDocumentFailureOf } from '@deepseek-ai/dsh-credentials-local/document-recovery'
-import { loadLayeredEnv, loadProfileDirectory, reportSkippedBundles } from '@deepseek-ai/dsh-app-boot'
-import { runProfile } from '@deepseek-ai/dsh/profile-boot'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
+import { credentialsDocumentFailureOf } from '@komova/kmv-credentials-local/document-recovery'
+import { loadLayeredEnv, loadProfileDirectory, reportSkippedBundles } from '@komova/kmv-app-boot'
+import { runProfile } from '@komova/kmv/profile-boot'
+import type {} from '@komova/kmv-client-connection'
+import type {} from '@komova/kmv-host-webserver'
+import type {} from '@komova/kmv-komova-account'
 import { localDragResource } from './file-drag.ts'
 import * as sharedTexture from './shared-texture.ts'
 
@@ -19,7 +19,7 @@ import { installDesktopQuitInspection } from './quit-inspection.ts'
 import { installPlatformSessionPublisher } from './platform-session.ts'
 import { installOperationDiagnostics } from './operation-diagnostics.ts'
 import { DesktopAuthenticationEnd, receiveDesktopSecret } from './authentication.ts'
-import * as DesktopAuthentication from '@deepseek-ai/dsh-host-authentication-desktop'
+import * as DesktopAuthentication from '@komova/kmv-host-authentication-desktop'
 
 async function main(): Promise<void> {
   const runId = randomUUID() as PluginOperationRunId
@@ -51,12 +51,12 @@ async function main(): Promise<void> {
   const receiverPath = values['frame-receiver-path']
   if (receiverPath !== undefined && !isAbsolute(receiverPath)) throw new Error('--frame-receiver-path must be absolute')
   // Set before the launch-environment snapshot and profile evaluation; empty means the payload sits beside the runtime directory.
-  process.env.DSH_PRIMARY_RUNTIME = process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
-  const installAnchor = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
-  const profile = loadProfileDirectory('dsh', projectDir, installAnchor)
-  reportSkippedBundles('dsh', profile)
+  process.env.KMV_PRIMARY_RUNTIME = process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
+  const installAnchor = join(runtimeDir, 'node_modules', '@komova', 'kmv', 'package.json')
+  const profile = loadProfileDirectory('kmv', projectDir, installAnchor)
+  reportSkippedBundles('kmv', profile)
   const application = runProfile({
-    environment: loadLayeredEnv('dsh'),
+    environment: loadLayeredEnv('kmv'),
     profile: 'desktop',
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
         args: ['--expose-internals', pnpm],
         env: {
           ELECTRON_RUN_AS_NODE: '1',
-          DSH_DESKTOP_NODE_EXECUTABLE: process.execPath,
+          KMV_DESKTOP_NODE_EXECUTABLE: process.execPath,
           PATH: `${nodeBin ?? ''}${delimiter}${process.env.PATH ?? ''}`,
         },
       },
@@ -171,7 +171,7 @@ async function main(): Promise<void> {
   await ctx.plugin(DesktopAuthentication, { readSecret: () => secret }).await()
   if (!canPublish()) return
   const admission = ctx.connection.authentication.authenticate({
-    headers: { cookie: `dsh-desktop-session=${secret}` },
+    headers: { cookie: `kmv-desktop-session=${secret}` },
   })
   if ('rejection' in admission) throw new Error('Desktop authentication provider did not accept its startup credential')
   const url = `${ctx.webServer.protocol}//127.0.0.1:${String(ctx.webServer.port)}/`

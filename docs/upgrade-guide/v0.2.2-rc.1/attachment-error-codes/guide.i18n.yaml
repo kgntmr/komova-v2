@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/attachment-error-codes/guide.md
 /:
-  en: 8a0a1ff4ca3ad446
-  zh: 4bd6cd51cbd791c2
+  en: 88b013a7c7b97f91
+  zh: 3af83b81c2e7f59b
 /attachment-failures-keep-their-codes:
-  en: 4f2b2f0db0646d3b
-  zh: 9467f41336a65c48
+  en: 8679a50f64be8cdb
+  zh: e33a49b98e6facc5
 /attachment-failures-keep-their-codes/change:
-  en: 0f8c05c401f15a7d
-  zh: adf5976a05802bf1
+  en: f837b13f76865e92
+  zh: ed4b5d0950fe3c23
 /attachment-failures-keep-their-codes/migration:
-  en: 8599ead7a17bc7eb
-  zh: 1120fd02065567f5
+  en: bca92746791d18d5
+  zh: 2ff0f73eb29e21f3

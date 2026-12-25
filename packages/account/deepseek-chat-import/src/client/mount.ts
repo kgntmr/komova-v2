@@ -1,20 +1,20 @@
 /** Remote contribution mounting and the General settings row. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
-import type {} from '@deepseek-ai/dsh-deepseek-chat-import/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-session-controller/client'
+import type {} from '@komova/kmv-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-settings-account/client'
+import type {} from '@komova/kmv-deepseek-chat-import/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import { ImportSessionsRow } from './ImportSessions.tsx'
 import { ImportToast, type ImportFailureNotice, type ImportToastInjected } from './ImportToast.tsx'
 import type {
   DeepseekChatImportAccount, DeepseekChatImportAccountSource, DeepseekChatImportInjected, DeepseekChatImportOutcome,
 } from './ImportSessions.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { importFromAccount, uploadArchive } from './upload.ts'
 import type { UploadAnswer } from './upload.ts'
 
@@ -27,7 +27,7 @@ export const inject = ['remote', 'slots', 'locale', 'sessions']
  * @param ctx - Context injecting the mounted `deepseekChatImport` Remote namespace.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'deepseek-chat-import: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'deepseek-chat-import: dictionaries')
   const lifetime = new AbortController()
   ctx.effect(() => () => { lifetime.abort() }, 'deepseek-chat-import: account source lifetime')
   // The account import needs the Host's account service, which `limits` reports, and this page's account UI,
@@ -55,7 +55,7 @@ function registerUi(ctx: Context): void {
   const publish = (): void => {
     const accountUi = present.accountUi ? ctx.get('accountUi') : undefined
     accountSource.set({
-      offered: hostHasAccount && accountUi !== undefined,
+      offered: hostHasAccount && accountUi?.signInOffered === true,
       signedIn: accountUi?.getSnapshot().view?.status === 'credential-stored',
       canSignIn: present.accountSignIn,
       revision,

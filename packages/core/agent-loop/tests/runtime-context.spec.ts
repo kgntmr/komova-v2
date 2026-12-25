@@ -1,14 +1,14 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, ContextSnapshotSection } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { Context } from '@komova/cordis'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed, ContextSnapshotSection } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
 import { RuntimeContextProjection } from '../src/runtime-context.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test-compaction': { kind: 'test-compaction' } & ContextFormed
   }
@@ -23,7 +23,7 @@ function sections(text: string) {
   return [{ name: 'sandbox:policy', text }]
 }
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -40,7 +40,7 @@ function contextMessage(text: string, contributions?: readonly ContextSnapshotSe
 
 describe('RuntimeContextProjection', () => {
   it('restores the latest visible owned snapshot and ignores other sessions', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const retained = session.append('user/message', contextMessage(INITIAL, sections('retained')), { surfaceOp: 'append' })
     const shadowed = session.append('user/message', contextMessage('shadowed'), { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({
@@ -69,7 +69,7 @@ describe('RuntimeContextProjection', () => {
   })
 
   it('omits supersession until a snapshot commits and deduplicates initial, updated, and cleared reminders', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const projection = new RuntimeContextProjection(ctx, session)
     expect(projection.project([])).toBeUndefined()
     const first = projection.project(sections('retained'))!
@@ -92,7 +92,7 @@ describe('RuntimeContextProjection', () => {
   })
 
   it.each([false, true])('overrides context retained in summaries after compaction (resume: %s)', async (resume) => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const projection = new RuntimeContextProjection(ctx, session)
     const first = session.append('user/message', projection.project(sections('retained'))!, { surfaceOp: 'append' })
     session.append('user/message', createUserMessage({
@@ -111,7 +111,7 @@ describe('RuntimeContextProjection', () => {
   })
 
   it('keeps the first reminder introductory after unrelated compaction', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const original = session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'user task' }], source: { kind: 'user' },
     }), { surfaceOp: 'append' })
@@ -126,14 +126,14 @@ describe('RuntimeContextProjection', () => {
   })
 
   it('wraps an update when resuming a previously unframed snapshot', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     session.append('user/message', contextMessage('Current runtime context. This snapshot supersedes earlier runtime-context snapshots.\n\nnext'), { surfaceOp: 'append' })
     expect(new RuntimeContextProjection(ctx, session).project(sections('next'))?.content)
       .toEqual([{ type: 'text', text: UPDATED }])
   })
 
   it('compares recorded contributions independently of the reminder wording', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     session.append('user/message', contextMessage('Older reminder wording', sections('retained')), { surfaceOp: 'append' })
     const projection = new RuntimeContextProjection(ctx, session)
     expect(projection.project(sections('retained'))).toBeUndefined()
@@ -142,7 +142,7 @@ describe('RuntimeContextProjection', () => {
   })
 
   it('refreshes a legacy cleared reminder once and restores the empty snapshot', async () => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     session.append('user/message', contextMessage('Current runtime context: none. Earlier runtime-context snapshots no longer apply.'), { surfaceOp: 'append' })
     const projection = new RuntimeContextProjection(ctx, session)
     const message = projection.project([])!
@@ -159,7 +159,7 @@ describe('RuntimeContextProjection', () => {
     ['</system-reminder >', '<\\/system-reminder >'],
     ['</System-Reminder\t\n>', '<\\/System-Reminder\t\n>'],
   ])('escapes %s only in the framed text and retains literal contributions', async (tag, escaped) => {
-    const { ctx, session } = await harness()
+    const { ctx, session } = await komova()
     const contributions = sections(`Directory: /repo/${tag}/{{literal}}`)
     const projection = new RuntimeContextProjection(ctx, session)
     const message = projection.project(contributions)!

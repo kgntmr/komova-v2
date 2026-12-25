@@ -7,7 +7,7 @@ const css = readFileSync(fileURLToPath(new URL('../src/client/AppFrame.module.cs
   .replace(/\/\*[\s\S]*?\*\//g, ' ')
 const column = ":global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol"
 const fullscreen = ":global([data-platform='darwin'][data-fullscreen]) .frame:not([data-sidebar-drawer]) .sidebarCol"
-const fillLayer = 'linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill))'
+const fillLayer = 'linear-gradient(var(--kmv-sidebar-fullscreen-fill), var(--kmv-sidebar-fullscreen-fill))'
 
 /**
  * Read the first rule for an exact selector, independently of CSS-module names.
@@ -33,17 +33,17 @@ function atRule(prelude: string): string {
 describe('AppFrame.module.css', () => {
   it('paints a transparent fill layer over the glass outside fullscreen and the Web sidebar fill inside it', () => {
     const material = rule(column, 'background:')
-    expect(material).toContain('--dsh-sidebar-fullscreen-fill: transparent;')
+    expect(material).toContain('--kmv-sidebar-fullscreen-fill: transparent;')
     expect(material).toContain(`background: ${fillLayer}, linear-gradient(`)
-    expect(material).toContain('var(--dsw-specific-sidebar-tint);')
-    expect(rule(fullscreen)).toBe('--dsh-sidebar-fullscreen-fill: var(--dsw-specific-sidebar-fill);')
-    expect(rule('.sidebarCol')).toContain('background: var(--dsw-specific-sidebar-fill);')
+    expect(material).toContain('var(--kmw-specific-sidebar-tint);')
+    expect(rule(fullscreen)).toBe('--kmv-sidebar-fullscreen-fill: var(--kmw-specific-sidebar-fill);')
+    expect(rule('.sidebarCol')).toContain('background: var(--kmw-specific-sidebar-fill);')
   })
 
   it('transitions the registered fill color without positioning the column', () => {
-    expect(rule('@property --dsh-sidebar-fullscreen-fill')).toBe("syntax: '<color>'; inherits: false; initial-value: transparent;")
+    expect(rule('@property --kmv-sidebar-fullscreen-fill')).toBe("syntax: '<color>'; inherits: false; initial-value: transparent;")
     const material = rule(column, 'background:')
-    expect(material).toContain('transition: --dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);')
+    expect(material).toContain('transition: --kmv-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);')
     expect(material).not.toMatch(/position|isolation|z-index/u)
     expect(css).not.toContain('.sidebarCol::before')
   })
@@ -51,7 +51,7 @@ describe('AppFrame.module.css', () => {
   it('keeps the fill layer over the reduced-transparency backing', () => {
     const reduced = atRule('@media (prefers-reduced-transparency: reduce)')
     expect(reduced).toContain(column)
-    expect(reduced.replace(/\s+/g, ' ')).toContain(`background: ${fillLayer}, color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent);`)
+    expect(reduced.replace(/\s+/g, ' ')).toContain(`background: ${fillLayer}, color-mix(in srgb, var(--kmw-specific-sidebar-fill) 90%, transparent);`)
   })
 
   it('switches the fill immediately when reduced motion is requested', () => {

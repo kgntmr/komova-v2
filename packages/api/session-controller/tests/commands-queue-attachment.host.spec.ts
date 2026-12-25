@@ -1,35 +1,35 @@
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, Inbox } from '@deepseek-ai/dsh-agent'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type MessageId } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import TypertRegistry from '@komova/kmv-typert-registry'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, Inbox } from '@komova/kmv-agent'
+import { AttachmentError } from '@komova/kmv-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { ImageAttachmentRef } from '@komova/kmv-attachment'
+import { createUserMessage, type MessageId } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
 import {
   type SessionId, SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { subagentIdentityProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/projection.ts'
+} from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { UserMessage } from '@komova/kmv-session'
+import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@komova/kmv-subagent'
+import { subagentIdentityProjectionDefinition } from '@komova/kmv-subagent/src/projection.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiSessionAgentController } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
-import { MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 import { installSessionReadTestServices } from './test-remote.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
 }
 
-async function commandHarness(
+async function commandKomova(
   childMode?: 'continuable' | 'seeded-continuable' | 'seed-only' | 'one-shot' | 'unknown' | 'corrupt',
 ): Promise<{
   ctx: Context
@@ -138,7 +138,7 @@ async function expectFailure(operation: Promise<unknown>, code: string): Promise
 
 describe('Session queue commands', () => {
   it('edits a blockquote into ordinary text without changing prompt correlation', async () => {
-    const { ctx, controller, agent, inbox } = await commandHarness()
+    const { ctx, controller, agent, inbox } = await commandKomova()
     try {
       const message = createUserMessage({ content: [{ type: 'text', text: '> selected' }],
         source: { kind: 'user', rpcId: 'quote-edit' as import('../src/types.ts').SessionRequestId } })
@@ -170,7 +170,7 @@ describe('Session queue commands', () => {
   })
 
   it('edits, removes, steers, and rejects stale queue occurrences', async () => {
-    const { ctx, controller, agent, inbox, steer, cancel } = await commandHarness()
+    const { ctx, controller, agent, inbox, steer, cancel } = await commandKomova()
     const queued = createUserMessage({ content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' } })
     const nextStep = createUserMessage({ content: [{ type: 'text', text: 'step' }], source: { kind: 'user' } })
     inbox.append('next-turn', queued)
@@ -261,7 +261,7 @@ describe('Session queue commands', () => {
   it.each(['continuable', 'seeded-continuable'] as const)(
     'mutates both inbox destinations of a live %s child while its parent is offline',
     async (childMode) => {
-      const { ctx, controller, agent, inbox, steer } = await commandHarness(childMode)
+      const { ctx, controller, agent, inbox, steer } = await commandKomova(childMode)
       const queued = createUserMessage({
         content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' },
       })
@@ -295,7 +295,7 @@ describe('Session queue commands', () => {
   )
 
   it('removes the selected message before handing it to Agent steering', async () => {
-    const { ctx, controller, agent, inbox, steer } = await commandHarness('continuable')
+    const { ctx, controller, agent, inbox, steer } = await commandKomova('continuable')
     const first = createUserMessage({
       content: [{ type: 'text', text: 'first' }], source: { kind: 'user' },
     })
@@ -319,7 +319,7 @@ describe('Session queue commands', () => {
   })
 
   it('fails the ownership check with the thrown value of a stopped subagent unit', async () => {
-    const { ctx, controller, agent, inbox } = await commandHarness('continuable')
+    const { ctx, controller, agent, inbox } = await commandKomova('continuable')
     const queued = createUserMessage({ content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' } })
     inbox.append('next-turn', queued)
     const failure = new Error('subagent unit stopped')
@@ -333,7 +333,7 @@ describe('Session queue commands', () => {
 
   it('keeps one-shot, seed-only, missing, and malformed child descriptors behind the ownership fence', async () => {
     for (const mode of ['one-shot', 'seed-only', 'unknown', 'corrupt'] as const) {
-      const { ctx, controller, agent, inbox } = await commandHarness(mode)
+      const { ctx, controller, agent, inbox } = await commandKomova(mode)
       const queued = createUserMessage({
         content: [{ type: 'text', text: mode }], source: { kind: 'user' },
       })
@@ -347,7 +347,7 @@ describe('Session queue commands', () => {
   })
 
   it('wakes an ordinary or continuable child agent to resume pending queue items', async () => {
-    const { ctx, controller, agent, inbox, wake, resolveAgent } = await commandHarness()
+    const { ctx, controller, agent, inbox, wake, resolveAgent } = await commandKomova()
     // Empty inbox delegates to agent.wake() (a no-op on the driver) and resolves idempotently.
     expect(await controller.resumeQueue({ sessionId: agent.id })).toEqual({ accepted: true })
     expect(wake).toHaveBeenCalledTimes(1)
@@ -366,13 +366,13 @@ describe('Session queue commands', () => {
     await ctx.fiber.dispose()
 
     // Continuable child is allowed; one-shot child is blocked behind the ownership fence.
-    const child = await commandHarness('continuable')
+    const child = await commandKomova('continuable')
     child.inbox.append('next-step', createUserMessage({ content: [{ type: 'text', text: 'pending' }], source: { kind: 'user' } }))
     expect(await child.controller.resumeQueue({ sessionId: child.agent.id })).toEqual({ accepted: true })
     expect(child.wake).toHaveBeenCalledOnce()
     await child.ctx.fiber.dispose()
 
-    const oneShot = await commandHarness('one-shot')
+    const oneShot = await commandKomova('one-shot')
     oneShot.inbox.append('next-turn', createUserMessage({ content: [{ type: 'text', text: 'blocked' }], source: { kind: 'user' } }))
     await expectFailure(oneShot.controller.resumeQueue({ sessionId: oneShot.agent.id }), 'session/agent-busy')
     expect(oneShot.wake).not.toHaveBeenCalled()
@@ -382,7 +382,7 @@ describe('Session queue commands', () => {
 
 describe('Session attachment reads', () => {
   it.each(['commands-session', 'other-session', 'missing-session'])('reads a supplied reference without looking up history for %s', async (id) => {
-    const { ctx, controller, agent, resolveAgent } = await commandHarness()
+    const { ctx, controller, agent, resolveAgent } = await commandKomova()
     const ref: ImageAttachmentRef = {
       attachmentId: brandString<AttachmentId>(`sha256:${'ab'.repeat(32)}`),
       mediaType: 'image/png', bytes: 2, width: 1, height: 1,

@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/liveshare/src/client/README.md
 /liveshare-viewer-access:
-  en: 20d247db845f6576
-  zh: 37c56799241f928b
+  en: ace2630dc01f6812
+  zh: 9036e1f360401609

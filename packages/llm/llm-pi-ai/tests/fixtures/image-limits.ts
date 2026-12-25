@@ -1,10 +1,10 @@
 /** Recorded-session probe of catalog, fallback, and overridden image limits. */
 
 import { readFile } from 'node:fs/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import { isAttachmentError } from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-llm'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import type { Context } from '@komova/cordis'
+import { isAttachmentError } from '@komova/kmv-attachment'
+import type {} from '@komova/kmv-llm'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 
 export const name = 'snapshot-pi-image-limits'
 export const inject = ['tools', 'llm', 'attachments']

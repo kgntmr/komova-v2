@@ -3,7 +3,7 @@ import { getDocument, PDFWorker, type PDFDocumentProxy } from 'pdfjs-dist'
 import { createPdfBinaryDataFactory, workerSource } from './assets.ts'
 import { PdfWorkerFailure } from './errors.ts'
 
-const WORKER_READY = 'dsh-pdf-worker-ready'
+const WORKER_READY = 'kmv-pdf-worker-ready'
 
 /** One in-flight PDF load and its complete cleanup operation. */
 export interface PdfSession {
@@ -83,7 +83,7 @@ export function openPdf(data: Uint8Array<ArrayBuffer>, signal: AbortSignal, repo
       workerSource,
       `\nself.postMessage({type:${JSON.stringify(WORKER_READY)}});\n`,
     ], { type: 'text/javascript' }))
-    worker = new Worker(url, { type: 'module', name: 'dsh-pdf' })
+    worker = new Worker(url, { type: 'module', name: 'kmv-pdf' })
     worker.addEventListener('error', workerFailed)
     worker.addEventListener('messageerror', workerFailed)
     const started = Promise.withResolvers<undefined>()

@@ -1,20 +1,20 @@
 /** Keyless document-preview smoke through a real Session, Files tab, shipped renderers, and the default-application controls. */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { nativeFileManager } from '@deepseek-ai/dsh-native-command'
+import { nativeFileManager } from '@komova/kmv-native-command'
 import { delimiter, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, vi } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
 import { realOfficeBytes } from './office-fixture.ts'
 import { excelFixture, excelFreezeFixture, excelHtmlFixture, excelHtmlText, meetingMinutesFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/excel-fixture.ts'
 import { excelDrawingFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/excel-drawing-fixture.ts'
 import { xlsFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/xls-fixture.ts'
 import { customPagesPdfFixture, pdfFixture, selectionPdfFixture } from '../../../packages/client/ui-sidebar-documentpreview/tests/pdf-fixture.ts'
 import { assertFixtureInventory, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { openSettings, connectFreshWorkspace, connectFreshWorkspaceZh, newEnglishPage, saveFailureShot, scrollIntoView } from './support.ts'
+import { openSettings, connectFreshWorkspace, connectFreshWorkspaceEn, newEnglishPage, saveFailureShot, scrollIntoView } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('../../../snapshots/web/lifecycle-chrome/session.v3.jsonl', import.meta.url))
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/document-preview', import.meta.url))
@@ -201,7 +201,7 @@ async function expectExcelLayout(excel: Locator): Promise<void> {
   }))).toBe(true)
 }
 
-it.skipIf(MODE === 'record').each(['en-US', 'zh-CN'])('fills the spreadsheet pane with read-only controls in %s', async (locale) => {
+it.skipIf(MODE === 'record').each(['en-US', 'en'])('fills the spreadsheet pane with read-only controls in %s', async (locale) => {
   const scaffold = await launchWebScaffold({ replayFixture: FIXTURE, paceMs: 5, compareReplaySession: false })
   let browser: Browser | undefined
   try {
@@ -210,7 +210,7 @@ it.skipIf(MODE === 'record').each(['en-US', 'zh-CN'])('fills the spreadsheet pan
     const consoleErrors = watchConsole(page)
     onTestFailed(async () => { await saveFailureShot(page, `screenshots/0908-document-preview/excel-resize-${locale}-${process.pid}`) })
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await (locale === 'zh-CN' ? connectFreshWorkspaceZh : connectFreshWorkspace)(page, scaffold.workspaceCwd)
+    await (locale === 'en' ? connectFreshWorkspaceEn : connectFreshWorkspace)(page, scaffold.workspaceCwd)
     const settled = scaffold.whenTurnSettled()
     const input = page.locator('[data-composer-input]').first()
     await input.fill(PROMPT)
@@ -292,7 +292,7 @@ it.skipIf(MODE === 'record').each(['en-US', 'zh-CN'])('fills the spreadsheet pan
     await expect.poll(() => zoom.innerText()).toBe('150%')
     await zoom.click()
     await excel.locator('.fortune-zoom-ratio-item').getByText('100%', { exact: true }).click()
-    const filesTab = column.locator('[data-dockkit-tab]').filter({ has: page.getByText(locale === 'zh-CN' ? '文件' : 'Files', { exact: true }) })
+    const filesTab = column.locator('[data-dockkit-tab]').filter({ has: page.getByText('Files', { exact: true }) })
     const preview = column.locator('[data-textpreview-url]')
     await openPreviewFile(column, filesTab, preview, 'meeting.xlsx')
     const tabScroller = excel.locator('.fortune-sheettab-container-c')
@@ -554,10 +554,10 @@ describe.skipIf(MODE === 'record')('web e2e: document preview through Files', ()
     (await readFile(launchLog, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line) as { app: string; path: string })
 
   beforeAll(async () => {
-    outsideRoot = await mkdtemp(join(tmpdir(), 'dsh-preview-outside-'))
+    outsideRoot = await mkdtemp(join(tmpdir(), 'kmv-preview-outside-'))
     if (STUB_OPENER) {
       // Exercise the built Host through its actual OS command, replacing only the desktop application.
-      nativeRoot = await mkdtemp(join(tmpdir(), 'dsh-preview-native-'))
+      nativeRoot = await mkdtemp(join(tmpdir(), 'kmv-preview-native-'))
       openLog = join(nativeRoot, 'opened.jsonl')
       launchLog = join(nativeRoot, 'launched.jsonl')
       appsCatalog = join(nativeRoot, 'applications.json')
@@ -980,7 +980,7 @@ else process.exit(1);
     const firstColor = await canvasColor(canvas)
     expect(firstColor).toBe('red')
     const workerNames = await Promise.all(page.workers().map(worker => worker.evaluate(() => self.name)))
-    expect(workerNames).toContain('dsh-pdf')
+    expect(workerNames).toContain('kmv-pdf')
     await scrollIntoView(preview.locator('.page[data-page-number="2"]'))
     const secondPage = pdfCanvas(preview, 2)
     await secondPage.waitFor({ state: 'visible', timeout: 30_000 })
@@ -1012,7 +1012,7 @@ else process.exit(1);
     sections.push([
       '## PDF', '',
       `- Viewer menu hidden: ${String(await viewer.count() === 0)}`,
-      `- Worker: ${workerNames.find(name => name === 'dsh-pdf')}`,
+      `- Worker: ${workerNames.find(name => name === 'kmv-pdf')}`,
       `- Continuous pages: ${await preview.locator('.page[data-page-number]').count()}`,
       '- Zoom reveal: hidden -> bottom hover -> delayed hidden',
       '- Zoom modes: fit width -> 100% -> 150% -> fit width',
@@ -1201,7 +1201,7 @@ else process.exit(1);
     const endedDrag = await tinyImage.evaluateHandle((node) => {
       const proof = { token: '', started: false, ended: false }
       window.addEventListener('dragstart', (event) => {
-        proof.token = event.dataTransfer!.getData('application/x-dsh-file')
+        proof.token = event.dataTransfer!.getData('application/x-kmv-file')
         proof.started = event.isTrusted && proof.token !== ''
       }, { once: true })
       node.addEventListener('dragend', (event) => { proof.ended = event.isTrusted && !node.isConnected }, { once: true })
@@ -1226,7 +1226,7 @@ else process.exit(1);
     const retiredToken = await endedDrag.evaluate(proof => proof.token)
     await input.evaluate((node, token) => {
       const dataTransfer = new DataTransfer()
-      dataTransfer.setData('application/x-dsh-file', token)
+      dataTransfer.setData('application/x-kmv-file', token)
       node.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer }))
     }, retiredToken)
     expect(await draggedPreview.count()).toBe(0)
@@ -1382,7 +1382,7 @@ else process.exit(1);
     ].join('\n'))
 
     const officeMenus: number[] = []
-    const configurationGuide = 'Read failed: Office previews are unavailable. Enable the document preview service on the computer running DeepSeek Harness.'
+    const configurationGuide = 'Read failed: Office previews are unavailable. Enable the document preview service on the computer running Komova.'
     for (const extension of ['doc', 'docx', 'ppt', 'pptx']) {
       await openFile(`unavailable.${extension}`)
       expect(await preview.locator('[data-document-viewer-menu]').count()).toBe(0)
@@ -1516,7 +1516,7 @@ else process.exit(1);
       await viewer.click()
       await page.getByRole('menuitem', { name: 'Spreadsheet', exact: true }).click()
       await excel.getByText(extension.toUpperCase(), { exact: true }).waitFor()
-      await writeFile(join(cwd, `table.${extension}`), extension === 'csv' ? '00999,更新' : '00999\t更新')
+      await writeFile(join(cwd, `table.${extension}`), extension === 'csv' ? '00999,Updated' : '00999\tUpdated')
       await preview.locator('[data-textpreview-tool="reload"]').click()
       await expect.poll(() => excel.locator('.fortune-fx-input').innerText()).toBe('00999')
       await excel.locator('.fortune-sheet-overlay').click({ position: { x: 70, y: 30 } })
@@ -1830,7 +1830,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
     if (cwd === undefined) throw new Error('settled Session has no workspace cwd')
     await Promise.all([
       writeFile(join(cwd, 'renamed.docx'), 'This is plain text renamed to docx.'),
-      writeFile(join(cwd, 'chinese.docx'), realOfficeBytes('docx', 'DSH Missing Preview Font')),
+      writeFile(join(cwd, 'chinese.docx'), realOfficeBytes('docx', 'Komova Missing Preview Font')),
       writeFile(join(cwd, 'chinese.pptx'), realOfficeBytes('pptx')),
       ...(['doc', 'ppt'] as const).map(extension => writeFile(join(cwd, `chinese.${extension}`), realOfficeBytes(extension))),
       ...['doc', 'ppt'].map(extension => writeFile(join(cwd, `renamed.${extension}`), 'Plain text is not a binary Office document.')),
@@ -1904,7 +1904,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
         return false
       }), { timeout: 30_000 }).toBe(true)
       const workerNames = await Promise.all(page.workers().map(worker => worker.evaluate(() => self.name)))
-      expect(workerNames).toContain('dsh-pdf')
+      expect(workerNames).toContain('kmv-pdf')
       expect(workerNames.some(name => /libreoffice|soffice/i.test(name))).toBe(false)
       await copyPdfText(page, preview, 'Office preview')
       await copyPdfText(page, preview, '中文文档')
@@ -1980,7 +1980,7 @@ describe.skipIf(MODE === 'record')('web e2e: Host Office preview', () => {
       await successShot(page, 'office-font-warning')
       await warning.click()
       const details = page.getByRole('dialog', { name: 'Missing fonts', exact: true })
-      await details.getByText('DSH Missing Preview Font', { exact: true }).waitFor({ state: 'visible' })
+      await details.getByText('Komova Missing Preview Font', { exact: true }).waitFor({ state: 'visible' })
       expect(await page.getByRole('tooltip', { name: /Missing fonts:/ }).count()).toBe(0)
       await successShot(page, 'office-font-details')
       await page.keyboard.press('Escape')

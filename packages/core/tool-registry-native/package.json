@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-registry-native",
+  "name": "@komova/kmv-tool-registry-native",
   "description": "Native tool registry plugin",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/core/tool-registry-native"
   },
   "type": "module",
@@ -32,14 +32,14 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-tools": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@komova/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-tools": "workspace:*"
   }
 }

@@ -1,8 +1,8 @@
 /** Model-visible names of the local and registered execution hosts. @module */
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { ToolArgsError, type ToolHostId } from '@deepseek-ai/dsh-tools'
+import type { ExecHostRegistry } from '@komova/kmv-exec-host'
+import { KomovaError } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import { ToolArgsError, type ToolHostId } from '@komova/kmv-tools'
 import { holdsMachine, type AllowedHost } from './selection.ts'
 
 /** One execution host as the model names it. */
@@ -19,7 +19,7 @@ export interface ExecHostAlias {
 const LOCAL_DISPLAY_NAME = 'Local machine'
 
 /** A registered execution host handle equals the configured local alias. */
-export class ExecHostAliasConflictError extends HarnessError {
+export class ExecHostAliasConflictError extends KomovaError {
   /** @param alias - the conflicting name. */
   constructor(alias: string) {
     super(`execution host "${alias}" has the name of the local host; change the exec-host-policy localAlias or the execution host's handle`, 'EXEC_HOST_ALIAS_CONFLICT')

@@ -1,24 +1,24 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, expect, it, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as CheckpointPolicy from '@deepseek-ai/dsh-session-checkpoint-policy'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import LlmRuntime, { createUserMessage } from '@komova/kmv-llm'
+import { Session, type SessionId, type SessionEvent } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import * as CheckpointPolicy from '@komova/kmv-session-checkpoint-policy'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const fixtures: { ctx: Context; agent?: Agent; root: string }[] = []
 afterEach(async () => {
@@ -35,9 +35,9 @@ afterEach(async () => {
 
 const input = (text: string) => createUserMessage({ content: [{ type: 'text' as const, text }], source: { kind: 'user' as const } })
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
-  const root = await mkdtemp(join(tmpdir(), 'dsh-input-atomicity-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-input-atomicity-'))
   const fixture: { ctx: Context; agent?: Agent; root: string } = { ctx, root }
   fixtures.push(fixture)
   await ctx.plugin(LlmRuntime)
@@ -59,7 +59,7 @@ async function harness() {
 }
 
 it('cancellation still aborts the running request when queue clearing fails', async () => {
-  const { ctx, agent } = await harness()
+  const { ctx, agent } = await komova()
   const entered = Promise.withResolvers<AbortSignal>()
   const release = Promise.withResolvers<undefined>()
   const hold = ctx.on('agent/pre-step', async ({ signal }, next) => { entered.resolve(signal); await release.promise; return next() })
@@ -91,7 +91,7 @@ it('cancellation still aborts the running request when queue clearing fails', as
 })
 
 it('waits for admitted maintenance after a queue-clear failure before releasing its Session', async () => {
-  const { ctx, agent, handle } = await harness()
+  const { ctx, agent, handle } = await komova()
   const release = Promise.withResolvers<undefined>()
   const waiting = Promise.withResolvers<'waiting'>()
   const disposed = Promise.withResolvers<'disposed'>()
@@ -133,7 +133,7 @@ it('waits for admitted maintenance after a queue-clear failure before releasing 
 })
 
 it('reports a quiescence failure while releasing the Agent and Session', async () => {
-  const { ctx, agent, handle } = await harness()
+  const { ctx, agent, handle } = await komova()
   const failure = new Error('injected quiescence failure')
   const idle = vi.spyOn(agent, 'whenIdle').mockRejectedValueOnce(failure)
   try {
@@ -146,7 +146,7 @@ it('reports a quiescence failure while releasing the Agent and Session', async (
 })
 
 it('keeps creation resources alive until an interrupted creation listener finishes', async () => {
-  const { ctx } = await harness()
+  const { ctx } = await komova()
   const entered = Promise.withResolvers<Agent>()
   const release = Promise.withResolvers<undefined>()
   const signal = new AbortController()

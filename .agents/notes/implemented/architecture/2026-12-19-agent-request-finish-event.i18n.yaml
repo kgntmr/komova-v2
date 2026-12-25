@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-19-agent-request-finish-event.md
 /agent-note-one-loop-event-for-every-finished-model-request-attempt:
-  en: 7677220d2f016131
-  zh: f2e8db526b17e3c1
+  en: ef0b3088a2d7a7cd
+  zh: 545d2b0b9318f6da
 /agent-note-one-loop-event-for-every-finished-model-request-attempt/problem:
   en: ccbe3f89bde3871f
   zh: ceb8ecd7c2ef88a8
 /agent-note-one-loop-event-for-every-finished-model-request-attempt/decision:
-  en: b45ebdeeb51a0ec9
-  zh: e0e243b13a9ee8ca
+  en: 6479aadbfdd3d019
+  zh: 1ad245c4581b7b4f
 /agent-note-one-loop-event-for-every-finished-model-request-attempt/alternatives-considered:
   en: d0970979691bdad0
   zh: c4a99b77d02598dc
 /agent-note-one-loop-event-for-every-finished-model-request-attempt/consequences:
-  en: a038ba00ffcc65ff
-  zh: d10978405a2ddbb5
+  en: 15791313d9866ec6
+  zh: 427584200cf3b3de

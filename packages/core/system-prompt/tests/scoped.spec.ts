@@ -1,11 +1,11 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { bindScopeParent, createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { Scope, ScopeKey } from '@deepseek-ai/dsh-scope'
-import SystemPrompt, { TOOL_ORDER_REST, renderContextSnapshot, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type { PromptPresentation } from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@komova/cordis'
+import { bindScopeParent, createScope, scopeOf } from '@komova/kmv-scope'
+import type { Scope, ScopeKey } from '@komova/kmv-scope'
+import SystemPrompt, { TOOL_ORDER_REST, renderContextSnapshot, renderPrompt } from '@komova/kmv-system-prompt'
+import type { PromptPresentation } from '@komova/kmv-system-prompt'
 
 const contexts: Context[] = []
 afterEach(async () => {

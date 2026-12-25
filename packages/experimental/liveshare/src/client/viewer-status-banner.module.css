@@ -2,7 +2,7 @@
    platform tokens with system-color fallbacks, so it stays readable when the client stylesheet never
    loads and still follows the deployed theme when it does. */
 .banner {
-  border: 0.5px solid var(--dsw-alias-border-l2, CanvasText);
-  background: var(--dsw-alias-bg-layer-2, Canvas);
-  color: var(--dsw-alias-label-primary, CanvasText);
+  border: 0.5px solid var(--kmw-alias-border-l2, CanvasText);
+  background: var(--kmw-alias-bg-layer-2, Canvas);
+  color: var(--kmw-alias-label-primary, CanvasText);
 }

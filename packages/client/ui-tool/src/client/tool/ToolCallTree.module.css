@@ -1,5 +1,5 @@
 .callRow {
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
 }
 
 .rows {
@@ -10,12 +10,12 @@
 
 .omission {
   cursor: pointer;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
 }
 
 /* Rows under a call's first row: indented past its icon, with a guide on its title edge. */
 .nested {
   margin: 4px 0 2px 22px;
   padding-left: 8px;
-  border-left: 0.5px solid var(--dsw-alias-border-l2);
+  border-left: 0.5px solid var(--kmw-alias-border-l2);
 }

@@ -4,14 +4,14 @@
  * actions and their notices, the changes view, and unload.
  */
 import assert from 'node:assert/strict'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { makeTranslate, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import type { QuoteSummary } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SidebarRightTabDefinition, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Context, Service } from '@komova/cordis'
+import type { RemoteHostFacts } from '@komova/kmv-api-remotes/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { makeTranslate, stubConfigForm } from '@komova/kmv-client-test-runtime'
+import type { QuoteSummary } from '@komova/kmv-client-ui-primitives/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SidebarRightTabDefinition, TabId } from '@komova/kmv-client-ui-sidebar-right/client'
+import { resolveSlotLabel } from '@komova/kmv-client-ui-slots/client'
 import type {
   AutoMergeRequest, ChangeRequestActivity, ChangeRequestDescription, ChangeRequestReviewer, ChangeRequestSnapshot, ForgeCommitList,
   ForgeReadiness,
@@ -19,9 +19,9 @@ import type {
   ForgeReviewData,
   ForgeReviewerCandidate, ForgeReviewRequest, ForgeReviewResult, ForgeReviewWrite, ForgeReviewWriteResult, ForgeThreadId, ForgeViewedFiles,
   ForgeViewedRequest,
-} from '@deepseek-ai/dsh-experimental-forge/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+} from '@komova/kmv-experimental-forge/types'
+import type { SessionId } from '@komova/kmv-session/types'
+import { RemoteError, type RemoteResult, type TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ActionToast } from '../src/client/ActionToast.tsx'
 import { CHANGES_ID, CHANGES_KIND, changesAddress } from '../src/client/changes-address.ts'
@@ -35,7 +35,7 @@ import {
 } from '../src/client/EnvironmentRows.tsx'
 import { HostSettings, type HostSettingsInjected } from '../src/client/HostSettings.tsx'
 import type { HostSettings as HostSettingsFields } from '../src/client/host-settings-form.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 import { FORGE_BUNDLE, HOST_ROWS, inject, mountForgePanel } from '../src/client/mount.ts'
 import type { SessionListInjected } from '../src/client/session-list.ts'
 import { SessionHoverForge } from '../src/client/SessionHoverForge.tsx'
@@ -59,9 +59,9 @@ import type {
 } from '../src/types.ts'
 import { entry, listState, ready, snapshot, unserved } from './client-fixtures.client.ts'
 import { description, reviewed } from './review-fixtures.client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-const REMOTE: TypertRemoteContribution = { package: '@deepseek-ai/dsh-experimental-client-ui-forge', descriptors: [] }
+const REMOTE: TypertRemoteContribution = { package: '@komova/kmv-experimental-client-ui-forge', descriptors: [] }
 const S1 = brandString<SessionId>('s1')
 const S2 = brandString<SessionId>('s2')
 const LOCAL: ForgeLocalDiff = { base: 'origin/main', files: [], omitted: 0 }
@@ -108,7 +108,7 @@ const REFUSED = {
   started: { ok: false, error: new RemoteError('forgePanel/session-started', 'started', {}) },
   unavailable: { ok: false, error: new RemoteError('forgePanel/worktrees-unavailable', 'unavailable', {}) },
   busy: { ok: false, error: new RemoteError('forgePanel/session-busy', 'busy', {}) },
-  restore: { ok: false, error: new RemoteError('forgePanel/restore-failed', 'fatal: \'/work/repo-dsh\' already exists', {}) },
+  restore: { ok: false, error: new RemoteError('forgePanel/restore-failed', 'fatal: \'/work/repo-kmv\' already exists', {}) },
   failed: { ok: false, error: new RemoteError('gateway/bad-request', 'failed', {}) },
   stale: { ok: false, error: new RemoteError('forgePanel/stale-head', 'Head branch was modified', {}) },
   refused: { ok: false, error: new RemoteError('forgePanel/action-failed', 'Pull Request is not mergeable', {}) },
@@ -471,7 +471,7 @@ describe('mountForgePanel registration', () => {
     expect(f.sidebarRightTabs.register).toHaveBeenCalledTimes(2)
     expect(f.sidebarRightTabs.register.mock.calls.map(([definition]) => definition)).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: CHANGES_ID, kind: CHANGES_KIND }),
-      expect.objectContaining({ id: REVIEW_ID, kind: REVIEW_KIND, patterns: ['dsh-resource://forge-review/**'] }),
+      expect.objectContaining({ id: REVIEW_ID, kind: REVIEW_KIND, patterns: ['kmv-resource://forge-review/**'] }),
     ]))
     expect(f.ctx.slots.snapshot('factory:forge.review.detail')).toMatchObject([{
       type: 'factory', name: 'forge.review.detail', scope: 'root',
@@ -486,7 +486,7 @@ describe('mountForgePanel registration', () => {
     const section = f.entry('conversation.session.panel.section', ChangeRequestsSection)
     expect(section).toMatchObject({ options: { id: 'change-requests', order: 100 }, locale: NS })
     const label = section?.options.label
-    expect([en['tab.title'], zh['tab.title']]).toContain(typeof label === 'function' ? label() : label)
+    expect([en['tab.title'], en['tab.title']]).toContain(typeof label === 'function' ? label() : label)
     expect(f.entry('conversation.session.panel.section.actions', ChangeRequestsActions))
       .toMatchObject({ options: { key: 'change-requests' }, locale: NS })
     expect(f.ctx.slots.entries('conversation.session.panel.section.actions').map(registration => registration.options.key)).toEqual(['change-requests'])
@@ -605,7 +605,7 @@ describe('mountForgePanel extension API', () => {
     expect(face.keyedHooks.annotations(address)).toBe(view)
     expect(face.keyedHooks.annotations(forgeChanges.address({ sessionId: S1, source: { kind: 'change', url: 'https://github.com/octo/demo/pull/7' } })))
       .not.toBe(view)
-    expect(() => face.keyedHooks.annotations('dsh-resource://forge-changes/s1/remote')).toThrow('forge-panel: not a changes address')
+    expect(() => face.keyedHooks.annotations('kmv-resource://forge-changes/s1/remote')).toThrow('forge-panel: not a changes address')
 
     await f.dispose()
     expect(f.extensionStreams[0]?.disposed).toHaveBeenCalled()
@@ -764,8 +764,7 @@ describe('mountForgePanel Session stores', () => {
     f.ctx.locale.addLanguage({ id: 'de', label: 'Deutsch', fallback: 'en' })
     f.ctx.locale.setLocale('de')
     expect(locale.getSnapshot()).toBe('de')
-    expect(f.ctx.locale.bind(NS)('tab.title')).toBe('Änderungsanfragen')
-    expect(f.ctx.locale.bind(NS)('change.mergeTitle', { name: '#7', base: 'main' })).toBe('#7 in main zusammenführen')
+    expect(f.ctx.locale.bind(NS)('tab.title')).toBe('Change requests')
     expect(changed).toHaveBeenCalled()
     unsubscribe()
     f.sessions.scope.mockReturnValue(undefined)
@@ -922,7 +921,7 @@ describe('mountForgePanel Session panel actions', () => {
     f.checkout(S1).restore()
     await settle()
     expect(f.notice()).toMatchObject({
-      key: 'toast.restoreFailed', tone: 'failure', seq: 2, params: { message: 'fatal: \'/work/repo-dsh\' already exists' },
+      key: 'toast.restoreFailed', tone: 'failure', seq: 2, params: { message: 'fatal: \'/work/repo-kmv\' already exists' },
     })
     f.toast().dismiss()
     expect(f.notice()).toBeNull()
@@ -1236,7 +1235,7 @@ describe('mountForgePanel changes view', () => {
     f.changes(S1).createChangeRequest()
     const [binding, options] = requestDraftInitialization.mock.calls[0]!
     expect(binding).toEqual({ sessionId: S1 })
-    expect([en['changes.local.prompt'], zh['changes.local.prompt']]).toContain(options.prompt)
+    expect([en['changes.local.prompt'], en['changes.local.prompt']]).toContain(options.prompt)
     expect(options.whenDraftExists).toBe('append')
     expect(conversation.input.for).toHaveBeenCalledWith(scope)
     expect(focus).toHaveBeenCalledOnce()
@@ -1409,7 +1408,7 @@ describe('mountForgePanel review page', () => {
     expect(f.entry('main', ReviewPage)?.store).toBeDefined()
     const row = f.entry('sidebar.panellist', ReviewNavIcon)
     expect(row).toMatchObject({ options: { id: REVIEW_PANEL, order: 20 }, locale: NS })
-    expect([en['reviewPage.panel'], zh['reviewPage.panel']]).toContain(resolveSlotLabel(row?.options.label))
+    expect([en['reviewPage.panel'], en['reviewPage.panel']]).toContain(resolveSlotLabel(row?.options.label))
     expect(f.entry('sidebar.panellist.trailing', ReviewNavCount)).toMatchObject({ options: { id: REVIEW_PANEL }, locale: NS })
     expect(f.entry('forge.review.conversation', ReviewConversation)).toMatchObject({ locale: NS })
     await f.dispose()

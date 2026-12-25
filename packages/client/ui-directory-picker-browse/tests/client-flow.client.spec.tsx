@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import type { DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotTestRuntime, usePinnedBrowserLanguages } from '@deepseek-ai/dsh-client-test-runtime'
-import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { DirectoryListing } from '@komova/kmv-api-remotes/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotTestRuntime, usePinnedBrowserLanguages } from '@komova/kmv-client-test-runtime'
+import type { DirectoryFlowOwnerProps } from '@komova/kmv-client-ui-workspace/client'
 import { apply, inject } from '../src/client/index.ts'
 import { BrowseDirectoryFlow, DirectoryBrowserDialog } from '../src/client/flow.ts'
 import { apply as nodeApply } from '../src/index.ts'
 
 // The service reads its initial locale from the browser; these specs assert
 // the shipped Chinese copy, so they state the browser they assume.
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en')
 
 afterEach(cleanup)
 
@@ -117,8 +117,8 @@ describe('directory-picker-browse client half', () => {
       // The dictionary registration lands as one call and leaves nothing
       // behind: once the rival leaves, a fresh registrant owns the namespace.
       disposeRival()
-      const disposeZh = locale.register('directory-browser', 'zh', { 'browser.title': '空闲' })
-      disposeZh()
+      const disposeEn = locale.register('directory-browser', 'en', { 'browser.title': 'Idle' })
+      disposeEn()
     } finally {
       await new Promise(resolve => setTimeout(resolve, 0))
       process.off('unhandledRejection', onUnhandled)
@@ -131,9 +131,9 @@ describe('directory-picker-browse client half', () => {
     const injected = (await readInjected(runtime)) as () => { t: (key: string) => string }
     const { t } = injected()
     // zh is the shipped default locale.
-    expect(t('browser.title')).toBe('选择文件夹')
-    expect(t('browser.newFolder')).toBe('新建文件夹')
-    expect(t('browser.showHidden')).toBe('显示隐藏文件')
+    expect(t('browser.title')).toBe('Select folder')
+    expect(t('browser.newFolder')).toBe('New folder')
+    expect(t('browser.showHidden')).toBe('Show hidden files')
   })
 
   it('drives the Host browse calls through its injected face', async () => {
@@ -193,7 +193,7 @@ describe('directory-picker-browse client half', () => {
     await runtime.root.declare({}, () => null)
     runtime.renderRoot()
     const injected = runtime.factoryOf('directory.browser.dialog').inject as () => { t: (key: string) => string }
-    expect(injected().t('browser.title')).toBe('选择文件夹')
+    expect(injected().t('browser.title')).toBe('Select folder')
   })
 
   it('serves an owner with its own listing source, without offering folder creation it did not supply', async () => {

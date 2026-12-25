@@ -1,14 +1,14 @@
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import { expect, it, vi } from 'vitest'
 import { createAfterScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
 import { ScheduleRuntime } from '../src/runtime.ts'
 import type { ScheduleTask } from '../src/storage.ts'
-import { boundTask } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { boundTask } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 it('acknowledges the real synchronous inbox splice after flush without claiming model execution', async () => {
   vi.useFakeTimers()
@@ -16,7 +16,7 @@ it('acknowledges the real synchronous inbox splice after flush without claiming 
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx)
-    const loop = await mountAgentLoopTestHarness(ctx)
+    const loop = await mountAgentLoopTestKomova(ctx)
     const agent = await loop.create(brandString<SessionId>('delivery-owner'))
     // Maintenance holds model execution while the production followup still records inbox input.
     const releaseMaintenance = Promise.withResolvers<undefined>()

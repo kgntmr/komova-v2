@@ -1,5 +1,5 @@
 /** Target-scoped Host streams, canonical-path delivery, and follower disposal. */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { ChangeFeed } from '../src/client/change-feed.ts'
 import type { WorkspaceFileWatchFrame } from '../src/types.ts'
@@ -9,7 +9,7 @@ const S1 = 's1' as SessionId
 const S2 = 's2' as SessionId
 const PATH = '/w/a.txt'
 
-function harness() {
+function komova() {
   const remote = new FakeRemote()
   remote.autoReady = false
   const feed = new ChangeFeed(remote)
@@ -33,7 +33,7 @@ function harness() {
 
 describe('ChangeFeed — one Host stream per Session and target', () => {
   it('starts a later follower from the existing target acknowledgement without opening another stream', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const first = follow(S1, PATH)
     await remote.ready(0)
     await expect(first.ready).resolves.toBe(true)
@@ -52,7 +52,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
   })
 
   it('shares a stream only when both Session and target match', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const one = follow(S1, PATH)
     const twin = follow(S1, PATH)
     const otherPath = follow(S1, '/w/b.txt')
@@ -67,7 +67,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
   })
 
   it('disposes a target stream when its last follower leaves and reopens for the next', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const a = follow(S1, PATH)
     const b = follow(S1, PATH)
     const { source } = await remote.ready(0)
@@ -87,7 +87,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
   })
 
   it('waits for the same target to close while another target can open, and settle waits for the close', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const gate = remote.holdDisposal()
     const a = follow(S1, PATH)
     await remote.ready(0)
@@ -113,7 +113,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
   })
 
   it('keeps waiting for the newest close when two closes of one target overlap', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const firstGate = remote.holdDisposal()
     const a = follow(S1, PATH)
     await remote.ready(0)
@@ -140,7 +140,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
   })
 
   it('treats a rejected dispose as settled so the same target can reopen', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const gate = remote.holdDisposal()
     const a = follow(S1, PATH)
     await remote.ready(0)
@@ -162,7 +162,7 @@ describe('ChangeFeed — one Host stream per Session and target', () => {
 
 describe('ChangeFeed — delivery', () => {
   it('routes only matching canonical paths to shared followers, normalizing Host separators', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const mine = follow(S1, 'C:/w/a b.txt')
     const twin = follow(S1, 'C:/w/a b.txt')
     const other = follow(S1, 'C:/w/other.txt')
@@ -183,7 +183,7 @@ describe('ChangeFeed — delivery', () => {
   })
 
   it('queues frames reported before the consumer starts pulling', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const mine = follow(S1, PATH)
     const { source } = await remote.ready(0)
     await source.deliver({ kind: 'change', change: { absolutePath: PATH, version: 'v1' } })
@@ -193,7 +193,7 @@ describe('ChangeFeed — delivery', () => {
   })
 
   it('keeps Sessions apart even when their target paths match', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const one = follow(S1, PATH)
     const two = follow(S2, PATH)
     const firstWatch = await remote.ready(0)
@@ -205,7 +205,7 @@ describe('ChangeFeed — delivery', () => {
   })
 
   it('emits refresh on a later ready for every follower of that target only', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const one = follow(S1, PATH)
     const twin = follow(S1, PATH)
     const other = follow(S1, '/w/b.txt')
@@ -222,7 +222,7 @@ describe('ChangeFeed — delivery', () => {
 
 describe('ChangeFeed — a follower ends', () => {
   it('ends every shared follower and disposes the target stream for an unknown wire frame kind', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const first = follow(S1, PATH)
     const second = follow(S1, PATH)
     const { source } = await remote.ready(0)
@@ -242,7 +242,7 @@ describe('ChangeFeed — a follower ends', () => {
   })
 
   it('ends on its signal and drops nothing queued before it', async () => {
-    const { remote, follow } = harness()
+    const { remote, follow } = komova()
     const mine = follow(S1, PATH)
     const { source } = await remote.ready(0)
     await source.deliver({ kind: 'change', change: { absolutePath: PATH, version: 'v1' } })
@@ -252,7 +252,7 @@ describe('ChangeFeed — a follower ends', () => {
   })
 
   it('is empty when the signal is already aborted without opening a stream', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const controller = new AbortController()
     controller.abort()
     const follower = follow(S1, PATH, controller)
@@ -263,7 +263,7 @@ describe('ChangeFeed — a follower ends', () => {
   })
 
   it('unregisters when the consumer breaks out after a notice', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const mine = follow(S1, PATH)
     const { source } = await remote.ready(0)
     await source.deliver({ kind: 'change', change: { absolutePath: PATH, version: 'v1' } })
@@ -275,7 +275,7 @@ describe('ChangeFeed — a follower ends', () => {
   })
 
   it('ends shared followers when the Host closes their target stream without ending other targets', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const a = follow(S1, PATH)
     const b = follow(S1, PATH)
     const other = follow(S1, '/w/b.txt')
@@ -294,7 +294,7 @@ describe('ChangeFeed — a follower ends', () => {
   })
 
   it('ends every follower when its target stream fails', async () => {
-    const { remote, feed, follow } = harness()
+    const { remote, feed, follow } = komova()
     const a = follow(S1, PATH)
     const b = follow(S1, PATH)
     const { source } = await remote.ready(0)

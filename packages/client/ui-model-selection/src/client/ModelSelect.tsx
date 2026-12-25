@@ -4,25 +4,25 @@
  * in a toast and offer catalog retries inside the menu.
  * @see [Model and effort](../../README.md#model-and-effort)
  */
-import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@komova/kmv-client-ui-primitives/client'
 import {
   useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type ChangeEvent, type CSSProperties, type KeyboardEvent, type FocusEvent,
 } from 'react'
 import clsx from 'clsx'
-import type {} from '@deepseek-ai/dsh-agent-team/client'
-import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ModelReasoningEffort } from '@deepseek-ai/dsh-api-settings-controller/types'
+import type {} from '@komova/kmv-agent-team/client'
+import type { ModelSelection } from '@komova/kmv-api-remotes/client'
+import type { ModelReasoningEffort } from '@komova/kmv-api-settings-controller/types'
 import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseFillRegular,
   IconDataOutlineRegular, IconWarningOutlineRegular, Input, StateDot, Tag, Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 // Type-only: the `useMobile` standard prop merge.
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+import type {} from '@komova/kmv-client-ui-responsive/client'
 import type { ModelLabelOwner, ModelMenuControls, ModelMenuPaneRef, ModelSelectInjected } from './slots.ts'
 import css from './ModelSelect.module.css'
-import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+import { TextSearchIndex } from '@komova/kmv-util-text-search'
 import { pickerGroups } from './provider-order.ts'
 
 /** Which pane the dropdown shows: the root menu, one drilled-in list, or a plugin-owned detail pane. */
@@ -41,7 +41,7 @@ const EFFORT_PANE: DrilledPane = { kind: 'effort' }
 
 // DeepSeek's own routes accept `off` in requests, but conversations with thinking
 // disabled give poor results, so the seat offers it only as the model's default.
-const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account', 'deepseek-official'])
+const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['komova-account', 'deepseek-official'])
 
 /** One dynamic effort row; undefined means preserve the provider default. */
 interface EffortChoice {
@@ -87,8 +87,8 @@ export function ModelSelect(
   const groupsRef = useRef<HTMLDivElement | null>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const id = useId()
-  const anchorStyle: CSSProperties & Record<'--dsh-model-anchor', string> = {
-    '--dsh-model-anchor': `--dsh-model-${id.replace(/[^\w-]/g, '')}`,
+  const anchorStyle: CSSProperties & Record<'--kmv-model-anchor', string> = {
+    '--kmv-model-anchor': `--kmv-model-${id.replace(/[^\w-]/g, '')}`,
   }
 
   const accountProviderName = t('provider.account')
@@ -593,7 +593,7 @@ export function ModelSelect(
               )}
               {state.failures.map(failure => (
                 <div className={css.warning} key={failure.id}>
-                  <span>{t('warning.groupLoad', { name: failure.id === 'deepseek-account' ? t('provider.account') : failure.name, message: failure.message })}</span>
+                  <span>{t('warning.groupLoad', { name: failure.id === 'komova-account' ? t('provider.account') : failure.name, message: failure.message })}</span>
                   <button type="button" className={css.retry} onClick={reload}>{t('retry')}</button>
                 </div>
               ))}

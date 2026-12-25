@@ -1,13 +1,13 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 import { randomUUID } from 'node:crypto'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
-import type { ResolvedSubagentStartRequest } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@komova/kmv-subagent'
+import type { ResolvedSubagentStartRequest } from '@komova/kmv-subagent'
 import { expect, it } from 'vitest'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import * as externalTool from '../src/index.ts'
@@ -15,7 +15,7 @@ import * as externalTool from '../src/index.ts'
 async function setup() {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   await mountWorkingDirectoryFixture(ctx)
   await ctx.plugin(SubagentRuntime)
   const calls: { provider: string; request: ResolvedSubagentStartRequest }[] = []
@@ -32,7 +32,7 @@ async function setup() {
       },
     })
   }
-  const parent = await harness.create(brandString<SessionId>(randomUUID()), {}, { cwd: process.cwd() })
+  const parent = await komova.create(brandString<SessionId>(randomUUID()), {}, { cwd: process.cwd() })
   return { ctx, parent, calls }
 }
 

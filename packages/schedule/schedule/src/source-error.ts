@@ -1,9 +1,9 @@
 /** Structured failures for observation submission and automation-task delivery. */
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 import type { SourceErrorCode } from './source-types.ts'
 
 /** A task-delivery or cleanup failure with its original cause. */
-export class SourceError extends HarnessError {
+export class SourceError extends KomovaError {
   declare readonly code: SourceErrorCode
 
   // oxlint-disable-next-line eslint/no-useless-constructor -- Narrows the inherited string error code.

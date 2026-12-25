@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { InferValue } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import { defineTool } from '@komova/kmv-tools'
+import type { InferValue } from '@komova/kmv-tools'
 import { z } from 'zod'
 import { annotationId, annotationText, newId, patchSchema, statuses, treeId } from './records.ts'
 import { measureAll, patchTasks, prioritiesOf, prioritizedTasks } from './tasks.ts'
@@ -254,7 +254,7 @@ export function installTools(ctx: Context, config: Config, storage: TimelineStor
       }),
     })
     const description = tool.description
-    // Harness reads live description accessors, including in its generated tool SDK.
+    // Komova reads live description accessors, including in its generated tool SDK.
     Object.defineProperty(tool, 'description', {
       enumerable: true,
       get: () => {

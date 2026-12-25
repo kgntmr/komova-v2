@@ -80,7 +80,7 @@ export async function prepareDesktopRolloutCi(env: NodeJS.ProcessEnv) {
     || source.qualification !== desktopReleaseQualification(source.target)) {
     throw new Error('desktop rollout: repository or release qualification mismatch')
   }
-  const config = await readDesktopPublishConfig(z.string().parse(env.DSH_PACKAGING_CONFIG_DIR), source.preset)
+  const config = await readDesktopPublishConfig(z.string().parse(env.KMV_PACKAGING_CONFIG_DIR), source.preset)
   const zoneId = website ? requireDesktopEdgeOneZoneId(config) : undefined
   if (website) {
     const installerFilename = desktopInstallerFilename(source.version, source.target)
@@ -89,9 +89,10 @@ export async function prepareDesktopRolloutCi(env: NodeJS.ProcessEnv) {
     }
   }
   const environment = source.preset === 'test'
-    ? { DSH_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
+    ? { KMV_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
       DOWNLOAD_TEST_RELEASE_ID: source.testReleaseId ?? '', DOWNLOAD_TEST_COS_BUCKET: config.bucket }
-    : { DSH_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_COS_BUCKET: config.bucket }
+    : { KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: config.origin,
+      DOWNLOAD_PROD_COS_BUCKET: config.bucket }
   const recordsRoot = join(dirname(root), 'upload-records')
   const plans = []
   for (const channel of channels) {
@@ -145,23 +146,23 @@ export async function publishDesktopRolloutCi(mode: 'check' | 'apply' | 'website
     }
     if (env.GITHUB_STEP_SUMMARY && !env.DESKTOP_ROLLOUT_APPROVAL) {
       const targetLine = rolloutRequested
-        ? `${target}%（执行时从 COS 核对当前比例，不允许降低比例）`
-        : '不适用（仅发布官网安装包）'
+        ? `${target}% (checked against the current percentage in COS at run time; it cannot be lowered)`
+        : 'not applicable (website installer only)'
       const websiteNote = website
-        ? '官网安装包面向所有下载用户，不受自动更新放量比例限制，也不要求先行发布自动更新渠道或放量达到 100%。固定下载地址无防降级保护，发布较早版本会替换较新安装包。'
+        ? ' The website installer reaches everyone who downloads it. It does not depend on the update rollout percentage or on an earlier update release. The fixed download address has no downgrade protection: publishing an older version replaces a newer installer.'
         : ''
       const checkLine = rolloutRequested
-        ? '已按所选渠道确认首次 COS 发布记录；不重新计算全部安装包哈希或校验签名。'
-        : '仅官网发布跳过渠道首次发布记录校验；执行上传时校验生产安装包大小与 SHA-512。'
+        ? 'The first COS release record is confirmed for the selected channels; installer hashes and signatures are not checked again.'
+        : 'A website-only release skips the check of the first channel release; the upload verifies the production installer size and SHA-512.'
       await appendFile(env.GITHUB_STEP_SUMMARY, [
-        '## 桌面放量与官网发布确认',
+        '## Confirm the desktop rollout and website release',
         '',
-        `打包运行：${route.runId} / 第 ${route.attempt} 次；版本：${manifest.source.version}；平台：${route.target}；环境：${route.preset}；`
-          + `包内渠道标记：${manifest.source.channel}；放量目标渠道：${rolloutRequested ? channels.join('、') : '不调整渠道（仅发布官网）'}。`,
+        `Packaging run: ${route.runId}, attempt ${route.attempt}; version: ${manifest.source.version}; platform: ${route.target}; environment: ${route.preset}; `
+          + `channel in the package: ${manifest.source.channel}; rollout channels: ${rolloutRequested ? channels.join(', ') : 'unchanged (website only)'}.`,
         '',
-        `目标放量比例：${targetLine}。`,
+        `Target rollout percentage: ${targetLine}.`,
         '',
-        `官网：${website ? `${desktopWebsiteInstallerUrl(route.target)}（上传安装包并刷新缓存）` : '不变'}。${websiteNote}`,
+        `Website: ${website ? `${desktopWebsiteInstallerUrl(route.target, config.origin)} (upload the installer and purge the cache)` : 'unchanged'}.${websiteNote}`,
         '',
         checkLine,
         '',

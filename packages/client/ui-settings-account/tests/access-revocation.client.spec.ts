@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 /** Account surfaces follow `account/watch` access: a revocation withdraws them and a later grant restores them. */
 import { afterEach, expect, it, vi } from 'vitest'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountView } from '@komova/kmv-komova-account/types'
+import { CONTACT_CONFIG_GLOBAL } from '../src/contact-config.ts'
 import { apply, type AccountSectionInjected } from '../src/client/index.ts'
 
-afterEach(() => { vi.unstubAllEnvs() })
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
 type AccessEffect = (() => void) | Iterable<() => void>
 
@@ -38,7 +39,7 @@ function revoke(guards: readonly Guard[]): void {
 }
 
 it('withdraws every account surface and the account stream on revocation, and restores them on the next grant', async () => {
-  vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
+  vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test')
   const links = { usageUrl: 'https://example.test/usage', topUpUrl: 'https://example.test/top_up' }
   const signedIn: AccountView = { status: 'credential-stored', links, attempt: null }
   const guards: Guard[] = []
@@ -104,6 +105,7 @@ it('withdraws every account surface and the account stream on revocation, and re
     ].map(name => [name, registered.get(name)]),
   )
   try {
+    vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
     apply(ctx as never)
     expect(new Set(guards.map(guard => guard.action))).toEqual(new Set(['account/watch']))
     grant(guards)
@@ -124,7 +126,7 @@ it('withdraws every account surface and the account stream on revocation, and re
 })
 
 it('drops reads a revoked grant started, and the next grant shows no account section before its first frame', async () => {
-  vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
+  vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test')
   const links = { usageUrl: 'https://example.test/usage', topUpUrl: 'https://example.test/top_up' }
   const signedIn: AccountView = { status: 'credential-stored', links, attempt: null }
   const guards: Guard[] = []
@@ -189,6 +191,7 @@ it('drops reads a revoked grant started, and the next grant shows no account sec
     },
   }
   try {
+    vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
     apply(ctx as never)
     grant(guards)
     firstFrames[0]!.release()
@@ -213,7 +216,7 @@ it('drops reads a revoked grant started, and the next grant shows no account sec
   }
 })
 
-/** Stream behaviour of one grant's account stream in {@link revocationHarness}. */
+/** Stream behaviour of one grant's account stream in {@link revocationKomova}. */
 type StreamScript = (yieldFrame: () => void) => void
 
 /**
@@ -221,7 +224,7 @@ type StreamScript = (yieldFrame: () => void) => void
  * @param scripts - per-grant hooks run right before that stream delivers its first frame.
  * @returns the plugin's access guards, Remote spies, slot counts, and teardown.
  */
-function revocationHarness(scripts: StreamScript[]) {
+function revocationKomova(scripts: StreamScript[]) {
   const links = { usageUrl: 'https://example.test/usage', topUpUrl: 'https://example.test/top_up' }
   const signedIn: AccountView = { status: 'credential-stored', links, attempt: null }
   const guards: Guard[] = []
@@ -288,6 +291,7 @@ function revocationHarness(scripts: StreamScript[]) {
       },
     },
   }
+  vi.stubGlobal(CONTACT_CONFIG_GLOBAL, { signIn: true })
   apply(ctx as never)
   return {
     guards, registered, accepted, getProfile, getNotifications, startSignIn,
@@ -297,9 +301,9 @@ function revocationHarness(scripts: StreamScript[]) {
 }
 
 it('ignores a frame the stream delivered just before the revocation', async () => {
-  vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
+  vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test')
   // The stream hands out its first frame after access is already withdrawn.
-  const b = revocationHarness([() => { revoke(b.guards) }])
+  const b = revocationKomova([() => { revoke(b.guards) }])
   try {
     grant(b.guards)
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -313,10 +317,10 @@ it('ignores a frame the stream delivered just before the revocation', async () =
 })
 
 it('closes the sign-in dialog, its failure, and the pending authorization tab on revocation', async () => {
-  vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
+  vi.stubEnv('KMV_CLIENT_VERSION', '0.0.0-test')
   const popup = { opener: null, closed: false, close: vi.fn(), location: { replace: vi.fn() } }
   const open = vi.spyOn(window, 'open').mockReturnValue(popup as never)
-  const b = revocationHarness([() => {}, () => {}])
+  const b = revocationKomova([() => {}, () => {}])
   try {
     grant(b.guards)
     await b.accepted[0]

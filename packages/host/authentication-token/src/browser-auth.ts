@@ -1,14 +1,14 @@
 /** Browser-session authentication for the Host Connection carrier. */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { BROWSER_DEVICE_HINTS, readBrowserDeviceDetails } from '@deepseek-ai/dsh-device-hub/identity'
-import type { BrowserDeviceKind, DeviceId, DeviceLogin } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
-import { CONNECT_PATH } from '@deepseek-ai/dsh-client-connection'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { BROWSER_DEVICE_HINTS, readBrowserDeviceDetails } from '@komova/kmv-device-hub/identity'
+import type { BrowserDeviceKind, DeviceId, DeviceLogin } from '@komova/kmv-device-hub/types'
+import type { PeerId } from '@komova/kmv-typert-protocol'
+import { CONNECT_PATH } from '@komova/kmv-client-connection'
+import { KomovaError } from '@komova/kmv-error'
 import type { ConnectionInteractions } from './types.ts'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
+import { credentialKey } from '@komova/kmv-credentials'
+import type { CredentialProvider, CredentialRecord } from '@komova/kmv-credentials'
 import type {
   ConnectionIndexRequest,
   ConnectionIndexResponse,
@@ -19,7 +19,7 @@ const AUTH_RECORD_KEY = credentialKey('client-connection', 'browser-session')
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
 const SECRET_BYTES = 32
 const TOKEN_QUERY = 'token'
-const COOKIE_PREFIX = 'dsh-auth-'
+const COOKIE_PREFIX = 'kmv-auth-'
 /** Exactly the names `cookieName` generates: the prefix and an unpadded base64url SHA-256 digest. */
 const GENERATED_COOKIE_NAME = new RegExp(`^${COOKIE_PREFIX}[A-Za-z0-9_-]{43}$`, 'u')
 /**
@@ -206,7 +206,7 @@ function cookieValue(headerValue: string, name: string): string | undefined {
 }
 
 /**
- * Issue time a cookie value claims, read without checking its signature: another Harness home
+ * Issue time a cookie value claims, read without checking its signature: another Komova home
  * signs with a secret this process does not hold. The result only orders cookies for expiry and
  * never authenticates. An unreadable value counts as issued at time zero.
  */
@@ -297,7 +297,7 @@ function decodeCookie(value: string, secret: Buffer): CookiePayload | undefined 
     const loginAt = decoded.loginAt
     if (loginAt !== undefined && (typeof loginAt !== 'number' || !Number.isSafeInteger(loginAt) || loginAt < 0)) return undefined
     // Renewals of the same legacy cookie must agree even when several tabs exchange it at once.
-    const nonce = decoded.nonce ?? encodeBase64Url(createHash('sha256').update('dsh-host-authentication-token/legacy-nonce\0')
+    const nonce = decoded.nonce ?? encodeBase64Url(createHash('sha256').update('kmv-host-authentication-token/legacy-nonce\0')
       .update(actualSignature).digest().subarray(0, BROWSER_NONCE_BYTES))
     return { version: COOKIE_PAYLOAD_VERSION, ...payload, deviceKind, nonce, ...loginAt === undefined ? {} : { loginAt } }
   }
@@ -350,7 +350,7 @@ export class BrowserAuth {
 
   /**
    * Initialize browser authentication and create its durable signing secret
-   * when this Harness home has none.
+   * when this Komova home has none.
    * @param processOwner - root application context retaining one token across Token plugin reloads.
    * @param credentials - persistent credential provider for the Web profile.
    * @param maxAgeDays - positive absolute browser-cookie lifetime in days.
@@ -370,7 +370,7 @@ export class BrowserAuth {
    * @returns the active ledger for this Token instance.
    */
   async manageLogins<T extends BrowserLoginLedger>(open: (realm: string) => Promise<T>): Promise<T> {
-    const ledger = await open(encodeBase64Url(signature(this.secret, 'dsh-host-authentication-token/login-realm')))
+    const ledger = await open(encodeBase64Url(signature(this.secret, 'kmv-host-authentication-token/login-realm')))
     this.ledger = ledger
     return ledger
   }
@@ -407,7 +407,7 @@ export class BrowserAuth {
     req: ConnectionIndexRequest, res: ConnectionIndexResponse, secure = false,
   ): boolean | Promise<boolean> {
     /* v8 ignore next -- node:http always supplies url on server requests. */
-    const url = new URL(req.url ?? '/', 'http://dsh.invalid')
+    const url = new URL(req.url ?? '/', 'http://kmv.invalid')
     const tokens = url.searchParams.getAll(TOKEN_QUERY)
     if (tokens.length && (req.method !== 'GET' || url.pathname !== '/')) {
       this.writeUnauthorized(req, res)
@@ -487,7 +487,7 @@ export class BrowserAuth {
     secure: boolean,
     publish: (interactions: ConnectionInteractions) => PeerId,
   ): void {
-    const url = new URL(req.url ?? '/', 'http://dsh.invalid')
+    const url = new URL(req.url ?? '/', 'http://kmv.invalid')
     const declarations = url.searchParams.getAll('interactions')
     const interactions = declarations[0] ?? 'none'
     if (declarations.length > 1 || (interactions !== 'answer' && interactions !== 'none')) {
@@ -522,11 +522,11 @@ export class BrowserAuth {
    * @param request - incoming authority and Cookie headers.
    * @param secure - whether the receiving listener uses TLS.
    * @returns the admitted login or undefined for an invalid, revoked or API credential.
-   * @throws HarnessError while this login's state cannot be confirmed.
+   * @throws KomovaError while this login's state cannot be confirmed.
    */
   authenticateBrowser(request: ConnectionTrustRequest, secure: boolean): AdmittedBrowserCredential | undefined {
     const browser = this.verifiedBrowser(request, secure)
-    if (browser?.state === 'unavailable') throw new HarnessError('Browser login temporarily unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
+    if (browser?.state === 'unavailable') throw new KomovaError('Browser login temporarily unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
     return browser?.state === 'allowed' ? browser.credential : undefined
   }
 
@@ -545,9 +545,9 @@ export class BrowserAuth {
 
   private credential(payload: BrowserCookiePayload): BrowserSessionCredential {
     const { nonce, ...browser } = payload
-    const fingerprint = encodeBase64Url(signature(this.secret, `dsh-host-authentication-token/browser-login\0${browser.authority}\0${nonce}`))
+    const fingerprint = encodeBase64Url(signature(this.secret, `kmv-host-authentication-token/browser-login\0${browser.authority}\0${nonce}`))
     // A separate digest gives the directory a stable public ID without exposing Token's private login key.
-    const digest = createHash('sha256').update('dsh-device-hub/legacy-device-id\0').update(fingerprint).digest()
+    const digest = createHash('sha256').update('kmv-device-hub/legacy-device-id\0').update(fingerprint).digest()
     digest[6] = (digest.readUInt8(6) & 0x0f) | 0x80
     digest[8] = (digest.readUInt8(8) & 0x3f) | 0x80
     const hex = digest.toString('hex', 0, 16)
@@ -587,7 +587,7 @@ export class BrowserAuth {
     })
     res.end(req.method === 'HEAD'
       ? undefined
-      : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+      : 'kmv web authentication required; reopen the URL printed by kmv web.\n')
   }
 
   private writeUnavailable(req: ConnectionIndexRequest, res: ConnectionIndexResponse): false {

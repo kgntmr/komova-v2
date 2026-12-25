@@ -11,21 +11,21 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { StreamChunk, TokenUsage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as SessionStatsPlugin from '@deepseek-ai/dsh-session-stats'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { sessionStatsProjectionDefinition } from '@deepseek-ai/dsh-session-stats/src/projection.ts'
-import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/types'
+import { Context } from '@komova/cordis'
+import { createMessage, type ToolCallId } from '@komova/kmv-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { StreamChunk, TokenUsage } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as SessionStatsPlugin from '@komova/kmv-session-stats'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { sessionStatsProjectionDefinition } from '@komova/kmv-session-stats/src/projection.ts'
+import type { SessionStatsProjection } from '@komova/kmv-session-stats/types'
 
-async function harness(withStatsPlugin: boolean): Promise<{ ctx: Context; session: Session }> {
+async function komova(withStatsPlugin: boolean): Promise<{ ctx: Context; session: Session }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -64,12 +64,12 @@ function totals(overrides: Partial<SessionStatsProjection> = {}): SessionStatsPr
 
 describe('sessionStats projection unit (registry drive)', () => {
   it('serves zero figures on the empty log', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     expect(ctx.sessionProjections.getProjections(session).values.sessionStats).toEqual(totals())
   })
 
   it('counts distinct turns and closed steps and notifies the change feed with the causing seq', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const changes: { key: string; value: unknown; seq: number }[] = []
     ctx.sessionProjections.onChanged((_session, key, value, seq) => {
       changes.push({ key, value, seq })
@@ -99,7 +99,7 @@ describe('sessionStats projection unit (registry drive)', () => {
   })
 
   it('does not count a rejected or empty turn that closes with no step', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     session.append('turn/end', { turn: 1, reason: { kind: 'blocked' } })
     expect(ctx.sessionProjections.getProjections(session).values.sessionStats).toEqual(totals())
@@ -108,7 +108,7 @@ describe('sessionStats projection unit (registry drive)', () => {
   it('counts a cancelled step that closed without an assistant message', async () => {
     // Regression: an aborted stream never assembles assistant/message, but the
     // loop's finally still appends step/end — the step happened and counts.
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     closeStep(session, 1, 1)
     session.append('turn/end', { turn: 1, reason: { kind: 'aborted', reason: { kind: 'legacy' } } })
@@ -120,7 +120,7 @@ describe('sessionStats projection unit (registry drive)', () => {
     // Regression: the empty-content assistant/message exists only to host
     // usage and is excluded from the surface; the step counts once, from its
     // step/end, while the message contributes only its model wall time.
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     session.append('step/start', { turn: 1, step: 1 })
     appendEmptyAssistantMessage(session, 1, 1)
@@ -131,7 +131,7 @@ describe('sessionStats projection unit (registry drive)', () => {
   })
 
   it('folds steps already in the log when the plugin mounts late (lazy cell build)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     session.append('turn/start', { turn: 1 })
     closeStep(session, 1, 1)
     closeStep(session, 1, 2)
@@ -142,7 +142,7 @@ describe('sessionStats projection unit (registry drive)', () => {
   })
 
   it('has no sessionStats key without the plugin, and drops it when the plugin unloads (HMR safety)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     expect('sessionStats' in ctx.sessionProjections.getProjections(session).values).toBe(false)
     const fiber = await ctx.plugin(SessionStatsPlugin)
     session.append('turn/start', { turn: 1 })

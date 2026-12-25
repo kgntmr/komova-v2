@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { LinkIconMedium, LinkIconRegular, classifyLinkPath, type LinkIconKind } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { LinkIconMedium, LinkIconRegular, classifyLinkPath, type LinkIconKind } from '@komova/kmv-client-ui-primitives/client'
 
 afterEach(cleanup)
 
@@ -86,7 +86,7 @@ const SITE_URLS: string[] = [
   'https://pypi.org/project/x',
   'https://stackoverflow.com/q/1',
   'https://developer.mozilla.org/en-US/docs/Web',
-  'https://en.wikipedia.org/wiki/Harness',
+  'https://en.wikipedia.org/wiki/Komova',
   'https://news.ycombinator.com/item?id=1',
   'https://youtu.be/dQw4w9WgXcQ',
   'https://x.com/x',
@@ -139,7 +139,7 @@ describe('LinkIcon site marks', () => {
     expect(glyphPath('https://org.github.io/repo')).toBe(github)
     expect(glyphPath('https://raw.githubusercontent.com/org/repo/main/a.ts')).toBe(github)
     expect(glyphPath('https://www.npmjs.com/package/x')).toBe(glyphPath('https://npmjs.com/package/x'))
-    expect(glyphPath('https://en.wikipedia.org/wiki/Harness')).toBe(glyphPath('https://www.wikipedia.org'))
+    expect(glyphPath('https://en.wikipedia.org/wiki/Komova')).toBe(glyphPath('https://www.wikipedia.org'))
     expect(glyphPath('https://youtu.be/dQw4w9WgXcQ')).toBe(glyphPath('https://m.youtube.com/watch?v=1'))
     expect(glyphPath('https://twitter.com/x')).toBe(glyphPath('https://x.com/x'))
     expect(glyphPath('https://telegram.org/x')).toBe(glyphPath('https://t.me/x'))

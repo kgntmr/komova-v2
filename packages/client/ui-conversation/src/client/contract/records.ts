@@ -2,14 +2,14 @@
 // substructure references. Stable node and location stores make old snapshots
 // live readers rather than time-point views.
 
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm/types'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { LlmRetryEventData } from '@deepseek-ai/dsh-llm-retry/types'
-import type { TodoItem } from '@deepseek-ai/dsh-tool-todo/client'
+import type { CommandId } from '@komova/kmv-commands/types'
+import type { MessageId } from '@komova/kmv-llm/types'
+import type { ContentBlock } from '@komova/kmv-llm/types'
+import type { ImageAttachmentRef } from '@komova/kmv-attachment'
+import type { LlmRetryEventData } from '@komova/kmv-llm-retry/types'
+import type { TodoItem } from '@komova/kmv-tool-todo/client'
 import type { ContextProducerView, KnownContextForm } from './context-producer.ts'
-import type { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import type { PartialArguments } from '@komova/kmv-util-values'
 export type { TodoItem }
 
 /** Request configuration recorded for one provider call. */
@@ -80,7 +80,7 @@ export interface AssistantMessageNode {
   requestConfig?: AssistantRequestConfig
   /** Timing derived from the recorded step/chunk/message event sequence. */
   timing?: AssistantTiming
-  /** Prefix of an aborted turn, rendered with a 已停止 marker. A durable
+  /** Prefix of an aborted turn, rendered with a stopped marker. A durable
    *  finalized prefix uses its event seq; a chunk-only fallback uses a fractional
    *  seq derived from the closing boundary to keep it ordered inside the flow. */
   interrupted?: true
@@ -127,7 +127,7 @@ export type ModelRetryNode = LlmRetryEventData & {
 
 /**
  * Durable terminal notice for a turn that ended with an error, a sign-out
- * cancellation, or an interruption by a DSH stop; the turn's settled retry
+ * cancellation, or an interruption by a Komova stop; the turn's settled retry
  * chain renders separately and never replaces this node.
  */
 export interface TurnErrorNode {
@@ -143,7 +143,7 @@ export interface TurnErrorNode {
   /**
    * Stable provider failure code when recorded, or a Client display code:
    * `ACCOUNT_SIGNED_OUT` for a sign-out cancellation, `INTERRUPTED` for a
-   * turn closed after DSH stopped.
+   * turn closed after Komova stopped.
    */
   code?: string
 }

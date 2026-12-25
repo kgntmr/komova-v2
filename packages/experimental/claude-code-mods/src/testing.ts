@@ -2,7 +2,7 @@
  * A test kit in the shape of `claude-code/testing`: load mods, register
  * stubs that answer in the engine's place beneath every mod, raise events
  * through the mods' hooks, and mount a surface to assert what a mod draws —
- * no session, agent, or harness service involved. This repository's test
+ * no session, agent, or Komova service involved. This repository's test
  * setup wraps it as `claude-code/testing` for the example mods' own tests.
  * @module
  */
@@ -117,7 +117,7 @@ export interface ModTestKit {
   readonly on: KitOn
   /** Raise any event through the mods; a stub, a built-in default, or `no implementation for <event>` answers at the bottom. */
   raise<R>(event: string, input: unknown): Promise<R>
-  /** Typed raisers for the events this bridge sends from the harness, plus `ui.mount`. */
+  /** Typed raisers for the events this bridge sends from Komova, plus `ui.mount`. */
   readonly $: TestKitRaisers
   /** Diagnostic lines the engine reported: skipped hooks, failed fire-and-forget calls, timer errors. */
   readonly reports: string[]

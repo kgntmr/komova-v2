@@ -6,11 +6,11 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@komova/kmv-output-retention'
+import { createScope, type Scope } from '@komova/kmv-scope'
+import { defineTool, type ToolDefinition } from '@komova/kmv-tools'
 import type { McpToolRegistrar } from './status.ts'
 import { publicToolName } from './tools.ts'
 

@@ -5,12 +5,12 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import { Context } from '@komova/cordis'
+import type { ProfileContext } from '@komova/kmv-app-boot'
+import SkillRegistry from '@komova/kmv-skill'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import UpstreamSkills, { type Config, type UpstreamSkillsHandle, type UpstreamSkillSet } from '../src/index.ts'
-import { KEPT, archivePath, pin, repository, serve, startHost, type ArchiveHost } from './harness.ts'
+import { KEPT, archivePath, pin, repository, serve, startHost, type ArchiveHost } from './komova.ts'
 
 const renameHook = vi.hoisted(() => ({ before: undefined as ((from: string, to: string) => Promise<void>) | undefined }))
 /** The one path whose removal fails with the given error, as a directory in use does on Windows. */
@@ -51,7 +51,7 @@ let entry: string
 
 beforeAll(async () => {
   host = await startHost()
-  fixtures = await mkdtemp(join(tmpdir(), 'dsh-upstream-skills-entry-'))
+  fixtures = await mkdtemp(join(tmpdir(), 'kmv-upstream-skills-entry-'))
   entry = join(fixtures, 'SKILL.md')
   await writeFile(entry, ENTRY)
 })
@@ -73,8 +73,8 @@ beforeEach(async () => {
   service = await load()
   host.routes = {}
   host.requests.length = 0
-  home = await mkdtemp(join(tmpdir(), 'dsh-upstream-skills-home-'))
-  vi.stubEnv('DSH_HOME', home)
+  home = await mkdtemp(join(tmpdir(), 'kmv-upstream-skills-home-'))
+  vi.stubEnv('KMV_HOME', home)
   release = () => {}
 })
 
@@ -386,22 +386,22 @@ describe('register', () => {
 })
 
 describe('register in a profile', () => {
-  /** The Harness home of the profile, which differs from `$DSH_HOME` here. */
-  const harness = () => join(home, 'harness')
+  /** The Komova home of the profile, which differs from `$KMV_HOME` here. */
+  const komova = () => join(home, 'komova')
   /** The directory of the `web` profile for the plugin. */
-  const pins = () => join(harness(), 'cache', 'vendor', 'web')
+  const pins = () => join(komova(), 'cache', 'vendor', 'web')
   const entries = async (directory: string) => (await readdir(directory)).toSorted()
 
   beforeEach(() => {
-    const dir = join(harness(), 'profiles', 'web')
+    const dir = join(komova(), 'profiles', 'web')
     const profile: ProfileContext = {
-      name: 'web', dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: dir, cwd: home, home: harness(),
+      name: 'web', dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: dir, cwd: home, home: komova(),
       startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
     }
     ctx.provide('profileContext', profile)
   })
 
-  it('publishes into the directory of the profile for the plugin, under the Harness home of the profile', async () => {
+  it('publishes into the directory of the profile for the plugin, under the Komova home of the profile', async () => {
     host.routes[archivePath(set)] = serve(repository())
     const skills = register()
     expect(skills.directory).toBe(join(pins(), CURRENT))
@@ -409,7 +409,7 @@ describe('register in a profile', () => {
     expect(await ctx.skills.list()).toEqual(listed(join(pins(), CURRENT)))
     for (const [path, content] of Object.entries(KEPT)) expect(await readFile(join(pins(), CURRENT, path), 'utf8')).toBe(content)
     expect(await readdir(pins())).toEqual([CURRENT])
-    expect(await readdir(home)).toEqual(['harness'])
+    expect(await readdir(home)).toEqual(['komova'])
   })
 
   it('replaces the earlier pins of that directory once the new pin is published, and deletes nothing else', async () => {

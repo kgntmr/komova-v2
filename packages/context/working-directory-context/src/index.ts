@@ -1,15 +1,15 @@
 /**
  * Session directory validation and scoped working-directory context.
- * @module @deepseek-ai/dsh-working-directory-context
+ * @module @komova/kmv-working-directory-context
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-exec-host-policy'
-import { WorkingDirectoryError } from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import { scopeOf } from '@komova/kmv-scope'
+import type {} from '@komova/kmv-system-prompt'
+import type {} from '@komova/kmv-exec-host-policy'
+import { WorkingDirectoryError } from '@komova/kmv-working-directory'
 
 /** Cordis plugin name. */
 export const name = 'working-directory-context'

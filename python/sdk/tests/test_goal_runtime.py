@@ -9,9 +9,9 @@ import threading
 import pytest
 from pathlib import Path
 
-from deepseek_harness.models import CommandExecution
-from deepseek_harness import RunResult, Session
-from deepseek_harness.client import NotificationSubscription
+from komova.models import CommandExecution
+from komova import RunResult, Session
+from komova.client import NotificationSubscription
 from test_commands_runtime import (
     _Completion, _Runtime, _SESSION_ID, _WAIT_SECONDS, _WaitResult, _assert_request_permission,
     _command_pair, _of_type, _permission_facts, _read_events,
@@ -20,7 +20,7 @@ from test_commands_runtime import (
 
 
 def _command(runtime: _Runtime, session: Session, text: str, *, kind: str = "success") -> CommandExecution:
-    result = runtime.call(runtime.harness.client._query, session.id, text)
+    result = runtime.call(runtime.komova.client._query, session.id, text)
     assert isinstance(result, CommandExecution)
     assert result.result.kind == kind, result.result.text
     return result
@@ -53,8 +53,8 @@ def _completion_steps(final: _Completion | None = None) -> list[_Completion]:
 
 def test_goal_reads_and_invalid_controls_do_not_start_model_work(tmp_path: Path) -> None:
     with _runtime(tmp_path, []) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        executions = [_command(runtime, session, "/目标")]
+        session = runtime.komova.start_session(_SESSION_ID)
+        executions = [_command(runtime, session, "/goal")]
         for line in ["/goal edit", "/goal edit Missing goal", "/goal pause", "/goal resume"]:
             executions.append(_command(runtime, session, line, kind="error"))
         executions.append(_command(runtime, session, "/goal clear"))
@@ -72,9 +72,9 @@ def test_goal_continues_rounds_and_finishes_wrapup_after_completion_event(
     final = _Completion("GOAL_DONE", blocked=True)
     with _runtime(tmp_path, [_Completion("PROGRESS"), *_completion_steps(final)],
                   initial_permission="workspace-write", max_goal_rounds=3) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        with runtime.harness.client.subscribe_session_notifications(session.id) as events:
-            running = runtime.workers.submit(session.run, "/目标 Verify the small change.")
+        session = runtime.komova.start_session(_SESSION_ID)
+        with runtime.komova.client.subscribe_session_notifications(session.id) as events:
+            running = runtime.workers.submit(session.run, "/goal Verify the small change.")
             completed = _until(events, "goal/change", "complete")
             assert completed["goal"]["phase"] == "complete" and completed["roundsStarted"] == 2
             assert final.entered.wait(_WAIT_SECONDS)
@@ -95,8 +95,8 @@ def test_goal_continues_rounds_and_finishes_wrapup_after_completion_event(
 def test_pause_aborts_then_edit_and_resume_use_revised_goal_without_changing_other_sessions(tmp_path: Path) -> None:
     first = _Completion("CANCELLED_RESPONSE", blocked=True, allow_disconnect=True)
     with _runtime(tmp_path, [first, *_completion_steps(), _Completion("RAW_GOAL_TEXT")]) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        with runtime.harness.client.subscribe_session_notifications(session.id) as events:
+        session = runtime.komova.start_session(_SESSION_ID)
+        with runtime.komova.client.subscribe_session_notifications(session.id) as events:
             _command(runtime, session, "/goal Original objective")
             assert first.entered.wait(_WAIT_SECONDS)
             _command(runtime, session, "/goal Duplicate objective", kind="error")
@@ -107,7 +107,7 @@ def test_pause_aborts_then_edit_and_resume_use_revised_goal_without_changing_oth
             assert not first.release.is_set()
             _command(runtime, session, "/goal edit Revised objective")
             assert len(runtime.model.captured()) == 1
-            other = runtime.harness.start_session("goal-other")
+            other = runtime.komova.start_session("goal-other")
             assert "No goal is currently set" in _command(runtime, other, "/goal").result.text
             _command(runtime, session, "/goal resume")
             _until(events, "goal/change", "complete")
@@ -115,7 +115,7 @@ def test_pause_aborts_then_edit_and_resume_use_revised_goal_without_changing_oth
             assert 'Objective: "Revised objective"' in "\n".join(_request_texts(runtime.model.captured()[1]))
             _command(runtime, session, "/goal clear")
             _command(runtime, session, "/goal clear")
-            runtime.call(runtime.harness.client.session_prompt, session.id, [{"type": "text", "text": "/goal Plain text objective"}])
+            runtime.call(runtime.komova.client.session_prompt, session.id, [{"type": "text", "text": "/goal Plain text objective"}])
             _wait_activity(runtime, session)
             assert "/goal Plain text objective" in _request_texts(runtime.model.captured()[-1])
     changes = _of_type(_read_events(runtime.logs), "goal/change")
@@ -126,8 +126,8 @@ def test_pause_aborts_then_edit_and_resume_use_revised_goal_without_changing_oth
 def test_clear_keeps_current_request_and_stops_further_goal_rounds(tmp_path: Path) -> None:
     first = _Completion("CURRENT_ROUND_FINISHED", blocked=True)
     with _runtime(tmp_path, [first]) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        with runtime.harness.client.subscribe_session_notifications(session.id) as events:
+        session = runtime.komova.start_session(_SESSION_ID)
+        with runtime.komova.client.subscribe_session_notifications(session.id) as events:
             _command(runtime, session, "/goal Work until cleared")
             assert first.entered.wait(_WAIT_SECONDS)
             _command(runtime, session, "/goal clear")
@@ -142,8 +142,8 @@ def test_clear_keeps_current_request_and_stops_further_goal_rounds(tmp_path: Pat
 
 def test_round_limit_blocks_and_rejects_resume_without_another_request(tmp_path: Path) -> None:
     with _runtime(tmp_path, [_Completion("ONE"), _Completion("TWO")], max_goal_rounds=2) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        with runtime.harness.client.subscribe_session_notifications(session.id) as events:
+        session = runtime.komova.start_session(_SESSION_ID)
+        with runtime.komova.client.subscribe_session_notifications(session.id) as events:
             _command(runtime, session, "/goal An unfinished objective")
             blocked = _until(events, "goal/change", "block")
             assert blocked["goal"]["blockedReason"]["code"] == "round-limit"
@@ -156,17 +156,17 @@ def test_round_limit_blocks_and_rejects_resume_without_another_request(tmp_path:
 def test_restored_active_goal_waits_for_explicit_resume(tmp_path: Path) -> None:
     first = _Completion("INTERRUPTED", blocked=True, allow_disconnect=True)
     with _runtime(tmp_path, [first], max_goal_rounds=3) as runtime:
-        session = runtime.harness.start_session(_SESSION_ID)
-        runtime.call(runtime.harness.client.session_prompt, session.id, [{"type": "text", "text": "Start an ordinary task"}])
+        session = runtime.komova.start_session(_SESSION_ID)
+        runtime.call(runtime.komova.client.session_prompt, session.id, [{"type": "text", "text": "Start an ordinary task"}])
         assert first.entered.wait(_WAIT_SECONDS)
         _command(runtime, session, "/goal Persisted objective")
-        runtime.harness.close()
+        runtime.komova.close()
     with _runtime(tmp_path, _completion_steps()) as runtime:
-        session = runtime.call(runtime.harness.resume_session, _SESSION_ID)
+        session = runtime.call(runtime.komova.resume_session, _SESSION_ID)
         shown = _command(runtime, session, "/goal")
         assert "Status: active" in shown.result.text and "Activation: disarmed" in shown.result.text
         assert runtime.model.captured() == []
-        with runtime.harness.client.subscribe_session_notifications(session.id) as events:
+        with runtime.komova.client.subscribe_session_notifications(session.id) as events:
             _command(runtime, session, "/goal resume")
             _until(events, "goal/change", "complete")
             _wait_activity(runtime, session)

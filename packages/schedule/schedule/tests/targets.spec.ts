@@ -4,22 +4,22 @@
  * of each Session that a delivery creates.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type MessageId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError, SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { Agent } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type MessageId, type UserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { SessionAlreadyOwnedError, SessionPersistenceNotFoundError } from '@komova/kmv-session-persistence'
+import SessionTitleService from '@komova/kmv-session-title'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import type { ScheduleId } from '../src/types.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { ScheduleRuntime, type ScheduleRuntimeLimits, type TargetWorkspace } from '../src/runtime.ts'
 import type { ScheduleTask } from '../src/storage.ts'
-import { agentFor, harness, seededTask, type HarnessAgent } from './harness.ts'
+import { agentFor, komova, seededTask, type KomovaAgent } from './komova.ts'
 
 const LIMITS: ScheduleRuntimeLimits = { retention: { days: 30, records: 200 }, newSessionIntervalMs: 3_600_000 }
-const active: Awaited<ReturnType<typeof harness>>[] = []
+const active: Awaited<ReturnType<typeof komova>>[] = []
 const runtimes: ScheduleRuntime[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime('2026-09-16T00:00:00Z') })
 afterEach(async () => {
@@ -37,10 +37,10 @@ function task(
   return seededTask(createRRuleScheduleRecord(brandString<ScheduleId>('task'), 'Task', 'Do work', rrule, Date.now()), target, fields)
 }
 
-async function setup(tasks: ScheduleTask[], limits = LIMITS, options: Parameters<typeof harness>[0] = {}) {
-  const test = await harness(options)
+async function setup(tasks: ScheduleTask[], limits = LIMITS, options: Parameters<typeof komova>[0] = {}) {
+  const test = await komova(options)
   active.push(test)
-  const agents = new Map<string, HarnessAgent>()
+  const agents = new Map<string, KomovaAgent>()
   test.resolve.mockImplementation(async (id) => {
     const agent = agents.get(id)
     return agent === undefined ? { error: new RemoteError('session/not-found', `missing ${id}`, { sessionId: id }) } : { agent }

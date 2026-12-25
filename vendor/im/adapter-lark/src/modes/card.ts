@@ -48,12 +48,12 @@
 
 import {
   type Align, type ButtonSize, type ButtonVariant, type Element, isPhrasingContainer, type Theme,
-} from '@deepseek-ai/satori-element'
+} from '@komova/satori-element'
 import {
   defineMode, ElementRegistry, type Envelope, INTERACTION_DROPPED, type LimitKey, type LimitViolation, type Mode,
   type ModeTypes, type Prepared, type RenderContext, type RenderReport, ResourceRef, type ResolvedResource,
   type SerializeContext,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@komova/cordis-plugin-im-core'
 import {
   CARD_BREAK, cardCodeSpan, cardElementId, cardFence, cardFont, cardLink, cardMention, escapeCardText, escapeLinkHref,
   fencedLines, imagePlaceholder, normalizeCardMarkdown, prefixLines, resolveImagePlaceholders, textMarkdown,
@@ -283,8 +283,8 @@ export const CARD_TABLES_PER_MARKDOWN = 4
 /** Editing one card message: 5 QPS per message, so no two edits may be closer than 200 ms. */
 export const CARD_STREAM_INTERVAL = 200
 
-const DEFAULT_PANEL_TITLE = '详情'
-const DEFAULT_IMAGE_ALT = '图片'
+const DEFAULT_PANEL_TITLE = 'Details'
+const DEFAULT_IMAGE_ALT = 'image'
 /** A realistic image key length for size checks before upload. */
 const PLACEHOLDER_KEY = 'img_v2_00000000-0000-0000-0000-000000000000'
 
@@ -368,9 +368,9 @@ function inputText(component: CardInputComponent): string {
   return `[${escapeCardText(component.label ?? component.placeholder ?? component.name ?? 'input')}]`
 }
 
-/** Text of a select: `[选择: A / B / C]`, so a degradation still names what could have been picked. */
+/** Text of a select: `[Select: A / B / C]`, so a degradation still names what could have been picked. */
 function selectText(component: CardSelectComponent): string {
-  const head = escapeCardText(component.placeholder ?? '选择')
+  const head = escapeCardText(component.placeholder ?? 'Select')
   const labels = component.options.map(option => escapeCardText(option.text))
   return labels.length ? `[${head}: ${labels.join(' / ')}]` : `[${head}]`
 }
@@ -752,7 +752,7 @@ function fitElements(draft: CardMessageDraft, limit: number, bytes: number): num
   return before - countPanels(draft.elements)
 }
 
-/** Final pass over every component: dsh `normalizeMarkdown` port on the text, then card-unique element ids. */
+/** Final pass over every component: kmv `normalizeMarkdown` port on the text, then card-unique element ids. */
 function finalize(draft: CardMessageDraft): void {
   const seen = new Set<string>()
   const unique = (id: string) => {

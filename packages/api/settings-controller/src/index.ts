@@ -3,19 +3,19 @@
  * services. Settings owns redacted reads and writes. Its sibling controllers
  * expose credentials and the model catalog.
  *
- * @module @deepseek-ai/dsh-api-settings-controller
+ * @module @komova/kmv-api-settings-controller
  */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   openNativeTextFile,
-} from '@deepseek-ai/dsh-native-command'
-import type { SettingsDescriptor, SettingsPathOp, SettingsForms } from '@deepseek-ai/dsh-settings'
+} from '@komova/kmv-native-command'
+import type { SettingsDescriptor, SettingsPathOp, SettingsForms } from '@komova/kmv-settings'
 import type {
   SettingsDescribeValue, SettingsNamespaceView, SettingsPathOpView,
-} from '@deepseek-ai/dsh-settings/types'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-settings/types'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { z } from 'zod'
 import { CredentialsController } from './credentials.ts'
 import { ModelController } from './models.ts'
@@ -60,7 +60,7 @@ function namespaceView(descriptor: SettingsDescriptor): SettingsNamespaceView {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Host owner of the `settings` Remote namespace. */
     settingsController: SettingsController
@@ -222,7 +222,7 @@ export class SettingsController extends TypertRemoteService {
     if (settings === undefined) {
       throw new RemoteError(
         'gateway/internal',
-        'settings service is absent: mount @deepseek-ai/dsh-settings with @deepseek-ai/dsh-config-editor in the profile composition',
+        'settings service is absent: mount @komova/kmv-settings with @komova/kmv-config-editor in the profile composition',
         {},
       )
     }

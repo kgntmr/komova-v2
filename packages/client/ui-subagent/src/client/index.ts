@@ -1,10 +1,10 @@
 /** Web subagent catalog, navigation, activity reporting, and addressed-session composer owner. */
 import { createElement, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type { SubagentAddress } from '@komova/kmv-subagent/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { ComposerChainProps } from '@komova/kmv-client-ui-conversation/client'
+import { IconAgentsOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
 import { SubagentHeaderLineage } from './SubagentHeaderLineage.tsx'
 import { subagentActivities, type SubagentCatalogInjected } from './SubagentCatalog.tsx'
 import { SubagentRowActions, type SubagentRowActionsInjected } from './SubagentRowActions.tsx'
@@ -12,17 +12,17 @@ import {
   SubagentReadOnlyComposer, type SubagentReadOnlyMatch,
 } from './SubagentReadOnlyComposer.tsx'
 import { registerSidebarChat, subagentChatAddress } from './sidebar-chat/index.tsx'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type SubagentKey } from './locales.ts'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-chat/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session/client'
+import type { SessionPanelActivityItem } from '@komova/kmv-client-ui-session-panel/client'
+import type {} from '@komova/kmv-client-ui-session-status/client'
+import type {} from '@komova/kmv-client-ui-sidebar-right/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import { en, NS, type SubagentKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Subagent catalog and read-only composer copy. */
     'subagent': SubagentKey
@@ -64,7 +64,7 @@ function SubagentActivityIcon(): ReactNode {
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-subagent: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-subagent: dictionaries')
   const t = ctx.locale.bind(NS)
   // The Session panel provides the service; the entries below do not wait for it.
   ctx.inject(['sessionPanelActivities'], (scope) => {

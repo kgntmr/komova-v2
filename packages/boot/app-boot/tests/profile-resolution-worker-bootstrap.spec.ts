@@ -3,7 +3,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { RuntimeResolution } from '../src/profile.ts'
 
-const harness = vi.hoisted(() => ({
+const komova = vi.hoisted(() => ({
   data: undefined as {
     resolution: RuntimeResolution
   } | undefined,
@@ -11,22 +11,22 @@ const harness = vi.hoisted(() => ({
 }))
 
 vi.mock('node:worker_threads', () => ({
-  getEnvironmentData: () => harness.data,
+  getEnvironmentData: () => komova.data,
 }))
 
 vi.mock('../src/profile-resolution/resolver.ts', () => ({
-  installRuntimeInterception: harness.install,
+  installRuntimeInterception: komova.install,
 }))
 
 beforeEach(() => {
-  harness.data = undefined
-  harness.install.mockReset()
+  komova.data = undefined
+  komova.install.mockReset()
   vi.resetModules()
 })
 
 it('does nothing without inherited profile resolution data', async () => {
   await import('../src/profile-resolution/worker-bootstrap.ts')
-  expect(harness.install).not.toHaveBeenCalled()
+  expect(komova.install).not.toHaveBeenCalled()
 })
 
 it('installs the inherited resolution', async () => {
@@ -37,7 +37,7 @@ it('installs the inherited resolution', async () => {
     linkedRoots: [],
     entries: [],
   }
-  harness.data = { resolution }
+  komova.data = { resolution }
   await import('../src/profile-resolution/worker-bootstrap.ts')
-  expect(harness.install).toHaveBeenCalledWith(resolution)
+  expect(komova.install).toHaveBeenCalledWith(resolution)
 })

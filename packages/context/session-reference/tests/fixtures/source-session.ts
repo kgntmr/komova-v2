@@ -1,10 +1,10 @@
 /** Deterministic projected source shared by reference snapshot and Loader tests. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@komova/cordis'
+import { createMessage, createUserMessage } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 export const name = 'session-reference-source-fixture'
 /** Real Store, data provider, and persistence backend: the source is stored like any live Session. */

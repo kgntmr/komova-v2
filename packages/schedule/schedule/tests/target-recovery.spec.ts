@@ -1,15 +1,15 @@
 /** A failed creation of a reserved Session keeps its task due, and the next drive request creates that same Session. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import type { ScheduleId } from '../src/types.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { ScheduleRuntime } from '../src/runtime.ts'
-import { agentFor, harness, seededTask } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { agentFor, komova, seededTask } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
-const active: Awaited<ReturnType<typeof harness>>[] = []
+const active: Awaited<ReturnType<typeof komova>>[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime('2026-09-16T00:00:00Z') })
 afterEach(async () => {
   await Promise.all(active.splice(0).map(test => test.ctx.fiber.dispose()))
@@ -17,7 +17,7 @@ afterEach(async () => {
 })
 
 it('retries a reserved new Session identity after creation fails', async () => {
-  const test = await harness()
+  const test = await komova()
   active.push(test)
   const reserved = brandString<SessionId>('reserved-retry')
   const task = seededTask(

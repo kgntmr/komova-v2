@@ -2,12 +2,12 @@
  * Service Definition for the same-world process-confinement capability seam: wrap exact subprocess argv under a
  * host-path file policy. Containers, microVMs, and remote execution replace the
  * surrounding capability seam instead; this service shares the host kernel and filesystem.
- * @module @deepseek-ai/dsh-sandbox
+ * @module @komova/kmv-sandbox
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context, Service } from '@komova/cordis'
+import { KomovaError } from '@komova/kmv-error'
+import type { SessionId } from '@komova/kmv-session'
 
 export {
   ESCALATION_SCHEMA_FIELDS,
@@ -64,12 +64,12 @@ export interface SandboxExecutionPolicy {
    * Extra physical absolute directories `workspace-write` may also write under.
    * Absence means none. The enforcing host rejects missing, non-directory, and
    * symlinked entries on each call. Remote paths are checked on the remote host.
-   * Windows process confinement ignores these; harness filesystem operations honor them.
+   * Windows process confinement ignores these; komova filesystem operations honor them.
    * These grant nothing under `read-only` or `danger-full-access`.
    */
   additionalWritableRoots?: readonly string[]
   /**
-   * Opaque identity of the calling session (the branded `dsh-session`
+   * Opaque identity of the calling session (the branded `kmv-session`
    * SessionId). Backends key per-session state off it (e.g. windows-acl gives
    * each live session/workspace pair a random private temp directory and SID,
    * while the workspace SID and standing grant remain per-workspace); absent
@@ -152,7 +152,7 @@ export interface ConfinedArgv {
 
 /**
  * Error code for a requested confined mode when no backend is usable. The
- * provider fails closed, and `HarnessError` carries the code through
+ * provider fails closed, and `KomovaError` carries the code through
  * `tool/result` so callers can distinguish missing confinement from command
  * failure.
  */
@@ -163,7 +163,7 @@ export const SANDBOX_UNAVAILABLE = 'SANDBOX_UNAVAILABLE'
  * mode. Carries {@link SANDBOX_UNAVAILABLE} through the structured error
  * channel.
  */
-export class SandboxUnavailableError extends HarnessError {
+export class SandboxUnavailableError extends KomovaError {
   constructor(mode: ConfinedSandboxMode, detail?: string) {
     super(
       `sandbox mode "${mode}" is requested but no sandbox backend is usable on this host; `
@@ -195,7 +195,7 @@ export type SandboxPreparationErrorCode = typeof SANDBOX_PREPARATION_ERROR_CODES
  * enforceable mode fails. The provider rolls back what it prepared before
  * throwing, and the command never runs.
  */
-export class SandboxPreparationError extends HarnessError {
+export class SandboxPreparationError extends KomovaError {
   override readonly code: SandboxPreparationErrorCode
 
   /**
@@ -210,7 +210,7 @@ export class SandboxPreparationError extends HarnessError {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     sandbox: SandboxProvider
   }

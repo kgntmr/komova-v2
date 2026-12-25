@@ -3,41 +3,41 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-sidebar-files/README.md
 /:
-  en: d7dbdeee1744fac0
-  zh: 35dc07a9e797f855
-/deepseek-ai-dsh-client-ui-sidebar-files:
-  en: ae5625c23b3a864f
-  zh: 20cf48a229e806bf
-/deepseek-ai-dsh-client-ui-sidebar-files/summary:
+  en: bef8518753dc369e
+  zh: cff5823bf8e4a6d8
+/komova-kmv-client-ui-sidebar-files:
+  en: 654490b3d2253a2a
+  zh: e003ac5af58a87ce
+/komova-kmv-client-ui-sidebar-files/summary:
   en: 46067f0415ea2e76
   zh: f0b48804ad460a05
-/deepseek-ai-dsh-client-ui-sidebar-files/table-of-contents:
+/komova-kmv-client-ui-sidebar-files/table-of-contents:
   en: 81cb6e051699a7b4
   zh: 566d0278acae69fa
-/deepseek-ai-dsh-client-ui-sidebar-files/what-it-registers:
-  en: dd9c30c842ce9248
-  zh: 6394cc491c26cac4
-/deepseek-ai-dsh-client-ui-sidebar-files/the-navigator:
-  en: 0e7c3b75f35f2ffc
-  zh: 9a15c58dc35f7cc6
-/deepseek-ai-dsh-client-ui-sidebar-files/the-tree:
-  en: aab7506e7e2aca0c
-  zh: 7b00ba4ab5c07b35
-/deepseek-ai-dsh-client-ui-sidebar-files/search:
-  en: fe964bf291d46508
-  zh: 019e91b2413bca95
-/deepseek-ai-dsh-client-ui-sidebar-files/reusable-tree-factory:
-  en: 118bcc539f3f7ab2
-  zh: ec7feb4feb195d8b
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience:
+/komova-kmv-client-ui-sidebar-files/what-it-registers:
+  en: f9b5095883cc8d79
+  zh: 4e03e8b66fa6ee11
+/komova-kmv-client-ui-sidebar-files/the-navigator:
+  en: 2619be12d3a42479
+  zh: b638003197afab65
+/komova-kmv-client-ui-sidebar-files/the-tree:
+  en: e2cbb4a638353032
+  zh: 3ab2922e5184a89e
+/komova-kmv-client-ui-sidebar-files/search:
+  en: e5f983aff930826c
+  zh: 5b29c6babf00b266
+/komova-kmv-client-ui-sidebar-files/reusable-tree-factory:
+  en: 2cf4555a9ee0488a
+  zh: 336a2a533e3a26d6
+/komova-kmv-client-ui-sidebar-files/model-experience:
   en: a18a43f6842f1371
   zh: 69f2a2b35f06dfc7
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-sidebar-files/model-experience/kv-cache-effect:
   en: 39debadcc6cefd24
   zh: cc212c8377851a91
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work:
+/komova-kmv-client-ui-sidebar-files/known-limitations-and-deferred-work:
   en: 512748ddab435d31
   zh: bb8f6039a547be34
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
   en: 753149828a165920
   zh: a4daff5bb946b14e

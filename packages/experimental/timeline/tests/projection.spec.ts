@@ -1,15 +1,15 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   buildForkSeed,
   SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import Sessions, { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import Projections from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-session'
+import Sessions, { appendPluginRecord, pluginRecordOf } from '@komova/kmv-session-store'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { SessionEvent } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import Projections from '@komova/kmv-session-projection'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { createProjection, foldRecord, registerProjection } from '../src/projection.ts'
 import { annotationSchema, failureRecordSchema, reportSchema, treeSchema } from '../src/records.ts'

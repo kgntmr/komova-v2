@@ -21,7 +21,7 @@
       "path": "../../util/timeout"
     },
     {
-      "path": "../../account/deepseek-account"
+      "path": "../../account/komova-account"
     },
     {
       "path": "../../identity/anonymous-user-id"

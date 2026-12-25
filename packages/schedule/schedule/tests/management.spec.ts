@@ -1,6 +1,6 @@
 /** Host-wide management of Host tasks: identities, listing, atomic edits, revision checks, notices, and manual runs. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionId } from '@komova/kmv-session'
 import {
   createAfterScheduleRecord,
   createAtScheduleRecord,
@@ -9,16 +9,16 @@ import {
   createEveryScheduleRecord,
   createWeeklyScheduleRecord,
 } from '../src/domain.ts'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import type { WorkspaceId } from '@komova/kmv-workspace'
 import type { ScheduleId } from '../src/types.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import { scheduleDomain, scheduleTaskSchema } from '../src/storage.ts'
-import { agentFor, boundTask, gatedScheduleBackend, harness, seededTask, seedTasks, storedSession, type HarnessAgent } from './harness.ts'
+import { agentFor, boundTask, gatedScheduleBackend, komova, seededTask, seedTasks, storedSession, type KomovaAgent } from './komova.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
-const active: Awaited<ReturnType<typeof harness>>[] = []
+const active: Awaited<ReturnType<typeof komova>>[] = []
 const beforeDispose: (() => Promise<void>)[] = []
 const once = 'DTSTART:20260916T010000Z\nRRULE:FREQ=DAILY;COUNT=1'
 const daily = 'DTSTART:20260916T010000Z\nRRULE:FREQ=DAILY'
@@ -38,18 +38,18 @@ afterEach(async () => {
 })
 
 async function setup() {
-  const test = await harness()
+  const test = await komova()
   active.push(test)
   return test
 }
 
 /** Text of every change notice queued for one live Agent. */
-function notices(agent: HarnessAgent): string[] {
+function notices(agent: KomovaAgent): string[] {
   return agent.inject.mock.calls.map(([message]) => message.content.map(part => part.type === 'text' ? part.text : '').join(''))
 }
 
 it.each([undefined, 90, 7200])('reports the effective new-Session delivery interval %s without activating a Session', async (seconds) => {
-  const test = await harness({ config: seconds === undefined ? {} : { newSessionIntervalSeconds: seconds } })
+  const test = await komova({ config: seconds === undefined ? {} : { newSessionIntervalSeconds: seconds } })
   active.push(test)
   expect(test.service.deliveryLimits()).toEqual({ newSessionIntervalSeconds: seconds ?? 60 })
   expect(test.createSession).not.toHaveBeenCalled()
@@ -250,7 +250,7 @@ it.each(['create', 'edit'] as const)('checks target availability inside the %s F
   const release = Promise.withResolvers<undefined>()
   let gateNext = false
   const pool = new MemoryMediaPool()
-  const test = await harness({ pool, backend: gatedScheduleBackend(pool, {
+  const test = await komova({ pool, backend: gatedScheduleBackend(pool, {
     putRecord: async () => {
       if (!gateNext) return
       gateNext = false
@@ -285,7 +285,7 @@ it.each(['create', 'edit'] as const)('checks target availability inside the %s F
 it.each([false, true])('re-arms a reserved target without a creation provider only when its Session exists: %s', async (exists) => {
   const record = createRRuleScheduleRecord(brandString<ScheduleId>('reserved'), 'Reserved', 'Prompt', daily, Date.now())
   const target = { kind: 'new_once', sessionId: brandString<SessionId>('reserved-session'), create: {} } as const
-  const test = await harness({ sessionController: false, beforeService: (_ctx, facility) =>
+  const test = await komova({ sessionController: false, beforeService: (_ctx, facility) =>
     seedTasks(facility, [seededTask(record, target, { status: 'paused' })]),
   })
   active.push(test)
@@ -314,7 +314,7 @@ it.each(['new_once', 'new'] as const)('refuses a queued %s destination when its 
   })
   let gated = false
   const pool = new MemoryMediaPool()
-  const test = await harness({ sessionController: false, pool, backend: gatedScheduleBackend(pool, {
+  const test = await komova({ sessionController: false, pool, backend: gatedScheduleBackend(pool, {
     putRecord: async () => {
       if (gated) return
       gated = true
@@ -383,7 +383,7 @@ it('orders historical ended tasks by creation time or the saved occurrence when 
     record: createAtScheduleRecord(brandString<ScheduleId>(id), id, at, Date.now(), id),
     target: { kind: 'new' }, status: 'ended', ...metadata,
   }))
-  const test = await harness({ beforeService: async (_ctx, facility) => { await seedTasks(facility, rows) } })
+  const test = await komova({ beforeService: async (_ctx, facility) => { await seedTasks(facility, rows) } })
   active.push(test)
   expect((await test.service.list({ active: false })).items.map(task => task.id))
     .toEqual(['scheduled-later', 'scheduled-earlier', 'created-only'])
@@ -429,7 +429,7 @@ it('describes the rule that owns dispatch of each Session-bound task and lists t
     createWeeklyScheduleRecord(brandString<ScheduleId>('weekly'), 'Weekly', { time: '09:00:00', time_zone: 'UTC', weekdays: [1, 5] }, now, 'Weekly'),
     createCronScheduleRecord(brandString<ScheduleId>('cron'), 'Cron', { expression: '0 9 * * 1-5', time_zone: 'Asia/Shanghai' }, now, 'Cron'),
   ]
-  const test = await harness({ beforeService: (_ctx, facility) => seedTasks(facility, rules.map(rule => boundTask(sessionId, rule))) })
+  const test = await komova({ beforeService: (_ctx, facility) => seedTasks(facility, rules.map(rule => boundTask(sessionId, rule))) })
   active.push(test)
   const items = (await test.service.list({})).items
   for (const rule of rules) expect(items.find(item => item.id === rule.id)).toMatchObject(rule)
@@ -441,7 +441,7 @@ it('describes the rule that owns dispatch of each Session-bound task and lists t
 it('retargets any timing kind without converting its authoritative rule', async () => {
   const sessionId = brandString<SessionId>('owner')
   const rule = createEveryScheduleRecord(brandString<ScheduleId>('bound'), 'Check', 3600, Date.now(), 'Check')
-  const test = await harness({ beforeService: (_ctx, facility) => seedTasks(facility, [boundTask(sessionId, rule)]) })
+  const test = await komova({ beforeService: (_ctx, facility) => seedTasks(facility, [boundTask(sessionId, rule)]) })
   active.push(test)
   expect(await test.service.edit({ id: rule.id, action: 'update', patch: { target: { kind: 'new' } } }))
     .toMatchObject({ ...rule, target: { kind: 'new', create: {} } })
@@ -602,7 +602,7 @@ it('queues one manual execution until whole-agent idle and consolidates repeated
 })
 
 it('rejects durable key/record identity mismatches and mutations after shutdown', async () => {
-  await expect(harness({ direct: true, beforeService: async (_ctx, facility) => {
+  await expect(komova({ direct: true, beforeService: async (_ctx, facility) => {
     const domain = await facility.open(scheduleDomain)
     const record = createRRuleScheduleRecord(brandString<ScheduleId>('right'), 'Task', 'Prompt', daily, Date.now())
     await domain.table('tasks').put(brandString<ScheduleId>('wrong'), seededTask(record, { kind: 'new', create: {} }))
@@ -621,7 +621,7 @@ it('resumes a stored RFC-valid RRULE without reapplying the stricter new-rule au
     rrule: 'DTSTART:20260916T010000Z\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1',
     scheduledAt: '2026-09-16T01:00:00.000Z',
   }
-  const test = await harness({ beforeService: (_ctx, facility) => seedTasks(facility, [seededTask(record, { kind: 'new', create: {} }, { status: 'paused' })]) })
+  const test = await komova({ beforeService: (_ctx, facility) => seedTasks(facility, [seededTask(record, { kind: 'new', create: {} }, { status: 'paused' })]) })
   active.push(test)
   expect(await test.service.edit({ id: record.id, action: 'update', patch: { active: true } }))
     .toMatchObject({ ...record, status: 'active' })

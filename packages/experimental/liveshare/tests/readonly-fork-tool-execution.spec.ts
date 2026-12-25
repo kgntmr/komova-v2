@@ -9,7 +9,7 @@
  * itself, and a released limit must all be refused before anything runs.
  */
 
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import {
   existsSync,
   mkdirSync,
@@ -22,26 +22,26 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, type ParameterSchemaSpec } from '@deepseek-ai/dsh-tools'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as FsObservationPolicy from '@deepseek-ai/dsh-fs-observation-policy'
+import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@komova/kmv-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { createScope, type Scope } from '@komova/kmv-scope'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import type { FsTarget } from '@komova/kmv-fs'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime, { defineTool, type ParameterSchemaSpec } from '@komova/kmv-tools'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import * as ToolFs from '@komova/kmv-tool-fs'
+import * as FsObservationPolicy from '@komova/kmv-fs-observation-policy'
 import { installForkEnforcement, installSourceSessionAccess } from '../src/host/fork-enforcement.ts'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
 import { forkToolGuard, installChildEnforcement, type ForkToolExecution } from '../src/host/fork-tool-guard.ts'
 import { READ_ONLY_FORK_CEILING } from '../src/host/fork-policy.ts'
 import { describeSharedTool } from '../src/host/shared-tools.ts'
 import { executeOneTool } from './tool-call.ts'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 
 const childSessionId = 'child-1'
 const viewer = { providerId: 'feishu', tenantId: 'tenant-a', subjectId: 'ou_viewer' }

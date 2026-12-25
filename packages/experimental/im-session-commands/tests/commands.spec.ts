@@ -1,20 +1,20 @@
 /**
  * Behaviour of the session-commands plugin: the addressed gate, `/stop` thread selection, `/clear`+`/new` resets,
- * `/status`, `/help`, dsh command passthrough, permissions, locale and the redelivery contract of the core waterfall.
+ * `/status`, `/help`, kmv command passthrough, permissions, locale and the redelivery contract of the core waterfall.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { h, normalize } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@deepseek-ai/dsh-im/src/api.ts'
-import { ImChatKey, ImMessageKey, ImSourceId } from '@deepseek-ai/dsh-im/src/api.ts'
+import { Context } from '@komova/cordis'
+import { h, normalize } from '@komova/cordis-plugin-im-core'
+import type { Agent } from '@komova/kmv-agent'
+import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@komova/kmv-im/src/api.ts'
+import { ImChatKey, ImMessageKey, ImSourceId } from '@komova/kmv-im/src/api.ts'
 import { BY } from '../src/commands.ts'
 import { Config } from '../src/config.ts'
 import * as sessionCommandsPlugin from '../src/index.ts'
-import { boot, COMPOSITION, delivery } from '../../im/tests/support/sessions-harness.ts'
+import { boot, COMPOSITION, delivery } from '../../im/tests/support/sessions-komova.ts'
 import {
-  bootCommands, cleanAll, inbound, CHAT, THREAD_CHAT, type CommandsHarness,
-} from './support/harness.ts'
+  bootCommands, cleanAll, inbound, CHAT, THREAD_CHAT, type CommandsKomova,
+} from './support/komova.ts'
 
 afterEach(cleanAll)
 
@@ -34,100 +34,100 @@ function spec(patch: Partial<ImSessionSpec> = {}): ImSessionSpec {
 }
 
 /** Ensure the dispatcher session of the test chat. */
-async function ensureShared(harness: CommandsHarness, patch: Partial<ImSessionSpec> = {}): Promise<ImSessionRecord> {
-  return harness.base.host.ensure(spec(patch))
+async function ensureShared(komova: CommandsKomova, patch: Partial<ImSessionSpec> = {}): Promise<ImSessionRecord> {
+  return komova.base.host.ensure(spec(patch))
 }
 
 /** Start a running turn on one session and resolve once its request reached the scripted model. */
-async function running(harness: CommandsHarness, record: ImSessionRecord, id: string = record.key): Promise<Agent> {
-  await harness.base.host.deliver(record.key, delivery('followup', 'work', id))
-  const agent = await harness.base.host.agent(record.sessionId)
+async function running(komova: CommandsKomova, record: ImSessionRecord, id: string = record.key): Promise<Agent> {
+  await komova.base.host.deliver(record.key, delivery('followup', 'work', id))
+  const agent = await komova.base.host.agent(record.sessionId)
   await vi.waitFor(() => { expect(agent.status).toBe('running') })
   return agent
 }
 
 /** The content of the last reply, as lines. */
-function lines(harness: CommandsHarness): string[] {
-  const content = harness.replies.at(-1)?.content
+function lines(komova: CommandsKomova): string[] {
+  const content = komova.replies.at(-1)?.content
   if (content === undefined) throw new Error('the plugin did not reply')
   return String(content).split('\n')
 }
 
 /** The text of the last reply when it is one string. */
-function text(harness: CommandsHarness): string {
-  const [only, ...rest] = lines(harness)
+function text(komova: CommandsKomova): string {
+  const [only, ...rest] = lines(komova)
   expect(rest).toEqual([])
   return only!
 }
 
 describe('routing', () => {
   it('ignores messages without a command, and commands in groups that do not address the bot', async () => {
-    const harness = await bootCommands()
+    const komova = await bootCommands()
     const plain = inbound('hello there')
-    await harness.receive(plain)
-    expect(harness.outcome(plain.id)).toEqual({ kind: 'ignored' })
+    await komova.receive(plain)
+    expect(komova.outcome(plain.id)).toEqual({ kind: 'ignored' })
 
     const unaddressed = inbound('/stop', { mentions: { self: false, all: false, users: [] } })
-    await harness.receive(unaddressed)
-    expect(harness.outcome(unaddressed.id)).toEqual({ kind: 'ignored' })
-    expect(harness.replies).toEqual([])
+    await komova.receive(unaddressed)
+    expect(komova.outcome(unaddressed.id)).toEqual({ kind: 'ignored' })
+    expect(komova.replies).toEqual([])
   })
 
   it('answers a direct-chat command without a mention', async () => {
-    const harness = await bootCommands()
+    const komova = await bootCommands()
     const direct = inbound('/help', { chat: { id: 'dm', type: 'direct' }, mentions: { self: false, all: false, users: [] } })
-    await harness.receive(direct)
-    expect(harness.outcome(direct.id)).toMatchObject({ kind: 'handled', by: BY })
-    expect(lines(harness)[0]).toBe('可用命令：')
-    expect(normalize(harness.replies.at(-1)!.content).children.map(String).join('')).toContain('可用命令：\n/')
+    await komova.receive(direct)
+    expect(komova.outcome(direct.id)).toMatchObject({ kind: 'handled', by: BY })
+    expect(lines(komova)[0]).toBe('Commands:')
+    expect(normalize(komova.replies.at(-1)!.content).children.map(String).join('')).toContain('Commands:\n/')
   })
 
   it('passes unknown and unconfigured commands to the next listener', async () => {
-    const harness = await bootCommands({ commands: { passthrough: ['compact'] } })
+    const komova = await bootCommands({ commands: { passthrough: ['compact'] } })
     const unknown = inbound('/deploy now')
-    await harness.receive(unknown)
-    expect(harness.outcome(unknown.id)).toEqual({ kind: 'ignored' })
-    expect(harness.replies).toEqual([])
+    await komova.receive(unknown)
+    expect(komova.outcome(unknown.id)).toEqual({ kind: 'ignored' })
+    expect(komova.replies).toEqual([])
   })
 
   it('records its outcome so a redelivery of the same event does not run again', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
+    const komova = await bootCommands()
+    await ensureShared(komova)
     const message = inbound('/status')
-    await harness.receive(message)
-    expect(harness.outcome(message.id)).toMatchObject({ kind: 'handled', by: BY })
-    expect(harness.replies).toHaveLength(1)
+    await komova.receive(message)
+    expect(komova.outcome(message.id)).toMatchObject({ kind: 'handled', by: BY })
+    expect(komova.replies).toHaveLength(1)
 
-    await harness.receive(message)
-    expect(harness.replies).toHaveLength(1)
-    expect(harness.store.after(CHAT_KEY, 0, 10)).toHaveLength(1)
+    await komova.receive(message)
+    expect(komova.replies).toHaveLength(1)
+    expect(komova.store.after(CHAT_KEY, 0, 10)).toHaveLength(1)
   })
 })
 
 describe('/stop', () => {
   it('stops only the thread chat session when the message arrives in that thread chat', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const task = await ensureShared(harness, {
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const task = await ensureShared(komova, {
       key: 'task:1', owner: 'tasks', chat: THREAD_CHAT_KEY,
     })
-    const foreign = await harness.base.host.ensure(spec({
+    const foreign = await komova.base.host.ensure(spec({
       key: 'conv:other', chat: OTHER_CHAT,
     }))
-    const keep = harness.base.model.gate()
-    const sharedAgent = await running(harness, shared)
-    const taskAgent = await running(harness, task)
-    const foreignAgent = await running(harness, foreign)
+    const keep = komova.base.model.gate()
+    const sharedAgent = await running(komova, shared)
+    const taskAgent = await running(komova, task)
+    const foreignAgent = await running(komova, foreign)
 
     const message = inbound('/stop', { chat: THREAD_CHAT })
-    await harness.receive(message)
+    await komova.receive(message)
 
     await taskAgent.whenIdle()
     expect(taskAgent.status).toBe('idle')
     expect(sharedAgent.status).toBe('running')
     expect(foreignAgent.status).toBe('running')
-    expect(text(harness)).toBe('已停止 1 个会话。')
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [task.sessionId] })
+    expect(text(komova)).toBe('Stopped 1 session(s).')
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [task.sessionId] })
 
     keep()
     await sharedAgent.whenIdle()
@@ -135,19 +135,19 @@ describe('/stop', () => {
   })
 
   it('stops every running session of the chat', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const idle = await ensureShared(harness, { key: 'task:idle', owner: 'tasks', chat: CHAT_KEY })
-    const task = await ensureShared(harness, { key: 'task:2', owner: 'tasks', chat: CHAT_KEY })
-    const keep = harness.base.model.gate()
-    const agents = [await running(harness, shared), await running(harness, task)]
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const idle = await ensureShared(komova, { key: 'task:idle', owner: 'tasks', chat: CHAT_KEY })
+    const task = await ensureShared(komova, { key: 'task:2', owner: 'tasks', chat: CHAT_KEY })
+    const keep = komova.base.model.gate()
+    const agents = [await running(komova, shared), await running(komova, task)]
 
     const message = inbound('/stop')
-    await harness.receive(message)
+    await komova.receive(message)
 
     await Promise.all(agents.map(agent => agent.whenIdle()))
-    expect(text(harness)).toBe('已停止 2 个会话。')
-    expect(harness.outcome(message.id)).toEqual({
+    expect(text(komova)).toBe('Stopped 2 session(s).')
+    expect(komova.outcome(message.id)).toEqual({
       kind: 'handled', by: BY, sessions: [shared.sessionId, task.sessionId],
     })
     keep()
@@ -155,39 +155,39 @@ describe('/stop', () => {
   })
 
   it('reports nothing to stop when nothing is running', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
+    const komova = await bootCommands()
+    await ensureShared(komova)
     const message = inbound('/stop')
-    await harness.receive(message)
-    expect(text(harness)).toBe('没有正在运行的会话。')
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
+    await komova.receive(message)
+    expect(text(komova)).toBe('No session is running.')
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
   })
 
   it('does not touch parent chat sessions when /stop arrives in a thread chat with no session of its own', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const keep = harness.base.model.gate()
-    const agent = await running(harness, shared)
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const keep = komova.base.model.gate()
+    const agent = await running(komova, shared)
 
     const message = inbound('/stop', { chat: THREAD_CHAT })
-    await harness.receive(message)
+    await komova.receive(message)
 
     expect(agent.status).toBe('running')
-    expect(text(harness)).toBe('没有正在运行的会话。')
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
+    expect(text(komova)).toBe('No session is running.')
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY })
     keep()
     await agent.whenIdle()
   })
 
   it('replays the original /stop reply and outcome when store.settle fails after stopping the session', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const keep = harness.base.model.gate()
-    const agent = await running(harness, shared)
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const keep = komova.base.model.gate()
+    const agent = await running(komova, shared)
 
-    const settle = harness.store.settle.bind(harness.store)
+    const settle = komova.store.settle.bind(komova.store)
     let failOnce = true
-    vi.spyOn(harness.store, 'settle').mockImplementation(async (key, outcome) => {
+    vi.spyOn(komova.store, 'settle').mockImplementation(async (key, outcome) => {
       if (failOnce) {
         failOnce = false
         throw new Error('settle blip')
@@ -196,91 +196,91 @@ describe('/stop', () => {
     })
 
     const stopMsg = inbound('/stop')
-    await harness.receive(stopMsg)
+    await komova.receive(stopMsg)
     await agent.whenIdle()
-    expect(harness.outcome(stopMsg.id)).toBeUndefined()
-    expect(harness.replies).toHaveLength(1)
-    expect(text(harness)).toBe('已停止 1 个会话。')
+    expect(komova.outcome(stopMsg.id)).toBeUndefined()
+    expect(komova.replies).toHaveLength(1)
+    expect(text(komova)).toBe('Stopped 1 session(s).')
 
     // The session is now idle; pumping the pending `/stop` replays the persisted reply instead of recomputing
     // `'没有正在运行的会话。'` (which would fail `ImSender` with an `operationId` conflict and wedge the chat).
-    harness.intake.pump()
-    await harness.intake.idle()
-    expect(harness.replies).toHaveLength(1)
-    expect(harness.outcome(stopMsg.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
+    komova.intake.pump()
+    await komova.intake.idle()
+    expect(komova.replies).toHaveLength(1)
+    expect(komova.outcome(stopMsg.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
 
     // Subsequent messages in the chat drain normally behind the settled command.
     const followUp = inbound('/status')
-    await harness.receive(followUp)
-    expect(harness.outcome(followUp.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
+    await komova.receive(followUp)
+    expect(komova.outcome(followUp.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
     keep()
   })
 
   it('stops a source dispatcher session from a second non-default chat without duplicate-stopping in its default chat', async () => {
-    const harness = await bootCommands()
-    const dispatcher = await ensureShared(harness, {
+    const komova = await bootCommands()
+    const dispatcher = await ensureShared(komova, {
       key: 'im:dispatcher:team',
       owner: 'dispatcher',
       chat: CHAT_KEY,
     })
-    const localOther = await ensureShared(harness, {
+    const localOther = await ensureShared(komova, {
       key: 'task:other',
       owner: 'tasks',
       chat: OTHER_CHAT,
     })
-    const keep = harness.base.model.gate()
-    const dispatcherAgent = await running(harness, dispatcher)
-    const otherAgent = await running(harness, localOther)
+    const keep = komova.base.model.gate()
+    const dispatcherAgent = await running(komova, dispatcher)
+    const otherAgent = await running(komova, localOther)
 
     // `/stop` in chat B stops both chat B's local session and the source dispatcher whose default chat is chat A.
     const fromOther = inbound('/stop', { chat: { id: 'other', type: 'group' } })
-    await harness.receive(fromOther)
+    await komova.receive(fromOther)
     await Promise.all([dispatcherAgent.whenIdle(), otherAgent.whenIdle()])
     expect(dispatcherAgent.status).toBe('idle')
     expect(otherAgent.status).toBe('idle')
-    expect(text(harness)).toBe('已停止 2 个会话。')
-    expect(harness.outcome(fromOther.id)).toEqual({
+    expect(text(komova)).toBe('Stopped 2 session(s).')
+    expect(komova.outcome(fromOther.id)).toEqual({
       kind: 'handled', by: BY, sessions: [localOther.sessionId, dispatcher.sessionId],
     })
 
     // `/stop` in chat A (the dispatcher's default chat) deduplicates the dispatcher instead of stopping it twice.
-    const againAgent = await running(harness, dispatcher, `${dispatcher.key}:2`)
-    const stopSpy = vi.spyOn(harness.base.host, 'stop')
+    const againAgent = await running(komova, dispatcher, `${dispatcher.key}:2`)
+    const stopSpy = vi.spyOn(komova.base.host, 'stop')
     const fromDefault = inbound('/stop')
-    await harness.receive(fromDefault)
+    await komova.receive(fromDefault)
     await againAgent.whenIdle()
     expect(stopSpy).toHaveBeenCalledTimes(1)
     expect(stopSpy).toHaveBeenCalledWith('im:dispatcher:team')
-    expect(text(harness)).toBe('已停止 1 个会话。')
-    expect(harness.outcome(fromDefault.id)).toEqual({
+    expect(text(komova)).toBe('Stopped 1 session(s).')
+    expect(komova.outcome(fromDefault.id)).toEqual({
       kind: 'handled', by: BY, sessions: [dispatcher.sessionId],
     })
     stopSpy.mockRestore()
 
     // `/clear` and `/status` stay scoped to sessions whose default chat matches the command chat.
     const clearOther = inbound('/clear', { chat: { id: 'other', type: 'group' } })
-    await harness.receive(clearOther)
-    expect(text(harness)).toBe('没有可重置的会话。')
-    expect(harness.base.host.get('im:dispatcher:team')?.generation).toBe(0)
+    await komova.receive(clearOther)
+    expect(text(komova)).toBe('No session to reset.')
+    expect(komova.base.host.get('im:dispatcher:team')?.generation).toBe(0)
 
     keep()
   })
 
   it('ignores a non-dispatcher session holding the source dispatcher key when /stop arrives in another chat', async () => {
-    const harness = await bootCommands()
-    const squatter = await ensureShared(harness, {
+    const komova = await bootCommands()
+    const squatter = await ensureShared(komova, {
       key: 'im:dispatcher:team',
       owner: 'other-plugin',
       chat: CHAT_KEY,
     })
-    const keep = harness.base.model.gate()
-    const agent = await running(harness, squatter)
+    const keep = komova.base.model.gate()
+    const agent = await running(komova, squatter)
 
     const fromOther = inbound('/stop', { chat: { id: 'other', type: 'group' } })
-    await harness.receive(fromOther)
+    await komova.receive(fromOther)
     expect(agent.status).toBe('running')
-    expect(text(harness)).toBe('没有正在运行的会话。')
-    expect(harness.outcome(fromOther.id)).toEqual({ kind: 'handled', by: BY })
+    expect(text(komova)).toBe('No session is running.')
+    expect(komova.outcome(fromOther.id)).toEqual({ kind: 'handled', by: BY })
 
     keep()
     await agent.whenIdle()
@@ -289,32 +289,32 @@ describe('/stop', () => {
 
 describe('/clear and /new', () => {
   it('resets the resettable sessions of the chat and leaves other owners and thread chats alone', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const oneshot = await ensureShared(harness, {
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const oneshot = await ensureShared(komova, {
       key: 'oneshot:1', owner: 'oneshot', chat: CHAT_KEY,
     })
-    const threadWorker = await ensureShared(harness, {
+    const threadWorker = await ensureShared(komova, {
       key: 'task:1', owner: 'dispatcher', chat: THREAD_CHAT_KEY,
     })
     const message = inbound('/clear')
-    await harness.receive(message)
+    await komova.receive(message)
 
-    expect(text(harness)).toBe('已重置 1 个会话，下一轮对话将使用新的上下文。')
-    expect(harness.base.resets).toEqual([{ record: shared, reason: 'session-commands:/clear' }])
-    expect(harness.base.host.get(shared.key)?.generation).toBe(1)
-    expect(harness.base.host.get(oneshot.key)).toBe(oneshot)
-    expect(harness.base.host.get(threadWorker.key)).toBe(threadWorker)
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
+    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
+    expect(komova.base.resets).toEqual([{ record: shared, reason: 'session-commands:/clear' }])
+    expect(komova.base.host.get(shared.key)?.generation).toBe(1)
+    expect(komova.base.host.get(oneshot.key)).toBe(oneshot)
+    expect(komova.base.host.get(threadWorker.key)).toBe(threadWorker)
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
   })
 
   it('names the command in the reset reason and reports when nothing is resettable', async () => {
-    const harness = await bootCommands({ commands: { resettable: [] } })
-    await ensureShared(harness)
+    const komova = await bootCommands({ commands: { resettable: [] } })
+    await ensureShared(komova)
     const nothing = inbound('/new')
-    await harness.receive(nothing)
-    expect(text(harness)).toBe('没有可重置的会话。')
-    expect(harness.base.resets).toEqual([])
+    await komova.receive(nothing)
+    expect(text(komova)).toBe('No session to reset.')
+    expect(komova.base.resets).toEqual([])
 
     const other = await bootCommands()
     const record = await ensureShared(other)
@@ -324,13 +324,13 @@ describe('/clear and /new', () => {
   })
 
   it('retries an unsettled /clear without resetting a newer generation or publishing a second reply', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
 
     // The reset and reply succeed on the first attempt, then `store.settle` fails so the command stays pending.
-    const settle = harness.store.settle.bind(harness.store)
+    const settle = komova.store.settle.bind(komova.store)
     let failOnce = true
-    vi.spyOn(harness.store, 'settle').mockImplementation(async (key, outcome) => {
+    vi.spyOn(komova.store, 'settle').mockImplementation(async (key, outcome) => {
       if (failOnce) {
         failOnce = false
         throw new Error('storage blip')
@@ -339,129 +339,129 @@ describe('/clear and /new', () => {
     })
 
     const clear = inbound('/clear')
-    await harness.receive(clear)
-    expect(harness.outcome(clear.id)).toBeUndefined()
-    const gen1 = harness.base.host.get(shared.key)!
+    await komova.receive(clear)
+    expect(komova.outcome(clear.id)).toBeUndefined()
+    const gen1 = komova.base.host.get(shared.key)!
     expect(gen1.generation).toBe(1)
-    expect(harness.replies).toHaveLength(1)
-    expect(harness.replies[0]?.options).toEqual({ operationId: `${BY}:reply:fake:bot|${clear.id}` })
+    expect(komova.replies).toHaveLength(1)
+    expect(komova.replies[0]?.options).toEqual({ operationId: `${BY}:reply:fake:bot|${clear.id}` })
 
     // Another chat bound to the shared session starts a turn on generation 1 before the intake retries `/clear`.
-    const keep = harness.base.model.gate()
-    const gen1Agent = await running(harness, gen1)
+    const keep = komova.base.model.gate()
+    const gen1Agent = await running(komova, gen1)
 
-    harness.intake.pump()
-    await harness.intake.idle()
+    komova.intake.pump()
+    await komova.intake.idle()
 
-    expect(harness.base.host.get(shared.key)?.generation).toBe(1)
+    expect(komova.base.host.get(shared.key)?.generation).toBe(1)
     expect(gen1Agent.status).toBe('running')
-    expect(harness.replies).toHaveLength(1)
-    expect(harness.outcome(clear.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
+    expect(komova.replies).toHaveLength(1)
+    expect(komova.outcome(clear.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
 
     keep()
     await gen1Agent.whenIdle()
   })
 
   it('leaves a newly advanced generation alone when an in-flight reset finishes ahead of /clear', async () => {
-    const harness = await bootCommands()
-    const shared = await ensureShared(harness)
-    const dispose = harness.base.agents.dispose.bind(harness.base.agents)
+    const komova = await bootCommands()
+    const shared = await ensureShared(komova)
+    const dispose = komova.base.agents.dispose.bind(komova.base.agents)
     let releaseDispose = (): void => {}
     const held = new Promise<void>((resolve) => { releaseDispose = resolve })
-    const slow = vi.spyOn(harness.base.agents, 'dispose').mockImplementationOnce(async (sessionId) => {
+    const slow = vi.spyOn(komova.base.agents, 'dispose').mockImplementationOnce(async (sessionId) => {
       await held
       await dispose(sessionId)
     })
 
     // Start an earlier reset and hold it inside `dispose` so `forChat` still sees generation 0 when `/clear` arrives.
-    const earlier = harness.base.host.reset(shared.key, 'earlier')
+    const earlier = komova.base.host.reset(shared.key, 'earlier')
     await vi.waitFor(() => { expect(slow).toHaveBeenCalled() })
 
     const clear = inbound('/clear')
-    const receiving = harness.receive(clear)
+    const receiving = komova.receive(clear)
     await new Promise(resolve => setTimeout(resolve, 10))
     releaseDispose()
     await Promise.all([earlier, receiving])
 
-    expect(harness.base.host.get(shared.key)?.generation).toBe(1)
-    expect(harness.base.resets).toHaveLength(1)
-    expect(text(harness)).toBe('没有可重置的会话。')
-    expect(harness.outcome(clear.id)).toEqual({ kind: 'handled', by: BY })
+    expect(komova.base.host.get(shared.key)?.generation).toBe(1)
+    expect(komova.base.resets).toHaveLength(1)
+    expect(text(komova)).toBe('No session to reset.')
+    expect(komova.outcome(clear.id)).toEqual({ kind: 'handled', by: BY })
     slow.mockRestore()
   })
 })
 
 describe('/status', () => {
   it('reports an idle session, its age and its empty queue', async () => {
-    const harness = await bootCommands()
-    const record = await ensureShared(harness)
+    const komova = await bootCommands()
+    const record = await ensureShared(komova)
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       const base = Date.now()
       vi.setSystemTime(base + 5_000)
       const seconds = inbound('/status')
-      await harness.receive(seconds)
-      expect(lines(harness)).toEqual([
-        `会话：${record.sessionId}`, '模型：mock', '状态：空闲', '排队消息：0', '最近活动：5 秒前',
+      await komova.receive(seconds)
+      expect(lines(komova)).toEqual([
+        `Session: ${record.sessionId}`, 'Model: mock', 'State: idle', 'Queued: 0', 'Last active: 5s ago',
       ])
-      expect(harness.base.model.requests).toEqual([])
+      expect(komova.base.model.requests).toEqual([])
 
       vi.setSystemTime(base + 90_000)
-      await harness.receive(inbound('/status'))
-      expect(lines(harness).at(-1)).toBe('最近活动：1 分钟前')
+      await komova.receive(inbound('/status'))
+      expect(lines(komova).at(-1)).toBe('Last active: 1m ago')
 
       vi.setSystemTime(base + 3_700_000)
-      await harness.receive(inbound('/status'))
-      expect(lines(harness).at(-1)).toBe('最近活动：1 小时前')
+      await komova.receive(inbound('/status'))
+      expect(lines(komova).at(-1)).toBe('Last active: 1h ago')
     } finally {
       vi.useRealTimers()
     }
   })
 
   it('reports a running session and the deliveries queued behind its turn', async () => {
-    const harness = await bootCommands()
-    const record = await ensureShared(harness)
-    const keep = harness.base.model.gate()
-    const agent = await running(harness, record)
-    await harness.base.host.deliver(record.key, delivery('followup', 'later', 'later'))
+    const komova = await bootCommands()
+    const record = await ensureShared(komova)
+    const keep = komova.base.model.gate()
+    const agent = await running(komova, record)
+    await komova.base.host.deliver(record.key, delivery('followup', 'later', 'later'))
 
     const message = inbound('/status')
-    await harness.receive(message)
-    expect(lines(harness).slice(2, 4)).toEqual(['状态：运行中', '排队消息：1'])
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
+    await komova.receive(message)
+    expect(lines(komova).slice(2, 4)).toEqual(['State: running', 'Queued: 1'])
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
     keep()
     await agent.whenIdle()
   })
 
   it('reports a chat without a session', async () => {
-    const harness = await bootCommands()
-    await harness.receive(inbound('/status'))
-    expect(text(harness)).toBe('当前聊天还没有会话。')
+    const komova = await bootCommands()
+    await komova.receive(inbound('/status'))
+    expect(text(komova)).toBe('This chat has no session yet.')
   })
 })
 
 describe('/help', () => {
   it('lists the built-ins plus the registered passthrough commands', async () => {
-    const harness = await bootCommands({ commands: { passthrough: ['compact'] } })
-    await ensureShared(harness)
-    harness.ctx.commands.register({ name: 'compact', description: 'Compact history', handler: () => ({ kind: 'success' }) })
-    harness.ctx.commands.register({ name: 'other', description: 'Not exposed', handler: () => ({ kind: 'success' }) })
+    const komova = await bootCommands({ commands: { passthrough: ['compact'] } })
+    await ensureShared(komova)
+    komova.ctx.commands.register({ name: 'compact', description: 'Compact history', handler: () => ({ kind: 'success' }) })
+    komova.ctx.commands.register({ name: 'other', description: 'Not exposed', handler: () => ({ kind: 'success' }) })
 
     const message = inbound('/help')
-    await harness.receive(message)
-    const listed = lines(harness)
-    expect(listed[0]).toBe('可用命令：')
-    expect(listed).toContain('/stop — 停止正在运行的会话')
-    expect(listed).toContain('/help — 显示这个帮助')
+    await komova.receive(message)
+    const listed = lines(komova)
+    expect(listed[0]).toBe('Commands:')
+    expect(listed).toContain('/stop — Stop the running session')
+    expect(listed).toContain('/help — Show this help')
     expect(listed).toContain('/compact — Compact history')
     expect(listed).not.toContain('/other — Not exposed')
-    expect(harness.outcome(message.id)).toMatchObject({ kind: 'handled', by: BY })
+    expect(komova.outcome(message.id)).toMatchObject({ kind: 'handled', by: BY })
   })
 
   it('lists configured passthrough names even without a session', async () => {
-    const harness = await bootCommands({ commands: { passthrough: ['compact', 'ghost', 'status'] } })
-    await harness.receive(inbound('/help'))
-    const listed = lines(harness)
+    const komova = await bootCommands({ commands: { passthrough: ['compact', 'ghost', 'status'] } })
+    await komova.receive(inbound('/help'))
+    const listed = lines(komova)
     expect(listed).toContain('/compact')
     expect(listed).toContain('/ghost')
     expect(listed.filter(line => line.includes(' — '))).toHaveLength(5)
@@ -472,10 +472,10 @@ describe('/help', () => {
 
 describe('passthrough', () => {
   it('executes the registered command on the home session with the typed input', async () => {
-    const harness = await bootCommands()
-    const record = await ensureShared(harness)
+    const komova = await bootCommands()
+    const record = await ensureShared(komova)
     const seen: { agent: Agent; rawInput: string; signal: AbortSignal }[] = []
-    harness.ctx.commands.register({
+    komova.ctx.commands.register({
       name: 'compact',
       description: 'Compact history',
       handler: (invocation) => {
@@ -485,23 +485,23 @@ describe('passthrough', () => {
     })
 
     const message = inbound('/compact  keep the summary')
-    await harness.receive(message)
+    await komova.receive(message)
 
     expect(seen).toHaveLength(1)
     expect(seen[0]!.agent.id).toBe(record.sessionId)
     expect(seen[0]!.rawInput).toBe('  keep the summary')
     expect(seen[0]!.signal.aborted).toBe(false)
-    expect(text(harness)).toBe('Compacted 3 items.')
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
+    expect(text(komova)).toBe('Compacted 3 items.')
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
     expect(seen[0]!.agent.session.snapshotEvents().map(event => event.type))
       .toContain('command/run')
   })
 
   it('forwards a multi-paragraph normalized command with the paragraph newline preserved', async () => {
-    const harness = await bootCommands()
-    const record = await ensureShared(harness)
+    const komova = await bootCommands()
+    const record = await ensureShared(komova)
     const seen: string[] = []
-    harness.ctx.commands.register({
+    komova.ctx.commands.register({
       name: 'compact',
       description: 'Compact history',
       handler: (invocation) => {
@@ -513,98 +513,98 @@ describe('passthrough', () => {
     const message = inbound('', {
       content: normalize(h('message', h('p', h.text('/compact')), h('p', h.text('keep the summary')))),
     })
-    await harness.receive(message)
+    await komova.receive(message)
 
     expect(seen).toEqual(['\nkeep the summary'])
-    expect(text(harness)).toBe('Compacted.')
-    expect(harness.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
+    expect(text(komova)).toBe('Compacted.')
+    expect(komova.outcome(message.id)).toEqual({ kind: 'handled', by: BY, sessions: [record.sessionId] })
   })
 
   it('relays the failure text of a failing command', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
-    harness.ctx.commands.register({
+    const komova = await bootCommands()
+    await ensureShared(komova)
+    komova.ctx.commands.register({
       name: 'compact', description: 'Compact history', handler: () => ({ kind: 'error', text: 'nothing to compact' }),
     })
-    await harness.receive(inbound('/compact'))
-    expect(text(harness)).toBe('nothing to compact')
+    await komova.receive(inbound('/compact'))
+    expect(text(komova)).toBe('nothing to compact')
   })
 
   it('reports a silent success', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
-    harness.ctx.commands.register({ name: 'compact', description: 'Compact history', handler: () => ({ kind: 'success' }) })
-    await harness.receive(inbound('/compact'))
-    expect(text(harness)).toBe('已完成。')
+    const komova = await bootCommands()
+    await ensureShared(komova)
+    komova.ctx.commands.register({ name: 'compact', description: 'Compact history', handler: () => ({ kind: 'success' }) })
+    await komova.receive(inbound('/compact'))
+    expect(text(komova)).toBe('Done.')
   })
 
   it('passes a configured but unregistered name on to the next listener', async () => {
-    const harness = await bootCommands({ commands: { passthrough: ['ghost'] } })
-    await ensureShared(harness)
+    const komova = await bootCommands({ commands: { passthrough: ['ghost'] } })
+    await ensureShared(komova)
     const message = inbound('/ghost')
-    await harness.receive(message)
-    expect(harness.outcome(message.id)).toEqual({ kind: 'ignored' })
-    expect(harness.replies).toEqual([])
+    await komova.receive(message)
+    expect(komova.outcome(message.id)).toEqual({ kind: 'ignored' })
+    expect(komova.replies).toEqual([])
   })
 
   it('reports when the chat has no session to run the command on', async () => {
-    const harness = await bootCommands()
-    await harness.receive(inbound('/compact'))
-    expect(text(harness)).toBe('当前聊天还没有会话。')
+    const komova = await bootCommands()
+    await komova.receive(inbound('/compact'))
+    expect(text(komova)).toBe('This chat has no session yet.')
   })
 })
 
 describe('permissions', () => {
   it('restricts privileged commands to the configured admins', async () => {
-    const harness = await bootCommands({
+    const komova = await bootCommands({
       commands: { allow: 'admins', admins: ['admin-user', 'fake:bot|other-user'] },
     })
-    await ensureShared(harness)
+    await ensureShared(komova)
 
     const denied = inbound('/stop')
-    await harness.receive(denied)
-    expect(text(harness)).toBe('你没有权限执行这个命令。')
-    expect(harness.outcome(denied.id)).toEqual({ kind: 'handled', by: BY })
+    await komova.receive(denied)
+    expect(text(komova)).toBe('You are not allowed to run this command.')
+    expect(komova.outcome(denied.id)).toEqual({ kind: 'handled', by: BY })
 
-    await harness.receive(inbound('/status'))
-    expect(lines(harness)[2]).toBe('状态：空闲')
+    await komova.receive(inbound('/status'))
+    expect(lines(komova)[2]).toBe('State: idle')
 
-    await harness.receive(inbound('/stop', { sender: { id: 'admin-user', name: 'Admin' } }))
-    expect(text(harness)).toBe('没有正在运行的会话。')
+    await komova.receive(inbound('/stop', { sender: { id: 'admin-user', name: 'Admin' } }))
+    expect(text(komova)).toBe('No session is running.')
 
-    await harness.receive(inbound('/clear', { sender: { id: 'other-user', name: 'Other' } }))
-    expect(text(harness)).toBe('已重置 1 个会话，下一轮对话将使用新的上下文。')
+    await komova.receive(inbound('/clear', { sender: { id: 'other-user', name: 'Other' } }))
+    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
   })
 
   it('lets every sender act by default', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
-    await harness.receive(inbound('/clear'))
-    expect(harness.base.resets).toHaveLength(1)
+    const komova = await bootCommands()
+    await ensureShared(komova)
+    await komova.receive(inbound('/clear'))
+    expect(komova.base.resets).toHaveLength(1)
   })
 })
 
 describe('locale', () => {
   it('answers in English when configured', async () => {
-    const harness = await bootCommands({ commands: { locale: 'en' } })
-    await ensureShared(harness)
-    await harness.receive(inbound('/stop'))
-    expect(text(harness)).toBe('No session is running.')
-    await harness.receive(inbound('/help'))
-    expect(lines(harness)).toContain('/stop — Stop the running session')
-    await harness.receive(inbound('/clear'))
-    expect(text(harness)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
-    await harness.receive(inbound('/status'))
-    expect(lines(harness)[2]).toBe('State: idle')
+    const komova = await bootCommands({ commands: { locale: 'en' } })
+    await ensureShared(komova)
+    await komova.receive(inbound('/stop'))
+    expect(text(komova)).toBe('No session is running.')
+    await komova.receive(inbound('/help'))
+    expect(lines(komova)).toContain('/stop — Stop the running session')
+    await komova.receive(inbound('/clear'))
+    expect(text(komova)).toBe('Reset 1 session(s); the next turn starts from a fresh context.')
+    await komova.receive(inbound('/status'))
+    expect(lines(komova)[2]).toBe('State: idle')
   })
 })
 
 describe('lifecycle', () => {
   it('aborts in-flight passthrough commands when the plugin is disposed', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
+    const komova = await bootCommands()
+    await ensureShared(komova)
     const signals: AbortSignal[] = []
-    harness.ctx.commands.register({
+    komova.ctx.commands.register({
       name: 'compact',
       description: 'Compact history',
       handler: (invocation) => {
@@ -612,9 +612,9 @@ describe('lifecycle', () => {
         return { kind: 'success', text: 'done' }
       },
     })
-    await harness.receive(inbound('/compact'))
+    await komova.receive(inbound('/compact'))
     expect(signals[0]!.aborted).toBe(false)
-    await harness.close()
+    await komova.close()
     expect(signals[0]!.aborted).toBe(true)
   })
 
@@ -665,7 +665,7 @@ describe('lifecycle', () => {
     expect(reopenedTable?.has(expiredKey)).toBe(false)
     expect(reopenedTable?.has(stopKey)).toBe(true)
     expect(second.outcome(pendingStop.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
-    expect(text(second)).toBe('已停止 1 个会话。')
+    expect(text(second)).toBe('Stopped 1 session(s).')
   })
 
   it('settles a pending command receipt as unknown on replay without re-running /stop on a newer turn', async () => {
@@ -698,7 +698,7 @@ describe('lifecycle', () => {
 
     expect(stopSpy).not.toHaveBeenCalled()
     expect(second.outcome(stopFrame.id)).toEqual({ kind: 'handled', by: BY, sessions: [shared.sessionId] })
-    expect(text(second)).toContain('结果未知')
+    expect(text(second)).toContain('This command was already started before')
     expect(second.base.pool.media.get('im_session_commands')?.tables.get('commands')?.get(stopKey)).toMatchObject({
       status: 'done',
     })
@@ -729,28 +729,28 @@ describe('lifecycle', () => {
     // Reopening pruned the expired `pending` row; re-running `/stop` executes cleanly instead of replying interrupted.
     second.intake.pump()
     await second.intake.idle()
-    expect(text(second)).toBe('没有正在运行的会话。')
+    expect(text(second)).toBe('No session is running.')
   })
 
   it('rolls back the pending receipt when passthrough execute() returns undefined so retries pass through', async () => {
-    const harness = await bootCommands({
+    const komova = await bootCommands({
       commands: { passthrough: ['compact'] },
     })
-    harness.ctx.commands.register({ name: 'compact', description: 'Compact context', handler: () => ({ kind: 'success' }) })
-    await ensureShared(harness)
+    komova.ctx.commands.register({ name: 'compact', description: 'Compact context', handler: () => ({ kind: 'success' }) })
+    await ensureShared(komova)
     // Simulate a command disappearing between `list(agent)` and `execute(...)`.
-    vi.spyOn(harness.base.ctx.commands, 'execute').mockResolvedValue(undefined)
+    vi.spyOn(komova.base.ctx.commands, 'execute').mockResolvedValue(undefined)
 
     const msg = inbound('/compact')
-    await harness.receive(msg)
+    await komova.receive(msg)
     const key = ImMessageKey('fake:bot', msg.id)
-    expect(harness.base.pool.media.get('im_session_commands')?.tables.get('commands')?.get(key)).toBeUndefined()
-    expect(harness.outcome(msg.id)).toEqual({ kind: 'ignored' })
+    expect(komova.base.pool.media.get('im_session_commands')?.tables.get('commands')?.get(key)).toBeUndefined()
+    expect(komova.outcome(msg.id)).toEqual({ kind: 'ignored' })
   })
 
   it('serializes concurrent dispatches of one message key and recovers after a reply failure', async () => {
-    const harness = await bootCommands()
-    await ensureShared(harness)
+    const komova = await bootCommands()
+    await ensureShared(komova)
     const seenReplies: unknown[] = []
     let releaseFirstReply!: () => void
     const firstReplyGate = new Promise<void>((resolve) => { releaseFirstReply = resolve })
@@ -775,7 +775,7 @@ describe('lifecycle', () => {
         via: 'platform',
       },
       source: { id: 'team', bot: 'fake:bot', writable: true, store: 'all' },
-      bot: harness.bot,
+      bot: komova.bot,
       reply: replyImpl,
       send: replyImpl,
       deliver: async () => {},
@@ -787,8 +787,8 @@ describe('lifecycle', () => {
       seenReplies.push(content)
       return { status: 'confirmed' }
     })
-    const firstRun = harness.ctx.waterfall('im/message', concurrentEvent, async () => ({ kind: 'ignored' }))
-    const secondRun = harness.ctx.waterfall('im/message', concurrentEvent, async () => ({ kind: 'ignored' }))
+    const firstRun = komova.ctx.waterfall('im/message', concurrentEvent, async () => ({ kind: 'ignored' }))
+    const secondRun = komova.ctx.waterfall('im/message', concurrentEvent, async () => ({ kind: 'ignored' }))
     await vi.waitFor(() => { expect(calls).toBe(1) })
     releaseFirstReply()
     const [out1, out2] = await Promise.all([firstRun, secondRun])
@@ -806,9 +806,9 @@ describe('lifecycle', () => {
       }
       return { status: 'confirmed' }
     })
-    await expect(harness.ctx.waterfall('im/message', flakyEvent, async () => ({ kind: 'ignored' })))
+    await expect(komova.ctx.waterfall('im/message', flakyEvent, async () => ({ kind: 'ignored' })))
       .rejects.toThrow(/network down/)
-    await expect(harness.ctx.waterfall('im/message', flakyEvent, async () => ({ kind: 'ignored' })))
+    await expect(komova.ctx.waterfall('im/message', flakyEvent, async () => ({ kind: 'ignored' })))
       .resolves.toMatchObject({ kind: 'handled', by: BY })
   })
 

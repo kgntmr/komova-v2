@@ -1,12 +1,12 @@
 import { access, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
 import { inspectRemoval, removeCheckout } from '../src/removal.ts'
 import type { GitCommands, GitRead, GitScan } from '../src/removal.ts'
 import type { RestoreWorktreeRequest } from '../src/types.ts'
-import { git, harness, repository, testAgent } from './harness.ts'
+import { git, komova, repository, testAgent } from './komova.ts'
 
 /** A Git runner over the fixture's unconfined git, as the service's danger-full-access runner behaves. */
 const run: GitRead = async (directory, args) => ({ stdout: await git(directory, ...args), exitCode: 0 })
@@ -21,7 +21,7 @@ const scan: GitScan = async (directory, args, onField) => scanText(await git(dir
 
 const commands: GitCommands = { read: run, scan }
 
-/** The inspection-and-removal step archive cleanup runs, with the pool the harness configures. */
+/** The inspection-and-removal step archive cleanup runs, with the pool Komova configures. */
 function remove(ctx: Context, _agent: Agent, request: RestoreWorktreeRequest, admit: () => boolean = () => true): Promise<boolean> {
   return removeCheckout(ctx, '.agents/worktrees', request, commands, new AbortController().signal, admit)
 }
@@ -34,7 +34,7 @@ afterEach(async () => {
 async function fixture() {
   const root = await repository()
   disposers.push(() => rm(root, { recursive: true, force: true }))
-  const ctx = await harness(root)
+  const ctx = await komova(root)
   disposers.push(() => ctx.fiber.dispose())
   const agent = await testAgent(ctx, root)
   const worktree = await ctx.worktrees.create(agent, { name: 'archive-me' })
@@ -101,7 +101,7 @@ describe('safe worktree removal', () => {
     disposers.push(() => rm(source, { recursive: true, force: true }))
     await git(root, '-c', 'protocol.file.allow=always', 'submodule', 'add', source, 'nested')
     await git(root, 'commit', '-m', 'submodule')
-    const ctx = await harness(root)
+    const ctx = await komova(root)
     disposers.push(() => ctx.fiber.dispose())
     const agent = await testAgent(ctx, root)
     const worktree = await ctx.worktrees.create(agent, { name: 'archive-me' })

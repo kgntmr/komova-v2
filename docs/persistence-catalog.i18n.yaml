@@ -6,11 +6,11 @@
   en: a11f106978c9dce7
   zh: a11f106978c9dce7
 /session-persistence-event-catalog:
-  en: 1387c4505dde2faf
-  zh: 48570fa1c13d6910
+  en: e355f90b97622150
+  zh: 17139dba9421d98c
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: cc4a740f5e2a104e
-  zh: f2c5c187fb261b9c
+  en: 6d8c189c2010ac8b
+  zh: 78ed1047929493d4
 /session-persistence-event-catalog/event-envelope:
   en: dca22aee6198fb9f
   zh: af68e3e4c44ee5c7
@@ -39,8 +39,8 @@
   en: 9d2ec4c4c3664b9f
   zh: 9d2ec4c4c3664b9f
 /session-persistence-event-catalog/events/approval/approval-asked-log-only:
-  en: d1fa7ace5e81d038
-  zh: b2cae5002afd50ae
+  en: 0a8937537239d4d4
+  zh: cac6bf92c56927e2
 /session-persistence-event-catalog/events/approval/approval-decided-log-only:
   en: bfb2052a0a93b3a9
   zh: ad705bfe088df56c
@@ -54,8 +54,8 @@
   en: 19923d254c87d10b
   zh: 9307e324013807f4
 /session-persistence-event-catalog/events/assistant/assistant-message-surface:
-  en: e05b74e7e78af78d
-  zh: 8657036fc1f551f1
+  en: 0b4d6ff14a67bf1b
+  zh: e5c495fa0ae485e9
 /session-persistence-event-catalog/events/command:
   en: 2cecb5b0ee955732
   zh: 2cecb5b0ee955732
@@ -78,14 +78,14 @@
   en: 1eef4d4babb0d328
   zh: 5d5ddf00cda4d3b6
 /session-persistence-event-catalog/events/compaction/compaction-summary-log-only:
-  en: fa89cde9fa3bd44d
-  zh: f38592fe5faf63bc
+  en: 5b4ab327af451aa9
+  zh: 70ada5b2543567c6
 /session-persistence-event-catalog/events/deliverables:
   en: 501dcee7db8f8117
   zh: 501dcee7db8f8117
 /session-persistence-event-catalog/events/deliverables/deliverables-presented-log-only:
-  en: 6b99f216bdbe3ad0
-  zh: 6bbd102e49e3457a
+  en: f8d72cc227be8645
+  zh: faeba9c35f6f9d6d
 /session-persistence-event-catalog/events/developer:
   en: 3344204b1858edb1
   zh: 3344204b1858edb1
@@ -186,8 +186,8 @@
   en: e5b55405bd2b69f5
   zh: e5b55405bd2b69f5
 /session-persistence-event-catalog/events/schedule/schedule-change-log-only:
-  en: 30c346ae80d04025
-  zh: 4bb6ee15ed468844
+  en: 5668d44b3efcd47d
+  zh: 74763d2a46c70b64
 /session-persistence-event-catalog/events/session:
   en: a1ac8f2660a4f61e
   zh: a1ac8f2660a4f61e
@@ -195,11 +195,11 @@
   en: fcfbc4e187bfa499
   zh: ee3e4e7f856d2107
 /session-persistence-event-catalog/events/session/session-title-log-only:
-  en: 9d2db0c9399c375b
-  zh: e66a1714852d9ef5
+  en: 232b9698ad8b43cb
+  zh: bcb6baff4e0c3eb3
 /session-persistence-event-catalog/events/session/session-title-llm-request-log-only:
-  en: f0ea647655150cfd
-  zh: 029e8ad3853804bb
+  en: 5dcaa6d880cd321d
+  zh: fd1854e0e30c95be
 /session-persistence-event-catalog/events/session-log-deepseek:
   en: 7b827672c80aecdd
   zh: 7b827672c80aecdd
@@ -237,32 +237,32 @@
   en: a640800a38b3c874
   zh: a640800a38b3c874
 /session-persistence-event-catalog/events/team/team-member-log-only:
-  en: d7a3c5cd9e439317
-  zh: 96c373838942cd13
+  en: e8dcc7236be4194b
+  zh: c866d6d7b67062b4
 /session-persistence-event-catalog/events/team/team-message-delivered-log-only:
-  en: 77cce5c56a3e951f
-  zh: 0ec09dcedf5f78fd
+  en: 0340fe8deab5bcf4
+  zh: e0abe1dc9785a2e1
 /session-persistence-event-catalog/events/team/team-message-queued-log-only:
-  en: 5cf4771b153a3a99
-  zh: 73ed1cc89a4e972b
+  en: b944dfc3c614cbf7
+  zh: dddd76054354d7ec
 /session-persistence-event-catalog/events/team/team-mode-log-only:
   en: aa0471bc6a90e924
   zh: 82760d5b55b5f552
 /session-persistence-event-catalog/events/team/team-task-log-only:
-  en: 7700ae7868397a63
-  zh: a9e6ef8770ffcd6b
+  en: 33af2dd1f50e3cbd
+  zh: 2ea51769a321bb8b
 /session-persistence-event-catalog/events/todo:
   en: 308d4bb4b6b96e35
   zh: 308d4bb4b6b96e35
 /session-persistence-event-catalog/events/todo/todo-write-log-only:
-  en: c000d4fdd9656f2f
-  zh: 51d71c1ea5484ed4
+  en: da0862966c3047e2
+  zh: a85f3240f8608fc6
 /session-persistence-event-catalog/events/tool:
   en: 28a24430609494b2
   zh: 28a24430609494b2
 /session-persistence-event-catalog/events/tool/tool-call-log-only:
-  en: fceb5be5f1be8660
-  zh: d85f9697553e9461
+  en: 96d44d49c8e00db9
+  zh: 032486249597ddcd
 /session-persistence-event-catalog/events/tool/tool-ptc-dispatch-log-only:
   en: 7d748100803dae96
   zh: 4cf97cd9a14465e5
@@ -291,8 +291,8 @@
   en: d7e8c999a0851a0c
   zh: d7e8c999a0851a0c
 /session-persistence-event-catalog/events/turn/turn-end-log-only:
-  en: 5aa4992f5f85976b
-  zh: 546e5e1c3d807e60
+  en: 7069eaa46ab11d91
+  zh: 49e2561c37af400b
 /session-persistence-event-catalog/events/turn/turn-start-log-only:
   en: 973212f6cadfcc31
   zh: f79da1c50283d058

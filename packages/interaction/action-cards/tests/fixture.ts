@@ -1,13 +1,13 @@
 /** Real Agent and projections with the card service and one scripted test kind. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import RemoteAccess from '@deepseek-ai/dsh-api-remote-access'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import RemoteAccess from '@komova/kmv-api-remote-access'
+import type { Agent } from '@komova/kmv-agent'
 import ActionCards from '../src/index.ts'
 import type { ActionCardFields, ActionCardId, ActionCardKind, ActionCardProposalOf, ActionCardResult } from '../src/index.ts'
 
@@ -31,7 +31,7 @@ export async function fixture(kind: Partial<ActionCardKind<TestDetails>> = {}) {
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose() })
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(RemoteAccess)
   const cards = await ctx.plugin(ActionCards)
   type Handler = (
@@ -58,5 +58,5 @@ export async function fixture(kind: Partial<ActionCardKind<TestDetails>> = {}) {
     return brandString<ActionCardId>(message.id)
   }
   const view = (caller = agent) => ctx.actionCards.view(caller.session)
-  return { ctx, harness, cards, kindFiber, agent, agentHandle, events, act, offer, view }
+  return { ctx, komova, cards, kindFiber, agent, agentHandle, events, act, offer, view }
 }

@@ -5,10 +5,10 @@
  * capacity. */
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
+import type { UseProjection } from '@komova/kmv-api-session-controller/client'
 // Type-only: the `contextPressure` / `contextBreakdown` projection key merges.
-import type {} from '@deepseek-ai/dsh-token-meter/client'
-import { Tooltip, useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type {} from '@komova/kmv-token-meter/client'
+import { Tooltip, useDismissOnOutsidePointer } from '@komova/kmv-client-ui-primitives/client'
 import type { ComposerBarProps } from '../contract/slots.ts'
 import { contextOccupancy } from '../context-occupancy.ts'
 import css from './ContextMeter.module.css'
@@ -20,7 +20,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 /**
  * Marker the localized occupancy sentence is split on, so the panel headline
  * keeps the reading in its own tone while each locale still owns the word
- * order (`45% of context used` / `上下文已用 45%`).
+ * order (`45% of context used`).
  */
 const READING_SLOT = '\u0000'
 
@@ -62,7 +62,7 @@ export function ContextMeter({ useProjection, t, Portal }: ContextMeterProps) {
   const panelRef = useRef<HTMLDivElement | null>(null)
   const context = contextOccupancy(pressure)
   const available = context !== null
-  const anchorName = `--dsh-context-${useId().replace(/[^\w-]/g, '')}`
+  const anchorName = `--kmv-context-${useId().replace(/[^\w-]/g, '')}`
   useDismissOnOutsidePointer(rootRef, open && available, setOpen, panelRef)
 
   // A model switch can temporarily remove capacity while this component stays

@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-10-session-allowed-execution-hosts.md
 /agent-note-a-session-s-allowed-execution-hosts:
-  en: e8b073ec8714780d
-  zh: 9a54dfdae3931cdc
+  en: b23893a082d6d059
+  zh: 3271e4944b889aa0
 /agent-note-a-session-s-allowed-execution-hosts/problem:
   en: 21efd2b364da6599
   zh: 35f9694111bf3276
 /agent-note-a-session-s-allowed-execution-hosts/decision:
-  en: 9a8edcd3fd0495d1
-  zh: 171713386b37463f
+  en: 45d704cac7175340
+  zh: ce81fd4366120a53
 /agent-note-a-session-s-allowed-execution-hosts/deferred:
-  en: 339dccbe6a5e44ae
-  zh: f642413e4c931e5c
+  en: 5dd0d2c938b42a40
+  zh: 9971bd595df92927
 /agent-note-a-session-s-allowed-execution-hosts/alternatives-considered:
   en: 0743f8c2790f0dca
   zh: 544e826e806016b9
 /agent-note-a-session-s-allowed-execution-hosts/consequences:
-  en: 910bbd484e0ae060
-  zh: d8cf7018c8f64030
+  en: 3a6d077478e4984f
+  zh: fae123f1f054c30a

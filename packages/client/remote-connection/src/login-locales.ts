@@ -1,7 +1,7 @@
 /** Copy for Remote's anonymous pages, before Client plugins load. */
 export const loginLocales = {
   en: {
-    productName: 'HARNESS',
+    productName: 'KOMOVA',
     pending: 'Signing in…',
     invalid: 'This QR code is invalid, expired, or already used. Generate a new code on a signed-in device, or use another sign-in method.',
     forbidden: 'QR sign-in is blocked for this address. Use another sign-in method, or ask the Host operator to check access settings.',
@@ -21,27 +21,5 @@ export const loginLocales = {
     tokenFailed: 'Sign-in could not be confirmed. Try again or contact the Host operator.',
     tokenSubmit: 'Continue',
     tokenPending: 'Signing in…',
-  },
-  zh: {
-    productName: 'HARNESS',
-    pending: '正在登录…',
-    invalid: '此二维码无效、已过期或已使用，请在已登录的设备上生成新的二维码，或使用其他登录方式',
-    forbidden: '此地址不允许扫码登录，请使用其他登录方式，或联系 Host 管理者检查访问设置',
-    unavailable: '扫码登录暂不可用，请使用其他登录方式，或联系 Host 管理者',
-    failed: '扫码登录失败，请使用其他登录方式，或在已登录的设备上生成新的二维码',
-    networkFailed: '无法确认扫码登录结果，请检查网络并打开应用确认，或使用其他登录方式',
-    open: '打开应用',
-    authenticationTitle: '连接到此 Host',
-    authenticationDescription: '请用以下任意方式验证登录',
-    authenticationUnavailable: '没有可用的登录方式，请联系 Host 管理者',
-    pairingScriptRequired: '申请设备配对需要启用 JavaScript',
-    tokenLabel: '输入登录令牌或链接',
-    tokenPlaceholder: '{url}?token=xxx',
-    tokenPlaceholderFallbackUrl: 'http://<ip>:<port>/',
-    tokenHint: '在已登录设备的「设置 → 远程连接」中复制链接，粘贴到此处',
-    tokenInvalid: '此登录令牌无效或已过期，请粘贴新的令牌后重试',
-    tokenFailed: '无法确认登录结果，请重试或联系 Host 管理者',
-    tokenSubmit: '继续',
-    tokenPending: '正在登录…',
   },
 }

@@ -2,9 +2,9 @@
 
 import type {
   ChangeRequestCheck, ChangeRequestKey, ChangeRequestRef, ChangeRequestSnapshot, ForgeDescription, ForgeFailure,
-} from '@deepseek-ai/dsh-experimental-forge/types'
-import type { BindingOrigin } from '@deepseek-ai/dsh-experimental-forge-session/types'
-import type { SessionWorktree } from '@deepseek-ai/dsh-experimental-worktree/types'
+} from '@komova/kmv-experimental-forge/types'
+import type { BindingOrigin } from '@komova/kmv-experimental-forge-session/types'
+import type { SessionWorktree } from '@komova/kmv-experimental-worktree/types'
 import type {
   ForgeChangeRequestListState, ForgeCheckout, ForgePanelChangeRequest, ForgePanelState, ForgePanelWorktree,
 } from '../src/types.ts'
@@ -131,9 +131,9 @@ export function checkout(overrides: Partial<ForgeCheckout> = {}): ForgeCheckout 
   return { root: '/work/repo', branch: 'main', linked: false, commit: '0a1b2c3', ...overrides }
 }
 
-/** Worktree a Session started in at `/work/repo-dsh`, from the checkout `/work/repo`, on a new branch started from `main`. */
+/** Worktree a Session started in at `/work/repo-kmv`, from the checkout `/work/repo`, on a new branch started from `main`. */
 export function created(overrides: Partial<SessionWorktree> = {}): SessionWorktree {
-  return { path: '/work/repo-dsh', branch: 'dsh/0a1b2c3d', from: 'main', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo', ...overrides }
+  return { path: '/work/repo-kmv', branch: 'kmv/0a1b2c3d', from: 'main', baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo', ...overrides }
 }
 
 /** Worktree facts of a Session that started in no worktree. */
@@ -156,14 +156,14 @@ export function ready(overrides: Partial<ForgePanelState> = {}, checkoutOverride
 }
 
 /**
- * Panel state of a Session that works in the worktree it started in at `/work/repo-dsh` after that directory was removed.
+ * Panel state of a Session that works in the worktree it started in at `/work/repo-kmv` after that directory was removed.
  * @param branchExists - whether the worktree's branch remains.
  * @param overrides - further worktree facts, such as a running restoration.
  */
 export function removed(branchExists: boolean | null = true, overrides: Partial<ForgePanelWorktree> = {}): ForgePanelState {
   return ready({
-    directory: '/work/repo-dsh',
-    checkout: { state: 'failed', message: 'fatal: cannot change to \'/work/repo-dsh\': No such file or directory' },
+    directory: '/work/repo-kmv',
+    checkout: { state: 'failed', message: 'fatal: cannot change to \'/work/repo-kmv\': No such file or directory' },
     worktree: worktree({ created: created(), missing: { branchExists }, ...overrides }),
   })
 }

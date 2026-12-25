@@ -4,29 +4,29 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import MessageFeedback from '@deepseek-ai/dsh-message-feedback'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import LlmRuntime, { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import BashSandboxExecutor from '@deepseek-ai/dsh-bash-sandbox'
-import LocalSandboxProvider from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import OTel from '@deepseek-ai/dsh-otel'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import DeepSeekLlmApiExtensions from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { startMockLlmServer, type MockLlmServer, type MockLlmServerOptions } from '@deepseek-ai/dsh-llm-mock-server'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import MessageFeedback from '@komova/kmv-message-feedback'
+import { recordFeedback } from '@komova/kmv-command-feedback'
+import LlmRuntime, { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import BashSandboxExecutor from '@komova/kmv-bash-sandbox'
+import LocalSandboxProvider from '@komova/kmv-sandbox-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import OTel from '@komova/kmv-otel'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import DeepSeekLlmApiExtensions from '@komova/kmv-deepseek-llm-api-extensions'
+import { startMockLlmServer, type MockLlmServer, type MockLlmServerOptions } from '@komova/kmv-llm-mock-server'
 import * as SessionLogDeepSeek from '../src/index.ts'
 import type { DeepSeekSessionLogExtension } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 let root: string | undefined
 let ctx: Context | undefined
@@ -46,34 +46,34 @@ afterEach(async () => {
 async function boot(
   sessionLog: { enabled: boolean; maxBytes?: number }, mock: MockLlmServerOptions,
 ): Promise<{ ctx: Context; server: MockLlmServer }> {
-  root = await mkdtemp(join(tmpdir(), 'dsh-feedback-upload-'))
-  vi.stubEnv('DSH_HOME', root)
+  root = await mkdtemp(join(tmpdir(), 'kmv-feedback-upload-'))
+  vi.stubEnv('KMV_HOME', root)
   vi.stubEnv('DEEPSEEK_API_KEY', 'feedback-test-key')
   server = await startMockLlmServer(mock)
   const baseURL = mockDeepSeekDomain(server.baseURL)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlSessionPersistence],
-    ['@deepseek-ai/dsh-message-feedback', MessageFeedback],
-    ['@deepseek-ai/dsh-llm', LlmRuntime],
-    ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-    ['@deepseek-ai/dsh-llm-deepseek-api-key', LlmDeepSeek],
-    ['@deepseek-ai/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensions],
-    ['@deepseek-ai/dsh-session-log-deepseek', SessionLogDeepSeek],
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-sandbox-local', LocalSandboxProvider],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-bash-sandbox', BashSandboxExecutor],
-    ['@deepseek-ai/dsh-otel', OTel],
+    ['@komova/kmv-session-store', SessionStore],
+    ['@komova/kmv-session-projection', SessionProjectionRegistry],
+    ['@komova/kmv-session-persistence-jsonl', JsonlSessionPersistence],
+    ['@komova/kmv-message-feedback', MessageFeedback],
+    ['@komova/kmv-llm', LlmRuntime],
+    ['@komova/kmv-komova-auth', KomovaAuth],
+    ['@komova/kmv-llm-deepseek-api-key', LlmDeepSeek],
+    ['@komova/kmv-deepseek-llm-api-extensions', DeepSeekLlmApiExtensions],
+    ['@komova/kmv-session-log-deepseek', SessionLogDeepSeek],
+    ['@komova/kmv-subprocess-local', LocalSubprocessRuntime],
+    ['@komova/kmv-sandbox-local', LocalSandboxProvider],
+    ['@komova/kmv-sandbox-policy', SandboxPolicyService],
+    ['@komova/kmv-bash-sandbox', BashSandboxExecutor],
+    ['@komova/kmv-otel', OTel],
   ])
   const config = join(root, 'cordis.yml')
   const configs = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-persistence-jsonl', { root: join(root, 'sessions'), compression: 'none' }],
-    ['@deepseek-ai/dsh-message-feedback', { maxNoteBytes: 1024 }],
-    ['@deepseek-ai/dsh-llm-deepseek-api-key', { baseURL }],
-    ['@deepseek-ai/dsh-session-log-deepseek', sessionLog],
-    ['@deepseek-ai/dsh-sandbox-policy', { mode: 'workspace-write', workspaceRoot: root }],
+    ['@komova/kmv-session-persistence-jsonl', { root: join(root, 'sessions'), compression: 'none' }],
+    ['@komova/kmv-message-feedback', { maxNoteBytes: 1024 }],
+    ['@komova/kmv-llm-deepseek-api-key', { baseURL }],
+    ['@komova/kmv-session-log-deepseek', sessionLog],
+    ['@komova/kmv-sandbox-policy', { mode: 'workspace-write', workspaceRoot: root }],
   ])
   await writeFile(config, JSON.stringify([...modules.keys()].map((name) => {
     const entry = configs.get(name)
@@ -161,7 +161,7 @@ it('uploads freeform feedback and message put/edit/delete through the unchanged 
     expect(await ctx.messageFeedback.list({ sessionId: session.id })).toEqual({ ok: true, value: { items: [] } })
     for (const wire of server.requests) {
       expect(wire.path).toBe('/v1/messages')
-      expect(wire.body).not.toHaveProperty('dsh_feedback')
+      expect(wire.body).not.toHaveProperty('kmv_feedback')
       expect(wire.body).toMatchObject({ model: 'deepseek-v4-flash', messages: [
         { role: 'user', content: [{ type: 'text', text: 'Question' }] },
         { role: 'assistant', content: [{ type: 'text', text: 'Answer' }] },
@@ -244,7 +244,7 @@ it('changes API log upload on the next request without replacing the plugin fibe
   const { ctx, server } = await boot({ enabled: true }, { sequence: ['success'], repeatLast: true })
   const session = await createLiveSession(ctx, { id: brandString<SessionId>('live-upload-setting') })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Hello' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
-  const entry = [...ctx.loader.entries()].find(entry => entry.options.name === '@deepseek-ai/dsh-session-log-deepseek')!
+  const entry = [...ctx.loader.entries()].find(entry => entry.options.name === '@komova/kmv-session-log-deepseek')!
   const fiber = entry.fiber
   const request = async () => {
     const chunks = []

@@ -2,21 +2,21 @@
  * Send the resolved sandbox policy with each remote Bash run. Refuse before spawn if the target cannot
  * enforce it. Job cancellation waits for the host to confirm termination.
  * @see [Running on a remote execution host](../README.md#running-on-a-remote-execution-host)
- * @module @deepseek-ai/dsh-tool-bash/exec-host
+ * @module @komova/kmv-tool-bash/exec-host
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import type {
   ExecHostContext, ExecHostHandle, ExecHostRegistry, ExecHostRunner, ExecHostSandboxEnforcement,
-} from '@deepseek-ai/dsh-exec-host'
-import type { JobHandle, JobHooks, JobOutcome } from '@deepseek-ai/dsh-jobs'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-exec-host'
+import type { JobHandle, JobHooks, JobOutcome } from '@komova/kmv-jobs'
+import { KomovaError } from '@komova/kmv-llm'
 import { posix } from 'node:path'
-import { HostUnavailableError, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import type { ToolHostTarget } from '@deepseek-ai/dsh-tools'
-import { remoteSandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { EscalationHost, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { ShellSandboxInfo } from '@deepseek-ai/dsh-shell'
+import { HostUnavailableError, ToolArgsError } from '@komova/kmv-tools'
+import type { ToolHostTarget } from '@komova/kmv-tools'
+import { remoteSandboxPolicy } from '@komova/kmv-sandbox'
+import type { EscalationHost, SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import type { ShellSandboxInfo } from '@komova/kmv-shell'
 import { z } from 'zod'
 import { processOutcome } from './background.ts'
 
@@ -187,7 +187,7 @@ export interface ExecHostBashRunners {
    * @param signal - the call's cancellation.
    * @param call - the command, its timeout and byte cap, and the resolved sandbox policy.
    * @returns the `foreground` result. Throws `ToolArgsError` when the working directory is not a directory on the
-   *   exec host; `HostUnavailableError` without a registry; `HarnessError` `REMOTE_SHELL_UNSUPPORTED` on a
+   *   exec host; `HostUnavailableError` without a registry; `KomovaError` `REMOTE_SHELL_UNSUPPORTED` on a
    *   Windows exec host; the exec host's own failures unchanged, including its `SANDBOX_UNAVAILABLE` refusal of a
    *   command it cannot confine; and the caller's abort reason when the call is cancelled.
    */
@@ -295,12 +295,12 @@ function requestedDirectory(target: ToolHostTarget, workdir: string | undefined)
  * @param host - the exec host the command targeted.
  * @returns the error a foreground call throws, whose message a background job reports.
  */
-function refusal(outcome: Exclude<ExecHostBashOutcome, { kind: 'exited' }>, host: string): HarnessError {
+function refusal(outcome: Exclude<ExecHostBashOutcome, { kind: 'exited' }>, host: string): KomovaError {
   switch (outcome.kind) {
     case 'workdir':
       return new ToolArgsError([`workdir "${outcome.cwd}" is not a directory on host "${host}"`])
     case 'platform':
-      return new HarnessError(`bash runs only on POSIX hosts; host "${host}" runs on ${outcome.platform}`, 'REMOTE_SHELL_UNSUPPORTED')
+      return new KomovaError(`bash runs only on POSIX hosts; host "${host}" runs on ${outcome.platform}`, 'REMOTE_SHELL_UNSUPPORTED')
   }
 }
 
@@ -314,7 +314,7 @@ function refusal(outcome: Exclude<ExecHostBashOutcome, { kind: 'exited' }>, host
  *   that says the command's state is unknown when the connection ended before the exec host answered.
  */
 function rejectedOutcome(error: unknown, signal: AbortSignal, host: string): JobOutcome {
-  const code = error instanceof HarnessError ? error.code : undefined
+  const code = error instanceof KomovaError ? error.code : undefined
   if (code === EXEC_HOST_RUN_STOPPED || (signal.aborted && error === signal.reason)) {
     return { status: 'killed', detail: `stopped on host "${host}"` }
   }
@@ -355,10 +355,10 @@ const UNCONFINABLE_HINT = '[sandbox: no confined mode can run commands on this h
  * @returns the refusal carrying the hint, else the unchanged failure.
  */
 export function withEscalationHint(error: unknown, escalationModes: readonly SandboxMode[]): unknown {
-  if (!escalationModes.includes('danger-full-access') || !(error instanceof HarnessError) || error.code !== 'SANDBOX_UNAVAILABLE') {
+  if (!escalationModes.includes('danger-full-access') || !(error instanceof KomovaError) || error.code !== 'SANDBOX_UNAVAILABLE') {
     return error
   }
-  const hinted = new HarnessError(`${error.message}\n${UNCONFINABLE_HINT}`, error.code, { cause: error })
+  const hinted = new KomovaError(`${error.message}\n${UNCONFINABLE_HINT}`, error.code, { cause: error })
   hinted.name = error.name
   return hinted
 }

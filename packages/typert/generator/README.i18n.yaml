@@ -5,63 +5,63 @@
 /:
   en: 3fe330c4d51197ec
   zh: 5874f3bcd419dbbc
-/deepseek-ai-dsh-typert-generator:
-  en: 572884e8456e3876
-  zh: 766da5ce0943f314
-/deepseek-ai-dsh-typert-generator/summary:
-  en: c481285bb066ad9f
-  zh: b5d9e32c7747f04a
-/deepseek-ai-dsh-typert-generator/table-of-contents:
+/komova-kmv-typert-generator:
+  en: bb2e2da0f12365e2
+  zh: 356d1939a74cc2a9
+/komova-kmv-typert-generator/summary:
+  en: ec9753a2a89c0144
+  zh: 05dd5fe3f730ed67
+/komova-kmv-typert-generator/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-typert-generator/use-this-package:
+/komova-kmv-typert-generator/use-this-package:
   en: 949dec3bb987644a
   zh: 0ed333a6067465dc
-/deepseek-ai-dsh-typert-generator/use-this-package/publishing-typert-artifacts-from-a-package:
-  en: c7078becc8f12609
-  zh: 4b8838b559ecb677
-/deepseek-ai-dsh-typert-generator/use-this-package/ordinary-remote-metadata:
-  en: 6bb456bb03fc6617
-  zh: 029407c373b8e6a6
-/deepseek-ai-dsh-typert-generator/use-this-package/analyzing-a-workspace-statically:
+/komova-kmv-typert-generator/use-this-package/publishing-typert-artifacts-from-a-package:
+  en: 52998635567567af
+  zh: 66a3cafe57bbe635
+/komova-kmv-typert-generator/use-this-package/ordinary-remote-metadata:
+  en: 68d06d1981fb4a40
+  zh: fe7a42a2011f3501
+/komova-kmv-typert-generator/use-this-package/analyzing-a-workspace-statically:
   en: 0a4f5896df9f2fab
   zh: e7d0d6cddd7a59e7
-/deepseek-ai-dsh-typert-generator/use-this-package/running-generation-inside-a-tsdown-build:
+/komova-kmv-typert-generator/use-this-package/running-generation-inside-a-tsdown-build:
   en: 15ecce4f32b7a8c0
   zh: c7d6b449d7b20338
-/deepseek-ai-dsh-typert-generator/use-this-package/generating-without-a-bundler:
+/komova-kmv-typert-generator/use-this-package/generating-without-a-bundler:
   en: cf6893be24bdc495
   zh: dafc23e2d2e8553e
-/deepseek-ai-dsh-typert-generator/understand-the-implementation:
+/komova-kmv-typert-generator/understand-the-implementation:
   en: b90762df7a978580
   zh: 123ab225a2b5df2a
-/deepseek-ai-dsh-typert-generator/understand-the-implementation/design-concept:
+/komova-kmv-typert-generator/understand-the-implementation/design-concept:
   en: 0a515742229bf442
   zh: dfd2c5eddd943af9
-/deepseek-ai-dsh-typert-generator/understand-the-implementation/source-map:
+/komova-kmv-typert-generator/understand-the-implementation/source-map:
   en: 89d9205446b496a6
   zh: d7bcae876c1905ec
-/deepseek-ai-dsh-typert-generator/understand-the-implementation/analysis-and-faces:
-  en: a844aafcafbc27b6
-  zh: 8efe7d472361bbc2
-/deepseek-ai-dsh-typert-generator/understand-the-implementation/emission-and-publication-contract:
-  en: 0b8a7adb91f66d26
-  zh: 09565b09a6de5310
-/deepseek-ai-dsh-typert-generator/understand-the-implementation/catalog-projection:
+/komova-kmv-typert-generator/understand-the-implementation/analysis-and-faces:
+  en: 9c0988e336477be2
+  zh: 9de31c5e377e8c73
+/komova-kmv-typert-generator/understand-the-implementation/emission-and-publication-contract:
+  en: a82d680c327bf7a8
+  zh: 266dcdd474427d75
+/komova-kmv-typert-generator/understand-the-implementation/catalog-projection:
   en: 6efd3c8c4d479aba
   zh: 141203e1c1b386ca
-/deepseek-ai-dsh-typert-generator/further-exploration:
-  en: 29327881fd463596
-  zh: e06b3d65bde8029f
-/deepseek-ai-dsh-typert-generator/model-experience:
+/komova-kmv-typert-generator/further-exploration:
+  en: 61883ecb87a3bf64
+  zh: 6b69131820a98281
+/komova-kmv-typert-generator/model-experience:
   en: e6641e8b5e5f42ca
   zh: 2fdc0d3fde7e9216
-/deepseek-ai-dsh-typert-generator/model-experience/kv-cache-effect:
+/komova-kmv-typert-generator/model-experience/kv-cache-effect:
   en: 09310605f7d136d4
   zh: 3535ec7eba83b90f
-/deepseek-ai-dsh-typert-generator/known-limitations-and-deferred-work:
+/komova-kmv-typert-generator/known-limitations-and-deferred-work:
   en: fdc6707a82ceb4c3
   zh: 91fb8cab9fcf56bc
-/deepseek-ai-dsh-typert-generator/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-typert-generator/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

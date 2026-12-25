@@ -1,11 +1,11 @@
 import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { WorktreeSource } from '@deepseek-ai/dsh-experimental-worktree'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import type { WorktreeSource } from '@komova/kmv-experimental-worktree'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
 import type { WorktreeUiState } from '../src/index.ts'
-import { fixtures, git, inspections, settle, startInWorktree, startTurn, toolResult } from './harness.ts'
-import type { Follower } from './harness.ts'
+import { fixtures, git, inspections, settle, startInWorktree, startTurn, toolResult } from './komova.ts'
+import type { Follower } from './komova.ts'
 
 const { cleanup, project, plain, open, reader } = fixtures()
 
@@ -24,7 +24,7 @@ const COMMIT: unknown = expect.stringMatching(/^[0-9a-f]{7,}$/)
 
 /** Worktree facts of a Session that has not started, without a request, whose checkout can host a worktree. */
 const EDITABLE = {
-  editable: true, namePrefix: 'dsh-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
+  editable: true, namePrefix: 'kmv-', request: null, created: null, creation: null, failure: null, missing: null, restoration: null,
   waiting: null, blocker: null,
 }
 

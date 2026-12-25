@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
 import LlmRuntime, {
   errorChain,
   GenerateOptions,
-  HarnessError,
+  KomovaError,
   isContextWindowExceededError,
   isQuotaExceededError,
   LlmAdapter,
@@ -18,7 +18,7 @@ import LlmRuntime, {
   createMessage,
   createDeveloperMessage,
   createUserMessage,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 import type {
   LlmCallConfig,
   ConfigureCall,
@@ -28,10 +28,10 @@ import type {
   LlmProviderInfo,
   LlmResolvedModelInfo,
   SystemPromptUpdate,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import type { ContextFormed } from '@komova/kmv-llm'
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -186,9 +186,9 @@ describe('LlmRuntime', () => {
   })
 
   it('errorChain collapses a cause that repeats the wrapper message verbatim', () => {
-    // The `new HarnessError(String(value), code, { cause: value })` normalization
+    // The `new KomovaError(String(value), code, { cause: value })` normalization
     // pattern repeats its cause; rendering it twice would only add noise.
-    const wrapped = new HarnessError('boom', 'UNKNOWN', { cause: 'boom' })
+    const wrapped = new KomovaError('boom', 'UNKNOWN', { cause: 'boom' })
     expect(errorChain(wrapped)).toBe('boom')
   })
 
@@ -724,7 +724,7 @@ describe('LlmRuntime', () => {
   it('detaches advertised model badges, including their translations', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
-    const translated = { text: { en: 'New', zh: '新' }, tone: 'info' as const }
+    const translated = { text: { en: 'New' }, tone: 'info' as const }
     const literal = { text: '1017', tone: 'neutral' as const }
     ctx.llm.registerAdapter(['catalog'], new CatalogAdapter({ id: 'catalog', name: 'Catalog' }, [
       { provider: 'catalog', id: 'new', name: 'New', badge: translated },
@@ -1680,27 +1680,27 @@ describe('LlmRuntime', () => {
     expect(() => new LlmError('busy', 'RATE_LIMIT', { traceId: 1 as never })).toThrow(/traceId/)
   })
 
-  it('LlmError extends the shared HarnessError base', async () => {
-    const { HarnessError, isHarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('LlmError extends the shared KomovaError base', async () => {
+    const { KomovaError, isKomovaError } = await import('@komova/kmv-llm')
     const cause = new Error('root cause')
     const err = new LlmError('boom', 'AUTH', { cause })
-    expect(err).toBeInstanceOf(HarnessError)
-    expect(isHarnessError(err)).toBe(true)
+    expect(err).toBeInstanceOf(KomovaError)
+    expect(isKomovaError(err)).toBe(true)
     expect(err.code).toBe('AUTH')
     expect(err.cause).toBe(cause)
   })
 
-  it('HarnessError carries a code, names itself by subclass, and chains cause', async () => {
-    const { HarnessError, isHarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('KomovaError carries a code, names itself by subclass, and chains cause', async () => {
+    const { KomovaError, isKomovaError } = await import('@komova/kmv-llm')
     const root = new Error('root cause')
-    const err = new HarnessError('wrapper', 'UNKNOWN', { cause: root })
+    const err = new KomovaError('wrapper', 'UNKNOWN', { cause: root })
     expect(err).toBeInstanceOf(Error)
-    expect(err.name).toBe('HarnessError')
+    expect(err.name).toBe('KomovaError')
     expect(err.code).toBe('UNKNOWN')
     expect(err.cause).toBe(root)
-    expect(isHarnessError(err)).toBe(true)
-    expect(isHarnessError(root)).toBe(false)
-    expect(isHarnessError('nope')).toBe(false)
+    expect(isKomovaError(err)).toBe(true)
+    expect(isKomovaError(root)).toBe(false)
+    expect(isKomovaError('nope')).toBe(false)
   })
 
   it('removes the adapter when the returned disposer is called', async () => {

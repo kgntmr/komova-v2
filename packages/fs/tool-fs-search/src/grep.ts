@@ -2,14 +2,14 @@
  * Parses ripgrep JSON records to distinguish filenames, line numbers and text even when they contain
  * colons. Keep command arguments separate from shell parsing.
  * @see [How a search runs](../README.md#how-a-search-runs)
- * @module @deepseek-ai/dsh-tool-fs-search/grep
+ * @module @komova/kmv-tool-fs-search/grep
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, SearchResultView, ToolResult } from '@deepseek-ai/dsh-tools'
-import type { RetainedItems } from '@deepseek-ai/dsh-output-retention'
-import type { SpillRef } from '@deepseek-ai/dsh-spill'
+import type { Context } from '@komova/cordis'
+import { ToolArgsError, defineTool } from '@komova/kmv-tools'
+import type { GenericCallView, SearchResultView, ToolResult } from '@komova/kmv-tools'
+import type { RetainedItems } from '@komova/kmv-output-retention'
+import type { SpillRef } from '@komova/kmv-spill'
 import type { GrepMatch } from './search-core.ts'
 import { SearchError, classifySearchRun, previewLine, retainGrepMatches, runRipgrep, toWorkdirRelative, trySaveFormattedResult, withPartialDiagnostics } from './search-core.ts'
 import { grepSearchMeta, searchViewFromMeta } from './presentation.ts'

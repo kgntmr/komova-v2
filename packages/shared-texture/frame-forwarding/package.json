@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-frame-forwarding",
+  "name": "@komova/kmv-frame-forwarding",
   "description": "Native frame forwarding: transferable channels whose producer processes present frames through Desktop shared textures",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/shared-texture/frame-forwarding"
   },
   "license": "MIT",
@@ -55,29 +55,29 @@
   "scripts": {
     "bundle": "tsdown"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-shared-texture"
+        "@komova/kmv-api-remotes",
+        "@komova/kmv-shared-texture"
       ],
       "platform": "web"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@komova/schemastery": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-typert-protocol": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-shared-texture": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-api-remotes": "workspace:*",
+    "@komova/kmv-shared-texture": "workspace:*",
     "@deepseek-ai/libreoffice-kit": "0.2.5",
     "node-api-headers": "1.9.0"
   }

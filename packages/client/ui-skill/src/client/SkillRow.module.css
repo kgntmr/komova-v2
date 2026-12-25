@@ -11,7 +11,7 @@
   height: 2px;
   border-radius: 1px;
   margin: 0 8px;
-  background: var(--dsw-alias-label-caption);
+  background: var(--kmw-alias-label-caption);
 }
 
 .summary {
@@ -20,16 +20,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  font-size: var(--kmv-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--kmv-content-font-delta, 0px));
 }
 
 .errorSummary {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .stoppedSummary {
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 .bodyWrap {
@@ -43,20 +43,20 @@
   max-height: 260px;
   margin: 4px 0 4px 4px;
   overflow: hidden;
-  border: 0.5px solid var(--dsw-alias-border-l1);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-markdown-code-block);
+  border: 0.5px solid var(--kmw-alias-border-l1);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-markdown-code-block);
 }
 
 .instructionsHeader {
   flex: none;
   padding: 8px 12px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-markdown-code-block-banner);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l2);
+  background: var(--kmw-alias-markdown-code-block-banner);
   font-size: 11px;
   font-weight: 500;
   line-height: 16px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -68,18 +68,18 @@
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: var(--dsw-font-markdown-code-block-small);
-  color: var(--dsw-alias-label-secondary);
+  font: var(--kmw-font-markdown-code-block-small);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .instructions[data-error] {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .instructions::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   background-clip: padding-box;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
 }
 
 .instructions::-webkit-scrollbar-track {

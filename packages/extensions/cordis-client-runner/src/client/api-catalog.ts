@@ -4,12 +4,12 @@
  * `pnpm run verify-cordis-inspect-catalog` in doc-sync).
  *
  * The machine-readable cordis API catalog `cordis_inspect` serves to the
- * model: harness services (summary + structured public method contracts),
- * harness events (mode + structured listener contracts), and the inherited `ctx` API. Produced by
+ * model: komova services (summary + structured public method contracts),
+ * komova events (mode + structured listener contracts), and the inherited `ctx` API. Produced by
  * the same AST walk as docs/cordis-catalog, so this data and the rendered
  * docs cannot diverge.
  *
- * @module @deepseek-ai/dsh-cordis-client-runner/client/api-catalog
+ * @module @komova/kmv-cordis-client-runner/client/api-catalog
  */
 
 /* jscpd:ignore-start */
@@ -35,7 +35,7 @@ export interface ServiceApiMethod {
   throws?: readonly string[]
 }
 
-/** One harness `ctx.<key>` service and its public methods. */
+/** One komova `ctx.<key>` service and its public methods. */
 export interface ServiceApiEntry {
   /** The `ctx.<key>` name, e.g. `tools`. */
   key: string
@@ -47,7 +47,7 @@ export interface ServiceApiEntry {
   methods: readonly ServiceApiMethod[]
 }
 
-/** One harness event: its dispatch mode, exact signature, and listener contract. */
+/** One komova event: its dispatch mode, exact signature, and listener contract. */
 export interface EventApiEntry {
   /** The scoped event name, e.g. `agent/status`. */
   name: string
@@ -79,7 +79,7 @@ export interface TypeApiEntry {
   declaration: string
 }
 
-/** Every harness `ctx.<key>` service, sorted by key. */
+/** Every komova `ctx.<key>` service, sorted by key. */
 export const SERVICE_API: readonly ServiceApiEntry[] = [
   {
     key: 'layout',
@@ -140,7 +140,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'setLocale(id: string): void',
-        description: 'Switch the active locale — the only user preference write entry.\n\nThe durable write happens even when the id already matches the active locale, because the active value may be a provisional browser-derived or fallback resolution that nothing has stored yet. Picking the language already on screen is still an explicit choice, and it must survive a different browser sharing the same DSH home. Only the render notification is conditional: republishing an unchanged locale would churn every subscriber for nothing.',
+        description: 'Switch the active locale — the only user preference write entry.\n\nThe durable write happens even when the id already matches the active locale, because the active value may be a provisional browser-derived or fallback resolution that nothing has stored yet. Picking the language already on screen is still an explicit choice, and it must survive a different browser sharing the same Komova home. Only the render notification is conditional: republishing an unchanged locale would churn every subscriber for nothing.',
         parameters: [{ name: 'id', description: 'a registered locale id; unknown ids throw.' }],
       },
       {
@@ -437,7 +437,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
 ]
 
-/** Every harness event, sorted by name. */
+/** Every komova event, sorted by name. */
 export const EVENT_API: readonly EventApiEntry[] = [
   {
     name: 'connection/reset',
@@ -661,7 +661,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'IconSymbolId',
-    declaration: 'export type IconSymbolId = `dsw-icon-${IconGlyph}-${IconWeight}`;',
+    declaration: 'export type IconSymbolId = `kmw-icon-${IconGlyph}-${IconWeight}`;',
   },
   {
     name: 'IconWeight',

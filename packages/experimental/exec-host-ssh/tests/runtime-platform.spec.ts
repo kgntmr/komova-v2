@@ -79,7 +79,7 @@ describe('SSH runtime destination detection', () => {
     const node = { path: '/usr/local/bin/node', version: '24.22.3' }
     await expect(probeRuntimeTarget(runWith(result('FreeBSD\namd64\nnode 24.22.3 /usr/local/bin/node\n')), signal()))
       .resolves.toEqual({ platform: 'posix', arch: 'amd64', distribution: '', node })
-    await expect(probeRuntimeTarget(runWith(result('DSH_POSIX_UNAME_UNAVAILABLE\nnode 24.22.3 /usr/local/bin/node\n', 1)), signal()))
+    await expect(probeRuntimeTarget(runWith(result('KMV_POSIX_UNAME_UNAVAILABLE\nnode 24.22.3 /usr/local/bin/node\n', 1)), signal()))
       .resolves.toEqual({ platform: 'posix', arch: '', distribution: '', node })
     await expect(probeRuntimeTarget(runWith(result('', 1), result('x86\r\nnode 24.22.3 C:\\nodejs\\node.exe\r\n')), signal()))
       .resolves.toEqual({ platform: 'win32', arch: 'x86', distribution: '', node: { path: 'C:\\nodejs\\node.exe', version: '24.22.3' } })
@@ -111,7 +111,7 @@ describe('SSH runtime destination detection', () => {
   })
 
   it('treats uname failure as a POSIX shell only for an explicit Node executable', async () => {
-    const noUname = result('DSH_POSIX_UNAME_UNAVAILABLE\n', 1)
+    const noUname = result('KMV_POSIX_UNAME_UNAVAILABLE\n', 1)
     const managed = runWith(noUname)
     await expect(probeRuntimeTarget(managed, signal()))
       .rejects.toMatchObject({
@@ -153,7 +153,7 @@ const success = (process: SpawnSyncReturns<string>): string => {
 }
 
 async function temporaryProfile(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-node-runtime-'))
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-node-runtime-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   return realpath(dir)
 }
@@ -194,7 +194,7 @@ describe.skipIf(process.platform === 'win32')('POSIX pre-Node commands', () => {
   it('publishes verified executable bytes and disregards an incomplete or corrupted cache', async () => {
     const root = await temporaryProfile()
     const home = join(root, "remote user's home")
-    const target = join(home, '.cache', 'dsh', 'daemon', 'node', key, 'node')
+    const target = join(home, '.cache', 'kmv', 'daemon', 'node', key, 'node')
     const env = { ...process.env, HOME: home }
     const run = (op: RuntimeOperation, input?: Buffer) =>
       spawnSync('/bin/sh', ['-c', runtimeCommand(linux, op)], { env, input, encoding: 'utf8', timeout: 10_000 })
@@ -302,7 +302,7 @@ describe('installer commands', () => {
 
   it('passes each operation to one static installer as arguments', () => {
     const posix = operations.map(operation => runtimeCommand(linux, operation))
-    expect(new Set(posix.map(command => command.slice(0, command.indexOf("'dsh-node-installer'")))).size).toBe(1)
+    expect(new Set(posix.map(command => command.slice(0, command.indexOf("'kmv-node-installer'")))).size).toBe(1)
     const windows = operations.map(operation => runtimeCommand(win32, operation))
     expect(new Set(windows.map(command => JSON.stringify(windowsParts(command)))).size).toBe(1)
     const expected = [
@@ -353,7 +353,7 @@ describe('Windows pre-Node commands', () => {
     expect(target.node?.path.toLowerCase()).toBe(process.execPath.toLowerCase())
     expect(await probe({ PATH: withoutNode })).not.toHaveProperty('node')
     // Node exits with a failure before it evaluates anything when a preloaded module is missing.
-    const failing = await probe({ PATH: withNode, NODE_OPTIONS: '--require ./dsh-absent-preload.cjs' })
+    const failing = await probe({ PATH: withNode, NODE_OPTIONS: '--require ./kmv-absent-preload.cjs' })
     expect(failing).toMatchObject({ platform: 'win32' })
     expect(failing).not.toHaveProperty('node')
   })
@@ -378,7 +378,7 @@ describe('Windows pre-Node commands', () => {
 
   it.skipIf(process.platform !== 'win32')('uploads raw executable bytes and verifies the Windows cache receipt', async () => {
     const root = await temporaryProfile()
-    const home = join(root, 'Unicode 用户 profile')
+    const home = join(root, 'Unicode USER profile')
     await mkdir(home)
     const env = { ...process.env, USERPROFILE: home }
     const run = (op: RuntimeOperation, input?: Buffer) => {
@@ -391,7 +391,7 @@ describe('Windows pre-Node commands', () => {
     const digest = hash(bytes)
     const install = { ...options, version: process.versions.node, maxBytes: bytes.length, digest, acquisition: upload }
     const exe = success(run(install, bytes)).trim()
-    expect(exe).toBe(join(home, '.cache', 'dsh', 'daemon', 'node', key, 'node.exe'))
+    expect(exe).toBe(join(home, '.cache', 'kmv', 'daemon', 'node', key, 'node.exe'))
     expect(hash(await readFile(exe))).toBe(digest)
     expect(success(run({ ...cache, digest })).trim()).toBe(exe)
     const corrupted = Buffer.from('corrupted Windows executable')

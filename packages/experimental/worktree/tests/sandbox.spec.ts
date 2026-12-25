@@ -1,11 +1,11 @@
 import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
+import { Context } from '@komova/cordis'
+import { SandboxUnavailableError } from '@komova/kmv-sandbox'
+import LocalSandbox from '@komova/kmv-sandbox-local'
 import { runCommand } from '../src/process.ts'
-import { announcedAgent, filterCommand, git, harness, repository, testAgent } from './harness.ts'
+import { announcedAgent, filterCommand, git, komova, repository, testAgent } from './komova.ts'
 
 let ctx: Context | undefined
 let root: string | undefined
@@ -39,7 +39,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     root = await repository(process.cwd())
     const pool = join(root, '.agents', 'worktrees')
     await mkdir(pool, { recursive: true })
-    ctx = await harness(root, {}, 'read-only')
+    ctx = await komova(root, {}, 'read-only')
     const agent = await testAgent(ctx, root)
     const confine = vi.spyOn(ctx.sandbox, 'confine')
     await expect(ctx.worktrees.create(agent, { name: 'denied' })).rejects.toThrow(/permission denied|operation not permitted|read-only file system/i)
@@ -58,7 +58,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     const { command, marker } = await filterCommand(root)
     await git(root, 'config', 'filter.configured.smudge', command)
     await git(root, 'config', 'filter.configured.required', 'true')
-    ctx = await harness(root, {}, 'workspace-write')
+    ctx = await komova(root, {}, 'workspace-write')
     const agent = await testAgent(ctx, root)
     const confine = vi.spyOn(ctx.sandbox, 'confine')
     const created = await ctx.worktrees.create(agent, { name: 'allowed' })
@@ -80,7 +80,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     const checkout = join(root, '.agents', 'worktrees', 'existing')
     await git(root, 'worktree', 'add', '-b', 'existing', checkout)
     const before = await git(root, 'worktree', 'list', '--porcelain')
-    ctx = await harness(root, {}, 'read-only')
+    ctx = await komova(root, {}, 'read-only')
     const agent = await testAgent(ctx, root)
     const confine = vi.spyOn(ctx.sandbox, 'confine')
 
@@ -98,7 +98,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
     const administration = join(root, '.git')
     const linked = join(root, 'linked')
     await git(root, 'worktree', 'add', '-b', 'linked', linked)
-    ctx = await harness(linked, {}, 'workspace-write')
+    ctx = await komova(linked, {}, 'workspace-write')
     const agent = await announcedAgent(ctx, linked)
     expect(ctx.sandboxPolicy.resolve({ session: agent.session }).additionalWritableRoots).toEqual([administration])
     const created = await ctx.worktrees.create(agent, { name: 'shared-admin' })
@@ -122,7 +122,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
 
   it('commits inside the worktree the Session created, and holds no grant after leaving it', async () => {
     root = await repository(process.cwd())
-    ctx = await harness(root, {}, 'workspace-write')
+    ctx = await komova(root, {}, 'workspace-write')
     const agent = await announcedAgent(ctx, root)
     expect(ctx.sandboxPolicy.resolve({ session: agent.session }).additionalWritableRoots).toBeUndefined()
     const created = await ctx.worktrees.create(agent, { name: 'committing' })
@@ -143,7 +143,7 @@ describe.skipIf(!sandboxUsable)('worktree standing sandbox policy', () => {
 
   it('restores a removed worktree under the source checkout boundary while the Session root is the removed directory', async () => {
     root = await repository(process.cwd())
-    ctx = await harness(root, {}, 'workspace-write')
+    ctx = await komova(root, {}, 'workspace-write')
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'restored' })
     expect(ctx.workingDirectory.get(agent.session)).toBe(created.path)

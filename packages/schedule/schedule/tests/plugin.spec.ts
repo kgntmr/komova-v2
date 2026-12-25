@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { agentFor, boundTask, gatedScheduleBackend, harness, recordOf, seededTask, seedTasks } from './harness.ts'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import { agentFor, boundTask, gatedScheduleBackend, komova, recordOf, seededTask, seedTasks } from './komova.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import { scheduleDomain } from '../src/storage.ts'
 import { createRRuleScheduleRecord } from '../src/domain.ts'
 import type { ScheduleCatalogEntry, ScheduleId } from '../src/types.ts'
 import { createAfterScheduleRecord, createAtScheduleRecord, createEveryScheduleRecord } from '../src/domain.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
 const NOW = '2026-09-16T00:00:00.000Z'
-const tests: Awaited<ReturnType<typeof harness>>[] = []
+const tests: Awaited<ReturnType<typeof komova>>[] = []
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(NOW)) })
 afterEach(async () => {
   await Promise.all(tests.splice(0).map(test => test.ctx.fiber.dispose()))
   vi.useRealTimers()
 })
-async function setup() { const test = await harness(); tests.push(test); return test }
+async function setup() { const test = await komova(); tests.push(test); return test }
 /** Stored value of a task that the shared management API created at the test clock and never delivered. */
 function createdValue(sessionId: SessionId, rule: ScheduleCatalogEntry) {
   return {
@@ -32,7 +32,7 @@ function storedValue(pool: MemoryMediaPool, id: string) {
 
 describe('shared Schedule management', () => {
   it('validates unloaded targets and refuses new destinations without a creation provider', async () => {
-    const test = await harness({ sessionController: false })
+    const test = await komova({ sessionController: false })
     tests.push(test)
     const request = { title: 'Independent', prompt: 'Check later', timing: { kind: 'after', after_seconds: 60 } } as const
     test.stat.mockResolvedValueOnce(undefined)
@@ -48,7 +48,7 @@ describe('shared Schedule management', () => {
   })
 
   it('delivers overdue tasks when the Web controller mounts and remounts', async () => {
-    const test = await harness({ sessionController: false })
+    const test = await komova({ sessionController: false })
     tests.push(test)
     const agent = await agentFor(test.ctx)
     await registerTestAgent(test.ctx, agent)
@@ -80,7 +80,7 @@ describe('shared Schedule management', () => {
   })
 
   it('does not resume delivery after Schedule unload when the Web controller arrives', async () => {
-    const test = await harness({ sessionController: false })
+    const test = await komova({ sessionController: false })
     tests.push(test)
     const agent = await agentFor(test.ctx)
     await registerTestAgent(test.ctx, agent)
@@ -181,7 +181,7 @@ describe('shared Schedule management', () => {
         await release.promise
       },
     })
-    const test = await harness({ pool, backend })
+    const test = await komova({ pool, backend })
     tests.push(test)
     const { ctx, service } = test
     const sessionId = brandString<SessionId>('stop-while-creating')
@@ -213,7 +213,7 @@ describe('shared Schedule management', () => {
         throw new Error('injected batch failure')
       },
     })
-    const test = await harness({ pool, backend })
+    const test = await komova({ pool, backend })
     tests.push(test)
     const { ctx, service } = test
     const sessionId = brandString<SessionId>('stop-partial')
@@ -242,7 +242,7 @@ describe('shared Schedule management', () => {
         throw undefined
       },
     })
-    const test = await harness({ pool, backend })
+    const test = await komova({ pool, backend })
     tests.push(test)
     const { ctx, service } = test
     const sessionId = brandString<SessionId>('stop-undefinable')
@@ -268,7 +268,7 @@ describe('shared Schedule management', () => {
         if (table === 'tasks') batches.push([...keys])
       },
     })
-    const test = await harness({ pool, backend })
+    const test = await komova({ pool, backend })
     tests.push(test)
     const { ctx, service } = test
     const sessionId = brandString<SessionId>('stop-one-batch')
@@ -292,7 +292,7 @@ describe('shared Schedule management', () => {
     const rrule = createRRuleScheduleRecord(
       brandString<ScheduleId>('schedule-0'), 'Standalone', 'Standalone', 'DTSTART:20260916T000100Z\nRRULE:FREQ=DAILY', Date.now(),
     )
-    const test = await harness({ beforeService: (_ctx, facility) => seedTasks(facility, [
+    const test = await komova({ beforeService: (_ctx, facility) => seedTasks(facility, [
       boundTask(firstSession, recurring), boundTask(secondSession, delayed), boundTask(secondSession, absolute),
       seededTask(rrule, { kind: 'session', sessionId: firstSession }),
     ]) })
@@ -442,7 +442,7 @@ describe('retained Schedule delivery', () => {
     }])
     expect((await first.service.list({ active: true })).items).toEqual([])
     await first.ctx.fiber.dispose()
-    const second = await harness({ pool: first.pool }); tests.push(second)
+    const second = await komova({ pool: first.pool }); tests.push(second)
     await vi.advanceTimersByTimeAsync(86_400_000)
     expect(await second.service.catalog())
       .toEqual(catalog.map(({ deliveryFloorEndsAt: _floor, executionActive: _execution, ...entry }) => entry))
@@ -456,7 +456,7 @@ describe('retained Schedule delivery', () => {
     expect(await second.service.history({ id: record.id, limit: 100 }))
       .toEqual({ id: record.id, code: 'schedule_not_found' })
     await second.ctx.fiber.dispose()
-    const third = await harness({ pool: first.pool }); tests.push(third)
+    const third = await komova({ pool: first.pool }); tests.push(third)
     expect(await third.service.catalog()).toEqual([])
     expect((await third.service.list({ active: true })).items).toEqual([])
     expect(await third.service.history({ id: record.id, limit: 100 }))
@@ -492,7 +492,7 @@ describe('Schedule activation and shutdown', () => {
   it('reads pre-existing bindings and retains delivery receipts for one-shot and recurring tasks', async () => {
     const sessionId = brandString<SessionId>('restored')
     const pending = createAfterScheduleRecord(brandString<ScheduleId>('persisted'), 'Restored', 1, Date.now(), 'Restored')
-    const test = await harness({ beforeService: (_ctx, facility) => seedTasks(facility, [boundTask(sessionId, pending)]) })
+    const test = await komova({ beforeService: (_ctx, facility) => seedTasks(facility, [boundTask(sessionId, pending)]) })
     tests.push(test)
     const agent = await agentFor(test.ctx, 'restored')
     const followup = vi.spyOn(agent, 'followup')
@@ -522,7 +522,7 @@ describe('Schedule activation and shutdown', () => {
   it('rejects a persisted task whose table key disagrees with its record identity', async () => {
     let cleanup: (() => Promise<void>) | undefined
     try {
-      await expect(harness({ beforeService: async (ctx, facility) => {
+      await expect(komova({ beforeService: async (ctx, facility) => {
         cleanup = () => ctx.fiber.dispose()
         const domain = await facility.open(scheduleDomain)
         const record = createAfterScheduleRecord(brandString<ScheduleId>('actual'), 'Mismatch', 60, Date.now(), 'Mismatch')
@@ -538,7 +538,7 @@ describe('Schedule activation and shutdown', () => {
     let cleanup: (() => Promise<void>) | undefined
     let warning: MockInstance | undefined
     try {
-      await expect(harness({ beforeService: async (ctx, facility) => {
+      await expect(komova({ beforeService: async (ctx, facility) => {
         cleanup = () => ctx.fiber.dispose()
         const domain = await facility.open(scheduleDomain)
         const record = createAfterScheduleRecord(brandString<ScheduleId>('actual'), 'Mismatch', 60, Date.now(), 'Mismatch')
@@ -568,7 +568,7 @@ describe('Schedule activation and shutdown', () => {
   })
 
   it('registers no tools for existing roots or their owned children', async () => {
-    const test = await harness({ beforeService: async (ctx) => {
+    const test = await komova({ beforeService: async (ctx) => {
       const parent = await agentFor(ctx, 'existing-root')
       ctx.effect(() => ctx.agents.enter(parent))
     } })

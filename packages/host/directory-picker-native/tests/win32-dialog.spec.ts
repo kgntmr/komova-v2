@@ -19,13 +19,13 @@ class FakeWorker extends EventEmitter implements Win32DialogWorkerLike {
   }
 }
 
-interface Harness {
+interface Komova {
   worker: FakeWorker
   internals: Win32DialogInternals
   close: ReturnType<typeof vi.fn>
 }
 
-function harness(overrides: Partial<Win32DialogInternals> = {}): Harness {
+function komova(overrides: Partial<Win32DialogInternals> = {}): Komova {
   const worker = new FakeWorker()
   const close = vi.fn(async () => undefined)
   return {
@@ -66,38 +66,38 @@ const opensRealDialog = process.platform === 'win32' && spawnSync('powershell.ex
 
 describe('pickWin32Directory', () => {
   it('resolves the selected path and the cancellation null', async () => {
-    const first = harness()
+    const first = komova()
     const picked = pickWin32Directory(live(), first.internals)
     first.worker.post({ kind: 'showing', threadId: 7 })
     first.worker.post({ kind: 'done', path: 'C:\\picked' })
     await expect(picked).resolves.toBe('C:\\picked')
     expect(first.close).not.toHaveBeenCalled()
 
-    const second = harness()
+    const second = komova()
     const cancelled = pickWin32Directory(live(), second.internals)
     second.worker.post({ kind: 'done', path: null })
     await expect(cancelled).resolves.toBeNull()
   })
 
   it('rejects on a reported dialog failure, a worker crash, and a silent exit', async () => {
-    const reported = harness()
+    const reported = komova()
     const failing = pickWin32Directory(live(), reported.internals)
     reported.worker.post({ kind: 'error', message: 'CoCreateInstance failed' })
     await expect(failing).rejects.toThrow('win32 folder dialog failed: CoCreateInstance failed')
 
-    const crashed = harness()
+    const crashed = komova()
     const crashing = pickWin32Directory(live(), crashed.internals)
     crashed.worker.emit('error', new Error('worker blew up'))
     await expect(crashing).rejects.toThrow('worker blew up')
 
-    const silent = harness()
+    const silent = komova()
     const exiting = pickWin32Directory(live(), silent.internals)
     silent.worker.emit('exit', 0)
     await expect(exiting).rejects.toThrow('exited before reporting a result')
   })
 
   it('settles once: a late exit after the result is inert', async () => {
-    const { worker, internals } = harness()
+    const { worker, internals } = komova()
     const picked = pickWin32Directory(live(), internals)
     worker.post({ kind: 'done', path: 'C:\\once' })
     worker.emit('exit', 0)
@@ -114,7 +114,7 @@ describe('pickWin32Directory', () => {
   })
 
   it('services an abort by closing the dialog thread windows until the worker reports', async () => {
-    const { worker, internals, close } = harness()
+    const { worker, internals, close } = komova()
     const controller = new AbortController()
     // Attach the expectation BEFORE driving the race: on a fast host the
     // close budget can exhaust (and reject) between waitFor ticks, and a
@@ -131,7 +131,7 @@ describe('pickWin32Directory', () => {
 
   it('starts the close service on the showing notice when the abort came first', async () => {
     const closeFailures = vi.fn(async () => { throw new Error('window not there yet') })
-    const { worker, internals } = harness({ closeThreadWindows: closeFailures })
+    const { worker, internals } = komova({ closeThreadWindows: closeFailures })
     const controller = new AbortController()
     // Attached before the race for the same unhandled-rejection reason above.
     const picked = expect(pickWin32Directory(controller.signal, internals)).rejects.toThrow('native directory picker aborted')
@@ -148,7 +148,7 @@ describe('pickWin32Directory', () => {
   it('kills a worker that never reports showing after an abort', async () => {
     // The budget runs without a thread id (nothing to WM_CLOSE yet), so a
     // worker hung before `showing` cannot dangle the pick.
-    const { worker, internals, close } = harness()
+    const { worker, internals, close } = komova()
     const controller = new AbortController()
     const picked = expect(pickWin32Directory(controller.signal, internals)).rejects.toThrow('dialog unresponsive; worker killed')
     controller.abort()
@@ -158,7 +158,7 @@ describe('pickWin32Directory', () => {
   })
 
   it('kills an unresponsive worker after the close budget', async () => {
-    const { worker, internals, close } = harness()
+    const { worker, internals, close } = komova()
     const controller = new AbortController()
     const picked = pickWin32Directory(controller.signal, internals)
     worker.post({ kind: 'showing', threadId: 5 })

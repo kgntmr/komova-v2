@@ -1,19 +1,19 @@
 /** Source-safe lifecycle for the optional read-aloud Remote and browser UI. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-read-aloud/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-chat/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-settings-account/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-read-aloud/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import { ReadAloudAction, type ReadAloudActionInjected } from './ReadAloudAction.tsx'
 import { ReadAloudNotice, type ReadAloudNoticeInjected } from './ReadAloudNotice.tsx'
 import { ReadAloudSettings, type ReadAloudSettingsInjected } from './ReadAloudSettings.tsx'
-import { en, ja, es, fr, de, ru, pt, NS, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { createPcmPlayer } from './player.ts'
 import { Reader } from './reader.ts'
 import { observeStatus } from './status.ts'
@@ -21,10 +21,10 @@ import { observeStatus } from './status.ts'
 export const inject = ['remote', 'slots', 'locale']
 
 /** Package whose bundle details carry the read-aloud section. */
-const BUNDLE = '@deepseek-ai/dsh-read-aloud-bundle'
+const BUNDLE = '@komova/kmv-read-aloud-bundle'
 
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register(NS, { en }))
   const status = observeStatus(ctx)
   ctx.effect(() => status.dispose)
   const reader = new Reader({

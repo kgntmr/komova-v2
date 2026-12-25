@@ -1,6 +1,6 @@
 /**
  * End-to-end probe of the ACL write-restriction sandbox, using the same
- * probes as the POC verification harness: the confined child must be able to
+ * probes as the POC verification komova: the confined child must be able to
  * write into the granted target and temp directories, must be DENIED writing
  * anywhere else, and (documented boundary) may still READ outside — the
  * WRITE_RESTRICTED token intersects write accesses only.
@@ -40,10 +40,10 @@ describe.skipIf(!isWin32 || !pwshAvailable())('AclSandbox write restriction', ()
   let sandbox: AclSandbox
 
   beforeAll(async () => {
-    scratchRoot = mkdtempSync(join(tmpdir(), 'dsh-acl-sandbox-'))
+    scratchRoot = mkdtempSync(join(tmpdir(), 'kmv-acl-sandbox-'))
     writableDir = join(scratchRoot, 'writable')
     mkdirSync(writableDir)
-    isolatedTemp = mkdtempSync(join(tmpdir(), 'dsh-acl-sandbox-temp-'))
+    isolatedTemp = mkdtempSync(join(tmpdir(), 'kmv-acl-sandbox-temp-'))
     secretFile = join(scratchRoot, 'secret.txt')
     writeFileSync(secretFile, 'top secret - must stay readable to prove the read boundary')
     escapeFile = join(scratchRoot, 'escaped.txt')

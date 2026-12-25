@@ -2,43 +2,43 @@
  * Types for the TypeScript SDK client: launch options, notification shapes,
  * and owned activity results.
  *
- * @module @deepseek-ai/dsh-sdk-client/types
+ * @module @komova/kmv-sdk-client/types
  */
 
-import type { ContentBlock, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { SdkPromptContentBlock, SdkUserQuestionResult, SdkUserQuestionRequest } from '@deepseek-ai/dsh-sdk-protocol'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { ContentBlock, ReasoningEffortId } from '@komova/kmv-llm'
+import type { SdkPromptContentBlock, SdkUserQuestionResult, SdkUserQuestionRequest } from '@komova/kmv-sdk-protocol'
+import type { SessionEvent } from '@komova/kmv-session'
 
 /** One server-to-client notification as received off the wire. */
-export interface HarnessNotification {
+export interface KomovaNotification {
   /** The JSON-RPC notification method name. */
   method: string
-  /** The raw params object; see `HarnessSdkNotificationMap` for the shapes per method. */
+  /** The raw params object; see `KomovaSdkNotificationMap` for the shapes per method. */
   params: Record<string, unknown>
 }
 
 /** Predicate deciding whether a subscription receives a notification. */
-export type NotificationFilter = (notification: HarnessNotification) => boolean
+export type NotificationFilter = (notification: KomovaNotification) => boolean
 
-/** Launch and timeout options for {@link HarnessClient}. */
-export interface HarnessClientOptions {
+/** Launch and timeout options for {@link KomovaClient}. */
+export interface KomovaClientOptions {
   /** Answer or dismiss runtime questions; observe the signal to release host work on runtime cancellation. */
   onUserQuestion?: (request: SdkUserQuestionRequest, context: { signal: AbortSignal }) => Promise<SdkUserQuestionResult>
-  /** Absolute or caller-relative dsh CLI module; omitted resolves this package's same-version dependency. */
-  dshBin?: string
+  /** Absolute or caller-relative kmv CLI module; omitted resolves this package's same-version dependency. */
+  kmvBin?: string
   /** Named profile serving the SDK protocol (default `sdk`). */
   profile?: string
   /** Ordered per-launch profile patches; relative paths resolve before spawn. */
   patches?: string[]
-  /** Explicit Harness home for this child; relative paths resolve before spawn. */
-  dshHome?: string
-  /** Working directory for the dsh process itself. */
+  /** Explicit Komova home for this child; relative paths resolve before spawn. */
+  kmvHome?: string
+  /** Working directory for the kmv process itself. */
   processCwd?: string
   /**
-   * The complete child environment, read when {@link HarnessClient.start}
+   * The complete child environment, read when {@link KomovaClient.start}
    * spawns. `undefined` reads the parent env at that time; passing an object
    * reads that object at spawn and replaces the parent environment entirely, so callers own
-   * credential policy (see `scrubbedParentEnv` in `@deepseek-ai/dsh-subprocess`
+   * credential policy (see `scrubbedParentEnv` in `@komova/kmv-subprocess`
    * for the shared scrub-then-merge base).
    */
   env?: NodeJS.ProcessEnv
@@ -54,8 +54,8 @@ export interface HarnessClientOptions {
   disposeGraceMs?: number
 }
 
-/** Options for the high-level {@link DeepSeekHarness} wrapper. */
-export interface DeepSeekHarnessOptions extends HarnessClientOptions {
+/** Options for the high-level {@link Komova} wrapper. */
+export interface KomovaOptions extends KomovaClientOptions {
   /** Workspace cwd recorded on every SDK-created session (default: the process cwd, else `process.cwd()`). */
   cwd?: string
   /** Provider route for SDK-created agents (default `deepseek-official`). */
@@ -66,7 +66,7 @@ export interface DeepSeekHarnessOptions extends HarnessClientOptions {
   reasoningEffort?: ReasoningEffortId
   /** Maximum output tokens for each conversation-model request. */
   maxTokens?: number
-  /** Enable server approval requests; install client.onRequest() after client.start() and before harness.start(). */
+  /** Enable server approval requests; install client.onRequest() after client.start() and before komova.start(). */
   approvalRequests?: boolean
 }
 
@@ -81,11 +81,11 @@ export interface RunResult {
   /** Every `session.event` payload for the root session, in wire order. */
   events: SessionEvent[]
   /** Every notification for the root session and discovered descendants, in wire order. */
-  notifications: HarnessNotification[]
+  notifications: KomovaNotification[]
 }
 
 /** Re-exported content-block alias so SDK callers need no extra import. */
 export type { ContentBlock }
 export type { SdkPromptContentBlock }
-export type { SdkEncodedImageBlock } from '@deepseek-ai/dsh-sdk-protocol'
-export type { SdkUserQuestionAnswer, SdkUserQuestionResult, SdkUserQuestionRequest } from '@deepseek-ai/dsh-sdk-protocol'
+export type { SdkEncodedImageBlock } from '@komova/kmv-sdk-protocol'
+export type { SdkUserQuestionAnswer, SdkUserQuestionResult, SdkUserQuestionRequest } from '@komova/kmv-sdk-protocol'

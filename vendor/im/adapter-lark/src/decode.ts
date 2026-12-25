@@ -16,7 +16,7 @@
  *   through `fromMarkdown` instead of being flattened again.
  * - `image` / `file` / `audio` / `media`: resource elements whose `src` is the `satori:` URL
  *   (`satori:<platform>/<selfId>/messages/<mid>/resources/<key>?type=…`), so `bot.getResource` downloads them with the
- *   bot's credentials lazily and dsh-im decides whether to fetch. `media` is a video with its poster and duration.
+ *   bot's credentials lazily and kmv-im decides whether to fetch. `media` is a video with its poster and duration.
  * - `interactive`: the platform delivers a card as the structure it renders (`title` plus paragraphs of `text`, `a`,
  *   `at`, `img`, `note`, `button` and picker elements) unless the caller read it back with
  *   `card_msg_content_type=user_card_content`, which returns the original card JSON. Both are walked in document order
@@ -29,10 +29,10 @@
  *   (`upper_message_id`), so a read fills the element with one line per entry, a nested forward included. A picture
  *   inside a forward is addressed through the container, which is the only message that serves its resources.
  * - `sticker`, `share_chat`, `share_user`, `system`, `deleted` and every type with no element: `<raw
- *   platform="lark" type="…">` carrying the payload in `data` and the readable text the platform gave — `[表情]` for a
- *   sticker (the platform never renders its image), `[已撤回]` for a recalled message, the system template as it came.
+ *   platform="lark" type="…">` carrying the payload in `data` and the readable text the platform gave — `[Sticker]` for a
+ *   sticker (the platform never renders its image), `[Message recalled]` for a recalled message, the system template as it came.
  *
- * Context that is *not* content: `parent_id` becomes `InboundMessage.quote` with only the id, because dsh-im
+ * Context that is *not* content: `parent_id` becomes `InboundMessage.quote` with only the id, because kmv-im
  * decides whether the quoted message is worth reading; threaded messages resolve directly to a first-class child
  * thread `ChatRef` (`createThreadChat(parent, rootId)`), maintaining a strict 1-message = 1-chat invariant; the
  * mentions become `mentions.{self,all,users}`; and `referrer` is the {@link LarkReferrer} of {@link ./api/events.ts}.
@@ -41,14 +41,14 @@
  * the recall's message id for a recall and the event id for a reaction. The outer event id stays available as
  * `referrer.event_id`.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/decode
+ * @module @komova/cordis-plugin-im-adapter-lark/decode
  */
 
 import {
   createThreadChat, parentChatOf, toText, type ChatRef, type InboundMessage, type Session, type UserRef,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import { fromMarkdown } from '@deepseek-ai/cordis-plugin-im-markdown'
-import { h, isBlock, isInline, normalize, type Element } from '@deepseek-ai/satori-element'
+} from '@komova/cordis-plugin-im-core'
+import { fromMarkdown } from '@komova/cordis-plugin-im-markdown'
+import { h, isBlock, isInline, normalize, type Element } from '@komova/satori-element'
 import {
   type LarkChatKind, type LarkMessageReceivedEvent, type LarkRawEvent, type LarkReferrer, arrayOf, isDict, nonEmpty,
 } from './api/events.ts'
@@ -373,10 +373,10 @@ function contentNodes(bot: LarkBot, input: ContentInput): Element[] {
 /**
  * A merged forward: the container's identity, then one line per entry the read carried, nested forwards included.
  *
- * An event carries no entry, so the element stands as the reference alone and dsh-im shows a placeholder. A platform
+ * An event carries no entry, so the element stands as the reference alone and kmv-im shows a placeholder. A platform
  * read answers with the whole tree: the container, its entries, and — for a forward of a forward — the entries of the
  * inner container as well, every message naming its parent in `upper_message_id` and appearing once per place it sits.
- * The tree is therefore read in the platform's own order, and a nested container becomes a `[合并转发 #id]` line of its
+ * The tree is therefore read in the platform's own order, and a nested container becomes a `[forwarded messages #id]` line of its
  * own with the entries that follow it indented under it.
  *
  * The media of an entry is addressed by the container, never by the entry own id: the platform serves
@@ -404,7 +404,7 @@ function forwardNode(bot: LarkBot, input: ContentInput): Element<'forward'> {
     const indent = '  '.repeat(Math.min(depth - 1, FORWARD_INDENT_LIMIT))
     const type = nonEmpty(entry.msg_type) ?? 'unknown'
     if (type === 'merge_forward') {
-      children.push(h.text(`${indent}[合并转发 #${id ?? ''}]`))
+      children.push(h.text(`${indent}[forwarded messages #${id ?? ''}]`))
       continue
     }
     const sender = decodeUser(entry.sender)
@@ -758,27 +758,27 @@ function interactiveNodes(bot: LarkBot, input: ContentInput): Element[] {
     const src = bot.getCardImageUrl(image.key)
     pushLine([image.alt === undefined ? h('img', { src }) : h('img', { src, alt: image.alt })])
   }
-  if (!children.length) children.push(h.text('[卡片消息]'))
+  if (!children.length) children.push(h.text('[Card message]'))
   return [h('raw', { platform: 'lark', type: 'interactive', data: card }, ...children)]
 }
 
-/** Readable label of a message kind with no element (`[位置]`, `[投票]` …). */
+/** Readable label of a message kind with no element (`[Location]`, `[Poll]` …). */
 const MESSAGE_LABELS: Readonly<Record<string, string>> = {
-  sticker: '[表情]',
-  share_chat: '[群名片]',
-  share_user: '[个人名片]',
-  system: '[系统消息]',
-  deleted: '[消息已撤回]',
-  location: '[位置]',
-  todo: '[任务]',
-  vote: '[投票]',
-  hongbao: '[红包]',
-  video_chat: '[视频通话]',
-  share_calendar_event: '[日程]',
-  calendar: '[日程]',
-  general_calendar: '[日程]',
-  folder: '[文件夹]',
-  text: '[空消息]',
+  sticker: '[Sticker]',
+  share_chat: '[Group card]',
+  share_user: '[Contact card]',
+  system: '[System message]',
+  deleted: '[Message recalled]',
+  location: '[Location]',
+  todo: '[Task]',
+  vote: '[Poll]',
+  hongbao: '[Red packet]',
+  video_chat: '[Video call]',
+  share_calendar_event: '[Calendar event]',
+  calendar: '[Calendar event]',
+  general_calendar: '[Calendar event]',
+  folder: '[Folder]',
+  text: '[Empty message]',
 }
 
 /**

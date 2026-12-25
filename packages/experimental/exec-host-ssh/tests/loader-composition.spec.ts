@@ -8,27 +8,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { format } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import {  } from '@deepseek-ai/dsh-exec-host'
-import { daemonSourceHook } from '@deepseek-ai/dsh-exec-host-local/src/launch.ts'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import {  } from '@komova/kmv-exec-host'
+import { daemonSourceHook } from '@komova/kmv-exec-host-local/src/launch.ts'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import ExecHostRegistry from '@komova/kmv-exec-host'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
 import * as SshTransport from '../src/index.ts'
 import { SshHostKeyUntrustedError } from '../src/index.ts'
 import { shellQuote } from '../src/openssh.ts'
 import * as Bootstrap from '../src/bootstrap/daemon.ts'
-import type { BootstrapRelease } from '@deepseek-ai/dsh-exec-host/bootstrap-releases'
+import type { BootstrapRelease } from '@komova/kmv-exec-host/bootstrap-releases'
 import { destinationPath } from './fixtures/destination-path.ts'
 import { gzipTar, integrityOf, ripgrepRelease, serve } from './fixtures/tarball.ts'
 
 /** The pinned release these tests install from; it has no build until a test adds one for this host. */
 const ripgrep = vi.hoisted(() => ({ name: 'ripgrep' as const, version: '9.9.9-test', builds: [] as BootstrapRelease<'ripgrep'>['builds'] }))
-vi.mock('@deepseek-ai/dsh-exec-host/bootstrap-releases', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-exec-host/bootstrap-releases')>()
+vi.mock('@komova/kmv-exec-host/bootstrap-releases', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@komova/kmv-exec-host/bootstrap-releases')>()
   return { ...actual, BOOTSTRAP_RELEASES: [actual.BOOTSTRAP_RELEASES[0], ripgrep] }
 })
 /** Make `build` the pinned release's only build, for this host's target. */
@@ -43,7 +43,7 @@ const sourceEntry = fileURLToPath(new URL('../../exec-host/src/daemon-entry.ts',
 const metadata = { version: '1.0.0-test-source', protocol: { major: 1, minor: 0 }, capabilities: [], node: '^24.22.3 || >=26.13.1' }
 // A source daemon imports the tsx hook first, so its workspace imports resolve to `src/` without a built `lib/`.
 const hook = daemonSourceHook(sourceEntry)
-const source = `// dsh-exec-host-daemon ${JSON.stringify(metadata)}\n`
+const source = `// kmv-exec-host-daemon ${JSON.stringify(metadata)}\n`
   + `${hook === undefined ? '' : `await import(${JSON.stringify(hook)})\n`}await import(${JSON.stringify(pathToFileURL(sourceEntry).href)})\n`
 const bundle = { source, ...metadata, digest: createHash('sha256').update(source).digest('hex') }
 beforeEach(() => { vi.spyOn(Bootstrap, 'loadDaemon').mockResolvedValue(bundle) })
@@ -75,18 +75,18 @@ interface Setup {
 }
 
 async function boot(setup: Setup = {}): Promise<{ ctx: Context; knownHosts: string; statePath: string }> {
-  root ??= await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+  root ??= await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
   const statePath = join(root, 'state.json')
   const userKnownHosts = join(root, 'user_known_hosts')
-  const knownHosts = join(root, 'dsh', 'known_hosts')
+  const knownHosts = join(root, 'kmv', 'known_hosts')
   await writeFile(statePath, JSON.stringify({ hostname: 'box.example', port: '22', userKnownHosts, keyType: 'ssh-ed25519', keyBase64, ...setup.state }))
   if (setup.userKnownHosts !== undefined) await writeFile(userKnownHosts, setup.userKnownHosts)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-exec-host', ExecHostRegistry],
-    ['@deepseek-ai/dsh-exec-host-ssh', SshTransport],
+    ['@komova/kmv-subprocess-local', LocalSubprocessRuntime],
+    ['@komova/kmv-sandbox-local', LocalSandbox],
+    ['@komova/kmv-sandbox-policy', SandboxPolicyService],
+    ['@komova/kmv-exec-host', ExecHostRegistry],
+    ['@komova/kmv-exec-host-ssh', SshTransport],
   ])
   let ssh = [node, fake, 'ssh', statePath]
   if (setup.nativeCopy === true) {
@@ -102,8 +102,8 @@ async function boot(setup: Setup = {}): Promise<{ ctx: Context; knownHosts: stri
   }
   const lines = [...modules.keys()].flatMap(name => [
     `- name: 'cordis:${name}'`,
-    ...name === '@deepseek-ai/dsh-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
-    ...name === '@deepseek-ai/dsh-exec-host-ssh' ? ['  config:', `    ${JSON.stringify(transport)}`] : [],
+    ...name === '@komova/kmv-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
+    ...name === '@komova/kmv-exec-host-ssh' ? ['  config:', `    ${JSON.stringify(transport)}`] : [],
   ])
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, lines.join('\n') + '\n')
@@ -128,12 +128,12 @@ it('rejects a POSIX daemonPath after detecting a native Windows target', async (
 })
 
 it('rejects a Windows daemonPath after detecting a POSIX target', async () => {
-  const { ctx } = await boot({ config: { hostKeys: [fingerprint], daemonPath: 'C:\\dsh\\daemon.js' } })
+  const { ctx } = await boot({ config: { hostKeys: [fingerprint], daemonPath: 'C:\\kmv\\daemon.js' } })
   await expect(daemonPid(ctx)).rejects.toThrow('daemonPath must be an absolute path on box')
 })
 
 it.skipIf(process.platform === 'win32')('boots the daemon from a managed runtime copied from a YAML-configured local file', async () => {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
   root = directory
   const executable = join(directory, 'offline node')
   const log = join(directory, 'installed-executable.txt')
@@ -145,12 +145,12 @@ it.skipIf(process.platform === 'win32')('boots the daemon from a managed runtime
   expect(await daemonPid(ctx)).toMatch(/^\d+$/)
   const paths = (await readFile(log, 'utf8')).trim().split('\n')
   const installed = paths.at(-1)!
-  expect(installed).toMatch(/\/\.cache\/dsh\/daemon\/node\/[^/]+\/node$/)
+  expect(installed).toMatch(/\/\.cache\/kmv\/daemon\/node\/[^/]+\/node$/)
   expect(await readFile(installed)).toEqual(await readFile(executable))
 })
 
 it.skipIf(process.platform === 'win32')('bootstraps Node and pinned ripgrep offline from the same YAML configuration', async () => {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
   root = directory
   const nodeFile = join(directory, 'offline node')
   const rgFile = join(directory, 'offline rg')
@@ -178,7 +178,7 @@ it.skipIf(process.platform === 'win32')('bootstraps Node and pinned ripgrep offl
 })
 
 it.skipIf(process.platform === 'win32')('starts the daemon with the Node and rg on the destination PATH, installing neither', async () => {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
   root = directory
   const bin = join(directory, "destination's own bin")
   const started = join(directory, 'started-node.txt')
@@ -208,14 +208,14 @@ it.skipIf(process.platform === 'win32')('starts the daemon with the Node and rg 
     .toEqual({ ripgrep: join(bin, 'rg'), version: 'ripgrep 14.1.0 of the destination\n' })
   // The version lookup, the daemon probe, its installation and the daemon itself all start the destination's Node.
   expect(new Set((await readFile(started, 'utf8')).trim().split('\n'))).toEqual(new Set([join(bin, 'node')]))
-  expect(existsSync(join(directory, '.cache', 'dsh', 'daemon', 'node'))).toBe(false)
+  expect(existsSync(join(directory, '.cache', 'kmv', 'daemon', 'node'))).toBe(false)
   expect(await readdir(join(directory, "remote directory's"))).toEqual(['daemon.mjs'])
   expect(downloads).toBe(0)
 })
 
 describe.skipIf(process.platform === 'win32')('native SSH file copies through Loader', () => {
   it('uploads and downloads literal paths through the alias and its strict SSH configuration without starting the daemon', async () => {
-    const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+    const directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
     root = directory
     const configFile = join(directory, 'ssh config')
     const { ctx, knownHosts, statePath } = await boot({
@@ -256,7 +256,7 @@ describe.skipIf(process.platform === 'win32')('native SSH file copies through Lo
   })
 
   it('applies the configured connection timeout to SCP copies', async () => {
-    const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+    const directory = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
     root = directory
     const { ctx, statePath } = await boot({ nativeCopy: true, config: { hostKeys: [fingerprint], connectTimeoutMs: 1500 } })
     const source = join(directory, 'source')
@@ -395,7 +395,7 @@ describe('SSH transport through real Loader composition', () => {
   it('launches a reused compatible daemon from another release using its verified digest', async () => {
     const { ctx } = await boot({ config: { hostKeys: [fingerprint] } })
     const olderMetadata = { ...metadata, version: '0.9.0-test-source' }
-    const olderSource = `// dsh-exec-host-daemon ${JSON.stringify(olderMetadata)}\n`
+    const olderSource = `// kmv-exec-host-daemon ${JSON.stringify(olderMetadata)}\n`
       + `${hook === undefined ? '' : `await import(${JSON.stringify(hook)})\n`}await import(${JSON.stringify(pathToFileURL(sourceEntry).href)})\n`
     const daemonDir = join(root!, "remote directory's")
     const daemonFile = join(daemonDir, 'daemon.mjs')
@@ -435,7 +435,7 @@ describe('SSH transport through real Loader composition', () => {
   })
 
   it('uses keys the user already trusts without fetching, under the alias OpenSSH records and a home-relative file', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+    root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-')))
     vi.stubEnv('HOME', root)
     try {
       const { ctx } = await boot({
@@ -454,10 +454,10 @@ describe('SSH transport through real Loader composition', () => {
     expect(await readFile(knownHosts, 'utf8')).toBe(`[box.example]:2222 ssh-ed25519 ${keyBase64}\n`)
   })
 
-  it('falls back to the destination name and port 22 and records keys in the DSH state directory by default', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-home-')))
+  it('falls back to the destination name and port 22 and records keys in the Komova state directory by default', async () => {
+    root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-rx-ssh-home-')))
     const home = root
-    vi.stubEnv('DSH_HOME', home)
+    vi.stubEnv('KMV_HOME', home)
     try {
       root = undefined
       const { ctx } = await boot({ state: { minimalConfig: true, hostname: 'box' }, config: { hostKeys: [fingerprint], knownHostsFile: undefined } })
@@ -508,7 +508,7 @@ describe('SSH transport through real Loader composition', () => {
     const { ctx } = await boot({ config: { hostKeys: [fingerprint] } })
     const refusal = new SshTransport.SshExecHostError(
       'EXEC_HOST_DAEMON_UPGRADE_REQUIRED',
-      'The execution daemon on box at /remote/daemon.mjs speaks version 1.0.0 protocol 1.0; this Harness speaks version 2.0.0 protocol 2.0.',
+      'The execution daemon on box at /remote/daemon.mjs speaks version 1.0.0 protocol 1.0; this Komova instance speaks version 2.0.0 protocol 2.0.',
     )
     const bootstrap = vi.spyOn(Bootstrap, 'bootstrapDaemon').mockRejectedValueOnce(refusal)
     await expect(daemonPid(ctx)).rejects.toBe(refusal)

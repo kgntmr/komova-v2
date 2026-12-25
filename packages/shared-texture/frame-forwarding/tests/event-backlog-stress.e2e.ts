@@ -14,24 +14,24 @@
  * - `rejected` events number at least one and at most the refusals made;
  * - the shared byte budget returns in full, so a fresh receiver on it still presents a frame.
  *
- * The suite is skipped unless `DSH_FRAME_FORWARDING_STRESS=1`. Further variables:
- * - `DSH_FRAME_FORWARDING_STRESS_CASES`: number of cases, default 40;
- * - `DSH_FRAME_FORWARDING_STRESS_SEED`: base seed, default random; case i uses `(seed + i * 7919) >>> 0`;
- * - `DSH_FRAME_FORWARDING_STRESS_SEEDS`: comma-separated case seeds to replay instead;
- * - `DSH_FRAME_FORWARDING_STRESS_MINUTES`: start no case after this many minutes, default 15.
+ * The suite is skipped unless `KMV_FRAME_FORWARDING_STRESS=1`. Further variables:
+ * - `KMV_FRAME_FORWARDING_STRESS_CASES`: number of cases, default 40;
+ * - `KMV_FRAME_FORWARDING_STRESS_SEED`: base seed, default random; case i uses `(seed + i * 7919) >>> 0`;
+ * - `KMV_FRAME_FORWARDING_STRESS_SEEDS`: comma-separated case seeds to replay instead;
+ * - `KMV_FRAME_FORWARDING_STRESS_MINUTES`: start no case after this many minutes, default 15.
  * Each case logs its seed and parameters when it starts and is named after its seed; replay a failure with
- * `DSH_FRAME_FORWARDING_STRESS_SEEDS=<seed>`.
+ * `KMV_FRAME_FORWARDING_STRESS_SEEDS=<seed>`.
  *
  * Prerequisites match `event-backlog-native.e2e.ts`: build the addon with
- * `pnpm --filter @deepseek-ai/dsh-desktop run build:native`, on Windows from a Visual Studio x64 developer
+ * `pnpm --filter @komova/kmv-desktop run build:native`, on Windows from a Visual Studio x64 developer
  * environment (vcvarsall); on macOS the Xcode command line tools provide clang++.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { FrameForwardingBudget, FrameForwardingReceiver } from '../src/host/native.ts'
 import {
-  blockFor, corruptTx, createChannel, killProducers, nativeSupported, ofConnection, pendingLimitText, sequence, setupHarness,
-  startProducer, summarize, teardownHarness, within, type Channel, type ChannelOptions, type Event, type Harness, type Producer,
-} from './backlog-harness.ts'
+  blockFor, corruptTx, createChannel, killProducers, nativeSupported, ofConnection, pendingLimitText, sequence, setupKomova,
+  startProducer, summarize, teardownKomova, within, type Channel, type ChannelOptions, type Event, type Komova, type Producer,
+} from './backlog-komova.ts'
 
 function integer(name: string, fallback: number): number {
   const raw = process.env[name]
@@ -41,18 +41,18 @@ function integer(name: string, fallback: number): number {
   return value
 }
 
-const enabled = process.env.DSH_FRAME_FORWARDING_STRESS === '1'
-const baseSeed = enabled ? integer('DSH_FRAME_FORWARDING_STRESS_SEED', Math.floor(Math.random() * 2 ** 31)) : 0
-const replay = process.env.DSH_FRAME_FORWARDING_STRESS_SEEDS?.split(',').map(seed => seed.trim()).filter(Boolean).map((seed) => {
+const enabled = process.env.KMV_FRAME_FORWARDING_STRESS === '1'
+const baseSeed = enabled ? integer('KMV_FRAME_FORWARDING_STRESS_SEED', Math.floor(Math.random() * 2 ** 31)) : 0
+const replay = process.env.KMV_FRAME_FORWARDING_STRESS_SEEDS?.split(',').map(seed => seed.trim()).filter(Boolean).map((seed) => {
   const value = Number(seed)
-  if (!Number.isSafeInteger(value) || value < 0) throw new Error(`DSH_FRAME_FORWARDING_STRESS_SEEDS has an invalid seed ${JSON.stringify(seed)}`)
+  if (!Number.isSafeInteger(value) || value < 0) throw new Error(`KMV_FRAME_FORWARDING_STRESS_SEEDS has an invalid seed ${JSON.stringify(seed)}`)
   return value >>> 0
 })
 // A disabled run keeps one skipped case, since a file without tests fails the run.
 const seeds = enabled
-  ? replay ?? Array.from({ length: integer('DSH_FRAME_FORWARDING_STRESS_CASES', 40) }, (_, index) => (baseSeed + index * 7919) >>> 0)
+  ? replay ?? Array.from({ length: integer('KMV_FRAME_FORWARDING_STRESS_CASES', 40) }, (_, index) => (baseSeed + index * 7919) >>> 0)
   : [0]
-const budgetMs = (enabled ? integer('DSH_FRAME_FORWARDING_STRESS_MINUTES', 15) : 0) * 60_000
+const budgetMs = (enabled ? integer('KMV_FRAME_FORWARDING_STRESS_MINUTES', 15) : 0) * 60_000
 
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0
@@ -117,16 +117,16 @@ const unavailable = (producer: Producer | undefined) => producer?.lines.some(lin
 const admittedOrBusy = (producer: Producer) => producer.line('connected') !== undefined || producer.line('connect-failed')?.startsWith('connect-failed channel-busy') === true
 
 describe.skipIf(!enabled || !nativeSupported)('seeded stress of the receiver pending-event limit', { retry: 0 }, () => {
-  let harness: Harness | undefined
+  let komova: Komova | undefined
   /** The smallest budget with which a receiver of maxFrames 1 still presents a 64x64 frame, so a leak blocks the next. */
   let tightBudget = 0
   let started = 0
   let hung: number | undefined
   const receivers: FrameForwardingReceiver[] = []
   beforeAll(async () => {
-    harness = await setupHarness()
+    komova = await setupKomova()
     for (const bytes of [16384, 32768, 65536, 131072, 262144, 524288, 1048576]) {
-      if ((await framesFlow(harness.bindings.createBudget(bytes), bytes)).ok) { tightBudget = bytes; break }
+      if ((await framesFlow(komova.bindings.createBudget(bytes), bytes)).ok) { tightBudget = bytes; break }
     }
     expect(tightBudget, 'no budget up to 1 MiB presented a frame').toBeGreaterThan(0)
     console.log(`[frame-forwarding stress] base seed ${String(baseSeed)}, ${String(seeds.length)} cases, tight budget ${String(tightBudget)} bytes`)
@@ -134,21 +134,21 @@ describe.skipIf(!enabled || !nativeSupported)('seeded stress of the receiver pen
   }, 300_000)
   afterEach(async () => {
     await Promise.all(receivers.splice(0).map(async receiver => within(receiver.close(), 10_000)))
-    if (harness) await killProducers(harness)
+    if (komova) await killProducers(komova)
   }, 30_000)
-  afterAll(async () => { await teardownHarness(harness) }, 30_000)
+  afterAll(async () => { await teardownKomova(komova) }, 30_000)
 
   function open(hook: Parameters<typeof createChannel>[1], options: ChannelOptions): Channel {
-    const channel = createChannel(harness!, hook, options)
+    const channel = createChannel(komova!, hook, options)
     receivers.push(channel.receiver)
     return channel
   }
 
   /** Whether a fresh receiver on `budget` presents one frame of a new producer. */
   async function framesFlow(budget: FrameForwardingBudget, maxBytes: number): Promise<{ ok: boolean; detail: string }> {
-    const channel = createChannel(harness!, undefined, { maxFrames: 1, maxBytes, budget })
+    const channel = createChannel(komova!, undefined, { maxFrames: 1, maxBytes, budget })
     // A producer that leaves at once loses a frame the receiver has not delivered, so this one holds until asked to exit.
-    const producer = startProducer(harness!, channel.receiver.tx, 'produce', { frames: 1, after: 'hold', 'hold-ms': 8000 })
+    const producer = startProducer(komova!, channel.receiver.tx, 'produce', { frames: 1, after: 'hold', 'hold-ms': 8000 })
     try {
       await channel.waitFor('the frame check frame', events => events.some(event => event.type === 'frame'), 6_000)
       const connected = channel.events.find(event => event.type === 'connected')
@@ -165,7 +165,7 @@ describe.skipIf(!enabled || !nativeSupported)('seeded stress of the receiver pen
   }
 
   async function runCase(p: Params): Promise<{ violations: Violation[]; events: Event[] }> {
-    const h = harness!
+    const h = komova!
     const violations: Violation[] = []
     const add = (kind: string, detail?: unknown) => { violations.push({ kind, detail }) }
     const maxBytes = p.frames > 0 ? tightBudget : 1 << 20
@@ -304,9 +304,9 @@ describe.skipIf(!enabled || !nativeSupported)('seeded stress of the receiver pen
     const outcome = await within(runCase(p), 120_000)
     if (outcome === 'timeout') {
       hung = seed
-      expect.fail(`seed ${String(seed)} did not finish within 120 s; replay with DSH_FRAME_FORWARDING_STRESS_SEEDS=${String(seed)}`)
+      expect.fail(`seed ${String(seed)} did not finish within 120 s; replay with KMV_FRAME_FORWARDING_STRESS_SEEDS=${String(seed)}`)
     }
     expect(outcome.violations, `seed ${String(seed)} ${JSON.stringify(p)}; events: ${summarize(outcome.events)}; `
-      + `replay with DSH_FRAME_FORWARDING_STRESS=1 DSH_FRAME_FORWARDING_STRESS_SEEDS=${String(seed)}`).toEqual([])
+      + `replay with KMV_FRAME_FORWARDING_STRESS=1 KMV_FRAME_FORWARDING_STRESS_SEEDS=${String(seed)}`).toEqual([])
   })
 })

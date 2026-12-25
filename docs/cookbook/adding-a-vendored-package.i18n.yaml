@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-vendored-package.md
 /cookbook-adding-a-vendored-package:
-  en: ecc3018b79931635
-  zh: bb15d8f2d2d754ab
+  en: 2d4d6fe41c1b8dd1
+  zh: 28fc12e2d29d1061
 /cookbook-adding-a-vendored-package/1-copy-the-source-in:
-  en: cd2d6e47371bff4c
-  zh: 594d26ebdf2441b0
+  en: 208ba1522a369bdb
+  zh: 80fb19d40d50b1c1
 /cookbook-adding-a-vendored-package/2-register-it-in-the-root-configs:
   en: 1afe68872476fa7e
   zh: 398558ff77c2032e
@@ -15,5 +15,5 @@
   en: 0756796398be3f54
   zh: 0cf19e3d648180f0
 /cookbook-adding-a-vendored-package/4-verify:
-  en: d73b1b6a5aa6353f
-  zh: 15b3a4241e3b65ff
+  en: b2ba739e32a74b3b
+  zh: 5e7c82de3b352ab6

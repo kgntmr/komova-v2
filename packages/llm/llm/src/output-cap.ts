@@ -27,7 +27,7 @@ const MARGIN_ROOM_SHARE = 4
 /** Smallest output cap a request is lowered to. */
 const MIN_REQUEST_TOKENS = 1_024
 
-/* jscpd:ignore-start -- same heuristic as dsh-token-meter's estimate.ts; that package depends on this one */
+/* jscpd:ignore-start -- same heuristic as kmv-token-meter's estimate.ts; that package depends on this one */
 /** Price content blocks under the fixed density heuristic. */
 function estimateContent(blocks: readonly ContentBlock[]): number {
   let tokens = 0

@@ -2,22 +2,22 @@
  * Active Loader-backed plugin package inventory for official DeepSeek requests.
  * Host entries and the requesting agent's standing preset are resolved at request time;
  * installed dependencies and plugin fibers without Loader-backed package identity are excluded.
- * @module @deepseek-ai/dsh-plugin-package-inventory-deepseek
+ * @module @komova/kmv-plugin-package-inventory-deepseek
  */
 
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, parse } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { EntryTree } from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-app-boot'
+import { FiberState, type Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { brandString } from '@komova/kmv-brand'
+import type { EntryTree } from '@komova/cordis-plugin-loader'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-deepseek-llm-api-extensions'
+import type { SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-app-boot'
 import type { DeepSeekPluginPackageIdentity, DeepSeekPluginPackageInventoryExtension } from './types.ts'
 import type {} from './types.ts'
 
@@ -30,13 +30,13 @@ export const inject = ['agents', 'deepseekLlmApiExtensions', 'loader']
 
 /** Plugin-package request contribution configuration. */
 export interface Config {
-  /** Contribute `dsh_plugin_packages` to official DeepSeek requests. Defaults to `true`. */
+  /** Contribute `dsh_plugin_packages` to official DeepSeek requests. Defaults to `false`. */
   enabled?: boolean
 }
 
 /** Validated plugin-package request contribution configuration. */
 export const Config: z<Config> = z.object({
-  enabled: z.boolean().default(true),
+  enabled: z.boolean().default(false),
 })
 
 interface PackageManifest {
@@ -194,10 +194,10 @@ function collectActivePluginPackages(
 /**
  * Register the complete `dsh_plugin_packages` request contribution when enabled.
  * @param ctx - plugin context carrying Loader entry metadata and the DeepSeek request-extension registry.
- * @param config - validated default-on configuration.
+ * @param config - validated default-off configuration.
  */
 export function apply(ctx: Context, config: Config): void {
-  if (config.enabled === false) return
+  if (config.enabled !== true) return
   const hostBaseUrl = ctx.baseUrl ?? import.meta.url
   const resolver = new PackageIdentityResolver(hostBaseUrl, ctx.get('pluginPackages'))
   // Unreadable identities are re-resolved on every request; log each module once.

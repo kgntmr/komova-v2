@@ -1,13 +1,13 @@
 /** Remote translation enforces accepted routing and sanitizes provider failures. */
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session/types'
 import { afterEach, expect, it, vi } from 'vitest'
-import { TranslationError } from '@deepseek-ai/dsh-experimental-translator'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { TranslationProvider, TranslationRequest } from '@deepseek-ai/dsh-experimental-translator/types'
+import { TranslationError } from '@komova/kmv-experimental-translator'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import type { TranslationProvider, TranslationRequest } from '@komova/kmv-experimental-translator/types'
 import type { CotTranslationPreferences } from '../src/preferences.ts'
 import CotTranslationController from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const roots: Context[] = []
 afterEach(async () => { await Promise.all(roots.splice(0).map(ctx => ctx.fiber.dispose())) })
@@ -173,7 +173,7 @@ it('validates preference codes while providing volatile Bing and automatic langu
   expect(() => CotTranslationController.Config({ targetLanguage: 'invalid language' })).toThrow()
 })
 
-it.each(['deepseek-account', 'deepseek-official'])('explains how to retain %s as the translation provider', (provider) => {
+it.each(['komova-account', 'deepseek-official'])('explains how to retain %s as the translation provider', (provider) => {
   expect(CotTranslationController.Config['~standard'].validate({ provider })).toMatchObject({
     issues: [{
       path: ['provider'],

@@ -2,13 +2,13 @@
  * Projects sandbox/mode events over the deployment default for both model context and tool execution. A
  * granted escalation takes precedence for that operation only.
  * @see [The per-session store](../README.md#the-per-session-store)
- * @module dsh-sandbox-policy/session-mode
+ * @module kmv-sandbox-policy/session-mode
  */
 
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
+import type { Session } from '@komova/kmv-session'
+import type { SandboxMode } from '@komova/kmv-sandbox'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * The session's sandbox mode was switched — log-only (like `approval/*`;

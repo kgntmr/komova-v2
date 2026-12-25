@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import type { BasicCompactionConfig } from '@deepseek-ai/dsh-compaction-basic'
-import { selectCompactableRange } from '@deepseek-ai/dsh-compaction-basic/src/region.ts'
-import { answeredRouteProjectionDefinition } from '@deepseek-ai/dsh-compaction-basic/src/answered-route.ts'
-import { frameSummary, OMISSION_NOTE_TOKENS, SummaryTooLargeError } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import type { SummarizationInput, SummaryResult } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
+import { Context } from '@komova/cordis'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import BasicCompactionEngine from '@komova/kmv-compaction-basic'
+import type { BasicCompactionConfig } from '@komova/kmv-compaction-basic'
+import { selectCompactableRange } from '@komova/kmv-compaction-basic/src/region.ts'
+import { answeredRouteProjectionDefinition } from '@komova/kmv-compaction-basic/src/answered-route.ts'
+import { frameSummary, OMISSION_NOTE_TOKENS, SummaryTooLargeError } from '@komova/kmv-compaction-basic/src/summarizer.ts'
+import type { SummarizationInput, SummaryResult } from '@komova/kmv-compaction-basic/src/summarizer.ts'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
 import {
   resolveCompactSpec,
   resolveConfig,
   resolveQuoteTokens,
   resolveTargetPolicy,
-} from '@deepseek-ai/dsh-compaction-basic/src/config.ts'
-import type { CompactionResult } from '@deepseek-ai/dsh-compaction'
-import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage, LlmError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, LlmAttemptId, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-compaction-basic/src/config.ts'
+import type { CompactionResult } from '@komova/kmv-compaction'
+import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage, LlmError } from '@komova/kmv-llm'
+import type { ContextFormed, LlmAttemptId, ReasoningEffortId } from '@komova/kmv-llm'
 import type {
   ContentBlock,
   GenerateOptions,
@@ -27,21 +27,21 @@ import type {
   Message,
   StreamChunk,
   TokenUsage,
-} from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { agentEvents, type Agent, type RequestFinishAction } from '@deepseek-ai/dsh-agent'
+} from '@komova/kmv-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore, { Session } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import TokenMeter from '@komova/kmv-token-meter'
+import { agentEvents, type Agent, type RequestFinishAction } from '@komova/kmv-agent'
 import ToolResultPruner, {
   codePointLength, PRUNE_MARKER, resolveConfig as resolvePruneConfig,
-} from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import { checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-compaction-tool-result-pruner'
+import { checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -2692,7 +2692,7 @@ class ExposedCompactionEngine extends BasicCompactionEngine {
   }
 }
 
-async function summarizerHarness(
+async function summarizerKomova(
   blocks: readonly ContentBlock[],
   finish?: (StreamChunk & { type: 'finish' })['reason'],
   model = MODEL,
@@ -2710,17 +2710,17 @@ async function summarizerHarness(
   return { ctx, adapter, compact }
 }
 
-/** The Memory provider of a {@link summarizerHarness} context, for replays that seed unit cells from stored rows. */
+/** The Memory provider of a {@link summarizerKomova} context, for replays that seed unit cells from stored rows. */
 function memoryProvider(ctx: Context): MemorySessionDataService {
   const provider = ctx.get('sessionData')
-  if (!(provider instanceof MemorySessionDataService)) throw new Error('summarizerHarness() mounts the Memory provider')
+  if (!(provider instanceof MemorySessionDataService)) throw new Error('summarizerKomova() mounts the Memory provider')
   return provider
 }
 
 describe('default one-shot summarizer', () => {
 
   it.each([undefined, '', 'SYSTEM HEAD\n精确前缀\n'])('preserves the routed prefix through region summarization with system %j', async (system) => {
-    const { adapter, compact, ctx } = await summarizerHarness([{ type: 'text', text: 'summary' }])
+    const { adapter, compact, ctx } = await summarizerKomova([{ type: 'text', text: 'summary' }])
     const session = await conversation(ctx, 3, undefined, system)
     const tools = [{ name: 'do_thing', description: 'd', parameters: { type: 'object' } }]
     session.append('request/header', {
@@ -2755,7 +2755,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('uses configured model/default cap, forwards cancellation, and keeps only safe text', async () => {
-    const { adapter, compact, ctx } = await summarizerHarness([
+    const { adapter, compact, ctx } = await summarizerKomova([
       { type: 'reasoning', text: 'private' },
       { type: 'text', text: 'public summary' },
       { type: 'tool-call', id: brandString<ToolCallId>('unexpected'), name: 'x', arguments: '{}' },
@@ -2796,7 +2796,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('replays the conversation prefix and appends the instruction as the final message', async () => {
-    const { adapter, compact, ctx } = await summarizerHarness([{ type: 'text', text: 'summary' }])
+    const { adapter, compact, ctx } = await summarizerKomova([{ type: 'text', text: 'summary' }])
     const tools = [{ name: 'do_thing', description: 'd', parameters: { type: 'object' } }]
     const prefix: Message = createUserMessage({
       content: [
@@ -2845,7 +2845,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('applies the routed model policy without changing the replayed prefix', async () => {
-    const { ctx, compact } = await summarizerHarness(
+    const { ctx, compact } = await summarizerKomova(
       [{ type: 'text', text: 'unused default summary' }],
       undefined,
       MODEL,
@@ -2889,7 +2889,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('resolves the latest routed provider/model before the AgentOptions pair', async () => {
-    const { adapter, compact, ctx } = await summarizerHarness([{ type: 'text', text: 'summary' }], undefined, 'routed')
+    const { adapter, compact, ctx } = await summarizerKomova([{ type: 'text', text: 'summary' }], undefined, 'routed')
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('unanswered-route') })
     session.append('request/header', {
       header: { config: { provider: 'routed', model: 'routed' } },
@@ -2903,7 +2903,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('summarizes on the route that last answered, with its policy, after a later request got no response', async () => {
-    const { ctx, adapter, compact } = await summarizerHarness([{ type: 'text', text: 'summary' }], undefined, MODEL, {
+    const { ctx, adapter, compact } = await summarizerKomova([{ type: 'text', text: 'summary' }], undefined, MODEL, {
       auto: false,
       maxTokens: 111,
       modelPolicies: [
@@ -2928,7 +2928,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it.each([false, true])('restores the answered route from a JSON checkpoint and folds only the suffix (answer in suffix: %s)', async (answerInSuffix) => {
-    const { ctx, compact } = await summarizerHarness([{ type: 'text', text: 'summary' }])
+    const { ctx, compact } = await summarizerKomova([{ type: 'text', text: 'summary' }])
     ctx.llm.registerAdapter(['later'], new ScriptedAdapter([{ type: 'text', text: 'later summary' }]))
     const session = await conversation(ctx, 1)
     const checkpoint = JSON.parse(JSON.stringify(checkpointRowsOf(ctx, session))) as CheckpointRows
@@ -3006,7 +3006,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('records the model actually dispatched after one-shot stream routing', async () => {
-    const { ctx, compact } = await summarizerHarness([{ type: 'text', text: 'unused' }])
+    const { ctx, compact } = await summarizerKomova([{ type: 'text', text: 'unused' }])
     const routedAdapter = new ScriptedAdapter([{ type: 'text', text: 'routed summary' }])
     ctx.llm.registerAdapter(['routed-summary-provider'], routedAdapter)
     ctx.on('llm/stream', (options, next) => {
@@ -3040,7 +3040,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('uses a complete AgentOptions target when no durable route exists', async () => {
-    const { adapter, compact, ctx } = await summarizerHarness([{ type: 'text', text: 'summary' }])
+    const { adapter, compact, ctx } = await summarizerKomova([{ type: 'text', text: 'summary' }])
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('headerless-summary') })
 
     await expect(compact.runSummarize(promptInput('history'), agent(session, MODEL))).resolves.toMatchObject({
@@ -3055,7 +3055,7 @@ describe('default one-shot summarizer', () => {
     { provider: MODEL },
     { provider: MODEL, model: '' },
   ])('rejects incomplete AgentOptions target %#', async (options) => {
-    const { compact, ctx } = await summarizerHarness([{ type: 'text', text: 'unused' }])
+    const { compact, ctx } = await summarizerKomova([{ type: 'text', text: 'unused' }])
     const owner = {
       session: await createUnpublishedSession(ctx, { id: brandString<SessionId>(`incomplete-${String(options.model)}`) }) as SessionInterface,
       options,
@@ -3072,7 +3072,7 @@ describe('default one-shot summarizer', () => {
   ] as Array<[(StreamChunk & { type: 'finish' })['reason'], string | undefined, RegExp]>) (
     'rejects terminal finish %#',
     async (finish, code, pattern) => {
-      const { compact, ctx } = await summarizerHarness([], finish)
+      const { compact, ctx } = await summarizerKomova([], finish)
       let thrown: unknown
       try {
         await compact.runSummarize(promptInput('history'), agent(await conversation(ctx, 1), MODEL))
@@ -3086,13 +3086,13 @@ describe('default one-shot summarizer', () => {
   )
 
   it('rejects empty or reasoning-only successful output', async () => {
-    const { compact, ctx } = await summarizerHarness([{ type: 'reasoning', text: 'private' }])
+    const { compact, ctx } = await summarizerKomova([{ type: 'reasoning', text: 'private' }])
     await expect(compact.runSummarize(promptInput('history'), agent(await conversation(ctx, 1), MODEL)))
       .rejects.toThrow(/no text summary content/)
   })
 
   it('rejects image summary output instead of silently dropping it', async () => {
-    const { compact, ctx } = await summarizerHarness([
+    const { compact, ctx } = await summarizerKomova([
       {
         type: 'image',
         attachment: {
@@ -3110,7 +3110,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('rejects image summary output', async () => {
-    const { compact, ctx } = await summarizerHarness([{
+    const { compact, ctx } = await summarizerKomova([{
       type: 'image',
       attachment: {
         attachmentId: brandString<AttachmentId>(`sha256:${'c'.repeat(64)}`),
@@ -3125,7 +3125,7 @@ describe('default one-shot summarizer', () => {
   })
 
   it('fits the summary output cap to the room the input leaves in a known context window', async () => {
-    const { ctx, compact } = await summarizerHarness([{ type: 'text', text: 'unused' }], undefined, 'unused-route', {
+    const { ctx, compact } = await summarizerKomova([{ type: 'text', text: 'unused' }], undefined, 'unused-route', {
       auto: false, headroomTokens: 0, maxTokens: 8_192, minSummaryTokens: 3_000,
     })
     const adapter = new WindowedScriptedAdapter([{ type: 'text', text: 'summary' }])
@@ -3162,16 +3162,16 @@ describe('default one-shot summarizer', () => {
     selected: { provider: string; model: string } | undefined = { provider: 'selected', model: 'selected-model' },
     config: BasicCompactionConfig = {},
   ) {
-    const harness = await summarizerHarness([], { kind: 'error', failure }, MODEL, {
+    const komova = await summarizerKomova([], { kind: 'error', failure }, MODEL, {
       auto: false,
       modelPolicies: [{ provider: 'selected', model: 'selected-model', headroomTokens: 0, maxTokens: 77 }],
       ...config,
     })
     const fallback = new ScriptedAdapter([{ type: 'text', text: 'summary from the selected model' }])
-    harness.ctx.llm.registerAdapter(['selected'], fallback)
+    komova.ctx.llm.registerAdapter(['selected'], fallback)
     const warnings: string[] = []
-    harness.ctx.logger.warn = ((message: string) => void warnings.push(message)) as typeof harness.ctx.logger.warn
-    return { ...harness, fallback, warnings, owner: agent(await conversation(harness.ctx, 1), MODEL, selected) }
+    komova.ctx.logger.warn = ((message: string) => void warnings.push(message)) as typeof komova.ctx.logger.warn
+    return { ...komova, fallback, warnings, owner: agent(await conversation(komova.ctx, 1), MODEL, selected) }
   }
 
   it('retries once on the currently selected model when the answered route fails', async () => {
@@ -3237,7 +3237,7 @@ describe('model-switch pressure', () => {
     return config
   }
 
-  function harness(
+  function komova(
     config: BasicCompactionConfig = {},
     finish?: Extract<StreamChunk, { type: 'finish' }>['reason'],
   ) {
@@ -3257,7 +3257,7 @@ describe('model-switch pressure', () => {
   }
 
   it('checks the newly selected window and summarizes with the previous model before the step opens', async () => {
-    const { ctx, adapter } = harness()
+    const { ctx, adapter } = komova()
     const session = await conversation(fixtureCtx, 4, 'fixture '.repeat(80))
     const previous = session.requestHeader()
     const selected = { provider: 'small', model: 'small' }
@@ -3274,7 +3274,7 @@ describe('model-switch pressure', () => {
   })
 
   it('carries a caller-set output reservation into the destination window with its retention policy', async () => {
-    const { ctx, adapter } = harness({
+    const { ctx, adapter } = komova({
       modelPolicies: [{ provider: 'small', model: 'small', quoteTokens: 0 }],
     })
     const session = await conversation(fixtureCtx, 2)
@@ -3286,7 +3286,7 @@ describe('model-switch pressure', () => {
   })
 
   it('keeps the tail of the destination policy when a model switch compacts under tail retention', async () => {
-    const { ctx } = harness({
+    const { ctx } = komova({
       modelPolicies: [{ provider: 'small', model: 'small', retainTail: true, retainTokens: 100 }],
     })
     const session = await conversation(fixtureCtx, 6)
@@ -3302,7 +3302,7 @@ describe('model-switch pressure', () => {
   })
 
   it('drops an adapter-defaulted output reservation so the destination materializes its own', async () => {
-    const { ctx, adapter } = harness({
+    const { ctx, adapter } = komova({
       modelPolicies: [{ provider: 'small', model: 'small', quoteTokens: 0 }],
     })
     const session = await conversation(fixtureCtx, 2)
@@ -3315,7 +3315,7 @@ describe('model-switch pressure', () => {
   })
 
   it.each([false, true])('requires a valid small-window policy even for short history (override: %s)', async (override) => {
-    const { ctx, adapter } = harness({
+    const { ctx, adapter } = komova({
       headroomTokens: 65_536, maxTokens: 65_536,
       modelPolicies: override ? [{ provider: '64k', model: '64k', headroomTokens: 4_096, maxTokens: 4_096 }] : [],
     })
@@ -3331,7 +3331,7 @@ describe('model-switch pressure', () => {
   })
 
   it('summarizes once on the previous route and rejects a checkpoint above the destination threshold', async () => {
-    const { ctx, adapter } = harness()
+    const { ctx, adapter } = komova()
     const first = new ScriptedAdapter([{ type: 'text', text: 'm'.repeat(2_400) }])
     const calls = vi.spyOn(adapter, 'stream').mockImplementationOnce(options => first.stream(options))
     const session = await conversation(fixtureCtx, 4, 'fixture '.repeat(80))
@@ -3355,7 +3355,7 @@ describe('model-switch pressure', () => {
   it.each(['summary error', 'non-shrinking summary', 'cancellation'] as const)(
     'leaves the history in place and permits retry after a %s',
     async (failure) => {
-      const { ctx, adapter } = harness()
+      const { ctx, adapter } = komova()
       const failing = failure === 'non-shrinking summary'
         ? new ScriptedAdapter([{ type: 'text', text: 'm'.repeat(8_000) }])
         : new ScriptedAdapter([], {
@@ -3386,7 +3386,7 @@ describe('model-switch pressure', () => {
   )
 
   it('retains an explicit summary target when switching models', async () => {
-    const { ctx, adapter } = harness({ summarizationProvider: 'summary', summarizationModel: 'summary' })
+    const { ctx, adapter } = komova({ summarizationProvider: 'summary', summarizationModel: 'summary' })
     ctx.llm.registerAdapter(['summary'], adapter)
     const session = await conversation(fixtureCtx, 4)
     await request(ctx, session, { provider: 'small', model: 'small' })
@@ -3394,20 +3394,20 @@ describe('model-switch pressure', () => {
   })
 
   it('skips initial, unchanged, below-threshold, disabled and already cancelled steps', async () => {
-    const { ctx, adapter } = harness()
+    const { ctx, adapter } = komova()
     const selected = { provider: 'small', model: 'small' }
     await request(ctx, await createDetachedSession(fixtureCtx, { id: brandString<SessionId>('initial-switch') }), selected)
     await request(ctx, await conversation(fixtureCtx, 4), { provider: MODEL, model: MODEL })
     await request(ctx, await conversation(fixtureCtx, 1), selected)
     await request(ctx, await conversation(fixtureCtx, 4), selected, AbortSignal.abort('cancelled'))
     expect(adapter.lastOptions).toBeUndefined()
-    const disabled = harness({ auto: false })
+    const disabled = komova({ auto: false })
     await request(disabled.ctx, await conversation(fixtureCtx, 4), selected)
     expect(disabled.adapter.lastOptions).toBeUndefined()
   })
 
   it('rejects a failed summary without committing the destination model', async () => {
-    const { ctx } = harness({}, {
+    const { ctx } = komova({}, {
       kind: 'error', failure: { code: 'AUTH', message: 'summary credentials expired' },
     })
     const session = await conversation(fixtureCtx, 4)
@@ -3424,7 +3424,7 @@ describe('model-switch pressure', () => {
   })
 
   it('rejects oversized unanswered input instead of accepting the switch', async () => {
-    const { ctx } = harness()
+    const { ctx } = komova()
     const session = await conversation(fixtureCtx, 1, 'large '.repeat(800))
     session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'large '.repeat(800) }], source: { kind: 'user' },
@@ -3438,7 +3438,7 @@ describe('model-switch pressure', () => {
   })
 
   it('rejects pressure with no compactable span before making a summary call', async () => {
-    const { ctx, adapter } = harness()
+    const { ctx, adapter } = komova()
     const session = await createDetachedSession(fixtureCtx, { id: brandString<SessionId>('indivisible-switch') })
     session.append('request/header', { header: { config: { provider: MODEL, model: MODEL } }, reason: 'initial' })
     session.append('user/message', createUserMessage({
@@ -3451,7 +3451,7 @@ describe('model-switch pressure', () => {
   })
 
   it('reports a non-Error capacity failure without changing the route', async () => {
-    const { ctx } = harness()
+    const { ctx } = komova()
     vi.spyOn(ctx.llm, 'resolveModelInfo').mockRejectedValueOnce('capacity lookup unavailable')
     const session = await conversation(fixtureCtx, 4)
     const switching = request(ctx, session, { provider: 'small', model: 'small' })
@@ -3461,7 +3461,7 @@ describe('model-switch pressure', () => {
   })
 
   it('preserves cancellation while resolving the destination capacity', async () => {
-    const { ctx, adapter } = harness()
+    const { ctx, adapter } = komova()
     const controller = new AbortController()
     const cancelled = new Error('cancel destination check')
     vi.spyOn(ctx.llm, 'resolveModelInfo').mockImplementationOnce(async () => {

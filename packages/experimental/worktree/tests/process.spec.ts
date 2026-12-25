@@ -1,9 +1,9 @@
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { scanCommand } from '../src/process.ts'
-import { harness, repository } from './harness.ts'
+import { komova, repository } from './komova.ts'
 
 const disposers: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -39,7 +39,7 @@ describe('streamed commands', () => {
   it('returns the early answer when stopping rejects the outcome of an unacknowledged launch', async () => {
     const root = await repository()
     disposers.push(() => rm(root, { recursive: true, force: true }))
-    const ctx = await harness(root)
+    const ctx = await komova(root)
     disposers.push(() => ctx.fiber.dispose())
     await writeFile(join(root, 'untracked.txt'), 'dirty\n')
     rejectDoneOnTerminate(ctx)

@@ -1,8 +1,8 @@
 /**
- * Localized copy for the Computer Use window border hint pill across the eight
- * baseline DeepSeek Harness locales.
+ * Localized copy for the Computer Use window border hint pill in each
+ * shipped Komova language.
  *
- * @module @deepseek-ai/dsh-cua-animations/locales
+ * @module @komova/kmv-cua-animations/locales
  */
 
 /** Localized status strings displayed in the bottom-rim window hint pill. */
@@ -18,7 +18,7 @@ export interface HintCopy {
 }
 
 /** Supported baseline locale identifiers for the window hint pill. */
-export type HintLocale = 'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt'
+export type HintLocale = 'en'
 
 /** Default English hint copy used when no locale preference or matching system locale applies. */
 export const DEFAULT_HINT_LOCALE: HintLocale = 'en'
@@ -26,52 +26,10 @@ export const DEFAULT_HINT_LOCALE: HintLocale = 'en'
 /** Complete hint copy catalog keyed by primary BCP 47 language subtag. */
 export const HINT_COPY: Readonly<Record<HintLocale, HintCopy>> = {
   en: {
-    automating: 'DeepSeek Harness is operating',
+    automating: 'Komova is operating',
     automatingShort: 'Operating',
-    paused: 'DeepSeek Harness is paused',
+    paused: 'Komova is paused',
     pausedShort: 'Paused',
-  },
-  zh: {
-    automating: 'DeepSeek Harness 正在操作',
-    automatingShort: '操作中',
-    paused: 'DeepSeek Harness 已暂停',
-    pausedShort: '已暂停',
-  },
-  ja: {
-    automating: 'DeepSeek Harness が操作中です',
-    automatingShort: '操作中',
-    paused: 'DeepSeek Harness は一時停止中です',
-    pausedShort: '一時停止中',
-  },
-  es: {
-    automating: 'DeepSeek Harness está operando',
-    automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está en pausa',
-    pausedShort: 'En pausa',
-  },
-  fr: {
-    automating: 'DeepSeek Harness opère',
-    automatingShort: 'Opère',
-    paused: 'DeepSeek Harness est en pause',
-    pausedShort: 'En pause',
-  },
-  de: {
-    automating: 'DeepSeek Harness steuert',
-    automatingShort: 'Steuert',
-    paused: 'DeepSeek Harness ist pausiert',
-    pausedShort: 'Pausiert',
-  },
-  ru: {
-    automating: 'DeepSeek Harness управляет',
-    automatingShort: 'Управляет',
-    paused: 'DeepSeek Harness приостановлен',
-    pausedShort: 'На паузе',
-  },
-  pt: {
-    automating: 'DeepSeek Harness está operando',
-    automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está pausado',
-    pausedShort: 'Pausado',
   },
 }
 

@@ -2,8 +2,8 @@
 /** PTC source, output, and independent wrapping through the trajectory inspector. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
-import type { ToolResultNode } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { PartialArguments } from '@komova/kmv-util-values'
+import type { ToolResultNode } from '@komova/kmv-client-ui-conversation/client'
 import { TrajectoryTable } from '../src/client/TrajectoryTable.tsx'
 import { deriveTrajectoryLayout } from '../src/client/layout.ts'
 import type { TrajectoryCellProps } from '../src/client/trajectory-record.ts'
@@ -22,7 +22,7 @@ const CELL: TrajectoryCellProps = {
   inputDetail: ARGS, outputDetail: 'printed line\n42', result: 'printed line', timeSeconds: 0.5,
 }
 
-function Harness({ cell = CELL, getDefault = () => false, setDefault = () => {} }: {
+function Komova({ cell = CELL, getDefault = () => false, setDefault = () => {} }: {
   cell?: TrajectoryCellProps
   getDefault?: () => boolean
   setDefault?: (value: boolean) => void
@@ -58,7 +58,7 @@ describe('PTC trajectory inspector', () => {
     ['run_code', false], ['read', false], ['read', true],
   ] as const)('keeps failed %s JSON output as raw text (nested: %s)', (name, nested) => {
     const output = '{ "reason" : "missing", "steps": [1, 2] }\n'
-    const view = render(<Harness cell={failedCell(name, [output], nested)} />)
+    const view = render(<Komova cell={failedCell(name, [output], nested)} />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: /TOOL/ }))
     for (const tab of ['Summary', 'Result']) {
@@ -76,7 +76,7 @@ describe('PTC trajectory inspector', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const cell = failedCell(name, ['', ''], nested)
     expect(cell.outputDetail).toBe('ToolError: TOOL_FAILED')
-    const view = render(<Harness cell={cell} />)
+    const view = render(<Komova cell={cell} />)
     const ui = within(view.container)
     expect(ui.getByRole('row', { name: /TOOL/ }).textContent).toContain('TOOL_FAILED')
     fireEvent.click(ui.getByRole('row', { name: /TOOL/ }))
@@ -98,7 +98,7 @@ describe('PTC trajectory inspector', () => {
     const cell = failedCell(name, [output], nested)
     expect(cell.resultPreviewMarkdown).toBe(output)
     expect(cell.outputDetail).toBe(output)
-    const view = render(<Harness cell={cell} />)
+    const view = render(<Komova cell={cell} />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: /TOOL/ }))
     for (const tab of ['Summary', 'Result']) {
@@ -126,7 +126,7 @@ describe('PTC trajectory inspector', () => {
       partial: null, runningCalls: [],
     }, t)
     const cell = turns.flatMap(turn => turn.groups.flatMap(group => group.cells))[0]!
-    const view = render(<Harness cell={cell} />)
+    const view = render(<Komova cell={cell} />)
     const ui = within(view.container)
     expect(ui.getByRole('row', { name: /TOOL/ }).textContent).toContain(output.split('\n')[0])
     fireEvent.click(ui.getByRole('row', { name: /TOOL/ }))
@@ -144,7 +144,7 @@ describe('PTC trajectory inspector', () => {
   })
 
   it.each(['run_code', 'cua_run_code'])('shows the %s description, numbered source, original arguments, and verbatim output', (toolName) => {
-    const view = render(<Harness cell={{ ...CELL, toolName, text: `${toolName} · ${ARGS}` }} />)
+    const view = render(<Komova cell={{ ...CELL, toolName, text: `${toolName} · ${ARGS}` }} />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: new RegExp(`${toolName} Read the working directory`) }))
     expect(ui.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Summary', 'Code', 'Result', 'Schema', 'Timing'])
@@ -162,7 +162,7 @@ describe('PTC trajectory inspector', () => {
   it('copies exact source, raw JSON, and output with feedback', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    const view = render(<Harness />)
+    const view = render(<Komova />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: /run_code Read/ }))
     fireEvent.click(ui.getByRole('button', { name: 'Copy code' }))
@@ -179,8 +179,8 @@ describe('PTC trajectory inspector', () => {
   it('samples the last wrapping choice on open without changing another open inspector', () => {
     let preference = false
     const props = { getDefault: () => preference, setDefault: (value: boolean) => { preference = value } }
-    const first = render(<Harness {...props} />)
-    const second = render(<Harness {...props} />)
+    const first = render(<Komova {...props} />)
+    const second = render(<Komova {...props} />)
     const a = within(first.container)
     const b = within(second.container)
     fireEvent.click(a.getByRole('row', { name: /run_code Read/ }))
@@ -203,21 +203,21 @@ describe('PTC trajectory inspector', () => {
     const pending = { ...CELL, timeSeconds: null }
     delete pending.result
     delete pending.outputDetail
-    const view = render(<Harness cell={pending} />)
+    const view = render(<Komova cell={pending} />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: /run_code Read/ }))
     expect(ui.getByRole('tabpanel').textContent).toContain('Running…')
-    view.rerender(<Harness cell={{ ...CELL, isError: true, outputDetail: 'Error: execution failed\nCaptured output:\nstep one' }} />)
+    view.rerender(<Komova cell={{ ...CELL, isError: true, outputDetail: 'Error: execution failed\nCaptured output:\nstep one' }} />)
     expect(ui.getByRole('tabpanel').textContent).toContain('Failed')
     expect(ui.getByRole('tabpanel').textContent).toContain('Error: execution failed\nCaptured output:\nstep one')
   })
 
   it('uses a tree for complete JSON output and generic input for malformed arguments', () => {
-    const view = render(<Harness cell={{ ...CELL, outputDetail: '{"passed":12,"failed":0}' }} />)
+    const view = render(<Komova cell={{ ...CELL, outputDetail: '{"passed":12,"failed":0}' }} />)
     const ui = within(view.container)
     fireEvent.click(ui.getByRole('row', { name: /run_code Read/ }))
     expect(ui.getByRole('tree', { name: 'Result JSON' }).textContent).toContain('passed:12')
-    view.rerender(<Harness cell={{ ...CELL, inputDetail: '{"code":3}' }} />)
+    view.rerender(<Komova cell={{ ...CELL, inputDetail: '{"code":3}' }} />)
     expect(ui.getByRole('tab', { name: 'Payload' })).toBeTruthy()
     expect(ui.queryByRole('tab', { name: 'Code' })).toBeNull()
     expect(ui.getByRole('tree', { name: 'Payload JSON' }).textContent).toContain('code:3')

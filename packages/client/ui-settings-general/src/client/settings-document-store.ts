@@ -1,10 +1,10 @@
 /** State owner for the optional local settings-document action. */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@komova/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SettingsDescribeFace } from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@komova/kmv-api-remotes/client'
+import { createSnapshotStore, type SnapshotStore } from '@komova/kmv-client-store'
+import type { SettingsDescribeFace } from '@komova/kmv-client-ui-settings/client'
 
 /** Browser state of the Host-owned settings document. */
 export interface SettingsDocumentState {

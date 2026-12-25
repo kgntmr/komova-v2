@@ -12,7 +12,7 @@ import { installWindowDragRecall } from '../src/window-drag/recall.ts'
 type Box = readonly [x: number, y: number, width: number, height: number]
 
 /** The frame queue and the box watchers the watcher under test was handed. */
-interface Harness {
+interface Komova {
   readonly frames: () => number
   readonly runFrames: () => void
   readonly watched: () => Element[]
@@ -23,7 +23,7 @@ interface Harness {
 }
 
 /** The seams and views one spec needs to drive the watcher. */
-function harness(): Harness {
+function komova(): Komova {
   const queue: (() => void)[] = []
   const watchers = new Map<Element, () => void>()
   const resizers = new Map<Element, () => void>()
@@ -90,7 +90,7 @@ async function flushMutations(): Promise<void> {
  * window, so a settled surface needs more than one frame to fall idle.
  * @param seams - the frame queue under test.
  */
-function settle(seams: Harness): void {
+function settle(seams: Komova): void {
   for (let frame = 0; frame < 8 && seams.frames() > 0; frame += 1) seams.runFrames()
 }
 
@@ -112,7 +112,7 @@ afterEach(() => {
 describe('window drag watcher installation', () => {
   it('installs nothing outside the darwin platform', async () => {
     delete document.documentElement.dataset.platform
-    const seams = harness()
+    const seams = komova()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,
     })
@@ -127,7 +127,7 @@ describe('window drag watcher installation', () => {
   })
 
   it('collects the surface once when it is installed', () => {
-    const seams = harness()
+    const seams = komova()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,
     })
@@ -145,7 +145,7 @@ describe('window drag watcher installation', () => {
   })
 
   it('keeps pulsing while a box moves and stops when the geometry settles', () => {
-    const seams = harness()
+    const seams = komova()
     const element = row()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,
@@ -169,7 +169,7 @@ describe('window drag watcher installation', () => {
   })
 
   it('keeps at most one frame pending across several reported changes', async () => {
-    const seams = harness()
+    const seams = komova()
     const element = row()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,
@@ -185,7 +185,7 @@ describe('window drag watcher installation', () => {
   })
 
   it('pulses for a row that was removed, and drops its box watcher', async () => {
-    const seams = harness()
+    const seams = komova()
     const element = row()
     const other = row([100, 0, 100, 52])
     const stop = installWindowDragRecall({
@@ -208,8 +208,8 @@ describe('window drag watcher installation', () => {
 
 describe('what re-arms the watcher', () => {
   /** Install over an empty body, run the collection frame, and report the seams. */
-  function installed(): { seams: Harness; stop: () => void } {
-    const seams = harness()
+  function installed(): { seams: Komova; stop: () => void } {
+    const seams = komova()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,
     })
@@ -421,7 +421,7 @@ describe('disposal', () => {
   })
 
   it('cancels a pending frame, clears the mark, and stops watching', async () => {
-    const seams = harness()
+    const seams = komova()
     const element = row()
     const stop = installWindowDragRecall({
       document, scheduleFrame: seams.scheduleFrame, watchBox: seams.watchBox,

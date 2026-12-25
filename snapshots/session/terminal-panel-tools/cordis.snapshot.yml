@@ -1,6 +1,6 @@
 # Keyless replay counterpart to cordis.yml.
 - id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+  name: '@komova/kmv-llm-deepseek-api-key'
   disabled: true
 
 - insert:
@@ -13,13 +13,13 @@
         terminals: true
       config:
         - id: pty
-          name: '@deepseek-ai/dsh-terminal'
+          name: '@komova/kmv-terminal'
         - id: terminal-panel
-          name: '@deepseek-ai/dsh-terminal-panel'
+          name: '@komova/kmv-terminal-panel'
         - id: tool-terminal
-          name: '@deepseek-ai/dsh-tool-terminal'
+          name: '@komova/kmv-tool-terminal'
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@komova/kmv-llm-replay'
       config:
         providers:
           - id: deepseek-official

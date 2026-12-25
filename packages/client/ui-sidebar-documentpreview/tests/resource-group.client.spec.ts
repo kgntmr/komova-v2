@@ -1,11 +1,11 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { Resources, ResourceSnapshot } from '@deepseek-ai/dsh-client-resources/client'
-import type { WorkspaceFileStat } from '@deepseek-ai/dsh-api-workspace-files/types'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { Resources, ResourceSnapshot } from '@komova/kmv-client-resources/client'
+import type { WorkspaceFileStat } from '@komova/kmv-api-workspace-files/types'
 import { ResourceGroup } from '../src/client/document/resource-group.ts'
 
-function harness() {
+function komova() {
   const state = createSnapshotStore<ResourceSnapshot<WorkspaceFileStat>>({ status: 'loading', value: undefined, failure: undefined })
   const release = vi.fn()
   const source = {
@@ -27,7 +27,7 @@ function harness() {
 
 describe('ResourceGroup', () => {
   it('uses initial metadata as a baseline and invalidates only on later changes', () => {
-    const h = harness()
+    const h = komova()
     h.group.add('style.css')
     h.version('v2')
     expect(h.changed).not.toHaveBeenCalled()
@@ -37,7 +37,7 @@ describe('ResourceGroup', () => {
   })
 
   it('subscribes to an existing member only once', () => {
-    const h = harness()
+    const h = komova()
     h.group.add('style.css')
     h.version('v2')
     h.group.add('style.css')
@@ -48,7 +48,7 @@ describe('ResourceGroup', () => {
   })
 
   it('ignores repeated metadata and stops observing after close', () => {
-    const h = harness()
+    const h = komova()
     h.version('v1')
     h.group.add('style.css')
     h.version('v1')
@@ -61,7 +61,7 @@ describe('ResourceGroup', () => {
   })
 
   it('shares membership and releases members absent from the next document', () => {
-    const h = harness()
+    const h = komova()
     h.group.add('style.css')
     h.group.add('style.css')
     h.group.set(['style.css', 'script.js'])
@@ -73,7 +73,7 @@ describe('ResourceGroup', () => {
   })
 
   it('invalidates on failure and recovery without repeating an unchanged failure', () => {
-    const h = harness()
+    const h = komova()
     h.group.add('style.css')
     h.version('v1')
     const failed = {

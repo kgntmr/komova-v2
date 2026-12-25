@@ -17,7 +17,7 @@ const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/voice-input
 const SIGN_IN_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/sign-in.expected.md', import.meta.url))
 const RECORDING_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/recording.expected.md', import.meta.url))
 const MODE = webSnapshotMode()
-const TOKEN = 'dsh_web_cloud_dictation_test'
+const TOKEN = 'kmv_web_cloud_dictation_test'
 const CODE = 'cloud-dictation-code'
 const TEXT = 'Summarize the latest pull request'
 
@@ -76,7 +76,7 @@ async function mockServices() {
           res.writeHead(control.rejectNext ? 401 : 200, { 'content-type': 'application/json' })
           if (control.rejectNext) {
             control.rejectNext = false
-            res.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid dsh token)', type: 'authentication_error' } }))
+            res.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid kmv token)', type: 'authentication_error' } }))
           } else res.end(JSON.stringify({ request_id: 'cloud', text: TEXT, duration_ms: 300 }))
           return
         }
@@ -98,14 +98,14 @@ async function mockServices() {
   }
 }
 
-describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign-in', () => {
+describe.skipIf(MODE === 'record')('web e2e: cloud dictation after Komova sign-in', () => {
   let root: string | undefined
   let scaffold: WebScaffold
   let browser: Browser
   let services: Awaited<ReturnType<typeof mockServices>>
   beforeAll(async () => {
     services = await mockServices()
-    root = await mkdtemp(join(tmpdir(), 'dsh-web-voice-cloud-'))
+    root = await mkdtemp(join(tmpdir(), 'kmv-web-voice-cloud-'))
     const overlay = join(root, 'voice-cloud.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', services.origin))
     scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE, enabled: true }] }, extraOverlayPath: overlay })
@@ -129,11 +129,11 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     const input = page.locator('[data-composer-input]')
 
     await page.getByRole('button', { name: 'Open voice input setup', exact: true }).click()
-    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a DeepSeek account or API key', exact: true })
+    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a Komova account or API key', exact: true })
     await prompt.waitFor()
     await compareOrRefreshGolden(SIGN_IN_EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
     const tab = context.waitForEvent('page')
-    await prompt.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).click()
+    await prompt.getByRole('button', { name: 'Sign in to Komova', exact: true }).click()
     const authorization = await tab
     await authorization.waitForURL(url => url.pathname === '/dsh/authorized', { timeout: 30_000 })
     await page.bringToFront()
@@ -162,8 +162,8 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     await stop.waitFor()
     await page.waitForTimeout(300)
     await stop.click()
-    await page.getByText('Your DeepSeek sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
-    await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).waitFor()
+    await page.getByText('Your Komova sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
+    await page.getByRole('button', { name: 'Sign in to Komova', exact: true }).waitFor()
     expect(services.recognitions).toHaveLength(2)
     expect(await input.innerText()).toBe(TEXT)
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()

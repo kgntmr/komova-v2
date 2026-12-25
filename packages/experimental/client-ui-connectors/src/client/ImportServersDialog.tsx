@@ -8,9 +8,9 @@ import {
 } from 'react'
 import {
   Button, Checkbox, Modal, RiskConfirmation, StateDot, Tag, Tooltip, focusWithoutRing, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { Translate } from '@komova/kmv-client-ui-slots/client'
+import { assertNever } from '@komova/kmv-util-values'
 import type { ImportPreview, OpenImportState } from './import-store.ts'
 import type { ConnectorsLocaleKey } from './locales.ts'
 import { credentialRef } from '../server-form.ts'
@@ -296,7 +296,7 @@ function SourceSwitch({ kinds, shown, disabled, t, onShow }: {
   const classes = [css.track, cut.start ? css.cutStart : '', cut.end ? css.cutEnd : ''].join(' ')
   const placed = thumb === undefined
     ? undefined
-    : { '--dsh-thumb-left': `${String(thumb.left)}px`, '--dsh-thumb-width': `${String(thumb.width)}px` } as CSSProperties
+    : { '--kmv-thumb-left': `${String(thumb.left)}px`, '--kmv-thumb-width': `${String(thumb.width)}px` } as CSSProperties
   return (
     <div className={css.sources} role="group" aria-label={t('import.sources')}>
       <div ref={track} className={classes} onScroll={fade} onFocus={follow}>

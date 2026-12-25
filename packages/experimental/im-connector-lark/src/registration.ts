@@ -3,12 +3,12 @@
  * most once. Bind issued credentials to that product.
  * @see [Create a bot by scanning](../README.md#create-a-bot-by-scanning)
  */
-import type { LarkPlatform } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
+import type { LarkPlatform } from '@komova/cordis-plugin-im-adapter-lark'
 import { z } from 'zod'
 import { encodeAddons, LARK_HOSTS, type LarkRequirements } from './manifest.ts'
 
 /** The `source` the creation page records for this integration. */
-export const REGISTRATION_SOURCE = 'deepseek-harness'
+export const REGISTRATION_SOURCE = 'komova'
 
 /** Route of the registration endpoint below an accounts host. */
 const REGISTRATION_PATH = '/oauth/v1/app/registration'

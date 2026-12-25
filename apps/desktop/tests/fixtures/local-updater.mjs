@@ -20,18 +20,18 @@ import { DesktopUpdateHttpExecutor } from '../../lib/types/updates/electron-upda
 import { DesktopUpdateOverlays } from '../../lib/types/update-overlay.js'
 import { qualifyUpdateDialogs } from './update-dialogs.mjs'
 
-const root = process.env.DSH_LOCAL_UPDATE_TEST_ROOT
+const root = process.env.KMV_LOCAL_UPDATE_TEST_ROOT
 assert.ok(root, 'The launcher must allocate a private test root')
 app.setPath('userData', join(root, 'electron'))
 // Sequential window scenarios share one Electron process; main() owns its final exit.
 app.on('window-all-closed', () => {})
-protocol.registerSchemesAsPrivileged([{ scheme: 'dsh-app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+protocol.registerSchemesAsPrivileged([{ scheme: 'kmv-app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
 const cases = []
 const presentations = []
 let screenshot = { captured: false, reason: 'not attempted' }
 let dialogScreenshots = []
 const { NsisUpdater } = updaterModule
-const messages = resolveDesktopLocale('zh-CN').messages
+const messages = resolveDesktopLocale('en').messages
 
 async function main() {
   await app.whenReady()
@@ -228,7 +228,7 @@ async function main() {
       dialogScreenshots = await qualifyUpdateDialogs(root, fixture)
     })
     await scenario('mandatory-real-window-policy-download-retry-and-clear', async () => {
-      protocol.handle('dsh-app', async request => {
+      protocol.handle('kmv-app', async request => {
         if (new URL(request.url).hostname === 'app') return new Response('<!doctype html><title>Updater qualification</title>', { headers: { 'content-type': 'text/html' } })
         const path = new URL(request.url).pathname.slice(1)
         assert.ok(['design-platform.css', 'shell-theme.js', 'mandatory-update-frame.js', 'mandatory-update.html', 'mandatory-update.js', 'mandatory-update.css', 'update-dialog.css'].includes(path))
@@ -240,13 +240,13 @@ async function main() {
       const config = resolveDesktopPolicyConfig({ origin: server.url, allowedPageOrigins: ['https://downloads.example.com'],
         intervalMs: 600_000, timeoutMs: 1000 }, true)
       let modal
-      const policy = new DesktopMandatoryUpdatePolicy(config, { platform: 'win32', arch: process.arch, bundledDshVersion: '1.0.0' },
+      const policy = new DesktopMandatoryUpdatePolicy(config, { platform: 'win32', arch: process.arch, bundledKmvVersion: '1.0.0' },
         () => { modal?.sync() }, undefined,
-        () => ({ version: '1.0.0', locale: 'zh-CN', timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60 }))
+        () => ({ version: '1.0.0', locale: 'en', timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60 }))
       modal = new DesktopMandatoryUpdateWindow({
         overlays: new DesktopUpdateOverlays(),
         preload: fileURLToPath(new URL('../../lib/preload-mandatory.cjs', import.meta.url)),
-        locale: resolveDesktopLocale('zh-CN'), allowedPageOrigins: config.allowedPageOrigins,
+        locale: resolveDesktopLocale('en'), allowedPageOrigins: config.allowedPageOrigins,
         parent: () => parent, policy: () => policy.state, update: () => f.coordinator.state,
         refresh: async () => { await Promise.all([policy.check('manual', true), f.coordinator.check(true)]); modal.sync() },
         download: async version => { const pending = f.coordinator.download(version); await Promise.resolve(); modal.sync();
@@ -255,7 +255,7 @@ async function main() {
         install: async version => { const state = await f.coordinator.install(version); modal.sync(); return state },
       })
       const originalOpen = shell.openExternal
-      f.restart(() => modal.confirm(f.coordinator.state.version, desktopUpdateWarning(resolveDesktopLocale('zh-CN').messages, 'session')))
+      f.restart(() => modal.confirm(f.coordinator.state.version, desktopUpdateWarning(resolveDesktopLocale('en').messages, 'session')))
       const originalRead = clipboard.readText
       const originalCopy = clipboard.writeText
       const opened = []
@@ -265,7 +265,7 @@ async function main() {
       clipboard.writeText = async value => { copied.push(value); copyComplete.resolve() }
       clipboard.readText = async () => copied.at(-1)
       try {
-        await parent.loadURL('dsh-app://app/')
+        await parent.loadURL('kmv-app://app/')
         server.policy('force')
         await policy.check('launch')
         const window = modal.confirmationWindow
@@ -284,11 +284,11 @@ async function main() {
             function check() { if (${expression}) { observer.disconnect(); clearTimeout(deadline); resolve(true); } }
             observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); check();
           })`) } catch (error) {
-            console.error('Modal condition:', expression, await contents.executeJavaScript('({ url: location.href, text: document.body?.innerText, bridge: typeof window.dshMandatoryUpdate })'))
+            console.error('Modal condition:', expression, await contents.executeJavaScript('({ url: location.href, text: document.body?.innerText, bridge: typeof window.kmvMandatoryUpdate })'))
             throw error
           }
         }
-        await until("document.getElementById('title')?.textContent === '需要更新'")
+        await until('document.getElementById('title')?.textContent === '需要更新'')
         assert.equal(await contents.executeJavaScript("document.querySelector('#title b') === null"), true)
         if (process.platform === 'win32') {
           assert.equal(window, parent)
@@ -342,7 +342,7 @@ async function main() {
         await until("!document.getElementById('update').disabled")
         assert.equal(f.installations.length, 0)
         assert.equal(policy.state.blocking, true)
-        f.restart(async () => { throw new DesktopUpdatePreparationError('stop-failed', resolveDesktopLocale('zh-CN').messages.updateStopFailed,
+        f.restart(async () => { throw new DesktopUpdatePreparationError('stop-failed', resolveDesktopLocale('en').messages.updateStopFailed,
           'exit 0; shutdown acknowledged false') })
         await contents.executeJavaScript("document.getElementById('update').click()")
         await until("!document.getElementById('technical-details').hidden && !document.getElementById('update').disabled")
@@ -375,7 +375,7 @@ async function main() {
         shell.openExternal = originalOpen
         clipboard.writeText = originalCopy
         clipboard.readText = originalRead
-        protocol.unhandle('dsh-app')
+        protocol.unhandle('kmv-app')
       }
     })
     assert.deepEqual(server.failures, [])

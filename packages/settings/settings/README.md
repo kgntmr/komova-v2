@@ -3,13 +3,13 @@ description: "Inspect and edit live plugin configuration through Config-derived 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-settings
+# @komova/kmv-settings
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Edit fields that plugins declare with `.volatile()` and inspect their effective values. Forms identify each plugin by its profile entry id, preserve secret values, and refuse stale writes. Changes persist through the active profile’s Cordis patch, or through the Harness home patch when it overrides the config of an entry declared by a bundle or the profile patch.
+Edit fields that plugins declare with `.volatile()` and inspect their effective values. Forms identify each plugin by its profile entry id, preserve secret values, and refuse stale writes. Changes persist through the active profile’s Cordis patch, or through the Komova home patch when it overrides the config of an entry declared by a bundle or the profile patch.
 
 ## Table of Contents
 
@@ -27,12 +27,12 @@ Mount this plugin with Loader and [config-editor](../../boot/config-editor/READM
 
 ```yaml
 - id: settings
-  name: '@deepseek-ai/dsh-settings'
+  name: '@komova/kmv-settings'
 ```
 
 This plugin has no configuration fields. Forms expose only volatile fields from active, uniquely addressed profile entries. Ordinary configuration remains editable through Cordis configuration files.
 
-Once the Loader has settled every entry after Settings starts, a `settings.yaml` left in the harness home by earlier releases is imported once: each section is written into the entry of the same id (`ui-developer-tools` → `ui-settings`, `ui-onboarding` → `ui-settings-general`, `shell` → the platform's shell executor entry), the file is renamed to `settings.yaml.imported` before the first write, and a section the running composition rejects is logged and stays only in the renamed file.
+Once the Loader has settled every entry after Settings starts, a `settings.yaml` left in the Komova home by earlier releases is imported once: each section is written into the entry of the same id (`ui-developer-tools` → `ui-settings`, `ui-onboarding` → `ui-settings-general`, `shell` → the platform's shell executor entry), the file is renamed to `settings.yaml.imported` before the first write, and a section the running composition rejects is logged and stays only in the renamed file.
 
 Reset restores the value beneath the written override, including schema defaults. Command-line overlays take precedence; a form write that they would override is refused.
 

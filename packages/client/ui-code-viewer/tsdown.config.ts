@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Rolldown, type UserConfig } from 'tsdown'
 import { clientBundle } from '../tsdown.client.ts'
 
-const unusedGrammar = '\0dsh-unused-grammar'
+const unusedGrammar = '\0kmv-unused-grammar'
 
 /**
  * Dynamic-import specifiers of the `@codemirror/language-data` grammars that the editor never loads. Only files with a
@@ -14,17 +14,17 @@ const unusedGrammar = '\0dsh-unused-grammar'
  * lies in the loader of a grammar that no suffix selects, so an import in a helper that several loaders call, such as
  * the one of the SQL dialects, stays.
  * @param fromSource - whether the bundle consumes source files. Artifact builds load the compiled `grammarFor` and the
- * compiled `dsh-util-code-language` table from the Host build. Node keeps the loaded modules for the life of the
+ * compiled `kmv-util-code-language` table from the Host build. Node keeps the loaded modules for the life of the
  * process, so a watch build reads a change to them only after it restarts.
  * @returns the specifiers whose import the build replaces with a module that throws.
  */
 async function unusedGrammars(fromSource: boolean): Promise<ReadonlySet<string>> {
   const { languages } = await import('@codemirror/language-data')
-  let codeLanguage: typeof import('@deepseek-ai/dsh-util-code-language')
+  let codeLanguage: typeof import('@komova/kmv-util-code-language')
   if (fromSource) {
-    codeLanguage = await import('@deepseek-ai/dsh-util-code-language/src/index.ts')
+    codeLanguage = await import('@komova/kmv-util-code-language/src/index.ts')
   } else {
-    codeLanguage = await import('@deepseek-ai/dsh-util-code-language')
+    codeLanguage = await import('@komova/kmv-util-code-language')
   }
   const grammarModule = join(import.meta.dirname, fromSource ? 'src/client/grammar.ts' : 'lib/types/client/grammar.js')
   const { grammarFor } = await import(pathToFileURL(grammarModule).href) as typeof import('./src/client/grammar.ts')
@@ -61,7 +61,7 @@ function codeEditor(config: UserConfig, onLicenses: (banner: string) => void): N
   const sourceEntry = join(import.meta.dirname, 'src/client/editor.ts')
   const compiledEntry = join(import.meta.dirname, 'lib/types/client/editor.js')
   return [{
-    name: 'dsh-code-editor',
+    name: 'kmv-code-editor',
     load: {
       order: 'pre',
       async handler(id) {
@@ -76,7 +76,7 @@ function codeEditor(config: UserConfig, onLicenses: (banner: string) => void): N
           transform: { define: config.define },
           plugins: [{
             // Replace each grammar that no code-highlight suffix selects, so it stays out of the chunk.
-            name: 'dsh-code-editor-grammars',
+            name: 'kmv-code-editor-grammars',
             resolveId(specifier, importer, options) {
               if (options.kind !== 'dynamic-import' || importer === undefined
                 || !/[\\/]@codemirror[\\/]language-data[\\/]/u.test(importer)) return null
@@ -85,8 +85,8 @@ function codeEditor(config: UserConfig, onLicenses: (banner: string) => void): N
             load(moduleId) {
               return moduleId === unusedGrammar ? 'throw new Error("ui-code-viewer: this grammar is not bundled")' : null
             },
-          }, withoutPlugin(config.plugins, 'dsh-client-style-factory'), {
-            name: 'dsh-code-editor-dependencies',
+          }, withoutPlugin(config.plugins, 'kmv-client-style-factory'), {
+            name: 'kmv-code-editor-dependencies',
             async resolveId(specifier, importer) {
               // Keep embedded dependencies visible to the outer license analysis.
               if (importer !== undefined && !specifier.startsWith('.') && !specifier.startsWith('\0')) {

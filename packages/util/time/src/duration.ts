@@ -7,7 +7,7 @@
  * milliseconds from being added, while an instance can. The published surface
  * is the set the migrated consumers call; a further member lands with the caller
  * that needs it.
- * @module @deepseek-ai/dsh-util-time
+ * @module @komova/kmv-util-time
  */
 
 const MS_PER_SECOND = 1_000
@@ -47,7 +47,7 @@ const MAX_SPAN_MS = Number.MAX_SAFE_INTEGER
  * whole-part split. A caller that reports parts therefore decides its own policy
  * first, and the elapsed reading clamps a backward clock reading to zero before
  * it builds the span. A span is bounded by the exactly representable millisecond
- * range, which is wider than any interval this harness schedules, and it carries
+ * range, which is wider than any interval this Komova schedules, and it carries
  * no calendar meaning: a month is not a fixed count of milliseconds.
  */
 export class Duration {

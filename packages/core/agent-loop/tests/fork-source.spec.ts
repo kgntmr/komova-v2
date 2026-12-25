@@ -1,24 +1,24 @@
 /** Fork creation stores the supplied history; a sharing backend persists the parent prefix first. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SessionId, SessionSeq, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as sqlitePersistence from '@deepseek-ai/dsh-session-persistence-sqlite'
+import { SessionId, SessionSeq, SessionLogOffset } from '@komova/kmv-session'
+import { buildForkSeed } from '@komova/kmv-session'
+import * as persistence from '@komova/kmv-session-persistence-jsonl'
+import * as sqlitePersistence from '@komova/kmv-session-persistence-sqlite'
 import { headSegment, storedEvents } from '../../../session/session-persistence-sqlite/tests/fixtures/store.ts'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
 
 async function fixture(storage: 'sqlite' | 'jsonl' = 'sqlite') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-agent-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-agent-fork-source-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(storage === 'sqlite' ? sqlitePersistence : persistence, { root, compression: 'none' })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   return { ctx, root }
 }
 

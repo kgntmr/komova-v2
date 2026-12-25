@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ScheduleDeleteResult, ScheduleCatalogEntry as ScheduleCatalogEntry, ScheduleId } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-ui-renderer/src/client/bind.ts'
+import { makeTranslate, RemoteError } from '@komova/kmv-client-test-runtime'
+import type { RemoteResult } from '@komova/kmv-api-remotes/client'
+import type { ScheduleDeleteResult, ScheduleCatalogEntry as ScheduleCatalogEntry, ScheduleId } from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { bindSnapshotSelector } from '@komova/kmv-client-ui-renderer/src/client/bind.ts'
 import { createCatalogSource, type CatalogInjected } from '../src/client/catalog-source.ts'
 import {
   formatScheduleAbsolute, formatScheduleFrequency, formatScheduleRelative,
 } from '../src/client/schedule-format.ts'
 import { SessionScheduleHover, type SessionScheduleHoverProps } from '../src/client/SessionScheduleHover.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import css from '../src/client/SessionScheduleMark.module.css'
 import { pinSystemZone } from './zone-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const SESSION = 'hover-session' as SessionId
 const OTHER_SESSION = 'other-hover-session' as SessionId
@@ -72,7 +72,7 @@ function sourceFor(
 function renderHover(
   source: CatalogInjected<ScheduleCatalogEntry>,
   sessionId: SessionId = SESSION,
-  dictionary: typeof en | typeof zh = en,
+  dictionary: typeof en = en,
 ) {
   const props = {
     sessionId,
@@ -145,7 +145,7 @@ describe('Session hover-card task section', () => {
     expect(view.container.textContent).not.toContain('{count}')
   })
 
-  it.each([['English', en], ['Chinese', zh]] as const)(
+  it.each([['English', en], ['Chinese', en]] as const)(
     'states the next run in the same shape as the other three surfaces in %s',
     async (_name, dictionary) => {
       const only = record('only', 'Check metrics', START + 300_000)

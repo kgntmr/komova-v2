@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-30-layered-session-fork.md
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation:
-  en: 9747b3974e832d53
-  zh: eda86257e6e8e48e
+  en: bbc4b567ede46065
+  zh: 2e37c290923b63d9
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/problem:
   en: d35a8aeb601756d2
   zh: a44ae1cf6aa47ac6
@@ -18,8 +18,8 @@
   en: 8fa046bda9734c5c
   zh: 8c3ef67d54e45050
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/proposal/responsibilities:
-  en: 74b70d6684459bcc
-  zh: 68c3760e51785610
+  en: 7480d4db3a3fa0ca
+  zh: d15c726583196cbd
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/proposal/responsibilities/sessionpersistence:
   en: cdaf0c989d39109f
   zh: 42496dbf7e110201
@@ -42,14 +42,14 @@
   en: 28540ab1d79ef079
   zh: 2a5dc25ebb017b80
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/proposal/relation-to-other-records:
-  en: b159c4d4c275fe0d
-  zh: c0aa9298e7510cb5
+  en: 1a2df94a992904b4
+  zh: 918d6492626e462a
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/proposal/pull-request-sequence:
   en: d48467390a398411
   zh: f25efaccf27ebeaa
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/alternatives-considered:
-  en: 35bab77079800df2
-  zh: 32e8bdf278aa140e
+  en: d858b9564914a26e
+  zh: d65e0c0ec055ef29
 /agent-note-layered-session-fork-for-conversation-branch-and-side-conversation/acceptance-criteria:
   en: 3700c1bc29ee07fc
   zh: a70ef7e08ab21637

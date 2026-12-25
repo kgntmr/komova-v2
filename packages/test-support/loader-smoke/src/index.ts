@@ -1,17 +1,17 @@
 /**
- * Shared subprocess harness for keyless example smokes that boot a real
+ * Shared subprocess komova for keyless example smokes that boot a real
  * `cordis.yml` through an app bin and Cordis Loader.
  *
- * It also owns the mode-aware launch resolver every example subprocess harness shares
+ * It also owns the mode-aware launch resolver every example subprocess Komova shares
  * ({@link resolveExampleLaunch}): booting an example bin from TypeScript source under `tsx` (the
- * zero-build dev path, resolving `@deepseek-ai/dsh-*` / `@cordisjs/*` through the tsconfig `paths`
+ * zero-build dev path, resolving `@komova/kmv-*` / `@cordisjs/*` through the tsconfig `paths`
  * map) or from built `lib/` under plain Node (resolving bare packages through real `exports`, as an
  * installed consumer does, while Node type-strips relative example-local TypeScript plugins).
  *
- * @module @deepseek-ai/dsh-loader-smoke
+ * @module @komova/kmv-loader-smoke
  */
 
-import { clearedProxyEnv } from '@deepseek-ai/dsh-http-proxy'
+import { clearedProxyEnv } from '@komova/kmv-http-proxy'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,13 +32,13 @@ export const LOADER_SMOKE_TEST_TIMEOUT_MS = DEFAULT_PROCESS_TIMEOUT_MS + 15_000
 export type ExampleMode = 'src' | 'lib'
 
 /** Environment variable selecting the mode; CI sets it to `lib`, dev leaves it unset (`src`). */
-export const EXAMPLE_MODE_ENV = 'DSH_EXAMPLE_MODE'
+export const EXAMPLE_MODE_ENV = 'KMV_EXAMPLE_MODE'
 
 /**
  * Parse an {@link ExampleMode} from a raw string, defaulting to `src` when absent so an unset
  * environment reproduces the dev/tsx behavior. Throws on any other value rather than silently
  * falling back, so a typo in a gate's env fails loud.
- * @param raw - the raw value; defaults to `process.env.DSH_EXAMPLE_MODE`.
+ * @param raw - the raw value; defaults to `process.env.KMV_EXAMPLE_MODE`.
  * @returns the validated mode.
  */
 export function resolveExampleMode(raw: string | undefined = process.env[EXAMPLE_MODE_ENV]): ExampleMode {
@@ -110,8 +110,8 @@ function toLibBin(srcBin: string): string {
 export function resolveExampleLaunch(options: ExampleLaunchOptions): ExampleLaunch {
   const mode = options.mode ?? resolveExampleMode()
   const configArgs = options.configArgs ?? []
-  // A smoke launches a real `dsh` against local fixtures, so it must not inherit the machine's
-  // network policy: the harness honors the proxy environment, and a runner that exports one would
+  // A smoke launches a real `kmv` against local fixtures, so it must not inherit the machine's
+  // network policy: Komova honors the proxy environment, and a runner that exports one would
   // send a fixture-server request to a proxy that cannot resolve the fixture host. `undefined`
   // removes the name from the child rather than setting it empty.
   const env: NodeJS.ProcessEnv = { ...clearedProxyEnv(), ...options.env }
@@ -148,9 +148,9 @@ interface LoaderSmokeBaseOptions {
   readonly mode?: ExampleMode
   /** Source hook selection; see {@link ExampleLaunchOptions.sourceImport}. */
   readonly sourceImport?: 'tsx/esm'
-  /** Environment overrides layered over the parent and isolated DSH homes. */
+  /** Environment overrides layered over the parent and isolated Komova homes. */
   readonly env?: Readonly<NodeJS.ProcessEnv>
-  /** Process deadline override for harness tests. */
+  /** Process deadline override for Komova tests. */
   readonly processTimeoutMs?: number
   /** Optional world-state setup run in the isolated cwd before process start. */
   readonly prepare?: (cwd: string) => Promise<void> | void
@@ -167,7 +167,7 @@ interface LoaderSmokeBaseOptions {
 
 /**
  * Inputs that vary between real-Loader example smokes. The cwd is either one
- * the harness expands from a prefix and owns, or a caller-provided directory it
+ * Komova expands from a prefix and owns, or a caller-provided directory it
  * reuses and leaves in place; the two cannot be combined.
  */
 export type LoaderSmokeOptions = LoaderSmokeBaseOptions & (
@@ -194,7 +194,7 @@ export interface LoaderSmokeResult {
   readonly stderr: string
 }
 
-/** Whether the options supply the cwd instead of a prefix the harness expands. */
+/** Whether the options supply the cwd instead of a prefix Komova expands. */
 function hasProvidedCwd(
   options: LoaderSmokeOptions,
 ): options is LoaderSmokeBaseOptions & { readonly cwd: string } {
@@ -226,8 +226,8 @@ export async function runLoaderSmoke(options: LoaderSmokeOptions): Promise<Loade
       ...options.sourceImport !== undefined ? { sourceImport: options.sourceImport } : {},
       tsconfigPath: options.tsconfigPath,
       env: {
-        DSH_HOME: join(cwd, '.dsh'),
-        DSH_AGENTS_HOME: join(cwd, '.agents'),
+        KMV_HOME: join(cwd, '.kmv'),
+        KMV_AGENTS_HOME: join(cwd, '.agents'),
         ...options.env,
       },
     })

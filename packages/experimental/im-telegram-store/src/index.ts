@@ -2,11 +2,11 @@
  * Persists Telegram authorization keys as credentials before use. Rebuildable cursors, peer data and
  * callback records belong in the per-account storage tables.
  * @see [Understand the implementation](../README.md#understand-the-implementation)
- * @module @deepseek-ai/dsh-im-telegram-store
+ * @module @komova/kmv-im-telegram-store
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { createStore, PLUGIN_NAME, telegramDomain } from './store.ts'
 
 export type {
@@ -27,7 +27,7 @@ export const inject = ['credentials', 'storageDomain']
 /** The plugin takes no configuration. */
 export interface Config {}
 
-export const Config: z<Config> = z.object({}).description('Telegram 账号会话存储')
+export const Config: z<Config> = z.object({}).description('Telegram account session storage')
 
 /**
  * Open the domain and provide `telegram-store`; the domain closes with the plugin.

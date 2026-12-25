@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { load } from 'js-yaml'
 import { createDesktopUploadPlan } from '../scripts/desktop-upload-plan.ts'
-import { desktopUpdateMetadataFilename } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
+import { desktopUpdateMetadataFilename } from '@komova/kmv-desktop-publisher/desktop-auto-update-environment.mjs'
 import type { DesktopPackageTargetName } from '../scripts/package-target.ts'
-import { createDesktopCos } from '@deepseek-ai/dsh-desktop-publisher/desktop-cos.ts'
+import { createDesktopCos } from '@komova/kmv-desktop-publisher/desktop-cos.ts'
 import { uploadDesktopRelease } from '../scripts/desktop-upload-run.ts'
 import { startCosLoopback } from '../../desktop-publisher/tests/cos-loopback.ts'
 
@@ -40,7 +40,7 @@ async function fixture(
   environment: 'test' | 'production' = 'test',
   channel: 'nightly' | 'stable' | 'develop' = 'nightly',
 ): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-desktop-upload-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-desktop-upload-'))
   temporaryDirectories.push(root)
   const repositoryRoot = join(root, 'repository')
   const appRoot = join(repositoryRoot, 'apps', 'desktop')
@@ -50,17 +50,17 @@ async function fixture(
   await writeFile(join(appRoot, 'package.json'), `${JSON.stringify({ version })}\n`)
 
   const [os, arch] = target.split('-') as ['mac' | 'win', 'arm64' | 'x64']
-  const base = `deepseek-harness-${version}-${os}-${arch}`
+  const base = `komova-${version}-${os}-${arch}`
   const origin = environment === 'test'
     ? TEST_ORIGIN
-    : 'https://download.deepseek.com'
+    : 'https://download.example.com'
   await writeFile(join(artifactsRoot, `${target}-release.json`), `${JSON.stringify({
     schemaVersion: 1,
     channel,
     target,
     version,
     environment,
-    publicUrl: `${origin}/dsh-desk/${environment === 'test' ? `${RELEASE_ID}/` : ''}feeds/${target}/`,
+    publicUrl: `${origin}/kmv-desk/${environment === 'test' ? `${RELEASE_ID}/` : ''}feeds/${target}/`,
   })}\n`)
 
   if (os === 'mac') {
@@ -95,15 +95,15 @@ async function fixture(
     artifactsRoot,
     environment: environment === 'test'
       ? {
-        DSH_DESKTOP_UPDATE_CHANNEL: channel,
-        DSH_DESKTOP_AUTO_UPDATE_ENV: 'test',
+        KMV_DESKTOP_UPDATE_CHANNEL: channel,
+        KMV_DESKTOP_AUTO_UPDATE_ENV: 'test',
         DOWNLOAD_TEST_ORIGIN: TEST_ORIGIN,
         DOWNLOAD_TEST_RELEASE_ID: RELEASE_ID,
         DOWNLOAD_TEST_COS_BUCKET: TEST_BUCKET,
       }
       : {
-        DSH_DESKTOP_UPDATE_CHANNEL: channel,
-        DSH_DESKTOP_AUTO_UPDATE_ENV: 'production',
+        KMV_DESKTOP_UPDATE_CHANNEL: channel,
+        KMV_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_ORIGIN: 'https://download.example.com',
         DOWNLOAD_PROD_COS_BUCKET: PRODUCTION_BUCKET,
       },
   }
@@ -135,7 +135,7 @@ describe('desktop upload plan', () => {
           expect(request.method).toBe('PUT')
           expect(request.path).toBe(`/${artifact.key}`)
           expect(request.body).toEqual(await readFile(artifact.path))
-          expect(request.headers['content-disposition']).toBe(`attachment; filename="deepseek-harness-1.2.3-${target}.${target === 'win-x64' ? 'exe' : 'dmg'}"`)
+          expect(request.headers['content-disposition']).toBe(`attachment; filename="komova-1.2.3-${target}.${target === 'win-x64' ? 'exe' : 'dmg'}"`)
           expect(JSON.parse(await readFile(join(directory, 'result.json'), 'utf8'))).toMatchObject({
             success: true, confirmedPuts: 1, publicReadback: 'not-performed',
           })
@@ -156,9 +156,9 @@ describe('desktop upload plan', () => {
     expect(plan.version).toBe('1.2.3-alpha.4')
     expect(plan.artifacts).toHaveLength(1)
     expect(plan.artifacts[0]).toMatchObject({
-      path: join(paths.artifactsRoot, 'deepseek-harness-1.2.3-alpha.4-win-x64.exe'),
-      key: 'desktop/dsh-latest-windows-x64.exe', channelMetadata: false,
-      contentDisposition: 'attachment; filename="deepseek-harness-1.2.3-alpha.4-win-x64.exe"',
+      path: join(paths.artifactsRoot, 'komova-1.2.3-alpha.4-win-x64.exe'),
+      key: 'desktop/kmv-latest-windows-x64.exe', channelMetadata: false,
+      contentDisposition: 'attachment; filename="komova-1.2.3-alpha.4-win-x64.exe"',
     })
   })
 
@@ -166,11 +166,11 @@ describe('desktop upload plan', () => {
     const paths = await fixture('win-x64', '1.2.3', 'production', 'stable')
     if (failure === 'completion') await rm(join(paths.artifactsRoot, 'win-x64-release.json'))
     if (failure === 'deployment') Object.assign(paths.environment, {
-      DSH_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: TEST_ORIGIN,
+      KMV_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: TEST_ORIGIN,
       DOWNLOAD_TEST_RELEASE_ID: RELEASE_ID, DOWNLOAD_TEST_COS_BUCKET: TEST_BUCKET,
     })
     if (failure === 'checksum') {
-      const path = join(paths.artifactsRoot, 'deepseek-harness-1.2.3-win-x64.exe')
+      const path = join(paths.artifactsRoot, 'komova-1.2.3-win-x64.exe')
       await writeFile(path, Buffer.alloc((await readFile(path)).length))
     }
     await expect(createDesktopUploadPlan('win-x64', { ...paths, latest: true }))
@@ -199,7 +199,7 @@ describe('desktop upload plan', () => {
         const payload = plan.artifacts.find(file => file.filename.endsWith(target === 'win-x64' ? '.exe' : '.zip'))!
         expect(payload.key).toContain(`/bin/${target}/stable/`)
         expect(load(feed.contents!)).toMatchObject({ version, files: [{
-          url: `${environment === 'test' ? TEST_ORIGIN : 'https://download.deepseek.com'}/${payload.key}`,
+          url: `${environment === 'test' ? TEST_ORIGIN : 'https://download.example.com'}/${payload.key}`,
         }] })
         summaries.push({ environment, version, keys: plan.artifacts.map(file => file.key) })
       }
@@ -211,14 +211,14 @@ describe('desktop upload plan', () => {
     const paths = await fixture('win-x64', '1.2.3', 'production')
     const plan = await createDesktopUploadPlan('win-x64', paths)
     expect(plan.artifacts.map(artifact => artifact.key)).toEqual([
-      'dsh-desk/bin/win-x64/deepseek-harness-1.2.3-win-x64.exe',
-      'dsh-desk/bin/win-x64/deepseek-harness-1.2.3-win-x64.exe.blockmap',
-      'dsh-desk/feeds/win-x64/nightly.yml',
+      'kmv-desk/bin/win-x64/komova-1.2.3-win-x64.exe',
+      'kmv-desk/bin/win-x64/komova-1.2.3-win-x64.exe.blockmap',
+      'kmv-desk/feeds/win-x64/nightly.yml',
     ])
     expect(load(plan.artifacts[2]!.contents!)).toMatchObject({
       version: '1.2.3',
       files: [{
-        url: 'https://download.deepseek.com/dsh-desk/bin/win-x64/deepseek-harness-1.2.3-win-x64.exe',
+        url: 'https://download.example.com/kmv-desk/bin/win-x64/komova-1.2.3-win-x64.exe',
         sha512: digest('signed NSIS executable fixture'),
       }],
     })
@@ -231,13 +231,13 @@ describe('desktop upload plan', () => {
     expect(plan).toMatchObject({
       environment: 'test',
       version: '1.2.3',
-      publicUrl: `https://desktop-updates.example.com/dsh-desk/${RELEASE_ID}/feeds/mac-arm64/`,
+      publicUrl: `https://desktop-updates.example.com/kmv-desk/${RELEASE_ID}/feeds/mac-arm64/`,
       bucket: TEST_BUCKET,
     })
     expect(plan.artifacts.map(artifact => artifact.filename)).toEqual([
-      'deepseek-harness-1.2.3-mac-arm64.dmg',
-      'deepseek-harness-1.2.3-mac-arm64.zip',
-      'deepseek-harness-1.2.3-mac-arm64.zip.blockmap',
+      'komova-1.2.3-mac-arm64.dmg',
+      'komova-1.2.3-mac-arm64.zip',
+      'komova-1.2.3-mac-arm64.zip.blockmap',
       'nightly-mac.yml',
     ])
     expect(plan.artifacts.at(-1)).toMatchObject({
@@ -248,7 +248,7 @@ describe('desktop upload plan', () => {
   it.each(['mac-arm64', 'mac-x64', 'win-x64'] as const)('publishes every %s object and YAML reference inside the test release directory', async (target) => {
     const paths = await fixture(target)
     const plan = await createDesktopUploadPlan(target, paths)
-    const prefix = `dsh-desk/${RELEASE_ID}`
+    const prefix = `kmv-desk/${RELEASE_ID}`
     const payload = plan.artifacts.find(artifact => artifact.filename.endsWith(target === 'win-x64' ? '.exe' : '.zip'))!
     for (const artifact of plan.artifacts) {
       expect(artifact.key).toBe(`${prefix}/${artifact.channelMetadata ? 'feeds' : 'bin'}/${target}/${artifact.filename}`)
@@ -265,8 +265,8 @@ describe('desktop upload plan', () => {
 
   it('publishes the ARM64 installer and its update feed under win-arm64', async () => {
     const plan = await createDesktopUploadPlan('win-arm64', await fixture('win-arm64'))
-    const prefix = `dsh-desk/${RELEASE_ID}`
-    const installer = `${prefix}/bin/win-arm64/deepseek-harness-1.2.3-win-arm64.exe`
+    const prefix = `kmv-desk/${RELEASE_ID}`
+    const installer = `${prefix}/bin/win-arm64/komova-1.2.3-win-arm64.exe`
     const feed = plan.artifacts.find(file => file.channelMetadata)!
     expect(feed.key).toBe(`${prefix}/feeds/win-arm64/nightly.yml`)
     expect(load(feed.contents!)).toMatchObject({ files: [{ url: `${TEST_ORIGIN}/${installer}` }] })
@@ -294,9 +294,9 @@ describe('desktop upload plan', () => {
     const paths = await fixture('mac-arm64', '1.2.3-alpha.4')
     const plan = await createDesktopUploadPlan('mac-arm64', paths)
     expect(plan.artifacts.map(artifact => artifact.filename)).toEqual([
-      'deepseek-harness-1.2.3-alpha.4-mac-arm64.dmg',
-      'deepseek-harness-1.2.3-alpha.4-mac-arm64.zip',
-      'deepseek-harness-1.2.3-alpha.4-mac-arm64.zip.blockmap',
+      'komova-1.2.3-alpha.4-mac-arm64.dmg',
+      'komova-1.2.3-alpha.4-mac-arm64.zip',
+      'komova-1.2.3-alpha.4-mac-arm64.zip.blockmap',
       'nightly-mac.yml',
     ])
   })
@@ -305,25 +305,25 @@ describe('desktop upload plan', () => {
     const paths = await fixture('win-x64', '2.0.0', 'production')
     const plan = await createDesktopUploadPlan('win-x64', paths)
     expect(plan.artifacts.map(artifact => artifact.filename)).toEqual([
-      'deepseek-harness-2.0.0-win-x64.exe',
-      'deepseek-harness-2.0.0-win-x64.exe.blockmap',
+      'komova-2.0.0-win-x64.exe',
+      'komova-2.0.0-win-x64.exe.blockmap',
       'nightly.yml',
     ])
     expect(plan).toMatchObject({
-      publicUrl: 'https://download.deepseek.com/dsh-desk/feeds/win-x64/',
+      publicUrl: 'https://download.example.com/kmv-desk/feeds/win-x64/',
       bucket: PRODUCTION_BUCKET,
     })
   })
 
   it.each(['missing', 'empty'])('rejects a %s Windows blockmap before publishing its feed', async (condition) => {
     const paths = await fixture('win-x64')
-    const path = join(paths.artifactsRoot, 'deepseek-harness-1.2.3-win-x64.exe.blockmap')
+    const path = join(paths.artifactsRoot, 'komova-1.2.3-win-x64.exe.blockmap')
     if (condition === 'missing') await rm(path)
     else await writeFile(path, '')
     await expect(createDesktopUploadPlan('win-x64', paths)).rejects.toThrow(/missing or empty artifact.*\.exe\.blockmap/u)
   })
 
-  it('rejects a completed build from another dsh version or deployment', async () => {
+  it('rejects a completed build from another kmv version or deployment', async () => {
     const paths = await fixture('mac-x64')
     await writeFile(join(paths.repositoryRoot, 'package.json'), '{"version":"1.2.4"}\n')
     await writeFile(join(paths.appRoot, 'package.json'), '{"version":"1.2.4"}\n')
@@ -333,7 +333,7 @@ describe('desktop upload plan', () => {
     await expect(createDesktopUploadPlan('mac-x64', {
       ...productionPaths,
       environment: {
-        DSH_DESKTOP_AUTO_UPDATE_ENV: 'test',
+        KMV_DESKTOP_AUTO_UPDATE_ENV: 'test',
         DOWNLOAD_TEST_ORIGIN: TEST_ORIGIN,
         DOWNLOAD_TEST_RELEASE_ID: RELEASE_ID,
         DOWNLOAD_TEST_COS_BUCKET: TEST_BUCKET,
@@ -350,7 +350,7 @@ describe('desktop upload plan', () => {
     expect(plan.version).toBe('1.2.3')
     await expect(createDesktopUploadPlan('mac-arm64', { ...paths, packagedProductVersion: '1.2.4' }))
       .rejects.toThrow(/completion record/u)
-    await writeFile(join(paths.artifactsRoot, 'deepseek-harness-1.2.3-mac-arm64.zip'), 'tampered')
+    await writeFile(join(paths.artifactsRoot, 'komova-1.2.3-mac-arm64.zip'), 'tampered')
     await expect(createDesktopUploadPlan('mac-arm64', { ...paths, packagedProductVersion: '1.2.3' }))
       .rejects.toThrow(/size.*metadata/u)
   })
@@ -358,7 +358,7 @@ describe('desktop upload plan', () => {
   it('rejects stale architecture metadata and modified updater bytes', async () => {
     const paths = await fixture('mac-arm64')
     const metadataPath = join(paths.artifactsRoot, 'nightly-mac.yml')
-    const zipPath = join(paths.artifactsRoot, 'deepseek-harness-1.2.3-mac-arm64.zip')
+    const zipPath = join(paths.artifactsRoot, 'komova-1.2.3-mac-arm64.zip')
     await writeFile(zipPath, 'modified')
     await expect(createDesktopUploadPlan('mac-arm64', paths)).rejects.toThrow(/size.*metadata/u)
 
@@ -366,7 +366,7 @@ describe('desktop upload plan', () => {
     await writeFile(metadataPath, `${JSON.stringify({
       version: '1.2.3',
       files: [{
-        url: 'deepseek-harness-1.2.3-mac-x64.zip',
+        url: 'komova-1.2.3-mac-x64.zip',
         size: Buffer.byteLength(x64),
         sha512: digest(x64),
       }],
@@ -380,23 +380,23 @@ describe('desktop upload plan', () => {
       ...stablePaths,
       packagedChannel: 'stable',
       stagingPercentage: 25,
-      environment: { ...stablePaths.environment, DSH_DESKTOP_UPDATE_CHANNEL: 'nightly' },
+      environment: { ...stablePaths.environment, KMV_DESKTOP_UPDATE_CHANNEL: 'nightly' },
     })
     expect(toNightly.artifacts.map(artifact => artifact.key)).toEqual([
-      'dsh-desk/bin/mac-arm64/deepseek-harness-1.2.3-rc.1-mac-arm64.dmg',
-      'dsh-desk/bin/mac-arm64/deepseek-harness-1.2.3-rc.1-mac-arm64.zip',
-      'dsh-desk/bin/mac-arm64/deepseek-harness-1.2.3-rc.1-mac-arm64.zip.blockmap',
-      'dsh-desk/feeds/mac-arm64/nightly-mac.yml',
+      'kmv-desk/bin/mac-arm64/komova-1.2.3-rc.1-mac-arm64.dmg',
+      'kmv-desk/bin/mac-arm64/komova-1.2.3-rc.1-mac-arm64.zip',
+      'kmv-desk/bin/mac-arm64/komova-1.2.3-rc.1-mac-arm64.zip.blockmap',
+      'kmv-desk/feeds/mac-arm64/nightly-mac.yml',
     ])
     expect(load(toNightly.artifacts[3]!.contents!)).toMatchObject({
       version: '1.2.3-rc.1',
       stagingPercentage: 25,
-      files: [{ url: 'https://download.deepseek.com/dsh-desk/bin/mac-arm64/deepseek-harness-1.2.3-rc.1-mac-arm64.zip' }],
+      files: [{ url: 'https://download.example.com/kmv-desk/bin/mac-arm64/komova-1.2.3-rc.1-mac-arm64.zip' }],
     })
     await expect(createDesktopUploadPlan('mac-arm64', {
       ...stablePaths,
       packagedChannel: 'nightly',
-      environment: { ...stablePaths.environment, DSH_DESKTOP_UPDATE_CHANNEL: 'nightly' },
+      environment: { ...stablePaths.environment, KMV_DESKTOP_UPDATE_CHANNEL: 'nightly' },
     })).rejects.toThrow(/completion record/u)
   })
 })
@@ -408,7 +408,7 @@ it.each(['nightly', 'develop'] as const)('rejects %s builds at fixed installer U
     await expect(createDesktopUploadPlan(target, { ...paths, latest: true }))
       .rejects.toThrow('fixed installer must be built for stable')
     await expect(createDesktopUploadPlan(target, { ...paths, latest: true, packagedChannel: channel,
-      environment: { ...paths.environment, DSH_DESKTOP_UPDATE_CHANNEL: 'stable' },
+      environment: { ...paths.environment, KMV_DESKTOP_UPDATE_CHANNEL: 'stable' },
     })).rejects.toThrow('fixed installer must be built for stable')
   }
 })

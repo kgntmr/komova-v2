@@ -1,8 +1,8 @@
 /** Controlled conversion completions pin shared cancellation, freshness, and bounded binary reuse. */
-import type { OfficeKitGeneration } from '@deepseek-ai/dsh-office-kit/types'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import type { OfficeKitGeneration } from '@komova/kmv-office-kit/types'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
 import { expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import type { SessionFile } from '../src/client/rpc.ts'
 import type { ReadOfficeDocument } from '../src/client/office/cache.ts'
 import { OfficePreviewCache } from '../src/client/office/cache.ts'
@@ -11,7 +11,7 @@ const file = { sessionId: 's1' as SessionId, path: 'report.docx' }
 const result = (version = 'v1', text = 'pdf!', generation = 'renderer'): Awaited<ReturnType<ReadOfficeDocument>> => ({
   ok: true, value: { absolutePath: '/report.docx', version, offset: 0, eof: true, missingFonts: [], data: new TextEncoder().encode(text), generation: (generation as OfficeKitGeneration) },
 })
-function harness(entries = 2, bytes = 32, pending = 8, readers = 32) {
+function komova(entries = 2, bytes = 32, pending = 8, readers = 32) {
   const stat = vi.fn().mockResolvedValue({ ok: true, value: { absolutePath: '/report.docx', version: 'v1' } })
   const convert = vi.fn<import('../src/client/office/cache.ts').ReadOfficeBytes>().mockResolvedValue(result())
   const generation = vi.fn().mockResolvedValue({ ok: true, value: ('renderer' as OfficeKitGeneration) })
@@ -20,7 +20,7 @@ function harness(entries = 2, bytes = 32, pending = 8, readers = 32) {
 }
 
 it('shares a pending conversion between readers and reauthorizes cached reads', async () => {
-  const h = harness()
+  const h = komova()
   const started = Promise.withResolvers<AbortSignal>()
   const completed = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementation((_file, signal) => { started.resolve(signal); return completed.promise })
@@ -42,7 +42,7 @@ it('shares a pending conversion between readers and reauthorizes cached reads', 
 })
 
 it('rejects stale or unauthorized reuse and never caches a declared conversion failure', async () => {
-  const h = harness()
+  const h = komova()
   await h.read()
   h.stat.mockResolvedValue({ ok: true, value: { absolutePath: '/report.docx', version: 'v2' } })
   const failure = { ok: false, error: { message: 'failed' } } as Awaited<ReturnType<ReadOfficeDocument>>
@@ -56,7 +56,7 @@ it('rejects stale or unauthorized reuse and never caches a declared conversion f
 })
 
 it('discards a cancelled conversion that finishes late without replacing a newer result', async () => {
-  const h = harness()
+  const h = komova()
   const started = Promise.withResolvers<undefined>()
   const late = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementationOnce(() => { started.resolve(undefined); return late.promise })
@@ -75,7 +75,7 @@ it('discards a cancelled conversion that finishes late without replacing a newer
 })
 
 it('bounds retained entries and byte storage, and separates Session authorization scopes', async () => {
-  const h = harness(1, 8)
+  const h = komova(1, 8)
   await h.read()
   await h.cache.read({ ...file, sessionId: 's2' as SessionId }, new AbortController().signal)
   await h.read()
@@ -89,7 +89,7 @@ it('bounds retained entries and byte storage, and separates Session authorizatio
 })
 
 it('does not retain a conversion whose source changed during conversion', async () => {
-  const h = harness()
+  const h = komova()
   h.convert.mockResolvedValue(result('v2'))
   await h.read()
   await h.read()
@@ -98,7 +98,7 @@ it('does not retain a conversion whose source changed during conversion', async 
 })
 
 it('reuses the borrowed binary PDF at the exact byte budget without copying', async () => {
-  const h = harness(2, 4)
+  const h = komova(2, 4)
   const converted = result()
   h.convert.mockResolvedValue(converted)
   try {
@@ -113,7 +113,7 @@ it('reuses the borrowed binary PDF at the exact byte budget without copying', as
 })
 
 it('does not retain a different canonical source even when its version token matches', async () => {
-  const h = harness()
+  const h = komova()
   h.convert.mockResolvedValue({ ok: true, value: {
     absolutePath: '/replacement.docx', version: 'v1', offset: 0, eof: true, missingFonts: [], generation: 'renderer' as OfficeKitGeneration, data: new Uint8Array([1]),
   } })
@@ -125,7 +125,7 @@ it('does not retain a different canonical source even when its version token mat
 })
 
 it('cancels before source authorization and after a delayed stat without starting conversion', async () => {
-  const h = harness()
+  const h = komova()
   try {
     await expect(h.read(AbortSignal.abort())).rejects.toMatchObject({ name: 'AbortError' })
     expect(h.stat).not.toHaveBeenCalled()
@@ -142,7 +142,7 @@ it('cancels before source authorization and after a delayed stat without startin
 })
 
 it.each([new Error('transport'), 'transport'])('retries rejected conversions (%s) and waits for cancelled Host work when disposed', async (failure) => {
-  const h = harness()
+  const h = komova()
   const started = Promise.withResolvers<AbortSignal>()
   const completed = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   try {
@@ -169,7 +169,7 @@ it.each([new Error('transport'), 'transport'])('retries rejected conversions (%s
 })
 
 it('preserves an AbortSignal cancellation reason while waiting for the shared conversion to settle', async () => {
-  const h = harness()
+  const h = komova()
   const caller = new AbortController()
   const started = Promise.withResolvers<undefined>()
   const completion = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
@@ -187,7 +187,7 @@ it('preserves an AbortSignal cancellation reason while waiting for the shared co
 })
 
 it('clears Client reuse when the Host renderer generation changes', async () => {
-  const h = harness()
+  const h = komova()
   try {
     await h.read()
     h.generation.mockResolvedValue({ ok: true, value: ('replacement' as OfficeKitGeneration) })
@@ -200,7 +200,7 @@ it('clears Client reuse when the Host renderer generation changes', async () => 
 })
 
 it('bounds metadata readers and unsettled conversion RPCs including cancellation teardown', async () => {
-  const h = harness(2, 32, 1, 2)
+  const h = komova(2, 32, 1, 2)
   const entered = Promise.withResolvers<undefined>(), completed = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return completed.promise })
   const caller = new AbortController()
@@ -215,7 +215,7 @@ it('bounds metadata readers and unsettled conversion RPCs including cancellation
 })
 
 it('sends foreground intent to the Host when joining an in-flight prewarm', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<undefined>(), completed = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementation(() => { entered.resolve(undefined); return completed.promise })
   const prewarm = h.cache.read(file, new AbortController().signal, 'background')
@@ -228,7 +228,7 @@ it('sends foreground intent to the Host when joining an in-flight prewarm', asyn
 })
 
 it('counts unresolved renderer metadata against the reader limit and joins it on disposal', async () => {
-  const h = harness(2, 32, 8, 1)
+  const h = komova(2, 32, 8, 1)
   const completed = Promise.withResolvers<{ ok: true; value: OfficeKitGeneration }>()
   h.generation.mockReturnValueOnce(completed.promise)
   const first = expect(h.read()).rejects.toMatchObject({ name: 'AbortError' })
@@ -244,7 +244,7 @@ it('counts unresolved renderer metadata against the reader limit and joins it on
 })
 
 it('passes renderer discovery failures through before source authorization and allows retry', async () => {
-  const h = harness()
+  const h = komova()
   const failure = { ok: false, error: new RemoteError('document-render/failed', 'Renderer unavailable', { reason: 'unavailable' }) }
   try {
     h.generation.mockResolvedValueOnce(failure)
@@ -257,7 +257,7 @@ it('passes renderer discovery failures through before source authorization and a
 })
 
 it('restarts a stale generation query without invalidating the current renderer', async () => {
-  const h = harness()
+  const h = komova()
   const current = { ok: true as const, value: ('current' as OfficeKitGeneration) }
   const stale = { ok: true as const, value: ('stale' as OfficeKitGeneration) }
   const converted = result('v1', 'pdf!', 'current')
@@ -285,7 +285,7 @@ it('restarts a stale generation query without invalidating the current renderer'
 })
 
 it('restarts a pending conversion when a newer renderer generation is accepted', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<AbortSignal>()
   const completed = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementationOnce((_file, signal) => {
@@ -313,7 +313,7 @@ it('restarts a pending conversion when a newer renderer generation is accepted',
 })
 
 it('reauthorizes source metadata that completes after the renderer generation changes', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<undefined>()
   const metadata = { ok: true, value: { absolutePath: '/report.docx', version: 'v1' } }
   const completed = Promise.withResolvers<typeof metadata>()
@@ -336,7 +336,7 @@ it('reauthorizes source metadata that completes after the renderer generation ch
 })
 
 it.each([[1, 32], [8, 1]])('leaves foreground admission available when pending/readers are %i/%i', async (pending, readers) => {
-  const h = harness(2, 32, pending, readers)
+  const h = komova(2, 32, pending, readers)
   try {
     await expect(h.cache.read(file, new AbortController().signal, 'background')).rejects.toThrow('busy')
     expect(h.convert).not.toHaveBeenCalled()
@@ -345,7 +345,7 @@ it.each([[1, 32], [8, 1]])('leaves foreground admission available when pending/r
 })
 
 it.each([[2, 32], [8, 2]])('reserves the final pending/reader slot for foreground promotion with %i/%i', async (pending, readers) => {
-  const h = harness(2, 32, pending, readers)
+  const h = komova(2, 32, pending, readers)
   h.stat.mockImplementation(async (requested: SessionFile) => ({ ok: true, value: { absolutePath: `/${requested.path}`, version: 'v1' } }))
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<Awaited<ReturnType<ReadOfficeDocument>>>()
   h.convert.mockImplementation(() => { entered.resolve(undefined); return complete.promise })
@@ -361,7 +361,7 @@ it.each([[2, 32], [8, 2]])('reserves the final pending/reader slot for foregroun
 })
 
 it('reports repeated generation supersession through the localized capacity failure', async () => {
-  const h = harness()
+  const h = komova()
   const first = Promise.withResolvers<{ ok: true; value: OfficeKitGeneration }>()
   const retry = Promise.withResolvers<{ ok: true; value: OfficeKitGeneration }>()
   h.generation.mockReturnValueOnce(first.promise)
@@ -384,7 +384,7 @@ it('reports repeated generation supersession through the localized capacity fail
 })
 
 it('does not retain a PDF returned by a generation newer than the preceding metadata query', async () => {
-  const h = harness()
+  const h = komova()
   const converted = result('v1', 'pdf!', 'replacement')
   h.convert.mockResolvedValue(converted)
   try {

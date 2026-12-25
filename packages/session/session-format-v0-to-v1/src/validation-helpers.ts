@@ -1,5 +1,5 @@
-import { SessionFormatError, isSessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatJsonValue } from '@deepseek-ai/dsh-session-format'
+import { SessionFormatError, isSessionFormatJsonObject } from '@komova/kmv-session-format'
+import type { SessionFormatJsonValue } from '@komova/kmv-session-format'
 
 /**
  * Require one plain JSON object.

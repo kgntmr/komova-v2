@@ -3,12 +3,12 @@
  * keyed reads with meta, handles pinned to their generation, the event drive,
  * and failing transitions.
  */
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionStateRegistration } from '@deepseek-ai/dsh-session-data'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { Context, FiberState } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import type { Session, SessionEvent, SessionId } from '@komova/kmv-session'
+import type { SessionStateRegistration } from '@komova/kmv-session-data'
+import SessionStore from '@komova/kmv-session-store'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 

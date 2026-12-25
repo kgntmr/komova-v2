@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .message {
@@ -14,7 +14,7 @@
 
 .action {
   flex: none;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 button:disabled:has(.feedback) {

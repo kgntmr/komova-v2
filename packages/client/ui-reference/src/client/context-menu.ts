@@ -1,10 +1,10 @@
 /** File references contributed to the shared file menu. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ContextMenuTargetMap } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { formatFileMention } from '@deepseek-ai/dsh-file-reference/grammar'
-import { resolveWorkspacePath, workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+import type { Context } from '@komova/cordis'
+import type { ContextMenuTargetMap } from '@komova/kmv-client-ui-context-menu/client'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import { IconPlusOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import { formatFileMention } from '@komova/kmv-file-reference/grammar'
+import { resolveWorkspacePath, workspaceTitleOf } from '@komova/kmv-util-workspace-path'
 import type { ReferenceKey } from './locales.ts'
 
 /**

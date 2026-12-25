@@ -10,21 +10,21 @@ import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import type { ReasoningEffortId } from '@komova/kmv-llm'
 import {
-  DeepSeekHarness,
-  HarnessClient,
-  HarnessSession,
+  Komova,
+  KomovaClient,
+  KomovaSession,
   JsonRpcResponseError,
   RequestTimeoutError,
   SdkProtocolError,
   TransportClosedError,
-  type HarnessNotification,
+  type KomovaNotification,
   type SdkPromptContentBlock,
 } from '../src/index.ts'
-import { createProcessDeepSeekHarness, finalResponse } from '../src/api.ts'
-import { createProcessHarnessClient, normalizeInput } from '../src/client.ts'
+import { createProcessKomova, finalResponse } from '../src/api.ts'
+import { createProcessKomovaClient, normalizeInput } from '../src/client.ts'
 import type { RuntimeProcessOptions } from '../src/launch.ts'
 
 const fakeRuntime = fileURLToPath(new URL('./fake-runtime.ts', import.meta.url))
@@ -48,14 +48,14 @@ function fakeLaunch(env: Record<string, string> = {}, extra: LaunchOverrides = {
   }
 }
 
-function processClient(options: RuntimeProcessOptions): HarnessClient {
-  return createProcessHarnessClient(options)
+function processClient(options: RuntimeProcessOptions): KomovaClient {
+  return createProcessKomovaClient(options)
 }
 
-function harnessWith(env: Record<string, string> = {}, extra: LaunchOverrides = {}): DeepSeekHarness {
-  const harness = createProcessDeepSeekHarness(fakeLaunch(env, extra))
-  cleanups.push(() => harness.close())
-  return harness
+function komovaWith(env: Record<string, string> = {}, extra: LaunchOverrides = {}): Komova {
+  const komova = createProcessKomova(fakeLaunch(env, extra))
+  cleanups.push(() => komova.close())
+  return komova
 }
 
 async function tempDir(prefix: string): Promise<string> {
@@ -64,26 +64,26 @@ async function tempDir(prefix: string): Promise<string> {
   return dir
 }
 
-describe('DeepSeekHarness', () => {
+describe('Komova', () => {
   it('queues literal slash text and images through the low-level prompt method', async () => {
-    const harness = harnessWith()
-    await harness.start()
-    const request = vi.spyOn(harness.client, 'request')
+    const komova = komovaWith()
+    await komova.start()
+    const request = vi.spyOn(komova.client, 'request')
     const blocks: SdkPromptContentBlock[] = [
       { type: 'text', text: '/compact' },
       { type: 'image', data: 'aW1hZ2U=', mimeType: 'image/png' },
     ]
-    expect(await harness.client.prompt('literal', blocks)).toMatch(/^fake-user-/)
+    expect(await komova.client.prompt('literal', blocks)).toMatch(/^fake-user-/)
     expect(request).toHaveBeenCalledWith('session/prompt', { sessionId: 'literal', contentBlocks: blocks })
   })
 
   it('sends a low-level prompt time zone as the timeZone wire field', async () => {
-    const harness = harnessWith()
-    await harness.start()
-    const request = vi.spyOn(harness.client, 'request')
+    const komova = komovaWith()
+    await komova.start()
+    const request = vi.spyOn(komova.client, 'request')
     const blocks = normalizeInput('when is noon?')
-    await harness.client.prompt('zone', blocks, { timeZone: 'UTC' })
-    await harness.client.prompt('zone', blocks, {})
+    await komova.client.prompt('zone', blocks, { timeZone: 'UTC' })
+    await komova.client.prompt('zone', blocks, {})
     expect(request.mock.calls.map(([method, params]) => [method, params])).toEqual([
       ['session/prompt', { sessionId: 'zone', contentBlocks: blocks, timeZone: 'UTC' }],
       ['session/prompt', { sessionId: 'zone', contentBlocks: blocks }],
@@ -91,9 +91,9 @@ describe('DeepSeekHarness', () => {
   })
 
   it('returns a command result without waiting for turn or idle notifications', async () => {
-    const harness = harnessWith()
-    await harness.start()
-    const session = harness.session('commands')
+    const komova = komovaWith()
+    await komova.start()
+    const session = komova.session('commands')
     const result = await session.run('/compact')
     expect(result).toMatchObject({ finalResponse: '/compact', finishReason: 'completed' })
     expect(result.events.map(event => event.type)).toEqual(['command/run', 'command/done'])
@@ -101,9 +101,9 @@ describe('DeepSeekHarness', () => {
   })
 
   it.each([undefined, 'danger-full-access'])('restores a handle with optional permissions: %s', async (permissionMode) => {
-    const harness = harnessWith()
-    const request = vi.spyOn(harness.client, 'request')
-    const session = await harness.resumeSession('saved-session', permissionMode === undefined ? {} : { permissionMode })
+    const komova = komovaWith()
+    const request = vi.spyOn(komova.client, 'request')
+    const session = await komova.resumeSession('saved-session', permissionMode === undefined ? {} : { permissionMode })
     expect(request).toHaveBeenCalledWith('session/resume', {
       sessionId: 'saved-session', ...permissionMode === undefined ? {} : { permissionMode },
     })
@@ -112,14 +112,14 @@ describe('DeepSeekHarness', () => {
   })
 
   it('propagates resume failures', async () => {
-    await expect(harnessWith({ FAKE_RESUME_ERROR: '1' }).resumeSession('missing'))
+    await expect(komovaWith({ FAKE_RESUME_ERROR: '1' }).resumeSession('missing'))
       .rejects.toThrow('session not found')
   })
 
   it('reads and changes directories independently for each lazy Session', async () => {
-    const harness = harnessWith()
-    const first = harness.session('directory-first')
-    const second = harness.session('directory-second')
+    const komova = komovaWith()
+    const first = komova.session('directory-first')
+    const second = komova.session('directory-second')
     const origin = await first.getWorkingDirectory()
     expect(await first.setWorkingDirectory('child')).toBe(join(origin, 'child'))
     expect(await first.getWorkingDirectory()).toBe(join(origin, 'child'))
@@ -127,9 +127,9 @@ describe('DeepSeekHarness', () => {
   })
 
   it('rejects a malformed working-directory response', async () => {
-    const harness = harnessWith({ FAKE_MALFORMED_DIRECTORY: '1' })
-    await expect(harness.session().getWorkingDirectory()).rejects.toThrow('returned no working directory')
-    await expect(harness.session().setWorkingDirectory('.')).rejects.toThrow('returned no working directory')
+    const komova = komovaWith({ FAKE_MALFORMED_DIRECTORY: '1' })
+    await expect(komova.session().getWorkingDirectory()).rejects.toThrow('returned no working directory')
+    await expect(komova.session().setWorkingDirectory('.')).rejects.toThrow('returned no working directory')
   })
   it('ignores notifications that precede the submitted message receipt', async () => {
     const notifications = [
@@ -162,12 +162,12 @@ describe('DeepSeekHarness', () => {
         },
       },
       { method: 'session.status', params: { sessionId: 'owned', status: 'idle' } },
-    ] as HarnessNotification[]
+    ] as KomovaNotification[]
     let closed = false
-    const harness = harnessWith()
-    vi.spyOn(harness, 'start').mockResolvedValue()
-    vi.spyOn(harness.client, 'request').mockResolvedValue({ kind: 'prompt', messageId: 'accepted-message' })
-    vi.spyOn(harness.client, 'subscribeSessionTree').mockImplementation(() => ({
+    const komova = komovaWith()
+    vi.spyOn(komova, 'start').mockResolvedValue()
+    vi.spyOn(komova.client, 'request').mockResolvedValue({ kind: 'prompt', messageId: 'accepted-message' })
+    vi.spyOn(komova.client, 'subscribeSessionTree').mockImplementation(() => ({
       next: async () => {
         const notification = notifications.shift()
         if (notification === undefined) throw new Error('scripted notification queue exhausted')
@@ -178,7 +178,7 @@ describe('DeepSeekHarness', () => {
       async * [Symbol.asyncIterator]() {},
     }))
 
-    const result = await new HarnessSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
+    const result = await new KomovaSession(komova, 'owned').run([{ type: 'text', text: 'go' }])
 
     expect(result.notifications.map(notification => notification.method))
       .toEqual(['session.event', 'session.status'])
@@ -252,11 +252,11 @@ describe('DeepSeekHarness', () => {
       { method: 'session.event', params: { sessionId: 'owned', event: ptcStart } },
       { method: 'session.event', params: { sessionId: 'owned', event: ptcResult } },
       { method: 'session.status', params: { sessionId: 'owned', status: 'idle' } },
-    ] as HarnessNotification[]
-    const harness = harnessWith()
-    vi.spyOn(harness, 'start').mockResolvedValue()
-    vi.spyOn(harness.client, 'request').mockResolvedValue({ kind: 'prompt', messageId: 'accepted-message' })
-    vi.spyOn(harness.client, 'subscribeSessionTree').mockImplementation(() => ({
+    ] as KomovaNotification[]
+    const komova = komovaWith()
+    vi.spyOn(komova, 'start').mockResolvedValue()
+    vi.spyOn(komova.client, 'request').mockResolvedValue({ kind: 'prompt', messageId: 'accepted-message' })
+    vi.spyOn(komova.client, 'subscribeSessionTree').mockImplementation(() => ({
       next: async () => {
         const notification = notifications.shift()
         if (notification === undefined) throw new Error('scripted notification queue exhausted')
@@ -267,7 +267,7 @@ describe('DeepSeekHarness', () => {
       async * [Symbol.asyncIterator]() {},
     }))
 
-    const result = await new HarnessSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
+    const result = await new KomovaSession(komova, 'owned').run([{ type: 'text', text: 'go' }])
 
     expect(result.events).toEqual([receipt, nativeResult, ptcStart, ptcResult])
     expect(result.events.find(event => event.type === 'tool/ptc-dispatch')?.data.meta)
@@ -280,8 +280,8 @@ describe('DeepSeekHarness', () => {
   })
 
   it('runs a turn end to end and reuses the runtime across sessions', async () => {
-    const harness = harnessWith({ FAKE_TEXT: 'turn answer' })
-    const first = await harness.run([{ type: 'text', text: 'say hi' }])
+    const komova = komovaWith({ FAKE_TEXT: 'turn answer' })
+    const first = await komova.run([{ type: 'text', text: 'say hi' }])
     expect(first.finalResponse).toBe('turn answer')
     expect(first.events.map(event => event.type)).toEqual([
       'agent/inbox/spliced', 'turn/start', 'assistant/message', 'turn/end',
@@ -299,15 +299,15 @@ describe('DeepSeekHarness', () => {
     ])
 
     // Same subprocess, second session: ids differ, protocol state is reusable.
-    const second = await harness.run([{ type: 'text', text: 'again' }])
+    const second = await komova.run([{ type: 'text', text: 'again' }])
     expect(second.sessionId).not.toBe(first.sessionId)
-    await harness.close()
+    await komova.close()
   })
 
   it('keeps events root-scoped while streaming notifications for the session tree', async () => {
-    const harness = harnessWith({ FAKE_SUBAGENT: '1' })
-    const seen: HarnessNotification[] = []
-    const result = await harness.run([{ type: 'text', text: 'delegate' }], {
+    const komova = komovaWith({ FAKE_SUBAGENT: '1' })
+    const seen: KomovaNotification[] = []
+    const result = await komova.run([{ type: 'text', text: 'delegate' }], {
       sessionId: 'parent-1',
       onNotification: (n) => { seen.push(n) },
     })
@@ -322,13 +322,13 @@ describe('DeepSeekHarness', () => {
     expect(result.events.every(event => event.type !== 'assistant/message'
       || event.data.message.content[0]?.type !== 'text'
       || event.data.message.content[0].text !== 'child says hi')).toBe(true)
-    await harness.close()
+    await komova.close()
   })
 
   it('sends the configured cwd/provider/model/reasoningEffort/maxTokens in the handshake exactly once', async () => {
     const dir = await tempDir('sdk-client-init-')
     const recordFile = join(dir, 'init.jsonl')
-    const harness = createProcessDeepSeekHarness(fakeLaunch({ FAKE_RECORD_INIT: recordFile }), {
+    const komova = createProcessKomova(fakeLaunch({ FAKE_RECORD_INIT: recordFile }), {
       cwd: dir,
       provider: 'custom-provider',
       model: 'custom-model',
@@ -336,10 +336,10 @@ describe('DeepSeekHarness', () => {
       maxTokens: 4096,
       approvalRequests: true,
     })
-    cleanups.push(() => harness.close())
-    await harness.run([{ type: 'text', text: 'one' }])
-    await harness.run([{ type: 'text', text: 'two' }])
-    await harness.close()
+    cleanups.push(() => komova.close())
+    await komova.run([{ type: 'text', text: 'one' }])
+    await komova.run([{ type: 'text', text: 'two' }])
+    await komova.close()
     const records = (await readFile(recordFile, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as object)
     expect(records).toEqual([{
       cwd: dir,
@@ -354,20 +354,20 @@ describe('DeepSeekHarness', () => {
   it('resolves a relative launch cwd to an absolute workspace before the handshake', async () => {
     // vitest workers forbid chdir, so derive a RELATIVE path from the real
     // process cwd to a temp worker dir; resolution is lexical either way.
-    const dir = await mkdtemp(join(process.cwd(), '.dsh-sdk-client-relcwd-'))
+    const dir = await mkdtemp(join(process.cwd(), '.kmv-sdk-client-relcwd-'))
     cleanups.push(() => rm(dir, { recursive: true, force: true }))
     const recordFile = join(dir, 'init.jsonl')
     const inner = join(dir, 'worker')
     await mkdir(inner)
     const relativeCwd = relative(process.cwd(), inner)
     expect(isAbsolute(relativeCwd)).toBe(false)
-    const harness = createProcessDeepSeekHarness(
+    const komova = createProcessKomova(
       fakeLaunch({ FAKE_RECORD_INIT: recordFile, FAKE_ECHO_CWD_IN_INIT: '1' }, { cwd: relativeCwd }),
     )
-    cleanups.push(() => harness.close())
-    await harness.start()
-    const identity = await harness.client.initialize({ cwd: inner, provider: 'p', model: 'm' })
-    await harness.close()
+    cleanups.push(() => komova.close())
+    await komova.start()
+    const identity = await komova.client.initialize({ cwd: inner, provider: 'p', model: 'm' })
+    await komova.close()
     // The child spawned under the temp worker dir (its physical cwd)...
     expect(identity.serverInfo.version).toBe(await realpath(inner))
     // ...and the handshake wire cwd went out ABSOLUTE, so the child cannot
@@ -378,31 +378,31 @@ describe('DeepSeekHarness', () => {
   })
 
   it('propagates a JSON-RPC error response from initialize and closes the runtime', async () => {
-    const harness = harnessWith({ FAKE_INIT_ERROR: '1' })
-    const failure = await harness.run([{ type: 'text', text: 'boom' }]).then(
+    const komova = komovaWith({ FAKE_INIT_ERROR: '1' })
+    const failure = await komova.run([{ type: 'text', text: 'boom' }]).then(
       () => { throw new Error('run unexpectedly succeeded') },
       (error: unknown) => error,
     )
     expect(failure).toBeInstanceOf(JsonRpcResponseError)
     expect(failure).toMatchObject({ code: 7, message: 'scripted init failure', data: { hint: 'fake' } })
     // The failed handshake reset lets a later start retry instead of wedging.
-    await expect(harness.run([{ type: 'text', text: 'later' }])).rejects.toThrow()
+    await expect(komova.run([{ type: 'text', text: 'later' }])).rejects.toThrow()
   })
 
   it('preserves both initialize and SDK-owned cleanup failures', async () => {
     const initializeError = new SdkProtocolError('malformed initialize')
     const cleanupError = new Error('cleanup failed')
-    const start = vi.spyOn(HarnessClient.prototype, 'start').mockImplementation(() => {})
-    const initialize = vi.spyOn(HarnessClient.prototype, 'initialize').mockRejectedValue(initializeError)
-    const close = vi.spyOn(HarnessClient.prototype, 'close').mockRejectedValue(cleanupError)
+    const start = vi.spyOn(KomovaClient.prototype, 'start').mockImplementation(() => {})
+    const initialize = vi.spyOn(KomovaClient.prototype, 'initialize').mockRejectedValue(initializeError)
+    const close = vi.spyOn(KomovaClient.prototype, 'close').mockRejectedValue(cleanupError)
     try {
-      const harness = createProcessDeepSeekHarness(fakeLaunch())
-      const failedClient = harness.client
-      const failure = await harness.start().catch((error: unknown) => error)
+      const komova = createProcessKomova(fakeLaunch())
+      const failedClient = komova.client
+      const failure = await komova.start().catch((error: unknown) => error)
       expect(failure).toBeInstanceOf(AggregateError)
       expect((failure as AggregateError).errors).toEqual([initializeError, cleanupError])
-      expect((failure as Error).message).toBe('DeepSeek Harness initialization and cleanup failed')
-      expect(harness.client).toBe(failedClient)
+      expect((failure as Error).message).toBe('Komova initialization and cleanup failed')
+      expect(komova.client).toBe(failedClient)
     } finally {
       start.mockRestore()
       initialize.mockRestore()
@@ -413,17 +413,17 @@ describe('DeepSeekHarness', () => {
   it('does not replace the client after terminal close wins a failed handshake', async () => {
     let rejectInitialize!: (error: Error) => void
     const initializeResult = new Promise<never>((_resolve, reject) => { rejectInitialize = reject })
-    const start = vi.spyOn(HarnessClient.prototype, 'start').mockImplementation(() => {})
-    const initialize = vi.spyOn(HarnessClient.prototype, 'initialize').mockReturnValue(initializeResult)
-    const close = vi.spyOn(HarnessClient.prototype, 'close').mockResolvedValue()
+    const start = vi.spyOn(KomovaClient.prototype, 'start').mockImplementation(() => {})
+    const initialize = vi.spyOn(KomovaClient.prototype, 'initialize').mockReturnValue(initializeResult)
+    const close = vi.spyOn(KomovaClient.prototype, 'close').mockResolvedValue()
     try {
-      const harness = createProcessDeepSeekHarness(fakeLaunch())
-      const original = harness.client
-      const pending = harness.start()
-      await harness.close()
+      const komova = createProcessKomova(fakeLaunch())
+      const original = komova.client
+      const pending = komova.start()
+      await komova.close()
       rejectInitialize(new SdkProtocolError('late initialize failure'))
       await expect(pending).rejects.toThrow('late initialize failure')
-      expect(harness.client).toBe(original)
+      expect(komova.client).toBe(original)
     } finally {
       start.mockRestore()
       initialize.mockRestore()
@@ -434,49 +434,49 @@ describe('DeepSeekHarness', () => {
   it('retries a failed handshake with a fresh runtime process', async () => {
     const dir = await tempDir('sdk-client-retry-')
     const marker = join(dir, 'first-boot-failed')
-    const harness = harnessWith({ FAKE_INIT_ERROR_ONCE_FILE: marker, FAKE_TEXT: 'second boot answer' })
-    const firstClient = harness.client
+    const komova = komovaWith({ FAKE_INIT_ERROR_ONCE_FILE: marker, FAKE_TEXT: 'second boot answer' })
+    const firstClient = komova.client
     // First start: the scripted runtime fails the handshake and is reaped.
-    await expect(harness.start()).rejects.toThrow('scripted first-boot failure')
+    await expect(komova.start()).rejects.toThrow('scripted first-boot failure')
     // Retry spawns a NEW subprocess through a fresh client (close is permanent).
-    const result = await harness.run([{ type: 'text', text: 'again' }])
-    expect(harness.client).not.toBe(firstClient)
+    const result = await komova.run([{ type: 'text', text: 'again' }])
+    expect(komova.client).not.toBe(firstClient)
     expect(result.finalResponse).toBe('second boot answer')
-    await harness.close()
+    await komova.close()
     // close() is terminal: a handshake failure after it must not respawn.
-    await expect(harness.run([{ type: 'text', text: 'after-close' }])).rejects.toThrow(TransportClosedError)
+    await expect(komova.run([{ type: 'text', text: 'after-close' }])).rejects.toThrow(TransportClosedError)
   })
 
   it('rejects a malformed initialize result as a protocol error', async () => {
-    const harness = harnessWith({ FAKE_MALFORMED: '1' })
-    await expect(harness.run([{ type: 'text', text: 'bad' }])).rejects.toThrow(SdkProtocolError)
+    const komova = komovaWith({ FAKE_MALFORMED: '1' })
+    await expect(komova.run([{ type: 'text', text: 'bad' }])).rejects.toThrow(SdkProtocolError)
   })
 
   it('supports await using disposal', async () => {
-    let captured: DeepSeekHarness
+    let captured: Komova
     {
-      await using harness = createProcessDeepSeekHarness(fakeLaunch())
-      captured = harness
-      const result = await harness.run([{ type: 'text', text: 'scoped' }])
+      await using komova = createProcessKomova(fakeLaunch())
+      captured = komova
+      const result = await komova.run([{ type: 'text', text: 'scoped' }])
       expect(result.finalResponse).toBe('hello from fake runtime')
     }
     // After scope exit the runtime is closed: reuse fails loudly.
     await expect(captured.run([{ type: 'text', text: 'after' }])).rejects.toThrow(TransportClosedError)
   })
 
-  it('constructs the public dsh-backed client lazily', async () => {
-    const harness = new DeepSeekHarness()
-    expect(harness.client).toBeInstanceOf(HarnessClient)
-    await harness.close()
+  it('constructs the public kmv-backed client lazily', async () => {
+    const komova = new Komova()
+    expect(komova.client).toBeInstanceOf(KomovaClient)
+    await komova.close()
   })
 })
 
-describe('HarnessClient', () => {
+describe('KomovaClient', () => {
   it('bounds profile initialization and names the selected profile in its diagnostic', async () => {
     const client = processClient(fakeLaunch(
       { FAKE_HANG_INIT: '1' },
       {
-        description: 'dsh profile "profile-without-sdk-server"',
+        description: 'kmv profile "profile-without-sdk-server"',
         initializeTimeoutMs: 50,
         disposeEofGraceMs: 100,
         // Wide SIGKILL confirmation: the hang-init child may still be
@@ -487,7 +487,7 @@ describe('HarnessClient', () => {
     ))
     cleanups.push(() => client.close())
     await expect(client.initialize({ cwd: process.cwd(), provider: 'p', model: 'm' }))
-      .rejects.toThrow(/initialize timed out after 50ms waiting for dsh profile "profile-without-sdk-server"/)
+      .rejects.toThrow(/initialize timed out after 50ms waiting for kmv profile "profile-without-sdk-server"/)
     await client.close()
   })
 
@@ -558,15 +558,15 @@ describe('HarnessClient', () => {
     expect(String(failure)).toContain('no trailing newline')
   })
 
-  it('fails when the configured dsh CLI module does not exist', async () => {
-    const client = new HarnessClient({ dshBin: join(tmpdir(), 'dsh-no-such-runtime-bin') })
+  it('fails when the configured kmv CLI module does not exist', async () => {
+    const client = new KomovaClient({ kmvBin: join(tmpdir(), 'kmv-no-such-runtime-bin') })
     cleanups.push(() => client.close())
     await expect(client.request('initialize', {}, 1_000)).rejects.toThrow(TransportClosedError)
   })
 
   it('reports a generic process spawn failure to internal transports', async () => {
     const client = processClient(fakeLaunch({}, {
-      command: join(tmpdir(), 'dsh-no-such-process-command'),
+      command: join(tmpdir(), 'kmv-no-such-process-command'),
       args: [],
     }))
     cleanups.push(() => client.close())
@@ -629,7 +629,7 @@ describe('HarnessClient', () => {
 
     // A bare unbounded request with omitted params sends `{}` on the wire.
     const identity = await client.request('initialize') as { serverInfo: { name: string } }
-    expect(identity.serverInfo.name).toBe('deepseek-harness-sdk-runtime')
+    expect(identity.serverInfo.name).toBe('komova-sdk-runtime')
 
     // Async iteration consumes queued items and then parks.
     const collected: string[] = []
@@ -712,7 +712,7 @@ describe('HarnessClient', () => {
     const tree = client.subscribeSessionTree('root')
     // Lineage edges arrive as subagent.started notifications.
     const inject = (method: string, params: Record<string, unknown>): void => {
-      (client as unknown as { dispatchNotification(n: HarnessNotification): void }).dispatchNotification({ method, params })
+      (client as unknown as { dispatchNotification(n: KomovaNotification): void }).dispatchNotification({ method, params })
     }
     const unknownChild = { type: 'subagent/catalog', seq: 0, time: 1,
       data: { version: 1, childId: 'unreadable-child', childCreatedAt: 1, mode: 'unknown' } }
@@ -748,28 +748,28 @@ describe('HarnessClient', () => {
 
 describe('wire payload validation', () => {
   it('rejects a non-object session.event envelope as a protocol error', async () => {
-    const harness = harnessWith({ FAKE_MALFORMED_EVENT: '1' })
-    await expect(harness.run([{ type: 'text', text: 'bad-event' }])).rejects.toThrow(SdkProtocolError)
+    const komova = komovaWith({ FAKE_MALFORMED_EVENT: '1' })
+    await expect(komova.run([{ type: 'text', text: 'bad-event' }])).rejects.toThrow(SdkProtocolError)
   })
 
   it('rejects an assistant/message without a content array as a protocol error', async () => {
-    const harness = harnessWith({ FAKE_MALFORMED_MESSAGE: '1' })
-    await expect(harness.run([{ type: 'text', text: 'bad-message' }])).rejects.toThrow(SdkProtocolError)
+    const komova = komovaWith({ FAKE_MALFORMED_MESSAGE: '1' })
+    await expect(komova.run([{ type: 'text', text: 'bad-message' }])).rejects.toThrow(SdkProtocolError)
   })
 
   it('rejects an assistant/message without a data member as a protocol error', async () => {
-    const harness = harnessWith({ FAKE_MESSAGE_WITHOUT_DATA: '1' })
-    await expect(harness.run([{ type: 'text', text: 'no-data' }])).rejects.toThrow(SdkProtocolError)
+    const komova = komovaWith({ FAKE_MESSAGE_WITHOUT_DATA: '1' })
+    await expect(komova.run([{ type: 'text', text: 'no-data' }])).rejects.toThrow(SdkProtocolError)
   })
 
   it.each(['1', 'aborted', 'abort-unknown', 'hook', 'no-data'])('rejects malformed turn/end input %s as a protocol error', async (mode) => {
-    const harness = harnessWith({ FAKE_MALFORMED_REASON: mode })
-    await expect(harness.run([{ type: 'text', text: 'bad-reason' }])).rejects.toThrow(SdkProtocolError)
+    const komova = komovaWith({ FAKE_MALFORMED_REASON: mode })
+    await expect(komova.run([{ type: 'text', text: 'bad-reason' }])).rejects.toThrow(SdkProtocolError)
   })
 
   it('accepts the complete hook cancellation cause', async () => {
-    const harness = harnessWith({ FAKE_REASON_KIND: 'aborted', FAKE_ABORT_REASON_KIND: 'hook' })
-    const result = await harness.run([{ type: 'text', text: 'hook-abort' }])
+    const komova = komovaWith({ FAKE_REASON_KIND: 'aborted', FAKE_ABORT_REASON_KIND: 'hook' })
+    const result = await komova.run([{ type: 'text', text: 'hook-abort' }])
     const end = result.events.findLast(event => event.type === 'turn/end')
     expect(end?.data.reason).toEqual({ kind: 'aborted', reason: { kind: 'hook', reason: 'scripted hook abort' } })
   })
@@ -831,8 +831,8 @@ describe('server-to-client SDK requests', () => {
 
 describe('SDK cancellation reason projection', () => {
   it.each(['user', 'parent', 'disposed', 'legacy'])('retains the %s cancellation cause', async (kind) => {
-    const harness = harnessWith({ FAKE_REASON_KIND: 'aborted', FAKE_ABORT_REASON_KIND: kind })
-    const result = await harness.run([{ type: 'text', text: 'cancelled' }])
+    const komova = komovaWith({ FAKE_REASON_KIND: 'aborted', FAKE_ABORT_REASON_KIND: kind })
+    const result = await komova.run([{ type: 'text', text: 'cancelled' }])
     expect(result.events.findLast(event => event.type === 'turn/end')?.data.reason)
       .toEqual({ kind: 'aborted', reason: { kind } })
   })

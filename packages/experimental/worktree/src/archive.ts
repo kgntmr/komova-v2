@@ -4,16 +4,16 @@
  * archive-admission families, so it holds for every Session the Workspace archives.
  */
 import { sep } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle, SessionProjectionMap } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@komova/cordis'
+import type { SessionHeader, SessionId } from '@komova/kmv-session'
+import type { ProjectionHandle, SessionProjectionMap } from '@komova/kmv-session-projection'
+import type {} from '@komova/kmv-session-query'
+import type {} from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-workspace'
 import type { WorktreeProjectionState } from './projection.ts'
 import type { CreatedWorktree, WorktreeCleanup, WorktreeCreation } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Events {
     /**
      * A cleanup attempt changed state. Fires once at admission with

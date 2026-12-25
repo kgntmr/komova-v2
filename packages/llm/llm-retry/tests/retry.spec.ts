@@ -1,9 +1,9 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, EMPTY_RESPONSE_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import type { Fiber } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, EMPTY_RESPONSE_CODE, LlmAdapter, LlmError, expandAssistantStream, resolveRetryPolicy  } from '@komova/kmv-llm'
 import type {
   AlwaysRetryPolicyConfig,
   BackoffConfig,
@@ -12,19 +12,19 @@ import type {
   ResolvedRetryPolicy,
   RetryPolicyConfig,
   StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import type { LlmRetryEventData } from '@deepseek-ai/dsh-llm-retry/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, RequestFinishAction } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+} from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { SessionEvent, SessionEventMap } from '@komova/kmv-session'
+import type { LlmRetryEventData } from '@komova/kmv-llm-retry/types'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, RequestFinishAction } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
 import type { Config as retryConfig, RetryInternals as retryRetryInternals } from '../src/index.ts'
 import * as retry from '../src/index.ts'
 
@@ -105,7 +105,7 @@ function emptyCompletion(): StreamChunk[] {
   ]
 }
 
-async function harness(
+async function komova(
   adapter: ScriptedAdapter,
   policies: Readonly<Record<string, RetryPolicyConfig | undefined>> = { mock: normalConfig() },
   beforeRetry?: (ctx: Context) => void,
@@ -186,7 +186,7 @@ describe('retry projection', () => {
   it('keeps the same state when a recorded retry is applied again', async () => {
     type Definition = { key: string; apply(state: object, event: SessionEvent): object }
     const definitions: Definition[] = []
-    const { ctx } = await harness(new ScriptedAdapter([]), undefined, (inner) => {
+    const { ctx } = await komova(new ScriptedAdapter([]), undefined, (inner) => {
       const projections = inner.sessionProjections
       const register = projections.register.bind(projections)
       projections.register = (spec: Definition) => {
@@ -213,7 +213,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('busy', 'RATE_LIMIT', { status: 429 }),
       textResponse('done'),
     ])
-    ;({ ctx: context } = await harness(adapter, {
+    ;({ ctx: context } = await komova(adapter, {
       mock: normalConfig({ retryableCodes: ['SERVER', 'RATE_LIMIT'] }),
     }, undefined, { random: () => 0.5 }))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-success'), {
@@ -266,7 +266,7 @@ describe('provider-routed retry policy', () => {
     // No retryableCodes override: this proves the default policy covers the
     // adapters' empty-completion classification end to end (finish-chunk error
     // delivery, not a thrown stream error).
-    ;({ ctx: context } = await harness(adapter))
+    ;({ ctx: context } = await komova(adapter))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-empty-response'), { provider: 'mock', model: 'mock' })
     const scheduled = waitForRetry(context, agent, 1)
 
@@ -298,7 +298,7 @@ describe('provider-routed retry policy', () => {
       partialToolFailure(new LlmError('stream interrupted', 'TRANSPORT')),
       textResponse('recovered'),
     ])
-    ;({ ctx: context } = await harness(adapter))
+    ;({ ctx: context } = await komova(adapter))
     let toolExecutions = 0
     context.tools.register(defineContentToolFixture({
       name: 'danger',
@@ -349,7 +349,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('busy two', 'SERVER'),
       new LlmError('busy three', 'SERVER'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: normalConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: normalConfig({
       backoff: { jitterRatio: 0.1 },
     }) }, undefined, {
       random: () => samples.shift() ?? 0.5,
@@ -382,7 +382,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('busy', 'SERVER'),
       textResponse('done'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: normalConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: normalConfig({
       backoff: { initialDelayMs: 1, maxDelayMs: 1, jitterRatio: 1 },
     }) }, undefined, { random: () => 0 }))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-zero-delay'), { provider: 'mock', model: 'mock' })
@@ -403,7 +403,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('wait', 'RATE_LIMIT', { providerRetryAfterMs: 2_000 }),
       textResponse('done'),
     ])
-    ;({ ctx: context } = await harness(accepted, { mock: normalConfig({
+    ;({ ctx: context } = await komova(accepted, { mock: normalConfig({
       backoff: { jitterRatio: 1 },
     }) }))
     const acceptedAgent = await context.agentLoop.create(brandString<SessionId>('retry-after-accepted'), { provider: 'mock', model: 'mock' })
@@ -419,7 +419,7 @@ describe('provider-routed retry policy', () => {
     const rejected = new ScriptedAdapter([
       new LlmError('wait too long', 'RATE_LIMIT', { providerRetryAfterMs: 10_001 }),
     ])
-    ;({ ctx: context } = await harness(rejected))
+    ;({ ctx: context } = await komova(rejected))
     const rejectedAgent = await context.agentLoop.create(brandString<SessionId>('retry-after-rejected'), { provider: 'mock', model: 'mock' })
     const rejectedIdle = waitForIdle(context, rejectedAgent)
     rejectedAgent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
@@ -434,7 +434,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('wait too long', 'AUTH', { providerRetryAfterMs: 10 }),
       textResponse('done'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig({
       initialDelayMs: 2,
       maxDelayMs: 4,
       jitterRatio: 0.5,
@@ -457,7 +457,7 @@ describe('provider-routed retry policy', () => {
   it('delegates non-transient failures without scheduling a timer', async () => {
     vi.useFakeTimers()
     const adapter = new ScriptedAdapter([new LlmError('bad key', 'AUTH')])
-    ;({ ctx: context } = await harness(adapter))
+    ;({ ctx: context } = await komova(adapter))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-auth'), { provider: 'mock', model: 'mock' })
     const idle = waitForIdle(context, agent)
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
@@ -469,7 +469,7 @@ describe('provider-routed retry policy', () => {
 
   it('delegates when no final adapter served the failed request', async () => {
     const adapter = new ScriptedAdapter([textResponse('must not run')])
-    const mounted = await harness(adapter, { mock: alwaysConfig() })
+    const mounted = await komova(adapter, { mock: alwaysConfig() })
     context = mounted.ctx
     mounted.disposeAdapter()
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-no-serving-policy'), {
@@ -500,7 +500,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('other auth failed', 'AUTH'),
       textResponse('other recovered'),
     ])
-    ;({ ctx: context } = await harness(adapter, {
+    ;({ ctx: context } = await komova(adapter, {
       other: alwaysConfig({ initialDelayMs: 1, maxDelayMs: 1, jitterRatio: 0 }),
     }))
 
@@ -538,7 +538,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('rerouted auth failed', 'AUTH'),
       textResponse('rerouted recovery'),
     ])
-    ;({ ctx: context } = await harness(adapter, {
+    ;({ ctx: context } = await komova(adapter, {
       other: alwaysConfig({ initialDelayMs: 1, maxDelayMs: 1, jitterRatio: 0 }),
     }))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-provider-rerouted'), {
@@ -569,7 +569,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('other failed', 'SERVER'),
       textResponse('other recovered'),
     ])
-    ;({ ctx: context } = await harness(adapter, {
+    ;({ ctx: context } = await komova(adapter, {
       mock: normalConfig({
         maxRetries: 1,
         backoff: { initialDelayMs: 1, maxDelayMs: 1 },
@@ -629,7 +629,7 @@ describe('provider-routed retry policy', () => {
           },
         }
       })()])
-      const mounted = await harness(oldAdapter, { mock: alwaysConfig({
+      const mounted = await komova(oldAdapter, { mock: alwaysConfig({
         initialDelayMs: 1,
         maxDelayMs: 1,
       }) })
@@ -696,7 +696,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('auth four', 'AUTH'),
       textResponse('eventually recovered'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig({
       initialDelayMs: 1,
       maxDelayMs: 4,
       jitterRatio: 0.1,
@@ -734,7 +734,7 @@ describe('provider-routed retry policy', () => {
       partialToolFailure(new LlmError(diagnostic, 'AUTH')),
       textResponse('recovered without leaked context'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig({
       initialDelayMs: 1,
       maxDelayMs: 1,
     }) }))
@@ -765,7 +765,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('requires specialized recovery', 'AUTH'),
       textResponse('specialized recovery won'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig() }))
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig() }))
     context.on('agent/request-finish', async ({ reason }, next) => reason.kind === 'error' ? { kind: 'retry' } : next())
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-always-composition'), {
       provider: 'mock',
@@ -789,7 +789,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('requires fallback', 'AUTH'),
       textResponse('always recovered'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig({
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig({
       initialDelayMs: 1,
       maxDelayMs: 1,
     }) }))
@@ -815,7 +815,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('temporary', 'TRANSPORT'),
       textResponse('must not run'),
     ])
-    const mounted = await harness(adapter, { mock: alwaysConfig() })
+    const mounted = await komova(adapter, { mock: alwaysConfig() })
     context = mounted.ctx
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-hmr'), { provider: 'mock', model: 'mock' })
     const scheduled = waitForRetry(context, agent, 1)
@@ -834,7 +834,7 @@ describe('provider-routed retry policy', () => {
 
   it('drains delegated recovery before completing plugin disposal', async () => {
     const adapter = new ScriptedAdapter([new LlmError('bad key', 'AUTH')])
-    const mounted = await harness(adapter, { mock: alwaysConfig() })
+    const mounted = await komova(adapter, { mock: alwaysConfig() })
     context = mounted.ctx
     const release = Promise.withResolvers<undefined>()
     const entered = Promise.withResolvers<undefined>()
@@ -874,7 +874,7 @@ describe('provider-routed retry policy', () => {
 
   it('drains delegated recovery before turn cancellation reaches idle', async () => {
     const adapter = new ScriptedAdapter([new LlmError('bad key', 'AUTH')])
-    const mounted = await harness(adapter, { mock: alwaysConfig() })
+    const mounted = await komova(adapter, { mock: alwaysConfig() })
     context = mounted.ctx
     const downstream = Promise.withResolvers<RequestFinishAction>()
     const entered = Promise.withResolvers<undefined>()
@@ -915,7 +915,7 @@ describe('provider-routed retry policy', () => {
 
   it('handles synchronous cancellation while entering delegated recovery', async () => {
     const adapter = new ScriptedAdapter([new LlmError('bad key', 'AUTH')])
-    const mounted = await harness(adapter, { mock: alwaysConfig() })
+    const mounted = await komova(adapter, { mock: alwaysConfig() })
     context = mounted.ctx
     const downstream = Promise.withResolvers<RequestFinishAction>()
     const entered = Promise.withResolvers<undefined>()
@@ -954,7 +954,7 @@ describe('provider-routed retry policy', () => {
     const adapter = new ScriptedAdapter([new LlmError('bad key', 'AUTH')])
     const captured = Promise.withResolvers<undefined>()
     let invokeCaptured: (() => Promise<void>) | undefined
-    const mounted = await harness(adapter, {}, (ctx) => {
+    const mounted = await komova(adapter, {}, (ctx) => {
       ctx.on('agent/request-finish', (_payload, next) => {
         return new Promise<RequestFinishAction>((resolve) => {
           invokeCaptured = async () => { resolve(await next()) }
@@ -992,7 +992,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('permanent', 'AUTH'),
       textResponse('must not run'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: alwaysConfig() }))
+    ;({ ctx: context } = await komova(adapter, { mock: alwaysConfig() }))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-cancel'), { provider: 'mock', model: 'mock' })
     const scheduled = waitForRetry(context, agent, 1)
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
@@ -1018,7 +1018,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('temporary', 'SERVER'),
       textResponse('must not run'),
     ])
-    ;({ ctx: context } = await harness(adapter, { mock: policy }, (ctx) => {
+    ;({ ctx: context } = await komova(adapter, { mock: policy }, (ctx) => {
       ctx.on('agent/request-finish', async ({ agent }, next) => {
         agent.cancel({ kind: 'user' })
         return next()
@@ -1044,7 +1044,7 @@ describe('provider-routed retry policy', () => {
       new LlmError('temporary', 'SERVER'),
       textResponse('must not run'),
     ])
-    ;({ ctx: context } = await harness(adapter))
+    ;({ ctx: context } = await komova(adapter))
     const agent = await context.agentLoop.create(brandString<SessionId>('retry-event-cancel'), { provider: 'mock', model: 'mock' })
     context.on('session/event', (session, event) => {
       if (session === agent.session && event.type === 'llm/retry') agent.cancel({ kind: 'user' })

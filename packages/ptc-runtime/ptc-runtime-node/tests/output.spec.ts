@@ -1,10 +1,10 @@
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
+import type { AttachmentId } from '@komova/kmv-attachment'
 import { runInNewContext } from 'node:vm'
-import { PtcImage } from '@deepseek-ai/dsh-ptc-runtime'
-import { Context } from '@deepseek-ai/cordis'
+import { PtcImage } from '@komova/kmv-ptc-runtime'
+import { Context } from '@komova/cordis'
 import { describe, expect, it } from 'vitest'
 import { mountRuntime } from './setup.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const modes = [
   { executionMode: 'per-call', scriptPersistence: false },

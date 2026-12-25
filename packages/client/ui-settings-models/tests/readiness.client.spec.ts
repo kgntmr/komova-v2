@@ -1,8 +1,8 @@
 /** Pure first-run readiness projection over the shared Models join. */
 import { describe, expect, it } from 'vitest'
-import type { CredentialInfo } from '@deepseek-ai/dsh-api-remotes/client'
+import type { CredentialInfo, SettingsNamespaceView } from '@komova/kmv-api-remotes/client'
 import type { ModelsSettingsState, ProviderRow } from '../src/client/store.ts'
-import { onboardingReadiness, providerUsable } from '../src/client/store.ts'
+import { onboardingChoices, onboardingReadiness, providerUsable } from '../src/client/store.ts'
 
 const missingCredential: CredentialInfo = { configured: false, writable: true }
 
@@ -50,7 +50,7 @@ function state(overrides: Partial<ModelsSettingsState> = {}): ModelsSettingsStat
     credentialError: null,
     writable: true,
     rows: [row()],
-    namespaces: new Map(),
+    namespaces: new Map(['llm-deepseek', 'llm-pi-ai'].map(ns => [ns, { ns } as SettingsNamespaceView])),
     ...overrides,
   }
 }
@@ -69,10 +69,10 @@ describe('providerUsable', () => {
 })
 
 describe('onboardingReadiness', () => {
-  it('waits for the first join and skips onboarding when the adapter directory entry is absent', () => {
+  it('waits for the first join and skips onboarding when no provider can take a key', () => {
     expect(onboardingReadiness(state({ status: 'idle', rows: [] }))).toEqual({ kind: 'loading' })
     expect(onboardingReadiness(state({ status: 'loading', rows: [] }))).toEqual({ kind: 'loading' })
-    expect(onboardingReadiness(state({ rows: [] }))).toEqual({ kind: 'adapter-absent' })
+    expect(onboardingReadiness(state({ rows: [] }))).toEqual({ kind: 'unavailable', reason: 'no-provider' })
     expect(onboardingReadiness(state({
       rows: [row({
         entry: {
@@ -80,7 +80,7 @@ describe('onboardingReadiness', () => {
           settingsNs: '',
         },
       })],
-    }))).toEqual({ kind: 'adapter-absent' })
+    }))).toEqual({ kind: 'unavailable', reason: 'no-provider' })
   })
 
   it('reports a missing writable effective credential', () => {
@@ -111,7 +111,7 @@ describe('onboardingReadiness', () => {
     })
     expect(onboardingReadiness(state({
       rows: [row({ entry: { ...row().entry, active: false } })],
-    }))).toEqual({ kind: 'unavailable', reason: 'provider-inactive' })
+    }))).toEqual({ kind: 'unavailable', reason: 'no-provider' })
     expect(onboardingReadiness(state({
       credentialError: 'credentials service is absent',
     }))).toEqual({
@@ -120,13 +120,33 @@ describe('onboardingReadiness', () => {
     })
     expect(onboardingReadiness(state({
       rows: [row({ credential: undefined })],
-    }))).toEqual({ kind: 'unavailable', reason: 'credentials-unavailable' })
+    }))).toEqual({ kind: 'unavailable', reason: 'no-provider' })
     expect(onboardingReadiness(state({
       rows: [row({ credential: { configured: false, writable: false } })],
-    }))).toEqual({ kind: 'unavailable', reason: 'credential-read-only' })
+    }))).toEqual({ kind: 'unavailable', reason: 'no-provider' })
     expect(onboardingReadiness(state({ writable: false }))).toEqual({
       kind: 'unavailable',
       reason: 'settings-read-only',
     })
+  })
+})
+
+describe('onboardingChoices', () => {
+  const dormant = (entry: Partial<ProviderRow['entry']>): ProviderRow => otherRow({
+    entry: { ...otherRow().entry, active: false, ...entry },
+    configured: false, apiKeyEnv: undefined, credential: undefined, derivedCredential: missingCredential,
+  })
+
+  it('offers every provider an API key alone sets up, and leaves the rest to Settings', () => {
+    const offered = onboardingChoices(state({ rows: [
+      row(),
+      dormant({ provider: 'openrouter' }),
+      dormant({ provider: 'azure', baseURLEnv: ['AZURE_OPENAI_BASE_URL'] }),
+      dormant({ provider: 'copilot', nativeAuth: { env: [], oauth: true } }),
+      dormant({ provider: 'komova-account' }),
+      dormant({ provider: 'unmounted', settingsNs: 'absent' }),
+      otherRow({ apiKeyEnv: undefined, credential: undefined }),
+    ] }))
+    expect(offered.map(candidate => candidate.entry.provider)).toEqual(['deepseek-official', 'openrouter'])
   })
 })

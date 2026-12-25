@@ -4,16 +4,16 @@
  */
 import { createCipheriv, randomBytes } from 'node:crypto'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Http } from '@deepseek-ai/cordis-plugin-http'
-import { Satori } from '@deepseek-ai/cordis-plugin-im-core'
-import QQBot, { type QQConfig } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
-import { ImService } from '@deepseek-ai/dsh-im'
-import { Config } from '@deepseek-ai/dsh-im/src/config.ts'
-import { ImConnector, type ImBot, type ImBotAccess } from '@deepseek-ai/dsh-im-connector'
-import type { AuthorizationNotice } from '@deepseek-ai/dsh-authorization/types'
+import type { Context } from '@komova/cordis'
+import type { Http } from '@komova/cordis-plugin-http'
+import { Satori } from '@komova/cordis-plugin-im-core'
+import QQBot, { type QQConfig } from '@komova/cordis-plugin-im-adapter-qq'
+import { ImService } from '@komova/kmv-im'
+import { Config } from '@komova/kmv-im/src/config.ts'
+import { ImConnector, type ImBot, type ImBotAccess } from '@komova/kmv-im-connector'
+import type { AuthorizationNotice } from '@komova/kmv-authorization/types'
 import { MemoryCredentials } from '../../../credentials/credentials/tests/memory.ts'
-import { boot, cleanRoots } from '../../im/tests/support/sessions-harness.ts'
+import { boot, cleanRoots } from '../../im/tests/support/sessions-komova.ts'
 import * as plugin from '../src/index.ts'
 import { QqBotOptions } from '../src/options.ts'
 import { qqPlatform, systemDelay } from '../src/platform.ts'
@@ -154,7 +154,7 @@ describe('plugin', () => {
     })
     expect(bot).toMatchObject({ appId: '102030', satoriId: 'qq:102030', owner: 'OPENID', options: {} })
     expect(notices).toHaveLength(1)
-    expect(notices[0]!.url).toBe('https://q.qq.com/qqbot/openclaw/connect.html?task_id=t1&source=dsh-qqbot&_wv=2')
+    expect(notices[0]!.url).toBe('https://q.qq.com/qqbot/openclaw/connect.html?task_id=t1&source=kmv-qqbot&_wv=2')
     expect(requests.every(request => request.config.validateStatus?.(500) === true && request.config.responseType === 'json')).toBe(true)
   })
 })

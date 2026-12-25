@@ -2,23 +2,23 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
-import type { RemoteAccessBinding } from '@deepseek-ai/dsh-api-remote-access'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { PeerId, PeerScope, Principal } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import TypertGatewayService from '@komova/kmv-api-gateway'
+import type { RemoteAccessBinding } from '@komova/kmv-api-remote-access'
+import type { SessionId } from '@komova/kmv-session'
+import * as JsonlSessionPersistence from '@komova/kmv-session-persistence-jsonl'
+import SubagentRuntime from '@komova/kmv-subagent'
+import type { PeerId, PeerScope, Principal } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import { createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
@@ -33,8 +33,8 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
 })
 
-async function harness() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-subagent-access-'))
+async function komova() {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-subagent-access-'))
   const ctx = new Context()
   cleanups.push(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }
@@ -86,7 +86,7 @@ async function harness() {
 
 describe('subagent target Session access', () => {
   it.each(METHODS)('requires the target permission for %s', async (method) => {
-    const { ctx, parent, child, bindings, call } = await harness()
+    const { ctx, parent, child, bindings, call } = await komova()
     const attachments = vi.spyOn(ctx.attachments, 'admitPromptContent')
     const observe = vi.spyOn(ctx.sessionQuery, 'observeSession')
     const cancel = vi.spyOn(child, 'cancel')
@@ -132,7 +132,7 @@ describe('subagent target Session access', () => {
   })
 
   it('allows the owner without target bindings', async () => {
-    const { child, call } = await harness()
+    const { child, call } = await komova()
     const accepted = await call('prompt', { kind: 'owner' })
     expect(child.inbox.nextTurn).toHaveLength(1)
     expect(accepted).toEqual({ messageId: child.inbox.nextTurn[0]?.id })

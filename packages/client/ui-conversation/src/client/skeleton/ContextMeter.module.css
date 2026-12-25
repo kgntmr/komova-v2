@@ -13,39 +13,39 @@
   flex: none;
   padding: 1px 8px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-family: inherit;
-  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  font-size: calc(var(--kmv-content-font-size-secondary, 13px) - 1px);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
+  line-height: calc(20px + var(--kmv-content-font-delta-secondary, 0px));
   white-space: nowrap;
   cursor: pointer;
 }
 
 .trigger[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-secondary);
+  background: var(--kmw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-secondary);
 }
 
 @media (hover: hover) {
   .trigger:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-secondary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-secondary);
   }
 }
 
 .track {
   fill: none;
-  stroke: var(--dsw-alias-border-l3);
+  stroke: var(--kmw-alias-border-l3);
   stroke-width: 2;
 }
 
 .fill {
   fill: none;
-  stroke: var(--dsw-alias-label-tertiary);
+  stroke: var(--kmw-alias-label-tertiary);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -57,30 +57,30 @@
   width: min(264px, calc(100vw - 24px));
   padding: 12px;
   border: 0;
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-specific-menu);
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-specific-menu);
+  backdrop-filter: var(--kmw-menu-backdrop-filter);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l1);
+  box-shadow: var(--kmw-elevation-prominent);
   font-size: 12px;
   line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: default;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - max(12px, var(--kmv-frame-overlay-top, 12px)));
   overflow-x: hidden;
   overflow-y: auto;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   /* Insets stay auto and margins hold the 8px gap and the window edges: WebKit
      keeps a card in a `display: contents` portal on a sticky trigger that moves
      while the transcript grows only when position-area places it; anchor()
      insets, with or without fallbacks, leave it behind. */
   position-area: top span-right;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 8px 0;
+  margin: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 8px 0;
   align-self: end;
   justify-self: start;
-  position-try-fallbacks: --dsh-context-window, flip-block, --dsh-context-window flip-block, --dsh-context-tall, --dsh-context-viewport;
+  position-try-fallbacks: --kmv-context-window, flip-block, --kmv-context-window flip-block, --kmv-context-tall, --kmv-context-viewport;
   height: fit-content;
   min-height: 0;
 }
@@ -95,16 +95,16 @@
   margin-left: auto;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .percent {
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .headline {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The headline brackets the reading, so the side a locale leaves empty must
@@ -120,7 +120,7 @@
   height: 4px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
   overflow: hidden;
 }
 
@@ -129,7 +129,7 @@
   min-width: 2px;
   height: 100%;
   border-radius: 1px;
-  background: var(--meter-tint, var(--dsw-alias-label-tertiary));
+  background: var(--meter-tint, var(--kmw-alias-label-tertiary));
 }
 
 .swatch {
@@ -143,15 +143,15 @@
 }
 
 .colorSystem {
-  --meter-tint: var(--dsw-alias-chart-system);
+  --meter-tint: var(--kmw-alias-chart-system);
 }
 
 .colorTools {
-  --meter-tint: var(--dsw-alias-chart-tools);
+  --meter-tint: var(--kmw-alias-chart-tools);
 }
 
 .colorMessages {
-  --meter-tint: var(--dsw-alias-chart-messages);
+  --meter-tint: var(--kmw-alias-chart-messages);
 }
 
 .rows {
@@ -167,13 +167,13 @@
 }
 
 .row dt {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .row dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* Fallbacks keep the panel inside the window: above the trigger, below it, then
@@ -181,22 +181,22 @@
    last option always fits, so a resize never keeps an earlier choice.
    Chromium stops trying after five fallbacks once it remembers an earlier
    choice, so the list holds five. */
-@position-try --dsh-context-window {
+@position-try --kmv-context-window {
   position-area: top span-all;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 8px;
+  margin: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 8px;
   align-self: safe end;
   justify-self: safe end;
 }
 
-@position-try --dsh-context-tall {
+@position-try --kmv-context-tall {
   position-area: span-all span-right;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px 0;
+  margin: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 12px 0;
   align-self: safe start;
 }
 
-@position-try --dsh-context-viewport {
+@position-try --kmv-context-viewport {
   position-area: span-all;
-  margin: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  margin: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 12px;
   align-self: safe start;
   justify-self: safe end;
 }

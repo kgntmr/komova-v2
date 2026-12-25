@@ -3,8 +3,8 @@
  * the mark of such a workspace's host in the New Session workspace control, and the Session panel row that shows
  * where a Session's tool calls run, over the Host's generated `execHostOption` Remote.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import remote from '@deepseek-ai/dsh-client-ui-exec-host/remote'
+import type { Context as ClientContext } from '@komova/cordis'
+import remote from '@komova/kmv-client-ui-exec-host/remote'
 import { mountExecHost } from './mount.ts'
 
 export { inject } from './mount.ts'

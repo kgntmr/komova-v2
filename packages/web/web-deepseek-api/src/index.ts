@@ -2,17 +2,17 @@
  * Registers direct DeepSeek search and fetch requests. Bind each credential to its deployment and fail if
  * the selected route cannot resolve. Explicit endpoint or key overrides bypass the billing selection.
  * @see [Authentication](../README.md#authentication)
- * @module @deepseek-ai/dsh-web-deepseek-api
+ * @module @komova/kmv-web-deepseek-api
  */
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-agent'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthUnresolved } from '@deepseek-ai/dsh-deepseek-auth'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context, Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-agent'
+import { credentialRef } from '@komova/kmv-credentials'
+import type { KomovaAuthCandidate, KomovaAuthKind, KomovaAuthUnresolved } from '@komova/kmv-komova-auth'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import type { Session } from '@komova/kmv-session'
+import { errorMessage } from '@komova/kmv-error'
+import type {} from '@komova/kmv-web'
 import { DeepSeekFetchApiProvider } from './fetch.ts'
 import {
   DEEPSEEK_DEFAULT_COUNT, DEEPSEEK_SEARCH_REQUESTS_PER_SECOND, DEEPSEEK_WEB_API_BASE_URL, DeepSeekSearchApiProvider,
@@ -33,7 +33,7 @@ export type { DeepSeekSearchApiOptions } from './search.ts'
 export const name = 'web-deepseek-api'
 
 /** The web seam both providers register into, and the DeepSeek authentication their operations ask for credentials. */
-export const inject = ['web', 'deepseekAuth']
+export const inject = ['web', 'komovaAuth']
 
 /**
  * Settings read by the next search or fetch without re-registering either provider. A non-empty `*BaseURL` or
@@ -54,7 +54,7 @@ export interface Config {
   sendOriginalQuestion: Volatile<boolean>
   /**
    * Credential Search sends without {@link searchBaseURL} and {@link searchApiKeyEnv}. `auto` uses the conversation's
-   * DeepSeek account or API key while it chats on a DeepSeek model route, and otherwise the API key, then the signed-in
+   * Komova account or API key while it chats on a DeepSeek model route, and otherwise the API key, then the signed-in
    * account; `account` uses only the signed-in account; `api-key` uses only the API key. Defaults to `auto`.
    */
   searchBilling: Volatile<'auto' | 'account' | 'api-key'>
@@ -111,7 +111,7 @@ const CONVERSATION_RULE = {
   'account': 'account-conversation',
   'api-key': 'official-conversation',
   'other': 'other-conversation',
-} as const satisfies Record<DeepSeekAuthKind | 'other', Rule>
+} as const satisfies Record<KomovaAuthKind | 'other', Rule>
 
 /**
  * Launch-environment variable naming the DeepSeek deployment the model routes default to. Without the account route,
@@ -181,7 +181,7 @@ export function apply(ctx: Context, config: Config): void {
 
 /**
  * Resolve the ordered credentials and endpoint guidance of one capability without reading credential values.
- * `ctx.deepseekAuth` orders the credential kinds and binds each to the capability's path under the origin of its
+ * `ctx.komovaAuth` orders the credential kinds and binds each to the capability's path under the origin of its
  * deployment.
  * @param ctx - context with the DeepSeek authentication service.
  * @param capability - the capability being resolved.
@@ -203,7 +203,7 @@ function resolveTarget(
     const baseURL = ownBaseURL ?? DEEPSEEK_WEB_API_BASE_URL
     const json = JSON.stringify(reference)
     // A base URL that does not parse, or that embeds credentials, leaves no source, so the provider is unavailable.
-    const sources = ctx.deepseekAuth.candidates({
+    const sources = ctx.komovaAuth.candidates({
       consumer: name, accepts: ['api-key'], billing: 'api-key',
       destination: { url: `${baseURL.replace(/\/+$/u, '')}${path}` }, connections: { 'api-key': { baseURL, reference } },
     }).filter(isCandidate)
@@ -214,11 +214,11 @@ function resolveTarget(
         + ` ${name}.${prefix}ApiKeyEnv.`,
     } }
   }
-  const candidates = ctx.deepseekAuth.candidates({
+  const candidates = ctx.komovaAuth.candidates({
     consumer: name, accepts: ['account', 'api-key'], billing: own.billing, route: llmProvider,
     destination: { path: `${TOOLS_PATH}${path}` },
   })
-  const rule: Rule = own.billing !== 'auto' ? own.billing : CONVERSATION_RULE[ctx.deepseekAuth.routeKind(llmProvider) ?? 'other']
+  const rule: Rule = own.billing !== 'auto' ? own.billing : CONVERSATION_RULE[ctx.komovaAuth.routeKind(llmProvider) ?? 'other']
   const ref: string = candidates.filter(isCandidate).find(candidate => candidate.reference !== undefined)?.reference ?? DEEPSEEK_API_KEY
   return { guidance: guidance(false), auth: {
     sources: candidates.map(candidate => isCandidate(candidate) ? candidate : unresolved(capability, candidate)),
@@ -226,8 +226,8 @@ function resolveTarget(
   } }
 }
 
-/** Whether `ctx.deepseekAuth` bound a credential kind to its endpoint, as opposed to a kind whose settings do not resolve. */
-function isCandidate(candidate: DeepSeekAuthCandidate | DeepSeekAuthUnresolved): candidate is DeepSeekAuthCandidate {
+/** Whether `ctx.komovaAuth` bound a credential kind to its endpoint, as opposed to a kind whose settings do not resolve. */
+function isCandidate(candidate: KomovaAuthCandidate | KomovaAuthUnresolved): candidate is KomovaAuthCandidate {
   return !('unresolved' in candidate)
 }
 
@@ -238,7 +238,7 @@ function isCandidate(candidate: DeepSeekAuthCandidate | DeepSeekAuthUnresolved):
  * @param candidate - the kind and its failure.
  * @returns the source whose diagnostic names what failed and both recoveries.
  */
-function unresolved(capability: Capability, candidate: DeepSeekAuthUnresolved): DeepSeekWebAuthSource {
+function unresolved(capability: Capability, candidate: KomovaAuthUnresolved): DeepSeekWebAuthSource {
   return candidate.unresolved === 'deployment'
     ? misconfiguredDeployment(capability, candidate.error)
     : misconfigured(capability, candidate.kind, candidate.error)
@@ -251,9 +251,9 @@ function unresolved(capability: Capability, candidate: DeepSeekAuthUnresolved): 
  * @param error - the route's failure.
  * @returns the source whose diagnostic names the route and both recoveries.
  */
-function misconfigured(capability: Capability, kind: DeepSeekAuthKind, error: unknown): DeepSeekWebAuthSource {
-  const provider = kind === 'account' ? 'DeepSeek account model provider' : 'DeepSeek API-key model provider'
-  const credential = kind === 'account' ? 'the DeepSeek account sign-in' : 'that provider\'s API key'
+function misconfigured(capability: Capability, kind: KomovaAuthKind, error: unknown): DeepSeekWebAuthSource {
+  const provider = kind === 'account' ? 'Komova account model provider' : 'DeepSeek API-key model provider'
+  const credential = kind === 'account' ? 'the Komova account sign-in' : 'that provider\'s API key'
   return unresolvedSource(capability, `${credential} to the origin of the ${provider}, and that provider's settings do not resolve`,
     error, 'correct that provider\'s settings on the Models page or in the deployment configuration')
 }
@@ -265,7 +265,7 @@ function misconfigured(capability: Capability, kind: DeepSeekAuthKind, error: un
  * @returns the source whose diagnostic names the variable and both recoveries.
  */
 function misconfiguredDeployment(capability: Capability, error: unknown): DeepSeekWebAuthSource {
-  return unresolvedSource(capability, `the DeepSeek account sign-in to the origin of ${DEEPSEEK_BASE_URL_ENV}, and that value does not resolve`,
+  return unresolvedSource(capability, `the Komova account sign-in to the origin of ${DEEPSEEK_BASE_URL_ENV}, and that value does not resolve`,
     error, `correct ${DEEPSEEK_BASE_URL_ENV} in the launching environment`)
 }
 
@@ -292,20 +292,20 @@ function missingMessage(capability: Capability, rule: Rule, keyRef: string): str
   const settings = 'on the Web search and fetch settings page'
   switch (rule) {
     case 'account-conversation':
-      return `DeepSeek ${subject} API uses the DeepSeek account sign-in of this conversation, then the DeepSeek API key, and`
-        + ` neither is available: no signed-in DeepSeek account is available, and no key is configured for ${ref}. Guide the`
-        + ` user to sign in to DeepSeek, or to ${addKey}.`
+      return `DeepSeek ${subject} API uses the Komova account sign-in of this conversation, then the DeepSeek API key, and`
+        + ` neither is available: no signed-in Komova account is available, and no key is configured for ${ref}. Guide the`
+        + ` user to sign in to Komova, or to ${addKey}.`
     case 'official-conversation':
       return `DeepSeek ${subject} API uses the DeepSeek API key, as this conversation's model provider does, and no key is`
-        + ` configured for ${ref}. Guide the user to ${addKey}, or to sign in to DeepSeek and set ${billing} to "account"`
+        + ` configured for ${ref}. Guide the user to ${addKey}, or to sign in to Komova and set ${billing} to "account"`
         + ` ${settings}.`
     case 'other-conversation':
-      return `DeepSeek ${subject} API uses the DeepSeek API key, then the DeepSeek account sign-in, and neither is available:`
-        + ` no key is configured for ${ref}, and no signed-in DeepSeek account is available. Guide the user to ${addKey}, or`
-        + ' to sign in to DeepSeek.'
+      return `DeepSeek ${subject} API uses the DeepSeek API key, then the Komova account sign-in, and neither is available:`
+        + ` no key is configured for ${ref}, and no signed-in Komova account is available. Guide the user to ${addKey}, or`
+        + ' to sign in to Komova.'
     case 'account':
-      return `DeepSeek ${subject} API bills only the signed-in DeepSeek account, and no signed-in DeepSeek account is`
-        + ` available. ${subject} did not send the request. Guide the user to sign in to DeepSeek, or to set ${billing} to`
+      return `DeepSeek ${subject} API bills only the signed-in Komova account, and no signed-in Komova account is`
+        + ` available. ${subject} did not send the request. Guide the user to sign in to Komova, or to set ${billing} to`
         + ` "api-key" or "auto" ${settings}.`
     case 'api-key':
       return `DeepSeek ${subject} API bills only the DeepSeek API key, and no key is configured for ${ref}. Guide the user to`

@@ -3,12 +3,12 @@
  * parser and working directory so escaped text and code spans grant no access. Check the file signature
  * before serving.
  * @see [Session tiers](../../README.md#session-tiers)
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/viewer-image
+ * @module @komova/kmv-experimental-liveshare/src/host/viewer-image
  */
 
 import { isAbsolute, resolve } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError, type FileSystem } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import { FsError, type FileSystem } from '@komova/kmv-fs'
 import type { ViewerAssetBody, ViewerImageRefusalCode } from '../viewer-channel.ts'
 import type { Definition, Nodes, Paragraph } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
@@ -17,8 +17,8 @@ import { mathFromMarkdown } from 'mdast-util-math'
 import { gfm } from 'micromark-extension-gfm'
 import { math } from 'micromark-extension-math'
 // Type-only: pulls the `workingDirectory` projection value into `SessionProjectionMap`.
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { ProjectionSnapshot } from '@deepseek-ai/dsh-session-projection'
+import type {} from '@komova/kmv-working-directory'
+import type { ProjectionSnapshot } from '@komova/kmv-session-projection'
 import { isRecord } from './wire-json.ts'
 
 /** Outcome of one image read: the image bytes, or the refusal the page reports. */

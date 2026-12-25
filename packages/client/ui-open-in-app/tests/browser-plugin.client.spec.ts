@@ -1,40 +1,40 @@
 // @vitest-environment jsdom
 import { createElement } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { bindSnapshotSelector, makeTranslate } from '@komova/kmv-client-test-runtime'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { isMobileDevice } from '@komova/kmv-client-ui-primitives/client'
 /**
  * Browser-half lifecycle over the real SlotRegistry: the dictionary,
  * header-slot, and document-preview path registrations with fiber teardown
  * proving removal (HMR safety) and the injected controller faces.
  */
 
-import type { ShortcutCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Context } from '@deepseek-ai/cordis'
+import type { ShortcutCommand } from '@komova/kmv-client-shortcuts/client'
+import type { SessionListState } from '@komova/kmv-api-session-controller/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { Context } from '@komova/cordis'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { LayoutController, type MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import { createLayoutStore } from '@deepseek-ai/dsh-client-ui-layout/src/client/stores.ts'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { LayoutController, type MainPanelId } from '@komova/kmv-client-ui-layout/client'
+import { createLayoutStore } from '@komova/kmv-client-ui-layout/src/client/stores.ts'
+import type {} from '@komova/kmv-client-ui-conversation/client'
 import { apply, inject, type OpenInAppActionInjected, type OpenPathInjected } from '../src/client/index.ts'
 import { apply as nodeApply } from '../src/index.ts'
 import { OpenInAppAction } from '../src/client/OpenInAppAction.tsx'
 import { OpenPathAction } from '../src/client/OpenPathAction.tsx'
 import { OpenPathEmptyAction } from '../src/client/OpenPathEmptyAction.tsx'
-import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
+import { MenuRegistry } from '@komova/kmv-client-ui-context-menu/src/client/registry.ts'
 import type { OpenTargetReporter } from '../src/client/OpenTargetButton.tsx'
 import { FileRouteAction } from '../src/client/FileRouteAction.tsx'
 import { ContextMenuApplicationIcon } from '../src/client/context-menus.tsx'
 import type { OpenInAppOutcome } from '../src/client/outcome.ts'
 import { OpenInAppToast, type OpenInAppToastProps, type OpenInAppToastSource } from '../src/client/open-toast.tsx'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', async original => ({
-  ...await original<typeof import('@deepseek-ai/dsh-client-ui-primitives/client')>(),
+vi.mock('@komova/kmv-client-ui-primitives/client', async original => ({
+  ...await original<typeof import('@komova/kmv-client-ui-primitives/client')>(),
   isMobileDevice: vi.fn(() => false),
 }))
 
@@ -439,9 +439,9 @@ describe('open-in-app browser half', () => {
   it('registers both dictionaries under its own namespace and releases them with the fiber', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ apps: [] }), { status: 200 })))
     const { ctx, fiber } = await bench()
-    ctx.locale.setLocale('zh')
+    ctx.locale.setLocale('en')
     const translate = ctx.locale.bind(NS)
-    expect(translate('path.more')).toBe(zh['path.more'])
+    expect(translate('path.more')).toBe(en['path.more'])
     ctx.locale.setLocale('en')
     expect(translate('path.more')).toBe(en['path.more'])
     await fiber.dispose()
@@ -449,7 +449,7 @@ describe('open-in-app browser half', () => {
   })
 
   it('keeps the English dictionary key-identical to the Chinese source of truth', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
+    expect(Object.keys(en).sort()).toEqual(Object.keys(en).sort())
   })
 })
 

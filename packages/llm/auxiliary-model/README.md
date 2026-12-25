@@ -3,7 +3,7 @@ description: "Configure a shared auxiliary model and override the model and reas
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-auxiliary-model
+# @komova/kmv-auxiliary-model
 
 English | [中文](README.zh.md)
 
@@ -27,7 +27,7 @@ Auxiliary requests can send user content to a different provider and incur charg
 <a id="use-this-package"></a>
 ## Use this package
 
-Set `model`, `reasoningEffort` and `candidates` directly in the [shared configuration](../../../docs/config-catalog.md#deepseek-aidsh-auxiliary-model) on the `auxiliary-model` row. Each operation reads the current settings once at the start.
+Set `model`, `reasoningEffort` and `candidates` directly in the [shared configuration](../../../docs/config-catalog.md#komovakmv-auxiliary-model) on the `auxiliary-model` row. Each operation reads the current settings once at the start.
 
 The base bundle keeps a separate `auxiliary-model-<task>` preference row for each built-in task, even while its plugin is disabled. The task names are `session-title`, `timeline-report`, `translation` and `auto-review`. A later patch replaces the target row’s entire `config`. Set the task’s `model` to `primary` for the current conversation’s model, `auxiliary` for the shared model or a provider and model pair for a fixed choice. Omit it to follow the task’s declared default. Tasks cannot reference other tasks.
 
@@ -36,7 +36,7 @@ The base bundle keeps a separate `auxiliary-model-<task>` preference row for eac
   config:
     model: automatic
     candidates:
-      - { provider: deepseek-account, model: deepseek-flash }
+      - { provider: komova-account, model: deepseek-flash }
       - { provider: deepseek-official, model: deepseek-flash }
 - id: auxiliary-model-session-title
   config: { model: auxiliary, reasoningEffort: 'off' }
@@ -61,7 +61,7 @@ An explicit task `reasoningEffort` applies to every model source. If unsupported
 
 Declare a task at activation with `AuxiliaryModel.bindSlot(ctx, { id, label, defaultModel, defaultEffort })`. The `lowest` policy uses the selected model’s lowest supported effort. The `inherit` policy permits the shared effort. Controls appear on the declaring bundle’s Settings tab. Pass `'builtin'` as the third argument for a hidden or standalone plugin. Matching declarations share a single listing until their last owner unloads. Conflicting declarations fail.
 
-A third-party bundle supplies its own preference row with `name: '@deepseek-ai/dsh-auxiliary-model/slot'`. Its ID must be `auxiliary-model-` followed by the declared task ID. Profile overrides apply only while that row is active. For a plugin mounted by the Loader, resolving a task with a missing or disabled preference row emits a warning and uses the declared defaults.
+A third-party bundle supplies its own preference row with `name: '@komova/kmv-auxiliary-model/slot'`. Its ID must be `auxiliary-model-` followed by the declared task ID. Profile overrides apply only while that row is active. For a plugin mounted by the Loader, resolving a task with a missing or disabled preference row emits a warning and uses the declared defaults.
 
 The caller supplies the primary provider and model directly or through a lazy reader. Call `slot.resolve(primary, signal)`, then pass the returned `route` and `configure` to `ctx.llm.prepareCall(route, signal, configure)`. The bound adapter supplies the supported efforts. Without the service, the slot uses the primary model. Cancellation ends the caller’s wait. Concurrent tasks share an in-flight lookup for the same pair until the adapter or catalog changes. Unload waits for pending lookups.
 

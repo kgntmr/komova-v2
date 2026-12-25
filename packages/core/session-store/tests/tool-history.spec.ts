@@ -1,16 +1,16 @@
 import { memoryContext } from './context.ts'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { fixtureRestored, fixtureSession } from './fixtures.ts'
 /** Capability-independent tool history folded from committed headers and developer messages. */
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { createDeveloperMessage, projectToolUpdates } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, ToolHistory, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionEvent } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
+import { createDeveloperMessage, projectToolUpdates } from '@komova/kmv-llm'
+import type { ContentBlock, ToolHistory, ToolSchema } from '@komova/kmv-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { Session as SessionInterface, SessionEvent } from '@komova/kmv-session'
+import { MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import SessionStore, { Session } from '@komova/kmv-session-store'
 import { snapshotToolHistory, toolHistoryStateDefinition, type ToolHistoryState } from '../src/tool-history.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const search: ToolSchema = { name: 'search', description: 'Search', parameters: {} }
 const fetch: ToolSchema = { name: 'fetch', description: 'Fetch', parameters: {} }

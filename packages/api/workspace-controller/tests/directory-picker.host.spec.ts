@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { DirectoryPicker, DirectoryPickerError } from '@deepseek-ai/dsh-host-directory-picker'
-import type { DirectoryPickerCapability } from '@deepseek-ai/dsh-host-directory-picker'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import { DirectoryPicker, DirectoryPickerError } from '@komova/kmv-host-directory-picker'
+import type { DirectoryPickerCapability } from '@komova/kmv-host-directory-picker'
+import { remoteErrorOf } from '@komova/kmv-typert-protocol'
 import { DirectoryPickerController } from '../src/directory-picker.ts'
 
 const roots: Context[] = []
@@ -47,7 +47,7 @@ const BROWSE_STUB: DirectoryPickerCapability = {
   },
 }
 
-async function harness(capability: DirectoryPickerCapability = NATIVE_STUB) {
+async function komova(capability: DirectoryPickerCapability = NATIVE_STUB) {
   StubPicker.capabilityStub = capability
   const ctx = new Context()
   roots.push(ctx)
@@ -69,15 +69,15 @@ async function refused(call: Promise<unknown>): Promise<{ code: string; message:
 
 describe('directoryPicker pick Remote', () => {
   it('answers the selected path or the operator\'s cancellation', async () => {
-    const selected = await harness({ kind: 'native', pick: async () => '/tmp/project' })
+    const selected = await komova({ kind: 'native', pick: async () => '/tmp/project' })
     expect(await selected.pick(new AbortController().signal)).toBe('/tmp/project')
 
-    const cancelled = await harness(NATIVE_STUB)
+    const cancelled = await komova(NATIVE_STUB)
     expect(await cancelled.pick(new AbortController().signal)).toBeNull()
   })
 
   it('reports an aborted chooser as cancelled and any other failure as internal', async () => {
-    const picker = await harness({
+    const picker = await komova({
       kind: 'native',
       pick: signal => new Promise((_resolve, reject) => {
         signal.addEventListener('abort', () => { reject(new Error('aborted')) }, { once: true })
@@ -88,14 +88,14 @@ describe('directoryPicker pick Remote', () => {
     abort.abort()
     expect((await pending).code).toBe('gateway/cancelled')
 
-    const broken = await harness({ kind: 'native', pick: async () => { throw new Error('no chooser installed') } })
+    const broken = await komova({ kind: 'native', pick: async () => { throw new Error('no chooser installed') } })
     const failure = await refused(broken.pick(new AbortController().signal))
     expect(failure.code).toBe('gateway/internal')
     expect(failure.message).toContain('no chooser installed')
   })
 
   it('refuses the native verb under a browse composition', async () => {
-    const picker = await harness(BROWSE_STUB)
+    const picker = await komova(BROWSE_STUB)
     const failure = await refused(picker.pick(new AbortController().signal))
     expect(failure.code).toBe('directory-picker/unavailable')
     expect(failure.message).toContain('needs the native capability')
@@ -105,7 +105,7 @@ describe('directoryPicker pick Remote', () => {
 
 describe('directoryPicker browse Remotes', () => {
   it('serves listings and creation, defaulting to the home directory', async () => {
-    const picker = await harness(BROWSE_STUB)
+    const picker = await komova(BROWSE_STUB)
     const signal = new AbortController().signal
     expect(await picker.list(undefined, signal)).toMatchObject({ path: '/home/user', home: '/home/user' })
     expect(await picker.list('/home/user/projects', signal))
@@ -114,7 +114,7 @@ describe('directoryPicker browse Remotes', () => {
   })
 
   it('maps the seam\'s typed failures and folds unknown throws to internal', async () => {
-    const picker = await harness(BROWSE_STUB)
+    const picker = await komova(BROWSE_STUB)
     expect(await refused(picker.list('/denied', new AbortController().signal)))
       .toMatchObject({ code: 'directory-picker/unreadable', details: { path: '/denied' } })
     expect((await refused(picker.createDirectory('/home/user', 'taken'))).code).toBe('directory-picker/exists')
@@ -126,7 +126,7 @@ describe('directoryPicker browse Remotes', () => {
 
   it('rejects invalid child names before capability dispatch', async () => {
     const createDirectory = vi.fn(async (path: string, name: string) => `${path}/${name}`)
-    const picker = await harness({
+    const picker = await komova({
       kind: 'browse',
       list: (path, signal) => BROWSE_STUB.list(path, signal),
       createDirectory,
@@ -144,7 +144,7 @@ describe('directoryPicker browse Remotes', () => {
   })
 
   it('reports an aborted listing as cancelled', async () => {
-    const picker = await harness({
+    const picker = await komova({
       kind: 'browse',
       list: (_path, signal) => new Promise((_resolve, reject) => {
         signal?.addEventListener('abort', () => { reject(new Error('scan aborted')) }, { once: true })
@@ -158,7 +158,7 @@ describe('directoryPicker browse Remotes', () => {
   })
 
   it('refuses the browse verbs under a native composition', async () => {
-    const picker = await harness()
+    const picker = await komova()
     expect(await refused(picker.list(undefined, new AbortController().signal)))
       .toMatchObject({ code: 'directory-picker/unavailable', details: { capability: 'native' } })
     expect(await refused(picker.createDirectory('/x', 'y')))

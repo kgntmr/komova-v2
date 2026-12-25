@@ -1,24 +1,24 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, type ReasoningEffortId, StreamChunk, expandAssistantStream } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { type SessionId, TurnEndReason } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent, type AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, type ToolCallId, LlmError, type ReasoningEffortId, StreamChunk, expandAssistantStream } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { GenerateOptions } from '@komova/kmv-llm'
+import { type SessionId, TurnEndReason } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent, type AssistantStreamFrame } from '@komova/kmv-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, maxTokensResponse, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'loop-test': { kind: 'loop-test' } & ContextFormed
     'max-tokens-test': { kind: 'max-tokens-test' } & ContextFormed
@@ -34,7 +34,7 @@ function driverDone(agent: Agent): Promise<void> {
   return (agent as Agent & { done: Promise<void> }).done
 }
 
-async function harness(adapter: MockAdapter, persona = '') {
+async function komova(adapter: MockAdapter, persona = '') {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -113,7 +113,7 @@ describe('agent loop', () => {
   })
 
   it('publishes one dense live attempt and commits one v2 message with the exact embedded stream', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('live')]))
+    const ctx = await komova(new MockAdapter([textResponse('live')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('live-assistant-attempt'), {
       provider: 'mock',
       model: 'mock',
@@ -160,7 +160,7 @@ describe('agent loop', () => {
   })
 
   it('abandons the live row when durable Assistant settlement is rejected', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('cannot commit')]))
+    const ctx = await komova(new MockAdapter([textResponse('cannot commit')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('abandoned-assistant-attempt'), {
       provider: 'mock',
       model: 'mock',
@@ -193,7 +193,7 @@ describe('agent loop', () => {
       { type: 'block-start', index: 0, blockType: 'external-block' } as unknown as StreamChunk,
       { type: 'finish', reason: { kind: 'stop' } },
     ]
-    const ctx = await harness(new MockAdapter([chunks]))
+    const ctx = await komova(new MockAdapter([chunks]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('assistant-assembly-failure'), {
       provider: 'mock',
       model: 'mock',
@@ -226,7 +226,7 @@ describe('agent loop', () => {
       { type: 'usage', usage: { inputTokens: 1, outputTokens: 0 } },
       { type: 'finish', reason: { kind: 'error', failure: { message: 'retry', code: 'SERVER' } } },
     ]
-    const ctx = await harness(new MockAdapter([failed, textResponse('recovered')]))
+    const ctx = await komova(new MockAdapter([failed, textResponse('recovered')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('assistant-retry-attempt'), {
       provider: 'mock',
       model: 'mock',
@@ -248,7 +248,7 @@ describe('agent loop', () => {
   })
 
   it('does not emit an end frame when prepared dispatch throws before start', async () => {
-    const ctx = await harness(new MockAdapter([]))
+    const ctx = await komova(new MockAdapter([]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('assistant-dispatch-throw'), {
       provider: 'mock',
       model: 'mock',
@@ -279,7 +279,7 @@ describe('agent loop', () => {
   it('preserves the stream failure when its durable attempt settlement is also rejected', async () => {
     const streamFailure = new Error('provider transport failed')
     const settlementFailure = new Error('attempt settlement rejected')
-    const ctx = await harness(new MockAdapter([textResponse('partial')]))
+    const ctx = await komova(new MockAdapter([textResponse('partial')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('double-assistant-failure'), {
       provider: 'mock',
       model: 'mock',
@@ -314,7 +314,7 @@ describe('agent loop', () => {
   it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
     'rejects invalid AgentOptions.maxTokens %s before publication',
     async (maxTokens) => {
-      const ctx = await harness(new MockAdapter([]))
+      const ctx = await komova(new MockAdapter([]))
       await expect(ctx.agentLoop.create(
         brandString<SessionId>('invalid-max-tokens'),
         { provider: 'mock', model: 'mock', maxTokens },
@@ -326,7 +326,7 @@ describe('agent loop', () => {
 
   it('seeds a valid AgentOptions.maxTokens into the first model request', async () => {
     const adapter = new MockAdapter([textResponse('bounded')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(
       brandString<SessionId>('valid-max-tokens'),
       { provider: 'mock', model: 'mock', maxTokens: 256 },
@@ -344,7 +344,7 @@ describe('agent loop', () => {
       efforts: [{ id: effort, name: 'High' }],
       defaultEffort: effort,
     })
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(
       brandString<SessionId>('configured-reasoning-effort'),
       { provider: 'mock', model: 'mock', reasoningEffort: effort },
@@ -357,7 +357,7 @@ describe('agent loop', () => {
   })
 
   it('rejects concurrent maintenance while one job owns the Agent', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('unused')]))
+    const ctx = await komova(new MockAdapter([textResponse('unused')]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('concurrent-maintenance'), {
       provider: 'mock', model: 'mock',
     })
@@ -377,7 +377,7 @@ describe('agent loop', () => {
 
   it('cancels queued wakeup work together with an active maintenance task', async () => {
     const adapter = new MockAdapter([textResponse('park reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('cancel-maintenance-wakeup'), {
       provider: 'mock',
       model: 'mock',
@@ -407,7 +407,7 @@ describe('agent loop', () => {
   })
 
   it('rejects a second maintenance task while one is active', async () => {
-    const ctx = await harness(new MockAdapter([]))
+    const ctx = await komova(new MockAdapter([]))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('maintenance-busy'), {
       provider: 'mock',
       model: 'mock',
@@ -429,7 +429,7 @@ describe('agent loop', () => {
 
   it('replays a wake latched behind maintenance at convergence', async () => {
     const adapter = new MockAdapter([textResponse('wake reply')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('maintenance-wake-replay'), {
       provider: 'mock',
       model: 'mock',
@@ -453,7 +453,7 @@ describe('agent loop', () => {
 
   it('suppresses the replay when a latched maintenance wake is removed', async () => {
     const adapter = new MockAdapter([])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('maintenance-wake-removed'), {
       provider: 'mock',
       model: 'mock',
@@ -480,7 +480,7 @@ describe('agent loop', () => {
 
   it('runs a simple turn: queued message → model → idle, with ordered events', async () => {
     const adapter = new MockAdapter([textResponse('hello there')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     // All boundaries — turn and step — are durable session events on the
@@ -519,7 +519,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'echo', { text: 'ping' }, 'calling echo'),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: 'echo back',
@@ -550,11 +550,11 @@ describe('agent loop', () => {
     expect(types).toContain('tool/result')
   })
 
-  it('renders harness identity, then the persona, then tool guidance — with {{variables}} resolved', async () => {
+  it('renders Komova identity, then the persona, then tool guidance — with {{variables}} resolved', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
     // The persona is a TEMPLATE: {{model}} is the loop-registered variable
     // projecting this agent's configured model, so the model knows its own name.
-    const ctx = await harness(adapter, 'You are a test agent on {{model}}.')
+    const ctx = await komova(adapter, 'You are a test agent on {{model}}.')
     ctx.systemPrompt.section({ name: 'tool:noop', order: 100, text: 'Use the noop tool wisely.' })
     ctx.tools.register(defineContentToolFixture({
       name: 'noop',
@@ -570,13 +570,13 @@ describe('agent loop', () => {
     await waitForIdle(ctx, agent)
 
     const request = adapter.requests[0]
-    expect(systemOf(request)).toBe('You are an AI agent powered by DeepSeek Harness.\n\nYou are a test agent on mock.\n\nUse the noop tool wisely.')
+    expect(systemOf(request)).toBe('You are an AI agent powered by Komova.\n\nYou are a test agent on mock.\n\nUse the noop tool wisely.')
     expect(request!.tools?.map(t => t.name)).toEqual(['noop'])
   })
 
   it('keeps the Session directory out of system-prompt variables', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter, 'A coding agent.')
+    const ctx = await komova(adapter, 'A coding agent.')
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('s-cwd'),
       meta: { cwd: '/work/space' },
@@ -587,14 +587,14 @@ describe('agent loop', () => {
     send(agent, 'hi')
     await waitForIdle(ctx, agent)
 
-    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by DeepSeek Harness.\n\nA coding agent.')
+    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by Komova.\n\nA coding agent.')
     expect((await ctx.systemPrompt.assemble({ agent, scope: agent })).variables).not.toHaveProperty('cwd')
   })
 
   it('contains a strict-variable render failure: the turn errors, the loop keeps serving turns', async () => {
     // A missing custom_directory variable must fail one turn without preventing a later valid turn.
     const adapter = new MockAdapter([textResponse('ok after rescue'), textResponse('ok again')])
-    const ctx = await harness(adapter, 'In {{custom_directory}}.')
+    const ctx = await komova(adapter, 'In {{custom_directory}}.')
     ctx.systemPrompt.variable('custom_directory', () => undefined)
     const errors: Error[] = []
     ctx.on('agent/error', ({ error }) => {
@@ -626,7 +626,7 @@ describe('agent loop', () => {
     await waitForIdle(ctx, agent)
 
     expect(adapter.requests).toHaveLength(2)
-    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by DeepSeek Harness.\n\nIn /rescued.')
+    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by Komova.\n\nIn /rescued.')
     expect(userTexts(agent)).toEqual(['hi', 'again'])
     const turnEnds = agent.session.snapshotEvents().filter(e => e.type === 'turn/end')
     expect(turnEnds.map(e => e.type === 'turn/end' && e.data.reason.kind)).toEqual(['error', 'completed', 'completed'])
@@ -634,7 +634,7 @@ describe('agent loop', () => {
 
   it('uses a recorded selection for both the request and the {{model}} persona', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter, 'You run on {{model}}.')
+    const ctx = await komova(adapter, 'You run on {{model}}.')
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-recorded-model'), {})
     agent.model.select({ provider: 'mock', model: 'mock' })
 
@@ -643,15 +643,15 @@ describe('agent loop', () => {
 
     expect(adapter.requests).toHaveLength(1)
     expect(adapter.requests[0]!.model).toBe('mock')
-    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by DeepSeek Harness.\n\nYou run on mock.')
+    expect(systemOf(adapter.requests[0])).toBe('You are an AI agent powered by Komova.\n\nYou run on mock.')
   })
 
   it('logs an empty system head without sending it when assembly has no instructions', async () => {
-    // The documented escape valve: a deployment that must drop the harness
+    // The documented escape valve: a deployment that must drop Komova
     // openers short-circuits the assemble waterfall; the request then carries
     // NO system field at all (not an empty string).
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.on('system-prompt/assemble', async () => ({ sections: [], contexts: [], tools: [], variables: {} }))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-no-system'), { provider: 'mock', model: 'mock' })
 
@@ -667,7 +667,7 @@ describe('agent loop', () => {
 
   it('appends a newly introduced section after an initially empty assembly', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       const emptyAssembly = ctx.on('system-prompt/assemble', async () => ({ sections: [], contexts: [], tools: [], variables: {} }))
       const agent = await ctx.agentLoop.create(brandString<SessionId>('a-empty-system-head'), { provider: 'mock', model: 'mock' })
@@ -684,7 +684,7 @@ describe('agent loop', () => {
       send(agent, 'second')
       await secondIdle
       expect(adapter.requests).toHaveLength(2)
-      expect(adapter.requests[1]?.messages.at(-2)?.content).toEqual([{ type: 'text', text: 'You are an AI agent powered by DeepSeek Harness.' }])
+      expect(adapter.requests[1]?.messages.at(-2)?.content).toEqual([{ type: 'text', text: 'You are an AI agent powered by Komova.' }])
       expect(adapter.requests[1]?.messages.map(message => message.role)).toEqual(['user', 'assistant', 'system', 'user'])
       const replacement = agent.session.snapshotEvents().findLast(event => event.type === 'system/message')
       expect(replacement).toMatchObject({ surfaceOp: 'append' })
@@ -704,7 +704,7 @@ describe('agent loop', () => {
       textResponse('four'),
       textResponse('five'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     let mode = 'read-only'
     const dispose = ctx.systemPrompt.context({ name: 'policy', order: 0, text: () => `Mode: ${mode}.` })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-runtime-context'), { provider: 'mock', model: 'mock' })
@@ -755,7 +755,7 @@ describe('agent loop', () => {
 
   it('re-emits unchanged runtime context when a surface replacement removed the retained snapshot', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.systemPrompt.context({ name: 'policy', order: 0, text: 'Mode: read-only.' })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-runtime-context-compacted'), { provider: 'mock', model: 'mock' })
 
@@ -787,7 +787,7 @@ describe('agent loop', () => {
 
   it.each(['before', 'after'] as const)('reconciles runtime context replaced %s the pre-step fallback', async (timing) => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       ctx.systemPrompt.context({ name: 'directory', order: 0, required: true, text: 'Current working directory: /workspace.' })
       const agent = await ctx.agentLoop.create(brandString<SessionId>(`runtime-context-pre-step-${timing}`), { provider: 'mock', model: 'mock' })
@@ -822,7 +822,7 @@ describe('agent loop', () => {
 
   it('replaces a stale owned snapshot at its accepted position and admits it once', async () => {
     const adapter = new MockAdapter([textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       let current = 'before'
       ctx.systemPrompt.context({ name: 'fact', order: 0, text: () => current })
@@ -848,7 +848,7 @@ describe('agent loop', () => {
 
   it('drops an uncommitted optional snapshot suppressed after the pre-step fallback', async () => {
     const adapter = new MockAdapter([textResponse('done')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       ctx.systemPrompt.context({ name: 'fact', order: 0, text: 'optional' })
       const agent = await ctx.agentLoop.create(brandString<SessionId>('context-suppressed-at-admission'), { provider: 'mock', model: 'mock' })
@@ -868,7 +868,7 @@ describe('agent loop', () => {
 
   it('commits no pending user or prompt when a context provider cancels admission', async () => {
     const adapter = new MockAdapter([])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       const agent = await ctx.agentLoop.create(brandString<SessionId>('context-canceled-at-admission'), { provider: 'mock', model: 'mock' })
       let evaluations = 0
@@ -889,7 +889,7 @@ describe('agent loop', () => {
 
   it('restores runtime context during a retry without admitting the user batch twice', async () => {
     const adapter = new MockAdapter([textResponse('one'), () => { throw LlmError.fromFailure({ message: 'overflow', code: 'CONTEXT_LENGTH' }) }, textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       ctx.systemPrompt.context({ name: 'directory', order: 0, required: true, text: 'Current working directory: /workspace.' })
       const agent = await ctx.agentLoop.create(brandString<SessionId>('runtime-context-retry'), { provider: 'mock', model: 'mock' })
@@ -917,7 +917,7 @@ describe('agent loop', () => {
 
   it.each(['reject', 'empty'] as const)('does not commit required runtime context after a pre-step %s decision', async (decision) => {
     const adapter = new MockAdapter([])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     try {
       ctx.systemPrompt.context({ name: 'directory', order: 0, required: true, text: 'Current working directory: /workspace.' })
       const agent = await ctx.agentLoop.create(brandString<SessionId>(`runtime-context-${decision}`), { provider: 'mock', model: 'mock' })
@@ -934,7 +934,7 @@ describe('agent loop', () => {
 
   it('clears compacted runtime context after the active set becomes empty', async () => {
     const adapter = new MockAdapter([textResponse('one'), textResponse('two')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const dispose = ctx.systemPrompt.context({ name: 'policy', order: 0, text: 'Mode: read-only.' })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-runtime-context-compacted-clear'), { provider: 'mock', model: 'mock' })
 
@@ -965,7 +965,7 @@ describe('agent loop', () => {
 
   it('does not clear runtime context after an unrelated replacement', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-runtime-context-unrelated-compaction'), { provider: 'mock', model: 'mock' })
     const original = agent.session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'old context' }],
@@ -987,7 +987,7 @@ describe('agent loop', () => {
 
   it('replaces a malformed retained runtime-context message with the current complete snapshot', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.systemPrompt.context({ name: 'policy', order: 0, text: 'Mode: read-only.' })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a-runtime-context-malformed'), { provider: 'mock', model: 'mock' })
     agent.session.append('user/message', createUserMessage({
@@ -1011,7 +1011,7 @@ describe('agent loop', () => {
 
   it('records exact replay chunks inside the durable assistant message', async () => {
     const adapter = new MockAdapter([textResponse('abc')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'hi')
@@ -1034,7 +1034,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'slow', {}),
       textResponse('addressed the steering'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
 
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.tools.register(defineContentToolFixture({
@@ -1069,7 +1069,7 @@ describe('agent loop', () => {
 
   it('starts idle steering synchronously and enters later steering at the next step', async () => {
     const adapter = new MockAdapter([textResponse('first'), textResponse('second')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const idle = waitForIdle(ctx, agent)
@@ -1094,7 +1094,7 @@ describe('agent loop', () => {
 
   it('stops after a throwing pre-step listener and retains later steering until a wakeup', async () => {
     const adapter = new MockAdapter([textResponse('recovered'), textResponse('resumed')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('failed-steering'), { provider: 'mock', model: 'mock' })
     let fail = true
     ctx.on('agent/pre-step', ({ agent: subject }, next) => {
@@ -1126,7 +1126,7 @@ describe('agent loop', () => {
 
   it('inject() while idle durably stages context without opening a turn', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     agent.inject(createUserMessage({ content: [{ type: 'text', text: 'file changed: a.ts' }], source: { kind: 'watcher' } }))
@@ -1155,7 +1155,7 @@ describe('agent loop', () => {
 
   it('inject() persists structured context content verbatim with durable source', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('raw-context'), { provider: 'mock', model: 'mock' })
     const text = '<system-reminder>Additional instructions from: pkg/AGENTS.md</system-reminder>'
     agent.inject(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'agent-instructions', form: 'instructions', changes: [] } }))
@@ -1175,7 +1175,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'noticer', {}, 'calling'),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     let visibleDuringTool = false
     ctx.tools.register(defineContentToolFixture({
@@ -1229,7 +1229,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'invalid-injector', {}, 'calling'),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('invalid-context'), { provider: 'mock', model: 'mock' })
     ctx.tools.register(defineContentToolFixture({
       name: 'invalid-injector',
@@ -1255,7 +1255,7 @@ describe('agent loop', () => {
       textResponse('step 2'),
       textResponse('step 3'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let steps = 0
@@ -1274,7 +1274,7 @@ describe('agent loop', () => {
 
   it('a tool can conclude the turn despite owing a follow-up request', async () => {
     const adapter = new MockAdapter([toolCallResponse('c1', 'echo', { text: 'x' })])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: '',
@@ -1299,7 +1299,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'finalize', {}),
       textResponse('next turn reply'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.tools.register(defineContentToolFixture({
       name: 'finalize',
@@ -1329,7 +1329,7 @@ describe('agent loop', () => {
 
   it.each(['provider', 'model'] as const)('rejects an agent/request replacement that changes %s after step preparation', async (field) => {
     const adapter = new MockAdapter([textResponse('never')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request', async (_payload, next) => {
       const config = await next()
@@ -1355,7 +1355,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'echo', {}, 'calling echo'),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo', description: 'echo', parameters: {},
       async execute() { return [{ type: 'text', text: 'echoed' }] },
@@ -1380,7 +1380,7 @@ describe('agent loop', () => {
 
   it('agent/pre-step fires before its step boundary opens and before the request', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let boundaryOpen = true
@@ -1398,7 +1398,7 @@ describe('agent loop', () => {
 
   it('a throwing agent/pre-step listener fails the proposal, not the loop', async () => {
     const adapter = new MockAdapter([textResponse('first turn ok'), textResponse('second turn ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let throwOnce = true
@@ -1431,7 +1431,7 @@ describe('agent loop', () => {
 
   it('cancel() mid-stream ends the turn with reason aborted', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const reasons: TurnEndReason[] = []
@@ -1459,7 +1459,7 @@ describe('agent loop', () => {
     // A single step that ends with a max-tokens finish (no tool calls): the
     // turn stops by default and ends max-tokens, not completed.
     const adapter = new MockAdapter([maxTokensResponse('truncat')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const reasons: TurnEndReason[] = []
@@ -1482,7 +1482,7 @@ describe('agent loop', () => {
       maxTokensResponse('first half'),
       textResponse('second half'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let steps = 0
@@ -1532,7 +1532,7 @@ describe('agent loop', () => {
     // Two consecutive turns: turn 1 is cut off (max-tokens), turn 2 is a clean
     // stop. The per-turn reason must be independent — turn 2 ends completed.
     const adapter = new MockAdapter([maxTokensResponse('cut'), textResponse('clean')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const reasons: TurnEndReason[] = []
@@ -1555,7 +1555,7 @@ describe('agent loop', () => {
       { type: 'usage', usage: { inputTokens: 10, outputTokens: 5 } },
       { type: 'finish', reason: { kind: 'max-tokens' } },
     ]])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     let executions = 0
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
@@ -1609,7 +1609,7 @@ describe('agent loop', () => {
       { type: 'block-end', index: 0, block: { type: 'tool-call', id: callId, name: 'echo', arguments: '{"text":"x"}' } },
       { type: 'finish', reason: { kind: 'max-tokens' } },
     ]])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: '',
@@ -1650,7 +1650,7 @@ describe('agent loop', () => {
     // A clean content-less call stays absent from derived messages but remains
     // a durable successful-call boundary for replay consumers.
     const adapter = new MockAdapter([[{ type: 'finish', reason: { kind: 'stop' } }]])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const reasons: TurnEndReason[] = []
@@ -1695,7 +1695,7 @@ describe('agent loop', () => {
         replayState: { response: { responseId: 'resp-1' }, blocks: ['text-meta', 'tool-meta'] },
       },
     ], textResponse('continued')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     send(agent, 'go')
@@ -1750,7 +1750,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'echo', { text: 'x' }),
       textResponse('continued after tool call'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: '',
@@ -1777,7 +1777,7 @@ describe('agent loop', () => {
 
   it('contains a reentrant send attempted during durable inbox publication', async () => {
     const adapter = new MockAdapter([textResponse('first')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     let nested = false
@@ -1802,7 +1802,7 @@ describe('agent loop', () => {
 
   it('preserves independent turn sources across an adjacent microtask send', async () => {
     const adapter = new MockAdapter([textResponse('first'), textResponse('second')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const idle = waitForIdle(ctx, agent)
@@ -1824,7 +1824,7 @@ describe('agent loop', () => {
 
   it('keeps a session-listener send after dequeue in the following turn', async () => {
     const adapter = new MockAdapter([textResponse('first'), textResponse('second')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const turns: number[] = []
@@ -1859,7 +1859,7 @@ describe('agent loop', () => {
       },
       textResponse('second'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     agentRef.current = agent
 
@@ -1879,7 +1879,7 @@ describe('agent loop', () => {
 
   it('records normalized model errors on the turn boundary', async () => {
     const adapter = new MockAdapter([]) // script exhausted → throws
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
 
     const errors: unknown[] = []
@@ -1906,7 +1906,7 @@ describe('agent loop', () => {
 
   it('disposing the loop fiber mid-turn stops the loop (HMR safety)', async () => {
     const adapter = new MockAdapter(['hang'])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
 
     let agent!: Agent
     const fiber = await ctx.plugin(Object.assign(async (inner: Context) => {
@@ -1929,7 +1929,7 @@ describe('agent loop', () => {
       toolCallResponse('c1', 'echo', { text: 'x' }),
       textResponse('done'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     ctx.tools.register(defineContentToolFixture({
       name: 'echo',
       description: '',

@@ -1,34 +1,34 @@
 - insert:
     - id: subagent-model-selection-settings
-      name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+      name: '@komova/kmv-tool-subagent/model-selection-settings'
     - id: agent-preset-registry
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@komova/kmv-agent-preset-registry'
       config:
         default: parent
     - id: preset-parent
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@komova/kmv-agent-preset'
       config:
         id: parent
         name: Parent
         description: Headless parent tools.
         plugins:
           - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+            name: '@komova/kmv-tool-fs'
     - id: preset-reviewer
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@komova/kmv-agent-preset'
       config:
         id: reviewer
         name: Reviewer
         description: File review.
         plugins:
           - id: persona
-            name: '@deepseek-ai/dsh-persona'
+            name: '@komova/kmv-persona'
             config:
               prefix: You are a file reviewer. Inspect the requested files and report your findings.
           - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+            name: '@komova/kmv-tool-fs'
           - id: tool-subagent
-            name: '@deepseek-ai/dsh-tool-subagent'
+            name: '@komova/kmv-tool-subagent'
             config:
               provider: spawn
               toolName: reviewer_delegate
@@ -39,7 +39,7 @@
         presets: [parent, reviewer, parent, reviewer, parent]
 
 - id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
+  name: '@komova/kmv-tool-subagent'
   inject: [agentPresets]
   config:
     provider: spawn

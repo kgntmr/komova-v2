@@ -1,7 +1,7 @@
 /** App and window behavior over a fixture operation dispatcher, without desktop access. */
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { brandString } from '@komova/kmv-brand'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { createCuaApi } from '../src/api.ts'
 import { NativeError } from '../src/native-client.ts'
 import type { CuaApi, CuaApp, CuaAppInfo, CuaCapabilities, CuaCoordinateOptions, CuaElementId, CuaOperation, CuaWindow } from '../src/types.ts'
@@ -1079,14 +1079,14 @@ describe('input actions', () => {
     const f = fixture()
     const app = await f.api.getApp('Editor')
     await app.getAccessibilityTree()
-    await app.typeText('中文\nline two')
-    await app.paste('粘贴\nplain text')
+    await app.typeText('English\nline two')
+    await app.paste('Paste\nplain text')
     await app.paste('<b>bold</b>', { format: 'html' })
     await app.pressKey('a', ['control', 'shift'])
     await app.pressKey('Return')
     expect(f.dispatch.mock.calls.slice(-5).map(([operation]) => operation)).toEqual([
-      { method: 'typeText', params: { appHandle: 'app-17', text: '中文\nline two' } },
-      { method: 'paste', params: { appHandle: 'app-17', text: '粘贴\nplain text' } },
+      { method: 'typeText', params: { appHandle: 'app-17', text: 'English\nline two' } },
+      { method: 'paste', params: { appHandle: 'app-17', text: 'Paste\nplain text' } },
       { method: 'paste', params: { appHandle: 'app-17', text: '<b>bold</b>', format: 'html' } },
       { method: 'pressKey', params: { appHandle: 'app-17', key: 'a', modifiers: ['control', 'shift'] } },
       { method: 'pressKey', params: { appHandle: 'app-17', key: 'Return', modifiers: [] } },

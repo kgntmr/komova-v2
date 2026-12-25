@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { describe, expect, it } from 'vitest'
 import { digestFiles, readArchive } from '../src/archive.ts'
-import { KEPT, ROOT, SELECTION, repository, tarball, type ArchiveEntry } from './harness.ts'
+import { KEPT, ROOT, SELECTION, repository, tarball, type ArchiveEntry } from './komova.ts'
 
 const read = (archive: Buffer, maxBytes = 1_000_000) => readArchive(Readable.from([archive]), SELECTION, maxBytes)
 const text = (files: Map<string, Buffer>) => Object.fromEntries([...files].map(([path, content]) => [path, content.toString()]))

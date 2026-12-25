@@ -4,7 +4,7 @@ English | [中文](contributing-system-messages.zh.md)
 
 ## Summary
 
-Register named instructions with `ctx.systemPrompt.section()` so accepted agent steps introduce them, send changed text, and retire them after their owner unloads. This tutorial assumes a Cordis plugin mounted in a `dsh` profile that provides `systemPrompt`; use the [package checklist](adding-a-package.md) to create that plugin.
+Register named instructions with `ctx.systemPrompt.section()` so accepted agent steps introduce them, send changed text, and retire them after their owner unloads. This tutorial assumes a Cordis plugin mounted in a `kmv` profile that provides `systemPrompt`; use the [package checklist](adding-a-package.md) to create that plugin.
 
 ## Table of Contents
 
@@ -23,8 +23,8 @@ Register named instructions with `ctx.systemPrompt.section()` so accepted agent 
 Declare the service dependency and register through your plugin's `ctx`. Cordis owns the returned disposer and cleans up the registration when the plugin unloads.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import '@komova/kmv-system-prompt'
 
 export const name = 'example-response-style'
 export const inject = ['systemPrompt']
@@ -49,8 +49,8 @@ Use a stable, namespaced `name`: it identifies the same instructions across upda
 For changing instructions, keep one registration and let its synchronous `text` callback read current state. Call this helper from your plugin's `apply(ctx)`, then call the returned `update()` from the state-change handler you own.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import '@komova/kmv-system-prompt'
 
 export function registerInstructions(ctx: Context, initialText: string) {
   let currentText = initialText
@@ -101,7 +101,7 @@ Register through an agent's `ctx` for instructions specific to that agent. Reuse
 
 ## 5. Verify admission
 
-Exercise the contribution in an agent Session and inspect its logged `system/message` events. Registration and assembly alone do not commit messages; the loop appends the prepared deltas once on the first attempt. The [admission tests](../../packages/core/system-prompt/tests/admission.spec.ts) show a small harness for package tests.
+Exercise the contribution in an agent Session and inspect its logged `system/message` events. Registration and assembly alone do not commit messages; the loop appends the prepared deltas once on the first attempt. The [admission tests](../../packages/core/system-prompt/tests/admission.spec.ts) show a small komova for package tests.
 
 1. Admit initial text, then admit unchanged text: the second admission adds no system update.
 2. Change the callback's state: the next accepted assembly adds only that section's text and replacement notice.

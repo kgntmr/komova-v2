@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for 2026-08-22-single-kmv-application-launcher.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-single-kmv-application-launcher.md
+/agent-note-one-kmv-launcher-for-application-profiles:
+  en: a380a7d357b77b6d
+  zh: d6ccb4472413a328
+/agent-note-one-kmv-launcher-for-application-profiles/problem:
+  en: 1b41546fd792c35e
+  zh: 8988f25532a682ba
+/agent-note-one-kmv-launcher-for-application-profiles/decision:
+  en: a15c7c13f167e5ac
+  zh: a15c7c13f167e5ac
+/agent-note-one-kmv-launcher-for-application-profiles/decision/launch-scope:
+  en: f15d4236698ff8fb
+  zh: fe12ce19093f45c0
+/agent-note-one-kmv-launcher-for-application-profiles/decision/profile-applications:
+  en: 59e245e90c466bd7
+  zh: a69d714fce330c17
+/agent-note-one-kmv-launcher-for-application-profiles/decision/typescript-sdk-customization:
+  en: b959f4a9fdd77dfa
+  zh: 1240f79e4280f924
+/agent-note-one-kmv-launcher-for-application-profiles/decision/python-runtime:
+  en: 5e49b1bba6cbd32c
+  zh: 45b1b38f7b001b69
+/agent-note-one-kmv-launcher-for-application-profiles/decision/enforcement:
+  en: f3f342c68997e008
+  zh: 52cc6f8a5bd844ab
+/agent-note-one-kmv-launcher-for-application-profiles/existing-decisions-and-supersession:
+  en: c2d748be64bbc8ea
+  zh: 21e8d61e5317cd8f
+/agent-note-one-kmv-launcher-for-application-profiles/alternatives-considered:
+  en: b29d535a114c3f84
+  zh: 1ee00bb79acd9c30
+/agent-note-one-kmv-launcher-for-application-profiles/verification:
+  en: ecd2dfd267f45f65
+  zh: 7c8605912c175747
+/agent-note-one-kmv-launcher-for-application-profiles/consequences:
+  en: 67e1efc31f6195ae
+  zh: 59ee5ce72b844882

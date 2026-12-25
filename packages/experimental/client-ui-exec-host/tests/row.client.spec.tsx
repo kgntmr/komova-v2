@@ -2,9 +2,9 @@
 /** The Session panel row: where the Session's tool calls run now. */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { bindSnapshotSelector } from '@komova/kmv-client-test-runtime'
+import type { SessionId } from '@komova/kmv-session'
 import { ExecHostRow, type ExecHostRowProps } from '../src/client/ExecHostRow.tsx'
 import type { ExecHostListStatus } from '../src/client/hosts.ts'
 import { en, type ExecHostLocaleKey } from '../src/client/locales.ts'

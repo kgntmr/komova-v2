@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /** Assembled viewer page privacy against the production Owner reader; ordinary Session data uses a scripted Owner. */
-import type { ClientConnectionRpc, ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { ClientConnectionRpc, ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
+import type {} from '@komova/kmv-client-ui-theme/client'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { PrivacyOwnerModule, PrivacyOwnerReader } from './viewer-privacy-bridge.ts'
@@ -16,7 +16,7 @@ import type { ViewerInputFixture } from './viewer-input-fixture.client.ts'
 import { installViewerRelay } from './viewer-relay.client.ts'
 
 /** The generated contribution is a build artifact; the mount boundary is what this face test covers. */
-vi.mock('@deepseek-ai/dsh-experimental-liveshare/remote', () => ({ default: { package: '@deepseek-ai/dsh-experimental-liveshare', methods: {} } }))
+vi.mock('@komova/kmv-experimental-liveshare/remote', () => ({ default: { package: '@komova/kmv-experimental-liveshare', methods: {} } }))
 
 const blockedEndpoints = ['settings/describe', 'credentials/describe', 'agentPresets/list', 'agentPresets/read']
 const sentinels = ['SYNTHETIC_SECRET_NEVER_RETURN', 'private-provider.invalid', '/fixture/private-root', 'private-tenant']
@@ -95,7 +95,7 @@ function installPrivacyRelay(owner: FixtureWorld, reader: PrivacyOwnerReader) {
 describe('Assembled viewer page global configuration privacy', () => {
   it.each([
     { authority: 'loopback', origin: 'http://localhost:3000', language: 'en-US', locale: 'en', send: 'Send message', earlier: 'Load earlier' },
-    { authority: 'public', origin: 'https://viewer.example.test', language: 'zh-CN', locale: 'zh', send: '发送消息', earlier: '加载更早' },
+    { authority: 'public', origin: 'https://viewer.example.test', language: 'en', locale: 'en', send: 'Send message', earlier: 'Load earlier' },
   ])('keeps $authority settings private without losing Session grants or presentation', async ({ authority, origin, language, locale, send, earlier }) => {
     // Vitest's jsdom environment exposes its JSDOM instance; reconfigure changes the actual page authority.
     const jsdom = Reflect.get(globalThis, 'jsdom') as { reconfigure(options: { url: string }): void }
@@ -150,7 +150,7 @@ describe('Assembled viewer page global configuration privacy', () => {
     const context = input.context()
     expect((context.get('connection') as ConnectionHandle | undefined)?.isLoopback).toBe(authority === 'loopback')
     expect(context.get('remote')?.$host.isLoopback).toBe(authority === 'loopback')
-    const transport = Reflect.get(globalThis, '__DSH_TRANSPORT__') as { readonly ownsHost?: boolean }
+    const transport = Reflect.get(globalThis, '__KMV_TRANSPORT__') as { readonly ownsHost?: boolean }
     expect(transport.ownsHost).toBeUndefined()
     const forms = context.get('configForms')
     if (forms === undefined) throw new Error('assembled viewer page configuration forms did not activate')
@@ -187,12 +187,12 @@ describe('Assembled viewer page global configuration privacy', () => {
       expect(JSON.stringify(forms.describe().getSnapshot())).not.toContain(sentinel)
       expect(document.body.textContent).not.toContain(sentinel)
     }
-    expect(screen.queryByRole('button', { name: /^(设置|Settings)$/u })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^(Settings|Settings)$/u })).toBeNull()
     expect(context.get('theme')?.getTheme().preference).toBe('system')
     expect(context.get('locale')?.getLocale().active).toBe(locale)
-    expect(document.documentElement.lang).toBe(locale === 'zh' ? 'zh-CN' : 'en')
+    expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.style.colorScheme).toMatch(/^(light|dark)$/u)
-    expect(document.body.style.getPropertyValue('--dsh-content-font-size')).toBe('14px')
+    expect(document.body.style.getPropertyValue('--kmv-content-font-size')).toBe('14px')
     expect(document.body.textContent).toContain('问题 51：fixture 历史消息')
     expect(document.querySelector('pre.shiki code')).not.toBeNull()
     const delivered = document.querySelector<HTMLElement>('[data-presented-files-row]')
@@ -208,7 +208,7 @@ describe('Assembled viewer page global configuration privacy', () => {
     expect(relay.ordinaryCalls).toEqual(expect.arrayContaining(['session/events', 'session/attachment', 'models/catalog']))
 
     expect(context.get('remoteAccess')?.source('session', 'fx-alpha', 'session/prompt').getSnapshot()).toBe(true)
-    const stopLabel = locale === 'zh' ? '停止生成' : 'Stop generating'
+    const stopLabel = 'Stop generating'
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: stopLabel })) })
     await waitFor(() => { expect(owner?.cancellations).toEqual(['fx-alpha']) })
     const text = `privacy ${authority}: real input sender remains granted`

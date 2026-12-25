@@ -5,45 +5,45 @@
 /:
   en: 6bd544ce4e92a4e1
   zh: cb05ca5ce08f4bd4
-/deepseek-ai-dsh-launch-environment:
-  en: 5f0bd56ca8f1fb22
-  zh: 92b4c6684ca29352
-/deepseek-ai-dsh-launch-environment/summary:
-  en: 45f36a3eceabaab0
-  zh: 2ec9ea17a592aa7a
-/deepseek-ai-dsh-launch-environment/table-of-contents:
+/komova-kmv-launch-environment:
+  en: 5cba7b63d0c32361
+  zh: 1f9cbbf16b02cd03
+/komova-kmv-launch-environment/summary:
+  en: 5e535a2482b49730
+  zh: 5bda42975f583971
+/komova-kmv-launch-environment/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
-/deepseek-ai-dsh-launch-environment/use-this-package:
+/komova-kmv-launch-environment/use-this-package:
   en: c9df1b8cf300ab4f
   zh: 6f80e2e72fc5b1d4
-/deepseek-ai-dsh-launch-environment/use-this-package/resolving-a-value:
+/komova-kmv-launch-environment/use-this-package/resolving-a-value:
   en: 5aed2d5fa0b116c0
   zh: 9ad018c5cb09791d
-/deepseek-ai-dsh-launch-environment/use-this-package/how-layers-rank:
-  en: 8c97f0055cd0d8a9
-  zh: bec5185824762578
-/deepseek-ai-dsh-launch-environment/use-this-package/when-no-launcher-booted-the-tree:
+/komova-kmv-launch-environment/use-this-package/how-layers-rank:
+  en: 3f3399d222f02c01
+  zh: bdad7d060c731559
+/komova-kmv-launch-environment/use-this-package/when-no-launcher-booted-the-tree:
   en: 3c368938c6960588
   zh: c704bee90390f259
-/deepseek-ai-dsh-launch-environment/understand-the-implementation:
+/komova-kmv-launch-environment/understand-the-implementation:
   en: c2cdb9ea66c61cc5
   zh: 5ccf1802da65483d
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/source-map:
+/komova-kmv-launch-environment/understand-the-implementation/source-map:
   en: c693fdeed31fab31
   zh: 5d25a3c90cfa8f80
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/how-the-snapshot-stays-frozen:
+/komova-kmv-launch-environment/understand-the-implementation/how-the-snapshot-stays-frozen:
   en: f933fc349e258d27
   zh: 717166c9a80a4821
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/what-omission-means:
+/komova-kmv-launch-environment/understand-the-implementation/what-omission-means:
   en: 03782c3e48792227
   zh: c83116ba53b3ab12
-/deepseek-ai-dsh-launch-environment/further-exploration:
-  en: 1ea92e9c40187327
-  zh: 1620765915d0ddf3
-/deepseek-ai-dsh-launch-environment/known-limitations-and-deferred-work:
-  en: 47164f90c43f59a1
-  zh: a6856705b4467898
-/deepseek-ai-dsh-launch-environment/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-launch-environment/further-exploration:
+  en: 8d20c12ecfbda7c0
+  zh: ab780c979a823924
+/komova-kmv-launch-environment/known-limitations-and-deferred-work:
+  en: 3089cfb03fdbff48
+  zh: cf7f3a11ebf81410
+/komova-kmv-launch-environment/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

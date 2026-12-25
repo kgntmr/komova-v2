@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/attachment.md
 /durable-attachments:
-  en: 564dfcaaca384e23
-  zh: 5d215635919b5bc4
+  en: c4b1dc62c923131f
+  zh: eb3911b0a9756ae5
 /durable-attachments/identity-and-verified-metadata:
   en: 3e14f535f7587b0c
   zh: cbbd513a5dff5fed
 /durable-attachments/commit-and-verified-read-payloads:
-  en: 3ac8450f43a9aec4
-  zh: 86f4584736a36576
+  en: dc8e79af58e10dc2
+  zh: d5c692a0d8412e33

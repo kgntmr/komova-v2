@@ -1,10 +1,10 @@
 /** Synthetic current-generation history whose turns are mostly Tool calls. */
-import type { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createSystemMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type { Context } from '@komova/cordis'
+import { createUnpublishedSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createSystemMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-title'
 
 /** Closed turns in the workload. */
 export const HISTORY_TURNS = 120

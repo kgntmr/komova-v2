@@ -9,22 +9,22 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService, { applyGoalProjection, foldGoal, goalProjectionDefinition } from '@deepseek-ai/dsh-goal'
-import type { GoalProjection, GoalProjectionState, GoalRef } from '@deepseek-ai/dsh-goal'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents } from '@komova/kmv-agent'
+import type { Agent, AgentStatus } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId } from '@komova/kmv-goal/types'
+import GoalService, { applyGoalProjection, foldGoal, goalProjectionDefinition } from '@komova/kmv-goal'
+import type { GoalProjection, GoalProjectionState, GoalRef } from '@komova/kmv-goal'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -62,14 +62,14 @@ async function liveAgent(ctx: Context, session: Session): Promise<Agent> {
   return agent
 }
 
-async function harness(withGoal: boolean): Promise<Bench> {
+async function komova(withGoal: boolean): Promise<Bench> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   if (withGoal) await ctx.plugin(GoalService)
-  const session = await createLiveSession(ctx, { id: brandString<SessionId>('goal-projection-harness') })
+  const session = await createLiveSession(ctx, { id: brandString<SessionId>('goal-projection-komova') })
   const agent = await liveAgent(ctx, session)
   return {
     ctx,
@@ -90,7 +90,7 @@ function seedMessage(session: Session): void {
 
 describe('goal projection unit', () => {
   it('serves null before the first create', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     seedMessage(bench.session)
     expect(bench.tailValues().goal).toBeNull()
     expect(bench.tailAsOfSeq()).toBe(bench.session.seq - 1)
@@ -100,7 +100,7 @@ describe('goal projection unit', () => {
     vi.useFakeTimers()
     vi.setSystemTime(1_700_000_000_000)
     try {
-      const bench = await harness(true)
+      const bench = await komova(true)
       seedMessage(bench.session)
       const created = bench.ctx.goals.create(bench.agent, { objective: 'ship the goal bar' })
       const afterCreate = bench.tailValues().goal
@@ -124,7 +124,7 @@ describe('goal projection unit', () => {
     vi.useFakeTimers()
     vi.setSystemTime(1_700_000_000_000)
     try {
-      const bench = await harness(true)
+      const bench = await komova(true)
       seedMessage(bench.session)
       const created = bench.ctx.goals.create(bench.agent, { objective: 'temporary' })
       expect(bench.tailValues().goal).not.toBeNull()
@@ -136,7 +136,7 @@ describe('goal projection unit', () => {
   })
 
   it('does not let inbox changes revive a cleared goal', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     const created = bench.ctx.goals.create(bench.agent, { objective: 'stay cleared' })
     bench.ctx.goals.clear(bench.agent, created)
 
@@ -238,7 +238,7 @@ describe('goal projection unit', () => {
   })
 
   it('fails host goal access when the projection retained a replay failure', async () => {
-    const bench = await harness(true)
+    const bench = await komova(true)
     bench.ctx.goals.create(bench.agent, { objective: 'poisoned replay' })
     const failure = 'goal replay failed at session event 0: invalid restored goal stream'
     const handle = await bench.ctx.sessionProjections.register(goalProjectionDefinition)
@@ -254,13 +254,13 @@ describe('goal projection unit', () => {
   })
 
   it('has no goal key when the goal service is not composed', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     seedMessage(bench.session)
     expect('goal' in (bench.tailValues() ?? {})).toBe(false)
   })
 
   it('drops the key when the goal fiber unloads (HMR safety)', async () => {
-    const bench = await harness(false)
+    const bench = await komova(false)
     seedMessage(bench.session)
     const fiber = await bench.ctx.plugin(GoalService)
     expect(bench.tailValues().goal).toBeNull()

@@ -19,9 +19,9 @@ afterEach(async () => {
   vi.useRealTimers(); vi.unstubAllEnvs()
   await Promise.all(roots.splice(0).map(path => rm(path, { recursive: true, force: true }))); vi.clearAllMocks(); vi.unstubAllGlobals()
 })
-async function directory() { const path = await mkdtemp(join(tmpdir(), 'dsh-file-actions-')); roots.push(path); return path }
+async function directory() { const path = await mkdtemp(join(tmpdir(), 'kmv-file-actions-')); roots.push(path); return path }
 
-function harness(root: string) {
+function komova(root: string) {
   const owner = Object.assign(new EventEmitter(), {
     webContents: Object.assign(new EventEmitter(), { downloadURL: vi.fn<(url: string) => void>() }), isDestroyed: () => false,
   })
@@ -59,20 +59,20 @@ function harness(root: string) {
 }
 
 it('returns the completed destination and releases download listeners', async () => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   await expect(f.save()).resolves.toEqual({ status: 'saved', path: join(root, 'image.gif') })
   expect(f.owner.listenerCount('closed')).toBe(0)
   expect(f.owner.webContents.listenerCount('did-start-navigation')).toBe(0)
 })
 
-it.each(['file:///private/data', 'dsh-app://app/api/private', 'javascript:alert(1)'])('rejects unsupported URL %s', async (url) => {
-  const root = await directory(), f = harness(root)
+it.each(['file:///private/data', 'kmv-app://app/api/private', 'javascript:alert(1)'])('rejects unsupported URL %s', async (url) => {
+  const root = await directory(), f = komova(root)
   await expect(f.invoke(DESKTOP_IPC.fileSave, { url, mode: 'download' })).rejects.toThrow('Unsupported')
   expect(await readdir(root)).toEqual([])
 })
 
 it('retains original downloads and reserves distinct paths until Chromium finishes', async () => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   await writeFile(join(root, 'image.gif'), 'previous')
   await f.save()
   expect(await readFile(join(root, 'image.gif'), 'utf8')).toBe('previous')
@@ -80,7 +80,7 @@ it('retains original downloads and reserves distinct paths until Chromium finish
 })
 
 it.each(['cancelled', 'interrupted'] as const)('reports native %s without a completed path', async (state) => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', name: 'wrong.png', mode: 'download' })
   const download = f.item('image/webp')
   expect(download.setSavePath).toHaveBeenCalledWith(join(root, 'wrong.webp'))
@@ -91,7 +91,7 @@ it.each(['cancelled', 'interrupted'] as const)('reports native %s without a comp
 })
 
 it('uses the native save dialog and waits for completion before reporting success', async () => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', name: 'photo.png', mode: 'saveAs' })
   const download = f.item('image/jpeg')
   expect(download.setSavePath).not.toHaveBeenCalled()
@@ -103,10 +103,10 @@ it('uses the native save dialog and waits for completion before reporting succes
 })
 
 it('cancels pending downloads when the owning document changes', async () => {
-  const f = harness(await directory())
+  const f = komova(await directory())
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', mode: 'download' })
   const download = f.item()
-  f.owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/', false, true)
+  f.owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/', false, true)
   await expect(pending).resolves.toEqual({ status: 'cancelled' })
   expect(download.cancel).toHaveBeenCalledOnce()
   download.emit('done', {}, 'cancelled')
@@ -114,7 +114,7 @@ it('cancels pending downloads when the owning document changes', async () => {
 })
 
 it('matches overlapping downloads of the same source to their captured requests', async () => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   const first = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', name: 'first.gif', mode: 'download' })
   const firstUrl = f.owner.webContents.downloadURL.mock.lastCall![0]
   const second = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', name: 'second.gif', mode: 'saveAs' })
@@ -129,8 +129,8 @@ it('matches overlapping downloads of the same source to their captured requests'
 })
 
 it('retires timed-out downloads and cancels items arriving after their window closes', async () => {
-  vi.useFakeTimers(); vi.stubEnv('DSH_DESKTOP_FILE_DOWNLOAD_TIMEOUT_MS', '1000')
-  const root = await directory(), f = harness(root)
+  vi.useFakeTimers(); vi.stubEnv('KMV_DESKTOP_FILE_DOWNLOAD_TIMEOUT_MS', '1000')
+  const root = await directory(), f = komova(root)
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', mode: 'download' })
   const rejected = expect(pending).rejects.toThrow('timed out')
   await vi.advanceTimersByTimeAsync(1000)
@@ -151,8 +151,8 @@ it('retires timed-out downloads and cancels items arriving after their window cl
 })
 
 it('allows the native save dialog to remain open beyond the download startup deadline', async () => {
-  vi.useFakeTimers(); vi.stubEnv('DSH_DESKTOP_FILE_DOWNLOAD_TIMEOUT_MS', '1000')
-  const f = harness(await directory())
+  vi.useFakeTimers(); vi.stubEnv('KMV_DESKTOP_FILE_DOWNLOAD_TIMEOUT_MS', '1000')
+  const f = komova(await directory())
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', mode: 'saveAs' })
   const download = f.item()
   await vi.advanceTimersByTimeAsync(2000)
@@ -162,7 +162,7 @@ it('allows the native save dialog to remain open beyond the download startup dea
 })
 
 it('reports a synchronous Chromium launch failure and releases pending listeners', async () => {
-  const f = harness(await directory())
+  const f = komova(await directory())
   f.owner.webContents.downloadURL.mockImplementation(() => { throw new Error('Download unavailable') })
   await expect(f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', mode: 'download' })).rejects.toThrow('Download unavailable')
   expect(f.owner.listenerCount('closed')).toBe(0)
@@ -170,14 +170,14 @@ it('reports a synchronous Chromium launch failure and releases pending listeners
 })
 
 it('aborts original-image reads on window navigation and releases lifecycle listeners', async () => {
-  const f = harness(await directory())
+  const f = komova(await directory())
   let signal!: AbortSignal
   vi.stubGlobal('fetch', vi.fn((_url: URL, options: RequestInit) => new Promise<Response>((_resolve, reject) => {
     signal = options.signal!
     signal.addEventListener('abort', () => { reject(new DOMException('Aborted', 'AbortError')) }, { once: true })
   })))
   const reading = f.invoke(DESKTOP_IPC.clipboardImageRead, 'https://images.example/original.gif')
-  f.owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/', false, true)
+  f.owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/', false, true)
   await expect(reading).rejects.toThrow('Aborted')
   expect(signal.aborted).toBe(true)
   expect(f.owner.listenerCount('closed')).toBe(0)
@@ -185,11 +185,11 @@ it('aborts original-image reads on window navigation and releases lifecycle list
 })
 
 it('preserves pending downloads across iframe and same-document navigation', async () => {
-  const root = await directory(), f = harness(root)
+  const root = await directory(), f = komova(root)
   const pending = f.invoke(DESKTOP_IPC.fileSave, { url: 'https://images.example/a', mode: 'saveAs' })
   const download = f.item()
   f.owner.webContents.emit('did-start-navigation', {}, 'https://example.org', false, false)
-  f.owner.webContents.emit('did-start-navigation', {}, 'dsh-app://app/#tab', true, true)
+  f.owner.webContents.emit('did-start-navigation', {}, 'kmv-app://app/#tab', true, true)
   download.setSavePath(join(root, 'chosen.gif'))
   download.emit('done', {}, 'completed')
   await expect(pending).resolves.toEqual({ status: 'saved', path: join(root, 'chosen.gif') })

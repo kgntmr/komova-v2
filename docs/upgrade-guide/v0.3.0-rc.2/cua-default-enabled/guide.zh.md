@@ -13,7 +13,7 @@ description: "自动电脑操作在 macOS 和 Windows 上默认开启，未设�
 
 ## 迁移
 
-1. 如需在该配置中保持关闭，在对应配置的 `cordis.patch.yml` 或 `$DSH_HOME/cordis.patch.yml` 中设置开关：
+1. 如需在该配置中保持关闭，在对应配置的 `cordis.patch.yml` 或 `$KMV_HOME/cordis.patch.yml` 中设置开关：
 
    ```yaml
    - id: ui-cua
@@ -22,4 +22,4 @@ description: "自动电脑操作在 macOS 和 Windows 上默认开启，未设�
    ```
 
 2. 也可以在“插件 → 内置插件配置”中关闭**自动电脑操作**，会把同一值写入当前配置。
-3. 重启 DSH，确认**自动电脑操作**开关处于关闭状态，模型也拿不到 `cua` 或 `cua_run_code` 工具。
+3. 重启 Komova，确认**自动电脑操作**开关处于关闭状态，模型也拿不到 `cua` 或 `cua_run_code` 工具。

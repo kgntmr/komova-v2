@@ -1,7 +1,7 @@
 /**
  * Test-only observer for agent publication in one isolated acceptance instance.
  *
- * It subscribes to the harness's own lifecycle events and appends one line per occurrence to the file
+ * It subscribes to Komova's own lifecycle events and appends one line per occurrence to the file
  * `BASE_AGENT_WATCH` names, so a case can state whether an agent was published without reading queue
  * or job keys, and without any product code knowing this observer exists.
  */
@@ -44,7 +44,7 @@ export const name = 'acceptance-agent-watch'
  */
 export function apply(ctx) {
   note('watch-loaded')
-  // Both scoped and root carriers are subscribed: the harness emits publication on the entry's own
+  // Both scoped and root carriers are subscribed: Komova emits publication on the entry's own
   // carrier, so a root listener alone would miss it.
   ctx.on('agent/created', (payload) => { note(`created ${String(payload?.agent?.id)}`) })
   ctx.on('agent/disposed', (payload) => { note(`disposed ${String(payload?.agent?.id)}`) })

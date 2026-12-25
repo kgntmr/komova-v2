@@ -1,9 +1,9 @@
 /** System-input approval timeout and CUA approvalTimeoutMs config schema tests. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import UserQuestions, { type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { SessionId } from '@komova/kmv-session'
+import UserQuestions, { type AskUserQuestionAnswer } from '@komova/kmv-user-questions'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { CuaConfig } from '../src/index.ts'
 import { SystemInputControl } from '../src/system-input.ts'
@@ -23,7 +23,7 @@ it('asks again after a system input approval times out without caching a denial'
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(UserQuestions)
   const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-system-input-timeout') })
   const answer = vi.fn<() => Promise<AskUserQuestionAnswer>>()

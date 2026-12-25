@@ -10,14 +10,14 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { parseEntryYaml, stringifyEntryYaml } from '@komova/cordis-plugin-include'
+import { Komova } from '@komova/kmv-sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { z } from 'zod'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { messagesResponse } from './fixtures/messages-response.ts'
 
-const SEARCH_BUNDLE = '@deepseek-ai/dsh-experimental-session-search'
+const SEARCH_BUNDLE = '@komova/kmv-experimental-session-search'
 const standardPreset = fileURLToPath(new URL('../../../../../packages/bundle/sdk-preset/presets/standard.patch.yml', import.meta.url))
 const requestSchema = z.looseObject({ tools: z.array(z.looseObject({ name: z.string() })), messages: z.unknown() })
 
@@ -44,15 +44,15 @@ async function fixture(test: TestContext, reply: (request: number) => Parameters
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('model fixture has no TCP address')
-  const harness = new DeepSeekHarness({
-    cwd: root, processCwd: root, dshHome: join(root, 'home'), model: 'deepseek-v4-pro', profile: 'sdk-preset',
+  const komova = new Komova({
+    cwd: root, processCwd: root, kmvHome: join(root, 'home'), model: 'deepseek-v4-pro', profile: 'sdk-preset',
     env: profileEnvironment(root, `http://127.0.0.1:${address.port}`),
   })
-  const abort = (): void => { void harness.close() }
+  const abort = (): void => { void komova.close() }
   test.signal.addEventListener('abort', abort, { once: true })
   test.onTestFinished(async () => {
     test.signal.removeEventListener('abort', abort)
-    try { await harness.close() }
+    try { await komova.close() }
     finally {
       await new Promise<void>((resolve, reject) => server.close((error) => {
         if (error === undefined) resolve()
@@ -62,17 +62,17 @@ async function fixture(test: TestContext, reply: (request: number) => Parameters
     }
   })
   return {
-    harness, root, requests, profile: join(root, 'home/profiles/sdk-preset'),
+    komova, root, requests, profile: join(root, 'home/profiles/sdk-preset'),
     /** Tool names the request with the given 0-based index, or the latest one, offers. */
     advertised: (index = -1): string[] => requests.at(index)!.tools.map(tool => tool.name),
   }
 }
 
 it('applies a bundle the model enables to the running Session', async (test) => {
-  const { harness, requests, profile, advertised } = await fixture(test, request => request === 1
+  const { komova, requests, profile, advertised } = await fixture(test, request => request === 1
     ? [{ type: 'tool_use', id: 'enable-search', name: 'plugin_manager', input: { action: 'set_bundle', target: SEARCH_BUNDLE, enabled: true } }, 'tool_use']
     : [{ type: 'text', text: 'done' }, 'end_turn'])
-  const session = harness.session('live-plugins')
+  const session = komova.session('live-plugins')
   expect((await session.run('Enable session search')).finalResponse).toBe('done')
   expect(requests).toHaveLength(2)
   expect(advertised(0)).toContain('plugin_manager')
@@ -88,8 +88,8 @@ it('applies a bundle the model enables to the running Session', async (test) => 
 })
 
 it('applies a preset edit to Sessions created afterwards and keeps a running Session composed', async (test) => {
-  const { harness, profile, advertised } = await fixture(test, () => [{ type: 'text', text: 'done' }, 'end_turn'])
-  const running = harness.session('running')
+  const { komova, profile, advertised } = await fixture(test, () => [{ type: 'text', text: 'done' }, 'end_turn'])
+  const running = komova.session('running')
   expect((await running.run('first')).finalResponse).toBe('done')
   expect(advertised()).toContain('web_fetch')
 
@@ -102,7 +102,7 @@ it('applies a preset edit to Sessions created afterwards and keeps a running Ses
   // Each poll opens another Session on the same connection; the edit has applied once one composes without the row.
   let created = 0
   await expect.poll(async () => {
-    expect((await harness.session(`created-${String(++created)}`).run('first')).finalResponse).toBe('done')
+    expect((await komova.session(`created-${String(++created)}`).run('first')).finalResponse).toBe('done')
     return advertised().includes('web_fetch')
   }, { timeout: 30_000, interval: 250 }).toBe(false)
   expect(advertised()).toContain('bash')
@@ -112,20 +112,20 @@ it('applies a preset edit to Sessions created afterwards and keeps a running Ses
 
 it('applies a bundle that orders the tools from the next step of the turn that installs it', async (test) => {
   let bundle = ''
-  const { harness, root, requests, advertised } = await fixture(test, request => request === 1
+  const { komova, root, requests, advertised } = await fixture(test, request => request === 1
     ? [{ type: 'tool_use', id: 'install-order', name: 'plugin_manager', input: { action: 'install_bundle', target: bundle } }, 'tool_use']
     : [{ type: 'text', text: 'done' }, 'end_turn'])
   // A configuration-only bundle that puts `read` first among the tools a model is offered.
   bundle = join(root, 'order-bundle')
   await mkdir(bundle)
   await writeFile(join(bundle, 'package.json'), JSON.stringify({
-    name: 'order-bundle', version: '1.0.0', type: 'module', dsh: { bundle: { patch: './cordis.patch.yml' } },
+    name: 'order-bundle', version: '1.0.0', type: 'module', kmv: { bundle: { patch: './cordis.patch.yml' } },
   }))
   await writeFile(join(bundle, 'cordis.patch.yml'), stringifyEntryYaml([{ id: 'system-prompt', config: {
     personaPrefix: 'You are a coding agent powered by the {{model}} model.', toolOrder: ['read', '<unlisted-tools>'],
   } }]))
 
-  const session = harness.session('installer')
+  const session = komova.session('installer')
   expect((await session.run('Install the bundle')).finalResponse).toBe('done')
   expect(requests).toHaveLength(2)
   const result = JSON.stringify(requests[1]!.messages)

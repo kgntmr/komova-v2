@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 import { resolve as resolvePath } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleId, ScheduleDeliveryRecord } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { makeTranslate, RemoteError } from '@komova/kmv-client-test-runtime'
+import type { ScheduleId, ScheduleDeliveryRecord } from '@komova/kmv-schedule/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import { DeliveryHistory, type DeliveryHistoryInjected } from '../src/client/DeliveryHistory.tsx'
 import { formatScheduleNextRun } from '../src/client/schedule-format.ts'
 import { zoneDifferingFrom, zoneOffsetMinutes } from './zone-fixture.ts'
-import { en, zh } from '../src/client/task-manager-locales.ts'
+import { en } from '../src/client/task-manager-locales.ts'
 import css from '../src/client/TaskManagerPage.module.css'
 
 type Result = Awaited<ReturnType<DeliveryHistoryInjected['loadHistory']>>
@@ -37,7 +37,7 @@ const transportFailure: Result = { ok: false, error: new RemoteError('gateway/in
 function unlinked() {
   return { onOpenSession: vi.fn<(session: SessionId) => void>(), sessionTitles: {}, availableSessionIds: [] }
 }
-function mount(dictionary: typeof en | typeof zh = en) {
+function mount(dictionary: typeof en = en) {
   const loadHistory = vi.fn<DeliveryHistoryInjected['loadHistory']>().mockResolvedValue(result())
   const props = { id, ...unlinked(), latestMessageId: records[0]!.messageId, loadHistory, t: makeTranslate(dictionary) }
   const view = render(<DeliveryHistory {...props} />)
@@ -49,7 +49,7 @@ async function resolve(pending: ReturnType<typeof Promise.withResolvers<Result>>
 async function reject(pending: ReturnType<typeof Promise.withResolvers<Result>>): Promise<void> {
   await act(async () => { pending.reject(new Error('Private rejected detail')); await pending.promise.catch(() => {}) })
 }
-function occurrences(dictionary: typeof en | typeof zh = en): string[] {
+function occurrences(dictionary: typeof en = en): string[] {
   return screen.queryAllByRole('region', { name: dictionary['delivery.label'] })
     .map(region => region.querySelector('time')?.dateTime ?? '')
 }
@@ -75,7 +75,7 @@ const RUNNER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const SAMPLED_INSTANT = records[0]!.scheduledAt
 const TASK_ZONE = zoneDifferingFrom(SAMPLED_INSTANT, RUNNER_ZONE)
 
-describe.each([en, zh])('saved delivery records', (dictionary) => {
+describe.each([en, en])('saved delivery records', (dictionary) => {
   it('renders multiple saved instructions and exact times with escaped HTML and no legacy notice', async () => {
     const h = mount(dictionary)
     expect(screen.queryByText(dictionary['delivery.empty'])).toBeNull()
@@ -141,26 +141,26 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
     const segmentRule = ruleBlock(stylesheet, 'delivery::before,\n.delivery::after')
     expect(segmentRule).toMatch(/left:\s*15\.75px;/)
     expect(segmentRule).toMatch(/width:\s*0\.5px;/)
-    expect(segmentRule).toMatch(/background:\s*var\(--dsw-alias-border-l3\);/)
+    expect(segmentRule).toMatch(/background:\s*var\(--kmw-alias-border-l3\);/)
     expect(ruleBlock(stylesheet, 'delivery:not\\(:first-of-type\\)::before')).toMatch(/height:\s*14px;/)
     expect(ruleBlock(stylesheet, 'delivery:not\\(:last-of-type\\)::after')).toMatch(/top:\s*42px;/)
     expect(ruleBlock(stylesheet, 'delivery:first-of-type:not\\(:last-of-type\\)::after')).toMatch(/top:\s*28px;/)
     // The mock's `.automation-detail .history-row > .icon`.
     const glyphRule = ruleBlock(stylesheet, 'deliveryGlyph')
     expect(glyphRule).toMatch(/margin-top:\s*6px;/)
-    expect(glyphRule).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(glyphRule).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     // The mock's `.delivery-record-title`: the compact occurrence time.
     const occurrenceRule = ruleBlock(stylesheet, 'deliveryTime')
     expect(occurrenceRule).toMatch(/font-size:\s*14px;/)
     expect(occurrenceRule).toMatch(/line-height:\s*22px;/)
     expect(occurrenceRule).toMatch(/font-weight:\s*500;/)
-    expect(occurrenceRule).toMatch(/color:\s*var\(--dsw-alias-label-primary\);/)
+    expect(occurrenceRule).toMatch(/color:\s*var\(--kmw-alias-label-primary\);/)
     // The mock's `.delivery-record .history-caption`: the saved instruction.
     const instructionRule = ruleBlock(stylesheet, 'savedPrompt')
     expect(instructionRule).toMatch(/margin:\s*6px 0 0;/)
     expect(instructionRule).toMatch(/font-size:\s*13px;/)
     expect(instructionRule).toMatch(/line-height:\s*22px;/)
-    expect(instructionRule).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
+    expect(instructionRule).toMatch(/color:\s*var\(--kmw-alias-label-tertiary\);/)
     expect(instructionRule).toMatch(/white-space:\s*pre-wrap;/)
     expect(instructionRule).toMatch(/overflow-wrap:\s*anywhere;/)
     // A collapsed instruction shows two lines; the expanded state lifts the clamp.
@@ -364,7 +364,7 @@ it('keeps the Rules and the Delivery records views on one type scale', () => {
   // Both views read their primary rows in one ink; the saved instruction is tertiary.
   expect(declared('ruleValue', 'color')).toBe(declared('deliveryTime', 'color'))
   expect(declared('ruleLabel', 'color')).toBe(declared('ruleValue', 'color'))
-  expect(declared('savedPrompt', 'color')).toBe('var(--dsw-alias-label-tertiary)')
+  expect(declared('savedPrompt', 'color')).toBe('var(--kmw-alias-label-tertiary)')
 })
 
 it('offers the instruction toggle only while the collapsed instruction overflows at the current width', async () => {

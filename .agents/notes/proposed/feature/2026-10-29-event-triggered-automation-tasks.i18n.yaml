@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-29-event-triggered-automation-tasks.md
 /agent-note-event-triggered-automation-tasks:
-  en: fe57a78907eab083
-  zh: 4ac96eeb365ac012
+  en: 2ae18f9164e448e5
+  zh: 35ec4feb1f17d772
 /agent-note-event-triggered-automation-tasks/problem:
-  en: 1f9c693ef39ba3e0
-  zh: d3a7a2c319d7838a
+  en: f7be84d562deb6e6
+  zh: e126f63c0d4d9915
 /agent-note-event-triggered-automation-tasks/proposal:
   en: 4cf9612456ff71c8
   zh: 4e5c1113e034425b
@@ -27,11 +27,11 @@
   en: 66a513c9dd8ec459
   zh: 25be2ee31dc7ba2a
 /agent-note-event-triggered-automation-tasks/proposal/event-triggers-as-infrastructure:
-  en: b4d70a3dd67ac4f8
-  zh: ff3c85caf63930f5
+  en: 26a50977394db915
+  zh: 9449f68195d2518a
 /agent-note-event-triggered-automation-tasks/proposal/delivery-order:
-  en: 8b181877cc83a7c2
-  zh: e8e7695c832a2bc5
+  en: a38eeabf91389b15
+  zh: 6ea776632e1bdf1c
 /agent-note-event-triggered-automation-tasks/alternatives-considered:
   en: c8deb1f69853f19b
   zh: 0ac27b2d59398d53

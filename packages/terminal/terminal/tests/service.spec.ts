@@ -1,11 +1,11 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import TerminalSessionService, { TerminalBackendCleanupError, TerminalError, type TerminalSessionId } from '@deepseek-ai/dsh-terminal'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import TerminalSessionService, { TerminalBackendCleanupError, TerminalError, type TerminalSessionId } from '@komova/kmv-terminal'
+import { KomovaError } from '@komova/kmv-error'
 import type {
   TerminalBackend,
   TerminalBackendSession,
@@ -15,9 +15,9 @@ import type {
   TerminalSessionId as TerminalSessionIdType,
   TerminalSessionStatus,
   TerminalSignal,
-} from '@deepseek-ai/dsh-terminal'
-import { MemorySessionDataService, createUnpublishedSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@komova/kmv-terminal'
+import { MemorySessionDataService, createUnpublishedSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
 
 const agentScopeDisposers = new WeakMap<Agent, () => Promise<void>>()
 const ptyServiceDisposers = new WeakMap<Context, () => Promise<void>>()
@@ -124,7 +124,7 @@ function backend(type = 'stub') {
   return { provider, sessions }
 }
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
@@ -143,7 +143,7 @@ async function disposeTerminalSessionService(ctx: Context): Promise<void> {
 describe('TerminalSessionService backend registry', () => {
   it('preserves the id brand and disposes exact backend contributions', async () => {
     expectTypeOf(brandString<TerminalSessionId>('pty-1')).toEqualTypeOf<TerminalSessionIdType>()
-    const ctx = await harness()
+    const ctx = await komova()
     const first = backend()
     const dispose = ctx.terminals.registerBackend(first.provider)
     expect(ctx.terminals.listBackends()).toEqual(['stub'])
@@ -156,14 +156,14 @@ describe('TerminalSessionService backend registry', () => {
   })
 
   it('rejects empty backend types', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     expect(() => ctx.terminals.registerBackend(backend('').provider)).toThrow('must be non-empty')
   })
 })
 
 describe('TerminalSessionService ownership and lifecycle', () => {
   it('publishes only after spawn and fences every operation to the exact owner', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const b = backend()
     ctx.terminals.registerBackend(b.provider)
     const owner = await stubAgent(ctx, 'owner')
@@ -182,7 +182,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('rejects unknown backends, non-live owners, duplicate names, and active sends', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await stubAgent(ctx, 'owner')
     await expect(ctx.terminals.spawn(owner, { type: 'missing' })).rejects.toMatchObject({ code: 'OWNER_NOT_LIVE' })
     await registerTestAgent(ctx, owner)
@@ -205,7 +205,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
       concurrent = error
     }
     expect(concurrent).toBeInstanceOf(TerminalError)
-    expect(concurrent).toBeInstanceOf(HarnessError)
+    expect(concurrent).toBeInstanceOf(KomovaError)
     expect(concurrent).toMatchObject({ name: 'TerminalError', code: 'SEND_ACTIVE' })
     const cleanup = new TerminalBackendCleanupError(new Error('setup failed'), new Error('cleanup failed'))
     expect(cleanup).toBeInstanceOf(TerminalError)
@@ -223,7 +223,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('reserves concurrent names and rolls back a spawn whose owner disappears', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<TerminalBackendSession>()
     const session = new StubSession()
     ctx.terminals.registerBackend({ type: 'slow', spawn: () => gate.promise })
@@ -239,7 +239,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('preserves caller cancellation when a pending backend spawn completes', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<TerminalBackendSession>()
     const session = new StubSession()
     ctx.terminals.registerBackend({ type: 'slow', spawn: () => gate.promise })
@@ -258,7 +258,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('preserves caller cancellation when unpublished rollback fails', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<TerminalBackendSession>()
     const session = new StubSession()
     session.rejectClose = true
@@ -281,7 +281,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('preserves caller cancellation when a backend rejects in response to it', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const started = Promise.withResolvers<undefined>()
     const backendFailure = new Error('backend observed cancellation')
     ctx.terminals.registerBackend({
@@ -305,7 +305,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('rejects an uncancelled spawn with the backend cleanup failure and its code', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const failure = new TerminalBackendCleanupError(new Error('startup failed'), new Error('backend cleanup failed'))
     ctx.terminals.registerBackend({ type: 'cleanup-failing', spawn: () => Promise.reject(failure) })
     const owner = await stubAgent(ctx, 'owner')
@@ -317,7 +317,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it.each(['owner', 'service'] as const)('retains caller-triggered backend cleanup failure until %s disposal', async (scope) => {
-    const ctx = await harness()
+    const ctx = await komova()
     const started = Promise.withResolvers<undefined>()
     const cleanupFailure = new Error('backend cleanup failed')
     ctx.terminals.registerBackend({
@@ -354,7 +354,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
     { scope: 'owner', code: 'OWNER_NOT_LIVE' },
     { scope: 'service', code: 'SERVICE_DISPOSING' },
   ] as const)('$scope disposal aborts and awaits unpublished backend setup', async ({ scope, code }) => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<TerminalBackendSession>()
     const started = Promise.withResolvers<undefined>()
     const session = new StubSession()
@@ -394,7 +394,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('reports unpublished rollback failure through service disposal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<TerminalBackendSession>()
     const session = new StubSession()
     session.rejectClose = true
@@ -417,7 +417,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
     { scope: 'owner', code: 'OWNER_NOT_LIVE' },
     { scope: 'service', code: 'SERVICE_DISPOSING' },
   ] as const)('$scope disposal retains backend-side startup cleanup failure', async ({ scope, code }) => {
-    const ctx = await harness()
+    const ctx = await komova()
     const started = Promise.withResolvers<undefined>()
     const cleanupFailure = new Error('backend cleanup failed')
     let backendAbortReason: unknown
@@ -460,7 +460,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('keeps independent reservations and handles provider failure before publication', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const firstGate = Promise.withResolvers<TerminalBackendSession>()
     const secondGate = Promise.withResolvers<TerminalBackendSession>()
     let count = 0
@@ -487,7 +487,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('omits optional pid metadata when a backend has no process id', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await stubAgent(ctx, 'owner')
     await registerTestAgent(ctx, owner)
     const session = new StubSession()
@@ -497,7 +497,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('reports who controls a session at each snapshot when its backend does, and omits it otherwise', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await stubAgent(ctx, 'owner')
     await registerTestAgent(ctx, owner)
     const shared = new StubSession()
@@ -513,7 +513,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('reports rollback and close failures without publishing false success', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await stubAgent(ctx, 'owner')
     await registerTestAgent(ctx, owner)
     const failedSpawn = new StubSession()
@@ -551,7 +551,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('joins an already-running close and refuses new sends while closing', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await stubAgent(ctx, 'owner')
     await registerTestAgent(ctx, owner)
     const b = backend()
@@ -570,7 +570,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('awaits owner cleanup and removes sessions while backend registration may reload', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const b = backend()
     const disposeBackend = ctx.terminals.registerBackend(b.provider)
     const owner = await stubAgent(ctx, 'owner')
@@ -586,7 +586,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('kills idempotently and service disposal closes all owners', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const b = backend()
     ctx.terminals.registerBackend(b.provider)
     const first = await stubAgent(ctx, 'first')
@@ -605,7 +605,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('aggregates service-disposal close failures after attempting every record', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const service = ctx.terminals
     const b = backend()
     ctx.terminals.registerBackend(b.provider)
@@ -631,7 +631,7 @@ describe('TerminalSessionService ownership and lifecycle', () => {
   })
 
   it('clears registries and runs owner cleanups even when a session close fails', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const service = ctx.terminals
     const b = backend()
     service.registerBackend(b.provider)

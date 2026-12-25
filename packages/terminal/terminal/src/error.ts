@@ -1,6 +1,6 @@
 /** Machine-routable PTY service and backend failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { KomovaError } from '@komova/kmv-error'
 
 /**
  * Machine-routable PTY service and backend failures. Backends use
@@ -30,8 +30,8 @@ export type TerminalErrorCode =
   | 'STARTUP_EXITED'
   | 'STARTUP_TIMEOUT'
 
-/** Harness error carrying a stable {@link TerminalErrorCode}. */
-export class TerminalError extends HarnessError {
+/** Komova error carrying a stable {@link TerminalErrorCode}. */
+export class TerminalError extends KomovaError {
   override readonly code: TerminalErrorCode
 
   /**

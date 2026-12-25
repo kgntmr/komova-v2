@@ -1,26 +1,26 @@
-import { CompactionId } from '@deepseek-ai/dsh-compaction'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { CompactionId } from '@komova/kmv-compaction'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { toPiContext } from '@deepseek-ai/dsh-llm-pi-ai/src/context.ts'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent, type ModelSelection } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { installModelSelection } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@komova/kmv-llm'
+import { toPiContext } from '@komova/kmv-llm-pi-ai/src/context.ts'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import { createDetachedSession } from '@komova/kmv-agent-loop-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
-    'test-compaction': { kind: 'test-compaction' } & import('@deepseek-ai/dsh-llm').ContextFormed
+    'test-compaction': { kind: 'test-compaction' } & import('@komova/kmv-llm').ContextFormed
   }
 }
 
@@ -29,7 +29,7 @@ afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
 })
 
-async function harness(capable = new MockAdapter(Array.from({ length: 8 }, () => textResponse('ok')))) {
+async function komova(capable = new MockAdapter(Array.from({ length: 8 }, () => textResponse('ok')))) {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
@@ -72,8 +72,8 @@ async function send(agent: Agent, text: string) {
   await agent.whenIdle()
 }
 
-function compact(agent: Agent, start: import('@deepseek-ai/dsh-session').SessionSeq,
-  end: import('@deepseek-ai/dsh-session').SessionSeq, turn: number | null) {
+function compact(agent: Agent, start: import('@komova/kmv-session').SessionSeq,
+  end: import('@komova/kmv-session').SessionSeq, turn: number | null) {
   const session = agent.session
   const nodes = session.surface.nodes
   const shadowedSeqs = nodes.slice(nodes.indexOf(start), nodes.indexOf(end) + 1)
@@ -112,7 +112,7 @@ function expectPlain(request: GenerateOptions, prompt: string) {
 describe('prepared-route prompt admission', () => {
   describe.each(['addition-only', 'in-history'] as const)('prompt/tool admission with %s updates', (toolUpdate) => {
     it.each(['simultaneous', 'after-prompt-update'] as const)('preserves earlier input and defers additions: %s', async (timing) => {
-      const h = await harness()
+      const h = await komova()
       h.capable.toolUpdate = toolUpdate
       registerTool(h.ctx, 'search')
       await send(h.agent, 'first')
@@ -136,7 +136,7 @@ describe('prepared-route prompt admission', () => {
     })
 
     it('preserves section history when the prepared route has no native system updates', async () => {
-      const h = await harness()
+      const h = await komova()
       h.capable.toolUpdate = toolUpdate
       registerTool(h.ctx, 'search')
       await send(h.agent, 'first')
@@ -156,7 +156,7 @@ describe('prepared-route prompt admission', () => {
     })
 
     it.each(['explicit', 'replacement'] as const)('rebuilds declarations without re-baselining an unchanged prompt at a %s series start', async (reason) => {
-      const h = await harness()
+      const h = await komova()
       h.capable.toolUpdate = toolUpdate
       await send(h.agent, 'first')
       h.setPrompt('prompt two')
@@ -190,7 +190,7 @@ describe('prepared-route prompt admission', () => {
     })
 
     it('rebuilds retained declarations after a same-name definition changes', async () => {
-      const h = await harness()
+      const h = await komova()
       h.capable.toolUpdate = toolUpdate
       const disposeSearch = registerTool(h.ctx, 'search')
       await send(h.agent, 'first')
@@ -217,7 +217,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('keeps a registration retirement across repeated requests and inherited history', async () => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -242,7 +242,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each(['explicit', 'tools'] as const)('keeps surviving prompt versions with unchanged text at a %s series start', async (reason) => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -278,7 +278,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('keeps the cached prefix at a compaction series start when the prompt text is unchanged', async () => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -307,7 +307,7 @@ describe('prepared-route prompt admission', () => {
   it('defers disposal during a failed request until the next accepted step', async () => {
     const overflow = () => { throw LlmError.fromFailure({ message: 'context window exceeded', code: 'CONTEXT_LENGTH' }) }
     const adapter = new MockAdapter([overflow, textResponse('retried'), textResponse('next')])
-    const h = await harness(adapter)
+    const h = await komova(adapter)
     let assemblies = 0
     h.ctx.on('system-prompt/assemble', (_assembly, _context, next) => { assemblies++; return next() })
     h.ctx.on('agent/request-finish', ({ reason }, next) => {
@@ -329,7 +329,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each(['request', 'prepare'] as const)('retains the captured source when it is disposed during %s preparation', async (stage) => {
-    const h = await harness()
+    const h = await komova()
     if (stage === 'request') {
       h.ctx.on('agent/request', (_payload, next) => { h.disposePrompt(); return next() })
     } else {
@@ -350,7 +350,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('discards a rejected assembly without retiring its uncommitted source', async () => {
-    const h = await harness()
+    const h = await komova()
     let reject = true
     h.ctx.on('agent/pre-step', (_payload, next) => {
       if (!reject) return next()
@@ -373,7 +373,7 @@ describe('prepared-route prompt admission', () => {
   it.each([false, true])('rebuilds once before a compaction retry, latest update survives=%s', async (retainLatest) => {
     const overflow = () => { throw LlmError.fromFailure({ message: 'context window exceeded', code: 'CONTEXT_LENGTH' }) }
     const adapter = new MockAdapter([textResponse('one'), textResponse('two'), overflow, overflow, textResponse('done')])
-    const h = await harness(adapter)
+    const h = await komova(adapter)
     const resolve = vi.spyOn(adapter, 'resolveModel')
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
@@ -416,7 +416,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each(['pre-step', 'request'] as const)('rebuilds from the captured sections after compaction during %s', async (stage) => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('captured before compaction')
     let assemblies = 0
@@ -443,7 +443,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('recovers deferred rebuilding from seeded history after idle compaction', async () => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -474,7 +474,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('admits a full prompt after compacting imported conversation without a system node', async () => {
-    const h = await harness()
+    const h = await komova()
     const input = h.agent.session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'imported conversation' }], source: { kind: 'user' },
     }), { surfaceOp: 'append' })
@@ -491,7 +491,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each([false, true])('preserves section history across a route change, changed=%s', async (changed) => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -505,7 +505,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('appends on the first capable request after a plain route', async () => {
-    const h = await harness()
+    const h = await komova()
     h.agent.model.select({ provider: 'plain', model: 'model' })
     await send(h.agent, 'first')
     h.agent.model.select({ provider: 'capable', model: 'model' })
@@ -533,7 +533,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each([false, true])('resumes capable history with first pre-step replacement=%s', async (replace) => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -567,7 +567,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('preserves restored history after explicitly selecting the declared resume route', async () => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     await send(h.agent, 'second')
@@ -585,7 +585,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it.each(['request', 'prepare'] as const)('cancels during %s with a balanced empty step before input admission', async (stage) => {
-    const h = await harness()
+    const h = await komova()
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     const observe = async () => {
@@ -626,7 +626,7 @@ describe('prepared-route prompt admission', () => {
       efforts: [{ id: brandString<ReasoningEffortId>('low'), name: 'Low' }, { id: brandString<ReasoningEffortId>('high'), name: 'High' }],
       defaultEffort: brandString<ReasoningEffortId>('low'),
     })
-    const h = await harness(adapter)
+    const h = await komova(adapter)
     h.agent.model.select({
       provider: 'capable', model: 'model', ...selected === undefined ? {} : { reasoningEffort: selected },
     })
@@ -651,7 +651,7 @@ describe('prepared-route prompt admission', () => {
       () => { throw new LlmError('retry this request', 'SERVER') },
       textResponse('recovered'),
     ], { efforts: [{ id: brandString<ReasoningEffortId>('high'), name: 'High' }] })
-    const h = await harness(adapter)
+    const h = await komova(adapter)
     const selection = { provider: 'capable', model: 'model', reasoningEffort: brandString<ReasoningEffortId>('high') }
     h.agent.model.select(selection)
     const prepared: (Readonly<ModelSelection> | undefined)[] = []
@@ -684,7 +684,7 @@ describe('prepared-route prompt admission', () => {
   })
 
   it('keeps generic config changes and concurrent selection on the same prepared route', async () => {
-    const h = await harness()
+    const h = await komova()
     await send(h.agent, 'first')
     h.setPrompt('prompt two')
     h.ctx.on('agent/request', async (_payload, next) => {

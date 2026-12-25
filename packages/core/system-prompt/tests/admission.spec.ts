@@ -1,19 +1,19 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { buildSessionHeader, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
-import { createSystemMessage, createUserMessage, createToolResultMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { AssembleContext, PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import type { SystemMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { CompactionId } from '@deepseek-ai/dsh-compaction'
-import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context, FiberState } from '@komova/cordis'
+import { createScope } from '@komova/kmv-scope'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { buildSessionHeader, SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import { Session } from '@komova/kmv-session-store'
+import { createSystemMessage, createUserMessage, createToolResultMessage, ToolCallId } from '@komova/kmv-llm'
+import type { AssembleContext, PromptAssembly } from '@komova/kmv-system-prompt'
+import type { SystemMessage } from '@komova/kmv-llm'
+import type { SessionEvent } from '@komova/kmv-session'
+import { CompactionId } from '@komova/kmv-compaction'
+import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { assembleSystemAdmission } from '../src/admission.ts'
 import { sectionAdmissionsDefinition } from '../src/projection.ts'
 
@@ -22,12 +22,12 @@ afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
 })
 
-async function harness() {
+async function komova() {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(SystemPrompt, { includeHarnessIdentity: false })
+  await ctx.plugin(SystemPrompt, { includeKomovaIdentity: false })
   const session = await createSession(ctx, SessionId('sections'))
   session.append('turn/start', { turn: 1 })
   session.append('step/start', { turn: 1, step: 1 })
@@ -114,7 +114,7 @@ function compact(session: Session, start: SessionSeq, end: SessionSeq, snapshot:
 
 describe('section admission', () => {
   it('keeps an empty initial head for instructions admitted and compacted later', async () => {
-    const h = await harness()
+    const h = await komova()
     const discarded = await h.ctx.systemPrompt.assemble({ session: h.session })
     expect(admittedMessages(discarded)).toMatchObject([{ content: [] }])
     expect(h.session.surface.nodes).toEqual([])
@@ -138,7 +138,7 @@ describe('section admission', () => {
   })
 
   it('introduces sections in order and sends only changed rendered text', async () => {
-    const h = await harness()
+    const h = await komova()
     let directory = '/first'
     h.ctx.systemPrompt.variable('directory', () => directory)
     h.ctx.systemPrompt.section({ name: 'stable', order: 1, text: 'Stable instructions.' })
@@ -168,7 +168,7 @@ describe('section admission', () => {
   })
 
   it('attributes each source notice without including it in effective instructions', async () => {
-    const h = await harness()
+    const h = await komova()
     let first = 'First.'
     let second = 'Second.'
     const disposeFirst = h.ctx.systemPrompt.section({
@@ -214,7 +214,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('trims interpolated text before admission and comparison, complete=%s', async (complete) => {
-    const h = await harness()
+    const h = await komova()
     let text = ' \nKeep  internal\n\nspacing.\t '
     h.ctx.systemPrompt.variable('instructions', () => text)
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: '{{instructions}}', complete })
@@ -227,7 +227,7 @@ describe('section admission', () => {
   })
 
   it('trims literal sections and notices and omits new whitespace-only sections', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = ' \n{{literal}}\t '
     let blank = '\n'
     h.ctx.systemPrompt.section({ name: 'blank', order: 0, text: () => blank })
@@ -247,7 +247,7 @@ describe('section admission', () => {
   })
 
   it('does not advance admission when a prepared update is not committed', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Policy.' })
     const assembly = await h.ctx.systemPrompt.assemble({ session: h.session })
     expect(admittedMessages(assembly)).toHaveLength(1)
@@ -258,7 +258,7 @@ describe('section admission', () => {
   })
 
   it('retires through producer disposal without calling its text callback again', async () => {
-    const h = await harness()
+    const h = await komova()
     const render = vi.fn(() => 'Plugin instructions.')
     const producer = h.ctx.plugin(Object.assign((inner: Context) => {
       inner.systemPrompt.section({ name: 'plugin', order: 1, text: render, retirement: 'Plugin instructions no longer apply.' })
@@ -279,7 +279,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('coalesces retirement and reentry before admission, changed=%s', async (changed) => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Plugin instructions.'
     const plugin = Object.assign((inner: Context) => {
       inner.systemPrompt.section({ name: 'plugin', order: 1, text, retirement: 'Plugin instructions no longer apply.' })
@@ -310,7 +310,7 @@ describe('section admission', () => {
   })
 
   it.each(['', '\n', ' \n\t '])('admits blank text updates and retires once when disposed: %j', async (blank) => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Current instructions.'
     const release = h.ctx.systemPrompt.section({ name: 'plugin', order: 1, text: () => text })
     await h.commit()
@@ -329,7 +329,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('compares inherited admissions independently with complete=%s', async (complete) => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text, complete })
     await h.commit()
@@ -344,7 +344,7 @@ describe('section admission', () => {
   })
 
   it('shares one source definition across Sessions without sharing retirement progress', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'shared', order: 1, text: 'Shared.' })
     await h.commit()
     const second = await createSession(h.ctx, SessionId('second'), h.session.snapshotEvents())
@@ -357,7 +357,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('retires a shared ID only after its visible chain is empty, parent-first=%s', async (parentFirst) => {
-    const h = await harness()
+    const h = await komova()
     const key = {}
     let scope!: ReturnType<typeof createScope>
     await h.ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['systemPrompt'] }))
@@ -387,7 +387,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('uses the final disposed definition when all owners leave between assemblies, parent-first=%s', async (parentFirst) => {
-    const h = await harness()
+    const h = await komova()
     const key = {}
     let scope!: ReturnType<typeof createScope>
     await h.ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['systemPrompt'] }))
@@ -406,7 +406,7 @@ describe('section admission', () => {
   })
 
   it('discards transient overrides while preserving accepted candidates and inherited text', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'shared', order: 1, text: 'Parent.' })
     await h.commit()
     const unchanged = h.ctx.systemPrompt.section({ name: 'shared', order: 1, text: '  Parent.  ' })
@@ -424,7 +424,7 @@ describe('section admission', () => {
   })
 
   it('resolves shared definitions separately for each Session and excludes sibling overrides', async () => {
-    const h = await harness()
+    const h = await komova()
     const key = {}
     let scope!: ReturnType<typeof createScope>
     await h.ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['systemPrompt'] }))
@@ -444,7 +444,7 @@ describe('section admission', () => {
   })
 
   it('does not retire rejected candidates or sources never captured by a Session', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Uncommitted.' })
     expect(admittedMessages((await h.ctx.systemPrompt.assemble({ session: h.session })))).toHaveLength(1)
     release()
@@ -455,7 +455,7 @@ describe('section admission', () => {
   })
 
   it('keeps scoped retirements out of other scopes', async () => {
-    const h = await harness()
+    const h = await komova()
     const key = {}
     let scope!: ReturnType<typeof createScope>
     await h.ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['systemPrompt'] }))
@@ -472,7 +472,7 @@ describe('section admission', () => {
   })
 
   it('keeps an accepted assembly stable when its registration is disposed before admission', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Accepted instructions.' })
     const accepted = await h.ctx.systemPrompt.assemble({ session: h.session })
     release()
@@ -482,7 +482,7 @@ describe('section admission', () => {
   })
 
   it('rebuilds from uncommitted live text and clears newer suffix admissions', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'stable', order: 0, text: 'Stable.' })
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text })
@@ -510,7 +510,7 @@ describe('section admission', () => {
   })
 
   it('preserves canonical state through repeated compaction after restart', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text, replacement: 'Custom update.' })
     await h.commit()
@@ -530,7 +530,7 @@ describe('section admission', () => {
   })
 
   it.each(['', 'Legacy instructions.'])('rebuilds the head over system messages without sections, text %j', async (legacy) => {
-    const h = await harness()
+    const h = await komova()
     const head = h.session.append('system/message', { turn: 1, step: 1, message: createSystemMessage(legacy) }, { surfaceOp: 'append' }).seq
     user(h.session, 'Earlier task.')
     h.session.append('system/message', { turn: 1, step: 1, message: createSystemMessage('Later whole prompt.') }, { surfaceOp: 'append' })
@@ -546,7 +546,7 @@ describe('section admission', () => {
   })
 
   it('rebuilds an empty head over a system message without sections when no sections are registered', async () => {
-    const h = await harness()
+    const h = await komova()
     h.session.append('system/message', { turn: 1, step: 1, message: createSystemMessage('Legacy instructions.') }, { surfaceOp: 'append' })
     expect(await h.commit()).toEqual([''])
     expect(h.session.deriveMessages()).toEqual([])
@@ -556,7 +556,7 @@ describe('section admission', () => {
   })
 
   it('preserves intervening history through complete-prompt entry, changes, empty text, and exit', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'normal', order: 1, text: 'Ordinary instructions.' })
     await h.commit()
     user(h.session, 'Ordinary task.')
@@ -581,7 +581,7 @@ describe('section admission', () => {
   })
 
   it.each(['', 'Exclusive instructions.'])('exits complete text %j into no active sections', async (text) => {
-    const h = await harness()
+    const h = await komova()
     const dispose = h.ctx.systemPrompt.section({ name: 'exclusive', order: 1, text, complete: true })
     expect(await h.commit()).toEqual([text])
     expect(await h.commit()).toEqual([])
@@ -593,7 +593,7 @@ describe('section admission', () => {
   })
 
   it('restores unchanged ordinary text after a complete override with the same name', async () => {
-    const h = await harness()
+    const h = await komova()
     const remove = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Same instructions.' })
     await h.commit()
     remove()
@@ -606,7 +606,7 @@ describe('section admission', () => {
   })
 
   it('includes a producer retirement notice when leaving a complete override', async () => {
-    const h = await harness()
+    const h = await komova()
     const leave = h.ctx.systemPrompt.section({ name: 'exclusive', order: 1, text: 'Exclusive instructions.', complete: true, retirement: 'The exclusive task has ended.' })
     await h.commit()
     leave()
@@ -615,7 +615,7 @@ describe('section admission', () => {
   })
 
   it('does not advance a complete transition before its message is committed', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'normal', order: 1, text: 'Ordinary instructions.' })
     await h.commit()
     h.ctx.systemPrompt.section({ name: 'exclusive', order: 2, text: 'Exclusive instructions.', complete: true })
@@ -627,7 +627,7 @@ describe('section admission', () => {
   })
 
   it('rebuilds complete prompts as the latest admission state', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'normal', order: 1, text: 'Ordinary instructions.' })
     await h.commit()
     const task = user(h.session, 'Earlier task.')
@@ -644,14 +644,14 @@ describe('section admission', () => {
   })
 
   it.each(['', ' \n\t '])('rejects blank custom retirement text before registering: %j', async (retirement) => {
-    const h = await harness()
+    const h = await komova()
     expect(() => h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Instructions.', retirement }))
       .toThrow('nonempty literal')
     expect((await h.ctx.systemPrompt.assemble({ session: h.session })).sections.find(section => section.name === 'policy')).toBeUndefined()
   })
 
   it('omits retired sources from a full rebuild and introduces them normally afterward', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Before.' })
     await h.commit()
     const start = user(h.session, 'First.')
@@ -668,7 +668,7 @@ describe('section admission', () => {
   })
 
   it('does not rebuild for a retained tool-result replacement', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Instructions.' })
     await h.commit()
     const result = h.session.append('tool/result', {
@@ -682,7 +682,7 @@ describe('section admission', () => {
   })
 
   it('rejects ambiguous assembled identities before writing admission metadata', async () => {
-    const h = await harness()
+    const h = await komova()
     let sections = [{ name: '', order: 0, text: 'Invalid.' }]
     h.ctx.on('system-prompt/assemble', async (_assembly, _context, next) => ({ ...await next(), sections }))
     await expect(h.ctx.systemPrompt.assemble({ session: h.session })).rejects.toThrow('name must be nonempty')
@@ -728,7 +728,7 @@ describe('section admission', () => {
   })
 
   it.each([false, true])('preserves captured definitions when a new registration fails, previous=%s', async (previous) => {
-    const h = await harness()
+    const h = await komova()
     if (previous) {
       const release = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Instructions.', retirement: 'Retired.' })
       await h.commit()
@@ -749,7 +749,7 @@ describe('section admission', () => {
   })
 
   it('captures lifecycle and text before asynchronous presentation finishes', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Captured.' })
     const entered: PromiseWithResolvers<void> = Promise.withResolvers()
     const resume: PromiseWithResolvers<void> = Promise.withResolvers()
@@ -770,7 +770,7 @@ describe('section admission', () => {
   })
 
   it('records clean section text separately from notices and preserves changed order', async () => {
-    const h = await harness()
+    const h = await komova()
     const release = h.ctx.systemPrompt.section({ name: 'policy', order: 20, text: 'Before.' })
     await h.commit()
     release()
@@ -787,7 +787,7 @@ describe('section admission', () => {
   })
 
   it.each(['usable', 'missing', 'incompatible'] as const)('restores admission through a %s projection checkpoint', async (kind) => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text })
     await h.commit()
@@ -803,7 +803,7 @@ describe('section admission', () => {
     // to fold from init over the whole log. The unpublished Session is then
     // constructed over that data exactly as createUnpublishedSession does.
     const provider = h.ctx.get('sessionData')
-    if (!(provider instanceof MemorySessionDataService)) throw new Error('harness() mounts the Memory provider')
+    if (!(provider instanceof MemorySessionDataService)) throw new Error('komova() mounts the Memory provider')
     const restored = Session.fromData(provider.replayDecodedLog({
       header: buildSessionHeader(SessionId('checkpoint-replay')),
       events: all,
@@ -821,7 +821,7 @@ describe('section admission', () => {
   })
 
   it.each(['single', 'range'] as const)('keeps cited system nodes outside a %s replacement available for rebuilding', async (kind) => {
-    const h = await harness()
+    const h = await komova()
     let text = 'First.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text })
     await h.commit()
@@ -856,7 +856,7 @@ describe('section admission', () => {
   })
 
   it('keeps a rebuild pending across discarded assembly and replay until the head reset commits', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text, replacement: 'Changed.' })
     await h.commit()
@@ -885,7 +885,7 @@ describe('section admission', () => {
   })
 
   it('resumes partial cleanup without calling Session.eventAt or replacing already empty nodes', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'First.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text })
     await h.commit()
@@ -917,7 +917,7 @@ describe('section admission', () => {
   })
 
   it('retains the pending rebuild when assembly is cancelled', async () => {
-    const h = await harness()
+    const h = await komova()
     await h.commit()
     markCompaction(h.session)
     const controller = new AbortController()
@@ -934,7 +934,7 @@ describe('section admission', () => {
   })
 
   it('rebuilds from an assembly captured before compaction, and again after a later compaction', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Before.' })
     await h.commit()
     const entered = Promise.withResolvers<undefined>()
@@ -960,7 +960,7 @@ describe('section admission', () => {
   })
 
   it('returns only a pending rebuild for a retry', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Instructions.' })
     const assembly = await h.ctx.systemPrompt.assemble({ session: h.session })
     expect(assembly.systemUpdates(true)).toEqual([])
@@ -970,7 +970,7 @@ describe('section admission', () => {
   })
 
   it('does not clear pending rebuilding for emptied tail messages', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Complete.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text, complete: true })
     await h.commit()
@@ -989,7 +989,7 @@ describe('section admission', () => {
   })
 
   it('settles a pending rebuild with the first canonical system message, even when empty', async () => {
-    const h = await harness()
+    const h = await komova()
     markCompaction(h.session)
     expect(await h.commit()).toEqual([''])
     expect(needsRebuild(h.session)).toBe(false)
@@ -999,16 +999,16 @@ describe('section admission', () => {
   })
 
   it('rebuilds only currently registered sources after restart', async () => {
-    const h = await harness()
+    const h = await komova()
     h.ctx.systemPrompt.section({ name: 'old', order: 1, text: 'Previous process.' })
     await h.commit()
-    const restarted = await harness()
+    const restarted = await komova()
     const restored = await createSession(h.ctx, SessionId('restart-rebuild'), h.session.snapshotEvents())
     expect((await rebuildCandidate(restarted.ctx, restored)).content).toEqual([])
   })
 
   it.each([false, true])('settles a rebuild after a non-initial head is compacted, surviving update=%s', async (surviving) => {
-    const h = await harness()
+    const h = await komova()
     const start = user(h.session, 'Imported conversation without an initial system node.')
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text })
@@ -1039,7 +1039,7 @@ describe('section admission', () => {
   })
 
   it('omits an uncommitted retirement notice from a pending full rebuild', async () => {
-    const h = await harness()
+    const h = await komova()
     const dispose = h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: 'Before.', retirement: 'Retired.' })
     await h.commit()
     dispose()
@@ -1052,7 +1052,7 @@ describe('section admission', () => {
   })
 
   it('recognizes an attributed empty head before admitting a complete prompt', async () => {
-    const h = await harness()
+    const h = await komova()
     h.session.append('system/message', { turn: 1, step: 1, message: {
       ...createSystemMessage(''), content: [], source: { kind: 'system-prompt', sections: [] },
     } }, { surfaceOp: 'append' })
@@ -1063,7 +1063,7 @@ describe('section admission', () => {
   })
 
   it('allows a text update without a replacement notice', async () => {
-    const h = await harness()
+    const h = await komova()
     let text = 'Before.'
     h.ctx.systemPrompt.section({ name: 'policy', order: 1, text: () => text, replacement: '' })
     await h.commit()
@@ -1080,7 +1080,7 @@ describe('section admission', () => {
   })
 
   it('orders rebuilt sections by numeric order and then source name', async () => {
-    const h = await harness()
+    const h = await komova()
     for (const [name, order] of [['z', 5], ['early', 1], ['a', 5], ['m', 5]] as const) {
       h.ctx.systemPrompt.section({ name, order, text: name })
       await h.commit()
@@ -1092,7 +1092,7 @@ describe('section admission', () => {
 
 
   it('restores the deployment persona after a scoped section is disposed', async () => {
-    const h = await harness()
+    const h = await komova()
     const key = { name: 'persona' }
     let scope!: ReturnType<typeof createScope>
     await h.ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['systemPrompt'] }))

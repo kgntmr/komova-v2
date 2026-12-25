@@ -1,17 +1,17 @@
 /** Startup resumption follows the stored markers, the previous run's settle state, and user decisions. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionId, SessionSeq, type SessionEvent, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { Context } from '@komova/cordis'
+import { SessionId, SessionSeq, type SessionEvent, type TurnEndReason } from '@komova/kmv-session'
+import type { Domain } from '@komova/kmv-storage-domain'
+import { RemoteError } from '@komova/kmv-typert-protocol'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { autoResumeDomain, CONTINUATION_TEXT, turnProjection, wasInterrupted } from '../src/domain.ts'
 import SessionAutoResumeService from '../src/index.ts'
 import type SessionAutoResume from '../src/index.ts'
 import type { SessionAutoResumeRunId, SessionAutoResumeView } from '../src/types.ts'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { DEFAULT_CONFIG, harness, liveAgent, stored, type HarnessOptions, type LiveAgent } from './helpers/harness.ts'
+import { DEFAULT_CONFIG, komova, liveAgent, stored, type KomovaOptions, type LiveAgent } from './helpers/komova.ts'
 
 const contexts: Context[] = []
 afterEach(async () => {
@@ -19,8 +19,8 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-async function start(options: HarnessOptions) {
-  const run = await harness(options)
+async function start(options: KomovaOptions) {
+  const run = await komova(options)
   contexts.push(run.ctx)
   return run
 }
@@ -130,7 +130,7 @@ describe('running markers', () => {
     const opened = Promise.withResolvers<undefined>()
     let held: ReturnType<typeof holdOpen> | undefined
     let session: Awaited<ReturnType<typeof createLiveSession>> | undefined
-    const run = await harness({
+    const run = await komova({
       expectActive: false,
       beforeService: async (ctx) => {
         session = await createLiveSession(ctx, { id: sid('early') })
@@ -174,7 +174,7 @@ describe('running markers', () => {
 
 describe('disposal', () => {
   it('removes the service and its Session observer', async () => {
-    const run = await harness({})
+    const run = await komova({})
     const listeners = () => run.ctx.events._hooks['session/event']?.length ?? 0
     const before = listeners()
     await run.fiber.dispose()
@@ -184,7 +184,7 @@ describe('disposal', () => {
   })
 
   it('ends open view streams when the service stops', async () => {
-    const run = await harness({})
+    const run = await komova({})
     const watch = frames(run.service)
     await vi.waitFor(() => { expect(watch.seen).toHaveLength(1) })
     await run.fiber.dispose()
@@ -196,7 +196,7 @@ describe('disposal', () => {
   it('closes the domain and resumes nothing when the service stops during startup', async () => {
     const opened = Promise.withResolvers<undefined>()
     let held: ReturnType<typeof holdOpen> | undefined
-    const run = await harness({
+    const run = await komova({
       seed: { running: ['a'], settled: true },
       logs: { a: 'open' },
       expectActive: false,
@@ -233,7 +233,7 @@ describe('disposal', () => {
   it('drops the writes of events observed during a start that fails', async () => {
     const opening = Promise.withResolvers<never>()
     let held: ReturnType<typeof holdOpen> | undefined
-    const run = await harness({
+    const run = await komova({
       expectActive: false,
       beforeService: (ctx) => { held = holdOpen(ctx, opening.promise) },
     })
@@ -320,7 +320,7 @@ describe('settle state', () => {
 
   it('leaves the run unsettled when the service stops first', async () => {
     const pool = new MemoryMediaPool()
-    const run = await harness({ pool, config: { settleMs: 60_000 } })
+    const run = await komova({ pool, config: { settleMs: 60_000 } })
     await run.ctx.fiber.dispose()
     expect((await stored(pool)).settled).toBe(false)
   })
@@ -344,7 +344,7 @@ describe('startup', () => {
   })
 
   it('keeps each run report across restarts until the user closes it', async () => {
-    const first = await harness({
+    const first = await komova({
       seed: { running: { a: { title: 'Alpha' }, b: {} }, settled: true },
       logs: { a: 'open', b: 'open' },
       beforeService: (ctx, { resolveAgent }) => {
@@ -379,11 +379,11 @@ describe('startup', () => {
 
   it('lists earlier reports oldest first', async () => {
     const pool = new MemoryMediaPool()
-    const one = await harness({ pool, seed: { running: ['a'], settled: true }, logs: { a: 'open' } })
+    const one = await komova({ pool, seed: { running: ['a'], settled: true }, logs: { a: 'open' } })
     await vi.waitFor(async () => { expect(Object.keys((await stored(pool)).runs)).toHaveLength(1) })
     await one.ctx.fiber.dispose()
     await new Promise(resolve => setTimeout(resolve, 2))
-    const two = await harness({ pool, seed: { running: ['b'], settled: true }, logs: { b: 'open' } })
+    const two = await komova({ pool, seed: { running: ['b'], settled: true }, logs: { b: 'open' } })
     await vi.waitFor(async () => { expect(Object.keys((await stored(pool)).runs)).toHaveLength(2) })
     await two.ctx.fiber.dispose()
     const three = await start({ pool, logs: {} })
@@ -545,7 +545,7 @@ describe('startup', () => {
   })
 
   it('asks again for a Session nobody decided, even after a settled run, until the user decides', async () => {
-    const first = await harness({ seed: { running: ['a'], settled: false }, logs: { a: 'open' } })
+    const first = await komova({ seed: { running: ['a'], settled: false }, logs: { a: 'open' } })
     await vi.waitFor(async () => { expect((await stored(first.pool)).markers).toEqual({ a: { awaitingDecision: true } }) })
     await first.ctx.fiber.dispose()
     const second = await start({ pool: first.pool, seed: { settled: true }, logs: { a: 'open' } })
@@ -560,7 +560,7 @@ describe('startup', () => {
   })
 
   it('forgets an undecided Session when the selected policy is off', async () => {
-    const first = await harness({ seed: { running: ['a'], settled: false }, logs: { a: 'open' } })
+    const first = await komova({ seed: { running: ['a'], settled: false }, logs: { a: 'open' } })
     await vi.waitFor(async () => { expect((await stored(first.pool)).markers).toEqual({ a: { awaitingDecision: true } }) })
     await first.ctx.fiber.dispose()
     const second = await start({ pool: first.pool, logs: { a: 'open' }, config: { unsettledPolicy: 'off' } })
@@ -732,7 +732,7 @@ describe('flush failure', () => {
 describe('startup failure', () => {
   it('closes the domain when the startup write fails', async () => {
     const pool = new MemoryMediaPool()
-    const run = await harness({ pool, expectActive: false, beforeService: () => { pool.failNextWrites = 1 } })
+    const run = await komova({ pool, expectActive: false, beforeService: () => { pool.failNextWrites = 1 } })
     contexts.push(run.ctx)
     await expect(run.fiber.await()).rejects.toThrow()
     // The teardown closes the domain after the failed start, so it opens again in the same facility.

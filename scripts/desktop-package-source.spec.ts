@@ -27,11 +27,11 @@ it.each(['macos', 'windows', 'linux'])('%s packaging accepts test branches but p
     git('add', '.')
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-m', 'fixture')
     const sha = git('rev-parse', 'HEAD')
-    git('tag', 'dsh-v1.0.0')
-    git('tag', 'dsh-v2.0.0')
+    git('tag', 'kmv-v1.0.0')
+    git('tag', 'kmv-v2.0.0')
     const run = (preset: string, ref: string) => {
       const result = spawnSync(process.execPath, ['-e', script], {
-        cwd: root, encoding: 'utf8', env: { ...env, DSH_PACKAGING_PRESET: preset, PACKAGE_SOURCE_REF: ref },
+        cwd: root, encoding: 'utf8', env: { ...env, KMV_PACKAGING_PRESET: preset, PACKAGE_SOURCE_REF: ref },
       })
       expect(result.error).toBeUndefined()
       expect(result.signal).toBeNull()
@@ -50,12 +50,12 @@ it.each(['macos', 'windows', 'linux'])('%s packaging accepts test branches but p
       expect(result.status).not.toBe(0)
       expect(result.stderr).toContain('Select a branch in this repository, not a SHA or PR ref')
     }
-    for (const preset of ['test', 'production']) expect(run(preset, 'dsh-v1.0.0').status).toBe(0)
-    expect(run('test', 'dsh-v2.0.0').status).not.toBe(0)
+    for (const preset of ['test', 'production']) expect(run(preset, 'kmv-v1.0.0').status).toBe(0)
+    expect(run('test', 'kmv-v2.0.0').status).not.toBe(0)
     writeFileSync(join(root, 'apps/desktop/scripts/retain-desktop-ci.ts'), 'old archival adapter')
-    expect(run('test', 'dsh-v1.0.0').stderr).toContain('independent Desktop artifact archival support')
+    expect(run('test', 'kmv-v1.0.0').stderr).toContain('independent Desktop artifact archival support')
     writeFileSync(join(root, 'apps/desktop/scripts/retain-desktop-ci.ts'), '--check-runner')
     writeFileSync(join(root, 'apps/desktop/scripts/desktop-ci-version.mjs'), 'old adapter')
-    expect(run('test', 'dsh-v1.0.0').status).not.toBe(0)
+    expect(run('test', 'kmv-v1.0.0').status).not.toBe(0)
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 3 }) }
 })

@@ -5,43 +5,43 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import ForgeService from '@deepseek-ai/dsh-experimental-forge'
-import * as ForgeGitHub from '@deepseek-ai/dsh-experimental-forge-github'
-import * as ForgeGitLab from '@deepseek-ai/dsh-forge-gitlab'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime, { createUserMessage, LlmAdapter, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk, ToolCallBlock } from '@deepseek-ai/dsh-llm'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
-import { GH_COMMANDS } from '@deepseek-ai/dsh-experimental-forge-github/src/commands.ts'
-import { GLAB_COMMANDS } from '@deepseek-ai/dsh-forge-gitlab/src/commands.ts'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import AgentRegistry from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import LocalBashExecutor from '@komova/kmv-bash-local'
+import ForgeService from '@komova/kmv-experimental-forge'
+import * as ForgeGitHub from '@komova/kmv-experimental-forge-github'
+import * as ForgeGitLab from '@komova/kmv-forge-gitlab'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import LlmRuntime, { createUserMessage, LlmAdapter, type ToolCallId } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk, ToolCallBlock } from '@komova/kmv-llm'
+import NodeRuntime from '@komova/kmv-ptc-runtime-node'
+import LocalSandbox from '@komova/kmv-sandbox-local'
+import SandboxPolicy from '@komova/kmv-sandbox-policy'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore, { pluginRecordOf } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import type { Session } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as ShellEnv from '@komova/kmv-shell-env'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ToolBash from '@komova/kmv-tool-bash'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import * as PtcToolRegistry from '@komova/kmv-tool-registry-ptc'
+import ToolRuntime from '@komova/kmv-tools'
+import WorkingDirectoryService from '@komova/kmv-working-directory'
+import { GH_COMMANDS } from '@komova/kmv-experimental-forge-github/src/commands.ts'
+import { GLAB_COMMANDS } from '@komova/kmv-forge-gitlab/src/commands.ts'
 import { compileRules } from '../src/commands.ts'
 import ForgeSessionService from '../src/index.ts'
 import type { SessionChangeRequest, SessionChangeRequestsListener } from '../src/index.ts'
-import type { ShellExecution } from '@deepseek-ai/dsh-shell'
-import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { ShellExecution } from '@komova/kmv-shell'
+import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@komova/kmv-tools'
+import { brandString } from '@komova/kmv-brand'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
 /**
  * GitHub CLI fixture: `pr create` prints PR 8; `pr view` prints PR 9, whose description links PR 6;
@@ -242,10 +242,10 @@ const suite = process.platform === 'win32' ? describe.skip : describe
 
 /** Plugins that replace the native executor in PTC mode, in load order. */
 const PTC_MODULES = [
-  ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-  ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicy],
-  ['@deepseek-ai/dsh-ptc-runtime-node', NodeRuntime],
-  ['@deepseek-ai/dsh-tool-registry-ptc', PtcToolRegistry],
+  ['@komova/kmv-sandbox-local', LocalSandbox],
+  ['@komova/kmv-sandbox-policy', SandboxPolicy],
+  ['@komova/kmv-ptc-runtime-node', NodeRuntime],
+  ['@komova/kmv-tool-registry-ptc', PtcToolRegistry],
 ] as const
 
 /**
@@ -253,7 +253,7 @@ const PTC_MODULES = [
  * the Node program runtime, and the sandbox services that runtime requires.
  */
 async function load(mode: 'native' | 'ptc' = 'native') {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-forge-session-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-forge-session-loader-')))
   const bin = join(root, 'bin')
   await mkdir(bin)
   await writeFile(join(root, 'fake-gh.mjs'), FAKE_GH)
@@ -266,34 +266,34 @@ async function load(mode: 'native' | 'ptc' = 'native') {
   await chmod(join(bin, 'git'), 0o755)
 
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-llm', LlmRuntime],
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-    ['@deepseek-ai/dsh-fs-local', LocalFileSystem],
-    ['@deepseek-ai/dsh-working-directory', WorkingDirectoryService],
-    ['@deepseek-ai/dsh-tools', ToolRuntime],
-    ...mode === 'native' ? [['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry] as const] : PTC_MODULES,
-    ['@deepseek-ai/dsh-agent', AgentRegistry],
-    ['@deepseek-ai/dsh-agent-loop', AgentLoop],
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-shell-env', ShellEnv],
-    ['@deepseek-ai/dsh-bash-local', LocalBashExecutor],
-    ['@deepseek-ai/dsh-tool-bash', ToolBash],
-    ['@deepseek-ai/dsh-experimental-forge', ForgeService],
-    ['@deepseek-ai/dsh-experimental-forge-github', ForgeGitHub],
-    ['@deepseek-ai/dsh-forge-gitlab', ForgeGitLab],
-    ['@deepseek-ai/dsh-experimental-forge-session', ForgeSessionService],
+    ['@komova/kmv-llm', LlmRuntime],
+    ['@komova/kmv-session-store', SessionStore],
+    ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+    ['@komova/kmv-session-projection', SessionProjectionRegistry],
+    ['@komova/kmv-system-prompt', SystemPrompt],
+    ['@komova/kmv-fs-local', LocalFileSystem],
+    ['@komova/kmv-working-directory', WorkingDirectoryService],
+    ['@komova/kmv-tools', ToolRuntime],
+    ...mode === 'native' ? [['@komova/kmv-tool-registry-native', NativeToolRegistry] as const] : PTC_MODULES,
+    ['@komova/kmv-agent', AgentRegistry],
+    ['@komova/kmv-agent-loop', AgentLoop],
+    ['@komova/kmv-subprocess-local', LocalSubprocessRuntime],
+    ['@komova/kmv-shell-env', ShellEnv],
+    ['@komova/kmv-bash-local', LocalBashExecutor],
+    ['@komova/kmv-tool-bash', ToolBash],
+    ['@komova/kmv-experimental-forge', ForgeService],
+    ['@komova/kmv-experimental-forge-github', ForgeGitHub],
+    ['@komova/kmv-forge-gitlab', ForgeGitLab],
+    ['@komova/kmv-experimental-forge-session', ForgeSessionService],
   ])
   const configs: Record<string, readonly string[]> = {
-    '@deepseek-ai/dsh-shell-env': [`dshHome: ${JSON.stringify(join(root, 'dsh-home'))}`],
-    '@deepseek-ai/dsh-sandbox-policy': ['mode: danger-full-access'],
-    '@deepseek-ai/dsh-bash-local': ['timeoutMs: 20000'],
-    '@deepseek-ai/dsh-experimental-forge': ['activeIntervalMs: 600000', 'idleIntervalMs: 600000'],
-    '@deepseek-ai/dsh-experimental-forge-github': [`ghCommand: ${JSON.stringify(join(bin, 'gh'))}`],
-    '@deepseek-ai/dsh-forge-gitlab': [`glabCommand: ${JSON.stringify(join(bin, 'glab'))}`, 'hosts: [gitlab.example.test]'],
-    '@deepseek-ai/dsh-experimental-forge-session': [`discoveryTimeoutMs: ${LOOKUP_TIMEOUT_MS}`],
+    '@komova/kmv-shell-env': [`kmvHome: ${JSON.stringify(join(root, 'kmv-home'))}`],
+    '@komova/kmv-sandbox-policy': ['mode: danger-full-access'],
+    '@komova/kmv-bash-local': ['timeoutMs: 20000'],
+    '@komova/kmv-experimental-forge': ['activeIntervalMs: 600000', 'idleIntervalMs: 600000'],
+    '@komova/kmv-experimental-forge-github': [`ghCommand: ${JSON.stringify(join(bin, 'gh'))}`],
+    '@komova/kmv-forge-gitlab': [`glabCommand: ${JSON.stringify(join(bin, 'glab'))}`, 'hosts: [gitlab.example.test]'],
+    '@komova/kmv-experimental-forge-session': [`discoveryTimeoutMs: ${LOOKUP_TIMEOUT_MS}`],
   }
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [...modules.keys()].flatMap(name => [
@@ -327,7 +327,7 @@ async function observerFixture() {
     isError: false, content: [{ type: 'text', text: '{"number":9}' }],
     value: { kind: 'foreground', cwd: root, exitCode: 0, signal: null, timedOut: false, aborted: false },
   }
-  const entry = [...ctx.loader.entries()].find(candidate => candidate.options.name === 'cordis:@deepseek-ai/dsh-experimental-forge-session')!
+  const entry = [...ctx.loader.entries()].find(candidate => candidate.options.name === 'cordis:@komova/kmv-experimental-forge-session')!
   const records = () => handle.agent.session.snapshotEvents().flatMap((event) => {
     const record = pluginRecordOf(event)
     return record?.type === 'plugin:forge-session/binding' ? [record.data] : []
@@ -510,7 +510,7 @@ suite('forge-session through a real cordis.yml Loader composition', () => {
       ? [entry.update.snapshot.title, entry.update.snapshot.checksRollup]
       : null)).toEqual([['Change 7', 'pending'], ['Change 8', 'success'], ['Change 9', 'success']]) })
 
-    const entry = [...ctx.loader.entries()].find(candidate => candidate.options.name === 'cordis:@deepseek-ai/dsh-experimental-forge-session')
+    const entry = [...ctx.loader.entries()].find(candidate => candidate.options.name === 'cordis:@komova/kmv-experimental-forge-session')
     const row = checkpointRowsOf(ctx, agent.session).forgeChangeRequests
     await entry?.fiber?.dispose()
     expect(checkpointRowsOf(ctx, agent.session)).toHaveProperty('forgeChangeRequests', row)

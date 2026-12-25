@@ -6,15 +6,15 @@
  * Tab domain must keep a moved tab's occurrence across that commit.
  */
 import { describe, expect, it, vi } from 'vitest'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { dockPaneIds, findTabPane, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { controllerHarness, SESSION } from './controller-harness.client.ts'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import { dockPaneIds, findTabPane, getPane } from '@komova/kmv-client-ui-dockkit/client'
+import { controllerKomova, SESSION } from './controller-komova.client.ts'
 
-const A = 'dsh-resource://file/session/s-test/a.txt'
-const B = 'dsh-resource://file/session/s-test/b.txt'
+const A = 'kmv-resource://file/session/s-test/a.txt'
+const B = 'kmv-resource://file/session/s-test/b.txt'
 
-function harness() {
-  const { controller, instance, layout, entries, show } = controllerHarness()
+function komova() {
+  const { controller, instance, layout, entries, show } = controllerKomova()
   show(SESSION)
   const closed = vi.fn()
   controller.registerCloseHandler('text', closed)
@@ -32,7 +32,7 @@ function harness() {
 
 describe('openResource with a destination — six transitions', () => {
   it('1. opens unopened content in the default docked pane and expands the column, without splitting or a seeded guide', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'sidebar', params: { line: 3 } })
     const a = h.only('a.txt')
     expect(h.host(a)).toBe('dock')
@@ -44,7 +44,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('2. opens unopened content in a new floating panel on a surface not yet created, leaving the column collapsed and unseeded', () => {
-    const h = harness()
+    const h = komova()
     expect(h.instance.getSnapshot().bySession[SESSION]).toBeUndefined()
     h.controller.openResource(A, { destination: 'float', params: { line: 7 } })
     const a = h.only('a.txt')
@@ -59,9 +59,9 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('2. opens a new floating panel beside other floating panels and keeps the docked selection and expansion', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(B, { destination: 'sidebar' })
-    h.controller.openResource('dsh-resource://file/session/s-test/c.txt', { destination: 'float' })
+    h.controller.openResource('kmv-resource://file/session/s-test/c.txt', { destination: 'float' })
     const root = getPane(h.layout(), h.layout().rootId)
     h.controller.openResource(A, { destination: 'float' })
     const floats = h.layout().floats
@@ -74,7 +74,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('3. reveals a docked copy where it is and flashes its pane once it is on screen', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'sidebar' })
     h.controller.openResource(B, { destination: 'sidebar' })
     const a = h.only('a.txt')
@@ -91,7 +91,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('4. moves a docked tab into a new floating panel, keeping its id, occurrence and the expansion, as one entry', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(B, { destination: 'sidebar' })
     h.controller.openResource(A, { destination: 'sidebar' })
     const a = h.only('a.txt')
@@ -115,7 +115,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('4. moves the last docked tab out under the empty-pane rule, without ending its occurrence', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'sidebar' })
     const a = h.only('a.txt')
     const held = h.occurrence(a)
@@ -129,7 +129,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('5. reveals a floating copy, raising its panel, without another panel or expanding the column', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'float' })
     h.controller.openResource(B, { destination: 'float' })
     const a = h.only('a.txt')
@@ -143,7 +143,7 @@ describe('openResource with a destination — six transitions', () => {
   })
 
   it('6. moves a floating tab into the default docked pane and expands the column, keeping its occurrence, as one entry', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'float' })
     const a = h.only('a.txt')
     const held = h.occurrence(a)
@@ -167,7 +167,7 @@ describe('openResource with a destination — six transitions', () => {
 
 describe('openResource with a destination — copies and precedence', () => {
   it('prefers the copy already in the requested host and leaves the other copies open', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'sidebar' })
     h.controller.openResource(A, { revealIfOpened: false })
     const docked = h.copies('a.txt')
@@ -183,7 +183,7 @@ describe('openResource with a destination — copies and precedence', () => {
   })
 
   it('moves one copy from the other host when the requested one holds none', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(A, { destination: 'float' })
     h.controller.openResource(A, { destination: 'float', revealIfOpened: false })
     expect(h.layout().floats).toHaveLength(1)
@@ -196,7 +196,7 @@ describe('openResource with a destination — copies and precedence', () => {
   })
 
   it('ignores a floating paneId, replaceTab, and preferNewPane, and runs no close handler', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(B, { destination: 'float' })
     const b = h.only('b.txt')
     const floating: PaneId = findTabPane(h.layout(), b).id
@@ -208,13 +208,13 @@ describe('openResource with a destination — copies and precedence', () => {
   })
 
   it('reaches a Session through openResourceIn', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResourceIn(SESSION, A, { destination: 'float' })
     expect(h.host(h.only('a.txt'))).toBe('float')
   })
 
   it('keeps the traditional placement when destination is omitted: a floating paneId still fails as before', () => {
-    const h = harness()
+    const h = komova()
     h.controller.openResource(B, { destination: 'float' })
     const floating = findTabPane(h.layout(), h.only('b.txt')).id
     expect(() => { h.controller.openResource(A, { paneId: floating }) }).toThrow('openTab requires a docked pane')

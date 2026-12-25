@@ -2,7 +2,7 @@
  * Tests for the shared escalation vocabulary and choreography: the strictly-
  * wider ladder, the argument-pairing validation, the model-facing markers, and
  * {@link approveEscalation}'s ordered fail-closed sequence. Both enforcing tool
- * families (`dsh-tool-bash`, `dsh-tool-fs`) delegate here, so the ordering and
+ * families (`kmv-tool-bash`, `kmv-tool-fs`) delegate here, so the ordering and
  * verbatim texts are pinned once, next to the vocabulary that owns them.
  */
 
@@ -16,12 +16,12 @@ import {
   sandboxDenialMarker,
   sandboxPermissionsDescription,
   validateEscalationArgs,
-} from '@deepseek-ai/dsh-sandbox'
-import type { EscalationApprover, EscalationOutcome, SandboxEscalationErrorCode } from '@deepseek-ai/dsh-sandbox'
+} from '@komova/kmv-sandbox'
+import type { EscalationApprover, EscalationOutcome, SandboxEscalationErrorCode } from '@komova/kmv-sandbox'
 import { escalationDisplayReason } from '../src/locales.ts'
 
 /** Every locale the approval prompt ships a translation for. */
-const LOCALES = ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']
+const LOCALES = ['en']
 
 /** The structured identity a failed escalation records on `tool/result`. */
 const escalationError = (code: SandboxEscalationErrorCode): unknown => expect.objectContaining({ name: 'SandboxEscalationError', code })
@@ -111,8 +111,6 @@ describe('approveEscalation', () => {
     expect(seen[0]).toMatchObject({
       displayReason: {
         en: 'Allow this operation with workspace-write permissions: the user asked to write in the workspace',
-        zh: '允许本次操作使用 workspace-write 权限：the user asked to write in the workspace',
-        ja: 'workspace-write 権限でこの操作を許可します：the user asked to write in the workspace',
       },
     })
   })
@@ -235,6 +233,5 @@ describe('escalationDisplayReason', () => {
       expect(text, locale).not.toBe(local[locale as keyof typeof local])
     }
     expect(texts.en).toBe(`Allow this operation on GPU box (eu-1) in /srv/工作 dir with danger-full-access permissions: ${justification}`)
-    expect(texts.zh).toBe(`允许本次操作在 GPU box (eu-1) 的 /srv/工作 dir 中使用 danger-full-access 权限：${justification}`)
   })
 })

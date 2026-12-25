@@ -3,16 +3,16 @@
  * the exec host's files through `ctx.execHosts` for a call that targets a non-local exec host. A mutation on
  * an exec host passes the call's sandbox policy, mapped onto that machine's own paths, so the daemon enforces
  * exactly what a local call under the same policy leaves to this host.
- * @module @deepseek-ai/dsh-tool-fs/exec-host
+ * @module @komova/kmv-tool-fs/exec-host
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import type { FileSystem } from '@deepseek-ai/dsh-fs'
-import type { EscalationHost, SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import { remoteSandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import { HostUnavailableError, type ToolHostTarget, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import { ExecHostFiles, type ExecHostFileOperations } from '@deepseek-ai/dsh-fs-exec-host'
+import type { Context } from '@komova/cordis'
+import type { ExecHostRegistry } from '@komova/kmv-exec-host'
+import type { FileSystem } from '@komova/kmv-fs'
+import type { EscalationHost, SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import { remoteSandboxPolicy } from '@komova/kmv-sandbox'
+import { HostUnavailableError, type ToolHostTarget, type ToolExecution } from '@komova/kmv-tools'
+import { ExecHostFiles, type ExecHostFileOperations } from '@komova/kmv-fs-exec-host'
 import { sessionResolveOptions } from './session-cwd.ts'
 
 /** The filesystem operations of the file tools. */

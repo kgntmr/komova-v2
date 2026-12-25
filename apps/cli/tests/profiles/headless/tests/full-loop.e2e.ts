@@ -1,12 +1,12 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@komova/kmv-llm'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { codingHarness, finalText, SYSTEM_PROMPT, waitForIdle } from './harness.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@komova/cordis'
+import { codingKomova, finalText, SYSTEM_PROMPT, waitForIdle } from './komova.ts'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
 
 /**
  * The first place a REAL model meets the REAL bash tool: the cheap canary
@@ -17,7 +17,7 @@ let ctx: Context | undefined
 let workdir: string | undefined
 
 afterEach(async () => {
-  // Always dispose the harness, even on failure/retry/timeout: agent-loop
+  // Always dispose Komova, even on failure/retry/timeout: agent-loop
   // teardown stops the loop and LocalBashExecutor teardown kills any
   // process the model left behind.
   await ctx?.fiber.dispose()
@@ -28,8 +28,8 @@ afterEach(async () => {
 
 describe.skipIf(!process.env.DEEPSEEK_API_KEY)('full loop: real model + real bash tool', () => {
   it('runs a bash command on request and reports its output', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-full-loop-e2e-'))
-    ctx = await codingHarness(workdir, { personaPrefix: SYSTEM_PROMPT })
+    workdir = await mkdtemp(join(tmpdir(), 'kmv-full-loop-e2e-'))
+    ctx = await codingKomova(workdir, { personaPrefix: SYSTEM_PROMPT })
     const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-loop'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, { cwd: workdir })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Run `echo e2e-ok` with the bash tool and tell me its exact output.' }], source: { kind: 'user' } }))

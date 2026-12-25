@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-21-deepseek-llm-api-request-extensions.md
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages:
-  en: bbb93b705960a21b
-  zh: 0fc6fc150215f08f
+  en: 12d11a9f6a37b781
+  zh: 1991d8c75cd8bfb2
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/problem:
-  en: 4945ce54f66df55c
-  zh: 9fbd833c1d8122a7
+  en: 773f9e352e8dd48c
+  zh: 0beafbd0c214e5a5
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/decision:
-  en: d9ed66a1c92c365d
-  zh: bade0c8101e81061
+  en: 6abfe8ce4c136825
+  zh: dfcfe86372580057
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/incremental-session-log-field:
-  en: 8bc50ff34b293db6
-  zh: cb1ab1576491498d
+  en: 88c379748629cb22
+  zh: e1e0ddfe8dd1cdcb
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/plugin-package-field:
-  en: 0e51b8d8a1bd60fc
-  zh: dd18fd176c3f101f
+  en: 491615b68e6d04d8
+  zh: f895739fffa499cd
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/deferred-inventory-caching:
   en: eb69576e756f4aa1
   zh: 5c1923159da3f7a2
@@ -33,5 +33,5 @@
   en: b6eff63f49220dcc
   zh: 8e4a6c785ed2256a
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/consequences:
-  en: f9c91c386fbcf406
-  zh: 2d88b663781d0a97
+  en: fc5eeeb82239fb05
+  zh: b88458c27c72ec25

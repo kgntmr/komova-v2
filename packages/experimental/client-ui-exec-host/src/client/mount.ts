@@ -2,22 +2,22 @@
  * The sidebar header action that adds a folder on another machine, the mark of the New Session workspace control,
  * and the Session panel row, over the generated `execHostOption` Remote.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-session-panel/client'
 // Type-only: the header action list's declaration.
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { RemoteError, remoteErrorOf, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type {} from '@komova/kmv-client-ui-workspace/client'
+import { RemoteError, remoteErrorOf, type TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import type { ExecHostOptionHost } from '../types.ts'
 import { AddRemoteWorkspace, type AddRemoteWorkspaceFace } from './AddRemoteWorkspace.tsx'
 import { ExecHostMark } from './ExecHostMark.tsx'
 import { ExecHostRow } from './ExecHostRow.tsx'
 import { ExecHostList } from './hosts.ts'
-import { de, en, es, fr, ja, pt, ru, NS, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 
 /** Services the plugin needs before it registers. */
 export const inject = ['remote', 'slots', 'locale']
@@ -80,7 +80,7 @@ function offerRemoteWorkspaces(ctx: Context, hosts: SnapshotStore<readonly ExecH
  * @param ctx - the browser plugin context, whose `remote:execHostOption` namespace is mounted.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'execHost: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'execHost: dictionaries')
   const hosts = new ExecHostList(ctx)
   ctx.effect(() => async () => { await hosts.dispose() }, 'execHost: host list')
   offerRemoteWorkspaces(ctx, hosts.store)

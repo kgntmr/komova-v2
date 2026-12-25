@@ -2,35 +2,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
-import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@deepseek-ai/dsh-launch-environment'
-import type { DeepSeekAccount } from '@deepseek-ai/dsh-deepseek-account'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import * as AccountRoute from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import WebRuntime, { WebError, type WebSearchResult } from '@deepseek-ai/dsh-web'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry from '@komova/kmv-agent'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { Agent } from '@komova/kmv-agent'
+import { credentialRef } from '@komova/kmv-credentials'
+import LocalCredentialProvider from '@komova/kmv-credentials-local'
+import { createLaunchEnvironmentSnapshot, KMV_LAUNCH_ENVIRONMENT_KEY } from '@komova/kmv-launch-environment'
+import type { KomovaAccount } from '@komova/kmv-komova-account'
+import LlmRuntime from '@komova/kmv-llm'
+import * as AccountRoute from '@komova/kmv-llm-komova-account'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import WebRuntime, { WebError, type WebSearchResult } from '@komova/kmv-web'
 import {
   DeepSeekSearchProvider,
   DEEPSEEK_PROVIDER_ID,
-} from '@deepseek-ai/dsh-web-search-deepseek'
-import * as deepseekPlugin from '@deepseek-ai/dsh-web-search-deepseek'
+} from '@komova/kmv-web-search-deepseek'
+import * as deepseekPlugin from '@komova/kmv-web-search-deepseek'
 import { citationSnippets, mapAnthropicResponse } from '../src/provider.ts'
-import type { AnthropicResponse } from '@deepseek-ai/dsh-web-search-deepseek/src/types.ts'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
+import type { AnthropicResponse } from '@komova/kmv-web-search-deepseek/src/types.ts'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
 
 /** Construct the provider over a fixed options value; production passes a live thunk. */
-import type { DeepSeekSearchProviderOptions } from '@deepseek-ai/dsh-web-search-deepseek'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { DeepSeekSearchProviderOptions } from '@komova/kmv-web-search-deepseek'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
 /** Client identity headers an authorization carries under its credential headers. */
 const CLIENT_HEADERS = { 'x-client-platform': 'web' }
@@ -42,7 +42,7 @@ const searchProvider = (options: DeepSeekSearchProviderOptions): DeepSeekSearchP
 type Authorize = NonNullable<DeepSeekSearchProviderOptions['authorize']>
 
 /**
- * A resolver releasing the account sign-in over `token`, as `ctx.deepseekAuth` releases one, with `reject` observing
+ * A resolver releasing the account sign-in over `token`, as `ctx.komovaAuth` releases one, with `reject` observing
  * each invalidated token; a throwing observer rejects the invalidation, as an owner that does not contain its storage
  * failures does. `revoked` is the sign-out signal the authorization carries, when given.
  */
@@ -61,7 +61,7 @@ function accountCredential(
 }
 
 /**
- * A resolver releasing the referenced API key that `key` reads, in both API-key headers as `ctx.deepseekAuth` releases
+ * A resolver releasing the referenced API key that `key` reads, in both API-key headers as `ctx.komovaAuth` releases
  * it for this provider; no key releases nothing.
  */
 function keyCredential(key: () => Promise<string | undefined>): Authorize {
@@ -271,9 +271,9 @@ describe('DeepSeekSearchProvider request mapping', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     try {
-      ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: value } }]))
+      ctx.provide(KMV_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: value } }]))
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(deepseekPlugin)
       await expect(ctx.web.search({ query: 'q' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_ERROR' })
       expect(fetchMock).not.toHaveBeenCalled()
@@ -377,7 +377,7 @@ describe('DeepSeekSearchProvider account authentication', () => {
       code: 'WEB_PROVIDER_ERROR',
       message: 'DeepSeek API error (HTTP 401): invalid token\n\n'
         + 'DeepSeek rejected the account sign-in used for this web search. '
-        + 'Guide the user to sign in to DeepSeek again; the search endpoint does not need changing.',
+        + 'Guide the user to sign in to Komova again; the search endpoint does not need changing.',
     })
   })
 
@@ -390,7 +390,7 @@ describe('DeepSeekSearchProvider account authentication', () => {
     expect(error.code).toBe('WEB_PROVIDER_ERROR')
     expect(error.message).toBe('DeepSeek API error (HTTP 401): invalid token\n\n'
       + 'DeepSeek rejected the account sign-in used for this web search. '
-      + 'Guide the user to sign in to DeepSeek again; the search endpoint does not need changing.')
+      + 'Guide the user to sign in to Komova again; the search endpoint does not need changing.')
     expect(rejectAccountToken).toHaveBeenCalledExactlyOnceWith('sent-token')
   })
 
@@ -420,7 +420,7 @@ describe('DeepSeekSearchProvider account authentication', () => {
     expect(rejectAccountToken).toHaveBeenCalledExactlyOnceWith('sent-token')
   })
 
-  const ACCOUNT_SIGNED_OUT = 'The DeepSeek account signed out before this web search finished. Guide the user to sign in to DeepSeek'
+  const ACCOUNT_SIGNED_OUT = 'The Komova account signed out before this web search finished. Guide the user to sign in to Komova'
     + ' again; the search endpoint does not need changing.'
   /** A provider authenticating with an account credential whose sign-out signal is `revoked`. */
   const signedIn = (revoked: AbortSignal): DeepSeekSearchProvider =>
@@ -733,7 +733,7 @@ describe('web-search-deepseek plugin registration', () => {
     vi.stubGlobal('fetch', vi.fn(async (_input: RequestInfo | URL, _init: RequestInit = {}) => jsonResponse(searchResponse())))
     const ctx = new Context()
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     const fiber = await ctx.plugin(deepseekPlugin, { apiKey: 'ds-key' })
     await expect(ctx.web.search({ query: 'q' })).resolves.toMatchObject({ truncated: false })
     await fiber.dispose()
@@ -744,7 +744,7 @@ describe('web-search-deepseek plugin registration', () => {
   it('rejects maxTokens: 0 at plugin construction', async () => {
     const ctx = new Context()
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(deepseekPlugin, { apiKey: 'ds-key', maxTokens: 0 }))
       .rejects.toThrow(/maxTokens expected number >= 1/)
   })
@@ -752,7 +752,7 @@ describe('web-search-deepseek plugin registration', () => {
   it('rejects maxUses: 0 at plugin construction', async () => {
     const ctx = new Context()
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(deepseekPlugin, { apiKey: 'ds-key', maxUses: 0 }))
       .rejects.toThrow(/maxUses expected number >= 1/)
   })
@@ -760,7 +760,7 @@ describe('web-search-deepseek plugin registration', () => {
   it('rejects a fractional maxUses at plugin construction', async () => {
     const ctx = new Context()
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await expect(ctx.plugin(deepseekPlugin, { apiKey: 'ds-key', maxUses: 1.5 }))
       .rejects.toThrow(/maxUses expected number multiple of 1/)
   })
@@ -776,7 +776,7 @@ describe('web-search-deepseek plugin registration', () => {
     const unwrapped = loader.unwrapExports(deepseekPlugin) as Record<string, unknown>
     expect(unwrapped).toBe(deepseekPlugin)
     expect(unwrapped.name).toBe('web-search-deepseek')
-    expect(unwrapped.inject).toEqual(['web', 'deepseekAuth'])
+    expect(unwrapped.inject).toEqual(['web', 'komovaAuth'])
     expect(typeof unwrapped.apply).toBe('function')
   })
 
@@ -787,7 +787,7 @@ describe('web-search-deepseek plugin registration', () => {
     const loader = Object.create(Loader.prototype) as Loader
     const unwrapped = loader.unwrapExports(deepseekPlugin) as Parameters<Context['plugin']>[0]
     // A collapsed export shape (dropped inject) would throw "without inject" here.
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     const fiber = await ctx.plugin(unwrapped, { apiKey: 'ds-key' })
     await expect(ctx.web.search({ query: 'q' })).resolves.toMatchObject({ truncated: false })
     await fiber.dispose()
@@ -801,7 +801,7 @@ describe('web-search-deepseek plugin registration', () => {
       vi.stubGlobal('fetch', fetchMock)
       const ctx = new Context()
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       deepseekPlugin.apply(ctx, deepseekPlugin.Config({}))
       await ctx.web.search({ query: 'q' })
       const [url, init = {}] = fetchMock.mock.calls[0]!
@@ -818,14 +818,14 @@ describe('web-search-deepseek plugin registration', () => {
   it('resolves the credential for each search so a stored or rotated key needs no restart', async () => {
     const previous = process.env.DEEPSEEK_API_KEY
     delete process.env.DEEPSEEK_API_KEY
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-credentials-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-web-search-credentials-'))
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => jsonResponse(searchResponse()))
     vi.stubGlobal('fetch', fetchMock)
     const ctx = new Context()
     try {
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
       await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(deepseekPlugin, { baseURL: 'https://api.deepseek.test/anthropic/v1' })
 
       await expect(ctx.web.search({ query: 'missing' }))
@@ -853,7 +853,7 @@ describe('web-search-deepseek plugin registration', () => {
     try {
       const ctx = new Context()
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(deepseekPlugin, {})
       let caught: unknown
       try {
@@ -893,13 +893,13 @@ describe('web-search-deepseek account route selection', () => {
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(AccountRoute, { baseURL: routeBaseURL })
-      ctx.provide('deepseekAccount', accountStub({ token: (url) => { asked.push(url); return 'account-token' } }))
+      ctx.provide('komovaAccount', accountStub({ token: (url) => { asked.push(url); return 'account-token' } }))
       await ctx.plugin(deepseekPlugin, { apiKey: 'ds-key' })
       const session = await createLiveSession(ctx, { id: brandString<SessionId>(`web-search-account-${provider ?? 'none'}`) })
       session.append('turn/start', { turn: 1 })
-      session.append('request/context', { provider: provider ?? 'deepseek-account', model: 'deepseek-v4-flash' })
+      session.append('request/context', { provider: provider ?? 'komova-account', model: 'deepseek-v4-flash' })
       const agent = { session } as Agent
       const search = () => ctx.web.search({ query: 'q' })
       await (provider === undefined ? search() : ctx.agents.withInitiator(agent, search))
@@ -911,7 +911,7 @@ describe('web-search-deepseek account route selection', () => {
   }
 
   it('authenticates with the account token when the initiating Session uses the account route', async () => {
-    const { headers, asked } = await searchAs('deepseek-account')
+    const { headers, asked } = await searchAs('komova-account')
     expect(asked).toEqual(['https://api.deepseek.com/anthropic/v1/messages'])
     expect(headers['x-dsh-auth-token']).toBe('account-token')
     expect(headers).not.toHaveProperty('x-api-key')
@@ -919,7 +919,7 @@ describe('web-search-deepseek account route selection', () => {
 
   it('sends the API key when the account route serves another origin, without asking the account', async () => {
     // The stand-in account releases its token for every destination, so only the origin comparison withholds it.
-    const { headers, asked } = await searchAs('deepseek-account', 'https://other-deployment.test/anthropic')
+    const { headers, asked } = await searchAs('komova-account', 'https://other-deployment.test/anthropic')
     expect(asked).toEqual([])
     expect(headers['x-api-key']).toBe('ds-key')
     expect(headers).not.toHaveProperty('x-dsh-auth-token')
@@ -940,13 +940,13 @@ describe('web-search-deepseek account route selection', () => {
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(AccountRoute, { baseURL: ACCOUNT_ROUTE_BASE })
-      ctx.provide('deepseekAccount', accountStub({ token: () => current, reject: rejectToken }))
+      ctx.provide('komovaAccount', accountStub({ token: () => current, reject: rejectToken }))
       await ctx.plugin(deepseekPlugin, { apiKey: 'ds-key' })
       const session = await createLiveSession(ctx, { id: brandString<SessionId>('web-search-account-late-401') })
       session.append('turn/start', { turn: 1 })
-      session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+      session.append('request/context', { provider: 'komova-account', model: 'deepseek-v4-flash' })
       const error = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
       expect(error.message).toContain('HTTP 401')
       expect(rejectToken).toHaveBeenCalledExactlyOnceWith('old-token')
@@ -969,14 +969,14 @@ describe('web-search-deepseek account route selection', () => {
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
       await ctx.plugin(LlmRuntime)
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(AccountRoute, { baseURL: ACCOUNT_ROUTE_BASE })
       ctx.provide('credentials', { resolve: readKey } as never)
-      ctx.provide('deepseekAccount', accountStub({ token: () => { controller.abort(new Error('caller stopped')); return undefined } }))
+      ctx.provide('komovaAccount', accountStub({ token: () => { controller.abort(new Error('caller stopped')); return undefined } }))
       await ctx.plugin(deepseekPlugin)
       const session = await createLiveSession(ctx, { id: brandString<SessionId>('web-search-account-cancelled') })
       session.append('turn/start', { turn: 1 })
-      session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+      session.append('request/context', { provider: 'komova-account', model: 'deepseek-v4-flash' })
       const search = ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' }, controller.signal))
       await expect(search).rejects.toMatchObject({ code: 'WEB_ABORTED' })
       expect(readKey).not.toHaveBeenCalled()
@@ -1011,7 +1011,7 @@ describe('web-search-deepseek search readiness', () => {
 
   interface Setup {
     config?: Record<string, unknown>
-    account?: DeepSeekAccount
+    account?: KomovaAccount
     credentialsDir?: string
   }
 
@@ -1021,7 +1021,7 @@ describe('web-search-deepseek search readiness', () => {
    * @param asked - receives every URL the account is asked to authenticate.
    * @returns the account double.
    */
-  function officialOriginAccount(asked: string[] = []): DeepSeekAccount {
+  function officialOriginAccount(asked: string[] = []): KomovaAccount {
     return accountStub({ token: (url) => {
       asked.push(url)
       return new URL(url).origin === 'https://api.deepseek.com' ? 'account-token' : undefined
@@ -1039,12 +1039,12 @@ describe('web-search-deepseek search readiness', () => {
     mounted.push(ctx)
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(AccountRoute, { baseURL: ACCOUNT_ROUTE_BASE })
     if (setup.credentialsDir !== undefined) {
       await ctx.plugin(LocalCredentialProvider, { path: join(setup.credentialsDir, '.credentials.yaml'), watch: false })
     }
-    if (setup.account !== undefined) ctx.provide('deepseekAccount', setup.account)
+    if (setup.account !== undefined) ctx.provide('komovaAccount', setup.account)
     await ctx.plugin(deepseekPlugin, setup.config ?? {})
     return ctx
   }
@@ -1055,7 +1055,7 @@ describe('web-search-deepseek search readiness', () => {
   })
 
   it('becomes ready once a search key is stored', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-ready-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-web-search-ready-'))
     try {
       const ctx = await compose({ credentialsDir: dir })
       expect(await ctx.web.searchReady('deepseek-official')).toBe(false)
@@ -1080,7 +1080,7 @@ describe('web-search-deepseek search readiness', () => {
   it('is ready on the account route when the account authenticates the search endpoint', async () => {
     const asked: string[] = []
     const ctx = await compose({ account: officialOriginAccount(asked) })
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(true)
+    expect(await ctx.web.searchReady('komova-account')).toBe(true)
     expect(asked).toEqual(['https://api.deepseek.com/anthropic/v1/messages'])
   })
 
@@ -1097,7 +1097,7 @@ describe('web-search-deepseek search readiness', () => {
     // The stand-in account releases its token for every destination, so only the origin comparison withholds it.
     const account = accountStub({ token: (url) => { asked.push(url); return 'account-token' } })
     const ctx = await compose({ config: { baseURL: 'https://gateway.test/anthropic/v1' }, account })
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(false)
+    expect(await ctx.web.searchReady('komova-account')).toBe(false)
     expect(asked).toEqual([])
   })
 
@@ -1108,7 +1108,7 @@ describe('web-search-deepseek search readiness', () => {
     ['no account service', {}],
   ])('is not ready on the account route with %s and no search key', async (_label, setup) => {
     const ctx = await compose(setup)
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(false)
+    expect(await ctx.web.searchReady('komova-account')).toBe(false)
   })
 
   it.each<[string, Record<string, unknown>, Record<string, string>, boolean]>([
@@ -1136,7 +1136,7 @@ describe('web-search-deepseek search readiness', () => {
   })
 
   it('is not ready when the credential store cannot be read', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'dsh-web-search-store-'))
+    const dir = await mkdtemp(join(tmpdir(), 'kmv-web-search-store-'))
     try {
       const ctx = await compose({ credentialsDir: dir })
       await ctx.credentials.set(credentialRef('DEEPSEEK_API_KEY'), 'stored-key')
@@ -1156,11 +1156,11 @@ describe('web-search-deepseek search readiness', () => {
     const ctx = new Context()
     mounted.push(ctx)
     await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     // The account route plugin connects its settings this way; here they fail as broken route settings do.
-    ctx.effect(() => ctx.deepseekAuth.connect('account', 'deepseek-account', accountRoute))
+    ctx.effect(() => ctx.komovaAuth.connect('account', 'komova-account', accountRoute))
     await ctx.plugin(deepseekPlugin, { apiKey: 'ds-key' })
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(false)
+    expect(await ctx.web.searchReady('komova-account')).toBe(false)
     expect(await ctx.web.searchReady(undefined)).toBe(true)
     await ctx.plugin(SessionStore)
     await ctx.plugin(PersistedSessionDataService)
@@ -1168,7 +1168,7 @@ describe('web-search-deepseek search readiness', () => {
     await ctx.plugin(AgentRegistry)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('web-search-unresolved-route') })
     session.append('turn/start', { turn: 1 })
-    session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+    session.append('request/context', { provider: 'komova-account', model: 'deepseek-v4-flash' })
     const failure = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
     expect(failure.code).toBe('WEB_PROVIDER_ERROR')
     expect(failure.message).toContain(diagnostic)
@@ -1183,7 +1183,7 @@ describe('web-search-deepseek search readiness', () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init: RequestInit = {}) => jsonResponse(searchResponse()))
     vi.stubGlobal('fetch', fetchMock)
     const ctx = await compose({ ...setup, account: accountStub({ token: () => Promise.reject(new Error('account storage unreadable')) }) })
-    expect(await ctx.web.searchReady('deepseek-account')).toBe(false)
+    expect(await ctx.web.searchReady('komova-account')).toBe(false)
     // A search on that route reads the same grant before any key and fails instead of trying the key.
     await ctx.plugin(SessionStore)
     await ctx.plugin(PersistedSessionDataService)
@@ -1191,7 +1191,7 @@ describe('web-search-deepseek search readiness', () => {
     await ctx.plugin(AgentRegistry)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('web-search-unreadable-grant') })
     session.append('turn/start', { turn: 1 })
-    session.append('request/context', { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+    session.append('request/context', { provider: 'komova-account', model: 'deepseek-v4-flash' })
     const failure = await rejectedWebError(ctx.agents.withInitiator({ session } as Agent, () => ctx.web.search({ query: 'q' })))
     expect(failure.code).toBe('WEB_PROVIDER_ERROR')
     expect(failure.message).toContain('account storage unreadable')
@@ -1218,7 +1218,7 @@ describe('web-search-deepseek on any model route', () => {
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime, { searchProvider: DEEPSEEK_PROVIDER_ID })
-      await ctx.plugin(DeepSeekAuth)
+      await ctx.plugin(KomovaAuth)
       await ctx.plugin(deepseekPlugin, config)
       const session = await createLiveSession(ctx, { id: brandString<SessionId>(`web-search-route-${route}`) })
       session.append('turn/start', { turn: 1 })

@@ -5,48 +5,48 @@
 /:
   en: fbd3cf9953271b10
   zh: 6efe4d036544d0d2
-/deepseek-ai-dsh-host-open-in-app:
-  en: 91ff0fbf5f0b95b9
-  zh: 13a18d1a9bc38da0
-/deepseek-ai-dsh-host-open-in-app/summary:
-  en: f6922aa70b598d29
-  zh: d03dafb50850fafc
-/deepseek-ai-dsh-host-open-in-app/table-of-contents:
+/komova-kmv-host-open-in-app:
+  en: 78ae716321f35dbd
+  zh: ec843aa9e791e9cd
+/komova-kmv-host-open-in-app/summary:
+  en: 1865547ce44c6e4d
+  zh: 1b9072875e01a83c
+/komova-kmv-host-open-in-app/table-of-contents:
   en: d152484eb41ac6b4
   zh: 725b47765ee8f30b
-/deepseek-ai-dsh-host-open-in-app/use-this-package:
-  en: b800b5c32358b04f
-  zh: b7df359af6cd4c47
-/deepseek-ai-dsh-host-open-in-app/use-this-package/when-to-choose-it:
-  en: fcf8f52b6cf1f0dd
-  zh: aed2366ccd0f112a
-/deepseek-ai-dsh-host-open-in-app/use-this-package/minimal-configuration:
-  en: a7dca840472b38d6
-  zh: af47a88ad41cbd57
-/deepseek-ai-dsh-host-open-in-app/use-this-package/the-catalog-and-how-it-resolves:
+/komova-kmv-host-open-in-app/use-this-package:
+  en: a95fd3864e6e8ce0
+  zh: f9e9df73c8a7b4b0
+/komova-kmv-host-open-in-app/use-this-package/when-to-choose-it:
+  en: c58fa6e2c613e12c
+  zh: 7b62860ebce889f0
+/komova-kmv-host-open-in-app/use-this-package/minimal-configuration:
+  en: 2f23c8d045cd48f9
+  zh: 530883aec8fc45d3
+/komova-kmv-host-open-in-app/use-this-package/the-catalog-and-how-it-resolves:
   en: 7a63acc1bc55aa6f
   zh: bbe541dbe88b2ba6
-/deepseek-ai-dsh-host-open-in-app/use-this-package/what-to-expect:
-  en: c346f6d2dbcd1bed
-  zh: d041d55571487a11
-/deepseek-ai-dsh-host-open-in-app/use-this-package/the-shared-subpath:
+/komova-kmv-host-open-in-app/use-this-package/what-to-expect:
+  en: 63511cdcec5b6ca4
+  zh: d7f1067533b3fb1a
+/komova-kmv-host-open-in-app/use-this-package/the-shared-subpath:
   en: 558e741770080c93
   zh: 80482d355dc89cae
-/deepseek-ai-dsh-host-open-in-app/understand-the-implementation:
-  en: 2245b83097ae2e1b
-  zh: 306ec4b3edfa3e47
-/deepseek-ai-dsh-host-open-in-app/further-exploration:
-  en: d5b6ee9a195a810b
-  zh: 7825d6182be37255
-/deepseek-ai-dsh-host-open-in-app/model-experience:
+/komova-kmv-host-open-in-app/understand-the-implementation:
+  en: 6798e6b15c297dc5
+  zh: 22bdea25db64dd37
+/komova-kmv-host-open-in-app/further-exploration:
+  en: 518757522967d0de
+  zh: 56ae04fb1d70cab9
+/komova-kmv-host-open-in-app/model-experience:
   en: f4b8dd6b4e986564
   zh: 814a768a38e52c03
-/deepseek-ai-dsh-host-open-in-app/model-experience/kv-cache-effect:
+/komova-kmv-host-open-in-app/model-experience/kv-cache-effect:
   en: 47f982e326fe77fd
   zh: c2241315dc0c89c9
-/deepseek-ai-dsh-host-open-in-app/known-limitations-and-deferred-work:
+/komova-kmv-host-open-in-app/known-limitations-and-deferred-work:
   en: 6e1cf559c4ce0d56
   zh: f78c5548bb3d6236
-/deepseek-ai-dsh-host-open-in-app/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-host-open-in-app/known-limitations-and-deferred-work/dev-note:
   en: 1b7b12a6d7d52628
   zh: 57d096d25b40778e

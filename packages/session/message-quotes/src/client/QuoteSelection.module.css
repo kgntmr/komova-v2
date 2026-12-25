@@ -5,9 +5,9 @@
   border-radius: 999px;
   corner-shape: round;
   overflow: hidden;
-  background: var(--dsw-alias-button-floating-fill);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
-  box-shadow: var(--dsw-elevation-panel);
+  background: var(--kmw-alias-button-floating-fill);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l3);
+  box-shadow: var(--kmw-elevation-panel);
 }
 
 .action {
@@ -15,18 +15,18 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-xs-13);
+  color: var(--kmw-alias-label-primary);
+  font: var(--kmw-font-xs-13);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .action:focus-visible {
-  background: var(--dsw-alias-button-floating-hover);
+  background: var(--kmw-alias-button-floating-hover);
 }
 
 @media (hover: hover) {
   .action:hover {
-    background: var(--dsw-alias-button-floating-hover);
+    background: var(--kmw-alias-button-floating-hover);
   }
 }

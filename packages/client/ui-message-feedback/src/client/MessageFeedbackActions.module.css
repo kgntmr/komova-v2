@@ -5,27 +5,27 @@
   /* Rides the Settings font-size axis like the host row's own actions
      (ui-chat MessageIconActions), so slot-injected buttons match their
      siblings at every size. */
-  width: calc(28px + var(--dsh-content-font-delta, 0px));
-  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  width: calc(28px + var(--kmv-content-font-delta, 0px));
+  height: calc(28px + var(--kmv-content-font-delta, 0px));
   padding: 6px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
 /* Match the completion row's glyph size without flex shrinking. */
 .action svg {
   flex: none;
-  width: calc(16px + var(--dsh-content-font-delta, 0px));
-  height: calc(16px + var(--dsh-content-font-delta, 0px));
+  width: calc(16px + var(--kmv-content-font-delta, 0px));
+  height: calc(16px + var(--kmv-content-font-delta, 0px));
 }
 
 @media (hover: hover) {
   .action:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-secondary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-secondary);
   }
 }
 
@@ -37,12 +37,12 @@
 /* A recorded rating stays legible without hover, so the signal survives a
    pointer leaving the row. */
 .action[data-active] {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .failure {
   padding-left: 4px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 13px;
   line-height: 20px;
 }

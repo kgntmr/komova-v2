@@ -1,5 +1,5 @@
-import { Context, normalizeServiceName } from '@deepseek-ai/cordis'
-import type { Dict } from '@deepseek-ai/cosmokit'
+import { Context, normalizeServiceName } from '@komova/cordis'
+import type { Dict } from '@komova/cosmokit'
 import { Entry } from './entry.ts'
 
 declare module './entry.ts' {

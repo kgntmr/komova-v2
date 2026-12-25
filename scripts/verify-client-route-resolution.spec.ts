@@ -46,8 +46,8 @@ describe('browser app-route guard', () => {
         await fetch(\`\${origin}/api/file?path=\${id}\`)
         await this.fetcher('/api/custom')
         new EventSource('/plugins/events')
-        new WebSocket('wss://harness.example/api/remote.mux')
-        document.querySelector('script').src = '//harness.example/api/file'
+        new WebSocket('wss://komova.example/api/remote.mux')
+        document.querySelector('script').src = '//komova.example/api/file'
         return id
       }
     `).map(violation => [violation.line, violation.rule])).toEqual([
@@ -105,9 +105,9 @@ describe('browser-reference producers', () => {
     expect(findRouteResolutionViolations(PRODUCER_FILE, `
       const bootstrap = { phase: 'bootstrap', url: \`/plugins/??\${resources}&rev=\${rev}\`, rev, entries }
       const row = { id, url: 'plugins/boot.js', initialUrl: '/plugins/all.js', rev }
-      const map = { src: 'https://harness.example/plugins/??a/client.js.map&rev=r' }
+      const map = { src: 'https://komova.example/plugins/??a/client.js.map&rev=r' }
       const link = { href: '/open-in-app/apps' }
-      const script = { src: '//harness.example/plugins/a.js' }
+      const script = { src: '//komova.example/plugins/a.js' }
       const key = \`/plugins/\${comboSearch(ids, rev)}\`
       return [bootstrap, row, map, link, script, key]
     `, 'reference-producer').map(violation => [violation.line, violation.rule])).toEqual(
@@ -158,7 +158,7 @@ function writeFaceAggregates(root: string, client: readonly string[], host: read
 
 describe('browser face discovery', () => {
   it('takes every DOM client project, and only its src/client half when the Host aggregate also compiles it', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-route-face-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-route-face-'))
     try {
       writeProject(root, 'packages/client/browser-package', { lib: ['ES2024', 'DOM'], sources: ['src/view.ts', 'src/globals.d.ts'] })
       // Compiles in both aggregates and keeps its browser code in plain `src`.
@@ -183,7 +183,7 @@ describe('browser face discovery', () => {
   })
 
   it('fails loud when a DOM client project compiles nothing from its source tree', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-route-face-moved-'))
+    const root = mkdtempSync(join(tmpdir(), 'kmv-route-face-moved-'))
     try {
       // The DOM face still has a `src` directory, but its config now compiles a
       // tree the discovery does not know: scanning less must not pass quietly.

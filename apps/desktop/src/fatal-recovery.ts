@@ -2,8 +2,8 @@
 
 import { win32 } from 'node:path'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
-import { credentialsDocumentFailureOf, type CredentialsDocumentFailure, type CredentialsDocumentIssue } from '@deepseek-ai/dsh-credentials-local/document-recovery'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { credentialsDocumentFailureOf, type CredentialsDocumentFailure, type CredentialsDocumentIssue } from '@komova/kmv-credentials-local/document-recovery'
+import { assertNever } from '@komova/kmv-util-values'
 import type { CrashReportSource } from './crash-report.ts'
 import { formatDesktopMessage, type DesktopMessages } from './locale.ts'
 import { desktopErrorState } from './startup-error.ts'
@@ -231,7 +231,7 @@ export class DesktopFatalRecovery {
             await this.operations.revealReport(this.reportState.path)
             message = messages.reportShareHint
           } catch (failure) {
-            console.error('dsh desktop: could not reveal crash report', failure)
+            console.error('kmv desktop: could not reveal crash report', failure)
             message = messages.reportRevealFailed
           }
         }
@@ -241,7 +241,7 @@ export class DesktopFatalRecovery {
         try {
           await this.operations.revealCredentialsDocument(credentials.path)
         } catch (failure) {
-          console.error('dsh desktop: could not reveal the credentials document', failure)
+          console.error('kmv desktop: could not reveal the credentials document', failure)
           message = messages.credentialsRevealFailed
         }
         continue
@@ -298,7 +298,7 @@ export class DesktopFatalRecovery {
       const path = await this.operations.writeReport(error, source)
       this.reportState = path === undefined ? { kind: 'failed' } : { kind: 'ready', path }
     } catch (failure) {
-      console.error('dsh desktop: crash report failed', failure)
+      console.error('kmv desktop: crash report failed', failure)
       this.reportState = { kind: 'failed' }
     }
   }

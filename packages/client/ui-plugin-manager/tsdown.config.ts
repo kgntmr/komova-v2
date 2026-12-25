@@ -4,11 +4,10 @@ import { clientBundle } from '../tsdown.client.ts'
 
 interface OfficialPreviewEntry {
   readonly default?: true
-  readonly zh?: true
 }
 
 /**
- * Scan workspace packages under `packages/<group>/<pkg>/docs/` for `preview.svg` and `preview.zh.svg`
+ * Scan workspace packages under `packages/<group>/<pkg>/docs/` for `preview.svg`
  * so official plugins render their hero preview synchronously on first paint without Host protocol changes.
  */
 function scanOfficialPreviews(repoRoot: string): Record<string, OfficialPreviewEntry> {
@@ -23,11 +22,10 @@ function scanOfficialPreviews(repoRoot: string): Record<string, OfficialPreviewE
       const manifestPath = join(pkgDir, 'package.json')
       if (!existsSync(manifestPath)) continue
       const hasDefault = existsSync(join(pkgDir, 'docs', 'preview.svg'))
-      const hasZh = existsSync(join(pkgDir, 'docs', 'preview.zh.svg'))
-      if (!hasDefault && !hasZh) continue
+      if (!hasDefault) continue
       const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { name?: unknown }
       if (typeof manifest.name !== 'string') continue
-      found.push([manifest.name, { ...hasDefault ? { default: true } : {}, ...hasZh ? { zh: true } : {} }])
+      found.push([manifest.name, { default: true }])
     }
   }
   found.sort(([a], [b]) => a.localeCompare(b))
@@ -42,6 +40,6 @@ export default (options: Parameters<typeof base>[0]) =>
     ...config,
     define: {
       ...config.define,
-      __DSH_OFFICIAL_PREVIEWS__: OFFICIAL_PREVIEWS_DEFINE,
+      __KMV_OFFICIAL_PREVIEWS__: OFFICIAL_PREVIEWS_DEFINE,
     },
   }))

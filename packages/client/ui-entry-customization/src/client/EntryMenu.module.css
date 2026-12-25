@@ -13,14 +13,14 @@
   pointer-events: none;
 }
 .pinAnchor { position: absolute; right: 6px; top: 0; bottom: 0; display: flex; align-items: center; }
-.pinButton { width: 22px; height: 22px; padding: 0; color: var(--dsw-alias-label-tertiary); }
+.pinButton { width: 22px; height: 22px; padding: 0; color: var(--kmw-alias-label-tertiary); }
 
 .sidebarEntry .pinButton:active:not(:disabled) { background: transparent; }
 
 @media (hover: hover) {
-  .sidebarEntry:hover > div:first-child > button { background: var(--dsw-alias-interactive-bg-hover); }
+  .sidebarEntry:hover > div:first-child > button { background: var(--kmw-alias-interactive-bg-hover); }
   .sidebarEntry .pinButton:hover:not(:disabled) {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
     background: transparent;
   }
   .pinAnchor { opacity: 0; }

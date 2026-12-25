@@ -3,15 +3,15 @@
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@komova/kmv-session/types'
 import type {} from '../src/client/index.ts'
 import { LiveshareShareDialog, type LiveshareShareDialogProps } from '../src/client/ShareDialog.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import css from '../src/client/ShareDialog.module.css'
 import type {
   CreatedShare, OwnerIdentityStatus, OwnerRelayState, RelayConnectivityView, RelayPublishView, SharePermissions,
 } from '../src/share-api-types.ts'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { RemoteResult } from '@komova/kmv-typert-protocol'
 import {
   accepted, ownerSharesDouble, refused, requestOf, type OwnerSharesDouble, type OwnerSharesOverrides,
 } from './owner-shares-double.client.ts'
@@ -341,13 +341,7 @@ describe('Liveshare dialog product acceptance', () => {
     expect(await screen.findByText(en['dialog.identity.loginExpired'])).toBeDefined()
   })
 
-  it('[P1] both locales define the same copy and the Chinese flow renders it', async () => {
-    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort())
-    const zhTranslate: LiveshareShareDialogProps['t'] = (key, params) => {
-      let result: string = (zh as Readonly<Record<string, string>>)[key] ?? key
-      for (const [name, value] of Object.entries(params ?? {})) result = result.replace(`{${name}}`, String(value))
-      return result
-    }
+  it('[P1] the flow renders the English copy', async () => {
     const host = ownerSharesDouble()
     await act(async () => {
       render(<LiveshareShareDialog
@@ -356,14 +350,13 @@ describe('Liveshare dialog product acceptance', () => {
         defaultRelay={RELAY}
         shares={host.shares}
         onClose={() => {}}
-        t={zhTranslate}
+        t={translate}
       />)
     })
-    expect(screen.getByText('分享会话')).toBeDefined()
+    expect(screen.getByText('Share session')).toBeDefined()
     // The dialog states the tier it will grant, not a fixed description of what a share shows.
-    expect(screen.getByText(/^仅可查看：/u)).toBeDefined()
-    expect(document.body.textContent).not.toContain('历史消息、工具输出、文件路径与附件')
-    expect(screen.getByRole('button', { name: '创建分享' })).toBeDefined()
+    expect(screen.getByText(/^Read only: /u)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Create share' })).toBeDefined()
   })
 
   it('[P1] opens global share management as a separate owner flow', async () => {

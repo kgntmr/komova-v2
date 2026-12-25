@@ -1,24 +1,24 @@
 /** The optional permission namespace and existing page slots share one disposal lifetime. */
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { PluginEntryId } from '@deepseek-ai/dsh-api-remotes/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { apply as resourcesApply, inject as resourcesInject } from '@deepseek-ai/dsh-client-resources/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { RemoteError, type RemoteResult, type RemoteStreamHandle, type TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import type { PluginEntryId } from '@komova/kmv-api-remotes/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { apply as resourcesApply, inject as resourcesInject } from '@komova/kmv-client-resources/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { RemoteError, type RemoteResult, type RemoteStreamHandle, type TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import type { CuaApplicationState, CuaSessionApp, CuaSystemPermissionState } from '../src/access-types.ts'
 import { expect, it, vi } from 'vitest'
 import type { PermissionFace } from '../src/client/controller.ts'
 import { mountCuaPermissions, inject } from '../src/client/mount.ts'
-import { PendingQuestion } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/contract/slots.ts'
+import { PendingQuestion } from '@komova/kmv-client-ui-user-questions/src/client/contract/slots.ts'
 import type { ApplicationApprovalProps } from '../src/client/ApplicationApproval.tsx'
 import { appIconAddress } from '../src/client/app-icon-resource.ts'
 import { sessionAppsAddress } from '../src/client/session-apps-resource.ts'
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-cua', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@komova/kmv-cua', descriptors: [] }
 const value: CuaApplicationState & { system: CuaSystemPermissionState } = {
   system: { platform: 'darwin' as const, accessibility: false, screenRecording: false, helper: { pid: 9 }, parent: { pid: 8 } },
   allowedApps: [], blockedApps: [], persistentAvailable: true }
@@ -101,7 +101,7 @@ it('reads the Windows provider from the Host inventory when the helper cannot re
     f.systemStatus.mockRejectedValue(new Error('helper missing'))
     const failed = { ok: false, error: new RemoteError('gateway/internal', 'inventory unavailable', {}) } as const
     f.list.mockResolvedValueOnce(failed).mockResolvedValue({ ok: true, value: { entries: [
-      { moduleName: '@deepseek-ai/dsh-cua-windows', enabled: true, fiberPhase: 'failed', entryId: brandString<PluginEntryId>('cua-windows') },
+      { moduleName: '@komova/kmv-cua-windows', enabled: true, fiberPhase: 'failed', entryId: brandString<PluginEntryId>('cua-windows') },
     ] } })
     await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
     const actions = f.ctx.slots.entries('plugins.item')[0]!.inject!()
@@ -136,7 +136,7 @@ it('withdraws the permission Remote and all controls with the optional plugin', 
     expect(presentation.keyedHooks.questionCard('other')).toBeUndefined()
     pendingInteractions.set(new Map())
     expect(presentation.keyedHooks.questionCard(pending.key)).toBeUndefined()
-    expect(presentation.resolveText({ en: 'Localized', zh: 'Localized' })).toBe('Localized')
+    expect(presentation.resolveText({ en: 'Localized' })).toBe('Localized')
     const firstUse = f.ctx.slots.entries('conversation.composer')[1]!
     const selectFirstUse = firstUse.select as (owner: { pendingInteraction: undefined }) => unknown
     expect(selectFirstUse({ pendingInteraction: undefined })).toBeNull()
@@ -265,10 +265,6 @@ it('labels the built-in item, follows the active locale, opens its page, and ski
     const label = item.options.label
     assert(typeof label === 'function')
     expect(label()).toBe('Computer use')
-    const preview = f.ctx.slots.entries('plugins.item.preview')[0]!.inject!()
-    assert(typeof preview.chinese === 'function')
-    const chinese = preview.chinese as () => boolean
-    expect(chinese()).toBe(false)
     const control = f.ctx.slots.entries('plugins.item.control')[0]!.inject!()
     assert(typeof control.openDetails === 'function')
     const openDetails = control.openDetails as () => void
@@ -311,7 +307,7 @@ it('registers the Computer use activity and serves live application and icon res
     const id = 'a'.repeat(64) as CuaApplicationState['allowedApps'][number]['id']
     const sample: CuaSessionApp = { appId: id, appName: 'Notes', lastUsedAt: 1000, status: 'running' }
     await f.ctx.plugin({ inject: [...inject], apply: ctx => mountCuaPermissions(ctx, contribution) })
-    const registered: import('@deepseek-ai/dsh-client-ui-session-panel/client').SessionPanelActivity[] = []
+    const registered: import('@komova/kmv-client-ui-session-panel/client').SessionPanelActivity[] = []
     f.ctx.provide('sessionPanelActivities', {
       register(activity) {
         registered.push(activity)

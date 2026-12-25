@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: 16px 0;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 .title {
@@ -17,7 +17,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 4px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -27,5 +27,5 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }

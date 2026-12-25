@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import { createSectionLedger } from '@deepseek-ai/dsh-client-ui-plugin-manager/src/client/section-ledger.ts'
+import { Context } from '@komova/cordis'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { TestRemote } from '@komova/kmv-client-test-runtime'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
+import { createSectionLedger } from '@komova/kmv-client-ui-plugin-manager/src/client/section-ledger.ts'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { inject, mountConnectors } from '../src/client/mount.ts'
 import { ConnectorsController, type ConnectorsFace } from '../src/client/connectors-store.ts'
@@ -18,7 +18,7 @@ import { StdioEnableConfirmation } from '../src/client/StdioEnableConfirmation.t
 import type { AddServerDialogFace } from '../src/client/AddServerDialog.tsx'
 import type { CustomServersList } from '../src/types.ts'
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-client-ui-connectors', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@komova/kmv-client-ui-connectors', descriptors: [] }
 
 /** The Remote double, accepting the generated `connectors` contribution as the Client Remote service would. */
 class MountingRemote extends TestRemote {
@@ -80,7 +80,7 @@ it('contributes the Connectors workspace section and detail slot, follows Host c
 
   const injected: object = detail!.inject!()
   const face = injected as ConnectorsFace
-  expect(face.version).toBe(process.env.DSH_CLIENT_VERSION)
+  expect(face.version).toBe(process.env.KMV_CLIENT_VERSION)
   expect(face.hooks.locale).toBe(locale)
   const snapBefore = sectionLedger.source.getSnapshot()
   expect(sectionLedger.source.getSnapshot()).toBe(snapBefore)
@@ -231,8 +231,8 @@ it('shows nothing of a scan that the Host answers after the plugin is gone', asy
 })
 
 it('loads the browser entry through its generated Remote contribution', async () => {
-  vi.doMock('@deepseek-ai/dsh-client-ui-connectors/remote', () => ({ default: contribution }))
-  onTestFinished(() => { vi.doUnmock('@deepseek-ai/dsh-client-ui-connectors/remote') })
+  vi.doMock('@komova/kmv-client-ui-connectors/remote', () => ({ default: contribution }))
+  onTestFinished(() => { vi.doUnmock('@komova/kmv-client-ui-connectors/remote') })
   const browser = await import('../src/client/index.ts')
   expect(browser.inject).toEqual(inject)
   const ctx = new Context()
@@ -262,17 +262,18 @@ it('caches clean section snapshots and shares one subscription across multiple d
   off1()
   off2()
 
-  // Locale changes while unsubscribed must not be masked by a stale cached snapshot on remount.
-  const titleSpy = vi.fn((key: string) => `${locale.getSnapshot().active}:${key}`)
+  // Copy changes while unsubscribed must not be masked by a stale cached snapshot on remount.
+  let copy = 'one'
+  const titleSpy = vi.fn((key: string) => `${copy}:${key}`)
   const localized = createConnectorsSectionSource(ctx, titleSpy, controller)
   const offLocale = localized.observable.subscribe(() => {})
-  expect(localized.observable.getSnapshot().label).toBe('en:title')
+  expect(localized.observable.getSnapshot().label).toBe('one:title')
   offLocale()
-  locale.setLocale('zh')
-  expect(localized.observable.getSnapshot().label).toBe('zh:title')
-  locale.setLocale('en')
+  copy = 'two'
+  expect(localized.observable.getSnapshot().label).toBe('two:title')
+  copy = 'one'
   const offLocale2 = localized.observable.subscribe(() => {})
-  expect(localized.observable.getSnapshot().label).toBe('en:title')
+  expect(localized.observable.getSnapshot().label).toBe('one:title')
   offLocale2()
   controller.dispose()
 })

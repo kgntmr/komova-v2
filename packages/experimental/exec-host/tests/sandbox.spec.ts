@@ -8,9 +8,9 @@ import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { SandboxInvalidRootError, canonicalPath } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedSandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { bwrapProfileArgs } from '@deepseek-ai/dsh-util-bwrap'
+import { SandboxInvalidRootError, canonicalPath } from '@komova/kmv-sandbox'
+import type { ConfinedSandboxMode } from '@komova/kmv-sandbox'
+import { bwrapProfileArgs } from '@komova/kmv-util-bwrap'
 import { SANDBOX_UNAVAILABLE } from '../src/errors.ts'
 import {
   confinedExec, daemonCapability, execFacts, probeRunner, runSandbox, runnerFailure, sandboxCapability, spawnFailure,
@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 function workspace(): string {
-  const created = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-exec-host-sandbox-')))
+  const created = realpathSync.native(mkdtempSync(join(tmpdir(), 'kmv-exec-host-sandbox-')))
   roots.push(created)
   return created
 }

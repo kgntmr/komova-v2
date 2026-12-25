@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/web/web-search-brave/README.md
+/:
+  en: fb63f2ae3197c8f2
+  zh: 69c486c64a438f51
+/komova-kmv-web-search-brave:
+  en: ffa0112ad156576e
+  zh: dbf0b036b116ec62
+/komova-kmv-web-search-brave/summary:
+  en: 24b06ec8baf14da0
+  zh: 13e747e3f9939e81
+/komova-kmv-web-search-brave/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 364c80ee00a374ff
+/komova-kmv-web-search-brave/use-this-package:
+  en: 0e0cea52b1df3dca
+  zh: 6df67b1ed5cbc670
+/komova-kmv-web-search-brave/use-this-package/what-one-search-sends:
+  en: 585453b6d6020914
+  zh: 59f15f8a509279e0
+/komova-kmv-web-search-brave/use-this-package/failures:
+  en: 9ed434b7311928cb
+  zh: 952f7fc87e86036d
+/komova-kmv-web-search-brave/understand-the-implementation:
+  en: 2e090cc69ce7f7f6
+  zh: 2be8f3372c87b283
+/komova-kmv-web-search-brave/further-exploration:
+  en: 294a189adb902ffa
+  zh: 05085284bc51118c
+/komova-kmv-web-search-brave/model-experience:
+  en: 2e7aa6a1f192aac1
+  zh: 506bb59bb78a4fe8
+/komova-kmv-web-search-brave/model-experience/kv-cache-effect:
+  en: 40294c1c31b74824
+  zh: 7b06b5b493f20c2d
+/komova-kmv-web-search-brave/known-limitations-and-deferred-work:
+  en: 9e60adddd784745f
+  zh: b296a09cf16d4f89
+/komova-kmv-web-search-brave/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

@@ -2,10 +2,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
+import { createDocumentPortal } from '@komova/kmv-client-ui-renderer/src/client/document-portal.tsx'
 import type {
   ComposerAttachment, ComposerAttachmentsOwnerProps, ComposerAttachmentsProps,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@komova/kmv-client-ui-conversation/client'
 import { ComposerAttachments } from '../src/client/ComposerAttachments.tsx'
 
 beforeEach(() => {
@@ -23,37 +23,37 @@ afterEach(() => {
 
 const t = ((key: string, params?: Readonly<Record<string, unknown>>): string => {
   const messages: Record<string, string> = {
-    'attachment.pending': '待发送附件',
-    'attachment.scrollLeft': '向左滚动附件',
-    'attachment.scrollRight': '向右滚动附件',
-    'file.pending': '待发送文件',
-    'file.uploading': '上传中…',
-    'file.uploadFailed': '上传失败，点击重试',
-    'file.label': '文件',
-    'image.pending': '待发送图片',
-    'image.original': '原图',
-    'image.preview': '原图预览',
-    'image.closePreview': '关闭原图预览',
-    'image.openOriginal': '查看原图',
-    'attachment.dropBlocked': '当前无法添加文件或图片',
-    'attachment.dropTitle': '文件或图片拖动到此处即可添加',
+    'attachment.pending': 'Pending attachments',
+    'attachment.scrollLeft': 'Scroll attachments left',
+    'attachment.scrollRight': 'Scroll attachments right',
+    'file.pending': 'Pending files',
+    'file.uploading': 'Uploading…',
+    'file.uploadFailed': 'Upload failed; click to retry',
+    'file.label': 'File',
+    'image.pending': 'Pending images',
+    'image.original': 'Original image',
+    'image.preview': 'Original image preview',
+    'image.closePreview': 'Close original image preview',
+    'image.openOriginal': 'View original',
+    'attachment.dropBlocked': 'Files and images cannot be added right now',
+    'attachment.dropTitle': 'Drag files or images here to add them',
   }
   if (key === 'file.remove') {
     const name = params?.name
-    return `移除文件 ${typeof name === 'string' ? name : ''}`
+    return `Remove file ${typeof name === 'string' ? name : ''}`
   }
   if (key === 'file.retry') {
     const name = params?.name
-    return `重试上传 ${typeof name === 'string' ? name : ''}`
+    return `Retry uploading ${typeof name === 'string' ? name : ''}`
   }
   if (key === 'image.remove') {
     const name = params?.name
-    return `移除图片 ${typeof name === 'string' ? name : ''}`
+    return `Remove image ${typeof name === 'string' ? name : ''}`
   }
   if (key === 'attachment.dropDesc') {
     const count = params?.count
     const size = params?.size
-    return `图片限制：最多 ${typeof count === 'number' ? String(count) : ''} 张，每张 ${typeof size === 'string' ? size : ''}`
+    return `Image limit: up to ${typeof count === 'number' ? String(count) : ''} images, ${typeof size === 'string' ? size : ''} each`
   }
   return messages[key] ?? key
 }) as ComposerAttachmentsProps['t']
@@ -112,8 +112,8 @@ describe('ComposerAttachments', () => {
     const image = attachment('dropped').file
     const dataTransfer = { types: ['Files'], files: [image], items: [], dropEffect: 'none' }
     expect(fireEvent.dragEnter(document.body, { dataTransfer })).toBe(false)
-    expect(view.getByRole('status').textContent).toContain('文件或图片拖动到此处即可添加')
-    expect(view.getByRole('status').textContent).toContain('图片限制：最多 20 张，每张 5MB')
+    expect(view.getByRole('status').textContent).toContain('Drag files or images here to add them')
+    expect(view.getByRole('status').textContent).toContain('Image limit: up to 20 images, 5MB each')
     expect(fireEvent.dragOver(document.body, { dataTransfer })).toBe(false)
     expect(dataTransfer.dropEffect).toBe('copy')
     expect(fireEvent.drop(document.body, { dataTransfer })).toBe(false)
@@ -262,7 +262,7 @@ describe('ComposerAttachments', () => {
     const image = attachment('blocked').file
     const dataTransfer = { types: ['Files'], files: [image], items: [], dropEffect: 'copy' }
     fireEvent.dragEnter(document.body, { dataTransfer })
-    expect(view.getByRole('status').textContent).toBe('当前无法添加文件或图片')
+    expect(view.getByRole('status').textContent).toBe('Files and images cannot be added right now')
     fireEvent.dragOver(document.body, { dataTransfer })
     expect(dataTransfer.dropEffect).toBe('none')
     fireEvent.drop(document.body, { dataTransfer })
@@ -276,17 +276,17 @@ describe('ComposerAttachments', () => {
     const initial = props({ attachments: [image], onRemoveAttachment })
     const view = render(<ComposerAttachments {...initial} />)
 
-    fireEvent.click(view.getByRole('button', { name: '移除图片 pixel.png' }))
+    fireEvent.click(view.getByRole('button', { name: 'Remove image pixel.png' }))
     expect(onRemoveAttachment).toHaveBeenCalledWith(image.id)
-    fireEvent.click(view.getByTitle('查看原图'))
-    expect(view.getByRole('dialog', { name: '原图预览' })).toBeTruthy()
+    fireEvent.click(view.getByTitle('View original'))
+    expect(view.getByRole('dialog', { name: 'Original image preview' })).toBeTruthy()
     view.rerender(<ComposerAttachments {...props({ attachments: [], onRemoveAttachment })} />)
-    expect(view.queryByRole('dialog', { name: '原图预览' })).toBeNull()
+    expect(view.queryByRole('dialog', { name: 'Original image preview' })).toBeNull()
 
     view.rerender(<ComposerAttachments {...initial} />)
-    fireEvent.click(view.getByTitle('查看原图'))
+    fireEvent.click(view.getByTitle('View original'))
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(view.queryByRole('dialog', { name: '原图预览' })).toBeNull()
+    expect(view.queryByRole('dialog', { name: 'Original image preview' })).toBeNull()
   })
 
   it('keeps images and files in pick order inside one attachment rail', () => {
@@ -299,20 +299,20 @@ describe('ComposerAttachments', () => {
         },
       },
     })} />)
-    const rail = view.getByRole('group', { name: '待发送附件' })
+    const rail = view.getByRole('group', { name: 'Pending attachments' })
     expect([...rail.children].map((child) => {
       const image = child.querySelector('img')
       return image?.getAttribute('alt') ?? child.querySelector('[title]')?.getAttribute('title')
     })).toEqual(['first.png', 'middle.pdf', 'last.png'])
-    expect(view.queryByRole('group', { name: '待发送文件' })).toBeNull()
+    expect(view.queryByRole('group', { name: 'Pending files' })).toBeNull()
   })
 
   it('labels an unnamed attachment and its original-image preview', () => {
     const image = attachment('unnamed', '')
     const view = render(<ComposerAttachments {...props({ attachments: [image] })} />)
-    expect(view.getByAltText('待发送图片')).toBeTruthy()
-    fireEvent.click(view.getByTitle('查看原图'))
-    expect(view.getByAltText('原图')).toBeTruthy()
+    expect(view.getByAltText('Pending images')).toBeTruthy()
+    fireEvent.click(view.getByTitle('View original'))
+    expect(view.getByAltText('Original image')).toBeTruthy()
   })
 })
 
@@ -333,16 +333,16 @@ describe('ComposerAttachments image uploads', () => {
       onRetryFile,
     })} />)
     expect(view.container.querySelector('[style="width: 50%;"]')).toBeTruthy()
-    expect(view.getAllByTitle('查看原图').map(button => button.getAttribute('aria-busy')))
+    expect(view.getAllByTitle('View original').map(button => button.getAttribute('aria-busy')))
       .toEqual(['true', 'true', 'false'])
-    fireEvent.click(view.getByRole('button', { name: '重试上传 failed.png' }))
+    fireEvent.click(view.getByRole('button', { name: 'Retry uploading failed.png' }))
     expect(onRetryFile).toHaveBeenCalledWith('failed')
     // A refusal names its reason and offers neither retry nor preview; removal stays available.
     fireEvent.click(view.getByRole('button', { name: 'refused:IMAGE_DIMENSION_TOO_LARGE' }))
     expect(onRetryFile).toHaveBeenCalledTimes(1)
-    expect(view.queryByRole('button', { name: '重试上传 refused.png' })).toBeNull()
-    expect(view.getByRole('button', { name: '移除图片 refused.png' })).toBeTruthy()
-    expect(view.queryByRole('dialog', { name: '原图预览' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Retry uploading refused.png' })).toBeNull()
+    expect(view.getByRole('button', { name: 'Remove image refused.png' })).toBeTruthy()
+    expect(view.queryByRole('dialog', { name: 'Original image preview' })).toBeNull()
   })
 
   it('explains a failed image on hover and pins a refusal on tap', () => {
@@ -357,11 +357,11 @@ describe('ComposerAttachments image uploads', () => {
       })} />)
       // The stubbed ResizeObserver never measures, so the bubble mounts unplaced and hidden.
       const bubble = () => view.queryByRole('tooltip', { hidden: true })
-      const retry = view.getByRole('button', { name: '重试上传 failed.png' })
+      const retry = view.getByRole('button', { name: 'Retry uploading failed.png' })
       fireEvent.pointerEnter(retry)
       expect(bubble()).toBeNull()
       act(() => { vi.advanceTimersByTime(300) })
-      expect(bubble()?.textContent).toBe('上传失败，点击重试')
+      expect(bubble()?.textContent).toBe('Upload failed; click to retry')
       fireEvent.pointerLeave(retry)
       expect(bubble()).toBeNull()
 
@@ -381,9 +381,9 @@ describe('ComposerAttachments image uploads', () => {
       attachments: [attachment('pasted', ''), attachment('shown', '')],
       uploads: { pasted: { status: 'error', message: 'boom' } },
     })} />)
-    expect(view.getByRole('button', { name: '重试上传 待发送图片' })).toBeTruthy()
-    expect(view.getAllByRole('button', { name: '移除图片 待发送图片' })).toHaveLength(2)
-    expect(view.getByAltText('待发送图片')).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Retry uploading Pending images' })).toBeTruthy()
+    expect(view.getAllByRole('button', { name: 'Remove image Pending images' })).toHaveLength(2)
+    expect(view.getByAltText('Pending images')).toBeTruthy()
   })
 })
 
@@ -404,15 +404,15 @@ describe('ComposerAttachments file drafts', () => {
       onRemoveAttachment,
       onRetryFile,
     })} />)
-    const group = view.getByRole('group', { name: '待发送附件' })
-    expect(group.textContent).toContain('上传中…')
+    const group = view.getByRole('group', { name: 'Pending attachments' })
+    expect(group.textContent).toContain('Uploading…')
     expect(view.container.querySelector('[style="width: 25%;"]')).toBeTruthy()
     expect(group.textContent).toContain('ok.pdf')
     expect(group.textContent).toContain('PDF 3B')
-    expect(group.textContent).toContain('上传失败，点击重试')
-    fireEvent.click(view.getByRole('button', { name: '重试上传 bad.pdf' }))
+    expect(group.textContent).toContain('Upload failed; click to retry')
+    fireEvent.click(view.getByRole('button', { name: 'Retry uploading bad.pdf' }))
     expect(onRetryFile).toHaveBeenCalledWith('bad')
-    fireEvent.click(view.getByRole('button', { name: '移除文件 ok.pdf' }))
+    fireEvent.click(view.getByRole('button', { name: 'Remove file ok.pdf' }))
     expect(onRemoveAttachment).toHaveBeenCalledWith('ok')
   })
 
@@ -425,9 +425,9 @@ describe('ComposerAttachments file drafts', () => {
       onRetryFile,
       onRemoveAttachment,
     })} />)
-    expect(view.getByRole('group', { name: '待发送附件' }).textContent).toContain('上传中…')
-    const retry = view.getByRole('button', { name: '重试上传 bad.pdf' })
-    const remove = view.getByRole('button', { name: '移除文件 bad.pdf' })
+    expect(view.getByRole('group', { name: 'Pending attachments' }).textContent).toContain('Uploading…')
+    const retry = view.getByRole('button', { name: 'Retry uploading bad.pdf' })
+    const remove = view.getByRole('button', { name: 'Remove file bad.pdf' })
     expect(retry.contains(remove)).toBe(false)
     fireEvent.click(remove)
     expect(onRemoveAttachment).toHaveBeenCalledWith('bad')
@@ -446,8 +446,8 @@ describe('ComposerAttachments file drafts', () => {
         },
       },
     })} />)
-    const group = view.getByRole('group', { name: '待发送附件' })
-    expect(group.textContent).toContain('文件')
+    const group = view.getByRole('group', { name: 'Pending attachments' })
+    expect(group.textContent).toContain('File')
     expect(group.textContent).toContain('3B')
   })
 
@@ -469,10 +469,10 @@ it('accepts internal file tokens only inside the composer without the full-page 
   const file = new File([Uint8Array.of(1, 2)], 'original.pdf', { type: 'application/pdf' })
   const onAddFiles = vi.fn()
   const view = render(<div data-composer-card data-testid="composer"><ComposerAttachments {...props({ onAddFiles })}
-    readFileDrag={transfer => transfer.getData('application/x-dsh-file') === 'token' ? file : undefined} /></div>)
-  const data = new Map([['application/x-dsh-file', 'token']])
+    readFileDrag={transfer => transfer.getData('application/x-kmv-file') === 'token' ? file : undefined} /></div>)
+  const data = new Map([['application/x-kmv-file', 'token']])
   const transfer = {
-    types: ['application/x-dsh-file'], items: [], files: [],
+    types: ['application/x-kmv-file'], items: [], files: [],
     getData: (key: string) => data.get(key) ?? '',
   }
   fireEvent.dragEnter(document.body, { dataTransfer: transfer })
@@ -482,10 +482,10 @@ it('accepts internal file tokens only inside the composer without the full-page 
   const target = view.getByTestId('composer')
   fireEvent.dragEnter(target, { dataTransfer: transfer })
   fireEvent.dragOver(target, { dataTransfer: transfer })
-  expect(view.queryByText('文件或图片拖动到此处即可添加')).toBeNull()
+  expect(view.queryByText('Drag files or images here to add them')).toBeNull()
   fireEvent.drop(target, { dataTransfer: transfer })
   expect(onAddFiles).toHaveBeenCalledExactlyOnceWith([file], new Set())
-  data.set('application/x-dsh-file', 'foreign')
+  data.set('application/x-kmv-file', 'foreign')
   fireEvent.drop(target, { dataTransfer: transfer })
   expect(onAddFiles).toHaveBeenCalledOnce()
 })

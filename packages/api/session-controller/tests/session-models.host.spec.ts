@@ -3,28 +3,28 @@
  * without stale catalog injection, unavailable-model refusals, and the prompt-assembly
  * boundary for a running selection change.
  */
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { createInboxStub, createLiveSession, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { AgentModel, modelSelectionProjectionDefinition } from '@komova/kmv-agent'
+import { createInboxStub, createLiveSession, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 
 import { describe, expect, it, vi, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import AttachmentStore from '@komova/kmv-attachment'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@komova/kmv-llm'
 import type {
   GenerateOptions, LlmCallConfigAdapterDefaults, LlmModelInfo,
   LlmModelReasoningInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk,
   UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+} from '@komova/kmv-llm'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionId } from '@komova/kmv-session'
 import type { SessionPromptRequest, SessionRequestId } from '../src/types.ts'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { createSessionTestRemote } from './test-remote.ts'
 
 function request<P>(payload: P): P {
@@ -85,7 +85,7 @@ const REASONING: LlmModelReasoningInfo = {
   defaultEffort: brandString<ReasoningEffortId>('high'),
 }
 
-async function harness(logged?: {
+async function komova(logged?: {
   provider: string
   model: string
   reasoningEffort?: ReasoningEffortId
@@ -178,7 +178,7 @@ function currentSelection(ctx: Context, sessionId: SessionId) {
 
 describe('Web session model selection', () => {
   it('validates an ordered image batch before persisting any member', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     const validateImage = vi.fn((_input: { data: Uint8Array }) => Promise.resolve())
     const saveImage = vi.fn((input: { data: Uint8Array; mediaType: 'image/png'; name?: string }) => Promise.resolve({
       attachmentId: `att-${String(input.data[0])}`,
@@ -247,7 +247,7 @@ describe('Web session model selection', () => {
   })
 
   it('delivers an admitted image batch through steer with the same ordered content as queue', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     const attachments = {
       imageLimits: {
         maxImageBytes: 4,
@@ -298,7 +298,7 @@ describe('Web session model selection', () => {
   })
 
   it('allows a text-only selection while durable or pending images remain available for later models', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     registerTextOnly(ctx)
     const remote = await createSessionTestRemote(ctx, {
       defaultModelSelection: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }),
@@ -332,7 +332,7 @@ describe('Web session model selection', () => {
   })
 
   it('restores an unlisted logged selection without adding it to the catalog', async () => {
-    const { ctx, sessionId } = await harness({
+    const { ctx, sessionId } = await komova({
       provider: 'deepseek-official',
       model: 'private-preview',
       reasoningEffort: brandString<ReasoningEffortId>('max'),
@@ -349,7 +349,7 @@ describe('Web session model selection', () => {
   })
 
   it('rejects unlisted models and records validated selections for the next step', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     const remote = await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }), cwd: '/tmp' })
 
     expect(currentSelection(ctx, sessionId))
@@ -416,7 +416,7 @@ describe('Web session model selection', () => {
   })
 
   it('follows default changes until an explicit selection through the Web create entrypoint', async () => {
-    const { ctx, agent: template } = await harness()
+    const { ctx, agent: template } = await komova()
     onTestFinished(() => ctx.fiber.dispose())
     let stored = { provider: 'deepseek-official', model: 'deepseek-chat' }
     const remote = await createSessionTestRemote(ctx, {
@@ -455,7 +455,7 @@ describe('Web session model selection', () => {
   })
 
   it('keeps a session on its logged selection when the Agent default differs', async () => {
-    const { ctx, sessionId } = await harness({
+    const { ctx, sessionId } = await komova({
       provider: 'deepseek-official',
       model: 'deepseek-chat',
     })
@@ -472,7 +472,7 @@ describe('Web session model selection', () => {
   })
 
   it('does not reinterpret an adapter-owned reasoning default as an explicit Web selection', async () => {
-    const { ctx, agent } = await harness({
+    const { ctx, agent } = await komova({
       provider: 'deepseek-official',
       model: 'deepseek-chat',
       reasoningEffort: brandString<ReasoningEffortId>('high'),
@@ -489,7 +489,7 @@ describe('Web session model selection', () => {
   })
 
   it('accepts consecutive model switches while default persistence is blocked', async () => {
-    const { ctx, sessionId } = await harness()
+    const { ctx, sessionId } = await komova()
     const release = Promise.withResolvers<undefined>()
     const saves: Promise<void>[] = []
     const operations: Promise<unknown>[] = []
@@ -519,7 +519,7 @@ describe('Web session model selection', () => {
   })
 
   it('saves an accepted selection as the default and survives a storage failure', async () => {
-    const { ctx, sessionId } = await harness()
+    const { ctx, sessionId } = await komova()
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     onTestFinished(() => { warn.mockRestore() })
     const saved: unknown[] = []
@@ -561,7 +561,7 @@ describe('Web session model selection', () => {
   })
 
   it('admits saved selections without querying the advisory model catalog', async () => {
-    const { ctx, sessionId, agent } = await harness()
+    const { ctx, sessionId, agent } = await komova()
     const followup = vi.fn()
     Object.assign(agent, { followup })
     const remote = await createSessionTestRemote(ctx, {
@@ -582,7 +582,7 @@ describe('Web session model selection', () => {
   })
 
   it('leaves uncatalogued adapters usable by core callers but unavailable to GUI selection', async () => {
-    const { ctx, sessionId } = await harness()
+    const { ctx, sessionId } = await komova()
     ctx.llm.registerAdapter(['uncatalogued'], new class extends LlmAdapter {
       override async *stream(_options: GenerateOptions): AsyncIterable<StreamChunk> {}
     }())
@@ -599,7 +599,7 @@ describe('Web session model selection', () => {
   })
 
   it('admits an unavailable saved route for execution without rewriting the selection', async () => {
-    const { ctx, sessionId, agent } = await harness()
+    const { ctx, sessionId, agent } = await komova()
     const followup = vi.fn()
     Object.assign(agent, { followup })
     const remote = await createSessionTestRemote(ctx, {
@@ -623,7 +623,7 @@ describe('Web session model selection', () => {
   })
 
   it('admits a removed model without changing its saved selection', async () => {
-    const { ctx, sessionId, agent } = await harness({ provider: 'deepseek-official', model: 'removed-model' })
+    const { ctx, sessionId, agent } = await komova({ provider: 'deepseek-official', model: 'removed-model' })
     const remote = await createSessionTestRemote(ctx, {
       defaultModelSelection: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }), cwd: '/tmp',
     })
@@ -639,7 +639,7 @@ describe('Web session model selection', () => {
   })
 
   it('admits Markdown blockquote text without source metadata', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     const followup = vi.fn()
     Object.assign(agent, { followup })
     const remote = await createSessionTestRemote(ctx, {
@@ -666,7 +666,7 @@ describe('Web session model selection', () => {
   })
 
   it('serves a session and its catalog when the stored default names a route that is gone', async () => {
-    const { ctx, sessionId } = await harness()
+    const { ctx, sessionId } = await komova()
     await createSessionTestRemote(ctx, {
       // What a Models-page removal leaves behind: the settings document still
       // names the route the user last picked, and nothing serves it.
@@ -683,7 +683,7 @@ describe('Web session model selection', () => {
   })
 
   it('maps image admission failures and accepts image-capable selections', async () => {
-    const { ctx, agent, sessionId } = await harness()
+    const { ctx, agent, sessionId } = await komova()
     registerTextOnly(ctx)
     ctx.llm.registerAdapter(['image-capable'], new class extends CatalogAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -777,7 +777,7 @@ describe('Web session model selection', () => {
 })
 
 it.each([new Error('catalog disconnected'), 'catalog disconnected'])('reports catalog rejection as an unavailable selection: %s', async (failure) => {
-  const { ctx } = await harness()
+  const { ctx } = await komova()
   const { modelAvailable } = await import('../src/catalog.ts')
   const read = vi.spyOn(ctx.llm, 'listModels').mockRejectedValueOnce(failure)
   try {

@@ -1,20 +1,20 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { AgentHandle } from '@deepseek-ai/dsh-agent'
-import type { SessionAttachmentValue } from '@deepseek-ai/dsh-api-session-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
+import type { AgentHandle } from '@komova/kmv-agent'
+import type { SessionAttachmentValue } from '@komova/kmv-api-session-controller'
+import { brandString } from '@komova/kmv-brand'
+import { type ToolCallId, createUserMessage } from '@komova/kmv-llm'
+import type { GenerateOptions } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { Session } from '@komova/kmv-session'
+import type {} from '@komova/kmv-agent-preset-registry'
+import type {} from '@komova/kmv-system-prompt'
+import { projectToolSchema } from '@komova/kmv-tools'
 import {
   acknowledgeReloadConnectionLoss,
   assertFixtureInventory,
@@ -110,14 +110,14 @@ describe('minimal agent preset', () => {
       signal,
       callId: brandString<ToolCallId>('minimal-bash-state-setup'),
       name: 'bash',
-      arguments: { command: `cd ${JSON.stringify(stateDir)} && export DSH_MINIMAL_STATE=PERSISTED` },
+      arguments: { command: `cd ${JSON.stringify(stateDir)} && export KMV_MINIMAL_STATE=PERSISTED` },
       agent: agentHandle.agent,
     })
     const bash = await executeToolFixture(scaffold.ctx, {
       signal,
       callId: brandString<ToolCallId>('minimal-bash-state-read'),
       name: 'bash',
-      arguments: { command: 'printf \'%s:%s\n\' "$DSH_MINIMAL_STATE" "$PWD"' },
+      arguments: { command: 'printf \'%s:%s\n\' "$KMV_MINIMAL_STATE" "$PWD"' },
       agent: agentHandle.agent,
     })
     const text = (result: typeof bash): string => result.content

@@ -1,10 +1,10 @@
 /** Availability, voices, planning, segment synthesis, and the audition through the read-aloud Remote methods. */
-import { Context } from '@deepseek-ai/cordis'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import TextToSpeech, { SpeechSynthesisError } from '@deepseek-ai/dsh-text-to-speech'
-import type { SynthesisAvailability, SynthesisProvider, SynthesisProviderId } from '@deepseek-ai/dsh-text-to-speech/types'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import type { MessageId } from '@komova/kmv-llm/types'
+import type { SessionId } from '@komova/kmv-session/types'
+import TextToSpeech, { SpeechSynthesisError } from '@komova/kmv-text-to-speech'
+import type { SynthesisAvailability, SynthesisProvider, SynthesisProviderId } from '@komova/kmv-text-to-speech/types'
+import { remoteMethods } from '@komova/kmv-typert-protocol'
 import { afterEach, expect, it, vi } from 'vitest'
 import ReadAloudController from '../src/index.ts'
 import type { ReadAloudStatus } from '../src/types.ts'
@@ -233,7 +233,7 @@ it('speaks the Host\'s sample sentence in the requested voice and language', asy
   await frames(api.sample({ voice: 'low', language: 'de' }, never))
   await frames(api.sample({ voice: 'low', language: 'constructor' }, never))
   expect(spoken).toEqual([
-    '你好，这是语音朗读的试听。', 'こんにちは、読み上げの試聴です。', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
+    'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
   ])
   expect(voices).toEqual(['high', 'low', 'low', 'low'])
 })

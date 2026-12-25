@@ -9,30 +9,30 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { isDeepStrictEqual } from 'node:util'
 import type { PtcDispatchLog } from './runtime-types.ts'
-import { symbols, type Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { createUserMessage, HarnessError, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
-import { errorMessage } from '@deepseek-ai/dsh-error'
+import { symbols, type Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import { createUserMessage, KomovaError, resolveImageAttachmentAccess } from '@komova/kmv-llm'
+import { errorMessage } from '@komova/kmv-error'
 
-import type { ContentBlock, MessageId, ToolCallId, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { PtcImage, PtcInspectableValue } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcJsonValue, PtcOutput } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcBindingFunction, PtcRunResult, PtcRunSandbox, PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/dsh-exec-host'
-import { approveEscalation, ESCALATION_SCHEMA_FIELDS, validateEscalationArgs, WIDER_MODES } from '@deepseek-ai/dsh-sandbox'
-import type { EscalationHost, EscalationRequest, SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import { deepFreeze, snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { ContentBlock, MessageId, ToolCallId, ToolSchema } from '@komova/kmv-llm'
+import { PtcImage, PtcInspectableValue } from '@komova/kmv-ptc-runtime'
+import type { PtcJsonValue, PtcOutput } from '@komova/kmv-ptc-runtime'
+import type { PtcBindingFunction, PtcRunResult, PtcRunSandbox, PtcRuntime } from '@komova/kmv-ptc-runtime'
+import type {} from '@komova/kmv-exec-host'
+import { approveEscalation, ESCALATION_SCHEMA_FIELDS, validateEscalationArgs, WIDER_MODES } from '@komova/kmv-sandbox'
+import type { EscalationHost, EscalationRequest, SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import type {} from '@komova/kmv-user-approval'
+import type {} from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-sandbox-policy'
+import { deepFreeze, snapshotJsonValue, type JsonValue } from '@komova/kmv-util-values'
 import {
   defineTool, HostUnavailableError, parameterSchemaSpecToJsonSchema, RUN_CODE_NAME,
   TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError, type ToolExecutionToken, type ToolHostTarget,
-} from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
+} from '@komova/kmv-tools'
+import type { ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
+import { scopeTarget } from '@komova/kmv-scope'
 import { WorkspaceRootChanged, type PtcCalls } from './ptc-calls.ts'
 import { CodeRunFailedError, ToolCallLimitExceededError } from './errors.ts'
 import { substituteProgramImages } from './program-images.ts'
@@ -40,7 +40,7 @@ import type { Config } from './config.ts'
 import { projectBindingSchema } from './ts-types.ts'
 import type {
   ToolDefinition, ToolHostMode, ToolExecution, ToolExecutionFailure, ToolExecutionResult, ToolRunContext,
-} from '@deepseek-ai/dsh-tools'
+} from '@komova/kmv-tools'
 import type {} from './types.ts'
 
 /** The model-facing name of the PTC mode tool. */
@@ -96,7 +96,7 @@ export function requirePtcRuntime(ctx: Context): PtcRuntime {
  */
 export function requireRuntimeLanguage(runtime: PtcRuntime): PtcRuntime {
   if (runtime.language !== 'typescript') {
-    throw new ToolContextUnavailableError(`dsh-tools: unsupported PTC runtime language ${JSON.stringify(runtime.language)}; use a TypeScript provider (language: "typescript")`)
+    throw new ToolContextUnavailableError(`kmv-tools: unsupported PTC runtime language ${JSON.stringify(runtime.language)}; use a TypeScript provider (language: "typescript")`)
   }
   return runtime
 }
@@ -216,7 +216,7 @@ function renderRunOutput(
 async function resolveWorkingDirectory(ctx: Context, exec: ToolRunContext): Promise<string | undefined> {
   if (exec.agent === undefined) return undefined
   const directories = ctx.get('workingDirectory')
-  if (directories === undefined) throw new ToolContextUnavailableError('dsh-tools: run_code with an Agent requires workingDirectory')
+  if (directories === undefined) throw new ToolContextUnavailableError('kmv-tools: run_code with an Agent requires workingDirectory')
   return directories.ensure(exec.agent, exec.signal)
 }
 
@@ -299,7 +299,7 @@ export interface ProgramEntrySpec {
  */
 function resolveSandboxPolicy(ctx: Context, exec: ToolRunContext, includeParent: boolean): SandboxExecutionPolicy {
   const policy = ctx.get('sandboxPolicy')
-  if (policy === undefined) throw new ToolContextUnavailableError('dsh-tools: confined PTC runtime requires sandboxPolicy')
+  if (policy === undefined) throw new ToolContextUnavailableError('kmv-tools: confined PTC runtime requires sandboxPolicy')
   const request: { session?: Agent['session']; parent?: ToolExecutionToken } = {}
   if (exec.agent !== undefined) request.session = exec.agent.session
   if (includeParent && exec.parent !== undefined) request.parent = exec.parent.token
@@ -865,7 +865,7 @@ export function createRunCodeTransport(
           } catch (error) {
             // Runtimes reject only contract misuse; a rejection without its own code becomes CODE_RUN_FAILED.
             // The cancellation itself passes through for the registry to classify as ABORTED.
-            if (error instanceof HarnessError || isCancellation(error, callSignal)) throw error
+            if (error instanceof KomovaError || isCancellation(error, callSignal)) throw error
             throw new CodeRunFailedError(`code run failed: ${errorMessage(error)}`, 'CODE_RUN_FAILED', { cause: error })
           } finally {
             // Abort sub-dispatches and drain every in-flight dispatch before
@@ -887,11 +887,11 @@ export function createRunCodeTransport(
           if (result.error) {
             const limitError = runController.signal.reason instanceof ToolCallLimitExceededError
               ? runController.signal.reason : undefined
-            let failure: HarnessError
+            let failure: KomovaError
             if (result.error.kind === 'abort' && exec.signal.aborted && limitError === undefined) {
               const message = (runtime.retainsState ? `tool call aborted: ${result.error.message}` : 'tool call aborted')
                 + (result.outputTruncated ? '\nOutput was truncated.' : '')
-              failure = new HarnessError(message, TOOL_ABORTED)
+              failure = new KomovaError(message, TOOL_ABORTED)
               failure.name = 'AbortError'
             } else {
               const logsText = logs.length > 0 && !hasImages
@@ -1006,7 +1006,7 @@ export function createRunCodeTransport(
 /**
  * Resolve the bound exec host's display name and effective directory for the outer
  * escalation prompt and audit record, failing closed when `execHosts` is absent.
- * Deliberate local copy matching `tool-fs` and `tool-bash` to avoid cross-package churn in `@deepseek-ai/dsh-sandbox`.
+ * Deliberate local copy matching `tool-fs` and `tool-bash` to avoid cross-package churn in `@komova/kmv-sandbox`.
  * @param ctx - plugin context supplying the optional `execHosts` registry.
  * @param target - the exec host target bound to the current tool execution.
  * @param signal - aborts the host capability lookup when the call cancels.

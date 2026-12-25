@@ -2,16 +2,16 @@
  * Routes tools only to execution hosts allowed for the Session. Apply the same check to calls from PTC
  * programs even though the programs themselves run locally.
  * @see [Understand the implementation](../README.md#understand-the-implementation)
- * @module @deepseek-ai/dsh-exec-host-policy
+ * @module @komova/kmv-exec-host-policy
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-exec-host'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-exec-host'
+import type { ScopeKey } from '@komova/kmv-scope'
+import type {} from '@komova/kmv-session-projection'
+import { pluginRecordOf } from '@komova/kmv-session-store'
+import z from '@komova/schemastery'
 import { ExecHostAliases } from './aliases.ts'
 import { ExecHostToolRegistry, hostNotAllowed, type AllowedOf, type ExecHostStyle, type TargetIn } from './style.ts'
 import { ALLOWED_HOSTS_RECORD, ExecHostSelection, holdsMachine, LOCAL_ONLY, type AllowedHost } from './selection.ts'

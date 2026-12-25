@@ -1,5 +1,5 @@
 /**
- * libFuzzer harness for the frame-forwarding trust establishment text paths.
+ * libFuzzer komova for the frame-forwarding trust establishment text paths.
  *
  * It mutates the three parsers that run before any pixel or handle crosses a process boundary:
  *
@@ -10,7 +10,7 @@
  * - the receiver's stamping of `Channel::send` together with the producer's `parse_connection`, which must agree on
  *   every connection identifier the receiver can assign.
  *
- * Rejecting malformed input by throwing is the documented behaviour of `parse_endpoint`; the harness catches it. A
+ * Rejecting malformed input by throwing is the documented behaviour of `parse_endpoint`; Komova catches it. A
  * violated check aborts with the input in hex, and libFuzzer records it as a crash artifact.
  */
 #include <cstddef>
@@ -23,7 +23,7 @@
 
 #include "transport.cc"
 
-using namespace dsh_frame_forwarding;
+using namespace kmv_frame_forwarding;
 
 namespace {
 

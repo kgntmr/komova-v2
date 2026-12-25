@@ -1,0 +1,8 @@
+version: 1
+scenario: subagent-kmv-sdk-diagnostic
+profile: sdk
+composition: sdk-kmv-sdk-diagnostic
+recording: live
+header:
+  class: sdk-kmv-sdk-diagnostic
+  pin: true

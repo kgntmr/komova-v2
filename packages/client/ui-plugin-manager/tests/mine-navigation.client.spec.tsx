@@ -14,8 +14,8 @@ const groups = [{
   id: 'installed',
   label: 'Installed plugins',
   entries: [
-    { id: 'a', label: 'Alpha', packageName: 'dsh-alpha', enabled: true, hasUpdate: true },
-    { id: 'b', label: 'Beta', packageName: 'dsh-beta', enabled: false },
+    { id: 'a', label: 'Alpha', packageName: 'kmv-alpha', enabled: true, hasUpdate: true },
+    { id: 'b', label: 'Beta', packageName: 'kmv-beta', enabled: false },
   ],
 }]
 
@@ -54,7 +54,7 @@ describe('Mine navigation', () => {
     expect(list.getAttribute('aria-busy')).toBe('false')
     expect(screen.queryByRole('status', { name: en.loading })).toBeNull()
     expect(screen.getByRole('img', { name: en.statusUpdateAvailable })).toBeTruthy()
-    expect(document.querySelector('[data-plugin-package="dsh-beta"]')?.getAttribute('data-enabled')).toBe('false')
+    expect(document.querySelector('[data-plugin-package="kmv-beta"]')?.getAttribute('data-enabled')).toBe('false')
     view.rerender(<MyPluginsWorkspace {...props} groups={[]} loading={false} />)
     expect(screen.getByRole('navigation')).toBe(list)
   })
@@ -356,13 +356,13 @@ describe('Mine name search', () => {
     id: 'installed',
     label: 'Installed',
     entries: [
-      { id: 'qq', label: 'QQ 机器人', packageName: '@tencent-connect/dsh-qqbot', enabled: false },
-      { id: 'board', label: '会话看板', packageName: 'dsh-session-board', enabled: true },
+      { id: 'qq', label: 'QQ Bots', packageName: '@tencent-connect/kmv-qqbot', enabled: false },
+      { id: 'board', label: '会话看板', packageName: 'kmv-session-board', enabled: true },
     ],
   }, {
     id: 'builtin',
     label: 'Built-in settings',
-    entries: [{ id: 'subagent', label: '子智能体', itemId: 'subagent' }],
+    entries: [{ id: 'subagent', label: 'Subagent', itemId: 'subagent' }],
   }]
   const search = () => screen.getByRole('searchbox', { name: t('mineSearchNames') })
   const enter = (value: string) => { fireEvent.change(search(), { target: { value } }) }
@@ -371,19 +371,19 @@ describe('Mine name search', () => {
     const onSelect = vi.fn()
     render(<MyPluginsWorkspace groups={namedGroups} selected="board" onSelect={onSelect} t={t} compact={false} hidden={false} loading={false} />)
     enter('qq')
-    expect(screen.getByRole('button', { name: 'QQ 机器人' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'QQ Bots' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: '会话看板' })).toBeNull()
-    enter(' @TENCENT-CONNECT/DSH-QQBOT ')
-    expect(screen.getByRole('button', { name: 'QQ 机器人' })).toBeTruthy()
-    enter('qq 机器人')
-    expect(screen.getByRole('button', { name: 'QQ 机器人' })).toBeTruthy()
+    enter(' @TENCENT-CONNECT/KMV-QQBOT ')
+    expect(screen.getByRole('button', { name: 'QQ Bots' })).toBeTruthy()
+    enter('qq Bots')
+    expect(screen.getByRole('button', { name: 'QQ Bots' })).toBeTruthy()
     for (const value of ['Built-in settings', 'nonexistent']) {
       enter(value)
-      expect(screen.queryByRole('button', { name: 'QQ 机器人' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'QQ Bots' })).toBeNull()
       expect(screen.getByRole('status').textContent).toBe(t('mineSearchEmpty'))
     }
-    enter('子智能体')
-    expect(screen.getByRole('button', { name: '子智能体' })).toBeTruthy()
+    enter('Subagent')
+    expect(screen.getByRole('button', { name: 'Subagent' })).toBeTruthy()
     expect(document.querySelector('[data-plugin-item="subagent"]')).not.toBeNull()
     enter('')
     expect(screen.getByRole('button', { name: '会话看板' }).getAttribute('aria-current')).toBe('page')
@@ -432,7 +432,7 @@ describe('Mine name search', () => {
       label: 'Built-in',
       entries: [
         { id: 'web', label: 'Recherche et récupération web', itemId: 'web-search' },
-        { id: 'compact', label: 'Compact summary', packageName: '@deepseek-ai/dsh-compact', searchTitles: ['上下文压缩'] },
+        { id: 'compact', label: 'Compact summary', packageName: '@komova/kmv-compact', searchTitles: ['ContextCompact'] },
       ],
     }]
     render(
@@ -452,7 +452,7 @@ describe('Mine name search', () => {
     enter('cpt')
     expect(screen.getByRole('button', { name: 'Compact summary' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Recherche et récupération web' })).toBeNull()
-    enter('上下文压缩')
+    enter('ContextCompact')
     expect(screen.getByRole('button', { name: 'Compact summary' })).toBeTruthy()
   })
 

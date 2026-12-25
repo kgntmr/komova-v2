@@ -1,7 +1,7 @@
-import { Context, Service } from '@deepseek-ai/cordis'
-import ForgeService from '@deepseek-ai/dsh-experimental-forge'
-import type { ChangeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
-import type { ForgeCommandRule } from '@deepseek-ai/dsh-experimental-forge-session'
+import { Context, Service } from '@komova/cordis'
+import ForgeService from '@komova/kmv-experimental-forge'
+import type { ChangeRequestKey } from '@komova/kmv-experimental-forge'
+import type { ForgeCommandRule } from '@komova/kmv-experimental-forge-session'
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -158,9 +158,9 @@ describe('forge-github plugin', () => {
 
   it('reports tool-missing on every platform when no file has the name of a bare ghCommand', async () => {
     const context = await forge()
-    await context.plugin(ForgeGitHub, { ghCommand: 'dsh-forge-github-spec-absent-gh' })
+    await context.plugin(ForgeGitHub, { ghCommand: 'kmv-forge-github-spec-absent-gh' })
     const signal = new AbortController().signal
-    const missing = 'gh was not found: dsh-forge-github-spec-absent-gh'
+    const missing = 'gh was not found: kmv-forge-github-spec-absent-gh'
 
     await expect(context.forge.readiness({ forge: 'github', host: 'github.com' }, signal))
       .resolves.toEqual({ state: 'tool-missing', message: missing, signIn: null })

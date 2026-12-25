@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
+import { SessionFormatUnsupportedMigrationError } from '@komova/kmv-session-format'
 import {
   assertReleasedArtifactRelationships,
 } from '../src/index.ts'
@@ -265,7 +265,7 @@ describe('released v1 whole-artifact relationships', () => {
             type: 'tool-result', toolCallId: 'a', isError: true,
             content: [{
               type: 'text',
-              text: 'The tool call was interrupted before the Harness recorded it as started. Retry it if it is still needed.',
+              text: 'The tool call was interrupted before Komova recorded it as started. Retry it if it is still needed.',
             }],
           }],
           source: { kind: 'tool', callId: 'a' },

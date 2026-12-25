@@ -1,11 +1,11 @@
 /** Token's live browser logins, their directory bindings and accepted connections. */
 import { Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type { ConnectionTrustRequest, PeerScope } from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId, DeviceLogin } from '@deepseek-ai/dsh-device-hub/types'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { FiberState, type Context } from '@komova/cordis'
+import type { ConnectionTrustRequest, PeerScope } from '@komova/kmv-client-connection'
+import type {} from '@komova/kmv-device-hub'
+import type { DeviceId, DeviceLogin } from '@komova/kmv-device-hub/types'
+import { KomovaError } from '@komova/kmv-error'
 import type { BrowserSessionCredential } from './browser-auth.ts'
 
 interface Login {
@@ -246,7 +246,7 @@ export class TokenLoginPeers {
       force = setTimeout(() => {
         for (const socket of login.upgrades.keys()) socket.destroy()
         deadline = setTimeout(() => {
-          reject(new HarnessError('Token could not confirm browser transport shutdown.', 'TOKEN_LOGIN_CLOSE_FAILED'))
+          reject(new KomovaError('Token could not confirm browser transport shutdown.', 'TOKEN_LOGIN_CLOSE_FAILED'))
         }, this.closeTimeoutMs)
       }, this.closeTimeoutMs)
     })

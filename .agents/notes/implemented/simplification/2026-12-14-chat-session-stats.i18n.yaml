@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-12-14-chat-session-stats.md
 /agent-note-read-chat-activity-from-whole-session-statistics:
-  en: dd2994cf4141a44e
-  zh: 0f21a8386cbe715f
+  en: a6242f1356583b06
+  zh: 0f62eb65e7ac07e2
 /agent-note-read-chat-activity-from-whole-session-statistics/problem:
   en: b8a59716996b19ba
   zh: fe3822a1eda38947
 /agent-note-read-chat-activity-from-whole-session-statistics/decision:
-  en: ddd5db6a37c27454
-  zh: e19ac68542147f63
+  en: 8011fc5c1cae4347
+  zh: 7c5f489ef939aef2
 /agent-note-read-chat-activity-from-whole-session-statistics/alternatives-considered:
   en: 46f65badbb373ab6
   zh: ad0d8d73600b86b9
 /agent-note-read-chat-activity-from-whole-session-statistics/consequences:
-  en: 216cb61d9873467d
-  zh: d98b4a5c6c2646dc
+  en: 8059e7a7dcfc8aac
+  zh: 577089e66fdd14ea
 /agent-note-read-chat-activity-from-whole-session-statistics/verification:
   en: 75c283b7e50b9a11
   zh: fcfd477f8f067c86

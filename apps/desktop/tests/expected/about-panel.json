@@ -1,37 +1,37 @@
 {
   "darwin:en-US": {
     "menu": [
-      { "label": "About DeepSeek Harness", "role": "about" },
+      { "label": "About Komova", "role": "about" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
       "iconPath": "<app icon>"
     }
   },
-  "darwin:zh-CN": {
+  "darwin:en": {
     "menu": [
-      { "label": "关于 DeepSeek Harness", "role": "about" },
+      { "label": "About Komova", "role": "about" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
       "iconPath": "<app icon>"
     }
   },
-  "win32:zh-CN": {
+  "win32:en": {
     "menu": [
-      { "label": "关于 DeepSeek Harness" },
+      { "label": "About Komova" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -40,24 +40,24 @@
   },
   "win32:en-US": {
     "menu": [
-      { "label": "About DeepSeek Harness" },
+      { "label": "About Komova" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
       "iconPath": "<app icon>"
     }
   },
-  "linux:zh-CN": {
+  "linux:en": {
     "menu": [
-      { "label": "关于 DeepSeek Harness" },
+      { "label": "About Komova" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",
@@ -66,11 +66,11 @@
   },
   "linux:en-US": {
     "menu": [
-      { "label": "About DeepSeek Harness" },
+      { "label": "About Komova" },
       { "type": "separator" }
     ],
     "options": {
-      "applicationName": "DeepSeek Harness",
+      "applicationName": "Komova",
       "applicationVersion": "1.0.0",
       "version": "",
       "copyright": "",

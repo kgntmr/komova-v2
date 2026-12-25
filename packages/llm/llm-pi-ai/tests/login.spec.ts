@@ -2,17 +2,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AuthorizationService from '@deepseek-ai/dsh-authorization'
-import type { AuthorizationInteraction, AuthorizationNotice, AuthorizationPrompt } from '@deepseek-ai/dsh-authorization'
-import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
-import type { CredentialKey } from '@deepseek-ai/dsh-credentials'
+import { Context } from '@komova/cordis'
+import AuthorizationService from '@komova/kmv-authorization'
+import type { AuthorizationInteraction, AuthorizationNotice, AuthorizationPrompt } from '@komova/kmv-authorization'
+import LocalCredentialProvider from '@komova/kmv-credentials-local'
+import type { CredentialKey } from '@komova/kmv-credentials'
 import type { AuthEvent, AuthInteraction, AuthPrompt, AuthType, Credential } from '@earendil-works/pi-ai'
 
 const login = vi.hoisted(() => vi.fn())
 
 // The whole of what this module does with pi-ai is run one provider's login
-// against a collection built with the harness store, so the collection is the
+// against a collection built with Komova store, so the collection is the
 // boundary worth observing; a real login would open a browser.
 vi.mock('../src/models.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/models.ts')>(),
@@ -27,8 +27,8 @@ const CODEX = recordKeyFor('openai-codex')
 const dirs: string[] = []
 
 /** A context with the record store, the seam, and every pi-ai login flow. */
-async function harness(): Promise<Context> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-pi-login-'))
+async function komova(): Promise<Context> {
+  const dir = await mkdtemp(join(tmpdir(), 'kmv-pi-login-'))
   dirs.push(dir)
   const ctx = new Context()
   await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
@@ -83,7 +83,7 @@ afterEach(async () => {
 
 describe('pi-ai login flows', () => {
   it('offers one flow per installed provider, with the methods that provider ships', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const offered = ctx.authorization.list()
 
     // The OAuth-only provider is exactly the case this exists for: nothing
@@ -98,14 +98,14 @@ describe('pi-ai login flows', () => {
     expect(offered.find(entry => entry.key === recordKeyFor('deepseek'))?.methods.map(one => one.id))
       .toEqual(['api-key'])
     // pi-ai ships Sign in with ChatGPT for `openai`, which needs an
-    // installation ID the harness does not supply; only the key login is offered.
+    // installation ID Komova does not supply; only the key login is offered.
     expect(catalogProvider('openai')?.auth.oauth?.loginLabel).toBe('Sign in with ChatGPT')
     expect(offered.find(entry => entry.key === recordKeyFor('openai'))?.methods.map(one => one.id))
       .toEqual(['api-key'])
   })
 
   it('runs the pi-ai auth type the chosen method names', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     await attempt(ctx, () => Promise.resolve())
     expect(login).toHaveBeenLastCalledWith('openai-codex', 'oauth', expect.anything())
@@ -115,7 +115,7 @@ describe('pi-ai login flows', () => {
   })
 
   it('commits what the login produced, where the adapter reads it back', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
 
     await attempt(ctx, () => Promise.resolve())
 
@@ -126,7 +126,7 @@ describe('pi-ai login flows', () => {
   })
 
   it('restates every pi-ai login event in the neutral vocabulary', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const events: AuthEvent[] = [
       { type: 'info', message: 'Read this first', links: [{ url: 'https://help.example' }] },
       { type: 'info', message: 'Nothing to open' },
@@ -160,7 +160,7 @@ describe('pi-ai login flows', () => {
   })
 
   it('restates every pi-ai prompt, carrying the per-prompt withdrawal signal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const withdraw = new AbortController()
     const prompts: AuthPrompt[] = [
       { type: 'text', message: 'Your workspace', placeholder: 'acme' },
@@ -185,7 +185,7 @@ describe('pi-ai login flows', () => {
   })
 
   it('hands the flow the attempt-wide cancellation signal', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let seen: AbortSignal | undefined
     const controller = new AbortController()
     login.mockImplementation((_id: string, _type: AuthType, interaction: AuthInteraction) => {

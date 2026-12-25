@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/practice/llm-adapter.md
 /llm-adapters:
-  en: 3ed9fd352e2c3edd
-  zh: f575c12bb4409a7f
+  en: a8229d250e5bbd71
+  zh: 37314260cd942157
 /llm-adapters/overview:
-  en: 613076de2e5c7c2d
-  zh: 9df5bf6bca93267f
+  en: d130103b506a4259
+  zh: 12da7de7bd15e65e
 /llm-adapters/minimal-implementation:
   en: 2eeb1c65c2b1e67b
   zh: 0dbee75ec52aa2d5
@@ -18,8 +18,8 @@
   en: c0138e6ba95197fa
   zh: fc1e2b8047e08d2a
 /llm-adapters/generateoptions:
-  en: 5bdb364bd44239c4
-  zh: ca0f2854069aa134
+  en: c6dde0e847cfb2e4
+  zh: 63dc1f4f9ac7daf1
 /llm-adapters/register-an-adapter:
   en: 8e0ac8990c049f29
   zh: f8c3de63ee4d6757
@@ -27,8 +27,8 @@
   en: 76f1d7b28c31b2fe
   zh: 5f7667c3d8d5ff8e
 /llm-adapters/reference-implementations:
-  en: e05d4b0a901e8ef0
-  zh: 9516cebb3e5c3692
+  en: 77b108bd43b8529a
+  zh: 65934a6ec714f958
 /llm-adapters/error-handling:
   en: 08670c0bc7b8f494
   zh: 37312af73d0acf91

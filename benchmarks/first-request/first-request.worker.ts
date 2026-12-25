@@ -1,9 +1,9 @@
-/** Prompt-to-first-model-request latency of new conversations through the built dsh sdk profile. */
+/** Prompt-to-first-model-request latency of new conversations through the built kmv sdk profile. */
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { Komova } from '@komova/kmv-sdk-client'
 import { assertBuiltBenchmarkRuntime } from '../support/built-worker.ts'
 import { CONVERSATIONS, WORKER_DEADLINE_MS } from './first-request.constants.ts'
 
@@ -28,15 +28,15 @@ async function run(root: string): Promise<FirstRequestReport> {
     '    - id: benchmark-model', '      name: ' + JSON.stringify(join(import.meta.dirname, 'request-clock.js')),
     '',
   ].join('\n'))
-  const harness = new DeepSeekHarness({
-    dshBin: join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js'),
-    profile: 'sdk', dshHome: home, processCwd: cwd, cwd,
+  const komova = new Komova({
+    kmvBin: join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js'),
+    profile: 'sdk', kmvHome: home, processCwd: cwd, cwd,
     provider: 'bench', model: 'bench', patches: [patch],
-    env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, DSH_AGENTS_HOME: join(home, 'agents') },
+    env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, KMV_AGENTS_HOME: join(home, 'agents') },
     initializeTimeoutMs: 30_000, requestTimeoutMs: 30_000,
   })
   let closing: Promise<void> | undefined
-  const close = (): Promise<void> => closing ??= harness.close()
+  const close = (): Promise<void> => closing ??= komova.close()
   let expired = false
   const deadline = setTimeout(() => {
     expired = true
@@ -44,12 +44,12 @@ async function run(root: string): Promise<FirstRequestReport> {
     void close().catch(() => undefined)
   }, WORKER_DEADLINE_MS)
   try {
-    await harness.start()
+    await komova.start()
     const promptToRequestMs: number[] = []
     for (let conversation = 0; conversation < CONVERSATIONS; conversation++) {
       const submitted = now()
       // Without a session id, each run opens a new conversation.
-      const result = await harness.run('Synthetic prompt ' + String(conversation))
+      const result = await komova.run('Synthetic prompt ' + String(conversation))
       // A turn that fails before its first message resolves normally with an empty reply; `Number('')` is 0.
       const arrived = result.finalResponse.trim() === '' ? Number.NaN : Number(result.finalResponse)
       if (!Number.isFinite(arrived)) throw new Error('the conversation did not reach the benchmark model: ' + JSON.stringify(result.finalResponse))
@@ -65,7 +65,7 @@ async function run(root: string): Promise<FirstRequestReport> {
   }
 }
 
-assertBuiltBenchmarkRuntime(import.meta.url, { '@deepseek-ai/dsh-sdk-client': import.meta.resolve('@deepseek-ai/dsh-sdk-client') })
+assertBuiltBenchmarkRuntime(import.meta.url, { '@komova/kmv-sdk-client': import.meta.resolve('@komova/kmv-sdk-client') })
 const [root] = process.argv.slice(2)
 if (root === undefined) throw new Error('usage: first-request.worker.js <root>')
 process.stdout.write(JSON.stringify(await run(root)) + '\n')

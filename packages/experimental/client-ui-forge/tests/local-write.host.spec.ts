@@ -2,16 +2,16 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import { SandboxUnavailableError } from '@komova/kmv-sandbox'
+import { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
 import { GitFailed } from '../src/git.ts'
 import { localDiff } from '../src/local-diff.ts'
 import type { DiffConfig } from '../src/local-diff.ts'
 import { LocalChangesStale, LocalPathReplaced, localWrite } from '../src/local-write.ts'
 import { FileLayers } from '../src/layers.ts'
 import type { ForgeLocalWrite, ForgeLocalWriteFile, ForgeLocalWriteResult } from '../src/types.ts'
-import { git, gitContext, plainSession, rejectionOf, repository, sandboxRecord, scratch } from './harness.ts'
+import { git, gitContext, plainSession, rejectionOf, repository, sandboxRecord, scratch } from './komova.ts'
 
 const LAYERS = new FileLayers([], [])
 
@@ -29,7 +29,7 @@ afterEach(async () => {
 
 /** A repository whose one commit holds `tracked.txt`, with the context and Session that write it. */
 async function setup(prepare: (root: string) => Promise<string> = repository, real = false) {
-  const { path: root, remove } = await scratch('dsh-forge-write-')
+  const { path: root, remove } = await scratch('kmv-forge-write-')
   cleanups.push(remove)
   const repo = await prepare(root)
   const record = sandboxRecord()
@@ -49,7 +49,7 @@ async function setup(prepare: (root: string) => Promise<string> = repository, re
   }
   const write = (request: ForgeLocalWrite): Promise<ForgeLocalWriteResult> =>
     localWrite(ctx, config, session, repo, request, LAYERS, signal)
-  /** `git status --short` lines, in Git's order; the branch line keeps the harness from trimming the first entry's column. */
+  /** `git status --short` lines, in Git's order; the branch line keeps Komova from trimming the first entry's column. */
   const status = async (): Promise<string[]> => (await git(repo, '-c', 'core.quotePath=false', 'status', '--short', '--branch')).split('\n').slice(1)
   return { root, repo, ctx, record, session, config, seen, write, status }
 }

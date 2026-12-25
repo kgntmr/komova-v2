@@ -1,11 +1,11 @@
 /** Current-generation benchmark seeds retain the system head across continuation. */
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createSystemMessage } from '@deepseek-ai/dsh-llm'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import { createSystemMessage } from '@komova/kmv-llm'
+import { parseSessionLog } from '@komova/kmv-llm-replay'
+import { brandString } from '@komova/kmv-brand'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
 import { syntheticHistory as browserHistory } from '../long-session-browser/synthetic-history.ts'
 import { syntheticHistory } from './workload.ts'
 

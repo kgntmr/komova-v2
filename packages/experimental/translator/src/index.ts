@@ -1,20 +1,20 @@
 /** Anonymous or auxiliary-model translation with durable Session results. */
-import { Context, Service } from '@deepseek-ai/cordis'
-import { AuxiliaryModel, type AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@komova/cordis'
+import { AuxiliaryModel, type AuxiliarySlot } from '@komova/kmv-auxiliary-model'
+import z from '@komova/schemastery'
 import type { TranslationProvider, TranslationRequest, TranslationSpec } from './types.ts'
 import { TranslationError } from './error.ts'
 import { anonymousRecipe, translateText } from './provider.ts'
 import { TranslationStorage } from './storage.ts'
 import { addAbortListener } from 'node:events'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { assertNever } from '@komova/kmv-util-values'
 import { translateWithAuxiliaryModel } from './llm.ts'
 import type { TranslationIdentity } from './types.ts'
 
 export type * from './types.ts'
 export { TranslationError } from './error.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Experimental text translator with optional durable Session reuse. */
     translator: Translator
@@ -65,7 +65,7 @@ export default class Translator extends Service {
         ...standard,
         validate(value: unknown) {
           if (typeof value === 'object' && value !== null && 'provider' in value
-            && (value.provider === 'deepseek-account' || value.provider === 'deepseek-official')) {
+            && (value.provider === 'komova-account' || value.provider === 'deepseek-official')) {
             return { issues: [{
               path: ['provider'],
               message: 'Set provider to llm. In the auxiliary-model-translation entry, '
@@ -106,7 +106,7 @@ export default class Translator extends Service {
     this.storage = new TranslationStorage(ctx)
     this.slot = AuxiliaryModel.bindSlot(ctx, {
       id: 'translation', defaultModel: 'auxiliary', defaultEffort: 'lowest',
-      label: { en: 'Translation', zh: '翻译', ja: '翻訳', es: 'Traducción', fr: 'Traduction', de: 'Übersetzung', ru: 'Перевод', pt: 'Tradução' },
+      label: { en: 'Translation', ja: '翻訳', es: 'Traducción', fr: 'Traduction', de: 'Übersetzung', ru: 'Перевод', pt: 'Tradução' },
     })
     ctx.effect(() => async () => {
       this.lifetime.abort(new Error('Translator service disposed'))

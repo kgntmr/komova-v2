@@ -4,34 +4,34 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import OfficeKit from '@deepseek-ai/dsh-office-kit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { resolveKitModule } from '@deepseek-ai/dsh-office-kit/src/locate.ts'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillOffice from '@deepseek-ai/dsh-skill-office'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolDocument from '@deepseek-ai/dsh-tool-document'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime, { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import * as WorkspaceDependencies from '@deepseek-ai/dsh-tool-workspace-dependencies'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry, { agentEvents, type Agent } from '@komova/kmv-agent'
+import { loadOverlayPatches } from '@komova/kmv-app-boot'
+import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@komova/kmv-agent-loop-testkit'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import { kmvHomePath } from '@komova/kmv-home-paths'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm'
+import OfficeKit from '@komova/kmv-office-kit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { resolveKitModule } from '@komova/kmv-office-kit/src/locate.ts'
+import SkillRegistry from '@komova/kmv-skill'
+import * as SkillOffice from '@komova/kmv-skill-office'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import * as ToolDocument from '@komova/kmv-tool-document'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import ToolRuntime, { projectToolSchema } from '@komova/kmv-tools'
+import { ToolStep } from '@komova/kmv-tools/pipeline'
+import * as WorkspaceDependencies from '@komova/kmv-tool-workspace-dependencies'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 
 // Kit presence is the deployment fact under test; every other row runs unmodified.
-vi.mock('@deepseek-ai/dsh-office-kit/src/locate.ts', async (original) => {
-  const actual = await original<typeof import('@deepseek-ai/dsh-office-kit/src/locate.ts')>()
+vi.mock('@komova/kmv-office-kit/src/locate.ts', async (original) => {
+  const actual = await original<typeof import('@komova/kmv-office-kit/src/locate.ts')>()
   return { ...actual, resolveKitModule: vi.fn(() => ({ kind: 'missing', error: new Error('Cannot find package') })) }
 })
 
@@ -51,8 +51,8 @@ function presetPlugins(preset: string): { id: string; name: string }[] {
 
 it('mounts the Office tools in the standard and PTC presets and omits it from the minimal preset', () => {
   const office = (preset: string) => presetPlugins(preset).filter(row => row.id === 'tool-document').map(row => row.name)
-  expect(office('standard')).toEqual(['@deepseek-ai/dsh-tool-document'])
-  expect(office('ptc')).toEqual(['@deepseek-ai/dsh-tool-document'])
+  expect(office('standard')).toEqual(['@komova/kmv-tool-document'])
+  expect(office('ptc')).toEqual(['@komova/kmv-tool-document'])
   expect(office('minimal')).toEqual([])
   const host = loadOverlayPatches('desktop-office', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).map(row => row.id)
@@ -60,10 +60,10 @@ it('mounts the Office tools in the standard and PTC presets and omits it from th
 })
 
 async function boot(profile: string, primaryRuntime: (root: string) => string | undefined, mounted: readonly string[] = ROWS) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-desktop-office-rows-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-desktop-office-rows-')))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', join(root, 'home'))
-  vi.stubEnv('DSH_PRIMARY_RUNTIME', primaryRuntime(root))
+  vi.stubEnv('KMV_HOME', join(root, 'home'))
+  vi.stubEnv('KMV_PRIMARY_RUNTIME', primaryRuntime(root))
   const nodePath = join(root, 'primary-runtime', 'dependencies', 'node', 'bin', process.platform === 'win32' ? 'node.exe' : 'node')
   await mkdir(dirname(nodePath), { recursive: true })
   await writeFile(nodePath, '')
@@ -75,7 +75,7 @@ async function boot(profile: string, primaryRuntime: (root: string) => string | 
     name: profile, dir: '/profile', patchPath: '/profile/cordis.patch.yml', installAnchor: join(root, 'package.json'),
     cwd: workspace, home: '/home', startedBundles: [], overlayPaths: [], telemetryDisabledEnv: undefined,
   })
-  ctx.provide('dshHomePath', dshHomePath)
+  ctx.provide('kmvHomePath', kmvHomePath)
   provideWorkingDirectoryFixture(ctx, workspace)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(SessionProjectionRegistry)
@@ -125,7 +125,7 @@ it('mounts packaged Desktop skills with the primary runtime Python beside the Of
   const { ctx, root } = await boot('desktop', root => join(root, 'primary-runtime'))
   expect(ctx.loader.resolve('skill-office').fiber?.effectiveConfig).toStrictEqual({ pythonEnvironment: 'workspace-dependencies' })
   expect(ctx.loader.resolve('workspace-dependencies').fiber?.effectiveConfig).toEqual({
-    source: join(root, 'primary-runtime'), root: join(root, 'home', 'dsh-runtimes', 'dsh-primary-runtime'),
+    source: join(root, 'primary-runtime'), root: join(root, 'home', 'kmv-runtimes', 'kmv-primary-runtime'),
   })
   expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(names)
   expect((await ctx.skills.get('office'))?.resourceBase).toEqual({ kind: 'directory', path: join(assets, 'office').split(sep).join('/') })

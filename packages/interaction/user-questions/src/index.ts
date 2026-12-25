@@ -1,28 +1,28 @@
 /**
  * Service Definition for the user-questions capability seam (`ctx.userQuestions`): a UI-backed service for
  * pausing an agent tool call until the human answers a question. The model-
- * facing tool lives in `@deepseek-ai/dsh-tool-ask-user`; UI packages compose
+ * facing tool lives in `@komova/kmv-tool-ask-user`; UI packages compose
  * answerers on the Agent-scoped Cordis waterfall.
  *
- * @module @deepseek-ai/dsh-user-questions
+ * @module @komova/kmv-user-questions
  */
 
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { emitAgentEvent, type Agent, type AgentPauseId } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, HarnessError, type MessageId, type ToolCallId, type UserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@komova/cordis'
+import { emitAgentEvent, type Agent, type AgentPauseId } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, KomovaError, type MessageId, type ToolCallId, type UserMessage } from '@komova/kmv-llm'
+import type { Session } from '@komova/kmv-session'
+import { scopeTarget } from '@komova/kmv-scope'
+import { Remote, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
+import z from '@komova/schemastery'
 import { userQuestionProjectionDefinition, type UserQuestionProjectionState } from './projection.ts'
 import { QuestionDeadline } from './question-deadline.ts'
 import { TimedQuestionWait } from './timed-wait.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     userQuestions: UserQuestionService
   }
@@ -54,7 +54,7 @@ export type AskUserQuestionRequest = Omit<AskUserQuestionRequestEvent, 'wait' | 
 export type TimedUserQuestionResult = AskUserQuestionAnswer | { pending: true; callId: ToolCallId }
 
 /** Stable error taxonomy for user-questions failures. */
-export class UserQuestionError extends HarnessError {
+export class UserQuestionError extends KomovaError {
   constructor(message: string, code: string, options?: ErrorOptions) {
     super(message, code, options)
     this.name = 'UserQuestionError'
@@ -359,7 +359,7 @@ export class UserQuestionService extends TypertRemoteService {
    *   is not the registry's exact live instance, `DELEGATED_CALLER` when
    *   that live agent has subagent origin, or `PROVIDER_ERROR`, keeping the
    *   original message, when an answerer fails with a value that is not a
-   *   `HarnessError`; a coded `HarnessError` from an answerer keeps its `name`
+   *   `KomovaError`; a coded `KomovaError` from an answerer keeps its `name`
    *   and `code`.
    */
   async ask(request: AskUserQuestionRequest): Promise<AskUserQuestionAnswer> {
@@ -490,7 +490,7 @@ export class UserQuestionService extends TypertRemoteService {
       if (request.signal?.aborted) {
         throw abortedQuestion(error)
       }
-      if (restored instanceof HarnessError) throw restored
+      if (restored instanceof KomovaError) throw restored
       const message = error instanceof Error ? error.message : 'the user-questions answerer failed before the user answered'
       throw new UserQuestionError(message, 'PROVIDER_ERROR', { cause: error })
     }

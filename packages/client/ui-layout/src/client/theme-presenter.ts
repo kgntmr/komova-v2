@@ -3,7 +3,7 @@
  * attributes, styles and metadata installed by this presenter.
  * @see [Theme presentation](../../README.md#theme-presentation)
  */
-import type { FontRole, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { FontRole, ThemeSnapshot } from '@komova/kmv-client-ui-theme/client'
 
 /** Body attribute selecting the dark base palette in the token stylesheets. */
 export const DARK_ATTRIBUTE = 'data-ds-dark-theme'
@@ -20,20 +20,20 @@ export const DARK_ATTRIBUTE = 'data-ds-dark-theme'
 export const THEME_SOURCE_ATTRIBUTE = 'data-ds-theme-source'
 
 /** Body variable carrying the user's content font size in px. */
-export const CONTENT_FONT_SIZE_VARIABLE = '--dsh-content-font-size'
+export const CONTENT_FONT_SIZE_VARIABLE = '--kmv-content-font-size'
 
 /** Body variables carrying the user's font sizes in px by role. */
 const FONT_SIZE_VARIABLES = {
   text: CONTENT_FONT_SIZE_VARIABLE,
-  code: '--dsh-code-font-size',
-  terminal: '--dsh-terminal-font-size',
+  code: '--kmv-code-font-size',
+  terminal: '--kmv-terminal-font-size',
 } as const satisfies Record<FontRole, string>
 
 /** Body variables carrying the user's normalized font lists; absent selects the built-in stack. */
 const FONT_FAMILY_VARIABLES = {
-  text: '--dsh-font-family-text',
-  code: '--dsh-font-family-code',
-  terminal: '--dsh-font-family-terminal',
+  text: '--kmv-font-family-text',
+  code: '--kmv-font-family-code',
+  terminal: '--kmv-font-family-terminal',
 } as const satisfies Record<FontRole, string>
 
 /** Applies theme snapshots to the document; one instance per plugin fiber. */

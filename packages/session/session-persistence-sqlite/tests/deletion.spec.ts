@@ -1,19 +1,19 @@
 /** Deletion capability refusal of the SQLite backend. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
+import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type { SessionEvent, SessionHeader } from '@komova/kmv-session'
+import type { SessionPersistence } from '@komova/kmv-session-persistence'
 import * as plugin from '../src/index.ts'
 
 const header = (id: string): SessionHeader => ({ version: SESSION_FORMAT_VERSION, id: SessionId(id), createdAt: 1, cwd: '/work', isSeeded: false })
 const EVENTS: SessionEvent[] = [{ type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } }]
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-delete-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-sqlite-delete-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   async function mount(): Promise<SessionPersistence> {
     const ctx = new Context()

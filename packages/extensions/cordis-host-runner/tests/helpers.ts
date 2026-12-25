@@ -1,22 +1,22 @@
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRegistry from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { Context } from '@komova/cordis'
+import Timer from '@komova/cordis-plugin-timer'
+import { brandString } from '@komova/kmv-brand'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRegistry from '@komova/kmv-tools'
+import type { ToolDefinition, ToolExecutionResult } from '@komova/kmv-tools'
 import type { CordisDynamicPluginId } from '../src/types.ts'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session/types'
 import DynamicCordisRunnerService from '../src/index.ts'
 import type { Config } from '../src/index.ts'
 
 /**
- * Shared spec harness: a real `SystemPrompt` + `ToolRegistry` + timer tree with
+ * Shared spec komova: a real `SystemPrompt` + `ToolRegistry` + timer tree with
  * the runner mounted and a recording stand-in for the web gateway. Only the
  * model and the browser are absent — the code strings below stand in for what
  * the model would write, and the gateway records (and optionally answers) every
@@ -45,7 +45,7 @@ export const AGENT_A = { id: 'S-a' as SessionId, steer() {}, inject() {} } as un
 export const AGENT_B = { id: 'S-b' as SessionId, steer() {}, inject() {} } as unknown as Agent
 
 /** One live tree: the context, the runner, and the recording gateway. */
-interface Harness {
+interface Komova {
   ctx: Context
   runner: DynamicCordisRunnerService
   gateway: Gateway
@@ -56,7 +56,7 @@ interface Harness {
  * @param config - runner configuration overrides.
  * @returns the context, the runner service, and the gateway recorder.
  */
-export async function setup(config?: Config): Promise<Harness> {
+export async function setup(config?: Config): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(Timer)
   await ctx.plugin(PersistedSessionDataService)
@@ -131,20 +131,20 @@ let definitionCounter = 0
  * Define and run one host half in one step, the way the ported suites exercise
  * the sandbox: a failure in either verb rejects with the runner's own
  * model-facing message, so a spec asserts teaching text through `rejects`.
- * @param harness - the live tree.
+ * @param komova - the live tree.
  * @param code - the host-half source.
  * @returns the definition id of the running package.
  * @throws the runner's refusal message when define prechecks or the run fails.
  */
-export async function mount(harness: Harness, code: string): Promise<CordisDynamicPluginId> {
-  const { pluginId, packageId } = harness.runner.define({
+export async function mount(komova: Komova, code: string): Promise<CordisDynamicPluginId> {
+  const { pluginId, packageId } = komova.runner.define({
     sessionId: AGENT_A.id,
     plugin: { kind: 'new', idPrefix: 'probe' },
     name: `probe-${++definitionCounter}`,
     purpose: 'spec fixture',
     code: { host: code },
   })
-  const receipt = await harness.runner.run(AGENT_A, pluginId, packageId, 'run')
+  const receipt = await komova.runner.run(AGENT_A, pluginId, packageId, 'run')
   if (!receipt.ok) throw new Error(receipt.message)
   return pluginId
 }
@@ -186,13 +186,13 @@ export const LISTENER_CODE = `
   }
 `
 
-/** Host-half source registering a self-made tool through the sandbox harness helpers. */
+/** Host-half source registering a self-made tool through the sandbox Komova helpers. */
 export const REVERSE_TOOL_CODE = `
   return {
     name: 'reverse-text',
     inject: ['tools'],
     apply(ctx) {
-      harness.registerTool(ctx, harness.defineTool({
+      komova.registerTool(ctx, komova.defineTool({
         name: 'reverse_text',
         description: 'Reverse a string.',
         parameters: { text: { type: 'string', required: true } },
@@ -226,7 +226,7 @@ export const CONSUMER_CODE = `
     name: 'greeter-consumer',
     inject: ['greeter', 'tools'],
     apply(ctx) {
-      harness.registerTool(ctx, harness.defineTool({
+      komova.registerTool(ctx, komova.defineTool({
         name: 'greet',
         description: 'Greet someone via the greeter service.',
         parameters: { name: { type: 'string', required: true } },

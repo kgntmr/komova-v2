@@ -1,11 +1,11 @@
 /** Checkpoint-row helpers: rows of a Session, a checkpoint replay, and the Memory provider's seeded replay. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import type { SessionEvent, SessionId } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import { Session } from '@komova/kmv-session-store'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
 import {
@@ -17,7 +17,7 @@ import {
 } from '../src/index.ts'
 import type { CheckpointRows, DecodedSessionLog } from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     'testkit/turns': number
   }
@@ -42,7 +42,7 @@ function turnsUnit(folded: number[]): Omit<TurnsUnit, 'wire'> & { wire: NonNulla
   }
 }
 
-async function harness(): Promise<{ ctx: Context; folded: number[] }> {
+async function komova(): Promise<{ ctx: Context; folded: number[] }> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(MemorySessionDataService)
@@ -68,7 +68,7 @@ function turn(session: Session, turnNumber: number): void {
 
 describe('checkpointRowsOf', () => {
   it('encodes the persisted states of a Session or its data as rows', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const session = await createUnpublishedSession(ctx, { id: id('rows-of') })
     turn(session, 1)
     const rows = checkpointRowsOf(ctx, session)
@@ -82,7 +82,7 @@ describe('checkpointRowsOf', () => {
 
 describe('restoreCheckpoint', () => {
   it('resumes a usable row and folds only the events after it, matching the full replay', async () => {
-    const { ctx, folded } = await harness()
+    const { ctx, folded } = await komova()
     const session = await createUnpublishedSession(ctx, { id: id('restore-suffix') })
     turn(session, 1)
     const rows: CheckpointRows = JSON.parse(JSON.stringify(checkpointRowsOf(ctx, session))) as CheckpointRows
@@ -101,7 +101,7 @@ describe('restoreCheckpoint', () => {
   })
 
   it('refolds a unit from init over the whole log when its row is unusable', async () => {
-    const { ctx, folded } = await harness()
+    const { ctx, folded } = await komova()
     const session = await createUnpublishedSession(ctx, { id: id('restore-refold') })
     turn(session, 1)
     const full = checkpointRowsOf(ctx, session)
@@ -122,7 +122,7 @@ describe('restoreCheckpoint', () => {
   })
 
   it('validates the decoded log as a replay does', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     expect(() => restoreCheckpoint(ctx, {}, {
       header: buildSessionHeader(id('restore-bad-seq')),
       events: [{ type: 'turn/start', seq: SessionSeq(5), time: 0, data: { turn: 1 } }],
@@ -144,14 +144,14 @@ describe('restoreCheckpoint', () => {
 
 describe('MemorySessionDataService.replayDecodedLog with a checkpoint', () => {
   it('seeds the unit cells from the rows so a Session over the data folds on from the cut', async () => {
-    const { ctx, folded } = await harness()
+    const { ctx, folded } = await komova()
     const source = await createUnpublishedSession(ctx, { id: id('seeded-source') })
     turn(source, 1)
     const rows = checkpointRowsOf(ctx, source)
     turn(source, 2)
     const events: readonly SessionEvent[] = source.snapshotEvents()
     const provider = ctx.get('sessionData')
-    if (!(provider instanceof MemorySessionDataService)) throw new Error('harness mounts the Memory provider')
+    if (!(provider instanceof MemorySessionDataService)) throw new Error('komova mounts the Memory provider')
     folded.length = 0
 
     const data = provider.replayDecodedLog({

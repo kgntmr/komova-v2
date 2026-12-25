@@ -3,26 +3,26 @@
  * returns the running job ID when a registry exists and kills the command otherwise.
  * TODO(permissions): Move deployment policy to tools/pre-execute and sandboxing executors.
  * @see [Running a command](../README.md#running-a-command)
- * @module @deepseek-ai/dsh-tool-bash
+ * @module @komova/kmv-tool-bash
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type {} from '@komova/kmv-working-directory'
+import { FiberState } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { isAbsolute, sep } from 'node:path'
-import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, TerminalCallView, ToolDefinition, ToolHostTarget, ToolExecution, ToolResult, ToolResultView } from '@deepseek-ai/dsh-tools'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { JobId, JobRegistry, JobSpec, JobView } from '@deepseek-ai/dsh-jobs'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-shell-env'
-import type { EscalationHost, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_SCHEMA_FIELDS, ESCALATION_TARGETS, approveEscalation, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
-import { subprocessSpawnFailure } from '@deepseek-ai/dsh-subprocess'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { DSH_ENV_PREFIX } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
+import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import type { GenericCallView, TerminalCallView, ToolDefinition, ToolHostTarget, ToolExecution, ToolResult, ToolResultView } from '@komova/kmv-tools'
+import { KomovaError } from '@komova/kmv-llm'
+import type { JobId, JobRegistry, JobSpec, JobView } from '@komova/kmv-jobs'
+import type {} from '@komova/kmv-user-approval'
+import type {} from '@komova/kmv-shell-env'
+import type { EscalationHost, SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import { ESCALATION_SCHEMA_FIELDS, ESCALATION_TARGETS, approveEscalation, validateEscalationArgs } from '@komova/kmv-sandbox'
+import { subprocessSpawnFailure } from '@komova/kmv-subprocess'
+import type { SandboxPolicyService } from '@komova/kmv-sandbox-policy'
+import { KMV_ENV_PREFIX } from '@komova/kmv-shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@komova/kmv-shell'
 import { processJob, processOutcome, processSources, ringDelta } from './background.ts'
 import type { ProcessJobHooks } from './background.ts'
 import { parseExitStatus, renderJobRead, renderPromoted, renderResult } from './render.ts'
@@ -123,7 +123,7 @@ function validateBashArgs(args: BashToolArgs, effectiveMode: SandboxMode | undef
 function bashDescription(): string {
   return 'Execute a bash command (`bash -c`) and return its stdout/stderr. '
     + 'Each call runs in a fresh shell; pass `workdir` instead of using `cd`. '
-    + `Managed \`$${DSH_ENV_PREFIX}*\` variables expose current harness environment facts. `
+    + `Managed \`$${KMV_ENV_PREFIX}*\` variables expose current Komova environment facts. `
     + 'Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. '
     + 'Provide `description` before `command` in the arguments. '
     + 'Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. '
@@ -210,8 +210,8 @@ function canonicalBashResult(result: ShellRunResult, cwd: string) {
 }
 
 /** The structured abort the foreground paths throw when the caller cancels the call. */
-function toolAborted(): HarnessError {
-  const error = new HarnessError('tool call aborted', TOOL_ABORTED)
+function toolAborted(): KomovaError {
+  const error = new KomovaError('tool call aborted', TOOL_ABORTED)
   error.name = 'AbortError'
   return error
 }
@@ -228,7 +228,7 @@ function launchFailure(error: unknown, signal: AbortSignal): unknown {
 }
 
 /** The failure of a background call in a composition without a job registry. */
-const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs'
+const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @komova/kmv-jobs and @komova/kmv-tool-jobs'
 
 /**
  * The registration fields of a call's job, local or on an exec host: the command as its label, the call that created
@@ -587,12 +587,12 @@ export function apply(ctx: Context, config: Config = {}): void {
           : { ...(standingPolicy as SandboxExecutionPolicy), mode: approvedMode }
         const cwd = exec.agent === undefined ? undefined : await ctx.workingDirectory.ensure(exec.agent, exec.signal)
         const workdir = resolveWorkdir(args.workdir, cwd)
-        const dshEnv = ctx.shellEnv.collect(exec)
+        const kmvEnv = ctx.shellEnv.collect(exec)
         const request: ShellExecRequest = {
           command: args.command,
           ...workdir !== undefined ? { workdir } : {},
           ...args.timeoutMs !== undefined ? { timeoutMs: args.timeoutMs } : {},
-          dshEnv,
+          kmvEnv,
           ...policy !== undefined ? { sandboxPolicy: policy } : {},
         }
         if (args.run_in_background === true) {

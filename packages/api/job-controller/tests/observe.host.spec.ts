@@ -1,21 +1,21 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import { createLiveSession, unsupportedModel, unsupportedInbox, registerTestAgent } from '@komova/kmv-agent-loop-testkit'
+import type { Agent } from '@komova/kmv-agent'
+import type { JobId } from '@komova/kmv-jobs'
+import { brandString } from '@komova/kmv-brand'
+import LocalJobRegistry from '@komova/kmv-jobs-local'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { JobController } from '../src/index.ts'
 import { observeJobOutput } from '../src/observe.ts'
 import type { ObserveJobOptions } from '../src/observe.ts'
 import type { JobFollowFrame } from '../src/types.ts'
-import { collect, harness, next, registerAgent, startJob, wait } from './host-harness.ts'
+import { collect, komova, next, registerAgent, startJob, wait } from './host-komova.ts'
 
 const OBSERVE: ObserveJobOptions = { flushMs: 5, maxFrameBytes: 1024 }
 
@@ -31,7 +31,7 @@ describe('observeJobOutput', () => {
   }
 
   it('anchors, streams coalesced output, and closes with the terminal projection', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx)
     job.append('early ')
     const { frames, done } = observed(ctx, { jobId: job.id })
@@ -58,7 +58,7 @@ describe('observeJobOutput', () => {
   })
 
   it('resumes from an explicit offset and flags an evicted resume lossy', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx, { label: 'spam' })
     job.append('a'.repeat(60))
     job.append('b'.repeat(60))
@@ -77,7 +77,7 @@ describe('observeJobOutput', () => {
   })
 
   it('splits oversized reads along the frame budget', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx, { label: 'wide' })
     job.append('x'.repeat(30))
     job.append('y'.repeat(30))
@@ -95,7 +95,7 @@ describe('observeJobOutput', () => {
   })
 
   it('carries the lossy flag on the first frame of a split evicted read', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx, { label: 'evicted split' })
     job.append('a'.repeat(40))
     job.append('b'.repeat(40))
@@ -113,7 +113,7 @@ describe('observeJobOutput', () => {
   })
 
   it('reads owned output through the request session and rejects foreign, bad, and unknown input', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await registerAgent(ctx, 'alice')
     const job = startJob(ctx, { label: 'secret', owner: owner.id })
     job.append('classified')
@@ -147,7 +147,7 @@ describe('observeJobOutput', () => {
   })
 
   it('anchors with the live progress and takes the fast wait path for a wake that lands mid-yield', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx)
     job.progress('3/10')
     const abort = new AbortController()
@@ -172,7 +172,7 @@ describe('observeJobOutput', () => {
   })
 
   it('ignores output signals for other jobs while waiting', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const watched = startJob(ctx, { label: 'watched' })
     const noisy = startJob(ctx, { label: 'noisy' })
     const { abort, frames, done } = observed(ctx, { jobId: watched.id })
@@ -187,7 +187,7 @@ describe('observeJobOutput', () => {
   })
 
   it("closes with the removed job's terminal projection when the owner's teardown drops it mid-observation", async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const owner = await registerAgent(ctx, 'observer-owner')
     const job = startJob(ctx, { label: 'torn down', owner: owner.id })
     job.append('partial')
@@ -203,7 +203,7 @@ describe('observeJobOutput', () => {
   })
 
   it('stops cleanly on abort while waiting for output', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const job = startJob(ctx, { label: 'idle' })
     const { abort, frames, done } = observed(ctx, { jobId: job.id })
     await wait(20)
@@ -216,7 +216,7 @@ describe('observeJobOutput', () => {
 })
 
 describe('JobController', () => {
-  async function controllerHarness() {
+  async function controllerKomova() {
     const ctx = new Context()
     await ctx.plugin(SessionStore)
     await ctx.plugin(PersistedSessionDataService)
@@ -265,7 +265,7 @@ describe('JobController', () => {
   })
 
   it('observe reads an owned job through the request session', async () => {
-    const ctx = await controllerHarness()
+    const ctx = await controllerKomova()
     const owner = await liveOwner(ctx, 'observing-session')
     const job = startJob(ctx, { label: 'owned run', owner: owner.id })
     job.append('hi')
@@ -281,7 +281,7 @@ describe('JobController', () => {
   })
 
   it('observes an unowned job without a request session', async () => {
-    const ctx = await controllerHarness()
+    const ctx = await controllerKomova()
     const job = startJob(ctx, { label: 'unowned run' })
     job.append('open access')
     await job.settle({ status: 'completed' })
@@ -296,7 +296,7 @@ describe('JobController', () => {
   })
 
   it('rows mirrors the session-visible set and follows a settlement', async () => {
-    const ctx = await controllerHarness()
+    const ctx = await controllerKomova()
     const owner = await liveOwner(ctx, 'listing-session')
     const owned = startJob(ctx, { label: 'owned', owner: owner.id })
     startJob(ctx, { label: 'shared' })

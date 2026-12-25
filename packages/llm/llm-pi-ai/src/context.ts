@@ -1,24 +1,24 @@
 /**
- * Harness request-history conversion into pi-ai's Context vocabulary.
+ * Komova request-history conversion into pi-ai's Context vocabulary.
  *
- * @module dsh-llm-pi-ai/context
+ * @module kmv-llm-pi-ai/context
  */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { extractTextContent, requestImageBudgetFailure, uniqueRequestImageRefs } from '@deepseek-ai/dsh-llm/message'
-import { contentHasImage, LlmError, offloadedImageText, projectOffloadedImages, requestImageHandleText } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, GenerateOptions, ImageAttachmentAccessResolver, Message, RequestMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import { extractTextContent, requestImageBudgetFailure, uniqueRequestImageRefs } from '@komova/kmv-llm/message'
+import { contentHasImage, LlmError, offloadedImageText, projectOffloadedImages, requestImageHandleText } from '@komova/kmv-llm'
+import type { ContentBlock, GenerateOptions, ImageAttachmentAccessResolver, Message, RequestMessage, ToolCallId } from '@komova/kmv-llm'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
 import type {
   AttachmentStore,
   ImageAttachmentRef,
   ImageRequestTarget,
   RequestImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
+} from '@komova/kmv-attachment'
 import type { Context as PiContext, ImageContent, Message as PiMessage, SystemMessage, TextContent, Tool as PiTool } from '@earendil-works/pi-ai'
 import { toPiAssistant } from './replay.ts'
 import type { PrefixDigests } from './prefix-binding.ts'
-import { requestImageDimensions } from '@deepseek-ai/dsh-attachment'
+import { requestImageDimensions } from '@komova/kmv-attachment'
 import {
   DEFAULT_REQUEST_IMAGE_MAX_BYTES,
   DEFAULT_REQUEST_IMAGE_MAX_HEIGHT,
@@ -35,7 +35,7 @@ function systemText(content: readonly ContentBlock[]): string {
   return extractTextContent(content, { separator: '\n\n', trim: true })
 }
 
-/** Recover the pi-ai toolResult message for one harness tool-role message. */
+/** Recover the pi-ai toolResult message for one Komova tool-role message. */
 function toolResultOf(
   message: Extract<Message, { role: 'tool' }>,
   toolNames: Map<ToolCallId, string>,
@@ -101,7 +101,7 @@ function userContent(
   return content
 }
 
-/** Convert a projected declaration without its harness-owned activation marker. */
+/** Convert a projected declaration without its komova-owned activation marker. */
 function piTool(tool: NonNullable<GenerateOptions['tools']>[number]): PiTool {
   return { name: tool.name, description: tool.description, parameters: tool.parameters }
 }
@@ -287,7 +287,7 @@ export function requestImageTarget(ref: ImageAttachmentRef, budget: PiImageReque
 }
 
 /**
- * Convert text-only harness history to a synchronous pi-ai Context. Tool
+ * Convert text-only Komova history to a synchronous pi-ai Context. Tool
  * result names are recovered from preceding assistant tool calls.
  * @param options - projected request; one-shot system text precedes the leading history prompt.
  * @param images - absent; selects the synchronous conversion.
@@ -305,7 +305,7 @@ export function toPiContext(
   prefixDigests?: PrefixDigests,
 ): PiContext
 /**
- * Convert harness history to a pi-ai Context while resolving durable images.
+ * Convert komova history to a pi-ai Context while resolving durable images.
  * Tool result names are recovered from preceding assistant tool calls. Image
  * occurrences the surface marks offloaded become text placeholders; when the
  * retained occurrences still exceed `maxRequestImages` or their exact base64

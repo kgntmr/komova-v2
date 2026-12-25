@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-device-info",
+  "name": "@komova/kmv-client-ui-device-info",
   "description": "On-demand browser device information from User-Agent and browser APIs",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/client/ui-device-info"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "platform": "web"
     }
@@ -49,12 +49,12 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/cordis-plugin-loader": "workspace:~",
+    "@komova/kmv-util-values": "workspace:*",
     "playwright": "^1.49.0"
   }
 }

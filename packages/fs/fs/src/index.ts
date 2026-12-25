@@ -6,12 +6,12 @@
  * windows and observed-state policy stay in consumer and policy plugins; `editText`
  * remains here so version check, literal match, and rewrite share one critical
  * section.
- * @module @deepseek-ai/dsh-fs
+ * @module @komova/kmv-fs
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { PatchHunk } from '@deepseek-ai/dsh-fs-patch'
+import { Context, Service } from '@komova/cordis'
+import type { SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import type { PatchHunk } from '@komova/kmv-fs-patch'
 import { FsError } from './types.ts'
 import type {
   FsDeleteOutcome,
@@ -53,7 +53,7 @@ export type {
   FsWriteOutcome,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     fs: FileSystem
   }
@@ -137,7 +137,7 @@ export abstract class FileSystem extends Service {
    * `undefined` when it does not confine at all — the capability fact the tool
    * layer reads to advertise the escalation fields honestly (mirrors
    * `ShellExecutor.sandboxMode`). The base class and the bare local backend
-   * report `undefined`; a sandboxing backend (`@deepseek-ai/dsh-fs-sandbox`)
+   * report `undefined`; a sandboxing backend (`@komova/kmv-fs-sandbox`)
    * overrides it with the deployment default. A session override may make the
    * effective mode narrower or wider, so strict escalation widening is checked
    * per call rather than encoded in this default-relative fact.
@@ -170,10 +170,10 @@ export abstract class FileSystem extends Service {
   abstract processPath(target: FsTarget): string
 
   /**
-   * Map an absolute path from the harness host into this filesystem's
+   * Map an absolute path from the Komova host into this filesystem's
    * execution world when both paths identify the same file. The base provider
    * exposes no mapping; host-backed or explicitly shared backends override it.
-   * @param hostPath - absolute path in the harness host filesystem.
+   * @param hostPath - absolute path in the Komova host filesystem.
    * @returns the process path for the same file, or undefined when this
    *   execution world cannot read that host file.
    */

@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/tool-history-browser/README.md
 /tool-history-browser-benchmark:
-  en: 4074c65bf51729a6
-  zh: ee6fb880282e78c1
+  en: ef1142e9a546214a
+  zh: 23234176bc3932a2
 /tool-history-browser-benchmark/run:
   en: 4b5f1383de3b9d87
   zh: 1e5b46a4a1e423a6
 /tool-history-browser-benchmark/measurements:
-  en: 1697756a190ce456
-  zh: 0bed4581f158269d
+  en: a0f33a2ad2cd25ba
+  zh: 193bccf7cd097a4c

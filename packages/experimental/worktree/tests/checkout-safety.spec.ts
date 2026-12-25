@@ -1,9 +1,9 @@
 import { access, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
-import { contents, filterCommand, git, harness, repository, testAgent } from './harness.ts'
+import type { Context } from '@komova/cordis'
+import { SubprocessExecutableNotFoundError } from '@komova/kmv-subprocess'
+import { contents, filterCommand, git, komova, repository, testAgent } from './komova.ts'
 
 let ctx: Context | undefined
 const roots: string[] = []
@@ -44,7 +44,7 @@ describe('worktree checkout Git configuration', () => {
     expect(await contents(join(control, 'tracked.txt'))).toBe(`filtered\n${committed}`)
     await rm(marker)
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'unfiltered' })
 
     await expect(access(marker)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -65,7 +65,7 @@ describe('worktree checkout Git configuration', () => {
     expect(await contents(marker)).toBe('executed\n')
     await rm(marker)
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'unfiltered' })
 
     await expect(access(marker)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -77,7 +77,7 @@ describe('worktree checkout Git configuration', () => {
     await writeFile(join(root, '.gitattributes'), '*.txt filter=configured -text\n')
     await git(root, 'add', '.gitattributes')
     await git(root, 'commit', '-m', 'attributes')
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     const created = await ctx.worktrees.create(agent, { name: 'restored' })
     await rm(created.path, { recursive: true, force: true })
@@ -107,7 +107,7 @@ describe('worktree checkout Git configuration', () => {
     await git(root, 'worktree', 'add', '-b', 'ordinary', control)
     expect(await contents(join(control, 'tracked.txt'))).toBe('decrypted content\n')
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'stored' })
 
     expect(await readFile(join(created.path, 'tracked.txt'))).toEqual(stored)
@@ -118,7 +118,7 @@ describe('worktree checkout Git configuration', () => {
     const included = join(root, 'invalid-config')
     await writeFile(included, '[invalid configuration\n')
     await git(root, 'config', 'includeIf.onbranch:invalid.path', included)
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
 
     await expect(ctx.worktrees.create(agent, { name: 'invalid' })).rejects.toMatchObject({
@@ -134,7 +134,7 @@ describe('worktree checkout Git configuration', () => {
   it('refuses truncated destination filter configuration before materializing files', async () => {
     const root = await repo()
     await git(root, 'config', `filter.${'long-driver-'.repeat(100)}.smudge`, 'unavailable-filter')
-    ctx = await harness(root, { maxOutputBytes: 256 })
+    ctx = await komova(root, { maxOutputBytes: 256 })
     const agent = await testAgent(ctx, root)
 
     await expect(ctx.worktrees.create(agent, { name: 'bounded' })).rejects.toMatchObject({
@@ -158,7 +158,7 @@ describe('worktree checkout Git configuration', () => {
     await git(root, 'config', 'includeIf.onbranch:destination.path', included)
     await expect(git(root, 'config', '--get-regexp', '^filter\\.')).rejects.toMatchObject({ code: 1 })
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'destination' })
 
     expect(await git(created.path, 'config', 'filter.destination-only.smudge')).toBe(command)
@@ -176,7 +176,7 @@ describe('worktree checkout Git configuration', () => {
     const replacement = await git(root, 'rev-parse', 'HEAD')
     await git(root, 'checkout', 'main')
     await git(root, 'update-ref', `refs/alternate-replacements/${baseCommit}`, replacement)
-    ctx = await harness(root)
+    ctx = await komova(root)
     const agent = await testAgent(ctx, root)
     vi.stubEnv('GIT_DIR', join(other, '.git'))
     vi.stubEnv('GIT_WORK_TREE', other)
@@ -211,7 +211,7 @@ describe('worktree checkout Git configuration', () => {
     await git(root, 'worktree', 'add', '-b', 'ordinary', control)
     expect(await contents(join(control, 'tracked.txt'))).toBe('initial\r\n')
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'selected' })
 
     expect(created.baseCommit).toBe(baseCommit)
@@ -229,7 +229,7 @@ describe('worktree checkout Git configuration', () => {
     await git(root, 'replace', baseCommit, replacement)
     const configuration = await readFile(join(root, '.git/config'))
 
-    ctx = await harness(root)
+    ctx = await komova(root)
     const created = await ctx.worktrees.create(await testAgent(ctx, root), { name: 'selected' })
 
     expect(created.baseCommit).toBe(baseCommit)
@@ -240,7 +240,7 @@ describe('worktree checkout Git configuration', () => {
 
   it('reports a missing Git executable before allocating a checkout', async () => {
     const root = await repo()
-    ctx = await harness(root, { gitCommand: join(root, 'unavailable-git') })
+    ctx = await komova(root, { gitCommand: join(root, 'unavailable-git') })
     const agent = await testAgent(ctx, root)
 
     await expect(ctx.worktrees.create(agent, { name: 'unavailable' })).rejects.toBeInstanceOf(SubprocessExecutableNotFoundError)

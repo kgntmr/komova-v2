@@ -2,11 +2,11 @@
 // call/result slice.
 
 import { describe, expect, it } from 'vitest'
-import type { StartedToolCall, ToolResultNode } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import type { StartedToolCall, ToolResultNode } from '@komova/kmv-client-ui-chat/client'
+import { PartialArguments } from '@komova/kmv-util-values'
 import { cordisActionCard, cordisDefineCard } from '../src/client/card-model.ts'
 
-const ARGS = '{"name":"clock","purpose":"顶栏时钟","code":{"client":"return {}","host":"harness.handle(\'now\', () => Date.now())"}}'
+const ARGS = '{"name":"clock","purpose":"顶栏时钟","code":{"client":"return {}","host":"komova.handle(\'now\', () => Date.now())"}}'
 
 function running(over: Partial<StartedToolCall> = {}): StartedToolCall {
   const argsRaw = over.argsRaw ?? ARGS
@@ -33,7 +33,7 @@ describe('cordisDefineCard', () => {
     expect(card).toMatchObject({
       name: 'clock', purpose: '顶栏时钟', clientCode: 'return {}', state: 'running', output: null,
     })
-    expect(card.hostCode).toContain('harness.handle')
+    expect(card.hostCode).toContain('komova.handle')
     // The host mints the id during define, so an unsettled call has none and the
     // card renders read-only.
     expect(card.pluginId).toBeNull()

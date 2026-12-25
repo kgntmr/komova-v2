@@ -4,7 +4,7 @@ Status: implemented
 
 [English](2026-10-26-session-writable-directory-effects.md) | 中文
 
-下文对无效额外路径的拒绝，针对的是调用方登记的目录。[`dsh-session-environment`](2026-12-07-session-environment-profiles.zh.md) 只登记已保存环境里在自身物理路径下存在的目录，并向模型列出同样的目录，所以它不会请求无效的授权。下文的决策仍然有效。
+下文对无效额外路径的拒绝，针对的是调用方登记的目录。[`kmv-session-environment`](2026-12-07-session-environment-profiles.zh.md) 只登记已保存环境里在自身物理路径下存在的目录，并向模型列出同样的目录，所以它不会请求无效的授权。下文的决策仍然有效。
 
 ## 问题
 

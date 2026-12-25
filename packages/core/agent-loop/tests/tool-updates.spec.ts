@@ -1,21 +1,21 @@
 /** The loop logs tool changes, captures each step's tools, and executes only the tools a step declared. */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime, { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk, ToolUpdate } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry, ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import LlmRuntime, { createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk, ToolUpdate } from '@komova/kmv-llm'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { AgentToolRegistry, ToolStep } from '@komova/kmv-tools/pipeline'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 
 const contexts: Context[] = []
@@ -23,7 +23,7 @@ afterEach(async () => {
   for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
 })
 
-async function harness(adapter: MockAdapter) {
+async function komova(adapter: MockAdapter) {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
@@ -76,7 +76,7 @@ const developerContent = (request: GenerateOptions) => request.messages.filter(m
 describe('tool update emission', () => {
   it('logs additions bound to the new header and removals without one, after the first header', async () => {
     const adapter = new MockAdapter(Array.from({ length: 4 }, () => textResponse('ok')))
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     const disposeSearch = tool(ctx, 'search')
     await send(agent, 'first')
     expect(developerEvents(agent)).toEqual([])
@@ -114,7 +114,7 @@ describe('tool update emission', () => {
   it('sends deferred declarations and recorded update blocks on an in-history route', async () => {
     const adapter = new MockAdapter(Array.from({ length: 3 }, () => textResponse('ok')))
     adapter.toolUpdate = 'in-history'
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     tool(ctx, 'search')
     await send(agent, 'first')
     const disposeFetch = tool(ctx, 'fetch')
@@ -146,7 +146,7 @@ describe('step tool capture', () => {
       toolCallResponse('allowed', 'conditional', {}), textResponse('done'),
       toolCallResponse('removed', 'conditional', {}), textResponse('done'),
     ])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     let calls = 0
     const offers = new AgentToolRegistry()
     ctx.tools.include(offers)
@@ -171,7 +171,7 @@ describe('step tool capture', () => {
       [{ type: 'finish', reason: { kind: 'error', failure: { code: 'SERVER', message: 'retry', status: 503 } } }],
       textResponse('done'),
     ])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     let admissions = 0
     const offers = new AgentToolRegistry()
     ctx.tools.include(offers)
@@ -201,7 +201,7 @@ describe('step tool capture', () => {
 
   it('captures a fresh tool step for each proposed step, including a rejected one', async () => {
     const adapter = new MockAdapter([textResponse('done')])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     const first = conditional('First registration.')
     const disposeFirst = ctx.tools.register(first)
     const steps: ToolStep[] = []
@@ -231,7 +231,7 @@ describe('step tool capture', () => {
 
   it('shares the step declarations with prompt guidance', async () => {
     const adapter = new MockAdapter([textResponse('done'), textResponse('done')])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     const offers = new AgentToolRegistry()
     ctx.tools.include(offers)
     offers.register(conditional('Offered later.'))
@@ -257,7 +257,7 @@ describe('step tool capture', () => {
       () => { for (const change of whileResponding) change(); return toolCalls('removed', 'replaced', 'kept') },
       textResponse('done'),
     ])
-    const { ctx, agent } = await harness(adapter)
+    const { ctx, agent } = await komova(adapter)
     const disposeRemoved = ctx.tools.register(definition('removed', 'removed body'))
     const disposeReplaced = ctx.tools.register(definition('replaced', 'original body'))
     ctx.tools.register(definition('kept', 'kept body'))

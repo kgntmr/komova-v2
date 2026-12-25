@@ -5,7 +5,7 @@
    bottom edge. Presses pass through the column to the page. */
 .track {
   position: fixed;
-  top: min(calc(var(--dsh-windows-titlebar-height, 0px) + 76px + 16px), calc(100% - 34px - 16px));
+  top: min(calc(var(--kmv-windows-titlebar-height, 0px) + 76px + 16px), calc(100% - 34px - 16px));
   right: 16px;
   bottom: 16px;
   width: 34px;
@@ -25,12 +25,12 @@
   height: 34px;
   padding: 0;
   border: 0;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l3);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l3);
   border-radius: 100px;
   corner-shape: round;
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-button-floating-fill);
-  box-shadow: var(--dsw-elevation-panel);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-button-floating-fill);
+  box-shadow: var(--kmw-elevation-panel);
   cursor: pointer;
   touch-action: none;
 }
@@ -49,7 +49,7 @@
 
 @media (hover: hover) {
   .launcher:hover {
-    background: var(--dsw-alias-button-floating-hover);
+    background: var(--kmw-alias-button-floating-hover);
   }
 }
 
@@ -66,8 +66,8 @@
   padding: 0 4px;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-state-error-primary);
-  color: var(--dsw-alias-label-primary-foreground);
+  background: var(--kmw-alias-state-error-primary);
+  color: var(--kmw-alias-label-primary-foreground);
   font-size: 11px;
   line-height: 14px;
   font-weight: 500;
@@ -86,6 +86,6 @@
 }
 
 .duration {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-variant-numeric: tabular-nums;
 }

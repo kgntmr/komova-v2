@@ -21,7 +21,7 @@ const exec = promisify(execFile)
 const { productApprovalPaths: policyPaths, techApprovalPaths } = JSON.parse(await readFile(new URL('approval-policy.json', import.meta.url), 'utf8'))
 
 async function createTempGitRepo(t) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-product-approval-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-product-approval-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const git = async (...args) => {
     const { stdout } = await exec('git', ['-C', root, ...args], {
@@ -53,7 +53,7 @@ test('matches the repository Product Approval include and exclude path patterns'
     'apps/desktop/src/main.ts',
     'apps/desktop/src/client/WelcomePage.tsx',
     'apps/desktop/src/assets/icon.png',
-    'packages/account/deepseek-account/locale/en.json',
+    'packages/account/komova-account/locale/en.json',
     'packages/client/ui-chat/locale/sub/zh.json',
     'packages/client/modules/src/index.ts',
     'packages/client/ui-chat/src/client/conversation-nodes/tool.ts',
@@ -471,7 +471,7 @@ test('approvalScope fetches via isolated bare repo, deepens when needed, ignores
   }
   const masterTip = await git('rev-parse', 'HEAD')
 
-  const remoteRoot = await mkdtemp(join(tmpdir(), 'dsh-product-approval-remote-'))
+  const remoteRoot = await mkdtemp(join(tmpdir(), 'kmv-product-approval-remote-'))
   t.after(() => rm(remoteRoot, { recursive: true, force: true }))
   const bareRemote = join(remoteRoot, 'owner', 'repo.git')
   await mkdir(dirname(bareRemote), { recursive: true })

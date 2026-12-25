@@ -3,13 +3,13 @@
  * and the highest sequence wins per key.
  * @see [Session projection](../../../../../../docs/subsystems/session-projection.md)
  */
-import type { SessionProjectionMap } from '@deepseek-ai/dsh-session-projection/types'
-import type { SessionSeqCursor } from '@deepseek-ai/dsh-session/types'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { SessionProjectionMap } from '@komova/kmv-session-projection/types'
+import type { SessionSeqCursor } from '@komova/kmv-session/types'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
 import { Notifier } from './notifier.ts'
 
 // The package root imports Host Context declarations that conflict with the Client program.
-export type { SessionProjectionMap } from '@deepseek-ai/dsh-session-projection/types'
+export type { SessionProjectionMap } from '@komova/kmv-session-projection/types'
 
 /**
  * Subscribes to one projection key. Its value is undefined until the Host provides a value or

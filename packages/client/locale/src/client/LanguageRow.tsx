@@ -5,9 +5,9 @@
  * settings surface.
  */
 import { useCallback, useState } from 'react'
-import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { PropsLocale, PropsRuntime, PropsStore } from '@komova/kmv-client-ui-slots/client'
+import { IconChevronDownOutlineRegular, Menu } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-client-ui-settings/client'
 import type { createLanguageRowStore } from './settings-store.ts'
 import css from './LanguageRow.module.css'
 
@@ -37,6 +37,9 @@ export function LanguageRow({ t, setLocale, useStore }: LanguageRowComponentProp
     setLocale(id)
     setOpen(false)
   }, [setLocale])
+
+  // A single language leaves nothing to choose.
+  if (options.length < 2) return null
 
   return (
     <div className={css.row}>

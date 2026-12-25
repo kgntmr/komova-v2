@@ -2,13 +2,13 @@
  * The workspace domain declaration: record schemas and the `defineDomain` spec
  * the registry opens. The zod schemas validate the stored format at the
  * durability boundary and are the direct source of a future RPC wire projection.
- * @module @deepseek-ai/dsh-workspace/src/spec
+ * @module @komova/kmv-workspace/src/spec
  */
 
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session'
+import { defineDomain, domainTable } from '@komova/kmv-storage-domain'
 import type { EnvironmentId, WorkspaceId } from './types.ts'
 
 /** Workspace id schema at the durable boundary; branding has no runtime representation. */

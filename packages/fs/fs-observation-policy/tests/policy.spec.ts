@@ -1,12 +1,12 @@
 /** Event-level policy tests; no filesystem provider is needed because the plugin performs no I/O. */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { FsTargetKey, FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FsObservation, FsTarget, FsWriteIntent } from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import type { FsObservationActor } from '@deepseek-ai/dsh-fs-observation-policy'
+import { Context } from '@komova/cordis'
+import type { FsTargetKey, FsVersion } from '@komova/kmv-fs'
+import { brandString } from '@komova/kmv-brand'
+import type { FsObservation, FsTarget, FsWriteIntent } from '@komova/kmv-fs'
+import * as FsPolicy from '@komova/kmv-fs-observation-policy'
+import type { FsObservationActor } from '@komova/kmv-fs-observation-policy'
 
 function target(path: string): FsTarget {
   return { targetKey: brandString<FsTargetKey>(path), displayPath: path }

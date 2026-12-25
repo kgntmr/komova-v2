@@ -1,20 +1,20 @@
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import type { z } from 'zod'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
 import { scheduler } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import Storage from '@deepseek-ai/dsh-storage'
-import type { StorageBackend } from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import type { DomainChanged } from '@deepseek-ai/dsh-storage-domain'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistenceRevision } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
+import { Context } from '@komova/cordis'
+import Storage from '@komova/kmv-storage'
+import type { StorageBackend } from '@komova/kmv-storage'
+import { DomainFacility } from '@komova/kmv-storage-domain'
+import type { DomainChanged } from '@komova/kmv-storage-domain'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { SessionHeader } from '@komova/kmv-session'
+import type { SessionPersistenceRevision } from '@komova/kmv-session-persistence'
+import type { SessionPersistenceSnapshot } from '@komova/kmv-session-persistence'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import WorkspaceRegistry, {
   type EnvironmentId,
@@ -45,7 +45,7 @@ const header = (id: string, cwd?: string, createdAt = 0): SessionHeader => ({
   ...(cwd === undefined ? {} : { cwd }),
 })
 
-interface HarnessOptions {
+interface KomovaOptions {
   pool?: MemoryMediaPool
   sessions?: SessionHeader[]
   liveSessions?: SessionHeader[]
@@ -55,7 +55,7 @@ interface HarnessOptions {
 }
 
 /** Boot the real storage/domain/registry composition over controllable header-only peers. */
-async function harness(options: HarnessOptions = {}) {
+async function komova(options: KomovaOptions = {}) {
   const pool = options.pool ?? new MemoryMediaPool()
   const ctx = new Context()
   await ctx.plugin(Storage)
@@ -206,7 +206,7 @@ let base: string
 const tempDirs: string[] = []
 
 async function makeDir(name: string): Promise<string> {
-  base ??= await realpath(await mkdtemp(join(tmpdir(), 'dsh-workspace-')))
+  base ??= await realpath(await mkdtemp(join(tmpdir(), 'kmv-workspace-')))
   if (tempDirs.length === 0) tempDirs.push(base)
   const dir = join(base, name)
   await mkdir(dir, { recursive: true })
@@ -242,7 +242,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
     await symlink(older, alias)
     await writeFile(plain, 'not a directory')
     const missing = join(base, 'missing')
-    const result = await harness({
+    const result = await komova({
       sessions: [
         header('older-first', older, 100),
         header('newer-only', newer, 500),
@@ -277,7 +277,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
   it('breaks equal bootstrap timestamps by session id and canonical path', async () => {
     const first = await makeDir('tie-first')
     const second = await makeDir('tie-second')
-    const result = await harness({
+    const result = await komova({
       sessions: [
         header('z-session', first, 100),
         header('a-session', first, 100),
@@ -292,11 +292,11 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
   it('does not rerun bootstrap for a genuinely initialized empty registry', async () => {
     const late = await makeDir('late-cwd-only')
     const pool = new MemoryMediaPool()
-    const first = await harness({ pool, sessions: [] })
+    const first = await komova({ pool, sessions: [] })
     expect(first.list).toHaveBeenCalledTimes(1)
     await first.fiber.dispose()
 
-    const second = await harness({ pool, sessions: [header('late', late, 100)] })
+    const second = await komova({ pool, sessions: [header('late', late, 100)] })
     expect(second.list).not.toHaveBeenCalled()
     expect(second.registry.list()).toEqual([])
     expect(storedState(pool)).toEqual({ initialized: true, workspaceIds: [], archivedSessionIds: [], pinnedSessionIds: [] })
@@ -308,7 +308,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
     const sessions = [header('first', firstDir, 200), header('second', secondDir, 100)]
     const pool = new MemoryMediaPool()
     // Each group writes its environment, then its workspace record: the fourth write is the second record.
-    await expect(harness({
+    await expect(komova({
       pool,
       sessions,
       backend: selectiveFailureBackend(pool, { putAt: 4 }),
@@ -317,7 +317,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
     expect(storedEnvironments(pool).size).toBe(2)
     expect(pool.media.get('workspace')!.global).toBeNull()
 
-    const retried = await harness({ pool, sessions })
+    const retried = await komova({ pool, sessions })
     expect(retried.registry.list()).toHaveLength(2)
     expect(pool.media.get('workspace')!.tables.get('workspaces')!.size).toBe(2)
     // The retry removes the environment stored before the failed record write and stores a new pair.
@@ -331,7 +331,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
     const dir = await makeDir('marker-retry')
     const sessions = [header('session', dir, 100)]
     const pool = new MemoryMediaPool()
-    await expect(harness({
+    await expect(komova({
       pool,
       sessions,
       backend: selectiveFailureBackend(pool, { globalAt: 2 }),
@@ -339,7 +339,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
     expect(storedState(pool)).toMatchObject({ initialized: false })
     expect(storedState(pool).workspaceIds).toHaveLength(1)
 
-    const retried = await harness({ pool, sessions })
+    const retried = await komova({ pool, sessions })
     expect(retried.registry.list()).toHaveLength(1)
     expect(pool.media.get('workspace')!.tables.get('workspaces')!.size).toBe(1)
     expect(storedState(pool).initialized).toBe(true)
@@ -358,7 +358,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
       ],
       { initialized: false, workspaceIds: [] },
     )
-    const result = await harness({
+    const result = await komova({
       pool,
       sessions: [header('new', owned, 200), header('old', owned, 100), header('drift', drifted, 300)],
     })
@@ -376,12 +376,12 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
       [secondId, record(second, [], '2026-07-24T00:00:00.000Z')],
       [firstId, record(first, [], '2026-07-24T00:00:00.000Z')],
     ]
-    const prior = await harness({
+    const prior = await komova({
       pool: storedPool(entries, { initialized: false, workspaceIds: [secondId, firstId] }),
     })
     expect(prior.registry.list().map(workspace => workspace.id)).toEqual([secondId, firstId])
 
-    const byId = await harness({
+    const byId = await komova({
       pool: storedPool(entries, { initialized: false, workspaceIds: [] }),
     })
     expect(byId.registry.list().map(workspace => workspace.id)).toEqual([firstId, secondId])
@@ -389,7 +389,7 @@ describe('WorkspaceRegistry lifecycle and bootstrap', () => {
 
   it('closes its domain on disposal and reloads the persisted stable order', async () => {
     const dir = await makeDir('replug')
-    const result = await harness()
+    const result = await komova()
     const first = await result.registry.create(dir)
     await result.fiber.dispose()
     const nextFiber = await result.ctx.plugin(WorkspaceRegistry)
@@ -422,7 +422,7 @@ describe('WorkspaceRegistry create and lookup', () => {
     const secondDir = await makeDir('second')
     const alias = join(base, 'first-link')
     await symlink(firstDir, alias)
-    const { registry, pool } = await harness()
+    const { registry, pool } = await komova()
     const first = await registry.create(firstDir, 'Original')
     const second = await registry.create(secondDir)
     const reused = await registry.create(alias, 'Ignored')
@@ -436,7 +436,7 @@ describe('WorkspaceRegistry create and lookup', () => {
 
   it('serializes concurrent same-path creates into one entity', async () => {
     const dir = await makeDir('concurrent')
-    const { registry, pool } = await harness()
+    const { registry, pool } = await komova()
     const [left, right] = await Promise.all([
       registry.create(dir, 'Winner'),
       registry.create(dir, 'Loser'),
@@ -449,7 +449,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('allows a duplicate display name on a different canonical path', async () => {
     const firstDir = await makeDir('named-first')
     const secondDir = await makeDir('named-second')
-    const { registry } = await harness()
+    const { registry } = await komova()
     const first = await registry.create(firstDir, 'Shared')
     const second = await registry.create(secondDir, 'Shared')
     expect(first.title).toBe('Shared')
@@ -461,7 +461,7 @@ describe('WorkspaceRegistry create and lookup', () => {
     const parent = await makeDir('invalid')
     const file = join(parent, 'plain.txt')
     await writeFile(file, 'file')
-    const { registry } = await harness()
+    const { registry } = await komova()
     await expect(registry.create(join(parent, 'missing'))).rejects.toMatchObject({ code: 'ENOENT' })
     await expect(registry.create(file)).rejects.toThrow(/not a directory/)
     await expect(registry.resolveByPath(join(parent, 'missing'))).rejects.toMatchObject({ code: 'ENOENT' })
@@ -469,7 +469,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   })
 
   it('rejects a resolvable relative path instead of adopting it from the Host cwd', async () => {
-    const { registry } = await harness()
+    const { registry } = await komova()
     const fromHostCwd = '.'
     await expect(registry.create(fromHostCwd)).rejects.toThrow(/fully qualified/)
     await expect(registry.resolveByPath(fromHostCwd)).rejects.toThrow(/fully qualified/)
@@ -479,7 +479,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('publishes nothing when the write of the new environment fails', async () => {
     const dir = await makeDir('environment-write-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { putAt: 1 }),
     })
@@ -493,7 +493,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('rolls back the provisional cache and the stored environment when the record write fails', async () => {
     const dir = await makeDir('write-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { putAt: 2 }),
     })
@@ -507,7 +507,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('does not publish a Workspace when its pending marker cannot be written', async () => {
     const dir = await makeDir('pending-marker-write-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { globalAt: 2 }),
     })
@@ -519,7 +519,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('rolls back a record when registry-order persistence fails', async () => {
     const dir = await makeDir('order-write-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { globalAt: 3 }),
     })
@@ -532,7 +532,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('reports both order and rollback failures while retaining the recoverable record', async () => {
     const dir = await makeDir('rollback-write-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { globalAt: 3, deleteAt: 1 }),
     })
@@ -543,7 +543,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('reports a record write and pending-marker rollback failure together', async () => {
     const dir = await makeDir('record-marker-rollback-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { putAt: 2, globalAt: 3 }),
     })
@@ -556,7 +556,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('reports an order write and pending-marker rollback failure together', async () => {
     const dir = await makeDir('order-marker-rollback-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { globalAt: [3, 4] }),
     })
@@ -568,7 +568,7 @@ describe('WorkspaceRegistry create and lookup', () => {
 
   it('deletes the registration with its environment and leaves its directory and session headers untouched', async () => {
     const dir = await makeDir('delete-registration')
-    const result = await harness({ sessions: [header('kept-session', dir)] })
+    const result = await komova({ sessions: [header('kept-session', dir)] })
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('kept-session'))
     const environmentId = workspace.defaultEnvironmentId
@@ -598,7 +598,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('rolls registry order and cache back when record deletion fails', async () => {
     const dir = await makeDir('delete-rollback')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { deleteAt: 1 }),
     })
@@ -615,7 +615,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('commits deletion and leaves a recoverable marker when marker cleanup fails', async () => {
     const dir = await makeDir('delete-marker-cleanup')
     const pool = new MemoryMediaPool()
-    const first = await harness({
+    const first = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { globalAt: 5 }),
     })
@@ -640,14 +640,14 @@ describe('WorkspaceRegistry create and lookup', () => {
     })
     await first.fiber.dispose()
 
-    const restarted = await harness({ pool })
+    const restarted = await komova({ pool })
     expect(restarted.registry.list().map(item => item.id)).toEqual([reregistered.id])
   })
 
   it('removes the environment of a deleted workspace at the next operation when its own deletion failed', async () => {
     const dir = await makeDir('delete-environment-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { deleteAt: 2 }),
     })
@@ -670,7 +670,7 @@ describe('WorkspaceRegistry create and lookup', () => {
   it('keeps the failed deletion unpublished when record and order rollback both fail', async () => {
     const dir = await makeDir('delete-double-failure')
     const pool = new MemoryMediaPool()
-    const result = await harness({
+    const result = await komova({
       pool,
       backend: selectiveFailureBackend(pool, { deleteAt: 1, globalAt: 5 }),
     })
@@ -699,7 +699,7 @@ describe('Workspace registry ordering', () => {
     const firstDir = await makeDir('order-first')
     const secondDir = await makeDir('order-second')
     const thirdDir = await makeDir('order-third')
-    const result = await harness()
+    const result = await komova()
     const first = await result.registry.create(firstDir)
     const second = await result.registry.create(secondDir)
     const third = await result.registry.create(thirdDir)
@@ -711,14 +711,14 @@ describe('Workspace registry ordering', () => {
       .resolves.toEqual([first.id, second.id, third.id])
     expect(storedState(result.pool).workspaceIds).toEqual([first.id, second.id, third.id])
 
-    const restarted = await harness({ pool: result.pool })
+    const restarted = await komova({ pool: result.pool })
     expect(restarted.registry.list().map(item => item.id)).toEqual([first.id, second.id, third.id])
   })
 
   it('keeps self-anchored and already-positioned moves write-free and rejects unknown ids', async () => {
     const firstDir = await makeDir('order-noop-first')
     const secondDir = await makeDir('order-noop-second')
-    const result = await harness()
+    const result = await komova()
     const first = await result.registry.create(firstDir)
     const second = await result.registry.create(secondDir)
     const written = result.changes.length
@@ -740,7 +740,7 @@ describe('Workspace registry ordering', () => {
 describe('Workspace session ordering', () => {
   it('prepends new attaches and keeps repeat attach idempotent', async () => {
     const dir = await makeDir('attach-order')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([
       header('s1', dir, 1),
       header('s2', dir, 2),
@@ -757,7 +757,7 @@ describe('Workspace session ordering', () => {
 
   it('includes a newly created and attached Session in later header lists', async () => {
     const dir = await makeDir('attach-headers')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([header('s1', dir, 1)])
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('s1'))
@@ -772,7 +772,7 @@ describe('Workspace session ordering', () => {
 
   it('moves one id before an anchor or to the end, durably', async () => {
     const dir = await makeDir('insert-before')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([header('s1', dir, 1), header('s2', dir, 2), header('s3', dir, 3)])
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('s1'))
@@ -789,7 +789,7 @@ describe('Workspace session ordering', () => {
 
   it('treats self-anchored and already-in-place moves as no-ops without writing', async () => {
     const dir = await makeDir('insert-noop')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([header('s1', dir, 1), header('s2', dir, 2)])
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('s1'))
@@ -806,7 +806,7 @@ describe('Workspace session ordering', () => {
 
   it('rejects moves naming an unaccounted session or anchor', async () => {
     const dir = await makeDir('insert-invalid')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([header('s1', dir, 1)])
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('s1'))
@@ -822,7 +822,7 @@ describe('Workspace session ordering', () => {
 
   it('validates a lazy live session without requiring it in persistence.list()', async () => {
     const dir = await makeDir('live')
-    const result = await harness({ sessions: [], liveSessions: [header('live', dir, 1)] })
+    const result = await komova({ sessions: [], liveSessions: [header('live', dir, 1)] })
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('live'))
     expect(workspace.sessionIds).toEqual(['live'])
@@ -835,7 +835,7 @@ describe('Workspace session ordering', () => {
     const gone = await makeDir('gone')
     const file = join(base, 'cwd-file')
     await writeFile(file, 'file')
-    const result = await harness()
+    const result = await komova()
     result.setSessions([
       header('elsewhere', elsewhere),
       header('no-cwd'),
@@ -852,7 +852,7 @@ describe('Workspace session ordering', () => {
   })
 
   it('refuses to account a Session that another workspace accounts', async () => {
-    const result = await harness()
+    const result = await komova()
     result.setSessions([header('shared', await makeDir('owner-cwd'))])
     const owner = await result.registry.create(await makeDir('owner'))
     const other = await result.registry.create(await makeDir('other'))
@@ -872,7 +872,7 @@ describe('Workspace session ordering', () => {
 
   it('decides detach/attach membership at domain write-chain slots', async () => {
     const dir = await makeDir('race')
-    const result = await harness({ sessions: [header('s1', dir)] })
+    const result = await komova({ sessions: [header('s1', dir)] })
     const workspace = await result.registry.create(dir)
     await workspace.attachSession(brandString<SessionId>('s1'))
     const detached = workspace.detachSession(brandString<SessionId>('s1'))
@@ -887,7 +887,7 @@ describe('membership projection', () => {
   it('preserves owned sessions and manual order after directory removal and restart', async () => {
     const dir = await makeDir('removed-owned')
     const sessions = [header('first', dir), header('second', dir)]
-    const initial = await harness()
+    const initial = await komova()
     onTestFinished(() => initial.ctx.fiber.dispose())
     initial.setSessions(sessions)
     const workspace = await initial.registry.create(dir)
@@ -896,7 +896,7 @@ describe('membership projection', () => {
     await initial.ctx.fiber.dispose()
     await rm(dir, { recursive: true })
 
-    const restarted = await harness({ pool: initial.pool, sessions: [...sessions, header('later', dir)] })
+    const restarted = await komova({ pool: initial.pool, sessions: [...sessions, header('later', dir)] })
     onTestFinished(() => restarted.ctx.fiber.dispose())
     const restored = restarted.registry.get(workspace.id)!
     expect(restored.sessionIds).toEqual(['second', 'first'])
@@ -909,7 +909,7 @@ describe('membership projection', () => {
     expect(restored.sessionIds).toEqual(['later', 'first', 'second'])
     await restarted.ctx.fiber.dispose()
 
-    const again = await harness({ pool: initial.pool, sessions })
+    const again = await komova({ pool: initial.pool, sessions })
     onTestFinished(() => again.ctx.fiber.dispose())
     expect(again.registry.get(workspace.id)!.sessionIds).toEqual(['first', 'second'])
   })
@@ -919,7 +919,7 @@ describe('membership projection', () => {
     const alias = join(base, 'removed-symlink-alias')
     await symlink(target, alias, 'junction')
     const sessions = [header('linked', alias)]
-    const initial = await harness()
+    const initial = await komova()
     onTestFinished(() => initial.ctx.fiber.dispose())
     initial.setSessions(sessions)
     const workspace = await initial.registry.create(target)
@@ -927,10 +927,10 @@ describe('membership projection', () => {
     await initial.ctx.fiber.dispose()
     await rm(target, { recursive: true })
 
-    const restarted = await harness({ pool: initial.pool, sessions })
+    const restarted = await komova({ pool: initial.pool, sessions })
     onTestFinished(() => restarted.ctx.fiber.dispose())
     expect(restarted.registry.get(workspace.id)!.sessionIds).toEqual(['linked'])
-    const fresh = await harness({ sessions })
+    const fresh = await komova({ sessions })
     onTestFinished(() => fresh.ctx.fiber.dispose())
     expect(fresh.registry.list()).toEqual([])
   })
@@ -944,7 +944,7 @@ describe('membership projection', () => {
       return canonical
     })
     onTestFinished(() => { spy.mockRestore() })
-    const result = await harness({ sessions: [header('vanished', dir)] })
+    const result = await komova({ sessions: [header('vanished', dir)] })
     onTestFinished(() => result.ctx.fiber.dispose())
     expect(result.registry.list()).toEqual([])
     expect(storedState(result.pool).initialized).toBe(true)
@@ -981,7 +981,7 @@ describe('membership projection', () => {
     })
     onTestFinished(() => { spy.mockRestore() })
 
-    const result = await harness({ sessions, config: { indexConcurrency: 2 } })
+    const result = await komova({ sessions, config: { indexConcurrency: 2 } })
     onTestFinished(() => result.ctx.fiber.dispose())
     expect([...resolutions].sort()).toEqual([...dirs, missing].sort())
     expect(maxInFlight).toBe(2)
@@ -993,7 +993,7 @@ describe('membership projection', () => {
     resolutions.length = 0
     await expect(result.registry.pinSession(brandString<SessionId>('distinct-unknown'))).rejects.toThrow(/no such session/)
     await result.ctx.fiber.dispose()
-    const restarted = await harness({ pool: result.pool, sessions })
+    const restarted = await komova({ pool: result.pool, sessions })
     onTestFinished(() => restarted.ctx.fiber.dispose())
     expect(restarted.registry.list()).toHaveLength(dirs.length)
     expect(resolutions).toEqual([])
@@ -1003,7 +1003,7 @@ describe('membership projection', () => {
     const dir = await makeDir(`path-error-${code}`)
     const spy = vi.spyOn(workspacePaths, 'realpathNormalize').mockRejectedValue(Object.assign(new Error(code), { code }))
     onTestFinished(() => { spy.mockRestore() })
-    const result = await harness({ sessions: [header('unresolved', dir)] })
+    const result = await komova({ sessions: [header('unresolved', dir)] })
     onTestFinished(() => result.ctx.fiber.dispose())
     expect(result.registry.list()).toEqual([])
   })
@@ -1013,7 +1013,7 @@ describe('membership projection', () => {
     const elsewhere = await makeDir('reindexed-elsewhere')
     const id = brandString<WorkspaceId>('reindexed-workspace')
     const pool = storedPool([[id, record(dir, ['kept'])]], { initialized: true, workspaceIds: [id] })
-    const result = await harness({ pool, sessions: [header('kept', dir)] })
+    const result = await komova({ pool, sessions: [header('kept', dir)] })
     onTestFinished(() => result.ctx.fiber.dispose())
     const workspace = result.registry.get(id)!
     result.setSessions([header('kept', elsewhere), header('trigger', elsewhere)])
@@ -1033,7 +1033,7 @@ describe('membership projection', () => {
       [[id, record(dir, ['missing-dir', 'no-header', 'no-cwd', 'relative', 'file', 'elsewhere'])]],
       { initialized: true, workspaceIds: [id] },
     )
-    const result = await harness({
+    const result = await komova({
       pool,
       sessions: [
         header('missing-dir', missing), header('no-cwd'), header('relative', 'relative-missing'),
@@ -1055,7 +1055,7 @@ describe('membership projection', () => {
     const id = brandString<WorkspaceId>('reattach-missing')
     const pool = storedPool([[id, record(dir, ['restored'])]], { initialized: true, workspaceIds: [id] })
     await rm(dir, { recursive: true })
-    const result = await harness({ pool, sessions: [header('restored', dir)] })
+    const result = await komova({ pool, sessions: [header('restored', dir)] })
     onTestFinished(() => result.ctx.fiber.dispose())
     const workspace = result.registry.get(id)!
     await workspace.detachSession(brandString<SessionId>('restored'))
@@ -1085,7 +1085,7 @@ describe('membership projection', () => {
     })
     pool.versions.set('workspace', 3)
     // The record is refused when the domain opens: no reader guesses what a resource without a known kind is.
-    await expect(harness({ pool })).rejects.toMatchObject({ code: 'invalid-record' })
+    await expect(komova({ pool })).rejects.toMatchObject({ code: 'invalid-record' })
   })
 
   it('rejects duplicate session ownership, a missing or shared default environment, and initialized order drift', async () => {
@@ -1097,7 +1097,7 @@ describe('membership projection', () => {
       [[firstId, record(first, ['dup'])], [secondId, record(second, ['dup'])]],
       { initialized: true, workspaceIds: [brandString<WorkspaceId>(firstId), brandString<WorkspaceId>(secondId)] },
     )
-    await expect(harness({ pool: duplicateSession })).rejects.toThrow(/accounted/)
+    await expect(komova({ pool: duplicateSession })).rejects.toThrow(/accounted/)
 
     const missingEnvironment = new MemoryMediaPool()
     missingEnvironment.media.set('workspace', {
@@ -1111,7 +1111,7 @@ describe('membership projection', () => {
       global: { initialized: true, workspaceIds: [firstId] },
     })
     missingEnvironment.versions.set('workspace', 3)
-    await expect(harness({ pool: missingEnvironment })).rejects.toThrow(/names the missing environment 'no-such-environment'/)
+    await expect(komova({ pool: missingEnvironment })).rejects.toThrow(/names the missing environment 'no-such-environment'/)
 
     const stamp = '2026-07-24T00:00:00.000Z'
     const sharing = (title: string): unknown =>
@@ -1127,7 +1127,7 @@ describe('membership projection', () => {
       global: { initialized: true, workspaceIds: [firstId, secondId] },
     })
     sharedEnvironment.versions.set('workspace', 3)
-    await expect(harness({ pool: sharedEnvironment })).rejects.toThrow(
+    await expect(komova({ pool: sharedEnvironment })).rejects.toThrow(
       new RegExp(`environment 'shared-environment' is named by both workspace '${firstId}' and workspace '${secondId}'`),
     )
 
@@ -1135,24 +1135,24 @@ describe('membership projection', () => {
       [[firstId, record(first, [])], [secondId, record(second, [])]],
       { initialized: true, workspaceIds: [brandString<WorkspaceId>(firstId)] },
     )
-    await expect(harness({ pool: orphan })).rejects.toThrow(/absent from registry order/)
+    await expect(komova({ pool: orphan })).rejects.toThrow(/absent from registry order/)
 
     const repeated = storedPool(
       [[firstId, record(first, [])]],
       { initialized: true, workspaceIds: [brandString<WorkspaceId>(firstId), brandString<WorkspaceId>(firstId)] },
     )
-    await expect(harness({ pool: repeated })).rejects.toThrow(/repeats workspace/)
+    await expect(komova({ pool: repeated })).rejects.toThrow(/repeats workspace/)
 
     const missing = storedPool(
       [],
       { initialized: true, workspaceIds: [brandString<WorkspaceId>(firstId)] },
     )
-    await expect(harness({ pool: missing })).rejects.toThrow(/references missing workspace/)
+    await expect(komova({ pool: missing })).rejects.toThrow(/references missing workspace/)
   })
 
   it('fails list if the durable order and entity cache are externally diverged', async () => {
     const dir = await makeDir('cache-diverged')
-    const result = await harness()
+    const result = await komova()
     const workspace = await result.registry.create(dir)
     const internals = result.registry as unknown as { entities: Map<WorkspaceId, unknown> }
     internals.entities.delete(workspace.id)
@@ -1174,7 +1174,7 @@ describe('membership projection', () => {
         pendingMutation: { operation: 'create', workspaceId: createId },
       },
     )
-    const createRecovery = await harness({ pool: interruptedCreate })
+    const createRecovery = await komova({ pool: interruptedCreate })
     expect(createRecovery.registry.list().map(workspace => workspace.id)).toEqual([keptId])
     expect(interruptedCreate.media.get('workspace')!.tables.get('workspaces')!.has(createId)).toBe(false)
     // Recovery runs before the version 2 rewrite; the record it keeps gets its environment afterwards.
@@ -1191,7 +1191,7 @@ describe('membership projection', () => {
         pendingMutation: { operation: 'delete', workspaceId: deleteId },
       },
     )
-    const deleteRecovery = await harness({ pool: interruptedDelete })
+    const deleteRecovery = await komova({ pool: interruptedDelete })
     expect(deleteRecovery.registry.list()).toEqual([])
     expect(interruptedDelete.media.get('workspace')!.tables.get('workspaces')!.has(deleteId)).toBe(false)
     expect(storedState(interruptedDelete)).toEqual({ initialized: true, workspaceIds: [], archivedSessionIds: [], pinnedSessionIds: [] })
@@ -1204,14 +1204,14 @@ describe('membership projection', () => {
         pendingMutation: { operation: 'delete', workspaceId: deleteId },
       },
     )
-    await expect(harness({ pool: corruptPending })).rejects.toThrow(/still present in registry order/)
+    await expect(komova({ pool: corruptPending })).rejects.toThrow(/still present in registry order/)
   })
 })
 
 describe('workspace mutation', () => {
   it('keeps createdAt stable, advances updatedAt, and preserves snapshot on write failure', async () => {
     const dir = await makeDir('timestamps')
-    const result = await harness()
+    const result = await komova()
     const workspace = await result.registry.create(dir)
     const createdAt = workspace.createdAt
     expect(workspace.updatedAt).toBe(createdAt)
@@ -1232,7 +1232,7 @@ describe('workspace mutation', () => {
 describe('registry-global session archive', () => {
   it('archives durably in order, idempotently skips repeats, and leaves accounting untouched', async () => {
     const dir = await makeDir('archive-home')
-    const result = await harness({ sessions: [header('kept', dir, 100), header('gone', dir, 200)] })
+    const result = await komova({ sessions: [header('kept', dir, 100), header('gone', dir, 200)] })
     const workspace = result.registry.list()[0]!
     expect(result.registry.archivedSessionIds).toEqual([])
 
@@ -1255,7 +1255,7 @@ describe('registry-global session archive', () => {
   it('accepts unaccounted and live sessions but rejects unknown ids without writing', async () => {
     const dir = await makeDir('archive-strays')
     const live = await makeDir('archive-live')
-    const result = await harness({
+    const result = await komova({
       sessions: [header('stray', dir, 100)],
       liveSessions: [header('live-only', live, 200)],
     })
@@ -1269,7 +1269,7 @@ describe('registry-global session archive', () => {
   })
 
   it('propagates a persistence-listing failure instead of reporting an unknown session', async () => {
-    const result = await harness({ sessions: [] })
+    const result = await komova({ sessions: [] })
     result.list.mockRejectedValueOnce(new Error('persistence backend down'))
     // The storage fault is the error — never WorkspaceUnknownSessionError,
     // which the API layer would misreport as session-not-found.
@@ -1280,7 +1280,7 @@ describe('registry-global session archive', () => {
 
   it('refuses a session the activity waterfall reports active and writes nothing', async () => {
     const dir = await makeDir('archive-active')
-    const result = await harness({ sessions: [header('busy', dir, 100), header('quiet', dir, 200)] })
+    const result = await komova({ sessions: [header('busy', dir, 100), header('quiet', dir, 200)] })
     const asked: SessionId[] = []
     result.ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
       asked.push(sessionId)
@@ -1310,7 +1310,7 @@ describe('registry-global session archive', () => {
 
   it('with stopActivity, writes the archive and then asks providers to stop, even when one of them fails', async () => {
     const dir = await makeDir('archive-stop')
-    const result = await harness({ sessions: [header('busy', dir, 100)] })
+    const result = await komova({ sessions: [header('busy', dir, 100)] })
     const order: string[] = []
     result.ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
       order.push(`activity:${sessionId}`)
@@ -1342,7 +1342,7 @@ describe('registry-global session archive', () => {
 
   it('asks about activity only after the session is known, and archives when every listener delegates', async () => {
     const dir = await makeDir('archive-quiet')
-    const result = await harness({ sessions: [header('known', dir, 100)] })
+    const result = await komova({ sessions: [header('known', dir, 100)] })
     const asked: SessionId[] = []
     result.ctx.on('workspace/session-activity', ({ sessionId }, next) => {
       asked.push(sessionId)
@@ -1360,11 +1360,11 @@ describe('registry-global session archive', () => {
   it('restores the archive set across restarts and defaults it for pre-field media', async () => {
     const dir = await makeDir('archive-restart')
     const pool = new MemoryMediaPool()
-    const first = await harness({ pool, sessions: [header('s1', dir, 100)] })
+    const first = await komova({ pool, sessions: [header('s1', dir, 100)] })
     await first.registry.archiveSession(brandString<SessionId>('s1'))
     await first.fiber.dispose()
 
-    const second = await harness({ pool, sessions: [header('s1', dir, 100)] })
+    const second = await komova({ pool, sessions: [header('s1', dir, 100)] })
     expect(second.registry.archivedSessionIds).toEqual(['s1'])
     await second.fiber.dispose()
 
@@ -1374,7 +1374,7 @@ describe('registry-global session archive', () => {
       [[legacyId, record(dir, [])]],
       { initialized: true, workspaceIds: [legacyId] },
     )
-    const upgraded = await harness({ pool: legacy })
+    const upgraded = await komova({ pool: legacy })
     expect(upgraded.registry.archivedSessionIds).toEqual([])
   })
 })
@@ -1383,7 +1383,7 @@ describe('archiving one Workspace\'s sessions', () => {
   it('archives every unarchived member in one write, drops their pins, and keeps the Workspace and accounting', async () => {
     const dir = await makeDir('archive-all-home')
     const other = await makeDir('archive-all-other')
-    const result = await harness({
+    const result = await komova({
       sessions: [header('one', dir, 100), header('two', dir, 200), header('done', dir, 300), header('elsewhere', other, 400)],
     })
     const workspace = result.registry.list().find(entry => mainFolder(result.registry, entry).endsWith('archive-all-home'))!
@@ -1414,7 +1414,7 @@ describe('archiving one Workspace\'s sessions', () => {
 
   it('refuses without writing while any member is active, naming every active member', async () => {
     const dir = await makeDir('archive-all-active')
-    const result = await harness({ sessions: [header('busy', dir, 100), header('quiet', dir, 200), header('job', dir, 300)] })
+    const result = await komova({ sessions: [header('busy', dir, 100), header('quiet', dir, 200), header('job', dir, 300)] })
     const workspace = result.registry.list()[0]!
     const asked: SessionId[] = []
     result.ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
@@ -1441,7 +1441,7 @@ describe('archiving one Workspace\'s sessions', () => {
 
   it('returns undefined for an unknown Workspace and logs a failing follow-up without undoing archival', async () => {
     const dir = await makeDir('archive-all-followup')
-    const result = await harness({ sessions: [header('only', dir, 100)] })
+    const result = await komova({ sessions: [header('only', dir, 100)] })
     await expect(result.registry.archiveAllSessions(brandString<WorkspaceId>('missing'))).resolves.toBeUndefined()
     result.ctx.on('workspace/session-archived', () => { throw new Error('follow-up exploded') })
     const warn = vi.spyOn(result.ctx.logger, 'warn').mockImplementation(() => {})
@@ -1454,7 +1454,7 @@ describe('archiving one Workspace\'s sessions', () => {
 describe('registry-global session unarchive', () => {
   it('unarchives durably in order, idempotently skips absent ids, and leaves accounting untouched', async () => {
     const dir = await makeDir('unarchive-home')
-    const result = await harness({
+    const result = await komova({
       sessions: [header('one', dir, 100), header('two', dir, 200), header('three', dir, 300)],
     })
     const workspace = result.registry.list()[0]!
@@ -1483,7 +1483,7 @@ describe('registry-global session unarchive', () => {
 
   it('unarchives an entry whose session is gone without consulting session persistence', async () => {
     const dir = await makeDir('unarchive-vanished')
-    const result = await harness({ sessions: [header('vanished', dir, 100)] })
+    const result = await komova({ sessions: [header('vanished', dir, 100)] })
     await result.registry.archiveSession(brandString<SessionId>('vanished'))
     result.setSessions([])
     const listingsBefore = result.list.mock.calls.length
@@ -1500,13 +1500,13 @@ describe('registry-global session unarchive', () => {
     const dir = await makeDir('unarchive-restart')
     const pool = new MemoryMediaPool()
     const sessions = [header('kept', dir, 100), header('restored', dir, 200)]
-    const first = await harness({ pool, sessions })
+    const first = await komova({ pool, sessions })
     await first.registry.archiveSession(brandString<SessionId>('kept'))
     await first.registry.archiveSession(brandString<SessionId>('restored'))
     await first.registry.unarchiveSession(brandString<SessionId>('restored'))
     await first.fiber.dispose()
 
-    const second = await harness({ pool, sessions })
+    const second = await komova({ pool, sessions })
     expect(second.registry.archivedSessionIds).toEqual(['kept'])
   })
 })
@@ -1514,7 +1514,7 @@ describe('registry-global session unarchive', () => {
 describe('registry-global session pin', () => {
   it('pins durably in prepend order, idempotently skips repeats, and leaves accounting untouched', async () => {
     const dir = await makeDir('pin-home')
-    const result = await harness({ sessions: [header('first', dir, 100), header('second', dir, 200)] })
+    const result = await komova({ sessions: [header('first', dir, 100), header('second', dir, 200)] })
     const workspace = result.registry.list()[0]!
     expect(result.registry.pinnedSessionIds).toEqual([])
 
@@ -1541,7 +1541,7 @@ describe('registry-global session pin', () => {
 
   it('rejects pinning archived and unknown sessions without writing', async () => {
     const dir = await makeDir('pin-rejects')
-    const result = await harness({ sessions: [header('stored', dir, 100)] })
+    const result = await komova({ sessions: [header('stored', dir, 100)] })
     await result.registry.archiveSession(brandString<SessionId>('stored'))
 
     await expect(result.registry.pinSession(brandString<SessionId>('stored')))
@@ -1552,7 +1552,7 @@ describe('registry-global session pin', () => {
   })
 
   it('propagates a persistence-listing failure instead of reporting an unknown session', async () => {
-    const result = await harness({ sessions: [] })
+    const result = await komova({ sessions: [] })
     result.list.mockRejectedValueOnce(new Error('persistence backend down'))
     // The storage fault is the error — never WorkspaceUnknownSessionError,
     // which the API layer would misreport as session-not-found.
@@ -1563,7 +1563,7 @@ describe('registry-global session pin', () => {
 
   it('archiving drops the pin in the same durable write', async () => {
     const dir = await makeDir('pin-then-archive')
-    const result = await harness({ sessions: [header('s1', dir, 100), header('s2', dir, 200)] })
+    const result = await komova({ sessions: [header('s1', dir, 100), header('s2', dir, 200)] })
     await result.registry.pinSession(brandString<SessionId>('s1'))
     await result.registry.pinSession(brandString<SessionId>('s2'))
 
@@ -1579,12 +1579,12 @@ describe('registry-global session pin', () => {
     const dir = await makeDir('pin-restart')
     const pool = new MemoryMediaPool()
     const sessions = [header('kept', dir, 100)]
-    const first = await harness({ pool, sessions })
+    const first = await komova({ pool, sessions })
     await first.registry.pinSession(brandString<SessionId>('kept'))
     const pinned = [...first.registry.pinnedSessionIds]
     await first.fiber.dispose()
 
-    const second = await harness({ pool, sessions })
+    const second = await komova({ pool, sessions })
     expect(second.registry.pinnedSessionIds).toEqual(pinned)
   })
 
@@ -1593,7 +1593,7 @@ describe('registry-global session pin', () => {
 describe('registry-global session unpin', () => {
   it('unpins durably in place and idempotently skips absent ids', async () => {
     const dir = await makeDir('unpin-home')
-    const result = await harness({
+    const result = await komova({
       sessions: [header('one', dir, 100), header('two', dir, 200), header('three', dir, 300)],
     })
     await result.registry.pinSession(brandString<SessionId>('one'))
@@ -1615,7 +1615,7 @@ describe('registry-global session unpin', () => {
 
   it('unpins an entry whose session is gone without consulting session persistence', async () => {
     const dir = await makeDir('unpin-vanished')
-    const result = await harness({ sessions: [header('vanished', dir, 100)] })
+    const result = await komova({ sessions: [header('vanished', dir, 100)] })
     await result.registry.pinSession(brandString<SessionId>('vanished'))
     result.setSessions([])
     const listingsBefore = result.list.mock.calls.length
@@ -1636,9 +1636,9 @@ describe('first-use Workspace preparation', () => {
     for (const ctx of contexts.splice(0)) await ctx.fiber.dispose()
   })
 
-  async function firstUse(options: HarnessOptions = {}) {
+  async function firstUse(options: KomovaOptions = {}) {
     const directoryRoot = await makeDir('first-use')
-    const result = await harness({ liveSessions: [], ...options })
+    const result = await komova({ liveSessions: [], ...options })
     contexts.push(result.ctx)
     const resolveDirectory = vi.fn(async () => join(directoryRoot, 'nested', 'Workspace'))
     return { ...result, directoryRoot, resolveDirectory }
@@ -1766,7 +1766,7 @@ describe('first-use Workspace preparation', () => {
   })
 
   it('does not infer an empty live Session store when the peer is unavailable', async () => {
-    const h = await harness()
+    const h = await komova()
     contexts.push(h.ctx)
     const resolveDirectory = vi.fn(async () => { throw new Error('unexpected directory lookup') })
     await expect(h.registry.initializeDefault(resolveDirectory)).rejects.toThrow('Session store')
@@ -1786,7 +1786,7 @@ describe('first-use Workspace preparation', () => {
 })
 
 // The registry knows no family: the providers merge theirs, and this suite merges its own.
-declare module '@deepseek-ai/dsh-workspace/types' {
+declare module '@komova/kmv-workspace/types' {
   interface SessionActivityKindMap {
     probe: true
     'probe-items': true
@@ -1795,7 +1795,7 @@ declare module '@deepseek-ai/dsh-workspace/types' {
 
 describe('archive follow-up lifecycle', () => {
   it('dispatches only after durability and waits before unarchiving', async () => {
-    const result = await harness({ sessions: [header('cleanup')] })
+    const result = await komova({ sessions: [header('cleanup')] })
     try {
       const archived = vi.fn(() => {
         expect(result.registry.archivedSessionIds).toContain('cleanup')
@@ -1821,7 +1821,7 @@ describe('archive follow-up lifecycle', () => {
   })
 
   it('retains successful archival when follow-up admission fails', async () => {
-    const result = await harness({ sessions: [header('cleanup-error')] })
+    const result = await komova({ sessions: [header('cleanup-error')] })
     try {
       const warning = vi.spyOn(result.ctx.logger, 'warn').mockImplementation(() => {})
       result.ctx.on('workspace/session-archived', () => { throw new Error('inspection unavailable') })
@@ -1835,7 +1835,7 @@ describe('archive follow-up lifecycle', () => {
 describe('environments of workspaces', () => {
   it('stores a new environment for a new workspace, with the directory as its only resource', async () => {
     const dir = await makeDir('own-env')
-    const { registry, pool } = await harness()
+    const { registry, pool } = await komova()
     const workspace = await registry.create(dir, 'Titled')
 
     const { defaultEnvironmentId } = workspace
@@ -1865,7 +1865,7 @@ describe('environments of workspaces', () => {
     await symlink(api, alias)
     const file = join(base, 'env-file')
     await writeFile(file, 'not a directory')
-    const { registry, pool } = await harness()
+    const { registry, pool } = await komova()
     const workspace = await registry.create(web)
     const environmentId = workspace.defaultEnvironmentId
     const created = registry.environments.require(environmentId)
@@ -1895,7 +1895,7 @@ describe('environments of workspaces', () => {
     const docs = await makeDir('gone-docs')
     const file = join(base, 'gone-file')
     await writeFile(file, 'not a directory')
-    const { registry } = await harness()
+    const { registry } = await komova()
     const workspace = await registry.create(web)
     const environments = registry.environments
     await environments.setResources(workspace.defaultEnvironmentId, directories(web, docs))
@@ -1915,7 +1915,7 @@ describe('environments of workspaces', () => {
     const web = await makeDir('change-web')
     const api = await makeDir('change-api')
     const docs = await makeDir('change-docs')
-    const result = await harness()
+    const result = await komova()
     const workspace = await result.registry.create(web)
     const environmentId = workspace.defaultEnvironmentId
     await result.registry.environments.setResources(environmentId, directories(web, api))
@@ -1936,13 +1936,13 @@ describe('environments of workspaces', () => {
     expect(result.changes.slice(written).map(change => change.table)).toEqual(['environments'])
     expect(await result.registry.resolveByPath(docs)).toBe(workspace)
     await result.fiber.dispose()
-    const restarted = await harness({ pool: result.pool })
+    const restarted = await komova({ pool: result.pool })
     expect(mainFolder(restarted.registry, restarted.registry.get(workspace.id)!)).toBe(docs)
   })
 
   it('resolves a directory to the first workspace in registry order whose environment starts in it', async () => {
     const dir = await makeDir('shared-start')
-    const { registry } = await harness()
+    const { registry } = await komova()
     const older = await registry.create(dir)
     const newer = await registry.create(await makeDir('shared-start-newer'))
     await registry.environments.setResources(newer.defaultEnvironmentId, directories(dir))
@@ -1956,7 +1956,7 @@ describe('environments of workspaces', () => {
   it('finds every workspace that starts in a directory, in registry order, and none for a directory nobody starts in', async () => {
     const dir = await makeDir('find-start')
     const unowned = await makeDir('find-unowned')
-    const { registry } = await harness()
+    const { registry } = await komova()
     const older = await registry.create(dir)
     expect(await registry.findByMainDirectory(dir)).toEqual([older])
     const newer = await registry.create(await makeDir('find-start-newer'))
@@ -1981,7 +1981,7 @@ describe('records of domain version 2', () => {
       ],
       { initialized: true, defaultWorkspaceId: secondId, workspaceIds: [secondId, firstId], archivedSessionIds: ['kept'] },
     )
-    const result = await harness({ pool, sessions: [header('kept', first), header('elsewhere', second)] })
+    const result = await komova({ pool, sessions: [header('kept', first), header('elsewhere', second)] })
 
     expect(result.registry.list().map(workspace => workspace.id)).toEqual([secondId, firstId])
     const workspace = result.registry.get(firstId)!
@@ -2007,7 +2007,7 @@ describe('records of domain version 2', () => {
 
     // The rewritten medium opens again without another write.
     await result.fiber.dispose()
-    const restarted = await harness({ pool, sessions: [header('kept', first), header('elsewhere', second)] })
+    const restarted = await komova({ pool, sessions: [header('kept', first), header('elsewhere', second)] })
     expect(restarted.initChanges).toEqual([])
     expect(restarted.registry.get(firstId)!.defaultEnvironmentId).toBe(firstEnvironmentId)
   })
@@ -2020,7 +2020,7 @@ describe('records of domain version 2', () => {
       [[firstId, record(dir, [])], [secondId, record(dir, [])]],
       { initialized: true, workspaceIds: [secondId, firstId] },
     )
-    const { registry } = await harness({ pool })
+    const { registry } = await komova({ pool })
     expect(registry.list().map(workspace => mainFolder(registry, workspace))).toEqual([dir, dir])
     expect((await registry.resolveByPath(dir))!.id).toBe(secondId)
   })
@@ -2035,7 +2035,7 @@ describe('records of domain version 2', () => {
       { initialized: true, workspaceIds: [id, otherId] },
     )
     // The environment of the first record lands; the write of its rewritten record fails.
-    await expect(harness({
+    await expect(komova({
       pool,
       sessions: [header('kept', dir)],
       backend: selectiveFailureBackend(pool, { putAt: 2 }),
@@ -2046,7 +2046,7 @@ describe('records of domain version 2', () => {
     const [abandoned] = [...storedEnvironments(pool).keys()]
 
     // The retry gives the record a new environment and removes the one the first attempt stored.
-    const retried = await harness({ pool, sessions: [header('kept', dir)] })
+    const retried = await komova({ pool, sessions: [header('kept', dir)] })
     expect(retried.registry.get(id)!.sessionIds).toEqual(['kept'])
     expect([...storedEnvironments(pool).keys()].sort()).toEqual(
       [retried.registry.get(id)!.defaultEnvironmentId, retried.registry.get(otherId)!.defaultEnvironmentId].map(String).sort(),
@@ -2062,7 +2062,7 @@ describe('records of domain version 2', () => {
       [[firstId, record(dir, [])], [secondId, record(dir, [])]],
       { initialized: false, workspaceIds: [] },
     )
-    const { registry } = await harness({ pool, sessions: [header('history', dir, 100)] })
+    const { registry } = await komova({ pool, sessions: [header('history', dir, 100)] })
     expect(registry.get(firstId)!.sessionIds).toEqual(['history'])
     expect(registry.get(secondId)!.sessionIds).toEqual([])
   })
@@ -2076,7 +2076,7 @@ describe('records of domain version 2', () => {
     const pool = new MemoryMediaPool()
     pool.versions.set('workspace', 4)
     pool.media.set('workspace', { tables: new Map(), global: null })
-    await expect(harness({ pool })).rejects.toMatchObject({ code: 'version-mismatch' })
+    await expect(komova({ pool })).rejects.toMatchObject({ code: 'version-mismatch' })
     expect(pool.versions.get('workspace')).toBe(4)
   })
 })

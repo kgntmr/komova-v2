@@ -1,11 +1,11 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
-import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { MenuRegistry } from '@komova/kmv-client-ui-context-menu/src/client/registry.ts'
+import type { ContextMenuTarget } from '@komova/kmv-client-ui-context-menu/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
 import { SessionMarkdownCopyToast } from '../src/client/CopyToast.tsx'
 import type { SessionMarkdownCopyToastInjected } from '../src/client/CopyToast.tsx'
 import { SessionLogDownloadDialog, type SessionLogDownloadDialogInjected } from '../src/client/Dialog.tsx'
@@ -138,8 +138,6 @@ describe('session-log-download browser plugin', () => {
     const face = injectedOf(b.slots.entries('shell.overlay')[0]) as SessionMarkdownCopyToastInjected
     expect(face.hooks.sessionMarkdownCopy.getSnapshot().notice?.kind).toBe('preparationFailed')
     expect(b.failed).not.toHaveBeenCalled()
-    b.ctx.locale.setLocale('zh')
-    expect(menu.source.getSnapshot()[0]?.label).not.toBe('Copy Session as Markdown')
   })
 
   it('downloads only for an export execution acknowledged by this browser client', async () => {

@@ -8,11 +8,11 @@
  * a TypeScript test project cannot include a file outside its `rootDir`, so the `apps/web` project and
  * the package test projects each need their own. Change both together.
  */
-import * as Cordis from '@deepseek-ai/cordis'
+import * as Cordis from '@komova/cordis'
 import * as Zod from 'zod'
-import * as ClientStore from '@deepseek-ai/dsh-client-store'
-import type { ClientModuleCreateOptions } from '@deepseek-ai/dsh-client-modules/client'
-import type { PlatformModule } from '@deepseek-ai/dsh-client-web/src/platform.ts'
+import * as ClientStore from '@komova/kmv-client-store'
+import type { ClientModuleCreateOptions } from '@komova/kmv-client-modules/client'
+import type { PlatformModule } from '@komova/kmv-client-web/src/platform.ts'
 
 /**
  * Adapt source namespaces to the module registration protocol without compiled metadata.
@@ -20,9 +20,9 @@ import type { PlatformModule } from '@deepseek-ai/dsh-client-web/src/platform.ts
  */
 export function getStaticModules(): ClientModuleCreateOptions['staticModules'] {
   const sources = {
-    '@deepseek-ai/cordis': Cordis,
+    '@komova/cordis': Cordis,
     'zod': Zod,
-    '@deepseek-ai/dsh-client-store': ClientStore,
+    '@komova/kmv-client-store': ClientStore,
   } satisfies Partial<Record<PlatformModule, Record<string, unknown>>>
   return Object.entries(sources).map(([id, exports]) => ({ id, factory: () => exports }))
 }

@@ -14,7 +14,7 @@ it('persists a Desktop channel from Settings and keeps external edits startup-on
   try {
     const browser = await chromium.launch()
     try {
-      const settings = new DesktopUpdateSettings(join(scaffold.harnessHome, 'shell'))
+      const settings = new DesktopUpdateSettings(join(scaffold.komovaHome, 'shell'))
       let state: DesktopChannelState = { channel: 'stable', unlocked: false, changing: false }
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' })
       const tripwire = watchConsole(page)
@@ -37,7 +37,7 @@ it('persists a Desktop channel from Settings and keeps external edits startup-on
           setChannel(channel: NonNullable<DesktopChannelState['channel']>): Promise<DesktopChannelChangeResult>
           unlockNightly(): Promise<DesktopChannelChangeResult>
         }
-        Object.assign(globalThis, { dshDesktop: { protocolVersion: 1, updates: {
+        Object.assign(globalThis, { kmvDesktop: { protocolVersion: 1, updates: {
           status: async () => ({ phase: 'idle' }), open: () => bridge.openUpdateDetails(), subscribe: () => () => {},
           channels: { get: () => bridge.readChannel(), set: (channel: NonNullable<DesktopChannelState['channel']>) => bridge.setChannel(channel),
             unlockNightly: () => bridge.unlockNightly(),

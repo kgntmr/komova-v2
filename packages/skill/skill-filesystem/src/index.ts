@@ -2,7 +2,7 @@
  * Discovers filesystem skills and reads their bodies on demand. Project roots follow the execution host.
  * When it is the agent's only machine, its home roots replace all local roots.
  * @see [Roots and priority](../README.md#roots-and-priority)
- * @module @deepseek-ai/dsh-skill-filesystem
+ * @module @komova/kmv-skill-filesystem
  */
 
 import * as nodeFs from 'node:fs/promises'
@@ -10,17 +10,17 @@ import { lstat, readFile, realpath, stat } from 'node:fs/promises'
 import { unwatchFile, watchFile, type Stats } from 'node:fs'
 import * as nodePath from 'node:path'
 import { dirname, isAbsolute, join, posix, relative, resolve, sep, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { ExecHostFiles } from '@deepseek-ai/dsh-fs-exec-host'
-import { fileOperation, fileOperationError, fileOperations } from '@deepseek-ai/dsh-util-file-operations'
+import type { Context } from '@komova/cordis'
+import type { ExecHostRegistry, ExecHostRunner } from '@komova/kmv-exec-host'
+import { ExecHostFiles } from '@komova/kmv-fs-exec-host'
+import { fileOperation, fileOperationError, fileOperations } from '@komova/kmv-util-file-operations'
 import chokidar from 'chokidar'
-import z from '@deepseek-ai/schemastery'
-import type Schema from '@deepseek-ai/schemastery'
+import z from '@komova/schemastery'
+import type Schema from '@komova/schemastery'
 import { parse as parseYaml } from 'yaml'
-import type { FileSystem, FsTarget } from '@deepseek-ai/dsh-fs'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { AGENTS_HOME_DIR_NAME, canonicalizeWatchPath, DSH_HOME_DIR_NAME, resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import type { FileSystem, FsTarget } from '@komova/kmv-fs'
+import { errorMessage } from '@komova/kmv-error'
+import { AGENTS_HOME_DIR_NAME, canonicalizeWatchPath, KMV_HOME_DIR_NAME, resolveAgentsHome, resolveKmvHome } from '@komova/kmv-home-paths'
 import {
   BUNDLED_SKILL_RANK,
   isSkillName,
@@ -33,7 +33,7 @@ import {
   type SkillProviderControl,
   type SkillProviderObservation,
   type SkillResourceBase,
-} from '@deepseek-ai/dsh-skill'
+} from '@komova/kmv-skill'
 import {
   scanSkillRoots,
   skillDiscoveryResultSchema,
@@ -46,16 +46,16 @@ import {
   type SkillDiscoveryRootSpec,
 } from './discover.ts'
 
-const PROJECT_DSH_RANK = 100
+const PROJECT_KMV_RANK = 100
 const PROJECT_AGENTS_RANK = 200
 const CUSTOM_RANK = 300
-const USER_DSH_RANK = 400
+const USER_KMV_RANK = 400
 const USER_AGENTS_RANK = 500
 const SOURCE_RANKS: Record<FileSystemSkillSource, number> = {
-  'project-dsh': PROJECT_DSH_RANK,
+  'project-kmv': PROJECT_KMV_RANK,
   'project-agents': PROJECT_AGENTS_RANK,
   'custom': CUSTOM_RANK,
-  'user-dsh': USER_DSH_RANK,
+  'user-kmv': USER_KMV_RANK,
   'user-agents': USER_AGENTS_RANK,
   'bundled': BUNDLED_SKILL_RANK,
 }
@@ -72,9 +72,9 @@ export interface Config {
   providerName?: string
   /** Whether project and user roots are included around custom roots. */
   includeDefaultRoots?: boolean
-  /** DeepSeek Harness config root. Defaults to `$DSH_HOME` or `~/.dsh`. */
-  dshHome?: string
-  /** Shared agent config root. Defaults to `$DSH_AGENTS_HOME` or `~/.agents`. */
+  /** Komova config root. Defaults to `$KMV_HOME` or `~/.kmv`. */
+  kmvHome?: string
+  /** Shared agent config root. Defaults to `$KMV_AGENTS_HOME` or `~/.agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
   customSkillDirs?: string[]
@@ -90,14 +90,14 @@ export interface Config {
   watchMaxProjects?: number
   /** Whether watched symbolic links follow their target files. */
   watchFollowSymlinks?: boolean
-  /** Bundled skill root; defaults to `$DSH_BUNDLED_SKILL_DIR` when default roots are included, otherwise mounts none. */
+  /** Bundled skill root; defaults to `$KMV_BUNDLED_SKILL_DIR` when default roots are included, otherwise mounts none. */
   bundledSkillDir?: string
 }
 
 export const Config: Schema<Config> = z.object({
   providerName: z.string().min(1).default('filesystem'),
   includeDefaultRoots: z.boolean().default(true),
-  dshHome: z.string(),
+  kmvHome: z.string(),
   agentsHome: z.string(),
   customSkillDirs: z.array(z.string()).default([]),
   watch: z.boolean().default(true),
@@ -167,7 +167,7 @@ export function apply(ctx: Context, config: Config = {}): void {
 export class FileSystemSkillProvider implements SkillProvider {
   readonly name: string
   private readonly includeDefaultRoots: boolean
-  private readonly dshHome: string
+  private readonly kmvHome: string
   private readonly agentsHome: string
   private readonly customSkillDirs: string[]
   private readonly watchManager: SkillWatchManager
@@ -187,7 +187,7 @@ export class FileSystemSkillProvider implements SkillProvider {
   ) {
     this.name = config.providerName ?? 'filesystem'
     this.includeDefaultRoots = config.includeDefaultRoots ?? true
-    this.dshHome = resolveDshHome(config.dshHome)
+    this.kmvHome = resolveKmvHome(config.kmvHome)
     this.agentsHome = resolveAgentsHome(config.agentsHome)
     this.customSkillDirs = (config.customSkillDirs ?? []).map(root => resolve(root))
     this.watchManager = new SkillWatchManager(ctx, control.invalidate, resolveWatchConfig(config))
@@ -196,7 +196,7 @@ export class FileSystemSkillProvider implements SkillProvider {
     // must see only its explicit roots, or every such provider would
     // re-discover the app's bundled skills under its own provider name.
     const bundledSkillDir = config.bundledSkillDir
-      ?? (this.includeDefaultRoots ? process.env.DSH_BUNDLED_SKILL_DIR : undefined)
+      ?? (this.includeDefaultRoots ? process.env.KMV_BUNDLED_SKILL_DIR : undefined)
     this.bundledSkillDir = bundledSkillDir === undefined ? undefined : resolve(bundledSkillDir)
     ctx.inject(['execHosts'], (scope) => {
       this.execHostFiles = {
@@ -346,7 +346,7 @@ export class FileSystemSkillProvider implements SkillProvider {
 
   private logSkippedExecHostFallbackRoots(cwd: string, host: string, message: string): void {
     const fallbackRoot = resolve(cwd)
-    logSkippedRoot(this.ctx, join(fallbackRoot, '.dsh/skills'), host, message)
+    logSkippedRoot(this.ctx, join(fallbackRoot, '.kmv/skills'), host, message)
     logSkippedRoot(this.ctx, join(fallbackRoot, '.agents/skills'), host, message)
   }
 
@@ -369,7 +369,7 @@ export class FileSystemSkillProvider implements SkillProvider {
     roots.push(...this.customSkillDirs.map(path => ({ path, source: 'custom' as const, rank: CUSTOM_RANK })))
     if (this.includeDefaultRoots) {
       roots.push(
-        { path: join(this.dshHome, 'skills'), source: 'user-dsh', rank: USER_DSH_RANK, skipSystem: true },
+        { path: join(this.kmvHome, 'skills'), source: 'user-kmv', rank: USER_KMV_RANK, skipSystem: true },
         { path: join(this.agentsHome, 'skills'), source: 'user-agents', rank: USER_AGENTS_RANK },
       )
     }
@@ -948,14 +948,14 @@ function directoryBase(locator: LocalLocator): SkillResourceBase {
 }
 
 /**
- * The user roots in an execution host's home: `.dsh/skills`, without its `.system` child, and `.agents/skills`.
+ * The user roots in an execution host's home: `.kmv/skills`, without its `.system` child, and `.agents/skills`.
  * @param capabilities - the daemon's home directory and platform.
  * @returns the two root specs, joined in the daemon platform's path flavor.
  */
 function execHostHomeRoots(capabilities: { readonly home: string; readonly platform: string }): SkillDiscoveryRootSpec[] {
   const path = capabilities.platform === 'win32' ? win32 : posix
   return [
-    { source: 'user-dsh', path: path.join(capabilities.home, DSH_HOME_DIR_NAME, 'skills'), skipSystem: true },
+    { source: 'user-kmv', path: path.join(capabilities.home, KMV_HOME_DIR_NAME, 'skills'), skipSystem: true },
     { source: 'user-agents', path: path.join(capabilities.home, AGENTS_HOME_DIR_NAME, 'skills') },
   ]
 }

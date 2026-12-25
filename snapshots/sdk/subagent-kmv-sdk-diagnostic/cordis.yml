@@ -1,0 +1,65 @@
+# TypeScript SDK snapshot patch for automatic Komova SDK failure notices.
+
+- id: skill-filesystem
+  name: '@komova/kmv-skill-filesystem'
+  config:
+    includeDefaultRoots: false
+
+- id: llm-deepseek
+  name: '@komova/kmv-llm-deepseek-api-key'
+  config:
+    thinking: enabled
+    reasoningEffort: max
+
+- id: session-persistence-jsonl
+  name: '@komova/kmv-session-persistence-jsonl'
+  config:
+    root: !!js kmvHomePath('sessions')
+    compression: !!js "process.env.KMV_SNAPSHOT === undefined ? 'zstd' : 'none'"
+
+- id: session-log-deepseek
+  name: '@komova/kmv-session-log-deepseek'
+  config:
+    enabled: true
+
+- insert:
+    - id: subagent-kmv-sdk-diagnostic
+      name: '@komova/kmv-subagent-kmv-sdk'
+      config:
+        providerName: kmv-sdk-diagnostic
+        profile: sdk
+        patches:
+          - !!js process.env.KMV_TEST_CHILD_PATCH
+        kmvHome: !!js kmvHomePath('children/first')
+        provider: mock
+        model: mock-echo
+        env:
+          KMV_TELEMETRY_DISABLED: '1'
+          KMV_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-kmv-sdk-diagnostic
+      name: '@komova/kmv-tool-subagent'
+      config:
+        provider: kmv-sdk-diagnostic
+        toolName: subagent_kmv_sdk
+        maxDepth: provider-managed
+    - id: subagent-kmv-sdk-diagnostic-second
+      name: '@komova/kmv-subagent-kmv-sdk'
+      config:
+        providerName: kmv-sdk-diagnostic-second
+        profile: sdk
+        patches:
+          - !!js process.env.KMV_TEST_CHILD_PATCH
+        kmvHome: !!js kmvHomePath('children/second')
+        provider: mock
+        model: mock-echo
+        env:
+          KMV_TELEMETRY_DISABLED: '1'
+          KMV_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-kmv-sdk-diagnostic-second
+      name: '@komova/kmv-tool-subagent'
+      config:
+        provider: kmv-sdk-diagnostic-second
+        toolName: subagent_kmv_sdk_second
+        maxDepth: provider-managed
+    - id: await-external-subagents
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/subagent-settlement-barrier.ts'

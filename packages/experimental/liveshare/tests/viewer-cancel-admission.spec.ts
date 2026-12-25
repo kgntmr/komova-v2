@@ -7,24 +7,24 @@
  * call is decoded or prepared cancels nothing, and one whose grant ended is refused before dispatch.
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
 import {
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { ShareRpcActor } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import { identityKeyOf } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+  mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import { TypertGatewayService } from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import { TypertRegistry } from '@komova/kmv-typert-registry'
+import type { PeerScope } from '@komova/kmv-typert-protocol'
+import type { ShareRpcActor } from '@komova/kmv-experimental-liveshare-protocol'
+import { identityKeyOf } from '@komova/kmv-experimental-liveshare-protocol'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { ConnectionAuthentication } from '@deepseek-ai/dsh-client-connection'
+import { ConnectionAuthentication } from '@komova/kmv-client-connection'
 import { HostConnectionService } from '../../../client/connection/src/rpc-host.ts'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { SessionController, type SessionCancelRequest } from '../../../api/session-controller/src/index.ts'
@@ -34,9 +34,9 @@ import type { ForkShareState } from '../src/host/fork-policy.ts'
 import { createViewerAccessPolicy, readerWriteRefusal, type ViewerAccessFacts } from '../src/host/viewer-access-policy.ts'
 import { createViewerReadService } from '../src/host/viewer-read.ts'
 import type { ViewerCallRequest } from '../src/viewer-channel.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface TypertLookupMap {
     /** Test-only lookup holding a cancel request in the Gateway's preparation, after access was checked. */
     viewerCancelAdmissionRequest: TypertLookup<SessionCancelRequest, SessionCancelRequest>
@@ -77,14 +77,14 @@ class DecodingBarrierRequest extends Request {
  * @param creator - Reader the request is dispatched as.
  * @param target - `fork` drives a recorded child of this reader; `source` drives the shared Session itself.
  */
-async function readerHarness(creator: ShareRpcActor, target: 'fork' | 'source' = 'fork') {
+async function readerKomova(creator: ShareRpcActor, target: 'fork' | 'source' = 'fork') {
   const directory = mkdtempSync(join(tmpdir(), 'liveshare-cancel-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(TypertRegistry)
   await mountAgentLoopTestDependencies(ctx)
-  const driver = await mountAgentLoopTestHarness(ctx)
+  const driver = await mountAgentLoopTestKomova(ctx)
   new ConnectionAuthentication(ctx)
   new HostConnectionService(ctx, [])
   // Provided on the root Context that also constructs the Session controller below, which re-reads
@@ -104,7 +104,7 @@ async function readerHarness(creator: ShareRpcActor, target: 'fork' | 'source' =
       creator, boundary: 0, createdAt: '2026-10-12T00:00:00Z' })
   }
   // A turn reaches the `agent/pre-step` waterfall only after the loop resolves a model route, so the
-  // fixture gives the harness agent one; the pre-step listener below still spends no model call.
+  // fixture gives Komova agent one; the pre-step listener below still spends no model call.
   const agent = await driver.create(sessionId, { provider: 'unused', model: 'unused' })
   const turnEntered = Promise.withResolvers<AbortSignal>()
   const turnRelease = Promise.withResolvers<undefined>()
@@ -219,7 +219,7 @@ async function readerHarness(creator: ShareRpcActor, target: 'fork' | 'source' =
 
 describe('reader cancel of its own fork through Connection and Gateway', () => {
   it('does not stop the fork’s turn when its reader is revoked during JSON decoding', async () => {
-    const fixture = await readerHarness(alice)
+    const fixture = await readerKomova(alice)
     const answer = fixture.call(alice)
     const rejected = expect(answer).rejects.toThrow('Viewer access ended')
     const request = await fixture.decoding.promise
@@ -253,7 +253,7 @@ describe('reader cancel of its own fork through Connection and Gateway', () => {
   it('stops the fork’s turn when its reader is revoked during Gateway preparation', async () => {
     // Known limitation: with the controller's access recheck deferred, a cancel already admitted by the
     // Gateway keeps its effect even though the reader's access ends while the Gateway prepares it.
-    const fixture = await readerHarness(alice)
+    const fixture = await readerKomova(alice)
     const unregister = fixture.delayPreparation()
     onTestFinished(unregister)
     const answer = fixture.call(alice)
@@ -283,7 +283,7 @@ describe('reader cancel of its own fork through Connection and Gateway', () => {
   it('still cancels when the reader’s grant ends during Gateway preparation', async () => {
     // Known limitation: ending the grant does not abort the calls the reader already opened, so an
     // in-flight cancel keeps its effect while no access recheck happens in the controller.
-    const fixture = await readerHarness(alice)
+    const fixture = await readerKomova(alice)
     const unregister = fixture.delayPreparation()
     onTestFinished(unregister)
     const answer = fixture.call(alice)
@@ -308,7 +308,7 @@ describe('reader cancel of its own fork through Connection and Gateway', () => {
   })
 
   it('still cancels for a reader with the same subject and tenant but another provider', async () => {
-    const fixture = await readerHarness(bob)
+    const fixture = await readerKomova(bob)
     const answer = fixture.call(bob)
     const request = await fixture.decoding.promise
     await request.entered.promise
@@ -332,7 +332,7 @@ describe('reader cancel of its own fork through Connection and Gateway', () => {
   })
 
   it('refuses another reader’s fork before anything is dispatched', async () => {
-    const fixture = await readerHarness(alice)
+    const fixture = await readerKomova(alice)
     expect(await fixture.call(bob)).toMatchObject({ status: 403, body: { error: 'fork-viewer-mismatch' } })
     expect(fixture.dispatchedAs).toEqual([])
     expect(fixture.cancelled).not.toHaveBeenCalled()
@@ -341,7 +341,7 @@ describe('reader cancel of its own fork through Connection and Gateway', () => {
 
 describe('reader cancel of the shared Session through the Gateway', () => {
   it('stops the shared Session’s running turn as the reader', async () => {
-    const fixture = await readerHarness(alice, 'source')
+    const fixture = await readerKomova(alice, 'source')
     const answer = fixture.call(alice)
     // The fixture holds the request body until the test releases it, as a cold decode would.
     const request = await fixture.decoding.promise
@@ -365,7 +365,7 @@ describe('reader cancel of the shared Session through the Gateway', () => {
   })
 
   it('refuses a revoked reader before the cancel is dispatched', async () => {
-    const fixture = await readerHarness(alice, 'source')
+    const fixture = await readerKomova(alice, 'source')
     fixture.revoke(alice)
 
     expect(await fixture.call(alice)).toMatchObject({ status: 403, body: { error: 'viewer-not-authorized' } })

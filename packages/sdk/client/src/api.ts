@@ -1,40 +1,40 @@
 /**
- * High-level run API over {@link HarnessClient}: route text to prompts or native
+ * High-level run API over {@link KomovaClient}: route text to prompts or native
  * commands and collect prompt activity for text and image input.
  *
- * @module @deepseek-ai/dsh-sdk-client/api
+ * @module @komova/kmv-sdk-client/api
  */
 
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
-import type { SessionResumeParams } from '@deepseek-ai/dsh-sdk-protocol'
-import type { SessionEvent, TurnEndReason } from '@deepseek-ai/dsh-session'
-import { createProcessHarnessClient, HarnessClient, isRecord, queryInput, SdkProtocolError } from './client.ts'
+import type { SessionResumeParams } from '@komova/kmv-sdk-protocol'
+import type { SessionEvent, TurnEndReason } from '@komova/kmv-session'
+import { createProcessKomovaClient, KomovaClient, isRecord, queryInput, SdkProtocolError } from './client.ts'
 import type { RuntimeProcessOptions } from './launch.ts'
-import type { ContentBlock, DeepSeekHarnessOptions, HarnessNotification, RunResult, SdkPromptContentBlock } from './types.ts'
+import type { ContentBlock, KomovaOptions, KomovaNotification, RunResult, SdkPromptContentBlock } from './types.ts'
 
 /**
- * Reusable SDK for running DeepSeek Harness agent turns in a runtime
+ * Reusable SDK for running Komova agent turns in a runtime
  * subprocess. The subprocess starts lazily on first use and stays owned by
  * this instance until {@link close}; always close (or `await using`) so the
  * child is reaped.
  */
-export class DeepSeekHarness implements AsyncDisposable {
-  private clientInstance: HarnessClient
-  private readonly createClient: () => HarnessClient
+export class Komova implements AsyncDisposable {
+  private clientInstance: KomovaClient
+  private readonly createClient: () => KomovaClient
   private readonly cwd: string
   private readonly provider: string
   private readonly model: string
-  private readonly reasoningEffort: DeepSeekHarnessOptions['reasoningEffort']
+  private readonly reasoningEffort: KomovaOptions['reasoningEffort']
   private readonly maxTokens: number | undefined
   private readonly approvalRequests: boolean | undefined
   private initialized: Promise<void> | undefined
   private closed = false
 
-  /** @param options - dsh launch configuration plus the session route, effort, and output cap. */
-  constructor(options?: DeepSeekHarnessOptions)
-  constructor(options: DeepSeekHarnessOptions = {}, clientFactory?: () => HarnessClient) {
-    this.createClient = clientFactory ?? (() => new HarnessClient(options))
+  /** @param options - kmv launch configuration plus the session route, effort, and output cap. */
+  constructor(options?: KomovaOptions)
+  constructor(options: KomovaOptions = {}, clientFactory?: () => KomovaClient) {
+    this.createClient = clientFactory ?? (() => new KomovaClient(options))
     this.clientInstance = this.createClient()
     // Absolute before the handshake: the child spawns relative to THIS
     // process's cwd, but the wire cwd is resolved again inside the child — a
@@ -54,15 +54,15 @@ export class DeepSeekHarness implements AsyncDisposable {
    * failed {@link start}.
    * @returns the client currently owning the runtime subprocess.
    */
-  get client(): HarnessClient {
+  get client(): KomovaClient {
     return this.clientInstance
   }
 
   /**
    * Start the subprocess and perform the `initialize` handshake once. On
    * failure, successful SDK-owned cleanup reaps the runtime and installs a
-   * fresh client (`HarnessClient.close` is permanent), so a later call retries
-   * with a new subprocess unless {@link close} already ended this harness. If
+   * fresh client (`KomovaClient.close` is permanent), so a later call retries
+   * with a new subprocess unless {@link close} already ended this Komova instance. If
    * cleanup also fails, rejects with an `AggregateError` whose ordered errors
    * preserve both causes and retains the failed client rather than spawning
    * alongside a process whose exit was not proved.
@@ -87,7 +87,7 @@ export class DeepSeekHarness implements AsyncDisposable {
         } catch (cleanupError: unknown) {
           throw new AggregateError(
             [error, cleanupError],
-            'DeepSeek Harness initialization and cleanup failed',
+            'Komova initialization and cleanup failed',
           )
         }
         if (!this.closed) this.clientInstance = this.createClient()
@@ -103,21 +103,21 @@ export class DeepSeekHarness implements AsyncDisposable {
    * @param sessionId - explicit id to reuse; omitted mints a fresh one.
    * @returns the session handle.
    */
-  session(sessionId?: string): HarnessSession {
-    return new HarnessSession(this, sessionId ?? `session-${randomUUID().replaceAll('-', '')}`)
+  session(sessionId?: string): KomovaSession {
+    return new KomovaSession(this, sessionId ?? `session-${randomUUID().replaceAll('-', '')}`)
   }
 
   /**
    * Start the runtime and restore a persisted session without sending input.
-   * The configured Harness home must contain its history; missing or occupied sessions reject.
+   * The configured Komova home must contain its history; missing or occupied sessions reject.
    * @param sessionId - exact persisted identity to continue.
    * @param options - explicit permission preset to persist before execution; omission retains saved permissions.
    * @returns a handle ready to run new prompts on the restored history.
    */
-  async resumeSession(sessionId: string, options: Omit<SessionResumeParams, 'sessionId'> = {}): Promise<HarnessSession> {
+  async resumeSession(sessionId: string, options: Omit<SessionResumeParams, 'sessionId'> = {}): Promise<KomovaSession> {
     await this.start()
     await this.client.resumeSession(sessionId, options)
-    return new HarnessSession(this, sessionId)
+    return new KomovaSession(this, sessionId)
   }
 
   /**
@@ -132,7 +132,7 @@ export class DeepSeekHarness implements AsyncDisposable {
 
   /**
    * Shut down and reap the runtime subprocess. Idempotent and terminal —
-   * a closed harness no longer retries a failed handshake.
+   * a closed Komova no longer retries a failed handshake.
    * @returns settlement of the complete teardown.
    */
   close(): Promise<void> {
@@ -150,18 +150,18 @@ export class DeepSeekHarness implements AsyncDisposable {
 }
 
 /** Construct the high-level API against a generic process for package-local fake-runtime tests. */
-export function createProcessDeepSeekHarness(
+export function createProcessKomova(
   runtime: RuntimeProcessOptions,
-  options: DeepSeekHarnessOptions = {},
-): DeepSeekHarness {
-  const Constructor = DeepSeekHarness as new (
-    publicOptions: DeepSeekHarnessOptions,
-    clientFactory: () => HarnessClient,
-  ) => DeepSeekHarness
+  options: KomovaOptions = {},
+): Komova {
+  const Constructor = Komova as new (
+    publicOptions: KomovaOptions,
+    clientFactory: () => KomovaClient,
+  ) => Komova
   return new Constructor({
     ...runtime.cwd === undefined ? {} : { processCwd: runtime.cwd },
     ...options,
-  }, () => createProcessHarnessClient(runtime))
+  }, () => createProcessKomovaClient(runtime))
 }
 
 /** Per-run Session identity, prompt time zone, and notification observer. */
@@ -174,7 +174,7 @@ export interface RunOptions {
    * Observe the input's Session-tree activity in wire order until completion.
    * The interval can include overlapping work from other inputs.
    */
-  onNotification?: (notification: HarnessNotification) => void
+  onNotification?: (notification: KomovaNotification) => void
 }
 
 /** Collect one input's root events and Session-tree notifications from its admission. */
@@ -182,12 +182,12 @@ class RunActivity {
   commandDone = false
   private received = false
   private readonly events: SessionEvent[] = []
-  private readonly notifications: HarnessNotification[] = []
+  private readonly notifications: KomovaNotification[] = []
 
   constructor(private readonly sessionId: string, private readonly receipt: { messageId: string } | { commandId: string }) {}
 
   /** Ignore pre-receipt traffic; validate root events before invoking the observer. */
-  record(notification: HarnessNotification, onNotification?: RunOptions['onNotification']): boolean {
+  record(notification: KomovaNotification, onNotification?: RunOptions['onNotification']): boolean {
     if (notification.method === 'session.query.completed') return false
     if (!this.received) {
       if (notification.method !== 'session.event' || notification.params.sessionId !== this.sessionId
@@ -226,20 +226,20 @@ class RunActivity {
 /**
  * One SDK session: a stable id plus owned activity intervals.
  */
-export class HarnessSession {
+export class KomovaSession {
   /**
-   * @param harness - the owning harness (supplies the client and handshake).
+   * @param komova - the owning komova (supplies the client and handshake).
    * @param id - the wire session id this handle runs on.
    */
-  constructor(readonly harness: DeepSeekHarness, readonly id: string) {}
+  constructor(readonly komova: Komova, readonly id: string) {}
 
   /**
    * Read the effective directory and recover a missing directory to the Session origin.
    * @returns the absolute directory used by new independent operations.
    */
   async getWorkingDirectory(): Promise<string> {
-    await this.harness.start()
-    return this.harness.client.getWorkingDirectory(this.id)
+    await this.komova.start()
+    return this.komova.client.getWorkingDirectory(this.id)
   }
 
   /**
@@ -248,8 +248,8 @@ export class HarnessSession {
    * @returns the validated absolute directory.
    */
   async setWorkingDirectory(path: string): Promise<string> {
-    await this.harness.start()
-    return this.harness.client.setWorkingDirectory(this.id, path)
+    await this.komova.start()
+    return this.komova.client.setWorkingDirectory(this.id, path)
   }
 
   /**
@@ -262,8 +262,8 @@ export class HarnessSession {
    * @throws on routing, protocol, transport or observer failure; runtime work is not rolled back.
    */
   async run(input: string | SdkPromptContentBlock[], options?: Pick<RunOptions, 'onNotification' | 'timeZone'>): Promise<RunResult> {
-    await this.harness.start()
-    const client = this.harness.client
+    await this.komova.start()
+    const client = this.komova.client
     const subscription = client.subscribeSessionTree(this.id)
     try {
       const response = await queryInput(client, this.id, input, options?.timeZone)

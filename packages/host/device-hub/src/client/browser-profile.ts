@@ -1,7 +1,7 @@
 /** Origin-local browser profile key used by authenticated device presence. */
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
+import { randomUUID } from '@komova/kmv-util-crypto'
 
-const DATABASE = 'dsh.device-hub'
+const DATABASE = 'kmv.device-hub'
 const STORE = 'profile'
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
 

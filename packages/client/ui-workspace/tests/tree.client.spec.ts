@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type {
   SessionListState, SessionProjectionMap, SessionSummary,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { EnvironmentId, WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SessionPendingInteraction } from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { SessionProjectionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
+} from '@komova/kmv-api-session-controller/client'
+import type { EnvironmentId, WorkspaceId, WorkspaceView } from '@komova/kmv-api-workspace-controller/client'
+import type { SessionStatus, SessionStatusSnapshot } from '@komova/kmv-client-ui-session-status/client'
+import type { SessionPendingInteraction } from '@komova/kmv-client-ui-session/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { JsonValue } from '@komova/kmv-util-values'
+import type { SessionProjectionSnapshot } from '@komova/kmv-api-session-controller/client'
 import {
   type ArchivedFilter,
   currentRowSessionId, deriveFlat, deriveGroups, deriveSearchResults, orderByRecency, sessionSearchIndex, owningGroupKey,

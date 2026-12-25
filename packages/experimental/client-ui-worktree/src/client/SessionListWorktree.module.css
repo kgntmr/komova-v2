@@ -13,7 +13,7 @@
   flex: none;
   align-items: center;
   height: 16px;
-  color: var(--dsw-alias-hovercard-label-tertiary);
+  color: var(--kmw-alias-hovercard-label-tertiary);
 }
 
 .hoverBody {
@@ -24,7 +24,7 @@
 
 .hoverBranch {
   overflow: hidden;
-  color: var(--dsw-alias-hovercard-label-primary);
+  color: var(--kmw-alias-hovercard-label-primary);
   font-family: var(--ds-font-family-code);
   font-size: 12px;
   line-height: 16px;
@@ -33,7 +33,7 @@
 }
 
 .hoverNote {
-  color: var(--dsw-alias-hovercard-label-tertiary);
+  color: var(--kmw-alias-hovercard-label-tertiary);
   font-size: 12px;
   line-height: 16px;
 }

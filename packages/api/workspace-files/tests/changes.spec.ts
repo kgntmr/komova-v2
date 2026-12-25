@@ -5,22 +5,22 @@ import { watch as nativeWatch } from 'node:fs'
 import { mkdir, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import type { Context } from '@deepseek-ai/cordis'
-import type { FileSystem, FsObservation, FsTarget } from '@deepseek-ai/dsh-fs'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@komova/cordis'
+import type { FileSystem, FsObservation, FsTarget } from '@komova/kmv-fs'
+import type { FsVersion } from '@komova/kmv-fs'
+import { brandString } from '@komova/kmv-brand'
 import { WorkspaceFiles } from '../src/index.ts'
-import { failureOf, openWorkspace, type Harness } from './harness.ts'
+import { failureOf, openWorkspace, type Komova } from './komova.ts'
 
-let harness: Harness
+let komova: Komova
 let watch: MockInstance<FileSystem['watch']>
 let unwatch: Mock<() => Promise<void>>
 const cleanups: Array<() => Promise<unknown>> = []
 
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-files-changes-')
+  komova = await openWorkspace('kmv-workspace-files-changes-')
   unwatch = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
-  watch = vi.spyOn(harness.ctx.fs, 'watch').mockResolvedValue(unwatch)
+  watch = vi.spyOn(komova.ctx.fs, 'watch').mockResolvedValue(unwatch)
 })
 
 afterEach(async () => {
@@ -36,7 +36,7 @@ afterEach(async () => {
     if (failures.length > 0) throw new AggregateError(failures, 'Change-stream cleanup failed')
   } finally {
     try {
-      await harness.dispose()
+      await komova.dispose()
     } finally {
       vi.restoreAllMocks()
     }
@@ -45,8 +45,8 @@ afterEach(async () => {
 
 /** Emit an instrumented observation without changing the file it describes. */
 async function observe(path: string, observation: FsObservation): Promise<void> {
-  const target = await harness.ctx.fs.resolve(path)
-  harness.ctx.emit('fs/observed', target, observation, undefined)
+  const target = await komova.ctx.fs.resolve(path)
+  komova.ctx.emit('fs/observed', target, observation, undefined)
 }
 
 const present = (version: string): FsObservation => ({ kind: 'present', version: brandString<FsVersion>(version) })
@@ -57,7 +57,7 @@ function open(
   path: string,
   controller = new AbortController(),
 ) {
-  const iterator = service.changes(harness.scope, path, controller.signal)[Symbol.asyncIterator]()
+  const iterator = service.changes(komova.scope, path, controller.signal)[Symbol.asyncIterator]()
   const close = async (): Promise<void> => {
     controller.abort()
     await iterator.return?.()
@@ -92,7 +92,7 @@ function ensureNativeWatchLive(directory: string): void {
 /** Give disposal cases an independently unloadable service owner. */
 async function ownedEndpoint() {
   let service: WorkspaceFiles | undefined
-  const fiber = await harness.ctx.plugin(Object.assign((ctx: Context) => {
+  const fiber = await komova.ctx.plugin(Object.assign((ctx: Context) => {
     service = new WorkspaceFiles(ctx, {
       maxBytes: 1024,
       maxFileBytes: 1024,
@@ -108,17 +108,17 @@ async function ownedEndpoint() {
 
 describe('workspaceFiles.changes — target frames', () => {
   it('acknowledges readiness before draining target observations queued during root resolution', async () => {
-    const path = join(harness.workspace, 'early.txt')
+    const path = join(komova.workspace, 'early.txt')
     await writeFile(path, 'current contents')
-    const service = harness.endpoint()
-    const current = await service.stat(harness.scope, path, new AbortController().signal)
-    const fs = harness.ctx.fs
+    const service = komova.endpoint()
+    const current = await service.stat(komova.scope, path, new AbortController().signal)
+    const fs = komova.ctx.fs
     const resolve = fs.resolve.bind(fs)
-    const root = await resolve(harness.workspace)
+    const root = await resolve(komova.workspace)
     const entered = Promise.withResolvers<AbortSignal | undefined>()
     const release = Promise.withResolvers<undefined>()
     vi.spyOn(fs, 'resolve').mockImplementation(async (requested, options) => {
-      if (requested !== harness.workspace) return resolve(requested, options)
+      if (requested !== komova.workspace) return resolve(requested, options)
       entered.resolve(options?.signal)
       await release.promise
       options?.signal?.throwIfAborted()
@@ -149,10 +149,10 @@ describe('workspaceFiles.changes — target frames', () => {
   })
 
   it('waits for watcher readiness and retains invalidations delivered during initialization', async () => {
-    const path = join(harness.workspace, 'initializing.txt')
+    const path = join(komova.workspace, 'initializing.txt')
     await writeFile(path, 'ready contents')
-    const service = harness.endpoint()
-    const current = await service.stat(harness.scope, path, new AbortController().signal)
+    const service = komova.endpoint()
+    const current = await service.stat(komova.scope, path, new AbortController().signal)
     const entered = Promise.withResolvers<(error?: Error) => void>()
     const release = Promise.withResolvers<undefined>()
     watch.mockImplementationOnce(async (_target, changed) => {
@@ -179,17 +179,17 @@ describe('workspaceFiles.changes — target frames', () => {
   })
 
   it('filters unrelated target keys, including matching display paths, before stat', async () => {
-    const path = join(harness.workspace, 'selected.txt')
+    const path = join(komova.workspace, 'selected.txt')
     await writeFile(path, 'selected')
-    const service = harness.endpoint()
-    const current = await service.stat(harness.scope, path, new AbortController().signal)
-    const fs = harness.ctx.fs
+    const service = komova.endpoint()
+    const current = await service.stat(komova.scope, path, new AbortController().signal)
+    const fs = komova.ctx.fs
     const target = await fs.resolve(path)
     const stream = open(service, path)
     await ready(stream)
     const stat = vi.spyOn(fs, 'stat')
     const pending = stream.next()
-    for (const unrelated of [join(harness.workspace, 'other.txt'), join(harness.outside, 'secret.txt')]) {
+    for (const unrelated of [join(komova.workspace, 'other.txt'), join(komova.outside, 'secret.txt')]) {
       const other = await fs.resolve(unrelated)
       const inspected = Promise.withResolvers<undefined>()
       // Observing the key read keeps cancellation from hiding an undrained invalidation.
@@ -197,11 +197,11 @@ describe('workspaceFiles.changes — target frames', () => {
         displayPath: target.displayPath,
         get targetKey() { inspected.resolve(undefined); return other.targetKey },
       }
-      harness.ctx.emit('fs/observed', observationTarget, present('unrelated'), undefined)
+      komova.ctx.emit('fs/observed', observationTarget, present('unrelated'), undefined)
       await inspected.promise
       expect(stat).not.toHaveBeenCalled()
     }
-    harness.ctx.emit('fs/observed', { ...target, displayPath: 'another display path' }, present('stale'), undefined)
+    komova.ctx.emit('fs/observed', { ...target, displayPath: 'another display path' }, present('stale'), undefined)
     await expect(pending).resolves.toEqual({
       done: false,
       value: { kind: 'change', change: { absolutePath: current.absolutePath, version: current.version } },
@@ -212,10 +212,10 @@ describe('workspaceFiles.changes — target frames', () => {
   it.each([present('stale-version'), { kind: 'absent' } satisfies FsObservation])(
     'reads current metadata after a $kind observation',
     async (observation) => {
-      const path = join(harness.workspace, 'fresh.txt')
+      const path = join(komova.workspace, 'fresh.txt')
       await writeFile(path, 'fresh bytes')
-      const service = harness.endpoint()
-      const current = await service.stat(harness.scope, path, new AbortController().signal)
+      const service = komova.endpoint()
+      const current = await service.stat(komova.scope, path, new AbortController().signal)
       const stream = open(service, 'fresh.txt')
       await ready(stream)
       const pending = stream.next()
@@ -228,33 +228,33 @@ describe('workspaceFiles.changes — target frames', () => {
   )
 
   it('reports absence when stat finds no file despite a present observation', async () => {
-    const path = join(harness.workspace, 'gone.txt')
-    const target = await harness.ctx.fs.resolve(path)
-    const stream = open(harness.endpoint(), path)
+    const path = join(komova.workspace, 'gone.txt')
+    const target = await komova.ctx.fs.resolve(path)
+    const stream = open(komova.endpoint(), path)
     await ready(stream)
     const pending = stream.next()
     await observe(path, present('formerly-present'))
     await expect(pending).resolves.toEqual({
       done: false,
-      value: { kind: 'change', change: { absolutePath: harness.ctx.fs.processPath(target), absent: true } },
+      value: { kind: 'change', change: { absolutePath: komova.ctx.fs.processPath(target), absent: true } },
     })
   })
 
   it('stats each queued invalidation when pulled instead of replaying its observed version', async () => {
-    const path = join(harness.workspace, 'queued.txt')
+    const path = join(komova.workspace, 'queued.txt')
     await writeFile(path, 'first')
-    const service = harness.endpoint()
+    const service = komova.endpoint()
     const stream = open(service, path)
     await ready(stream)
     await observe(path, present('queued-one'))
     await observe(path, present('queued-two'))
-    const first = await service.stat(harness.scope, path, stream.controller.signal)
+    const first = await service.stat(komova.scope, path, stream.controller.signal)
     await expect(stream.next()).resolves.toEqual({
       done: false,
       value: { kind: 'change', change: { absolutePath: first.absolutePath, version: first.version } },
     })
     await writeFile(path, 'a longer second version')
-    const second = await service.stat(harness.scope, path, stream.controller.signal)
+    const second = await service.stat(komova.scope, path, stream.controller.signal)
     expect(second.version).not.toBe(first.version)
     await expect(stream.next()).resolves.toEqual({
       done: false,
@@ -263,10 +263,10 @@ describe('workspaceFiles.changes — target frames', () => {
   })
 
   it('keeps another generation of the same target live after one leaves', async () => {
-    const path = join(harness.workspace, 'shared.txt')
+    const path = join(komova.workspace, 'shared.txt')
     await writeFile(path, 'shared')
-    const service = harness.endpoint()
-    const current = await service.stat(harness.scope, path, new AbortController().signal)
+    const service = komova.endpoint()
+    const current = await service.stat(komova.scope, path, new AbortController().signal)
     const one = open(service, path)
     const two = open(service, path)
     await ready(one)
@@ -293,20 +293,20 @@ describe('workspaceFiles.changes — backends and access', () => {
   it('reports unsupported watching as a Remote error without preventing file reads', async () => {
     const unsupported = new Error('Remote watch is unavailable')
     watch.mockImplementation(() => { throw unsupported })
-    const path = join(harness.workspace, 'remote.txt')
+    const path = join(komova.workspace, 'remote.txt')
     await writeFile(path, 'still readable')
-    const service = harness.endpoint()
+    const service = komova.endpoint()
     const stream = open(service, path)
     await expect(failureOf(stream.next())).resolves.toEqual({
       code: 'workspace-file/watch-unsupported', details: { path },
     })
-    await expect(service.read(harness.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
+    await expect(service.read(komova.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
       text: 'still readable', eof: true,
     })
     await writeFile(path, 'readable after an instrumented write')
     await observe(path, present('stale'))
     await expect(stream.next()).resolves.toEqual({ done: true, value: undefined })
-    await expect(service.read(harness.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
+    await expect(service.read(komova.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
       text: 'readable after an instrumented write', eof: true,
     })
     await stream.close()
@@ -319,18 +319,18 @@ describe('workspaceFiles.changes — backends and access', () => {
     'Provider rejected watch initialization',
   ])('reports watcher initialization failure as unavailable: %s', async (failure) => {
     watch.mockRejectedValueOnce(failure)
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await expect(stream.next()).rejects.toMatchObject({
       code: 'workspace-file/watch-unsupported',
       message: typeof failure === 'string' ? failure : failure.message,
-      details: { path: harness.workspace },
+      details: { path: komova.workspace },
     })
     expect(unwatch).not.toHaveBeenCalled()
     await expect(stream.next()).resolves.toEqual({ done: true, value: undefined })
   })
 
   it('reports a watcher callback failure and awaits its close', async () => {
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
     const pending = stream.next()
     const failure = new Error('Watch failed after readiness')
@@ -349,7 +349,7 @@ describe('workspaceFiles.changes — backends and access', () => {
       signal.throwIfAborted()
       return unwatch
     })
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     const first = stream.next()
     const failure = new Error('Watch failed before readiness')
     try {
@@ -358,7 +358,7 @@ describe('workspaceFiles.changes — backends and access', () => {
       expect(stream.controller.signal.aborted).toBe(false)
       release.resolve(undefined)
       await expect(first).rejects.toMatchObject({
-        code: 'workspace-file/watch-unsupported', message: failure.message, details: { path: harness.workspace },
+        code: 'workspace-file/watch-unsupported', message: failure.message, details: { path: komova.workspace },
       })
       expect(unwatch).not.toHaveBeenCalled()
     } finally {
@@ -378,8 +378,8 @@ describe('workspaceFiles.changes — backends and access', () => {
       entered.resolve(undefined)
       await release.promise
     })
-    const stat = vi.spyOn(harness.ctx.fs, 'stat')
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stat = vi.spyOn(komova.ctx.fs, 'stat')
+    const stream = open(komova.endpoint(), komova.workspace)
     const settled = vi.fn()
     const first = stream.next()
     const settlement = first.then(settled, settled)
@@ -391,7 +391,7 @@ describe('workspaceFiles.changes — backends and access', () => {
       expect(stat).toHaveBeenCalledExactlyOnceWith(watch.mock.calls[0]![0], watch.mock.calls[0]![2])
       release.resolve(undefined)
       await expect(first).rejects.toMatchObject({
-        code: 'workspace-file/watch-unsupported', message: failure.message, details: { path: harness.workspace },
+        code: 'workspace-file/watch-unsupported', message: failure.message, details: { path: komova.workspace },
       })
       await settlement
       expect(settled).toHaveBeenCalledTimes(1)
@@ -403,33 +403,33 @@ describe('workspaceFiles.changes — backends and access', () => {
   })
 
   it('rejects an outside directory before opening a watcher', async () => {
-    const stream = open(harness.endpoint(), harness.outside)
+    const stream = open(komova.endpoint(), komova.outside)
     await expect(failureOf(stream.next())).resolves.toEqual({
-      code: 'workspace-file/outside-workspace', details: { path: harness.outside },
+      code: 'workspace-file/outside-workspace', details: { path: komova.outside },
     })
     expect(watch).not.toHaveBeenCalled()
   })
 
   it('watches a directory whose path descends from the workspace root through a link resolving outside', async () => {
-    await mkdir(join(harness.outside, 'nested'))
-    await symlink(harness.outside, join(harness.workspace, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
-    const path = join(harness.workspace, 'escape', 'nested')
-    const stream = open(harness.endpoint(), path)
+    await mkdir(join(komova.outside, 'nested'))
+    await symlink(komova.outside, join(komova.workspace, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
+    const path = join(komova.workspace, 'escape', 'nested')
+    const stream = open(komova.endpoint(), path)
     await ready(stream)
-    const target = await harness.ctx.fs.resolve(join(harness.outside, 'nested'))
+    const target = await komova.ctx.fs.resolve(join(komova.outside, 'nested'))
     expect(watch.mock.calls[0]![0]).toEqual({ ...target, displayPath: path })
     const pending = stream.next()
     watch.mock.calls[0]![1]()
     await expect(pending).resolves.toMatchObject({
-      done: false, value: { kind: 'change', change: { absolutePath: harness.ctx.fs.processPath(target) } },
+      done: false, value: { kind: 'change', change: { absolutePath: komova.ctx.fs.processPath(target) } },
     })
   })
 
   // Windows drops `link/..` from the written path before any link is followed, so there it names the workspace root.
   it.skipIf(process.platform === 'win32')('rejects a `..` segment after a directory link that resolves outside the workspace', async () => {
-    await symlink(harness.outside, join(harness.workspace, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
-    const path = `${harness.workspace}/escape/..`
-    const stream = open(harness.endpoint(), path)
+    await symlink(komova.outside, join(komova.workspace, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
+    const path = `${komova.workspace}/escape/..`
+    const stream = open(komova.endpoint(), path)
     await expect(failureOf(stream.next())).resolves.toEqual({
       code: 'workspace-file/outside-workspace', details: { path },
     })
@@ -437,7 +437,7 @@ describe('workspaceFiles.changes — backends and access', () => {
   })
 
   it('rejects the home directory, which the backend expands from `~` without any link in the workspace', async () => {
-    const stream = open(harness.endpoint(), '~')
+    const stream = open(komova.endpoint(), '~')
     await expect(failureOf(stream.next())).resolves.toEqual({
       code: 'workspace-file/outside-workspace', details: { path: '~' },
     })
@@ -445,29 +445,29 @@ describe('workspaceFiles.changes — backends and access', () => {
   })
 
   it('allows an outside file under the same read authority', async () => {
-    const path = join(harness.outside, 'allowed.txt')
+    const path = join(komova.outside, 'allowed.txt')
     await writeFile(path, 'outside contents')
-    const service = harness.endpoint()
-    const current = await service.stat(harness.scope, path, new AbortController().signal)
+    const service = komova.endpoint()
+    const current = await service.stat(komova.scope, path, new AbortController().signal)
     const stream = open(service, path)
     await ready(stream)
-    expect(watch.mock.calls[0]![0]).toEqual(await harness.ctx.fs.resolve(path))
+    expect(watch.mock.calls[0]![0]).toEqual(await komova.ctx.fs.resolve(path))
     const pending = stream.next()
     await observe(path, present('outdated'))
     await expect(pending).resolves.toEqual({
       done: false,
       value: { kind: 'change', change: { absolutePath: current.absolutePath, version: current.version } },
     })
-    await expect(service.read(harness.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
+    await expect(service.read(komova.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
       text: 'outside contents', eof: true,
     })
   })
 
   it('rejects and closes an outside target when a later stat finds a directory', async () => {
-    const path = join(harness.outside, 'changed-kind')
+    const path = join(komova.outside, 'changed-kind')
     await writeFile(path, 'initial file')
-    const stat = vi.spyOn(harness.ctx.fs, 'stat')
-    const stream = open(harness.endpoint(), path)
+    const stat = vi.spyOn(komova.ctx.fs, 'stat')
+    const stream = open(komova.endpoint(), path)
     await ready(stream)
     const [target, changed, signal] = watch.mock.calls[0]!
     expect(stat).toHaveBeenCalledExactlyOnceWith(target, signal)
@@ -493,24 +493,24 @@ describe('workspaceFiles.changes — backends and access', () => {
     onTestFailed(() => { console.error(`workspace missing-file watcher phases: ${JSON.stringify(phases)}`) })
 
     watch.mockRestore()
-    const path = join(harness.outside, 'created.txt')
-    const staging = join(harness.outside, 'staged.txt')
+    const path = join(komova.outside, 'created.txt')
+    const staging = join(komova.outside, 'staged.txt')
     // Publish complete bytes so an early watcher stat cannot observe a partial write.
     mark('staging')
     await writeFile(staging, 'new file contents')
-    const service = harness.endpoint()
+    const service = komova.endpoint()
     const stream = open(service, path)
     mark('waiting-ready')
     await ready(stream)
     // The rename below is this directory's only native event, so wait until the
     // FSEvents stream can report it.
-    ensureNativeWatchLive(harness.outside)
+    ensureNativeWatchLive(komova.outside)
     mark('native-watch-armed')
     const pending = stream.next()
     mark('renaming')
     await rename(staging, path)
     mark('reading-stat')
-    const current = await service.stat(harness.scope, path, stream.controller.signal)
+    const current = await service.stat(komova.scope, path, stream.controller.signal)
     mark('waiting-change')
     await expect(pending).resolves.toEqual({
       done: false,
@@ -527,37 +527,37 @@ describe('workspaceFiles.changes — backends and access', () => {
     'reports an external direct-child %s through the real local watcher',
     async (operation) => {
       watch.mockRestore()
-      const path = join(harness.workspace, 'child.txt')
+      const path = join(komova.workspace, 'child.txt')
       if (operation !== 'create') await writeFile(path, 'before')
-      await mkdir(join(harness.workspace, 'collapsed'))
-      const service = harness.endpoint()
-      const target = await harness.ctx.fs.resolve(harness.workspace)
+      await mkdir(join(komova.workspace, 'collapsed'))
+      const service = komova.endpoint()
+      const target = await komova.ctx.fs.resolve(komova.workspace)
       const observed = vi.fn()
-      const detach = harness.ctx.on('fs/observed', observed)
+      const detach = komova.ctx.on('fs/observed', observed)
       cleanups.push(async () => { detach() })
-      const stream = open(service, harness.workspace)
+      const stream = open(service, komova.workspace)
       await ready(stream)
-      ensureNativeWatchLive(harness.workspace)
+      ensureNativeWatchLive(komova.workspace)
       const pending = stream.next()
       if (operation === 'remove') await rm(path)
       else await writeFile(path, 'after external mutation')
-      const info = await harness.ctx.fs.stat(target)
+      const info = await komova.ctx.fs.stat(target)
       expect(info?.type).toBe('directory')
       await expect(pending).resolves.toEqual({
         done: false,
         value: {
           kind: 'change',
-          change: { absolutePath: harness.ctx.fs.processPath(target), version: info?.version },
+          change: { absolutePath: komova.ctx.fs.processPath(target), version: info?.version },
         },
       })
-      const listing = await service.list(harness.scope, harness.workspace, stream.controller.signal)
+      const listing = await service.list(komova.scope, komova.workspace, stream.controller.signal)
       expect(listing.entries.map(entry => [entry.name, entry.type])).toEqual(
         operation === 'remove'
           ? [['collapsed', 'directory']]
           : [['child.txt', 'file'], ['collapsed', 'directory']],
       )
       if (operation !== 'remove') {
-        await expect(service.read(harness.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
+        await expect(service.read(komova.scope, path, {}, stream.controller.signal)).resolves.toMatchObject({
           text: 'after external mutation', eof: true,
         })
       }
@@ -570,9 +570,9 @@ describe('workspaceFiles.changes — backends and access', () => {
 
 describe('workspaceFiles.changes — cancellation and disposal', () => {
   it('does not acknowledge a generation disposed while root resolution is blocked', async () => {
-    const fs = harness.ctx.fs
+    const fs = komova.ctx.fs
     const resolve = fs.resolve.bind(fs)
-    const root = await resolve(harness.workspace)
+    const root = await resolve(komova.workspace)
     const entered = Promise.withResolvers<AbortSignal | undefined>()
     const release = Promise.withResolvers<undefined>()
     vi.spyOn(fs, 'resolve').mockImplementationOnce(async (_path, options) => {
@@ -581,7 +581,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       return root
     })
     const owner = await ownedEndpoint()
-    const stream = open(owner.service, harness.workspace)
+    const stream = open(owner.service, komova.workspace)
     const first = stream.next()
     try {
       const lifetime = await entered.promise
@@ -606,13 +606,13 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   it('refuses an already-aborted signal without acquiring a watcher', async () => {
     const controller = new AbortController()
     controller.abort()
-    const stream = open(harness.endpoint(), harness.workspace, controller)
+    const stream = open(komova.endpoint(), komova.workspace, controller)
     await expect(stream.next()).rejects.toMatchObject({ name: 'AbortError' })
     expect(watch).not.toHaveBeenCalled()
   })
 
   it('ends an idle generation and closes its watcher on cancellation', async () => {
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
     const pending = stream.next()
     stream.controller.abort()
@@ -628,7 +628,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       await release.promise
     })
     const owner = await ownedEndpoint()
-    const stream = open(owner.service, harness.workspace)
+    const stream = open(owner.service, komova.workspace)
     cleanups.push(async () => { release.resolve(undefined) })
     await ready(stream)
     const finished = vi.fn()
@@ -637,7 +637,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       if (ending === 'cancel') {
         stream.controller.abort()
         await entered.promise
-        await observe(harness.workspace, present('closing'))
+        await observe(komova.workspace, present('closing'))
       }
       disposal = owner.dispose().then(finished)
       await entered.promise
@@ -659,10 +659,10 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   it('reports watcher-close failures without requiring another pull', async () => {
     const failure = new Error('Watcher close failed')
     const reported = Promise.withResolvers<unknown>()
-    const error = vi.spyOn(harness.ctx.logger, 'error').mockImplementation((value) => { reported.resolve(value) })
+    const error = vi.spyOn(komova.ctx.logger, 'error').mockImplementation((value) => { reported.resolve(value) })
     cleanups.push(async () => { error.mockRestore() })
     unwatch.mockRejectedValueOnce(failure)
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
     stream.controller.abort()
     await expect(reported.promise).resolves.toBe(failure)
@@ -671,10 +671,10 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   })
 
   it('drops queued invalidations when cancelled after ready and before another pull', async () => {
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
-    await observe(harness.workspace, present('queued'))
-    const stat = vi.spyOn(harness.ctx.fs, 'stat')
+    await observe(komova.workspace, present('queued'))
+    const stat = vi.spyOn(komova.ctx.fs, 'stat')
     stream.controller.abort()
     await expect(stream.next()).resolves.toEqual({ done: true, value: undefined })
     expect(stat).not.toHaveBeenCalled()
@@ -684,20 +684,20 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   it.each(['root', 'target'] as const)(
     'ends quietly when %s resolution rejects after cancellation',
     async (phase) => {
-      const fs = harness.ctx.fs
+      const fs = komova.ctx.fs
       const resolve = fs.resolve.bind(fs)
-      const path = join(harness.workspace, 'cancelled.txt')
+      const path = join(komova.workspace, 'cancelled.txt')
       const entered = Promise.withResolvers<AbortSignal | undefined>()
       const release = Promise.withResolvers<undefined>()
       vi.spyOn(fs, 'resolve').mockImplementation(async (requested, options) => {
-        const blocked = phase === 'root' ? harness.workspace : path
+        const blocked = phase === 'root' ? komova.workspace : path
         if (requested !== blocked) return resolve(requested, options)
         entered.resolve(options?.signal)
         await release.promise
         options?.signal?.throwIfAborted()
         return resolve(requested, options)
       })
-      const stream = open(harness.endpoint(), path)
+      const stream = open(komova.endpoint(), path)
       const pending = stream.next()
       try {
         const lifetime = await entered.promise
@@ -714,9 +714,9 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   )
 
   it('does not open a watcher after target resolution returns past cancellation', async () => {
-    const fs = harness.ctx.fs
+    const fs = komova.ctx.fs
     const resolve = fs.resolve.bind(fs)
-    const path = join(harness.workspace, 'late-target.txt')
+    const path = join(komova.workspace, 'late-target.txt')
     const target = await resolve(path)
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
@@ -726,7 +726,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       await release.promise
       return target
     })
-    const stream = open(harness.endpoint(), path)
+    const stream = open(komova.endpoint(), path)
     const pending = stream.next()
     try {
       await entered.promise
@@ -750,7 +750,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
         if (settlement === 'reject') signal.throwIfAborted()
         return unwatch
       })
-      const stream = open(harness.endpoint(), harness.workspace)
+      const stream = open(komova.endpoint(), komova.workspace)
       const pending = stream.next()
       try {
         const lifetime = await entered.promise
@@ -773,14 +773,14 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   ] as const)(
     'ends quietly when $phase stat settles by $settlement after cancellation',
     async ({ phase, settlement }) => {
-      const path = join(harness.workspace, 'late-stat.txt')
+      const path = join(komova.workspace, 'late-stat.txt')
       await writeFile(path, 'contents')
-      const fs = harness.ctx.fs
+      const fs = komova.ctx.fs
       const target = await fs.resolve(path)
       const info = await fs.stat(target)
       const entered = Promise.withResolvers<AbortSignal | undefined>()
       const release = Promise.withResolvers<undefined>()
-      const stream = open(harness.endpoint(), path)
+      const stream = open(komova.endpoint(), path)
       if (phase === 'change') await ready(stream)
       vi.spyOn(fs, 'stat').mockImplementationOnce(async (_target, signal) => {
         entered.resolve(signal)
@@ -805,15 +805,15 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
 
   it.each(['root', 'target'] as const)('surfaces a %s resolution failure unrelated to cancellation', async (phase) => {
     const failure = new Error('Path resolution failed')
-    const path = join(harness.workspace, 'unresolved.txt')
-    const failedPath = phase === 'root' ? harness.workspace : path
-    const resolve = harness.ctx.fs.resolve.bind(harness.ctx.fs)
-    vi.spyOn(harness.ctx.fs, 'resolve').mockImplementation(async (requested, options) => {
+    const path = join(komova.workspace, 'unresolved.txt')
+    const failedPath = phase === 'root' ? komova.workspace : path
+    const resolve = komova.ctx.fs.resolve.bind(komova.ctx.fs)
+    vi.spyOn(komova.ctx.fs, 'resolve').mockImplementation(async (requested, options) => {
       if (requested === failedPath) throw failure
       return resolve(requested, options)
     })
-    const stat = vi.spyOn(harness.ctx.fs, 'stat')
-    const stream = open(harness.endpoint(), path)
+    const stat = vi.spyOn(komova.ctx.fs, 'stat')
+    const stream = open(komova.endpoint(), path)
     await expect(stream.next()).rejects.toBe(failure)
     expect(stream.controller.signal.aborted).toBe(false)
     expect(watch).not.toHaveBeenCalled()
@@ -823,9 +823,9 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
 
   it('propagates a non-cancellation stat failure without publishing absence and closes the watcher', async () => {
     const failure = new Error('Metadata read failed')
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
-    const stat = vi.spyOn(harness.ctx.fs, 'stat').mockRejectedValueOnce(failure)
+    const stat = vi.spyOn(komova.ctx.fs, 'stat').mockRejectedValueOnce(failure)
     const pending = stream.next()
     const [target, changed, signal] = watch.mock.calls[0]!
     changed()
@@ -843,7 +843,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       entered.resolve(undefined)
       await release.promise
     })
-    const stream = open(harness.endpoint(), harness.workspace)
+    const stream = open(komova.endpoint(), komova.workspace)
     await ready(stream)
     const finished = vi.fn()
     const returned = Promise.resolve(stream.return()).then((result) => { finished(); return result })
@@ -853,7 +853,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       release.resolve(undefined)
       await expect(returned).resolves.toEqual({ done: true, value: undefined })
       watch.mock.calls[0]![1]()
-      await observe(harness.workspace, present('late'))
+      await observe(komova.workspace, present('late'))
       await expect(stream.next()).resolves.toEqual({ done: true, value: undefined })
       expect(unwatch).toHaveBeenCalledTimes(1)
     } finally {
@@ -862,9 +862,9 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
   })
 
   it('awaits every watcher close on fiber disposal and leaves a new owner live', async () => {
-    const path = join(harness.workspace, 'owned.txt')
+    const path = join(komova.workspace, 'owned.txt')
     await writeFile(path, 'owner contents')
-    const fs = harness.ctx.fs
+    const fs = komova.ctx.fs
     const target = await fs.resolve(path)
     const info = await fs.stat(target)
     const entered = Promise.withResolvers<undefined>()
@@ -892,7 +892,7 @@ describe('workspaceFiles.changes — cancellation and disposal', () => {
       await disposal
       expect(finished).toHaveBeenCalledTimes(1)
       expect(unwatch).toHaveBeenCalledTimes(2)
-      const live = open(harness.endpoint(), path)
+      const live = open(komova.endpoint(), path)
       await ready(live)
       const stat = vi.spyOn(fs, 'stat')
       const next = live.next()

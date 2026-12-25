@@ -2,18 +2,18 @@
  * `glob` and `grep` on a non-local execution host: one self-contained function, run through `ctx.execHosts`,
  * starts the ripgrep executable the exec host's provider supplies (`host.ripgrep`) through `host.exec`, with the
  * argv the local search builds. This host then interprets the outcome with {@link interpretRipgrep}, as the local
- * search does. The `@deepseek-ai/dsh-exec-host` package is a development dependency imported only for types; the
+ * search does. The `@komova/kmv-exec-host` package is a development dependency imported only for types; the
  * service is read with `ctx.get('execHosts')`.
  *
  * A search carries no sandbox policy: ripgrep started with `--no-config` only reads, so a policy would confine nothing
  * a search does.
- * @module @deepseek-ai/dsh-tool-fs-search/exec-host
+ * @module @komova/kmv-tool-fs-search/exec-host
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { ExecHostContext, ExecHostExecResult, ExecHostRegistry, ExecHostRemoteFailure, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { HostUnavailableError, type ToolHostTarget, type ToolExecution } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { ExecHostContext, ExecHostExecResult, ExecHostRegistry, ExecHostRemoteFailure, ExecHostRunner } from '@komova/kmv-exec-host'
+import { KomovaError } from '@komova/kmv-llm'
+import { HostUnavailableError, type ToolHostTarget, type ToolExecution } from '@komova/kmv-tools'
 import { z } from 'zod'
 import { SearchError, interpretRipgrep, type RipgrepRun } from './search-core.ts'
 
@@ -37,7 +37,7 @@ export type ExecHostSearchResult = ExecHostExecResult & { readonly workdir: stri
 export async function execHostSearch(request: ExecHostSearchRequest, host: ExecHostContext): Promise<ExecHostSearchResult> {
   if (host.ripgrep === undefined) {
     throw new Error(`ripgrep is not installed on this ${host.platform} machine: its exec-host provider could not install it, `
-      + 'or @vscode/ripgrep has no build for its architecture; the Harness log names the cause')
+      + 'or @vscode/ripgrep has no build for its architecture; the Komova log names the cause')
   }
   const workdir = request.cwd ?? host.cwd
   return { ...await host.exec([host.ripgrep, '--no-config', ...request.argv], { cwd: workdir }), workdir }
@@ -58,7 +58,7 @@ const searchResult = z.object({
  * @param rawOutputMaxBytes - cap on the complete raw stdout the tool will parse.
  * @returns the complete stdout, ripgrep's exit code and stderr excerpt, and the directory ripgrep ran in.
  * @throws HostUnavailableError without an exec-host service; SearchError for a failed, aborted or over-cap
- *   search, and `SEARCH_RAW_OUTPUT_OVERFLOW` when the exec host discarded stdout; the service's own `HarnessError`
+ *   search, and `SEARCH_RAW_OUTPUT_OVERFLOW` when the exec host discarded stdout; the service's own `KomovaError`
  *   when the exec host cannot run the search or its outcome is unknown.
  */
 export type ExecHostSearch = (
@@ -91,8 +91,8 @@ export function createExecHostSearch(ctx: Context): ExecHostSearch {
       if (exec.signal.aborted) {
         throw new SearchError(`${toolName} was aborted before completion (tool timeout or caller cancellation)`, 'SEARCH_ABORTED', { cause: error })
       }
-      const failure = error instanceof HarnessError && error.code === 'EXEC_HOST_RUN_FAILED'
-        ? (error as HarnessError & { readonly remote?: ExecHostRemoteFailure }).remote
+      const failure = error instanceof KomovaError && error.code === 'EXEC_HOST_RUN_FAILED'
+        ? (error as KomovaError & { readonly remote?: ExecHostRemoteFailure }).remote
         : undefined
       if (failure === undefined) throw error
       throw new SearchError(`${toolName} search failed: ${failure.message}`, 'SEARCH_FAILED', { cause: error })

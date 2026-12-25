@@ -3,16 +3,16 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as StrReplaceEditor from '@deepseek-ai/dsh-tool-str-replace-editor'
+import { Context } from '@komova/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import LocalSubprocessRuntime from '@komova/kmv-subprocess-local'
+import * as ToolFs from '@komova/kmv-tool-fs'
+import * as StrReplaceEditor from '@komova/kmv-tool-str-replace-editor'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as WorkspaceChanges from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const cleanups: Array<() => Promise<unknown>> = []
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 })
 
 it.each(['write', 'edit', 'str_replace_editor'] as const)('captures the resolved %s target before mutation, without a repository', async (name) => {
-  const origin = await realpath(await mkdtemp(join(tmpdir(), 'dsh-workspace-directory-')))
+  const origin = await realpath(await mkdtemp(join(tmpdir(), 'kmv-workspace-directory-')))
   cleanups.push(() => rm(origin, { recursive: true, force: true }))
   const current = join(origin, 'current')
   await mkdir(current)
@@ -30,7 +30,7 @@ it.each(['write', 'edit', 'str_replace_editor'] as const)('captures the resolved
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(LocalSubprocessRuntime)
   await ctx.plugin(ToolFs)
   await ctx.plugin(StrReplaceEditor)
@@ -41,7 +41,7 @@ it.each(['write', 'edit', 'str_replace_editor'] as const)('captures the resolved
       ? { file_path: 'witness.txt', old_string: 'before', new_string: 'after' }
       : { command: 'str_replace', path: join(current, 'witness.txt'), old_str: 'before', new_str: 'after' }
   ctx.llm.registerAdapter(['mock'], new MockAdapter([toolCallResponse('mutation', name, args), textResponse('done')]))
-  const agent = await harness.create(brandString<SessionId>('capture-current'), { provider: 'mock', model: 'mock' }, { cwd: origin })
+  const agent = await komova.create(brandString<SessionId>('capture-current'), { provider: 'mock', model: 'mock' }, { cwd: origin })
   await ctx.workingDirectory.set(agent, current)
   // A later directory change cannot alter the filesystem's already resolved mutation target.
   const changeDirectory = async <T>(next: () => T): Promise<Awaited<T>> => {

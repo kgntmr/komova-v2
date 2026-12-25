@@ -3,13 +3,13 @@
  * plugin's apply-world change listener is the only writer; the row component
  * reads via props.useStore.
  */
-import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-store'
+import { defineStore, type EngineStoreHandle } from '@komova/kmv-client-store'
 
 /** One selectable locale row (id + self-described label). */
 export interface LanguageOptionRow {
   /** Locale id (the setLocale argument). */
   id: string
-  /** Display name in its own language (中文 / English). */
+  /** Display name in its own language (Deutsch / English). */
   label: string
 }
 

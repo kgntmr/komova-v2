@@ -7,8 +7,8 @@
   box-sizing: border-box;
   min-height: 100%;
   padding-block: 12px;
-  background: var(--dsw-alias-bg-document-preview);
-  font-family: var(--dsw-font, sans-serif);
+  background: var(--kmw-alias-bg-document-preview);
+  font-family: var(--kmw-font, sans-serif);
   white-space: normal;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .body :global(.page):not([data-loaded]):not([data-pdf-page-failed]) {
-  background-color: var(--dsw-alias-bg-skeleton);
+  background-color: var(--kmw-alias-bg-skeleton);
 }
 
 /* Corrupted pages stay inside the 12px border inset via pseudo-elements so PDFPageView.reset() cannot wipe them. */
@@ -37,8 +37,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-color: var(--dsw-alias-bg-layer-1);
-  box-shadow: var(--dsw-elevation-prominent);
+  background-color: var(--kmw-alias-bg-layer-1);
+  box-shadow: var(--kmw-elevation-prominent);
 }
 
 .body :global(.page)[data-pdf-page-failed]::after {
@@ -48,7 +48,7 @@
   width: min(28px, calc(100% - 8px));
   height: min(28px, calc(100% - 8px));
   margin: auto;
-  background-color: var(--dsw-alias-state-warn-label);
+  background-color: var(--kmw-alias-state-warn-label);
   mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%20stroke='%23000'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke-width='1.2'%3E%3Cpath%20d='M6.87%202.6a1.33%201.33%200%200%201%202.26%200l5.34%209.33A1.33%201.33%200%200%201%2013.33%2014H2.67a1.33%201.33%200%200%201-1.14-2.07Z'/%3E%3Cpath%20d='M8%206v3m0%202.33h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
@@ -61,7 +61,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  box-shadow: var(--dsw-elevation-prominent);
+  box-shadow: var(--kmw-elevation-prominent);
 }
 
 .body :global(.canvasWrapper) canvas {
@@ -140,7 +140,7 @@
 }
 
 .body :global(.textLayer) ::selection {
-  background: var(--dsw-alias-bg-document-selection);
+  background: var(--kmw-alias-bg-document-selection);
   color: transparent;
 }
 
@@ -166,7 +166,7 @@
   gap: 8px;
   align-items: center;
   padding: 10px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 1.5;
 }

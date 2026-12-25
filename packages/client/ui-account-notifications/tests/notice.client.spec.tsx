@@ -233,7 +233,7 @@ it.each(['primary', 'secondary'] as const)('reports non-dismiss %s actions and k
     title: chinese ? '产品公告' : 'Product news', body: chinese ? '新功能已上线' : 'New features',
     actions: [
       { label: chinese ? '查看余额' : 'View balance', style, target: { type: 'app_route', name: 'account' } },
-      { label: chinese ? '知道了' : 'Got it', style, target: { type: 'dismiss' } },
+      { label: 'Got it', style, target: { type: 'dismiss' } },
     ],
   })
   const tree = (chinese: boolean) => <>
@@ -253,7 +253,7 @@ it.each(['primary', 'secondary'] as const)('reports non-dismiss %s actions and k
   expect(document.activeElement).toBe(button)
   await presentFrames()
   expect(onShown).toHaveBeenCalledExactlyOnceWith('notice')
-  fireEvent.click(screen.getByRole('button', { name: '知道了' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
   expect(onDismiss).toHaveBeenCalledExactlyOnceWith('notice')
   expect(onCtaClicked).toHaveBeenCalledOnce()
 })

@@ -6,11 +6,11 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori, type Session } from '@deepseek-ai/cordis-plugin-im-core'
-import { toText, type Element, type Tag } from '@deepseek-ai/satori-element'
-import QQBot, { Config, type GatewayDispatch, type QQConfig } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
+import { Context } from '@komova/cordis'
+import Http from '@komova/cordis-plugin-http'
+import { Satori, type Session } from '@komova/cordis-plugin-im-core'
+import { toText, type Element, type Tag } from '@komova/satori-element'
+import QQBot, { Config, type GatewayDispatch, type QQConfig } from '@komova/cordis-plugin-im-adapter-qq'
 import {
   decodeTimestamp,
   parseSceneExt,
@@ -18,7 +18,7 @@ import {
   readQQReferrer,
   resolveButtonIdentity,
   type QQReferrer,
-} from '@deepseek-ai/cordis-plugin-im-adapter-qq/src/decode.ts'
+} from '@komova/cordis-plugin-im-adapter-qq/src/decode.ts'
 
 /** The bot's own openid; the gateway's `READY` frame normally sets it. */
 const SELF_ID = '3404886050704567073'
@@ -296,7 +296,7 @@ describe('QQ inbound messages', () => {
     expect(message.quote!.id).toBe('TMP_bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')
     expect(toText(message.quote!.content!)).toContain('今天的学习计划已完成')
     // The message body itself held only whitespace, so the tree says so instead of coming back empty.
-    expect(toText(message.content)).toContain('[空消息]')
+    expect(toText(message.content)).toContain('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:103')
   })
 
@@ -370,7 +370,7 @@ describe('QQ inbound messages', () => {
     const { bot } = await mount()
     const message = messageOf(await bot.decodeDispatch(load('empty-message')))
 
-    expect(toText(message.content).trim()).toBe('[空消息]')
+    expect(toText(message.content).trim()).toBe('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:0')
     expect(message.sender.role).toBe('admin')
   })

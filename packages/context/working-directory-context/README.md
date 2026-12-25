@@ -3,13 +3,13 @@ description: "Validate the Session's working directory and control when the mode
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-working-directory-context
+# @komova/kmv-working-directory-context
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-working-directory-context` tells the model which directory it works in. By default, the directory remains visible even when an Agent suppresses optional runtime context. A preset can omit the line while the Host continues to validate the directory. Before each request the plugin validates the Session's directory through [`dsh-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `dsh-base` and `dsh-sdk-minimal` bundles mount it beside the directory service.
+`kmv-working-directory-context` tells the model which directory it works in. By default, the directory remains visible even when an Agent suppresses optional runtime context. A preset can omit the line while the Host continues to validate the directory. Before each request the plugin validates the Session's directory through [`kmv-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `kmv-base` and `kmv-sdk-minimal` bundles mount it beside the directory service.
 
 ## Table of Contents
 
@@ -25,15 +25,15 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin in a composition with `@deepseek-ai/dsh-working-directory` and `@deepseek-ai/dsh-system-prompt`, the two services it injects. The [`required` setting](../../../docs/config-catalog.md#deepseek-aidsh-working-directory-context) defaults to `true`.
+Mount this plugin in a composition with `@komova/kmv-working-directory` and `@komova/kmv-system-prompt`, the two services it injects. The [`required` setting](../../../docs/config-catalog.md#komovakmv-working-directory-context) defaults to `true`.
 
 ```yaml
-- name: '@deepseek-ai/dsh-working-directory-context'
+- name: '@komova/kmv-working-directory-context'
 ```
 
 To omit the line in one preset, keep the Host row and mount this plugin in that preset with `required: false` and the persona’s `includeRuntimeContext: false`. The [Chat preset](../../bundle/web-app/presets/chat.patch.yml) uses both settings. With optional runtime context enabled, the line remains visible. Directory changes and recovery still queue separate notices.
 
-The line names the directory `ctx.workingDirectory.get(session)` reports after validation. With the experimental [`dsh-exec-host-policy`](../../experimental/exec-host-policy/README.md) plugin, while `ctx.execHostPolicy.canSwitchHosts(session)` is false because the Session may use one machine, an execution host that the Session selected is the Agent's only machine, and the line names the directory on that host instead.
+The line names the directory `ctx.workingDirectory.get(session)` reports after validation. With the experimental [`kmv-exec-host-policy`](../../experimental/exec-host-policy/README.md) plugin, while `ctx.execHostPolicy.canSwitchHosts(session)` is false because the Session may use one machine, an execution host that the Session selected is the Agent's only machine, and the line names the directory on that host instead.
 
 -----
 
@@ -69,8 +69,8 @@ Disposing the Host row removes its entry and listener. An assembly in progress t
 Read these pages when the package-level contract is not enough.
 
 - [Working directories](../../../docs/subsystems/working-directory.md) — directory selection, recovery, and model context.
-- [`dsh-working-directory`](../../session/working-directory/README.md) — the directory service this plugin validates through and reads.
-- [`dsh-exec-host-policy`](../../experimental/exec-host-policy/README.md) — execution-host selection and `canSwitchHosts`.
+- [`kmv-working-directory`](../../session/working-directory/README.md) — the directory service this plugin validates through and reads.
+- [`kmv-exec-host-policy`](../../experimental/exec-host-policy/README.md) — execution-host selection and `canSwitchHosts`.
 - [Context group map](../README.md) — sibling request-context packages.
 
 -----

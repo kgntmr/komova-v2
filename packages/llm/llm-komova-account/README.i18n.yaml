@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-komova-account/README.md
+/:
+  en: 1495e85bb6e151e5
+  zh: 0994e982fa8dd1f1
+/komova-kmv-llm-komova-account:
+  en: 6313d50216447b81
+  zh: 24d07cef0e9a8fe2
+/komova-kmv-llm-komova-account/summary:
+  en: f9f9e45fe7194a1c
+  zh: 73b94976f70700af
+/komova-kmv-llm-komova-account/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: 4cf93c4bf17b3da2
+/komova-kmv-llm-komova-account/use-this-package:
+  en: 40e6306eeedffd30
+  zh: 8435b39a56240d2e
+/komova-kmv-llm-komova-account/understand-the-implementation:
+  en: 84270cee01099bd2
+  zh: bd605ca4afd63e97
+/komova-kmv-llm-komova-account/further-exploration:
+  en: 30805c3a0ac4f073
+  zh: 1a8a3aa16d73eae8
+/komova-kmv-llm-komova-account/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/komova-kmv-llm-komova-account/model-experience/authenticated-model-requests:
+  en: 5cf024f0d3370159
+  zh: ed480db8f348a42f
+/komova-kmv-llm-komova-account/model-experience/authenticated-model-requests/what-the-model-sees:
+  en: b477cb51f70258f0
+  zh: 2ec508a040b27a21
+/komova-kmv-llm-komova-account/model-experience/authenticated-model-requests/token-effect:
+  en: b0f531baf29daf52
+  zh: c89837e35981c318
+/komova-kmv-llm-komova-account/model-experience/authenticated-model-requests/kv-cache-effect:
+  en: 2ecaa7bbbdd638e9
+  zh: bb067520885d877b
+/komova-kmv-llm-komova-account/known-limitations-and-deferred-work:
+  en: abf049d0c4c84f80
+  zh: add1d6f237ca83ef
+/komova-kmv-llm-komova-account/known-limitations-and-deferred-work/dev-note:
+  en: 0525041e573e96b6
+  zh: b05ed8d852498e6b

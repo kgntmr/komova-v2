@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { type AttachmentId, AttachmentStore, type ImageVariantId } from '@deepseek-ai/dsh-attachment'
+import { Context, Service } from '@komova/cordis'
+import { type AttachmentId, AttachmentStore, type ImageVariantId } from '@komova/kmv-attachment'
 import type {
   ImageAttachmentLimits,
   ImageAttachmentRef,
@@ -8,17 +8,17 @@ import type {
   RequestImageAttachment,
   SaveImageAttachment,
   StoredImageAttachment,
-} from '@deepseek-ai/dsh-attachment'
-import LlmRuntime, { createToolResultMessage, createUserMessage, CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, offloadedImageText, type ReasoningEffortId, requestImageHandleText, textOnlyImageText, userAgent } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+} from '@komova/kmv-attachment'
+import LlmRuntime, { createToolResultMessage, createUserMessage, CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, offloadedImageText, type ReasoningEffortId, requestImageHandleText, textOnlyImageText, userAgent } from '@komova/kmv-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
+import { PiAiAdapter } from '@komova/kmv-llm-pi-ai'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 import { getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
 import { DEFAULT_IMAGE_OFFLOAD_COUNT_QUANTUM, DEFAULT_MAX_REQUEST_IMAGE_BYTES, DEFAULT_MAX_REQUEST_IMAGES, resolveProfiles } from '../src/config.ts'
 import { memoryAuth } from './auth-double.ts'
 import { assemble } from './assemble.ts'
 import { anthropicFrame, anthropicMessageStart, anthropicTextEvents, closeMockServers, mockServer, textEvents } from './mock-server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 afterEach(async () => {
   vi.useRealTimers()
@@ -33,8 +33,8 @@ const IMAGE_REF: ImageAttachmentRef = {
   width: 1,
   height: 1,
 }
-const HOST_IMAGE_PATH = '/host/.dsh/attachments/objects/aa/object'
-const MODEL_IMAGE_PATH = '/model/.dsh/attachments/objects/aa/object'
+const HOST_IMAGE_PATH = '/host/.kmv/attachments/objects/aa/object'
+const MODEL_IMAGE_PATH = '/model/.kmv/attachments/objects/aa/object'
 
 class MappedFileSystem extends Service {
   constructor(ctx: Context) {
@@ -85,7 +85,7 @@ class RequestImageStore extends AttachmentStore {
   }
 }
 
-async function harness(baseURL: string, overrides: Record<string, unknown> = {}): Promise<Context> {
+async function komova(baseURL: string, overrides: Record<string, unknown> = {}): Promise<Context> {
   vi.stubEnv('PI_TEST_KEY', 'test-key')
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
@@ -116,7 +116,7 @@ beforeEach(() => {
 describe('PiAiAdapter provider routing', () => {
   it('resolves a catalog model dynamically and uses a private endpoint', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, {
       model: 'deepseek-flash',
       messages: [createUserMessage({
@@ -154,9 +154,9 @@ describe('PiAiAdapter provider routing', () => {
     expect(second.requests).toHaveLength(0)
   })
 
-  it('merges profile headers with Harness attribution winning', async () => {
+  it('merges profile headers with Komova attribution winning', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, {
+    const ctx = await komova(server.url, {
       headers: { 'x-company': 'private', 'User-Agent': 'wrong' },
     })
     await assemble(ctx, { model: 'deepseek-flash', messages: [] })
@@ -166,7 +166,7 @@ describe('PiAiAdapter provider routing', () => {
 
   it('forwards common stream options and profile reasoning', async () => {
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, {
+    const ctx = await komova(server.url, {
       reasoning: 'max',
       cacheRetention: 'none',
       transport: 'sse',
@@ -216,7 +216,7 @@ describe('PiAiAdapter provider routing', () => {
 
   it('uses a dynamic request effort and reports unsupported efforts before network I/O', async () => {
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
-    const ctx = await harness(server.url, { reasoning: 'max' })
+    const ctx = await komova(server.url, { reasoning: 'max' })
 
     await assemble(ctx, {
       model: 'deepseek-flash',
@@ -300,7 +300,7 @@ describe('PiAiAdapter provider routing', () => {
 
   it('reports unsupported stop sequences rather than silently ignoring them', async () => {
     const server = await mockServer([])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'deepseek-flash', messages: [], stop: ['END'] })
     expect(result.finish).toMatchObject({ kind: 'error', failure: { code: 'UNSUPPORTED_OPTION' } })
     expect(server.requests).toEqual([])
@@ -308,7 +308,7 @@ describe('PiAiAdapter provider routing', () => {
 
   it('reports unknown catalog models before network I/O', async () => {
     const server = await mockServer([])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'not-in-the-catalog', messages: [] })
     expect(result.finish).toMatchObject({ kind: 'error', failure: { code: 'UNKNOWN_MODEL' } })
     expect(server.requests).toEqual([])
@@ -502,7 +502,7 @@ describe('PiAiAdapter provider routing', () => {
     [500, 'SERVER'],
   ] as const)('maps HTTP %s failures to %s', async (status, code) => {
     const server = await mockServer([{ status, body: JSON.stringify({ error: { message: `provider ${status}` } }) }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(result.finish).toMatchObject({ kind: 'error', failure: { code } })
     expect(server.paths).toEqual(['/chat/completions'])
@@ -579,7 +579,7 @@ describe('PiAiAdapter provider routing', () => {
       headers: { 'retry-after': '7', 'x-request-id': 'req_limited' },
       body: JSON.stringify({ error: { message: 'slow down' } }),
     }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const result = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(result.finish).toMatchObject({
       kind: 'error',
@@ -600,7 +600,7 @@ describe('PiAiAdapter provider routing', () => {
       '[DONE]',
     ]
     const server = await mockServer([{ events }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
 
     const result = await assemble(ctx, { model: model.id, messages: [] })
 
@@ -615,7 +615,7 @@ describe('PiAiAdapter provider routing', () => {
 
   it('stops the SDK request when the adapter idle watchdog expires', async () => {
     const server = await mockServer([{ holdOpen: true }])
-    const ctx = await harness(server.url, { streamIdleTimeoutMs: 20 })
+    const ctx = await komova(server.url, { streamIdleTimeoutMs: 20 })
     const controller = new AbortController()
     onTestFinished(async () => {
       controller.abort()
@@ -1013,7 +1013,7 @@ describe('provider profile lifecycle', () => {
         provider: 'acme-gateway',
         model,
         reasoningEffort: brandString<ReasoningEffortId>('high'),
-        system: 'you are a harness',
+        system: 'you are a komova',
         messages: [],
       })
       const request = server.requests.at(-1) as { messages: { role: string }[] }
@@ -1192,7 +1192,7 @@ describe('provider profile lifecycle', () => {
     const server = await mockServer([{ events: textEvents }])
     // A profile that names no reference at all is the one case that defers to
     // pi-ai's own provider-native discovery.
-    const ctx = await harness(server.url, { apiKeyEnv: undefined })
+    const ctx = await komova(server.url, { apiKeyEnv: undefined })
     await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(server.headers[0]?.authorization).toBe('Bearer ambient-key')
   })
@@ -1200,7 +1200,7 @@ describe('provider profile lifecycle', () => {
   it('falls back to the ambient environment for apiKeyEnv without the credentials seam', async () => {
     vi.stubEnv('PI_CUSTOM_REF_KEY', 'custom-ref-key')
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
+    const ctx = await komova(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
     await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(server.headers[0]?.authorization).toBe('Bearer custom-ref-key')
   })
@@ -1212,7 +1212,7 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_CUSTOM_REF_KEY', '')
     vi.stubEnv('DEEPSEEK_API_KEY', 'ambient-key')
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
+    const ctx = await komova(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
     const first = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(first.finish).toMatchObject({ kind: 'error', failure: { code: 'MISSING_CREDENTIAL' } })
     const second = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
@@ -1228,7 +1228,7 @@ describe('provider profile lifecycle', () => {
   ])('refuses the unusable key %j behind apiKeyEnv before any request, naming the reference and never the key', async (value, detail) => {
     vi.stubEnv('PI_CUSTOM_REF_KEY', value)
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
+    const ctx = await komova(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
     const result = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(result.finish).toEqual({
       kind: 'error', failure: { message: `llm-pi-ai: the API key resolved from PI_CUSTOM_REF_KEY ${detail}`, code: 'INVALID_CREDENTIAL' },
@@ -1239,7 +1239,7 @@ describe('provider profile lifecycle', () => {
   it('trims whitespace around the key behind apiKeyEnv', async () => {
     vi.stubEnv('PI_CUSTOM_REF_KEY', '  custom-ref-key\t\n')
     const server = await mockServer([{ events: textEvents }])
-    const ctx = await harness(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
+    const ctx = await komova(server.url, { apiKey: undefined, apiKeyEnv: 'PI_CUSTOM_REF_KEY' })
     await assemble(ctx, { model: 'deepseek-flash', messages: [] })
     expect(server.headers[0]?.authorization).toBe('Bearer custom-ref-key')
   })
@@ -1447,7 +1447,7 @@ describe('abort wiring', () => {
 
   it('honors a pre-aborted caller signal', async () => {
     const server = await mockServer([{ events: textEvents, delayMs: 20 }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const controller = new AbortController()
     controller.abort('already stopped')
     const result = await assemble(ctx, { model: 'deepseek-flash', messages: [], signal: controller.signal })
@@ -1456,7 +1456,7 @@ describe('abort wiring', () => {
 
   it('forwards an abort that arrives while provider streaming is active', async () => {
     const server = await mockServer([{ events: textEvents, delayMs: 30 }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     const controller = new AbortController()
     const resultPromise = assemble(ctx, {
       model: 'deepseek-flash', messages: [], signal: controller.signal,
@@ -1468,7 +1468,7 @@ describe('abort wiring', () => {
 
   it('aborts upstream when a consumer stops early', async () => {
     const server = await mockServer([{ events: textEvents, delayMs: 30 }])
-    const ctx = await harness(server.url)
+    const ctx = await komova(server.url)
     for await (const chunk of ctx.llm.stream({ provider: 'deepseek', model: 'deepseek-flash', messages: [] })) {
       if (chunk.type === 'block-start') break
     }

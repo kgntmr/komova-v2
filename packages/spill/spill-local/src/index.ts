@@ -1,21 +1,21 @@
 /**
  * `LocalSpillStore`: the host-filesystem implementation of the
- * `@deepseek-ai/dsh-spill` storage seam. Persists oversized text to a
+ * `@komova/kmv-spill` storage seam. Persists oversized text to a
  * private, session-scoped file (see `./store.ts` for the traversal-safe naming
  * and exclusive owner-only write) and returns a path locator plus local
  * read/grep retrieval guidance. After activation it runs one best-effort
  * startup sweep that reclaims spill files older than `cleanupPeriodDays`.
  *
- * @module @deepseek-ai/dsh-spill-local
+ * @module @komova/kmv-spill-local
  */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import z from '@deepseek-ai/schemastery'
-import { type SpillLocator, SpillStore } from '@deepseek-ai/dsh-spill'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SaveTextSpill, SpillRef } from '@deepseek-ai/dsh-spill'
+import z from '@komova/schemastery'
+import { type SpillLocator, SpillStore } from '@komova/kmv-spill'
+import { brandString } from '@komova/kmv-brand'
+import type { SaveTextSpill, SpillRef } from '@komova/kmv-spill'
 import { gatherSweepRoots, sweepSpillRoots } from './cleanup.ts'
 import type { SweepRoot, WarnFn } from './cleanup.ts'
 import { privateRoot, saveTextFile } from './store.ts'
@@ -128,7 +128,7 @@ export class LocalSpillStore extends SpillStore {
   }
 
   /**
-   * The directory scanned for prior default `dsh-spill-*` roots — the OS tmpdir,
+   * The directory scanned for prior default `kmv-spill-*` roots — the OS tmpdir,
    * where {@link privateRoot} creates them (accumulation only happens there). A
    * test overrides this to point discovery at an isolated fixture instead of the
    * real tmpdir; it is a test seam, not a deployment knob.

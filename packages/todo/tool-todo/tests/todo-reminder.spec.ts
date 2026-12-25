@@ -1,8 +1,8 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { agentEvents } from '@komova/kmv-agent'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
 import {
   checkpointRowsOf,
   createUnpublishedSession,
@@ -11,20 +11,20 @@ import {
   restoreCheckpoint,
   unsupportedInbox,
   unsupportedModel,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { buildSessionHeader, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+} from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import type { GenerateOptions } from '@komova/kmv-llm'
+import { buildSessionHeader, SessionId, SessionLogOffset } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { Session } from '@komova/kmv-session-store'
+import type { SessionEvent } from '@komova/kmv-session'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import * as ToolTodo from '@komova/kmv-tool-todo'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
 import {
   MockAdapter,
   textResponse,
@@ -53,7 +53,7 @@ const REMINDER_TEXT = reminderText(
 )
 const TRUNCATED_REMINDER_TEXT = reminderText(TRUNCATION_NOTICE)
 
-async function loopHarness(reminder?: ToolTodo.ReminderConfig): Promise<Context> {
+async function loopKomova(reminder?: ToolTodo.ReminderConfig): Promise<Context> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
@@ -68,7 +68,7 @@ async function loopHarness(reminder?: ToolTodo.ReminderConfig): Promise<Context>
   return ctx
 }
 
-async function directHarness(reminder?: ToolTodo.ReminderConfig): Promise<Context> {
+async function directKomova(reminder?: ToolTodo.ReminderConfig): Promise<Context> {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(AgentRegistry)
@@ -97,7 +97,7 @@ function logOf(session: SessionInterface): DecodedSessionLog {
  */
 function restoredSession(ctx: Context, id: SessionId, events: readonly SessionEvent[], rows: CheckpointRows): Session {
   const provider = ctx.get('sessionData')
-  if (!(provider instanceof MemorySessionDataService)) throw new Error('directHarness() mounts the Memory provider')
+  if (!(provider instanceof MemorySessionDataService)) throw new Error('directKomova() mounts the Memory provider')
   const data = provider.replayDecodedLog({
     header: buildSessionHeader(id),
     events,
@@ -208,7 +208,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('stays disabled by default without injecting reminders or registering todoReminder checkpoints', async () => {
-    const ctx = await directHarness()
+    const ctx = await directKomova()
     const session = await createUnpublishedSession(ctx, { id: SessionId('disabled-default') })
     session.append('todo/write', { todos: [{ content: 'Still open', status: 'in_progress' }] })
     for (let step = 1; step <= 12; step += 1) appendAssistant(session, step)
@@ -218,7 +218,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('injects the current list after the configured number of assistant messages', async () => {
-    const ctx = await loopHarness({ enabled: true, intervalSteps: 2 })
+    const ctx = await loopKomova({ enabled: true, intervalSteps: 2 })
     const adapter = new MockAdapter([
       toolCallResponse('todo', 'todo_write', { todos: [
         { content: 'Inspect "state"', status: 'completed' },
@@ -249,7 +249,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('uses each injected reminder as the next cadence anchor', async () => {
-    const ctx = await loopHarness({ enabled: true, intervalSteps: 1 })
+    const ctx = await loopKomova({ enabled: true, intervalSteps: 1 })
     const adapter = new MockAdapter([
       toolCallResponse('todo', 'todo_write', { todos: [
         { content: 'Continue work', status: 'in_progress' },
@@ -274,7 +274,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('resets on a Todo write and stops once the replacement list is complete', async () => {
-    const ctx = await loopHarness({ enabled: true, intervalSteps: 2 })
+    const ctx = await loopKomova({ enabled: true, intervalSteps: 2 })
     const adapter = new MockAdapter([
       toolCallResponse('todo-open', 'todo_write', { todos: [
         { content: 'Apply fix', status: 'in_progress' },
@@ -298,7 +298,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('reconstructs the default 64-message cadence from the durable log', async () => {
-    const ctx = await directHarness({ enabled: true })
+    const ctx = await directKomova({ enabled: true })
     const session = await createUnpublishedSession(ctx, { id: SessionId('resume') })
     appendAssistant(session, 0)
     session.append('todo/write', { todos: [{ content: 'Resume work', status: 'pending' }] })
@@ -322,7 +322,7 @@ describe('Todo update reminder scheduling', () => {
   })
 
   it('restores projection checkpoints and suffix without reading prefix history', async () => {
-    const ctx = await directHarness({ enabled: true, intervalSteps: 2 })
+    const ctx = await directKomova({ enabled: true, intervalSteps: 2 })
     const original = await createUnpublishedSession(ctx, { id: SessionId('checkpoint-source') })
     original.append('todo/write', { todos: [{ content: 'Checkpoint work', status: 'in_progress' }] })
     appendAssistant(original, 1)
@@ -347,7 +347,7 @@ describe('Todo update reminder scheduling', () => {
     ]
     const expected = reminderText(...boundary, TRUNCATION_NOTICE)
     const maxReminderChars = expected.length
-    const ctx = await directHarness({
+    const ctx = await directKomova({
       enabled: true,
       intervalSteps: 1,
       maxReminderChars,
@@ -378,7 +378,7 @@ describe('Todo update reminder scheduling', () => {
       '3. [pending] "next"',
     ]
     const expected = reminderText(...excerpt, TRUNCATION_NOTICE)
-    const ctx = await directHarness({
+    const ctx = await directKomova({
       enabled: true,
       intervalSteps: 1,
       maxReminderChars: expected.length,
@@ -400,7 +400,7 @@ describe('Todo update reminder scheduling', () => {
 
   it('keeps a first unfinished item without a completed boundary', async () => {
     const expected = reminderText('1. [in_progress] "working now"', TRUNCATION_NOTICE)
-    const ctx = await directHarness({
+    const ctx = await directKomova({
       enabled: true,
       intervalSteps: 1,
       maxReminderChars: expected.length,
@@ -426,7 +426,7 @@ describe('Todo update reminder scheduling', () => {
       '3. [in_progress] "working now"',
     ]
     const expected = reminderText(...excerpt, TRUNCATION_NOTICE)
-    const ctx = await directHarness({
+    const ctx = await directKomova({
       enabled: true,
       intervalSteps: 1,
       maxReminderChars: expected.length,
@@ -449,7 +449,7 @@ describe('Todo update reminder scheduling', () => {
 
   it('omits an oversized item when only the minimum reminder fits', async () => {
     const maxReminderChars = TRUNCATED_REMINDER_TEXT.length
-    const ctx = await directHarness({ enabled: true, intervalSteps: 1, maxReminderChars })
+    const ctx = await directKomova({ enabled: true, intervalSteps: 1, maxReminderChars })
     const session = await createUnpublishedSession(ctx, { id: SessionId('minimum-limit') })
     session.append('todo/write', { todos: [
       { content: '界'.repeat(100), status: 'in_progress' },
@@ -475,14 +475,14 @@ describe('Todo update reminder scheduling', () => {
       return session
     }
 
-    const loopCtx = await loopHarness({ enabled: true, intervalSteps: 1 })
+    const loopCtx = await loopKomova({ enabled: true, intervalSteps: 1 })
     const restrictedAgent = await loopCtx.agentLoop.create(SessionId('restricted-tool'), { provider: 'mock', model: 'mock' })
     restrictedAgent.session.append('todo/write', { todos: [{ content: 'Pending', status: 'pending' }] })
     appendAssistant(restrictedAgent.session, 1)
     restrictedAgent.ctx.tools.restrict({ deny: ['todo_write'] })
     expect(await propose(loopCtx, restrictedAgent)).toEqual({ kind: 'enter', messages: [] })
 
-    const ctx = await directHarness({ enabled: true, intervalSteps: 1 })
+    const ctx = await directKomova({ enabled: true, intervalSteps: 1 })
     expect(await propose(ctx, sessionAgent(await due(ctx), 'rejected'), undefined, { kind: 'reject' }))
       .toEqual({ kind: 'reject' })
 

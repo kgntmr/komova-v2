@@ -65,12 +65,12 @@ it('omits development artifacts while preserving executable modules, assets and 
     '@deepseek-ai/libreoffice-kit-win32-x64/bin/dsoffice.exe',
     '@deepseek-ai/libreoffice-kit-win32-x64/sources/core-source.json',
     '@deepseek-ai/libreoffice-kit-win32-x64/licenses/MPL-2.0.txt',
-    '@deepseek-ai/dsh/lib/index.js', '@deepseek-ai/dsh/lib/bin.js',
-    '@deepseek-ai/dsh-session/lib/index.js',
-    '@deepseek-ai/dsh/src/bin.ts', '@deepseek-ai/dsh/docs/architecture.md',
-    '@deepseek-ai/dsh/docs/upgrade-guide/v0.2.0/example/guide.md',
-    '@deepseek-ai/dsh-session/src/index.ts',
-    '@deepseek-ai/dsh-client-ui-chat/src/client/Page.tsx',
+    '@komova/kmv/lib/index.js', '@komova/kmv/lib/bin.js',
+    '@komova/kmv-session/lib/index.js',
+    '@komova/kmv/src/bin.ts', '@komova/kmv/docs/architecture.md',
+    '@komova/kmv/docs/upgrade-guide/v0.2.0/example/guide.md',
+    '@komova/kmv-session/src/index.ts',
+    '@komova/kmv-client-ui-chat/src/client/Page.tsx',
   ]
   try {
     const runtime = runtimeFixture(source)
@@ -114,9 +114,9 @@ it.each(['arm64', 'x64'])('copies only the %s Computer Use helper from a dual-ar
   try {
     const source = join(root, 'source')
     const output = join(root, 'output')
-    const bin = '@deepseek-ai/dsh-cua-macos/native/bin'
-    const files = ['current.json', 'generation/DSH Computer Use.app/Contents/MacOS/dsh-cua-native',
-      'generation/DSH Computer Use.app/Contents/Helpers/dsh-app-cast-helper']
+    const bin = '@komova/kmv-cua-macos/native/bin'
+    const files = ['current.json', 'generation/Komova Computer Use.app/Contents/MacOS/kmv-cua-native',
+      'generation/Komova Computer Use.app/Contents/Helpers/kmv-app-cast-helper']
     for (const cpu of ['arm64', 'x64']) {
       for (const file of files) {
         const path = join(source, bin, `darwin-${cpu}`, file)

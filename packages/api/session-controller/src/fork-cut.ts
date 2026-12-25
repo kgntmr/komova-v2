@@ -4,10 +4,10 @@
  */
 
 // Type-only: the `agent/inbox/spliced` member of SessionEventMap.
-import type {} from '@deepseek-ai/dsh-agent'
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type {} from '@komova/kmv-agent'
+import type { MessageId } from '@komova/kmv-llm'
+import type { SessionEvent, SessionId, SessionSeq } from '@komova/kmv-session'
+import { assertNever } from '@komova/kmv-util-values'
 
 /**
  * The cut a fork caller names. Every kind resolves over stored events only, so

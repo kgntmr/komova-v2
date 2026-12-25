@@ -7,7 +7,7 @@ import { OfficeInput } from '../src/client/input.ts'
 import { usePreviewInteraction } from '../src/client/usePreviewInteraction.tsx'
 import { useOfficeSelection } from '../src/client/useOfficeSelection.tsx'
 import type { OfficeInteractionContext } from '../src/client/interaction.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import type { OfficeDocumentId } from '../src/types.ts'
 
 const cases = [
@@ -43,7 +43,7 @@ function fixture(spec: typeof cases[number], preview = false) {
       y: viewportRef.current.scrollTop * 15, scale: 1 / 15 }),
   }
   let selection: ReturnType<typeof useOfficeSelection> | ReturnType<typeof usePreviewInteraction>
-  function Harness() {
+  function Komova() {
     selection = preview ? usePreviewInteraction(context) : useOfficeSelection(context, focus)
     return createElement('div', { onKeyDown: 'key' in selection ? selection.key : undefined }, selection.overlay, createElement('canvas', {
       onMouseDown: (event: MouseEvent<HTMLCanvasElement>) => { selection.pointer(event, 0) },
@@ -52,13 +52,13 @@ function fixture(spec: typeof cases[number], preview = false) {
       onMouseLeave: () => { selection.cancelPointer() },
     }))
   }
-  const view = render(createElement(Harness))
+  const view = render(createElement(Komova))
   act(() => { selection.callback({ type: 2, payload: spec.selection }) })
   const canvas = view.container.querySelector('canvas')!
   const at = { clientX: spec.x / 15, clientY: spec.y / 15, buttons: 1, detail: 1 }
   return {
     view, canvas, at, calls, first, focus, fail, input, context, viewportRef, selection: () => selection,
-    rerender: () => { view.rerender(createElement(Harness)) }, callback: (payload: string) => { selection.callback({ type: 2, payload }) },
+    rerender: () => { view.rerender(createElement(Komova)) }, callback: (payload: string) => { selection.callback({ type: 2, payload }) },
   }
 }
 

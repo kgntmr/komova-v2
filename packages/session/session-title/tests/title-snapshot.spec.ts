@@ -1,20 +1,20 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type Session, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@komova/cordis'
+import { createUserMessage } from '@komova/kmv-llm'
+import { type Session, type SessionId, SessionSeq } from '@komova/kmv-session'
+import AgentRegistry from '@komova/kmv-agent'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionTitleService from '@komova/kmv-session-title'
+import type { SessionTitleProviderId } from '@komova/kmv-session-title/types'
+import { brandString } from '@komova/kmv-brand'
 import {
   checkpointRowsOf,
   createLiveSession,
   MemorySessionDataService,
   restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-agent-loop-testkit'
+import type { DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 
 const CONFIG = { fallbackMaxWords: 8, fallbackMaxBytes: 64, maxTitleBytes: 256 }
 

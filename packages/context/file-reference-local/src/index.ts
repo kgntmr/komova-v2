@@ -1,20 +1,20 @@
 /**
- * Implementation of `ctx.fileReferences` over the checkout a Session's tool calls target: the Harness host's own
+ * Implementation of `ctx.fileReferences` over the checkout a Session's tool calls target: the Komova host's own
  * filesystem, or the selected execution host through the optional `ctx.execHosts` service.
  *
- * @module @deepseek-ai/dsh-file-reference-local
+ * @module @komova/kmv-file-reference-local
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
+import type {} from '@komova/kmv-working-directory'
+import { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import { KomovaError } from '@komova/kmv-error'
+import type { ExecHostRegistry, ExecHostRunner } from '@komova/kmv-exec-host'
 import FileReferenceService, {
   FILE_REFERENCE_PROMPT,
   type FileReferenceCandidate,
-} from '@deepseek-ai/dsh-file-reference'
+} from '@komova/kmv-file-reference'
 import {
   DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES,
   DEFAULT_FILE_SEARCH_MAX_ENTRIES,
@@ -40,7 +40,7 @@ export interface Config {
 
 /**
  * Owner of the file-reference discovery service. Candidates come from the checkout the Session's tool calls target:
- * its working directory on the Harness host, or the directory of the execution host its last `workspace-root/change`
+ * its working directory on the Komova host, or the directory of the execution host its last `workspace-root/change`
  * selected.
  */
 export class LocalFileReferenceService extends FileReferenceService {
@@ -52,7 +52,7 @@ export class LocalFileReferenceService extends FileReferenceService {
   })
 
   private readonly config: FileSearchConfig
-  /** Each agent's index, with the execution host and directory it is rooted at; `host` is undefined for the Harness host. */
+  /** Each agent's index, with the execution host and directory it is rooted at; `host` is undefined for the Komova host. */
   private readonly searches = new Map<Agent, { host: string | undefined; cwd: string; search: WorkspaceFileSearch }>()
   private execHostRead: {
     readonly execHosts: ExecHostRegistry
@@ -145,8 +145,8 @@ export class LocalFileReferenceService extends FileReferenceService {
    *   none once the plugin has unloaded.
    * @throws the failure of `ctx.workingDirectory.ensure` when no execution host is selected, such as
    *   `WorkingDirectoryError` `WORKING_DIRECTORY_UNAVAILABLE`.
-   * @throws HarnessError `FILE_REFERENCE_HOST_UNAVAILABLE` when no execution-host registry is loaded, or the
-   *   registry's own `HarnessError` when the host cannot run the read. Both arise only from a read of the selected
+   * @throws KomovaError `FILE_REFERENCE_HOST_UNAVAILABLE` when no execution-host registry is loaded, or the
+   *   registry's own `KomovaError` when the host cannot run the read. Both arise only from a read of the selected
    *   execution host, which a directory query and the first bare query of a checkout need; a bare query of an indexed
    *   checkout answers from its index.
    * @throws the caller's abort reason; a bare query that waits for the first index wraps a reason that is not an
@@ -182,7 +182,7 @@ export class LocalFileReferenceService extends FileReferenceService {
         read = async (request, readSignal) => {
           const defined = this.execHostRead
           if (defined === undefined) {
-            throw new HarnessError(
+            throw new KomovaError(
               `file references of execution host ${JSON.stringify(hostId)} are unavailable: no execution host registry is loaded`,
               'FILE_REFERENCE_HOST_UNAVAILABLE',
             )

@@ -1,28 +1,28 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { createUserMessage } from '@komova/kmv-llm'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, symbols, type EffectMeta, type Fiber } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { agentEvents, assembleContextFor } from '@deepseek-ai/dsh-agent'
+import { Context, symbols, type EffectMeta, type Fiber } from '@komova/cordis'
+import LlmRuntime from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { agentEvents, assembleContextFor } from '@komova/kmv-agent'
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
+import type { Agent } from '@komova/kmv-agent'
+import { scopeOf } from '@komova/kmv-scope'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ContentBlock } from '@komova/kmv-llm'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
-async function harnessWithLoop(adapter: MockAdapter = new MockAdapter([textResponse('ok')])): Promise<{ ctx: Context; loopFiber: Fiber }> {
+async function komovaWithLoop(adapter: MockAdapter = new MockAdapter([textResponse('ok')])): Promise<{ ctx: Context; loopFiber: Fiber }> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -37,8 +37,8 @@ async function harnessWithLoop(adapter: MockAdapter = new MockAdapter([textRespo
   return { ctx, loopFiber }
 }
 
-async function harness(adapter: MockAdapter = new MockAdapter([textResponse('ok')])): Promise<Context> {
-  return (await harnessWithLoop(adapter)).ctx
+async function komova(adapter: MockAdapter = new MockAdapter([textResponse('ok')])): Promise<Context> {
+  return (await komovaWithLoop(adapter)).ctx
 }
 
 function waitForIdle(ctx: Context, agent: Agent): Promise<void> {
@@ -72,7 +72,7 @@ function disposeCurrentLifecycle(ownerCtx: Context): void {
 
 describe('agent scope lifecycle', () => {
   it('awaits serial creation before caller readiness', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     const order: string[] = []
@@ -100,7 +100,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('retains both entries and scoped effects until an asynchronous creation listener settles on owner unload', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     let ownerCtx!: Context
@@ -140,7 +140,7 @@ describe('agent scope lifecycle', () => {
 
   it('rolls back both registries and the scope when asynchronous creation fails', async () => {
     const adapter = new MockAdapter([textResponse('unexpected')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const reason = new Error('async creation veto')
     const order: string[] = []
     ctx.on('agent/created', async ({ agent }) => {
@@ -163,7 +163,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('rejects an already-aborted creation signal before publishing either object', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const reason = new Error('cancelled before creation')
     const controller = new AbortController()
     controller.abort(reason)
@@ -192,7 +192,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('joins cleanup when an abort lands reentrantly during scope preparation', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const reason = new Error('cancelled while preparing')
     const controller = new AbortController()
     let aborted = false
@@ -224,7 +224,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('normalizes non-Error create failures for rollback while rethrowing the original value', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let thrown: unknown
     ctx.on('session/created', () => {
       if (thrown === undefined) return
@@ -255,14 +255,14 @@ describe('agent scope lifecycle', () => {
   })
 
   it('tags agent.ctx with the Agent scope key', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     expect(scopeOf(agent.ctx)).toBe(agent)
     await agent.whenIdle()
   })
 
   it('scoped registrations live in the agent world and die with the agent', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
     const { agent } = handle
     agent.ctx.systemPrompt.section({ name: 'test:scoped-persona', order: 0, text: 'You run tests.' })
@@ -289,7 +289,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('owns the inbox projection until AgentLoop unloads', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     onTestFinished(() => ctx.fiber.dispose())
     const cold = await createLiveSession(ctx, { id: brandString<SessionId>('projection-before-any-agent') })
     expect(ctx.sessionProjections.getProjections(cold).values.inbox).toEqual({ 'next-turn': [], 'next-step': [] })
@@ -326,7 +326,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('agent.ctx listeners hear only their own agent (scoped dispatch end to end)', async () => {
-    const ctx = await harness(new MockAdapter([textResponse('one'), textResponse('two')]))
+    const ctx = await komova(new MockAdapter([textResponse('one'), textResponse('two')]))
     const a = await ctx.agentLoop.create(brandString<SessionId>('a'), { provider: 'mock', model: 'mock' })
     const b = await ctx.agentLoop.create(brandString<SessionId>('b'), { provider: 'mock', model: 'mock' })
 
@@ -347,7 +347,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('runs setup in the guaranteed slot: scoped world complete before agent/created and the first assembly', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const order: string[] = []
     ctx.on('agent/created', ({ agent }) => {
       order.push('agent/created')
@@ -371,7 +371,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('announces the Session before setup and the Agent after setup completes', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const order: string[] = []
@@ -421,7 +421,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('rejects a concurrent same-id creation before its setup starts', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const sessionId = brandString<SessionId>('concurrent-enter')
@@ -456,7 +456,7 @@ describe('agent scope lifecycle', () => {
 
   it('uses signal only for creation: aborts pending setup but not a returned live handle', async () => {
     const adapter = new MockAdapter([textResponse('ok')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     onTestFinished(() => ctx.fiber.dispose())
     const pendingController = new AbortController()
     const setupStarted = Promise.withResolvers<undefined>()
@@ -492,7 +492,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('owner unload aborts pending setup and disposes the announced Session', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const published: string[] = []
@@ -548,7 +548,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('an AgentLoop unload aborts pending setup, awaits cleanup, and releases both ids', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     const gate = Promise.withResolvers<undefined>()
     const setupStarted = Promise.withResolvers<undefined>()
     const published: string[] = []
@@ -577,7 +577,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('factory unload during scope minting prevents setup and drains cleanup', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     let unloaded = false
     let setupCalls = 0
     ctx.on('internal/plugin', (fiber) => {
@@ -601,7 +601,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('caller unload during scope minting owns and drains the half-built child', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
     let ownerFiber!: Fiber
@@ -643,7 +643,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('create rechecks provider liveness before its first publication edge', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     const sessionsBefore = ctx.sessions.list().length
     let unloaded = false
     let unloading!: Promise<void>
@@ -664,7 +664,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('create leaves no lifecycle state when session preparation fails', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const id = brandString<SessionId>('config-prepare-failure')
 
     await expect(ctx.agentLoop.create(id, { provider: 'mock', model: 'mock' }, { cwd: 'relative' }))
@@ -676,7 +676,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('factory unload awaits provisional cleanup when scope preparation throws', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     let triggered = false
     ctx.on('internal/plugin', (fiber) => {
       if (triggered || fiber.name !== 'scope') return
@@ -699,7 +699,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('AgentLoop unload is a structural co-owner of every live programmatic agent', async () => {
-    const { ctx, loopFiber } = await harnessWithLoop()
+    const { ctx, loopFiber } = await komovaWithLoop()
     const sessionId = brandString<SessionId>('factory-live')
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('factory-live-s'),
@@ -721,7 +721,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('keeps AgentLoop dependencies available when the caller injects only agents', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let creating!: ReturnType<typeof ctx.agents.create>
     const owner = await ctx.plugin(Object.assign((inner: Context) => {
       creating = inner.agents.create({
@@ -753,7 +753,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('keeps the Session live through reentrant session/created teardown without starting setup', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let ownerCtx!: Context
     let creating!: ReturnType<typeof ctx.agents.create>
     const lifecycle: string[] = []
@@ -799,7 +799,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('keeps both entries and the scope live through a reentrant agent/created teardown', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let ownerCtx!: Context
     let creating!: ReturnType<typeof ctx.agents.create>
     const lifecycle: string[] = []
@@ -849,7 +849,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('rechecks caller liveness after agent/created before starting the driver', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let ownerCtx!: Context
     let creating!: ReturnType<typeof ctx.agents.create>
     let announced!: Agent
@@ -893,7 +893,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('a rejecting setup disposes the announced Session and unwinds the unpublished Agent scope', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const published: string[] = []
     ctx.on('session/created', () => void published.push('session/created'))
     ctx.on('session/disposed', () => void published.push('session/disposed'))
@@ -916,7 +916,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('a throwing session/created listener disposes the scope (pre-nesting rollback window)', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let boom = true
     const disposed: string[] = []
     ctx.on('agent/disposed', ({ agent }) => void disposed.push(agent.id))
@@ -936,7 +936,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('pairs session and agent announcements when agent creation aborts publication', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const lifecycle: string[] = []
     ctx.on('session/created', (session) => { lifecycle.push(`session-created:${session.id}`) })
     ctx.on('session/disposed', (session) => { lifecycle.push(`session-disposed:${session.id}`) })
@@ -962,7 +962,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('the config create helper rolls back when publication throws', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const sessionsBefore = ctx.sessions.list().length
     let boom = true
     ctx.on('session/created', () => {
@@ -979,14 +979,14 @@ describe('agent scope lifecycle', () => {
   })
 
   it('registrations through a disposed agent ctx throw INACTIVE_EFFECT', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const handle = await ctx.agents.create({ sessionId: brandString<SessionId>('s1'), agentOptions: { provider: 'mock', model: 'mock' } })
     await handle.dispose()
     expect(() => handle.agent.ctx.on('agent/status', () => {})).toThrow(/inactive context/)
   })
 
   it('agentEvents fuses carrier and subject for custom drivers', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
     const other = await ctx.agentLoop.create(brandString<SessionId>('a2'), { provider: 'mock', model: 'mock' })
     const heard: string[] = []
@@ -998,7 +998,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('owner unload honors the documented teardown order: unregistration AFTER the drain, before detach', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
       handle = await inner.agents.create({ sessionId: brandString<SessionId>('o1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
@@ -1034,7 +1034,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('handle.dispose() during owner unload still awaits true quiescence (shared boundary)', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
     const owner = await ctx.plugin(Object.assign(async (inner: Context) => {
       handle = await inner.agents.create({ sessionId: brandString<SessionId>('h1-s'), agentOptions: { provider: 'mock', model: 'mock' } })
@@ -1055,7 +1055,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('successful handle disposal retires its caller ownership effect', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const sessionId = brandString<SessionId>('retired-owner-effect')
     const handle = await ctx.agents.create({
       sessionId,
@@ -1069,7 +1069,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('owner unload after handle-first teardown follows the same in-flight boundary', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
     let handle!: Awaited<ReturnType<typeof ctx.agents.create>>
@@ -1100,7 +1100,7 @@ describe('agent scope lifecycle', () => {
   })
 
   it('reopens ids after the prior private scope finishes quiescing', async () => {
-    const ctx = await harness()
+    const ctx = await komova()
     const gate = Promise.withResolvers<undefined>()
     const cleanupStarted = Promise.withResolvers<undefined>()
     const sessionId = brandString<SessionId>('quiescent-reuse')
@@ -1136,7 +1136,7 @@ describe('agent scope lifecycle', () => {
     // teardown must drain that replacement run to true quiescence instead of
     // awaiting only the first captured done and unwinding under a live run.
     const adapter = new MockAdapter([textResponse('one'), textResponse('never awaited')])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('drain-reentered-run'),
       agentOptions: { provider: 'mock', model: 'mock' },

@@ -1,0 +1,29 @@
+# SDK-profile patch for the child runtime in the cwd-inheritance proof.
+
+- id: llm-deepseek
+  name: '@komova/kmv-llm-deepseek-api-key'
+  disabled: true
+
+- id: system-prompt
+  name: '@komova/kmv-system-prompt'
+  config:
+    personaPrefix: 'Echo where you run.'
+
+- id: agent-instructions
+  name: '@komova/kmv-agent-instructions'
+  disabled: true
+
+- id: skill-filesystem
+  name: '@komova/kmv-skill-filesystem'
+  config:
+    includeDefaultRoots: false
+
+- id: session-persistence-jsonl
+  name: '@komova/kmv-session-persistence-jsonl'
+  config:
+    root: !!js kmvHomePath('sessions')
+    compression: none
+
+- insert:
+    - id: child-mock-llm
+      name: './child-mock-llm.ts'

@@ -1,13 +1,13 @@
 /** Event-loop fairness and cancellation of synchronous Session-list summaries. */
 
-import { prepareStoredSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { buildSessionHeader, type SessionId, type Session } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionRecord } from '@deepseek-ai/dsh-session-query'
+import { prepareStoredSession } from '@komova/kmv-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import { buildSessionHeader, type SessionId, type Session } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { SessionRecord } from '@komova/kmv-session-query'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { scheduler } from 'node:timers/promises'
@@ -15,7 +15,7 @@ import SessionController from '../src/index.ts'
 import { createSessionTestController, TEST_IMAGE_LIMITS } from './test-remote.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiSessionList } from '../src/list.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 type Phase = 'live' | 'cold'
 interface Row {
@@ -46,7 +46,7 @@ function betweenRows(action: () => void): void {
   immediates.add(handle)
 }
 
-async function harness(rows: readonly Row[], summaryMs = 8, workSliceMs = 8) {
+async function komova(rows: readonly Row[], summaryMs = 8, workSliceMs = 8) {
   const ctx = new Context()
   contexts.add(ctx)
   await ctx.plugin(SessionStore)
@@ -118,7 +118,7 @@ async function harness(rows: readonly Row[], summaryMs = 8, workSliceMs = 8) {
 
 describe('Session-list work slices', () => {
   it.each<Phase>(['live', 'cold'])('keeps cheap %s summaries in one synchronous slice', async (phase) => {
-    const h = await harness([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }], 2)
+    const h = await komova([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }], 2)
     const yieldWork = vi.spyOn(scheduler, 'yield')
     h.observer.summary = (_phase, id) => {
       if (id !== 'first') return
@@ -134,7 +134,7 @@ describe('Session-list work slices', () => {
   })
 
   it('accumulates work across both phases and resets the deadline after waiting', async () => {
-    const h = await harness([{ id: 'first', phase: 'live' }, { id: 'second', phase: 'cold' }, { id: 'last', phase: 'cold' }], 4)
+    const h = await komova([{ id: 'first', phase: 'live' }, { id: 'second', phase: 'cold' }, { id: 'last', phase: 'cold' }], 4)
     const yieldWork = vi.spyOn(scheduler, 'yield')
     h.observer.summary = (_phase, id) => {
       if (id !== 'first') return
@@ -150,7 +150,7 @@ describe('Session-list work slices', () => {
   })
 
   it('honors an overridden budget without yielding early', async () => {
-    const h = await harness([{ id: 'first', phase: 'cold' }, { id: 'last', phase: 'cold' }], 10, 16)
+    const h = await komova([{ id: 'first', phase: 'cold' }, { id: 'last', phase: 'cold' }], 10, 16)
     const yieldWork = vi.spyOn(scheduler, 'yield')
     h.observer.summary = (_phase, id) => {
       if (id === 'first') betweenRows(() => { h.trace.push('other-work') })
@@ -161,7 +161,7 @@ describe('Session-list work slices', () => {
   })
 
   it('includes skipped-record classification in the work budget', async () => {
-    const h = await harness([
+    const h = await komova([
       { id: 'first', phase: 'cold', cwd: false },
       { id: 'second', phase: 'cold', cwd: false },
       { id: 'last', phase: 'cold', cwd: false },
@@ -180,7 +180,7 @@ describe('Session-list work slices', () => {
   })
 
   it.each(['first', 'last'])('honors synchronous cancellation in the %s cheap row without yielding', async (abortAt) => {
-    const h = await harness([{ id: 'first', phase: 'cold' }, { id: 'last', phase: 'cold' }], 0)
+    const h = await komova([{ id: 'first', phase: 'cold' }, { id: 'last', phase: 'cold' }], 0)
     const yieldWork = vi.spyOn(scheduler, 'yield')
     const controller = new AbortController()
     const reason = new Error('stop without waiting')
@@ -201,7 +201,7 @@ describe('Session-list work slices', () => {
   })
 
   it('routes an overridden budget through the public Session Controller', async () => {
-    const h = await harness([{ id: 'first', phase: 'cold' }, { id: 'middle', phase: 'cold' }, { id: 'last', phase: 'cold' }], 4)
+    const h = await komova([{ id: 'first', phase: 'cold' }, { id: 'middle', phase: 'cold' }, { id: 'last', phase: 'cold' }], 4)
     const dispose = (): void => {}
     h.ctx.provide('typert', {
       lookups: { configure: () => dispose },
@@ -226,7 +226,7 @@ describe('Session-list work slices', () => {
   })
 
   it.each<Phase>(['live', 'cold'])('yields between %s summaries that each exhaust the work slice', async (phase) => {
-    const h = await harness([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }])
+    const h = await komova([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }])
     h.observer.summary = (_phase, id) => { betweenRows(() => { h.trace.push(`immediate:${id}`) }) }
 
     const items = await h.list.list()
@@ -245,7 +245,7 @@ describe('Session-list work slices', () => {
     { phase: 'cold', abortAt: 'first' },
     { phase: 'cold', abortAt: 'last' },
   ] as const)('preserves cancellation after the $abortAt $phase row', async ({ phase, abortAt }) => {
-    const h = await harness([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }])
+    const h = await komova([{ id: 'first', phase }, { id: 'middle', phase }, { id: 'last', phase }])
     const lookup = vi.spyOn(h.ctx.sessions, 'get')
     const controller = new AbortController()
     const reason = { cancellation: `${phase}-${abortAt}` }
@@ -264,7 +264,7 @@ describe('Session-list work slices', () => {
   })
 
   it('does not start cold summaries after cancellation during the last live row', async () => {
-    const h = await harness([{ id: 'cold', phase: 'cold' }, { id: 'live', phase: 'live' }])
+    const h = await komova([{ id: 'cold', phase: 'cold' }, { id: 'live', phase: 'live' }])
     const controller = new AbortController()
     const reason = new Error('cancel before cold phase')
     h.observer.summary = (phase) => {
@@ -276,7 +276,7 @@ describe('Session-list work slices', () => {
   })
 
   it('rejects a pre-aborted request before querying headers', async () => {
-    const h = await harness([{ id: 'live', phase: 'live' }])
+    const h = await komova([{ id: 'live', phase: 'live' }])
     const controller = new AbortController()
     const reason = new Error('already cancelled')
     controller.abort(reason)
@@ -287,7 +287,7 @@ describe('Session-list work slices', () => {
   })
 
   it('checks cancellation after the header query before summarizing any row', async () => {
-    const h = await harness([{ id: 'cold', phase: 'cold' }])
+    const h = await komova([{ id: 'cold', phase: 'cold' }])
     const controller = new AbortController()
     const reason = new Error('query cancelled')
     h.listSessions.mockImplementation(async () => {
@@ -300,13 +300,13 @@ describe('Session-list work slices', () => {
   })
 
   it('returns an empty list without invoking a summary', async () => {
-    const h = await harness([])
+    const h = await komova([])
     await expect(h.list.list()).resolves.toEqual([])
     expect(h.trace).toEqual([])
   })
 
   it('omits cwd-less cold rows but retains cwd-less attached Sessions', async () => {
-    const h = await harness([
+    const h = await komova([
       { id: 'omitted-first', phase: 'cold', cwd: false },
       { id: 'visible-cold', phase: 'cold' },
       { id: 'visible-live', phase: 'live', cwd: false },
@@ -321,7 +321,7 @@ describe('Session-list work slices', () => {
   })
 
   it('keeps live-before-cold stable ties despite interleaved query order', async () => {
-    const h = await harness([
+    const h = await komova([
       { id: 'cold-a', phase: 'cold' }, { id: 'live-a', phase: 'live' },
       { id: 'cold-b', phase: 'cold' }, { id: 'live-b', phase: 'live' },
     ])
@@ -334,7 +334,7 @@ describe('Session-list work slices', () => {
   })
 
   it('observes later attachment and status changes without reclassifying queued cold rows', async () => {
-    const h = await harness([
+    const h = await komova([
       { id: 'queued', phase: 'cold' }, { id: 'first', phase: 'live' },
       { id: 'removed', phase: 'live' }, { id: 'promoted', phase: 'cold' },
       { id: 'status', phase: 'live' },

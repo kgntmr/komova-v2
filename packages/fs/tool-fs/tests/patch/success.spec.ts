@@ -2,7 +2,7 @@
 import { symlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, it, vi } from 'vitest'
-import { add, move, patch, remove, setup, update } from './harness.ts'
+import { add, move, patch, remove, setup, update } from './komova.ts'
 
 it('applies multiple files and hunks while preserving storage line endings', async () => {
   const t = await setup()

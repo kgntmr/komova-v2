@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-08-08-semantic-composer-chain-phases.md
 /agent-note-semantic-phases-for-composer-chain-election:
-  en: b083187ad8ead004
-  zh: b22a0dd83c37c557
+  en: b0ce496c9ac38b45
+  zh: d36d999faa93c965
 /agent-note-semantic-phases-for-composer-chain-election/problem:
   en: 45193c3a6f3d29bf
   zh: 7f508649dbe65db5
 /agent-note-semantic-phases-for-composer-chain-election/proposal:
-  en: 2c71821b085dd337
-  zh: 4da440bdbb0b12ab
+  en: 2a8dfd1a69330c47
+  zh: 61c8c6f4aba63b2b
 /agent-note-semantic-phases-for-composer-chain-election/alternatives-considered:
   en: 966a5082d8c2fe35
   zh: 6a384edcdec8495e

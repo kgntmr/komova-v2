@@ -3,13 +3,13 @@ description: "Per-turn user metadata in the DeepSeek chat application's reminder
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-latest-reminder
+# @komova/kmv-latest-reminder
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-latest-reminder` tells the model the date, weekday, platform, and language of the person it is talking to, in the one-line format the DeepSeek chat application calls the latest reminder. Each step that admits a person's message appends one durable, source-attributed line behind it. The shipped Web composition carries no Host row for it; the `chat` preset declares it.
+`kmv-latest-reminder` tells the model the date, weekday, platform, and language of the person it is talking to, in the one-line format the DeepSeek chat application calls the latest reminder. Each step that admits a person's message appends one durable, source-attributed line behind it. The shipped Web composition carries no Host row for it; the `chat` preset declares it.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin in a preset whose model should know today's date without a tool call and should read it in the form the DeepSeek chat application uses. Each line is one additional user-role message in the durable history. A preset that also needs the time of day, the browser zone policy, or elapsed time mounts [`dsh-time-context`](../time-context/README.md) instead.
+Mount this plugin in a preset whose model should know today's date without a tool call and should read it in the form the DeepSeek chat application uses. Each line is one additional user-role message in the durable history. A preset that also needs the time of day, the browser zone policy, or elapsed time mounts [`kmv-time-context`](../time-context/README.md) instead.
 
 ### What the model gets
 
@@ -36,7 +36,7 @@ Each line is a `<system-reminder>` block, which marks it as injected context rat
 The minimal mount needs no configuration.
 
 ```yaml
-- name: '@deepseek-ai/dsh-latest-reminder'
+- name: '@komova/kmv-latest-reminder'
   config:
     language: zh
 ```
@@ -46,11 +46,11 @@ The minimal mount needs no configuration.
 | `language` | Host process language, or `en` when it has no entry | Language of the weekday and language segments: `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, or `pt` |
 | `timeZone` | process zone | Zone of the date when the person's message reports no browser zone |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-latest-reminder) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#komovakmv-latest-reminder) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Choosing the date and language
 
-The date is the calendar date in the `clientTimeZone` that the latest entering message from a person carries: the Web Host records the validated browser zone there. A message without one uses the configured `timeZone`; omitting it resolves the Node process zone once at plugin load, and an explicit value is validated at load: a zone the platform does not accept fails the load with a `HarnessError` whose `code` is `LATEST_REMINDER_INVALID_CONFIG`. The language is fixed at plugin load: the configured value, otherwise the language subtag of the Node process locale, otherwise English. The Host does not receive the interface language of the browser.
+The date is the calendar date in the `clientTimeZone` that the latest entering message from a person carries: the Web Host records the validated browser zone there. A message without one uses the configured `timeZone`; omitting it resolves the Node process zone once at plugin load, and an explicit value is validated at load: a zone the platform does not accept fails the load with a `KomovaError` whose `code` is `LATEST_REMINDER_INVALID_CONFIG`. The language is fixed at plugin load: the configured value, otherwise the language subtag of the Node process locale, otherwise English. The Host does not receive the interface language of the browser.
 
 -----
 
@@ -87,8 +87,8 @@ At load the plugin resolves the language and fallback zone and renders one line 
 Read these pages when the package-level contract is not enough.
 
 - [Context group map](../README.md) — sibling request-context packages.
-- [`dsh-time-context`](../time-context/README.md) — clock context with the time of day, browser zone policy, and elapsed time.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-latest-reminder) — every accepted config field and its source declaration.
+- [`kmv-time-context`](../time-context/README.md) — clock context with the time of day, browser zone policy, and elapsed time.
+- [Generated configuration catalog](../../../docs/config-catalog.md#komovakmv-latest-reminder) — every accepted config field and its source declaration.
 
 -----
 
@@ -127,7 +127,7 @@ These limits define when this reminder is a poor fit. They are current package c
 - **Carrier differs from the chat application** — the DeepSeek API accepts this line as a `latest_reminder` message ahead of the user message; this plugin sends it as a `<system-reminder>` user message behind it, so every model route receives the same text.
 - **No location** — the location segment is always empty.
 - **Language is a Host fact** — the language follows the Host process or the row configuration, not the interface language of each browser. A Host started without a locale environment reports English.
-- **Eight languages** — a process language outside `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, and `pt` uses English.
+- **English only** — the reminder uses English for every process language.
 - **Date only** — the line carries no time of day.
 
 <a id="dev-note"></a>

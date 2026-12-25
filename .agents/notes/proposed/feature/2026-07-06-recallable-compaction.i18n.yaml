@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-07-06-recallable-compaction.md
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall:
-  en: 597e215825c64eb9
-  zh: 1986c2ec32437386
+  en: 8e31934980faec3d
+  zh: c68cac4998ba3434
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/problem:
-  en: 98419c56fc9d4f6f
-  zh: 30271b2ad21dc596
+  en: accacc08f1967a5e
+  zh: 911392f68b3e97cc
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal:
   en: d9f2a7ca462c8ee8
   zh: fa029cf95c64e6e6
@@ -21,14 +21,14 @@
   en: 0bbddf585af7054d
   zh: 6a1d4cb86fe1609a
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/the-recall-tools:
-  en: 650caf9087704463
-  zh: 8b1ba814af60e92e
+  en: 5d8d874d3a3b84fa
+  zh: 7c54be82948e8625
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/cache-and-cost:
   en: 5478157a8990200d
   zh: 248d5a948cd980bf
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/packaging:
-  en: be69bf9a59318b82
-  zh: 8ba115c958a760ad
+  en: 6b3ed032278e42e9
+  zh: 165d6759088690d8
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/proposal/relation-to-in-flight-work:
   en: 649b2f91f7ec6bf0
   zh: e6868d911560ddbd
@@ -36,11 +36,11 @@
   en: ddef3c8ee8af0a71
   zh: 4d242940dbb34e50
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/alternatives-considered:
-  en: 927ef2505cfd6596
-  zh: 9c84668ec8e7cbdd
+  en: 400f2bec0e50a157
+  zh: d0abe07328fe6cc5
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/acceptance-criteria:
-  en: 05c76d5a5decad92
-  zh: dd7f5d352e08942e
+  en: c3787555a0e88728
+  zh: 93d2965414e64f31
 /agent-note-recallable-compaction-index-checkpoints-a-state-checkpoint-and-in-session-history-recall/risks:
   en: f505f9cf132d577f
   zh: e68dfd7273f71b21

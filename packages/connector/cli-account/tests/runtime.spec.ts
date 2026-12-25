@@ -1,10 +1,10 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import { Context } from '@komova/cordis'
+import type { ConnectorOperationId } from '@komova/kmv-client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CliCommandExecutor } from '../src/executor.ts'
 import { CliAccountRuntime, failureDetails } from '../src/runtime.ts'
 import type { CliAccountView, CliOperationControl } from '../src/types.ts'
-import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './harness.ts'
+import { EXECUTABLE, PROGRAM, ScriptedSubprocess, type ScriptedProcess } from './komova.ts'
 
 interface Account { readonly state: 'unchecked' | 'signed-out' | 'signed-in' }
 type Kind = 'check' | 'connect'

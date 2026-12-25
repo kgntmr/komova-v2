@@ -1,7 +1,7 @@
 /** The plugin-events Remote stream opens each generation with a complete baseline and then forwards ordered increments. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { afterEach, expect, it } from 'vitest'
-import type { ClientModuleRegistry, WebBootGraph } from '@deepseek-ai/dsh-client-modules'
+import type { ClientModuleRegistry, WebBootGraph } from '@komova/kmv-client-modules'
 import { PluginEvents } from '../src/plugin-events.ts'
 import type { PluginsEventFrame } from '../src/types.ts'
 
@@ -13,7 +13,7 @@ function graph(rev: string, config = 'configured'): WebBootGraph {
 }
 
 /** Structural fake: the service reads only these members. */
-async function harness() {
+async function komova() {
   const ctx = new Context()
   roots.push(ctx)
   let current = graph('g1')
@@ -55,7 +55,7 @@ async function take(iterator: AsyncIterator<PluginsEventFrame>, count: number): 
 }
 
 it('sends a baseline, then graph and rebuilt increments in order', async () => {
-  const h = await harness()
+  const h = await komova()
   const controller = new AbortController()
   const iterator = h.follow(controller.signal)
   expect(await take(iterator, 1)).toEqual([{ type: 'baseline', graph: graph('g1') }])
@@ -70,7 +70,7 @@ it('sends a baseline, then graph and rebuilt increments in order', async () => {
 })
 
 it('ends open streams and releases its listeners when unloaded', async () => {
-  const h = await harness()
+  const h = await komova()
   const iterator = h.follow(new AbortController().signal)
   await take(iterator, 1)
   const pending = iterator.next()
@@ -80,14 +80,14 @@ it('ends open streams and releases its listeners when unloaded', async () => {
 })
 
 it('rejects a follow whose signal is already aborted', async () => {
-  const h = await harness()
+  const h = await komova()
   const controller = new AbortController()
   controller.abort()
   await expect(h.follow(controller.signal).next()).rejects.toThrow()
 })
 
 it('sends a non-owner Peer the graph with schema defaults while the owner receives configured values', async () => {
-  const h = await harness()
+  const h = await komova()
   const controller = new AbortController()
   const owner = h.follow(controller.signal)
   const viewer = h.followAs('viewer', controller.signal)

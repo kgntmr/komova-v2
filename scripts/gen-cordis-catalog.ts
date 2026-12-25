@@ -1,6 +1,6 @@
 /**
  * Generate the per-subsystem Cordis service/event reference regions from the
- * Typert catalog projection. Every harness `ctx.<key>` service and event scope
+ * Typert catalog projection. Every komova `ctx.<key>` service and event scope
  * maps to exactly one `docs/subsystems/` page through the curated tables below;
  * the generator injects each page's Cordis API reference between its GENERATED markers —
  * into both language sides of the pair, localizing paired document paths for
@@ -19,8 +19,8 @@ import {
   renderPageRegion,
   REGION_BEGIN,
   REGION_END,
-} from '@deepseek-ai/dsh-typert-generator'
-import type { CordisCatalogPolicy } from '@deepseek-ai/dsh-typert-generator'
+} from '@komova/kmv-typert-generator'
+import type { CordisCatalogPolicy } from '@komova/kmv-typert-generator'
 import { renderCordisCoreApiPages } from './cordis-core-api.ts'
 import { contextKeyMap, contextMergeFiles, eventNameList } from './cordis-walk.ts'
 import {
@@ -37,7 +37,7 @@ const OUT_RUNTIME_API = 'packages/extensions/cordis-host-runner/src/api-catalog.
 export { REGION_BEGIN, REGION_END }
 
 /**
- * The owning subsystems page for every harness `ctx.<key>` service the
+ * The owning subsystems page for every komova `ctx.<key>` service the
  * projection discovers. Fail-closed both ways: a discovered key absent here
  * and an entry whose key the projection no longer discovers are both hard
  * errors, so the partition can never silently drift from the service API.
@@ -95,8 +95,8 @@ export const SERVICE_PAGE: Record<string, string> = {
   compaction: 'compaction.md',
   cordisInspect: 'extensions.md',
   authorization: 'credentials.md',
-  deepseekAccount: 'account.md',
-  deepseekAuth: 'account.md',
+  komovaAccount: 'account.md',
+  komovaAuth: 'account.md',
   credentials: 'credentials.md',
   credentialsController: 'credentials.md',
   settingsController: 'settings.md',
@@ -189,7 +189,7 @@ export const SERVICE_PAGE: Record<string, string> = {
 /**
  * Context keys declared in `interface Context` merges that the rendering
  * projection cannot see, each with the reason and its documentation owner.
- * The scan that enforces this list reads EVERY `declare module '@deepseek-ai/cordis'`
+ * The scan that enforces this list reads EVERY `declare module '@komova/cordis'`
  * Context merge under `packages/x/x/src/**` — any depth, not only root
  * `index.ts` files with a same-named service class — so a new service can
  * never silently join this blind spot: it either enters {@link SERVICE_PAGE}
@@ -223,8 +223,8 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   appExit: 'not a service: launcher-provided bounded process-exit callback — packages/boot/cmdline/README.md owns the launcher contract',
   cmdlineArgs: 'not a service: launcher-provided immutable app argument accessor — packages/boot/cmdline/README.md owns the launcher contract',
   launcherSessionQueryPath: 'not a service: launcher-provided boot-context value (string | undefined) — packages/session-query/session-query-sqlite/README.md owns this launcher contract',
-  dshHomePath: 'not a service: boot-provided root accessor function (typeof dshHomePath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
-  dshPath: 'not a service: boot-provided root accessor function (typeof dshPath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
+  kmvHomePath: 'not a service: boot-provided root accessor function (typeof kmvHomePath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
+  kmvPath: 'not a service: boot-provided root accessor function (typeof kmvPath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
   launchEnvironment: 'not a service: launcher-provided root accessor value (LaunchEnvironmentSnapshot | undefined) — packages/util/launch-environment/README.md owns this launcher contract',
   pluginPackages: 'profile-boot-owned package resolver service used by optional consumers — packages/boot/app-boot/README.md owns this internal API',
   fileUpload: 'client-side browser upload service — packages/client/file-upload/README.md owns the API',
@@ -269,7 +269,7 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
 }
 
 /**
- * The owning subsystems page for every harness event scope (the segment
+ * The owning subsystems page for every Komova event scope (the segment
  * before the first `/`) the projection renders. Fail-closed exactly like
  * {@link SERVICE_PAGE}. Client-face events (`slash/*`, `theme/change`, …) are
  * invisible to the host-face projection and therefore never reach this map;
@@ -291,7 +291,7 @@ export const EVENT_SCOPE_PAGE: Record<string, string> = {
   'authorization': 'credentials.md',
   'credentials': 'credentials.md',
   'cua': 'computer-use.md',
-  'deepseek-account': 'account.md',
+  'komova-account': 'account.md',
   'domain': 'storage.md',
   'exec-hosts': 'exec-host.md',
   'forge': 'forge.md',
@@ -325,7 +325,7 @@ export const EVENT_SCOPE_PAGE: Record<string, string> = {
  * Event names declared in `interface Events` merges that the rendering
  * projection cannot see, each with the reason and its documentation owner.
  * The mirror of {@link SERVICE_WALK_EXEMPTIONS} for events: an independent
- * scan reads EVERY `declare module '@deepseek-ai/cordis'` Events merge under
+ * scan reads EVERY `declare module '@komova/cordis'` Events merge under
  * `packages/x/x/src/**`, so a declared event either renders onto a subsystems
  * page (via {@link EVENT_SCOPE_PAGE}) or names itself here — never vanishes
  * silently. Keys are full event names rather than scopes, so a scope-level
@@ -766,7 +766,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ExecutionEnvironmentSnapshot: 'otel.md',
   ShellImplementation: 'otel.md',
   SharedTextureClaim: 'shared-texture.md',
-  DshEnvironment: 'subprocess.md',
+  KmvEnvironment: 'subprocess.md',
   SubprocessHandle: 'subprocess.md',
   SubprocessOutcome: 'subprocess.md',
   SubprocessOutputRead: 'subprocess.md',
@@ -1178,14 +1178,14 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   PlatformSession: 'account.md',
   SignInAttemptId: 'account.md',
   DeepSeekApiKeyHeader: 'account.md',
-  DeepSeekAuthBilling: 'account.md',
-  DeepSeekAuthCandidate: 'account.md',
-  DeepSeekAuthConnection: 'account.md',
-  DeepSeekAuthDestination: 'account.md',
-  DeepSeekAuthKind: 'account.md',
-  DeepSeekAuthRequest: 'account.md',
-  DeepSeekAuthUnresolved: 'account.md',
-  DeepSeekAuthorization: 'account.md',
+  KomovaAuthBilling: 'account.md',
+  KomovaAuthCandidate: 'account.md',
+  KomovaAuthConnection: 'account.md',
+  KomovaAuthDestination: 'account.md',
+  KomovaAuthKind: 'account.md',
+  KomovaAuthRequest: 'account.md',
+  KomovaAuthUnresolved: 'account.md',
+  KomovaAuthorization: 'account.md',
   AuthorizationPrompt: 'credentials.md',
   AuthorizationRequest: 'credentials.md',
   AuthorizationSession: 'credentials.md',

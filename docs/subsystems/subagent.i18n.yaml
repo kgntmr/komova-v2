@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/subagent.md
 /subagents:
-  en: 3d828004dee084c6
-  zh: f71296b677691151
+  en: f685e02077446ec2
+  zh: fa77052f1ecd5efb
 /subagents/capabilities-and-activation-requests:
-  en: 5747410f3e09dc6e
-  zh: 86270b2a89b98a27
+  en: d8277d986758e619
+  zh: b0a9b043ecbf6686
 /subagents/local-children-and-activations:
-  en: 8c2d4b6af9e6b52c
-  zh: a4eb364ec2744f2e
+  en: 68059b3946909124
+  zh: d09ec44ef332e29e
 /subagents/agent-names:
-  en: 55b2912080a2b021
-  zh: d234521ecce44275
+  en: 201df84572462e0c
+  zh: 94ca5aee1a9f415a
 /subagents/messages-interruption-and-model-selection:
-  en: 96138a0f582c3bd5
-  zh: deaba33420e49c8c
+  en: 801ac2e2e0746f76
+  zh: c02bddabbb9c7291
 /subagents/durable-enumeration:
-  en: f656b49b6f8fd414
-  zh: 789887ddab123d61
+  en: 320e574e7e79f933
+  zh: 98307e13bd1c450d
 /subagents/results-and-backend-handles:
   en: 69ea5bed7d9fb64a
   zh: b187a822b813e80a
 /subagents/the-provider-contract-subagentprovider:
-  en: f7c38d84b07a0c37
-  zh: c248986279568025
+  en: bea4120a6b44a103
+  zh: 03a27fdccf799b05
 /subagents/durable-enumeration-listdescendants-and-catalog-entries:
-  en: 8eebf97fd8893a2e
-  zh: 9ebeee77abed93a6
+  en: c289e2d252e405b9
+  zh: d5032fea6ed40f2e

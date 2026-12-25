@@ -3,20 +3,20 @@
  * execution-host paths, listings use workspace paths and search uses slash-separated paths relative to the
  * workspace.
  * @see [Addressing and paths](../README.md#addressing-and-paths)
- * @module @deepseek-ai/dsh-api-workspace-files/types
+ * @module @komova/kmv-api-workspace-files/types
  */
 
 // Import the protocol module so the declaration at the end of this file
 // augments its error map rather than defining an unrelated ambient module.
-import type {} from '@deepseek-ai/dsh-typert-protocol'
+import type {} from '@komova/kmv-typert-protocol'
 
 /** Identity and freshness of one workspace file, without its content. */
 export interface WorkspaceFileStat {
   /**
    * Absolute path of the file in the filesystem's execution world, symlinks
    * resolved: `/`-separated on POSIX, drive-rooted with the platform separator
-   * on Windows. What a `dsh-resource://file/absolute/…` address carries, and
-   * what a `dsh-resource://file/session/<sessionId>/…` address's
+   * on Windows. What a `kmv-resource://file/absolute/…` address carries, and
+   * what a `kmv-resource://file/session/<sessionId>/…` address's
    * workspace-relative path resolves to against that Session's root.
    */
   readonly absolutePath: string
@@ -193,7 +193,7 @@ export type WorkspaceFileWatchFrame =
   | { readonly kind: 'ready' }
   | { readonly kind: 'change'; readonly change: WorkspaceFileChange }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** Search cannot run: missing subprocess, launch/execution failure, or configured timeout. */
     'workspace-file/search-failed': Record<string, never>
@@ -238,4 +238,4 @@ export interface DesktopFileOpenValue {
   readonly opened: true
 }
 
-export type { NativeFileApplication } from '@deepseek-ai/dsh-native-command/types'
+export type { NativeFileApplication } from '@komova/kmv-native-command/types'

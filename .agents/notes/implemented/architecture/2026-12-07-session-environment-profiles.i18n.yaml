@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-07-session-environment-profiles.md
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id:
-  en: c66276d6666d704e
-  zh: 1973c19ca67fd086
+  en: b618e3af486dd558
+  zh: e6faf0fc426f1b8b
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/problem:
-  en: 888b9aba5ecb2814
-  zh: a0e1c34ef401b462
+  en: 7cd9a78332897f40
+  zh: 7dca8d28e746d6f6
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/decision:
   en: bbc20687d36b1bd8
   zh: 7ebb8cc255e36b5c
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/decision/a-workspace-owns-one-environment:
-  en: eb890b4bd81b54e7
-  zh: 2390b5eec5501f09
+  en: 64550e0d521cfe7c
+  zh: 2f005c21e1001759
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/decision/the-session-log-names-the-environment-grants-are-registered-each-time:
-  en: d2a0754ecae1923c
-  zh: 5e669eabd8f89e48
+  en: 0259c1e801200d69
+  zh: 07fd75809ea2f70e
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/decision/environments-reach-sessions-at-turn-start:
   en: e9c7a9ea34618a44
   zh: c2eb5bec97b9d00c
@@ -27,5 +27,5 @@
   en: bc9b83b278b801a6
   zh: 5bbfee98355267a5
 /agent-note-sessions-follow-a-saved-environment-and-workspaces-group-by-id/consequences:
-  en: 6c8dfc2f450ce835
-  zh: 37efd021bd2c7129
+  en: ad2b37b0f33b4ff7
+  zh: a9d5c5d18d5ab914

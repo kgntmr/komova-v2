@@ -1,5 +1,5 @@
 /** Plugin page selection shared by the page and cross-plugin navigation. */
-import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-store'
+import { defineStore, type EngineStoreHandle } from '@komova/kmv-client-store'
 
 /**
  * The main plugin workspace selection, or one bundle, official item, or bundle row of the Installed tab. A bundle or row
@@ -23,7 +23,7 @@ export const MINE_SIDEBAR_MIN = 228
 export const MINE_SIDEBAR_MAX = 320
 
 /** localStorage key of the saved My Plugins sidebar width. */
-export const MINE_SIDEBAR_WIDTH_STORAGE_KEY = 'dsh.plugin-manager.sidebar-width'
+export const MINE_SIDEBAR_WIDTH_STORAGE_KEY = 'kmv.plugin-manager.sidebar-width'
 
 /**
  * Clamp a sidebar width into the desktop drag range `[MINE_SIDEBAR_MIN, MINE_SIDEBAR_MAX]`.

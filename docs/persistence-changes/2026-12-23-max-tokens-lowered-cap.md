@@ -39,7 +39,7 @@ changes:
 <a id="compatibility"></a>
 ## Compatibility
 
-Existing records remain valid. An absent value means the adapter received the request's own cap, or the version that wrote the record did not report lowered caps. No reader of the log derives behavior from the field: request assembly, replay, recovery, and projections do not read it, and `dsh-compaction-basic` reads it only from the live `agent/request-finish` payload of the attempt that just finished. Older readers keep it as opaque data: `expandAssistantStream` returns the chunk of a raw `chunk` record unchanged, and the agent loop and the compaction summarizer read only `kind` from a `max-tokens` reason.
+Existing records remain valid. An absent value means the adapter received the request's own cap, or the version that wrote the record did not report lowered caps. No reader of the log derives behavior from the field: request assembly, replay, recovery, and projections do not read it, and `kmv-compaction-basic` reads it only from the live `agent/request-finish` payload of the attempt that just finished. Older readers keep it as opaque data: `expandAssistantStream` returns the chunk of a raw `chunk` record unchanged, and the agent loop and the compaction summarizer read only `kind` from a `max-tokens` reason.
 
 <a id="verification"></a>
 ## Verification

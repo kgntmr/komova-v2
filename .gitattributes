@@ -28,17 +28,17 @@ packages/bundle/sdk-preset/presets/*.patch.yml linguist-generated=true
 packages/computer-use/cua-macos/native/protocol.schema.json linguist-generated=true
 packages/computer-use/cua-windows/native/protocol.schema.json linguist-generated=true
 packages.lock.json linguist-generated=true
-packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--dsh-workspace--/*/session.v4.jsonl linguist-generated=true
+packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--kmv-workspace--/*/session.v4.jsonl linguist-generated=true
 packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/storages/*.json linguist-generated=true
 
 # Unified patch blank context lines require their leading space.
 patches/*.patch whitespace=-blank-at-eol
 
-# Review layers of the forge changes view (dsh-review-layer), for this repository's own conventions:
+# Review layers of the forge changes view (kmv-review-layer), for this repository's own conventions:
 # plugin locale dictionaries and the session snapshot tree hide with test files, generated bilingual
 # pairing records join them, and a package's types-only module is part of its interface.
-packages/*/*/locale/*.json dsh-review-layer=test
-locales.ts dsh-review-layer=test
-snapshots/** dsh-review-layer=test
-*.i18n.yaml dsh-review-layer=test
-packages/*/*/src/types.ts dsh-review-layer=interface
+packages/*/*/locale/*.json kmv-review-layer=test
+locales.ts kmv-review-layer=test
+snapshots/** kmv-review-layer=test
+*.i18n.yaml kmv-review-layer=test
+packages/*/*/src/types.ts kmv-review-layer=interface

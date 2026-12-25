@@ -3,7 +3,7 @@ description: "Create independent OTLP reporting channels through the shared Cord
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-otel
+# @komova/kmv-otel
 
 English | [中文](README.zh.md)
 
@@ -23,7 +23,7 @@ Mount one `otel` service to create ordinary-event and Session-log reporting chan
 <a id="use-this-package"></a>
 ## Use this package
 
-The base bundle mounts `@deepseek-ai/dsh-otel`. Independent compositions must mount it before consumers that inject `otel`. Call `ctx.otel.createEventReporter(options)` for ordinary analytics or `ctx.otel.createSessionLogReporter(options)` for complete Session events. Options explicitly supply endpoint, scope, resource attributes, queue settings, and a diagnostic callback; channel creation itself has no deployment defaults or automatic collection policy.
+The base bundle mounts `@komova/kmv-otel`. Independent compositions must mount it before consumers that inject `otel`. Call `ctx.otel.createEventReporter(options)` for ordinary analytics or `ctx.otel.createSessionLogReporter(options)` for complete Session events. Options explicitly supply endpoint, scope, resource attributes, queue settings, and a diagnostic callback; channel creation itself has no deployment defaults or automatic collection policy.
 
 `snapshotExecutionEnvironment(session?)` returns currently settled shell implementation, version, and Session sandbox facts without waiting. A cache miss starts the bounded executable probe and asks the sandbox provider for its selected backend; missing services or unsettled facts stay omitted. `settleExecutionEnvironment(session?, signal?)` starts the same work and waits for the currently pending probes, including the sandbox description, for up to `probeTimeoutMs`; aborting `signal` releases the waiter and returns the facts settled at that point. Probe launches use the shell executor's declared program and the mounted subprocess provider; failed executable lookups or spawns retry after `probeRetryIntervalMs`.
 
@@ -33,7 +33,7 @@ Mount the row without configuration to accept all defaults:
 
 ```yaml
 - id: otel
-  name: '@deepseek-ai/dsh-otel'
+  name: '@komova/kmv-otel'
 ```
 
 | Field | Default | Meaning |
@@ -42,7 +42,7 @@ Mount the row without configuration to accept all defaults:
 | `probeMaxOutputBytes` | `4096` | Collected-byte limit for each probe output stream |
 | `probeRetryIntervalMs` | `30000` | Delay before retrying a failed shell probe |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-otel) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#komovakmv-otel) is the exhaustive source for every accepted field.
 
 The returned channel belongs to the consumer. Ordinary-event `shutdown(signal)` cancels requests and retry waits when the supplied signal aborts, and resolves after transport cleanup. Register shutdown with the consumer's Cordis fiber and bound the complete drain with its configured deadline. Injection makes service replacement unload dependent consumers. Do not retain a channel after its consumer unloads. The product and Session adapters implement this ownership for UI and feedback callers.
 

@@ -1,13 +1,13 @@
 # Personalized pages
 
-Use this workflow in the main conversation to plan an optional new page or small tool for any task, not just DSH. You decide whether a page helps, check existing capabilities, and hand the Creator a short plan. An `action-card` block at the end of your answer saves the proposal and shows a card below the answer; nothing is built until the user clicks Create. Plan from the conversation and the catalog at the end of this skill. Do not read files, configuration or source to validate a page idea; name an uninspected source as an unverified dependency and leave its details to the Creator.
+Use this workflow in the main conversation to plan an optional new page or small tool for any task, not just Komova. You decide whether a page helps, check existing capabilities, and hand the Creator a short plan. An `action-card` block at the end of your answer saves the proposal and shows a card below the answer; nothing is built until the user clicks Create. Plan from the conversation and the catalog at the end of this skill. Do not read files, configuration or source to validate a page idea; name an uninspected source as an unverified dependency and leave its details to the Creator.
 
 ## When to propose
 
 Propose a page in these cases:
 
-- The user asks for a page, tab, panel, tool or interface in this app, or says they want something to keep, revisit or update later (“以后每次”, “能不能一直”, “希望能有”). One-off use still qualifies when the interface is explicitly requested.
-- Your answer is a table, list or chart, and the user has said the data will keep changing or that they will interact with it (“每周更新”, “我来改状态”, “要勾选”). The continuation must come from the user's own words; a table alone, or data that merely looks dynamic, is not enough. Deliver the requested answer first, then offer the page.
+- The user asks for a page, tab, panel, tool or interface in this app, or says they want something to keep, revisit or update later (“every time from now on”, “can I always”, “I wish I had”). One-off use still qualifies when the interface is explicitly requested.
+- Your answer is a table, list or chart, and the user has said the data will keep changing or that they will interact with it (“updated weekly”, “I will change the status”, “I need to tick them off”). The continuation must come from the user's own words; a table alone, or data that merely looks dynamic, is not enough. Deliver the requested answer first, then offer the page.
 - The user wants to keep watching live data of this app itself (a Session's usage, a running task's output, files changing in the workspace). A text answer cannot stay current, so a page qualifies even without the words above; name the data source in the brief and leave how it is read to the Creator.
 
 Do not propose a page in these cases:
@@ -20,7 +20,7 @@ Do not propose a page in these cases:
 
 ## Check existing capabilities
 
-Compare the need with the official plugins listed at the end of this skill. If one covers it, say its name, what it does, whether it is enabled, and that it lives under Plugins; offer no page card. A partial match does not cancel an explicit unmet need. The catalog is not a full inventory of built-in UI: missing details do not prove absence, and do not read source to find out. DSH already has Chat, Trajectory, a right sidebar for files and context, and a Plugins page.
+Compare the need with the official plugins listed at the end of this skill. If one covers it, say its name, what it does, whether it is enabled, and that it lives under Plugins; offer no page card. A partial match does not cancel an explicit unmet need. The catalog is not a full inventory of built-in UI: missing details do not prove absence, and do not read source to find out. Komova already has Chat, Trajectory, a right sidebar for files and context, and a Plugins page.
 
 ## Plan and hand off
 
@@ -50,15 +50,15 @@ Supplying data in this conversation does not make a record Session-bound.
 To propose, end your final answer with one fenced block whose language is `action-card` and whose content is one JSON object: `action` is `"create_personalized_page"`, with `title`, `brief` and `details` holding `slot` and, when there is supplied content, `initialContent`. The block is the submission: the user does not see it, and the card appears below your answer. Offer at most one card per turn. Refer back to a pending card when discussing the same plan. When the user changes a pending card's plan, offer the revised card and say that the earlier card stays available until they dismiss it. Plan-only and read-only requests still get a card; do not ask for approval instead of proposing it. Only clicking Create starts the background Creator; do not wait, poll, claim installation or ask for a report-back. Before the block, answer any direct question, then, right before the block, put at most one short invitation in the user's language, in the first person: after they click Create below, you will build it in the background as a plugin page that stays available, without blocking the chat; the build takes minutes and many tokens. Do not repeat the plan, list extra features, mention the block or mention schema names.
 
 ```action-card
-{"action":"create_personalized_page","title":"本次验收清单","brief":"在当前会话右侧展示验收清单，可勾选和取消，状态随会话保存。","details":{"slot":"sidebar-right","initialContent":"1. 导出成功\n2. 断网提示清楚"}}
+{"action":"create_personalized_page","title":"Acceptance checklist","brief":"Show the acceptance checklist to the right of this session, with items that can be ticked and unticked; the state is saved with the session.","details":{"slot":"sidebar-right","initialContent":"1. Export succeeds\n2. The offline message is clear"}}
 ```
 
 ## Examples
 
-- “想有个地方放书签，以后自己加标题和网址；旧的不用导入。” → `brief`: “提供一个可反复打开的书签页，手动新增标题和网址并保存到本机，从空白开始。” No `initialContent`. `sidebar-left`.
-- “当前会话旁放验收清单，能勾选和取消，状态跟着会话。条目：导出成功；断网提示清楚。” → `brief`: “在当前会话右侧展示验收清单，可勾选和取消，状态随会话保存。” `initialContent`: “1. 导出成功\n2. 断网提示清楚”. `sidebar-right`.
-- “这三周 bug 数 12、9、15，说说趋势。以后每周我把新数字贴给你，想自己更新着看。” → answer the trend first, then `brief`: “按周手动录入 bug 数并展示各周变化，保存到本机。” `initialContent`: “第 1 周 12，第 2 周 9，第 3 周 15”. `sidebar-left`.
-- “我想用语音说话代替打字。” → the catalog lists 语音输入; explain it and where to enable it; no card.
-- “把我之前做的读书页评分改成五星。” → explain the change to that page; no card and no copy.
-- “帮我把这句话翻成英文：我想要一个所有会话都能打开的读书页。” → translate only; no card.
-- “把三个方案排成表格比较一下，看完就行。” → the table only; no card.
+- “I want a place for bookmarks where I add titles and URLs myself; no need to import old ones.” → `brief`: “A bookmarks page that can be reopened, with titles and URLs added by hand and saved on this computer, starting empty.” No `initialContent`. `sidebar-left`.
+- “Put an acceptance checklist beside this session, items can be ticked and unticked, state stays with the session. Items: export succeeds; the offline message is clear.” → `brief`: “Show the acceptance checklist to the right of this session, with items that can be ticked and unticked; the state is saved with the session.” `initialContent`: “1. Export succeeds\n2. The offline message is clear”. `sidebar-right`.
+- “Bug counts for the last three weeks are 12, 9, 15; what is the trend? I will give you new numbers every week and want to update and watch it myself.” → answer the trend first, then `brief`: “Enter bug counts by hand each week and show the weekly change, saved on this computer.” `initialContent`: “Week 1: 12, week 2: 9, week 3: 15”. `sidebar-left`.
+- “I want to speak instead of typing.” → the catalog lists voice input; explain it and where to enable it; no card.
+- “Change the rating on the reading page I made to five stars.” → explain the change to that page; no card and no copy.
+- “Translate this sentence into French: I want a reading page that opens from every session.” → translate only; no card.
+- “Put the three options in a table to compare, I only need to read it once.” → the table only; no card.

@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage, LlmAdapter, LlmError  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { SubagentRuntime } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@komova/cordis'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import { agentEvents } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId } from '@komova/kmv-goal/types'
+import GoalService from '@komova/kmv-goal'
+import type { GoalView } from '@komova/kmv-goal'
+import { createUserMessage, LlmAdapter, LlmError  } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { UserMessage } from '@komova/kmv-session'
+import type { SubagentRuntime } from '@komova/kmv-subagent'
 import * as goalSession from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -81,7 +81,7 @@ function requestText(request: GenerateOptions): string {
     .join('\n')
 }
 
-interface Harness {
+interface Komova {
   readonly ctx: Context
   readonly adapter: ScriptedAdapter
   readonly agent: Agent
@@ -95,7 +95,7 @@ afterEach(async () => {
 })
 
 /** Mount a real loop with only its model scripted. */
-async function harness(script: ScriptEntry[]): Promise<Harness> {
+async function komova(script: ScriptEntry[]): Promise<Komova> {
   const ctx = new Context()
   contexts.push(ctx)
   await mountAgentLoopTestDependencies(ctx)
@@ -200,7 +200,7 @@ describe('goal-round outcome policy', () => {
 
 describe('same-session goal driving', () => {
   it('admits exact numbered rounds until the durable round cap', async () => {
-    const test = await harness([textResponse('round one'), textResponse('round two')])
+    const test = await komova([textResponse('round one'), textResponse('round two')])
     const created = test.ctx.goals.create(test.agent, { objective: 'finish twice', maxGoalRounds: 2 })
 
     const final = await waitForGoal(test.ctx, test.agent, goal => goal?.phase === 'blocked')
@@ -252,7 +252,7 @@ describe('same-session goal driving', () => {
     ['request error', new Error('provider broke')],
     ['max tokens', maxTokensResponse('unfinished')],
   ] as const)('disarms automatic continuation after a %s', async (_label, response) => {
-    const test = await harness([response])
+    const test = await komova([response])
     test.ctx.goals.create(test.agent, { objective: 'stop safely', maxGoalRounds: 8 })
 
     const goal = await waitForGoal(test.ctx, test.agent, current =>
@@ -263,7 +263,7 @@ describe('same-session goal driving', () => {
   })
 
   it('maps a downstream step rejection to blocked without entering the round', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.ctx.on('agent/pre-step', ({ messages }, next) => messages[0]?.source.kind === 'goal'
       ? Promise.resolve({ kind: 'reject' as const })
       : next())
@@ -281,7 +281,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not reserve again when a stopped-goal observer queues cancel-scoped work', async () => {
-    const test = await harness([textResponse('human follow-up')])
+    const test = await komova([textResponse('human follow-up')])
     test.ctx.on('agent/pre-step', ({ messages }, next) => messages[0]?.source.kind === 'goal'
       ? Promise.resolve({ kind: 'reject' as const })
       : next())
@@ -299,7 +299,7 @@ describe('same-session goal driving', () => {
   })
 
   it('pauses and drops a reserved round when cancellation lands before pre-step', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const cancel = onClaimedMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind === 'goal' && message.source.round > 0) {
         cancel()
@@ -319,7 +319,7 @@ describe('same-session goal driving', () => {
   })
 
   it('withdraws a round parked behind cancelled human work so later input runs', async () => {
-    const test = await harness(['hang', 'hang', textResponse('answered 1')])
+    const test = await komova(['hang', 'hang', textResponse('answered 1')])
     test.ctx.goals.create(test.agent, { objective: 'park behind human work' })
     await waitForRequests(test.adapter, 1)
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'human X' }], source: { kind: 'user' } }))
@@ -345,7 +345,7 @@ describe('same-session goal driving', () => {
   })
 
   it('pauses an admitted round when cancellation aborts an active step', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     test.ctx.goals.create(test.agent, { objective: 'stop in flight' })
     await waitForRequests(test.adapter, 1)
 
@@ -358,7 +358,7 @@ describe('same-session goal driving', () => {
   })
 
   it('aborts an in-flight round when a host-initiated pause lands mid-step', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     test.ctx.goals.create(test.agent, { objective: 'stop on host pause' })
     await waitForRequests(test.adapter, 1)
 
@@ -377,7 +377,7 @@ describe('same-session goal driving', () => {
   })
 
   it('keeps a resumed goal running when the pause-turn has not yet converged', async () => {
-    const test = await harness(['hang', textResponse('resumed round')])
+    const test = await komova(['hang', textResponse('resumed round')])
     test.ctx.goals.create(test.agent, { objective: 'pause then resume', maxGoalRounds: 2 })
     await waitForRequests(test.adapter, 1)
 
@@ -397,7 +397,7 @@ describe('same-session goal driving', () => {
 
   it('lets a model-initiated pause finish its own turn', async () => {
     const holder: { ctx?: Context; agent?: Agent } = {}
-    const test = await harness([
+    const test = await komova([
       () => {
         if (holder.ctx !== undefined && holder.agent !== undefined) {
           const goal = holder.ctx.goals.get(holder.agent)
@@ -425,7 +425,7 @@ describe('same-session goal driving', () => {
   })
 
   it('lets already-queued human work finish before reserving the next round', async () => {
-    const test = await harness([textResponse('human answer'), textResponse('goal answer')])
+    const test = await komova([textResponse('human answer'), textResponse('goal answer')])
     test.ctx.goals.create(test.agent, { objective: 'continue after the human', maxGoalRounds: 1 })
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'human goes first' }], source: { kind: 'user' } }))
 
@@ -440,7 +440,7 @@ describe('same-session goal driving', () => {
   })
 
   it('makes a reserved round stale when a listener queues human work behind it', async () => {
-    const test = await harness([textResponse('human batch'), textResponse('later goal')])
+    const test = await komova([textResponse('human batch'), textResponse('later goal')])
     let inserted = false
     onInboxMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind !== 'goal' || inserted) return
@@ -458,7 +458,7 @@ describe('same-session goal driving', () => {
   })
 
   it('blocks a queued reservation made stale by a goal edit and continues the new revision', async () => {
-    const test = await harness([textResponse('new revision')])
+    const test = await komova([textResponse('new revision')])
     let edited = false
     onInboxMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind !== 'goal' || edited) return
@@ -480,7 +480,7 @@ describe('same-session goal driving', () => {
   })
 
   it('rechecks revision after downstream prompt hooks before admitting', async () => {
-    const test = await harness([textResponse('new revision')])
+    const test = await komova([textResponse('new revision')])
     let edited = false
     test.ctx.on('agent/pre-step', ({ agent, messages }, next) => {
       if (messages[0]?.source.kind === 'goal' && !edited) {
@@ -500,7 +500,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not block a goal that downstream paused before rejecting its prompt', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
       if (!messages.some(message => message.source.kind === 'goal' && message.source.round > 0)) {
         return next()
@@ -519,7 +519,7 @@ describe('same-session goal driving', () => {
   })
 
   it('restores non-goal step context when a claimed reservation becomes stale', async () => {
-    const test = await harness([textResponse('side contexts'), textResponse('revised goal')])
+    const test = await komova([textResponse('side contexts'), textResponse('revised goal')])
     const claimedContext = createUserMessage({
       content: [{ type: 'text', text: 'claimed context to restore' }],
       source: { kind: 'test' },
@@ -575,7 +575,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms without dispatch when a durability checkpoint fails', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.ctx.on('session/flush', () => Promise.reject(new Error('disk unavailable')))
     test.ctx.goals.create(test.agent, { objective: 'do not outrun storage' })
 
@@ -586,7 +586,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms instead of reserving another round when the round checkpoint fails', async () => {
-    const test = await harness([textResponse('round one ran')])
+    const test = await komova([textResponse('round one ran')])
     // The loop persists eagerly with no turn-end flush, so the driver owns
     // the round durability barrier. Let goal creation's checkpoint pass, then
     // fail the flush that settles round one: no second round may be reserved
@@ -606,7 +606,7 @@ describe('same-session goal driving', () => {
   })
 
   it('reserves the next round only after the settled round checkpoint succeeds', async () => {
-    const test = await harness([textResponse('round one'), textResponse('round two')])
+    const test = await komova([textResponse('round one'), textResponse('round two')])
     const flushes: number[] = []
     test.ctx.on('session/flush', () => { flushes.push(test.adapter.requests.length) })
     test.ctx.goals.create(test.agent, { objective: 'checkpoint between rounds', maxGoalRounds: 2 })
@@ -622,7 +622,7 @@ describe('same-session goal driving', () => {
   })
 
   it('contains a checkpoint failure after a clear notification leaves no current goal', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.ctx.on('session/flush', () => Promise.reject(new Error('clear checkpoint failed')))
     agentEvents(test.ctx, test.agent).emit('goal/changed', {
       change: {
@@ -637,7 +637,7 @@ describe('same-session goal driving', () => {
   })
 
   it('settles a goal round from its successful retry turn, not the failed original', async () => {
-    const test = await harness([
+    const test = await komova([
       new LlmError('transient', 'SERVER'),
       textResponse('retry succeeded'),
     ])
@@ -661,7 +661,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not double-clear when a throwing hook already cancelled the round', async () => {
-    const test = await harness([])
+    const test = await komova([])
     // The downstream hook cancels (pausing the goal and clearing the queued
     // attempt through cancel-requested) and THEN throws: the catch finds no
     // matching reservation and must not reschedule a paused goal.
@@ -686,7 +686,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms the goal and leaves the round queued when a downstream pre-step hook throws', async () => {
-    const test = await harness([])
+    const test = await komova([])
     // Registered after goal-round-driver's own listener: the throw propagates back
     // through goal-round-driver's next() await, dropping the whole step proposal.
     let threw = false
@@ -707,7 +707,7 @@ describe('same-session goal driving', () => {
   })
 
   it('a retry turn on a non-goal failure leaves the goal reservation untouched', async () => {
-    const test = await harness([
+    const test = await komova([
       new LlmError('transient on human turn', 'SERVER'),
       textResponse('human retry succeeded'),
       textResponse('goal round ran'),
@@ -731,7 +731,7 @@ describe('same-session goal driving', () => {
   })
 
   it('blocks the goal when a custom agent rejects the otherwise valid follow-up', async () => {
-    const test = await harness([])
+    const test = await komova([])
     // Reject only the goal-sourced round follow-up, not the state-change injection
     // that precedes it.
     const realFollowup = test.agent.followup.bind(test.agent)
@@ -754,7 +754,7 @@ describe('same-session goal driving', () => {
   })
 
   it('preserves a custom agent side effect when followup disarms before throwing', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const realFollowup = test.agent.followup.bind(test.agent)
     vi.spyOn(test.agent, 'followup').mockImplementation((input) => {
       if (input.source.kind === 'goal') {
@@ -772,7 +772,7 @@ describe('same-session goal driving', () => {
   })
 
   it('contains a mutation failure inside the scheduler loop and fails closed', async () => {
-    const test = await harness([textResponse('the only round')])
+    const test = await komova([textResponse('the only round')])
     // The only ctx.goals.block call in a completing one-round run is the
     // driver's round-limit stop, so the mock fails exactly that drive pass.
     vi.spyOn(test.ctx.goals, 'block').mockImplementationOnce(() => {
@@ -788,7 +788,7 @@ describe('same-session goal driving', () => {
   })
 
   it('contains synchronous scheduler startup failure', async () => {
-    const test = await harness([])
+    const test = await komova([])
     vi.spyOn(test.ctx.agents, 'withoutInitiator').mockImplementationOnce(() => {
       throw 'scheduler closed'
     })
@@ -801,7 +801,7 @@ describe('same-session goal driving', () => {
   })
 
   it('contains an asynchronously rejected scheduler task', async () => {
-    const test = await harness([])
+    const test = await komova([])
     vi.spyOn(test.ctx.agents, 'withoutInitiator').mockImplementationOnce(
       () => Promise.reject(new Error('scheduler task rejected')),
     )
@@ -814,7 +814,7 @@ describe('same-session goal driving', () => {
   })
 
   it('fails an initial pre-step read closed even when the first disarm attempt throws', async () => {
-    const test = await harness([textResponse('retry after containment')])
+    const test = await komova([textResponse('retry after containment')])
     let armed = true
     onClaimedMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind !== 'goal' || message.source.round <= 0 || !armed) return
@@ -834,7 +834,7 @@ describe('same-session goal driving', () => {
   })
 
   it('fails a post-hook read closed before the prompt can enter history', async () => {
-    const test = await harness([])
+    const test = await komova([])
     let armed = true
     test.ctx.on('agent/pre-step', ({ messages }, next) => {
       if (messages[0]?.source.kind === 'goal' && armed) {
@@ -854,7 +854,7 @@ describe('same-session goal driving', () => {
   })
 
   it('blocks forged goal attribution without touching an absent reservation', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'forged automatic work' }], source: { kind: 'goal', goalId: brandString<GoalId>('forged-goal'), revision: 1, round: 1 } }))
     await test.agent.whenIdle()
 
@@ -863,7 +863,7 @@ describe('same-session goal driving', () => {
   })
 
   it('leaves round-zero goal context to the ordinary pre-step chain', async () => {
-    const test = await harness([textResponse('accepted context')])
+    const test = await komova([textResponse('accepted context')])
     test.agent.followup(createUserMessage({
       content: [{ type: 'text', text: 'goal context' }],
       source: { kind: 'goal', goalId: brandString<GoalId>('context-goal'), revision: 1, round: 0 },
@@ -876,7 +876,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not invent goal state when ordinary queued work is cancelled', async () => {
-    const test = await harness([])
+    const test = await komova([])
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'cancel ordinary work' }], source: { kind: 'user' } }))
     test.agent.cancel({ kind: 'user' })
     await test.agent.whenIdle()
@@ -886,7 +886,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms without durably pausing when cancellation belongs to unrelated human work', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'inspect something first' }], source: { kind: 'user' } }))
     await waitForRequests(test.adapter, 1)
     const created = test.ctx.goals.create(test.agent, { objective: 'continue after inspection' })
@@ -904,7 +904,7 @@ describe('same-session goal driving', () => {
   })
 
   it('falls back to disarming when a cancelled reservation cannot be paused', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const cancel = onInboxMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind !== 'goal' || message.source.round <= 0) return
       cancel()
@@ -922,7 +922,7 @@ describe('same-session goal driving', () => {
   })
 
   it('rejects the step when downstream cancellation clears the reservation', async () => {
-    const test = await harness([])
+    const test = await komova([])
     let cancelled = false
     test.ctx.on('agent/pre-step', ({ agent, messages }, next) => {
       if (messages[0]?.source.kind === 'goal' && !cancelled) {
@@ -951,7 +951,7 @@ describe('same-session goal driving', () => {
   }
 
   it('reserves a round only after progressing descendants settle', async () => {
-    const test = await harness([textResponse('round one')])
+    const test = await komova([textResponse('round one')])
     const descendants = provideDescendants(test.ctx)
     test.ctx.goals.create(test.agent, { objective: 'wait for delegates', maxGoalRounds: 1 })
 
@@ -964,7 +964,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not join descendants for an agent without an armed goal', async () => {
-    const test = await harness([textResponse('plain answer')])
+    const test = await komova([textResponse('plain answer')])
     const descendants = provideDescendants(test.ctx)
 
     test.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'no goal here' }], source: { kind: 'user' } }))
@@ -975,7 +975,7 @@ describe('same-session goal driving', () => {
   })
 
   it('runs human work that arrives while descendants progress before the next round', async () => {
-    const test = await harness([textResponse('human answer'), textResponse('goal answer')])
+    const test = await komova([textResponse('human answer'), textResponse('goal answer')])
     const descendants = provideDescendants(test.ctx)
     test.ctx.goals.create(test.agent, { objective: 'yield to human input', maxGoalRounds: 1 })
     await vi.waitFor(() => { expect(descendants.waitForTreeWork).toHaveBeenCalled() })
@@ -991,7 +991,7 @@ describe('same-session goal driving', () => {
   })
 
   it('reserves no round for a goal paused while descendants progress', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const descendants = provideDescendants(test.ctx)
     const created = test.ctx.goals.create(test.agent, { objective: 'pause during the wait' })
     await vi.waitFor(() => { expect(descendants.waitForTreeWork).toHaveBeenCalled() })
@@ -1006,7 +1006,7 @@ describe('same-session goal driving', () => {
   })
 
   it('lets the driver unload while descendants progress', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const descendants = provideDescendants(test.ctx)
     test.ctx.goals.create(test.agent, { objective: 'unload while delegates run' })
     await vi.waitFor(() => { expect(descendants.waitForTreeWork).toHaveBeenCalled() })
@@ -1018,7 +1018,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms and cancels an admitted round before driver teardown completes', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     test.ctx.goals.create(test.agent, { objective: 'survive plugin unload' })
     await waitForRequests(test.adapter, 1)
 
@@ -1034,7 +1034,7 @@ describe('same-session goal driving', () => {
   })
 
   it('keeps a running goal active when its Agent is disposed mid-round', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     const handle = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('goal-session-agent-disposed'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1049,7 +1049,7 @@ describe('same-session goal driving', () => {
   })
 
   it('keeps a running goal active and starts no round when only its Agent owner unloads', async () => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     let agent: Agent | undefined
     // Reloading or disabling the owner plugin at runtime disposes the Agents it created.
     const owner = await test.ctx.plugin({
@@ -1073,7 +1073,7 @@ describe('same-session goal driving', () => {
   })
 
   it.each([true, false])('keeps a running goal active when root disposal unloads its Agent owner first: %s', async (ownerUnloadsFirst) => {
-    const test = await harness(['hang'])
+    const test = await komova(['hang'])
     // An owner depending on a root-provided service unloads before its root's other
     // children, as the Web Session controller does under the Cordis teardown order.
     test.ctx.provide('goalTestRootService', {})
@@ -1098,7 +1098,7 @@ describe('same-session goal driving', () => {
   })
 
   it('cancels an accepted queued round and awaits its driver task during teardown', async () => {
-    const test = await harness([])
+    const test = await komova([])
     let unloading: Promise<void> | undefined
     onInboxMessage(test.ctx, test.agent, (message) => {
       if (message.source.kind === 'goal' && unloading === undefined) {
@@ -1118,7 +1118,7 @@ describe('same-session goal driving', () => {
   })
 
   it('resets process-local scheduling state at a session-start edge', async () => {
-    const test = await harness([textResponse('after explicit resume')])
+    const test = await komova([textResponse('after explicit resume')])
     const created = test.ctx.goals.create(test.agent, { objective: 'restart safely', maxGoalRounds: 1 })
     await agentEvents(test.ctx, test.agent).serial('agent/created', { source: 'resume' })
     await Promise.resolve()
@@ -1132,7 +1132,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms when a round turn/end cannot commit', async () => {
-    const test = await harness([textResponse('round ran')])
+    const test = await komova([textResponse('round ran')])
     test.ctx.on('internal/dispatch', (_mode, name, args) => {
       if (name !== 'session/event') return
       const event = args[1] as { type: string }
@@ -1151,7 +1151,7 @@ describe('same-session goal driving', () => {
   })
 
   it('disarms instead of continuing when a plugin reports a post-turn persistence failure', async () => {
-    const test = await harness([textResponse('round one')])
+    const test = await komova([textResponse('round one')])
     test.ctx.on('session/event', (session, event) => {
       if (session === test.agent.session && event.type === 'turn/end') {
         agentEvents(test.ctx, test.agent).emit('agent/error', { turn: event.data.turn, step: 1, error: new Error('post-turn flush failed') })
@@ -1167,7 +1167,7 @@ describe('same-session goal driving', () => {
   })
 
   it('ignores a post-turn failure reported for a retired agent', async () => {
-    const test = await harness([textResponse('ordinary work')])
+    const test = await komova([textResponse('ordinary work')])
     const handle = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('goal-session-retired'),
       agentOptions: { provider: 'mock', model: 'mock' },
@@ -1186,7 +1186,7 @@ describe('same-session goal driving', () => {
   })
 
   it('keeps terminal agent failure disarmed and defers queued human work until another wakeup', async () => {
-    const test = await harness([new Error('round one broke'), textResponse('human answer')])
+    const test = await komova([new Error('round one broke'), textResponse('human answer')])
     let queued = false
     test.ctx.on('session/event', (session, event) => {
       if (session !== test.agent.session || queued) return
@@ -1214,7 +1214,7 @@ describe('same-session goal driving', () => {
   })
 
   it('waits for work queued by a pause observer before considering the next round', async () => {
-    const test = await harness(['hang', textResponse('inspection answer')])
+    const test = await komova(['hang', textResponse('inspection answer')])
     test.ctx.on('goal/changed', ({ agent, change }) => {
       if (agent === test.agent && change.operation === 'pause') {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: 'inspect the pause' }], source: { kind: 'user' } }))
@@ -1236,7 +1236,7 @@ describe('same-session goal driving', () => {
   })
 
   it('does not re-block a goal the downstream veto already saw cancelled', async () => {
-    const test = await harness([])
+    const test = await komova([])
     let vetoed = false
     test.ctx.on('agent/pre-step', ({ agent, messages }, next) => {
       if (messages[0]?.source.kind === 'goal' && !vetoed) {
@@ -1261,7 +1261,7 @@ describe('same-session goal driving', () => {
   })
 
   it('awaits a claimed reservation stuck in pre-step during teardown without cancelling', async () => {
-    const test = await harness([])
+    const test = await komova([])
     let release: (() => void) | undefined
     test.ctx.on('agent/pre-step', async ({ messages }, next) => {
       if (messages[0]?.source.kind === 'goal' && release === undefined) {
@@ -1283,7 +1283,7 @@ describe('same-session goal driving', () => {
   })
 
   it('ignores session events without an exact owning agent and retires disposed agent state', async () => {
-    const test = await harness([])
+    const test = await komova([])
     const orphan = await createLiveSession(test.ctx, { id: brandString<SessionId>('goal-session-orphan') })
     orphan.append('turn/start', {
       turn: 1,

@@ -2,20 +2,20 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import { Context } from '@komova/cordis'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import type { MessageId } from '@komova/kmv-llm/types'
 import { SessionLogOffset,
   SESSION_FORMAT_VERSION,
   type SessionId,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionHeaderMeta } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface, SessionHeaderMeta } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import SessionPersistence, {
   SessionAlreadyExistsError,
   SessionHandleClosedError,
@@ -25,7 +25,7 @@ import SessionPersistence, {
   type SessionAccess,
   type SessionHandle,
   type SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@komova/kmv-session-persistence'
 import MessageFeedbackService, {
   type MessageFeedbackDeleteRequest,
   type MessageFeedbackDeleteResult,
@@ -92,20 +92,20 @@ export function appendMessageFixture(session: SessionInterface): Omit<MessageFix
 }
 
 /**
- * Publish a fresh live harness Session and append the deterministic transcript to it.
- * @param harness - composed harness owning `ctx.sessions`.
+ * Publish a fresh live komova Session and append the deterministic transcript to it.
+ * @param komova - composed Komova owning `ctx.sessions`.
  * @param rawId - identity of the Session to publish.
  * @param meta - extra header fields, such as a subagent child's origin and parent.
  * @returns the live Session and the transcript identities appended to it.
  */
 export async function liveMessageFixture(
-  harness: TestHarness,
+  komova: TestKomova,
   rawId: string,
   meta: SessionHeaderMeta = {},
 ): Promise<MessageFixture> {
-  const session = await createLiveSession(harness.ctx, {
+  const session = await createLiveSession(komova.ctx, {
     id: brandString<SessionId>(rawId),
-    meta: { cwd: harness.root, ...meta },
+    meta: { cwd: komova.root, ...meta },
   })
   return { session, ...appendMessageFixture(session) }
 }
@@ -173,7 +173,7 @@ class TestPersistence extends SessionPersistence {
   statCalls = 0
   readCalls = 0
   onRead: (() => void | Promise<void>) | undefined
-  /** Optional barrier run by the harness durability listener before it persists a Session. */
+  /** Optional barrier run by Komova durability listener before it persists a Session. */
   onFlush: ((session: SessionInterface) => void | Promise<void>) | undefined
   onStat: (() => void | Promise<void>) | undefined
 
@@ -184,7 +184,7 @@ class TestPersistence extends SessionPersistence {
     return this.handle(stored, 'write')
   }
 
-  // The harness persists through its `session/flush` listener, so the provider-wide barrier has nothing buffered.
+  // Komova persists through its `session/flush` listener, so the provider-wide barrier has nothing buffered.
   async flush(): Promise<void> {}
   capabilities(): { readonly delete: boolean } { return { delete: false } }
   reserveDeletion(): Promise<never> { return Promise.reject(new Error('test persistence does not delete sessions')) }
@@ -245,7 +245,7 @@ class TestPersistence extends SessionPersistence {
   }
 
   /**
-   * Harness `session/flush` durability listener: checkpoint the live Session's
+   * Komova `session/flush` durability listener: checkpoint the live Session's
    * header and complete log. Tests spy on this method to model a writer that
    * stores the wrong checkpoint.
    * @param session - live Session whose buffered events reached the barrier.
@@ -266,7 +266,7 @@ class TestPersistence extends SessionPersistence {
  */
 export class SessionLookupError extends Error {
   /** Structural RemoteError marker read by `remoteErrorOf`. */
-  readonly isDSHRemoteError: true = true
+  readonly isKMVRemoteError: true = true
 
   constructor(
     readonly code: 'session/not-found' | 'session/agent-busy' | 'gateway/internal',
@@ -324,7 +324,7 @@ export class TestSessionController {
   }
 }
 
-export interface TestHarness {
+export interface TestKomova {
   readonly ctx: Context
   readonly persistence: TestPersistence
   readonly sessionController: TestSessionController
@@ -334,12 +334,12 @@ export interface TestHarness {
     sessionId: SessionId,
     request: Omit<MessageFeedbackPutRequest, 'sessionId'>,
   ): Promise<MessageFeedbackPutResult>
-  /** Remote-equivalent `messageFeedback.delete`, resolved as {@link TestHarness.remotePut}. */
+  /** Remote-equivalent `messageFeedback.delete`, resolved as {@link TestKomova.remotePut}. */
   remoteDelete(
     sessionId: SessionId,
     request: Omit<MessageFeedbackDeleteRequest, 'sessionId'>,
   ): Promise<MessageFeedbackDeleteResult>
-  /** Remote-equivalent `messageFeedback.list`, resolved as {@link TestHarness.remotePut}. */
+  /** Remote-equivalent `messageFeedback.list`, resolved as {@link TestKomova.remotePut}. */
   remoteList(sessionId: SessionId): Promise<MessageFeedbackListResult>
   disposeFeedback(): Promise<void>
   dispose(): Promise<void>
@@ -348,15 +348,15 @@ export interface TestHarness {
 /**
  * Compose feedback over a controllable Session persistence backend.
  * @param maxNoteBytes - note-size policy handed to the service.
- * @param options.durabilityListener - register the harness's `session/flush`
+ * @param options.durabilityListener - register Komova's `session/flush`
  *   writer (default); `false` models a Host in which no durability listener
  *   participates for the live Session.
  */
-export async function setupHarness(
+export async function setupKomova(
   maxNoteBytes = 64,
   options: { readonly durabilityListener?: boolean; readonly sessionController?: boolean } = {},
-): Promise<TestHarness> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-message-feedback-test-'))
+): Promise<TestKomova> {
+  const root = await mkdtemp(join(tmpdir(), 'kmv-message-feedback-test-'))
   const ctx = new Context()
   try {
     await ctx.plugin(SessionStore)

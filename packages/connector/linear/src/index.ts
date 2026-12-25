@@ -5,14 +5,14 @@
  * runs. The manager owns connection, OAuth authorization, saved grants, and
  * sign-out; once a grant exists, the server's `mcp__linear__*` tools are
  * listed in the system prompt and each agent loads the ones it needs.
- * @module @deepseek-ai/dsh-linear
+ * @module @komova/kmv-linear
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-mcp-account'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-mcp-account'
+import type {} from '@komova/kmv-mcp-manager'
+import type {} from '@komova/kmv-system-prompt'
 import { COPY } from './locales.ts'
 
 export const name = 'linear'
@@ -22,7 +22,7 @@ export const inject = ['mcpManager', 'systemPrompt']
 // a fixed credential key lets a reinstalled plugin reuse its saved grant.
 const SERVER_NAME = 'linear'
 const CREDENTIAL_KEY = 'mcp-client/linear'
-const GUIDANCE = 'Tools named `mcp__linear__*` come from the Linear plugin. In user-facing replies, call it the Linear plugin (Linear 插件 in Chinese), not MCP.'
+const GUIDANCE = 'Tools named `mcp__linear__*` come from the Linear plugin. In user-facing replies, call it the Linear plugin, not MCP.'
   + ' If no `mcp__linear__*` tool appears in your tool list, Linear is not connected yet; ask the user to connect it on the Linear plugin page in Plugins.'
 
 /** Linear MCP endpoint and tool loading for the managed server entry. */
@@ -33,7 +33,7 @@ export interface Config {
   toolLoading: 'eager' | 'on-demand'
 }
 
-/* jscpd:ignore-start -- deliberate twin of dsh-notion and dsh-tencent-docs: the same MCP server and guidance registrations. */
+/* jscpd:ignore-start -- deliberate twin of kmv-notion and kmv-tencent-docs: the same MCP server and guidance registrations. */
 /** Runtime configuration schema for the Linear plugin. */
 export const Config: z<Partial<Config>, Config> = z.object({
   url: z.string().default('https://mcp.linear.app/mcp'),
@@ -61,7 +61,7 @@ export function apply(ctx: Context, config: Config): void {
     text: GUIDANCE,
   })
   ctx.inject(['mcpAccounts'], (scope) => {
-    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@deepseek-ai/dsh-linear', copy: COPY }), 'linear: Plugins page account')
+    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@komova/kmv-linear', copy: COPY }), 'linear: Plugins page account')
   })
 }
 /* jscpd:ignore-end */

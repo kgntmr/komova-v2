@@ -1,4 +1,4 @@
-import { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import { changeRequestKey } from '@komova/kmv-experimental-forge'
 import { describe, expect, it, vi } from 'vitest'
 import { GhMissingError, GhOutputLimitError, GhTimeoutError, GhUnavailableError } from '../src/gh.ts'
 import type { GhOutput, GhRunner } from '../src/gh.ts'
@@ -158,7 +158,7 @@ describe('GitHub provider fetch', () => {
   it('bounds the complete detail read by combined UTF-8 JSON bytes', async () => {
     const first = output({ data: { r0: { p0: firstPage() } } })
     const last = output({ data: { node: { contexts: { pageInfo: { hasNextPage: false, endCursor: null },
-      nodes: [checkRun('检查', 'COMPLETED', 'SUCCESS')] } } } })
+      nodes: [checkRun('Checks', 'COMPLETED', 'SUCCESS')] } } } })
     const total = Buffer.byteLength(first.stdout) + Buffer.byteLength(last.stdout)
     for (const limit of [total, total - 1, Buffer.byteLength(first.stdout) - 1]) {
       const gh = fakeGh((_args, { variables }) => variables.id === 'fixed-rollup' ? last : first)

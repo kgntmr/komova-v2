@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { ContentBlock } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { importDeepseekChatExport } from '../src/importer.ts'
 import { archiveFile } from './helpers/staged.ts'
@@ -41,7 +41,7 @@ function text(content: readonly ContentBlock[]): string {
 }
 
 it('continues an imported conversation with its finished history and without excluded replies', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-deepseek-import-resume-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-deepseek-import-resume-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
   const conversation = {
     id: 'c1', title: 'Bus route', inserted_at: at(0),
@@ -71,7 +71,7 @@ it('continues an imported conversation with its finished history and without exc
   cleanups.push(async () => { await ctx.fiber.dispose() })
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
   await ctx.plugin(JsonlPersistence, { root: join(root, 'sessions'), compression: 'none' })
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   const adapter = new MockAdapter([textResponse('Bus 2 is faster.')])
   ctx.llm.registerAdapter(['mock'], adapter)
 

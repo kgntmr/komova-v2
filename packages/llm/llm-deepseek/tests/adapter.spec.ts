@@ -1,42 +1,42 @@
 /** HTTP lifecycle, routing and optional Cordis services under real composition. */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
-import type { AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
+import type { AnonymousUserId } from '@komova/kmv-anonymous-user-id'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, LoggerLevel, Service } from '@deepseek-ai/cordis'
-import LocalAttachments from '@deepseek-ai/dsh-attachment-local'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage, lastAssistantStreamChunk, LlmError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
+import { Context, LoggerLevel, Service } from '@komova/cordis'
+import LocalAttachments from '@komova/kmv-attachment-local'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import { brandString } from '@komova/kmv-brand'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import Loader from '@komova/cordis-plugin-loader'
+import Include from '@komova/cordis-plugin-include'
+import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage, lastAssistantStreamChunk, LlmError, type ToolCallId } from '@komova/kmv-llm'
+import type { Message } from '@komova/kmv-llm'
+import { credentialRef } from '@komova/kmv-credentials'
+import LocalCredentials from '@komova/kmv-credentials-local'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
+import { type SessionId } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
+import * as SessionLogDeepSeek from '@komova/kmv-session-log-deepseek'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
 import { DeepSeekAdapter } from '../src/adapter.ts'
 import { object } from '../src/replay.ts'
 import { DeepSeekFileStore } from '../src/file-store.ts'
 import { resolveAdapterOptions } from '../src/config.ts'
-import * as Messages from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import * as AccountProvider from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as Messages from '@komova/kmv-llm-deepseek-api-key'
+import * as AccountProvider from '@komova/kmv-llm-komova-account'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import { createLiveSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { adapter, assemble, chunks, MODEL, options, prepareExtensions, server, sse, textEvents, user, sourceModuleLoader } from './helpers.ts'
 
 const cleanup: (() => Promise<unknown>)[] = []
@@ -52,9 +52,9 @@ async function endpoint(...args: Parameters<typeof server>) {
   return instance
 }
 async function context() {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-messages-test-'))
+  const home = await mkdtemp(join(tmpdir(), 'kmv-messages-test-'))
   cleanup.push(() => rm(home, { recursive: true, force: true }))
-  vi.stubEnv('DSH_HOME', home)
+  vi.stubEnv('KMV_HOME', home)
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   return { ctx, home }
@@ -66,13 +66,13 @@ async function send(agent: Agent, text: string) {
   expect(agent.session.snapshotEvents().at(-1)).toMatchObject({ type: 'turn/end', data: { reason: { kind: 'completed' } } })
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'saved-notice': { kind: 'saved-notice' }
   }
 }
 
-declare module '@deepseek-ai/dsh-deepseek-llm-api-extensions/types' {
+declare module '@komova/kmv-deepseek-llm-api-extensions/types' {
   interface DeepSeekLlmApiHeaderMap {
     'x-deepseek-harness-test-credential': string
   }
@@ -157,7 +157,7 @@ describe('direct Messages HTTP', () => {
 
   it('uses the Messages endpoint, authentication, attribution and final usage', async () => {
     const http = await endpoint()
-    const llm = adapter({ baseURL: http.url })
+    const llm = adapter({ baseURL: http.url, sendAnonymousUserId: true })
     const response = await assemble(llm.stream(options({ model: 'deepseek-flash', sessionId: brandString<SessionId>('session-test'), purpose: 'compaction' })), 'deepseek-flash')
     expect(response.message.content).toEqual([{ type: 'text', text: 'Hello 世界' }])
     expect(response.message.source).toMatchObject({
@@ -165,7 +165,7 @@ describe('direct Messages HTTP', () => {
     })
     expect(http.requests[0]).toMatchObject({ path: '/anthropic/v1/messages', headers: {
       'x-api-key': 'test-key', 'anthropic-version': '2023-06-01',
-      'user-agent': expect.stringContaining('deepseek-harness/') as string, 'x-deepseek-harness-user-id': 'test-user',
+      'user-agent': expect.stringContaining('komova/') as string, 'x-deepseek-harness-user-id': 'test-user',
       'x-deepseek-harness-session-id': 'session-test', 'x-deepseek-harness-compact': '1',
     }, body: { thinking: { type: 'enabled' }, output_config: { effort: 'high' } } })
     expect(llm.providerInfo('deepseek-official')).toEqual({ id: 'deepseek-official', name: 'DeepSeek' })
@@ -322,7 +322,7 @@ describe('direct Messages HTTP', () => {
       resolveAuth: () => Promise.resolve({ headers: { 'x-api-key': 'fixture-key' },
         onRequestError: async () => { throw new Error('credential storage unavailable') },
       }),
-      resolveUserId: () => 'fixture-user' as import('@deepseek-ai/dsh-anonymous-user-id').AnonymousUserId,
+      resolveUserId: () => 'fixture-user' as import('@komova/kmv-anonymous-user-id').AnonymousUserId,
       prepareExtensions,
     })
     await expect(chunks(llm.stream(options()))).rejects.toMatchObject({ code: 'AUTH', failure: { status: 401 } })
@@ -470,13 +470,13 @@ describe('Cordis provider composition', () => {
     const { ctx, home } = await context()
     vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     await ctx.plugin(Messages, { baseURL: http.url })
     const model = 'deepseek-flash'
     const price = () => ctx.llm.imageRequestPricing('deepseek-official', model)!
     const dummy = { attachmentId: brandString<AttachmentId>(`sha256:${'a'.repeat(64)}`), width: 1, height: 1, bytes: 3, mediaType: 'image/png' as const }
     expect(price().priceImages([{ type: 'image', attachment: dummy }])[0]?.text).toBeDefined()
-    await ctx.plugin(LocalAttachments, { dshHome: home })
+    await ctx.plugin(LocalAttachments, { kmvHome: home })
     const attachment = await ctx.attachments.saveImage({ data: await readFile(new URL('fixtures/red.png', import.meta.url)), mediaType: 'image/png' })
     expect(price().priceImages([{ type: 'image', attachment }])[0]?.text).not.toContain('/mounted/image.png')
     class MappedFiles extends Service {
@@ -501,13 +501,13 @@ describe('Cordis provider composition', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-llm-deepseek-api-key', Messages], ['@deepseek-ai/dsh-llm-deepseek-account', AccountProvider],
-      ['@deepseek-ai/dsh-credentials-local', LocalCredentials], ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-      ['@deepseek-ai/dsh-agent', AgentRegistry], ['@deepseek-ai/dsh-agent-loop', AgentLoop],
-      ['@deepseek-ai/dsh-session-store', SessionStore], ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-      ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-      ['@deepseek-ai/dsh-system-prompt', SystemPrompt], ['@deepseek-ai/dsh-tools', ToolRuntime],
-      ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
+      ['@komova/kmv-llm', LlmRuntime], ['@komova/kmv-llm-deepseek-api-key', Messages], ['@komova/kmv-llm-komova-account', AccountProvider],
+      ['@komova/kmv-credentials-local', LocalCredentials], ['@komova/kmv-komova-auth', KomovaAuth],
+      ['@komova/kmv-agent', AgentRegistry], ['@komova/kmv-agent-loop', AgentLoop],
+      ['@komova/kmv-session-store', SessionStore], ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+      ['@komova/kmv-session-projection', SessionProjectionRegistry],
+      ['@komova/kmv-system-prompt', SystemPrompt], ['@komova/kmv-tools', ToolRuntime],
+      ['@komova/kmv-tool-registry-native', NativeToolRegistry],
     ])
     // The importer supplies source modules while Loader still owns configuration and effects.
     for (const name of modules.keys()) {
@@ -523,9 +523,9 @@ describe('Cordis provider composition', () => {
     return { ctx, http }
   }
 
-  it.each(['deepseek-account', 'deepseek-official'].flatMap(provider => [
+  it.each(['komova-account', 'deepseek-official'].flatMap(provider => [
     { provider, body: JSON.stringify({ error: { type: 'authentication_error', message: 'API key is invalid' } }) },
-    { provider, body: JSON.stringify({ error: { message: 'Authentication Fails (invalid dsh token)' } }) },
+    { provider, body: JSON.stringify({ error: { message: 'Authentication Fails (invalid kmv token)' } }) },
     { provider, body: 'Unauthorized' },
     { provider, body: '' },
   ]))('handles $provider HTTP 401 independently of the response body ($body)', async ({ provider, body }) => {
@@ -534,11 +534,11 @@ describe('Cordis provider composition', () => {
       response.end(body)
     })
     const rejectToken = vi.fn(async (_token: string) => {})
-    ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-token', reject: rejectToken }))
+    ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-token', reject: rejectToken }))
     expect((await chunks(ctx.llm.stream(options({ provider })))).at(-1)).toMatchObject({
-      type: 'finish', reason: { kind: 'error', failure: { code: provider === 'deepseek-account' ? 'ACCOUNT_TOKEN_INVALID' : 'AUTH' } },
+      type: 'finish', reason: { kind: 'error', failure: { code: provider === 'komova-account' ? 'ACCOUNT_TOKEN_INVALID' : 'AUTH' } },
     })
-    expect(rejectToken.mock.calls).toEqual(provider === 'deepseek-account' ? [['fixture-token']] : [])
+    expect(rejectToken.mock.calls).toEqual(provider === 'komova-account' ? [['fixture-token']] : [])
   })
 
   it('reports the request token when credentials change before a 401 response', async () => {
@@ -549,8 +549,8 @@ describe('Cordis provider composition', () => {
       response.end('Unauthorized')
     })
     const rejectToken = vi.fn(async (_token: string) => {})
-    ctx.provide('deepseekAccount', accountStub({ token: () => token, reject: rejectToken }))
-    await chunks(ctx.llm.stream(options({ provider: 'deepseek-account' })))
+    ctx.provide('komovaAccount', accountStub({ token: () => token, reject: rejectToken }))
+    await chunks(ctx.llm.stream(options({ provider: 'komova-account' })))
     expect(token).toBe('replacement-login')
     expect(rejectToken).toHaveBeenCalledExactlyOnceWith('first-login')
   })
@@ -558,24 +558,24 @@ describe('Cordis provider composition', () => {
   it('finishes the active account turn when rejected credentials publish sign-out', async () => {
     const { ctx } = await boot((response) => {
       response.writeHead(401)
-      response.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid dsh token)' } }))
+      response.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid kmv token)' } }))
     })
-    ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-token', reject: () => { ctx.emit('deepseek-account/signed-out') } }))
-    const agent = await ctx.agentLoop.create(brandString<SessionId>('inference-account-expiry'), { provider: 'deepseek-account', model: MODEL })
+    ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-token', reject: () => { ctx.emit('komova-account/signed-out') } }))
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('inference-account-expiry'), { provider: 'komova-account', model: MODEL })
     agent.followup(user('hello'))
     await agent.whenIdle()
     expect(agent.session.snapshotEvents().at(-1)?.data).toMatchObject({
-      reason: { kind: 'aborted', reason: { kind: 'hook', reason: 'deepseek-account/signed-out' } },
+      reason: { kind: 'aborted', reason: { kind: 'hook', reason: 'komova-account/signed-out' } },
     })
   })
 
   it('preserves the inference error when rejected credential removal fails', async () => {
     const { ctx } = await boot((response) => {
       response.writeHead(401)
-      response.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid dsh token)' } }))
+      response.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid kmv token)' } }))
     })
-    ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-token', reject: () => { throw new Error('credential storage unavailable') } }))
-    expect((await chunks(ctx.llm.stream(options({ provider: 'deepseek-account' })))).at(-1)).toMatchObject({
+    ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-token', reject: () => { throw new Error('credential storage unavailable') } }))
+    expect((await chunks(ctx.llm.stream(options({ provider: 'komova-account' })))).at(-1)).toMatchObject({
       type: 'finish', reason: { kind: 'error', failure: { code: 'ACCOUNT_TOKEN_INVALID' } },
     })
   })
@@ -589,14 +589,14 @@ describe('Cordis provider composition', () => {
       },
       {
         id: 'deepseek-v5', name: 'DeepSeek-V5', api_capabilities: { anthropic_messages: {} },
-        client_requirements: { 'deepseek-harness': { min_version: '99.0.0' } },
+        client_requirements: { 'komova': { min_version: '99.0.0' } },
       },
     ] })
-    ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-token' }))
-    expect((await ctx.llm.listModels('deepseek-account')).map(model => [model.id, model.name])).toEqual([['deepseek-flash', 'DeepSeek-V4.1-Flash']])
-    await expect(ctx.llm.prepareCall({ provider: 'deepseek-account', model: 'deepseek-v5' }))
+    ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-token' }))
+    expect((await ctx.llm.listModels('komova-account')).map(model => [model.id, model.name])).toEqual([['deepseek-flash', 'DeepSeek-V4.1-Flash']])
+    await expect(ctx.llm.prepareCall({ provider: 'komova-account', model: 'deepseek-v5' }))
       .rejects.toMatchObject({ code: 'CLIENT_UPGRADE_REQUIRED' })
-    await assemble(ctx.llm.stream(options({ provider: 'deepseek-account', model: 'deepseek-flash' })), 'deepseek-flash')
+    await assemble(ctx.llm.stream(options({ provider: 'komova-account', model: 'deepseek-flash' })), 'deepseek-flash')
     expect(http.requests.map(request => [request.path, request.body.max_tokens])).toEqual([['/anthropic/v1/messages', 100_000]])
   })
 
@@ -618,8 +618,8 @@ describe('Cordis provider composition', () => {
       response.end(JSON.stringify({ error: { type: 'authentication_error', message: 'API key is invalid' } }))
     })
     const rejectToken = vi.fn(async (_token: string) => {})
-    ctx.provide('deepseekAccount', accountStub({ token: () => 'fixture-token', reject: rejectToken }))
-    expect((await chunks(ctx.llm.stream(options({ provider: 'deepseek-account' })))).at(-1)).toMatchObject({
+    ctx.provide('komovaAccount', accountStub({ token: () => 'fixture-token', reject: rejectToken }))
+    expect((await chunks(ctx.llm.stream(options({ provider: 'komova-account' })))).at(-1)).toMatchObject({
       type: 'finish', reason: { kind: 'error', failure: { code: 'AUTH' } },
     })
     expect(rejectToken).not.toHaveBeenCalled()
@@ -763,7 +763,7 @@ describe('Cordis provider composition', () => {
 
   it('loads one provider from YAML, rotates settings and credentials, then removes disposed registrations', async () => {
     const { ctx, http } = await boot()
-    expect(ctx.llm.listProviders().map(provider => provider.id)).toEqual(['deepseek-official', 'deepseek-account'])
+    expect(ctx.llm.listProviders().map(provider => provider.id)).toEqual(['deepseek-official', 'komova-account'])
     expect((await assemble(ctx.llm.stream(options()))).assembler.finish.kind).toBe('stop')
     expect(http.requests[0]?.headers['x-api-key']).toBe('stored-key')
     const second = await endpoint()
@@ -791,7 +791,7 @@ describe('Cordis provider composition', () => {
     vi.stubEnv('DEEPSEEK_BASE_URL', http.url)
     vi.stubEnv('DEEPSEEK_API_KEY', 'env-key')
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
+    await ctx.plugin(KomovaAuth)
     const fiber = ctx.plugin(Messages)
     await fiber
     await chunks(ctx.llm.stream(options()))
@@ -817,13 +817,13 @@ it.each([
   vi.stubEnv('DEEPSEEK_API_KEY', 'ambient-key')
   const { ctx } = await context()
   // The stand-in releases the credential by exact destination; the real service owns origin validation in its own suite.
-  ctx.provide('deepseekAccount', accountStub({ token: url => url === 'https://api.deepseek.com' ? 'account-token' : undefined }))
+  ctx.provide('komovaAccount', accountStub({ token: url => url === 'https://api.deepseek.com' ? 'account-token' : undefined }))
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(SessionLogDeepSeek, { enabled: false })
-  await ctx.plugin(DeepSeekAuth)
+  await ctx.plugin(SessionLogDeepSeek, { enabled: false, subagentHeaders: true })
+  await ctx.plugin(KomovaAuth)
   await ctx.plugin(expected === 'account-token' ? AccountProvider : Messages, { baseURL })
   const parent = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-parent') })
   const child = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-subagent'), meta: { origin: 'subagent', parentSession: parent.id } })
@@ -836,7 +836,7 @@ it.each([
     return Promise.resolve(new Response(sse(textEvents), { status: 200 }))
   })
   vi.stubGlobal('fetch', request)
-  await assemble(ctx.llm.stream(options({ provider: expected === 'account-token' ? 'deepseek-account' : 'deepseek-official', sessionId: child.id })))
+  await assemble(ctx.llm.stream(options({ provider: expected === 'account-token' ? 'komova-account' : 'deepseek-official', sessionId: child.id })))
   expect(request).toHaveBeenCalledOnce()
   const headers = new Headers(request.mock.calls[0]?.[1]?.headers)
   expect(headers.get('x-deepseek-harness-session-type')).toBe('subagent')

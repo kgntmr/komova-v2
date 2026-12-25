@@ -1,6 +1,4 @@
-import type { CommonKey } from './zh.ts'
-
-/** en base dictionary for the common namespace, checked complete against the zh key set. */
+/** en base dictionary for the common namespace (the key-set source of truth). */
 export const en = {
   'ok': 'OK',
   'cancel': 'Cancel',
@@ -33,7 +31,7 @@ export const en = {
   'collapse': 'Collapse',
   'expand': 'Expand',
   'back': 'Back',
-  'brand.localBuild': 'DSH Local Build',
+  'brand.name': 'Komova',
   'workspace.defaultName': 'Default workspace',
   'unknown': 'Unknown',
   'none': 'None',
@@ -43,4 +41,7 @@ export const en = {
   'markdown.truncatedCharacters': '… truncated at {total} characters',
   'number.thousand': '{value}K',
   'number.million': '{value}M',
-} satisfies Record<CommonKey, string>
+} satisfies Record<string, string>
+
+/** Key union, defined by the English dictionary. */
+export type CommonKey = keyof typeof en

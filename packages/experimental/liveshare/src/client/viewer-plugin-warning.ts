@@ -4,10 +4,10 @@
  * A plugin's RPC error may be swallowed by that plugin's own UI. This page-level notice names the
  * plugin once per page so the reader learns why a panel is empty; it never retries or changes the
  * call itself.
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-plugin-warning
+ * @module @komova/kmv-experimental-liveshare/src/client/viewer-plugin-warning
  */
 
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+import type { ConnectionHandle } from '@komova/kmv-client-connection/client'
 import type { ViewerTranslate } from './locales.ts'
 
 /** Plugin names already announced on this page. */
@@ -92,8 +92,8 @@ function showNotice(document: Document, plugin: string, t: ViewerTranslate): voi
   notice.style.cssText = [
     'position:fixed', 'right:16px', 'bottom:16px', 'z-index:1000',
     'max-width:360px', 'padding:10px 12px', 'border-radius:8px',
-    'background:var(--dsw-alias-bg-elevated,#fff)', 'color:var(--dsw-alias-label-primary,#111)',
-    'border:1px solid var(--dsw-alias-border-l2,#ddd)', 'box-shadow:0 6px 20px rgba(0,0,0,.16)',
+    'background:var(--kmw-alias-bg-elevated,#fff)', 'color:var(--kmw-alias-label-primary,#111)',
+    'border:1px solid var(--kmw-alias-border-l2,#ddd)', 'box-shadow:0 6px 20px rgba(0,0,0,.16)',
     'font-size:12px', 'line-height:1.45',
   ].join(';')
   notice.textContent = t('viewer.pluginUnsupported', { plugin })

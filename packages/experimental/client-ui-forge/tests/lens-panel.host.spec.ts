@@ -1,15 +1,15 @@
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ForgeCommitList } from '@deepseek-ai/dsh-experimental-forge'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type { ForgeCommitList } from '@komova/kmv-experimental-forge'
+import type { Session } from '@komova/kmv-session'
 import type {
   ForgeExtensionState, ForgeLens, ForgeLensFrame, ForgeLensId, ForgeLensInput, ForgeLensRequest, ForgeLensResult,
 } from '../src/index.ts'
 import { lensVersion } from '../src/lens-version.ts'
-import { bench, follow, git, hold, pullUrl, repository, scratch, shellTurn } from './harness.ts'
-import type { Bench } from './harness.ts'
+import { bench, follow, git, hold, pullUrl, repository, scratch, shellTurn } from './komova.ts'
+import type { Bench } from './komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -23,7 +23,7 @@ const BASE = 'b'.repeat(40)
 const MERGE_BASE = 'c'.repeat(40)
 
 async function project(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-lens-')
+  const { path, remove } = await scratch('kmv-forge-lens-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')

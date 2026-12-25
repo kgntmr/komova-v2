@@ -7,22 +7,22 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime, { createUserMessage, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { brandString } from '@komova/kmv-brand'
+import LocalFileSystem from '@komova/kmv-fs-local'
+import LlmRuntime, { createUserMessage, type GenerateOptions } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import PersistedSessionData from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionStore from '@komova/kmv-session-store'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as NativeRoot from '@komova/kmv-tool-registry-native'
+import ToolRuntime from '@komova/kmv-tools'
+import WorkingDirectory from '@komova/kmv-working-directory'
 import * as WorkingDirectoryContext from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -37,7 +37,7 @@ afterEach(async () => {
 })
 
 async function boot(): Promise<{ ctx: Context; local: string; moved: string }> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-context-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'kmv-working-directory-context-loader-')))
   const local = join(root, 'local')
   const moved = join(root, 'moved')
   await mkdir(local)

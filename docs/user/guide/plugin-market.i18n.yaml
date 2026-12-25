@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/plugin-market.md
 /plugin-indexes:
-  en: 5ee6a364e2708ab9
-  zh: 369781529be73628
+  en: ed93ce0a9243868c
+  zh: e08599fc912a5445
 /plugin-indexes/summary:
-  en: a1d8f17e7c4b8357
-  zh: 13b95dcedde344f2
+  en: c8533f1a6a46d533
+  zh: ddfa91813a7a3822
 /plugin-indexes/table-of-contents:
   en: a8d1e6785c3c3c30
   zh: 7ea1eaa8204a5a1e
 /plugin-indexes/turn-on-discover:
-  en: f98bc0913d4bd046
-  zh: 104094714786507e
+  en: 192e669d4c044063
+  zh: a7cfbd5fb37040cc
 /plugin-indexes/browse-and-install:
-  en: 0f5a4082d5debe9b
-  zh: c0e53f186cb31cd4
+  en: 59f67062f72a1dd3
+  zh: dc06e575b3df8a0f
 /plugin-indexes/publish-an-index:
-  en: b85b82b22c1e14b8
-  zh: 920c0d6f20956c07
+  en: 4f60056eff341e1f
+  zh: 46cd1d7481be8900
 /plugin-indexes/generate-an-index-with-the-reference-generator:
-  en: c4326a91313ddb75
-  zh: 02455354b61e0d79
+  en: 4dda0a56ebb40544
+  zh: d35c7813fa41d9ae
 /plugin-indexes/index-format-reference:
-  en: 6fe1a816df4a482d
-  zh: e1040f476accb545
+  en: 7578e8f7f2caaf9b
+  zh: 8cd74b6816aea280
 /plugin-indexes/further-exploration:
-  en: 2223e92806e7e79a
-  zh: 093309e1c40caa6c
+  en: 8fafee20e9da91a1
+  zh: 6cf519848c096aef
 /plugin-indexes/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

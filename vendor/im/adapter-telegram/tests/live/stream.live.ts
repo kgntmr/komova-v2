@@ -1,11 +1,11 @@
 /** Live: streaming through both drivers, in both modes, and plain edits. */
 import { afterAll, describe, expect, it } from 'vitest'
-import { h } from '@deepseek-ai/satori-element'
-import { markdown } from '@deepseek-ai/cordis-plugin-im-markdown'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Target } from '@deepseek-ai/cordis-plugin-im-core'
-import type TelegramBot from '@deepseek-ai/cordis-plugin-im-adapter-telegram'
-import { direct, group, mountLive, pngOf, sleep, token } from './harness.ts'
+import { h } from '@komova/satori-element'
+import { markdown } from '@komova/cordis-plugin-im-markdown'
+import type { Context } from '@komova/cordis'
+import type { Target } from '@komova/cordis-plugin-im-core'
+import type TelegramBot from '@komova/cordis-plugin-im-adapter-telegram'
+import { direct, group, mountLive, pngOf, sleep, token } from './komova.ts'
 
 const ANSWER = [
   '## Streaming answer',

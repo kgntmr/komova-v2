@@ -5,10 +5,10 @@ import { createConnection, type Socket } from 'node:net'
 import { PassThrough } from 'node:stream'
 import { setImmediate } from 'node:timers/promises'
 import { createServer, type Server, type TLSSocket } from 'node:tls'
-import { Context } from '@deepseek-ai/cordis'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local'
-import type { SubprocessHandle, SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@komova/cordis'
+import { LocalFileSystem } from '@komova/kmv-fs-local'
+import { LocalSubprocessRuntime } from '@komova/kmv-subprocess-local'
+import type { SubprocessHandle, SubprocessOutcome } from '@komova/kmv-subprocess'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { RemoteProcesses } from '../src/helper-processes.ts'
 import { authenticateStream } from '../src/stream-security.ts'
@@ -36,8 +36,8 @@ function nativeProcess() {
   return { handle, control, finish, terminate, waitForExit }
 }
 
-async function harness(child: ReturnType<typeof nativeProcess>, control: boolean) {
-  const root = await mkdtemp('/tmp/dsh-ssh-finalize-')
+async function komova(child: ReturnType<typeof nativeProcess>, control: boolean) {
+  const root = await mkdtemp('/tmp/kmv-ssh-finalize-')
   const ctx = new Context()
   const owner = new RemoteProcesses(ctx, root, 1, 5000)
   const sockets: Socket[] = []
@@ -84,7 +84,7 @@ async function harness(child: ReturnType<typeof nativeProcess>, control: boolean
 describe.skipIf(process.platform === 'win32')('SSH helper finalization ownership', () => {
   it('destroys the native control endpoint when its authenticated TLS transport fails', async () => {
     const child = nativeProcess()
-    const test = await harness(child, true)
+    const test = await komova(child, true)
     const control = test.serving.control!
     const closed = once(child.control, 'close')
     expect(child.control.destroyed).toBe(false)
@@ -105,7 +105,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper finalization ownership
       await releaseObservation.promise
       return true
     })
-    const test = await harness(child, false)
+    const test = await komova(child, false)
     onTestFinished(async () => {
       await test.owner.close()
       releaseObservation.resolve(undefined)
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('SSH helper finalization ownership
       await second.promise
       return true
     })
-    const test = await harness(child, false)
+    const test = await komova(child, false)
     onTestFinished(() => { first.resolve(undefined); second.resolve(undefined) })
     child.finish()
     await firstEntered.promise

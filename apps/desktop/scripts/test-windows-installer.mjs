@@ -14,7 +14,7 @@ import { createPackagingRun } from './packaging-run.mjs'
 if (process.platform !== 'win32' || !['x64', 'arm64'].includes(process.arch)) {
   throw new Error('Installer UI checks require an interactive Windows x64 or ARM64 desktop')
 }
-const arch = process.env.DSH_DESKTOP_TARGET_ARCH ?? process.arch
+const arch = process.env.KMV_DESKTOP_TARGET_ARCH ?? process.arch
 if (arch !== 'x64' && arch !== 'arm64') throw new Error('Installer tests require an x64 or arm64 target')
 if (arch !== process.arch && !process.argv.includes('--compile-only')) {
   throw new Error('Cross-architecture installer tests require --compile-only')
@@ -26,9 +26,9 @@ const { build, Platform, Arch } = require('electron-builder')
 const { getMakeNsisPath } = require('app-builder-lib/out/toolsets/windows.js')
 const guid = randomUUID()
 const id = guid.replaceAll('-', '')
-const productName = `Harness Installer Test ${id.slice(0, 8)}`
+const productName = `Komova Installer Test ${id.slice(0, 8)}`
 // Scoped like the shipped package so Electron user data nests under a scope directory; the scope is unique per run.
-const packageName = `@harness-installer-test-${id.slice(0, 8)}/app-${id}`
+const packageName = `@komova-installer-test-${id.slice(0, 8)}/app-${id}`
 const uninstallOnly = process.argv.includes('--uninstall-only')
 const outputRoot = join(appRoot, '.desktop-build', 'installer-tests')
 await mkdir(outputRoot, { recursive: true })
@@ -40,23 +40,23 @@ const signingEnvironment = process.argv.includes('--signed') ? loadDesktopPackag
 const signingRun = process.argv.includes('--signed')
   ? createPackagingRun(join(output, 'packaging-runs'), { target: 'installer-test' }) : undefined
 const sign = process.argv.includes('--signed') ? createWindowsTokenSigner({
-  certificateFile: signingEnvironment.DSH_DESKTOP_WINDOWS_CER_FILE,
-  signTool: signingEnvironment.DSH_DESKTOP_WINDOWS_SIGNTOOL,
-  tokenPin: signingEnvironment.DSH_DESKTOP_WINDOWS_TOKEN_PIN,
-  keyContainer: signingEnvironment.DSH_DESKTOP_WINDOWS_KEY_CONTAINER,
+  certificateFile: signingEnvironment.KMV_DESKTOP_WINDOWS_CER_FILE,
+  signTool: signingEnvironment.KMV_DESKTOP_WINDOWS_SIGNTOOL,
+  tokenPin: signingEnvironment.KMV_DESKTOP_WINDOWS_TOKEN_PIN,
+  keyContainer: signingEnvironment.KMV_DESKTOP_WINDOWS_KEY_CONTAINER,
   runDirectory: signingRun.directory,
 }) : undefined
 let succeeded = false
 try {
   Object.assign(process.env, {
-    DSH_DESKTOP_APP_ID: `com.deepseek.harness.installertest.n${id}`,
-    DSH_DESKTOP_TARGET_PLATFORM: 'win32', DSH_DESKTOP_TARGET_ARCH: arch,
-    DSH_DESKTOP_UNSIGNED: '1', CSC_IDENTITY_AUTO_DISCOVERY: 'false', ELECTRON_BUILDER_7Z_FILTER: 'BCJ',
-    DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: signingEnvironment.DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN
+    KMV_DESKTOP_APP_ID: `com.komova.komova.installertest.n${id}`,
+    KMV_DESKTOP_TARGET_PLATFORM: 'win32', KMV_DESKTOP_TARGET_ARCH: arch,
+    KMV_DESKTOP_UNSIGNED: '1', CSC_IDENTITY_AUTO_DISCOVERY: 'false', ELECTRON_BUILDER_7Z_FILTER: 'BCJ',
+    KMV_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: signingEnvironment.KMV_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN
       ?? 'https://test.example.com',
-    DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: signingEnvironment.DSH_DESKTOP_MANDATORY_UPDATE_CONFIG
+    KMV_DESKTOP_MANDATORY_UPDATE_CONFIG: signingEnvironment.KMV_DESKTOP_MANDATORY_UPDATE_CONFIG
       ?? JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
-    ...signingRun ? { DSH_DESKTOP_PACKAGING_RUN_DIR: signingRun.directory } : {},
+    ...signingRun ? { KMV_DESKTOP_PACKAGING_RUN_DIR: signingRun.directory } : {},
   })
   const { createElectronBuilderConfig } = await import('../electron-builder.config.mjs')
   const childOptions = { env: scrubWindowsSigningEnvironment(process.env), windowsHide: true, maxBuffer: 8 * 1024 * 1024 }
@@ -138,7 +138,7 @@ SectionEnd
     const strings = join(languageOutput, 'strings.nsh')
     await writeFile(strings, renderInstallerStrings([locale]), 'utf8')
     const include = join(languageOutput, 'include.nsh')
-    await writeFile(include, `!define DSH_COMMAND_MUTEX "Local\\DSHUninstallTests-${guid}"\n!define DSH_COMMAND_ENVIRONMENT_KEY "Software\\DSHUninstallTests\\${guid}\\CommandEnvironment"\n!define DSH_COMMAND_OWNER_KEY "Software\\DSHUninstallTests\\${guid}\\CommandOwner"\n!define DSH_PROTOCOL_KEY "Software\\Classes\\dsh-test-${guid}"\n!define INSTALLER_BUILD_DIR "${join(output, 'ui')}"\n!define INSTALLER_STRINGS_FILE "${strings}"\n!include "${join(appRoot, 'scripts', 'installer.nsh')}"\n`)
+    await writeFile(include, `!define KMV_COMMAND_MUTEX "Local\\KMVUninstallTests-${guid}"\n!define KMV_COMMAND_ENVIRONMENT_KEY "Software\\KMVUninstallTests\\${guid}\\CommandEnvironment"\n!define KMV_COMMAND_OWNER_KEY "Software\\KMVUninstallTests\\${guid}\\CommandOwner"\n!define KMV_PROTOCOL_KEY "Software\\Classes\\kmv-test-${guid}"\n!define INSTALLER_BUILD_DIR "${join(output, 'ui')}"\n!define INSTALLER_STRINGS_FILE "${strings}"\n!include "${join(appRoot, 'scripts', 'installer.nsh')}"\n`)
     await build({ projectDir: appRoot, prepackaged: payload, targets: Platform.WINDOWS.createTarget(['nsis'], Arch[arch]), publish: 'never',
       config: { ...config, productName, extraMetadata: { ...config.extraMetadata, name: packageName },
         artifactName: 'installer-test.exe', directories: { output: languageOutput },

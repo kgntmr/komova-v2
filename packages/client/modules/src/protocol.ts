@@ -1,17 +1,17 @@
 /**
  * Web boot protocol of the client module system, shared by its Host and Client
- * halves: the `__DSH_BOOT__` wire types the Host half composes, the parsed
- * views and parser the Client half reads them through, and the `dsh.client`
+ * halves: the `__KMV_BOOT__` wire types the Host half composes, the parsed
+ * views and parser the Client half reads them through, and the `kmv.client`
  * declaration, isolation-mode, and module-specifier validators both halves and
  * the Client build preset apply.
  *
  * The module imports no Node built-in, no DOM global, and no runtime code of
  * either half, so the Host and Client projects both compile it.
- * @module @deepseek-ai/dsh-client-modules/src/protocol
+ * @module @komova/kmv-client-modules/src/protocol
  */
 
-import type { SyncedConfigValues } from '@deepseek-ai/dsh-client-config/types'
-import type { DshClientManifest } from '@deepseek-ai/dsh-package-manifest'
+import type { SyncedConfigValues } from '@komova/kmv-client-config/types'
+import type { KmvClientManifest } from '@komova/kmv-package-manifest'
 
 /** Unstable per-package test modes: a dedicated Script Realm, scoped stylesheets, or both. */
 export type ClientIsolation = 'script' | 'style' | 'scriptandstyle'
@@ -108,7 +108,7 @@ export interface WebBootRelease {
   commit?: string
 }
 
-/** The composed client entry graph the host injects as `window.__DSH_BOOT__`. */
+/** The composed client entry graph the host injects as `window.__KMV_BOOT__`. */
 export interface WebBootGraph {
   /** Consistency anchor over the current entry and batch descriptors. */
   rev: string
@@ -170,7 +170,7 @@ export interface BootManifest {
 }
 
 /**
- * Validate an optional string-array field read from a `dsh.client` declaration
+ * Validate an optional string-array field read from a `kmv.client` declaration
  * or from the boot wire.
  * @param subject - diagnostic prefix naming the package or the wire row.
  * @param field - field name as it appears in the diagnostic.
@@ -187,27 +187,27 @@ export function optionalStringArray(subject: string, field: string, value: unkno
 }
 
 /**
- * Narrow an unknown parsed JSON value to the `dsh.client` declaration. Shared
+ * Narrow an unknown parsed JSON value to the `kmv.client` declaration. Shared
  * by the node half's Loader scan and the roster generator, so both read a
  * package's browser declaration through one validator.
  * @param pkgName - package name used as the diagnostic prefix.
- * @param value - the raw `dsh.client` field of the package manifest.
+ * @param value - the raw `kmv.client` field of the package manifest.
  * @returns the validated declaration, or undefined when the field is absent.
  * @throws {Error} when the field is present but any member is malformed.
  */
-export function parseDshClient(pkgName: string, value: unknown): DshClientManifest | undefined {
+export function parseKmvClient(pkgName: string, value: unknown): KmvClientManifest | undefined {
   if (value === undefined) return undefined
   if (typeof value !== 'object' || value === null) {
-    throw new Error(`client-modules: ${pkgName} has a non-object dsh.client declaration`)
+    throw new Error(`client-modules: ${pkgName} has a non-object kmv.client declaration`)
   }
   const decl = value as Record<string, unknown>
   if (typeof decl.platform !== 'string') {
-    throw new Error(`client-modules: ${pkgName} dsh.client.platform must be a string`)
+    throw new Error(`client-modules: ${pkgName} kmv.client.platform must be a string`)
   }
-  const inject = optionalStringArray(pkgName, 'dsh.client.inject', decl.inject)
-  const external = optionalStringArray(pkgName, 'dsh.client.external', decl.external)
+  const inject = optionalStringArray(pkgName, 'kmv.client.inject', decl.inject)
+  const external = optionalStringArray(pkgName, 'kmv.client.external', decl.external)
   if (decl.immediately !== undefined && typeof decl.immediately !== 'boolean') {
-    throw new Error(`client-modules: ${pkgName} dsh.client.immediately must be a boolean`)
+    throw new Error(`client-modules: ${pkgName} kmv.client.immediately must be a boolean`)
   }
   return {
     platform: decl.platform,
@@ -245,15 +245,15 @@ export function stripClientSuffix(spec: string): string {
 }
 
 /**
- * Parse `window.__DSH_BOOT__` into the two consumer views. Wire boundary:
+ * Parse `window.__KMV_BOOT__` into the two consumer views. Wire boundary:
  * a missing or malformed graph throws (the shell shows the loud failure —
  * a page without a valid manifest cannot boot anything).
- * @param wire - the raw `window.__DSH_BOOT__` value.
+ * @param wire - the raw `window.__KMV_BOOT__` value.
  * @returns the manifest with optional plugin-view fields normalized.
  */
 export function parseBootManifest(wire: unknown): BootManifest {
   if (typeof wire !== 'object' || wire === null) {
-    throw new Error('client-modules: window.__DSH_BOOT__ is missing or not an object')
+    throw new Error('client-modules: window.__KMV_BOOT__ is missing or not an object')
   }
   const graph = wire as Record<string, unknown>
   if (typeof graph.rev !== 'string') {

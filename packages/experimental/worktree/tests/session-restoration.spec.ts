@@ -1,19 +1,19 @@
 import { access, mkdir, readFile, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session'
+import { appendPluginRecord } from '@komova/kmv-session-store'
 import WorktreeService from '../src/index.ts'
 import type { SessionWorktree, SessionWorktreeState } from '../src/index.ts'
 import { REQUEST_RECORD } from '../src/session-worktree.ts'
-import { git, repository } from './harness.ts'
+import { git, repository } from './komova.ts'
 import {
   branches, commitAt, EARLIER_REQUEST_RECORD, hold, notice, occupy, open, prompt, queued, rejectionOf, scratch, sendPrompt, settle,
   startInWorktree, watch,
-} from './session-harness.ts'
-import type { Opened } from './session-harness.ts'
+} from './session-komova.ts'
+import type { Opened } from './session-komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -24,7 +24,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 async function directory(): Promise<string> {
-  const { path, remove } = await scratch('dsh-worktree-restoration-')
+  const { path, remove } = await scratch('kmv-worktree-restoration-')
   cleanups.push(remove)
   return path
 }
@@ -46,7 +46,7 @@ function stateOf(opened: Opened): SessionWorktreeState {
 /** What a Session that started in `created` reports while nothing runs, waits, or is missing. */
 function startedIn(created: SessionWorktree): SessionWorktreeState {
   return {
-    editable: false, namePrefix: 'dsh-', request: { from: null, name: null }, created, creation: null, failure: null, missing: null,
+    editable: false, namePrefix: 'kmv-', request: { from: null, name: null }, created, creation: null, failure: null, missing: null,
     restoration: null, waiting: null,
   }
 }
@@ -617,7 +617,7 @@ describe('leaving the worktree a Session started in', () => {
     const opened = await opening()
     const recorded = await createLiveSession(opened.ctx, { id: brandString<SessionId>('worktree-session-current'), meta: { cwd: opened.repo } })
     const worktree: SessionWorktree = {
-      path: join(opened.repo, 'elsewhere'), branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: opened.repo,
+      path: join(opened.repo, 'elsewhere'), branch: 'kmv/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: opened.repo,
     }
     appendPluginRecord(recorded, REQUEST_RECORD, { action: 'request', from: null })
     appendPluginRecord(recorded, REQUEST_RECORD, { action: 'created', worktree })

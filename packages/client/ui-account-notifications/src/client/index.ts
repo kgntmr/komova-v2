@@ -1,14 +1,14 @@
 /** Account notifications driven by the existing account UI stream. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { AccountUiState } from '@deepseek-ai/dsh-client-ui-settings-account/client'
-import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type { AccountUiState } from '@komova/kmv-client-ui-settings-account/client'
+import type { SyncedConfig } from '@komova/kmv-client-config/types'
 import type { AccountNotificationsConfig } from '../types.ts'
 import { AccountNotifications, type AccountNotificationsInjected } from './AccountNotifications.tsx'
 import { createNotificationController, type AccountNotice } from './notification-controller.ts'
-import { en, zh, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 export type { AccountNotificationsInjected, AccountNotificationsProps } from './AccountNotifications.tsx'
 
 /** Initial polling delay while the Host sends none; equals the Host schema default. */
@@ -22,7 +22,7 @@ export const inject = ['slots', 'locale', 'remote', 'remote:account', 'accountUi
  * @param config - Host-synced initial polling delay, read whenever a poll without a server-provided delay is scheduled.
  */
 export function apply(ctx: Context, config: SyncedConfig<AccountNotificationsConfig>): void {
-  ctx.effect(() => ctx.locale.register('account.notifications', { en, zh, ja, es, fr, de, ru, pt }), 'notifications: dictionaries')
+  ctx.effect(() => ctx.locale.register('account.notifications', { en }), 'notifications: dictionaries')
   let snapshot: readonly AccountNotice[] = []
   const listeners = new Set<() => void>()
   const controller = createNotificationController({

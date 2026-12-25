@@ -7,17 +7,17 @@ export type ConnectorId = 'feishu' | 'wecom' | 'dingtalk' | 'tencent-meeting' | 
 export interface Connector {
   /** Dictionary prefix of its title and description. */
   readonly id: ConnectorId
-  /** npm package name of its bundle, released with DSH at the same version. */
+  /** npm package name of its bundle, released with Komova at the same version. */
   readonly packageName: string
 }
 
 /** Every official connector, in display order. */
 export const CONNECTORS: readonly Connector[] = [
-  { id: 'feishu', packageName: '@deepseek-ai/dsh-feishu' },
-  { id: 'wecom', packageName: '@deepseek-ai/dsh-wecom' },
-  { id: 'dingtalk', packageName: '@deepseek-ai/dsh-dingtalk' },
-  { id: 'tencent-meeting', packageName: '@deepseek-ai/dsh-tencent-meeting' },
-  { id: 'notion', packageName: '@deepseek-ai/dsh-notion' },
-  { id: 'tencent-docs', packageName: '@deepseek-ai/dsh-tencent-docs' },
-  { id: 'linear', packageName: '@deepseek-ai/dsh-linear' },
+  { id: 'feishu', packageName: '@komova/kmv-feishu' },
+  { id: 'wecom', packageName: '@komova/kmv-wecom' },
+  { id: 'dingtalk', packageName: '@komova/kmv-dingtalk' },
+  { id: 'tencent-meeting', packageName: '@komova/kmv-tencent-meeting' },
+  { id: 'notion', packageName: '@komova/kmv-notion' },
+  { id: 'tencent-docs', packageName: '@komova/kmv-tencent-docs' },
+  { id: 'linear', packageName: '@komova/kmv-linear' },
 ]

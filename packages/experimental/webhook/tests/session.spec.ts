@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { AgentOptions } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import type { AgentOptions } from '@komova/kmv-agent'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import type {
   WebhookDeliveryId,
   WebhookRuleId,
@@ -11,7 +11,7 @@ import type {
 } from '../src/index.ts'
 import { createWebhookSession } from '../src/session.ts'
 
-interface HarnessOptions {
+interface KomovaOptions {
   failAt?: 'permission-resolve' | 'preset-resolve' | 'standing' | 'workspace' | 'agent' | 'attach' | 'permission-set' | 'title' | 'followup'
   failDetach?: boolean
   failDispose?: boolean
@@ -20,7 +20,7 @@ interface HarnessOptions {
   starting?: number
 }
 
-interface SessionHarness {
+interface SessionKomova {
   readonly ctx: Context
   readonly calls: string[]
   readonly messages: unknown[]
@@ -32,14 +32,14 @@ interface SessionHarness {
   readonly request: WebhookSessionRequest
 }
 
-const active: SessionHarness[] = []
+const active: SessionKomova[] = []
 
 afterEach(() => {
   active.length = 0
 })
 
 /** Build a same-process fake around the private creation transaction. */
-function harness(options: HarnessOptions = {}): SessionHarness {
+function komova(options: KomovaOptions = {}): SessionKomova {
   const calls: string[] = []
   const messages: unknown[] = []
   let agentOptions: AgentOptions | undefined
@@ -155,7 +155,7 @@ function harness(options: HarnessOptions = {}): SessionHarness {
       },
     },
   }
-  const result: SessionHarness = {
+  const result: SessionKomova = {
     ctx: fake as unknown as Context,
     calls,
     messages,
@@ -183,7 +183,7 @@ const delivery: VerifiedWebhookDelivery = {
   receivedAt: 1,
 }
 
-async function create(test: SessionHarness, request = test.request): Promise<void> {
+async function create(test: SessionKomova, request = test.request): Promise<void> {
   await createWebhookSession(
     test.ctx,
     delivery,
@@ -195,7 +195,7 @@ async function create(test: SessionHarness, request = test.request): Promise<voi
 
 describe('webhook Session creation', () => {
   it('preflights, mounts, attaches, configures, titles, and prompts in order', async () => {
-    const test = harness()
+    const test = komova()
     await create(test)
     expect(test.calls).toEqual([
       'default-model',
@@ -221,10 +221,10 @@ describe('webhook Session creation', () => {
   })
 
   it('uses a complete explicit model without consulting the default', async () => {
-    const test = harness()
+    const test = komova()
     await create(test, { ...test.request, model: { provider: 'p', model: 'm', maxTokens: 10 } })
     expect(test.calls).not.toContain('default-model')
-    const withoutCap = harness()
+    const withoutCap = komova()
     await create(withoutCap, { ...withoutCap.request, model: { provider: 'p', model: 'm' } })
     expect(withoutCap.calls).not.toContain('default-model')
     expect(withoutCap.agentOptions).toEqual({ provider: 'p', model: 'm' })
@@ -232,13 +232,13 @@ describe('webhook Session creation', () => {
   })
 
   it('starts the Session in the main folder of the default environment of the Workspace', async () => {
-    const test = harness()
+    const test = komova()
     await create(test)
     expect(test.sessionMeta).toEqual({ cwd: '/physical/workspace', agentPreset: 'standard' })
   })
 
   it('starts the Session in the Workspace a request names by id, without resolving or creating one by a path', async () => {
-    const test = harness()
+    const test = komova()
     const { workspacePath: _path, ...rest } = test.request
     await create(test, { ...rest, workspaceId: 'workspace-1' as NonNullable<WebhookSessionRequest['workspaceId']> })
     expect(test.calls.filter(call => call.startsWith('workspace:'))).toEqual([])
@@ -247,7 +247,7 @@ describe('webhook Session creation', () => {
   })
 
   it('creates no Session for a request that names a Workspace id no Workspace has', async () => {
-    const test = harness()
+    const test = komova()
     const { workspacePath: _path, ...rest } = test.request
     await expect(create(test, { ...rest, workspaceId: 'gone' as NonNullable<WebhookSessionRequest['workspaceId']> }))
       .rejects.toThrow('names no existing Workspace: "gone"')
@@ -255,24 +255,24 @@ describe('webhook Session creation', () => {
   })
 
   it('creates the Workspace of a directory that no Workspace starts in, and uses the one that does without creating', async () => {
-    const none = harness({ starting: 0 })
+    const none = komova({ starting: 0 })
     await create(none)
     const lookup = none.calls.indexOf('workspace:/workspace')
     expect(none.calls.slice(lookup, lookup + 2)).toEqual(['workspace:/workspace', 'workspace-create:/workspace'])
-    const one = harness()
+    const one = komova()
     await create(one)
     expect(one.calls).not.toContain('workspace-create:/workspace')
   })
 
   it('creates no Session for a directory that several Workspaces start in, which only an id tells apart', async () => {
-    const test = harness({ starting: 2 })
+    const test = komova({ starting: 2 })
     await expect(create(test)).rejects.toThrow('2 Workspaces start in "/physical/workspace"; the webhook Session request must name one by workspaceId')
     expect(test.calls).not.toContain('agent-create')
     expect(test.calls).not.toContain('attach')
   })
 
   it('passes the default route and reasoning effort as initial Agent options', async () => {
-    const test = harness()
+    const test = komova()
     await create(test)
     expect(test.agentOptions).toEqual({
       provider: 'default-provider', model: 'default-model', reasoningEffort: 'high',
@@ -293,7 +293,7 @@ describe('webhook Session creation', () => {
     [{ workspacePath: '/w', title: 't', prompt: 'p', agentPreset: 'a', permissionPreset: 'x', model: {} }, /provider/],
     [{ workspacePath: '/w', title: 't', prompt: 'p', agentPreset: 'a', permissionPreset: 'x', model: { provider: 'p', model: 'm', maxTokens: 0 } }, /maxTokens/],
   ] as const)('rejects malformed rule result %# before side effects', async (request, message) => {
-    const test = harness()
+    const test = komova()
     await expect(create(test, request as never)).rejects.toThrow(message)
     expect(test.calls).toEqual([])
   })
@@ -301,7 +301,7 @@ describe('webhook Session creation', () => {
   it.each([
     'permission-resolve', 'preset-resolve', 'standing', 'workspace', 'agent', 'attach',
   ] as const)('contains a %s failure before prompt admission', async (failAt) => {
-    const test = harness({ failAt })
+    const test = komova({ failAt })
     await expect(create(test)).rejects.toThrow()
     expect(test.calls).not.toContain('followup')
     if (failAt === 'attach') expect(test.calls).toContain('dispose')
@@ -310,7 +310,7 @@ describe('webhook Session creation', () => {
   it.each(['permission-set', 'title', 'followup'] as const)(
     'detaches and disposes after a %s failure',
     async (failAt) => {
-      const test = harness({ failAt })
+      const test = komova({ failAt })
       await expect(create(test)).rejects.toThrow()
       expect(test.calls).toContain('detach')
       expect(test.calls).toContain('dispose')
@@ -318,13 +318,13 @@ describe('webhook Session creation', () => {
   )
 
   it('preserves the original failure while reporting rollback failures', async () => {
-    const test = harness({ failAt: 'title', failDetach: true, failDispose: true })
+    const test = komova({ failAt: 'title', failDetach: true, failDispose: true })
     await expect(create(test)).rejects.toThrow('title failed')
     expect((test.ctx.logger.warn as ReturnType<typeof vi.fn>)).toHaveBeenCalledTimes(2)
   })
 
   it.each(['workspace', 'agent', 'attach'] as const)('honors cancellation after %s settlement', async (abortAt) => {
-    const test = harness({ abortAt })
+    const test = komova({ abortAt })
     await expect(create(test)).rejects.toThrow(/abort after/)
     expect(test.calls).not.toContain('followup')
     if (abortAt !== 'workspace') expect(test.calls).toContain('dispose')
@@ -332,7 +332,7 @@ describe('webhook Session creation', () => {
   })
 
   it('admits the prompt synchronously after permission setup before a queued cancellation', async () => {
-    const test = harness({ abortAt: 'permission-continuation' })
+    const test = komova({ abortAt: 'permission-continuation' })
     await create(test)
     expect(test.calls.indexOf('followup')).toBeGreaterThan(test.calls.indexOf('permission-set:read-only'))
     expect(test.calls.indexOf('abort')).toBeGreaterThan(test.calls.indexOf('followup'))

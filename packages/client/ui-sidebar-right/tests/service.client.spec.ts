@@ -9,14 +9,14 @@
  * complete until the tab knows how it was navigated to.
  */
 import { describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { dockPaneIds, findTabPane, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import { dockPaneIds, findTabPane, getPane } from '@komova/kmv-client-ui-dockkit/client'
 import type { SidebarRightCloseHandler } from '../src/client/service.ts'
 import { createSidebarRightStore } from '../src/client/stores.ts'
-import { controllerHarness as harness, SESSION } from './controller-harness.client.ts'
+import { controllerKomova as komova, SESSION } from './controller-komova.client.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
+declare module '@komova/kmv-client-ui-sidebar-right/client' {
   interface SidebarRightTabParamsMap {
     'test-preview': { source: string }
   }
@@ -24,7 +24,7 @@ declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
 
 describe('SidebarRightController — opening', () => {
   it('opens transient content directly in a float and reuses its occurrence when docking updated content', () => {
-    const h = harness()
+    const h = komova()
     h.tabs.register({ id: 'test/preview', kind: 'test-preview', title: () => 'Preview' })
     h.publish()
     const first = { source: 'first body' }
@@ -48,7 +48,7 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('keeps independently opened instances distinct when they return to the same pane', () => {
-    const h = harness()
+    const h = komova()
     h.tabs.register({ id: 'test/terminal', kind: 'terminal', multiple: true, title: () => 'terminal' })
     const release = h.publish()
     try {
@@ -67,8 +67,8 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('refuses every write while no Session is on screen', () => {
-    const { controller } = harness()
-    expect(() => { controller.openResource('dsh-resource://file/session/s-test/a.txt') }).toThrow('no session surface is mounted')
+    const { controller } = komova()
+    expect(() => { controller.openResource('kmv-resource://file/session/s-test/a.txt') }).toThrow('no session surface is mounted')
     expect(() => { controller.openTab('guide') }).toThrow('no session surface is mounted')
     expect(() => { controller.close('tab1' as TabId) }).toThrow('no session surface is mounted')
     expect(() => { controller.toggleExpanded() }).toThrow('no session surface is mounted')
@@ -81,7 +81,7 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('publishes the on-screen Session only when it changes', () => {
-    const h = harness()
+    const h = komova()
     const seen: (string | undefined)[] = []
     const unsubscribe = h.controller.mounted.subscribe(() => { seen.push(h.controller.mounted.getSnapshot()) })
     try {
@@ -99,16 +99,16 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('refuses an address no registered type claims, before touching the surface', () => {
-    const { controller, publish, titles } = harness()
+    const { controller, publish, titles } = komova()
     publish()
     expect(() => { controller.openResource('https://example.com') }).toThrow('no registered tab type claims')
     expect(titles()).toEqual([])
   })
 
   it('opens claimed content and reveals the column in one history entry', () => {
-    const { controller, publish, layout, titles, entries } = harness()
+    const { controller, publish, layout, titles, entries } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt')
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt')
     expect(layout().expanded).toBe(true)
     expect(titles()).toContain('readme.txt')
     // One intent, one entry: stepping back removes the tab and re-collapses.
@@ -120,48 +120,48 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('focuses the tab already showing the same (kind, contentId) instead of opening a second one', () => {
-    const { controller, publish, titles, layout, tabOf } = harness()
+    const { controller, publish, titles, layout, tabOf } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt')
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt')
     publish()
     controller.openTab('guide')
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt')
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt')
     expect(titles().filter(title => title === 'readme.txt')).toHaveLength(1)
     expect(getPane(layout(), layout().activePaneId).activeTabId).toBe(tabOf('readme.txt'))
   })
 
   it('opens another tab for the same address when told not to reveal, and when another kind is named', () => {
-    const { controller, tabs, publish, titles } = harness()
+    const { controller, tabs, publish, titles } = komova()
     tabs.register({ id: 'test/hex', kind: 'hex', patterns: [], title: () => 'hex view' })
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt')
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt')
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt', { revealIfOpened: false })
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt', { revealIfOpened: false })
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/notes/readme.txt', { kind: 'hex' })
+    controller.openResource('kmv-resource://file/session/s-test/notes/readme.txt', { kind: 'hex' })
     expect(titles().filter(title => title === 'readme.txt')).toHaveLength(2)
     expect(titles()).toContain('hex view')
   })
 
   it('lands a new tab in the pane the caller names', () => {
-    const { controller, instance, publish, layout, tabOf, expand } = harness()
+    const { controller, instance, publish, layout, tabOf, expand } = komova()
     expand()
     publish()
     instance.actions.splitPane(SESSION)
     publish()
     const [left, right] = Object.values(layout().nodes).filter(node => node.kind === 'pane').map(node => node.id)
     if (left === undefined || right === undefined) throw new Error('expected two panes')
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { paneId: left })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { paneId: left })
     expect(findTabPane(layout(), tabOf('a.txt')).id).toBe(left)
   })
 
   it('opens new content alone in a preferred pane and falls back to the current pane at the limit', () => {
-    const { controller, publish, layout, tabOf, entries, expand } = harness()
+    const { controller, publish, layout, tabOf, entries, expand } = komova()
     expand()
     publish()
     const before = entries()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { preferNewPane: true })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { preferNewPane: true })
     const a = tabOf('a.txt')
     const pane = findTabPane(layout(), a)
     expect(dockPaneIds(layout())).toHaveLength(2)
@@ -169,36 +169,36 @@ describe('SidebarRightController — opening', () => {
     expect(entries()).toBe(before + 1)
 
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/b.txt', { preferNewPane: true })
+    controller.openResource('kmv-resource://file/session/s-test/b.txt', { preferNewPane: true })
     expect(dockPaneIds(layout())).toHaveLength(2)
     expect(findTabPane(layout(), tabOf('b.txt')).id).toBe(pane.id)
   })
 
   it('falls back when the pane is too narrow and reveals existing content without splitting', () => {
-    const { controller, publish, layout, tabOf, room, expand } = harness()
+    const { controller, publish, layout, tabOf, room, expand } = komova()
     expand()
     publish()
     room.allowed = false
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { preferNewPane: true })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { preferNewPane: true })
     expect(dockPaneIds(layout())).toHaveLength(1)
     publish()
 
     room.allowed = true
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { preferNewPane: true })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { preferNewPane: true })
     expect(dockPaneIds(layout())).toHaveLength(1)
     expect(getPane(layout(), layout().activePaneId).activeTabId).toBe(tabOf('a.txt'))
   })
 
   it('takes the replaced tab\'s pane and slot, closes it, and records one entry', () => {
-    const { controller, publish, layout, tabOf, entries } = harness()
+    const { controller, publish, layout, tabOf, entries } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/b.txt')
+    controller.openResource('kmv-resource://file/session/s-test/b.txt')
     publish()
     const a = tabOf('a.txt')
     const before = entries()
-    controller.openResource('dsh-resource://file/session/s-test/c.txt', { replaceTab: a })
+    controller.openResource('kmv-resource://file/session/s-test/c.txt', { replaceTab: a })
     const pane = findTabPane(layout(), tabOf('c.txt'))
     // a took slot 0 of the lazily-seeded (still empty) surface; c took a's slot.
     expect(pane.tabs.indexOf(tabOf('c.txt'))).toBe(0)
@@ -211,25 +211,25 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('keeps the replaced tab when the address is already open elsewhere', () => {
-    const { controller, publish, layout, tabOf, titles } = harness()
+    const { controller, publish, layout, tabOf, titles } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/b.txt')
+    controller.openResource('kmv-resource://file/session/s-test/b.txt')
     publish()
     const spare = tabOf('b.txt')
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { replaceTab: spare })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { replaceTab: spare })
     expect(layout().tabs[spare]).toBeDefined()
     expect(titles().filter(title => title === 'a.txt')).toHaveLength(1)
     expect(getPane(layout(), layout().activePaneId).activeTabId).toBe(tabOf('a.txt'))
   })
 
   it('refuses to copy the guide, and records nothing for the attempt', () => {
-    const { controller, instance, publish, layout, tabOf, entries, expand } = harness()
+    const { controller, instance, publish, layout, tabOf, entries, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     const before = entries()
     instance.actions.duplicateTab(SESSION, tabOf('seed'))
@@ -241,11 +241,11 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('focuses the existing guide in the target pane', () => {
-    const { controller, instance, publish, layout, tabOf, expand } = harness()
+    const { controller, instance, publish, layout, tabOf, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     controller.openTab('guide')
     expect(Object.values(layout().tabs).filter(tab => tab.contentId === 'sidebar://guide')).toHaveLength(1)
@@ -253,11 +253,11 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('keeps the guide to one per pane: opening it into a pane that holds one settles on that one', () => {
-    const { controller, instance, publish, layout, tabOf, expand } = harness()
+    const { controller, instance, publish, layout, tabOf, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     const root = getPane(layout(), layout().rootId).id
     let settled: TabId | undefined
@@ -275,7 +275,7 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('merges a guide placed, dropped, or docked into a pane that already holds one', () => {
-    const { instance, publish, layout, expand } = harness()
+    const { instance, publish, layout, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
@@ -314,27 +314,27 @@ describe('SidebarRightController — opening', () => {
   })
 
   it('records the navigation in the Tab domain: params delivered, revision counting every open', () => {
-    const { controller, publish, tabOf } = harness()
+    const { controller, publish, tabOf } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt', { params: { line: 3 } })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt', { params: { line: 3 } })
     const occurrence = controller.tabDomain.occurrence(SESSION, { id: tabOf('a.txt') })
-    expect(occurrence.navigation.getSnapshot()).toEqual({ address: 'dsh-resource://file/session/s-test/a.txt', params: { line: 3 }, revision: 1 })
+    expect(occurrence.navigation.getSnapshot()).toEqual({ address: 'kmv-resource://file/session/s-test/a.txt', params: { line: 3 }, revision: 1 })
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
-    expect(occurrence.navigation.getSnapshot()).toEqual({ address: 'dsh-resource://file/session/s-test/a.txt', params: undefined, revision: 2 })
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
+    expect(occurrence.navigation.getSnapshot()).toEqual({ address: 'kmv-resource://file/session/s-test/a.txt', params: undefined, revision: 2 })
   })
 
   it('closes a tab of the mounted session', () => {
-    const { controller, publish, tabOf, titles } = harness()
+    const { controller, publish, tabOf, titles } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     controller.close(tabOf('a.txt'))
     expect(titles()).not.toContain('a.txt')
   })
 
   it('records the presentation switch, so it steps back with everything else', () => {
-    const { controller, instance, publish, layout } = harness()
+    const { controller, instance, publish, layout } = komova()
     publish()
     instance.actions.setMode(SESSION, 'fullscreen')
     expect(layout().mode).toBe('fullscreen')
@@ -347,22 +347,22 @@ describe('SidebarRightController — opening', () => {
 })
 
 describe('SidebarRightController — the two opens', () => {
-  it('refuses an address outside dsh-resource:// on the same path as an unclaimed one', () => {
-    const { controller, instance, publish, entries } = harness()
+  it('refuses an address outside kmv-resource:// on the same path as an unclaimed one', () => {
+    const { controller, instance, publish, entries } = komova()
     instance.actions.open(SESSION)
     publish()
     const before = entries()
     expect(() => { controller.openResource('sidebar://guide') }).toThrow('no registered tab type claims')
     expect(() => { controller.openResource('https://example.com/a.txt') }).toThrow('no registered tab type claims')
-    expect(() => { controller.openResource('dsh-resource://unknown/x') }).toThrow('no registered tab type claims')
+    expect(() => { controller.openResource('kmv-resource://unknown/x') }).toThrow('no registered tab type claims')
     expect(entries()).toBe(before)
   })
 
   it('opens a page by kind at the address the package records it under, and refuses an unregistered kind', () => {
-    const { controller, instance, publish, layout, entries } = harness()
+    const { controller, instance, publish, layout, entries } = komova()
     instance.actions.open(SESSION)
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     // No pane holds the page yet: opening it by kind opens its tab.
     controller.openTab('guide')
@@ -375,11 +375,11 @@ describe('SidebarRightController — the two opens', () => {
   })
 
   it('replaceTab focuses the page its pane already shows and keeps the named tab, as one entry', () => {
-    const { controller, instance, publish, layout, tabOf, entries, expand } = harness()
+    const { controller, instance, publish, layout, tabOf, entries, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     const before = entries()
     controller.openTab('guide', { replaceTab: tabOf('a.txt') })
@@ -390,13 +390,13 @@ describe('SidebarRightController — the two opens', () => {
 })
 
 describe('SidebarRightController — replacing a tab', () => {
-  const A = 'dsh-resource://file/session/s-test/a.txt'
-  const B = 'dsh-resource://file/session/s-test/b.txt'
+  const A = 'kmv-resource://file/session/s-test/a.txt'
+  const B = 'kmv-resource://file/session/s-test/b.txt'
   const RECT = { x: 40, y: 50, width: 300, height: 200 }
 
   /** A tab showing b.txt to be replaced, docked or floating, with its close handler recorded. */
   function replaced(floating: boolean) {
-    const h = harness()
+    const h = komova()
     const cleaned = vi.fn<SidebarRightCloseHandler>()
     h.controller.registerCloseHandler('text', cleaned)
     h.expand()
@@ -428,7 +428,7 @@ describe('SidebarRightController — replacing a tab', () => {
 
   it('replaces a floating tab in its panel, keeping the pane id, rectangle and stacking order, and leaves the column collapsed', () => {
     const h = replaced(true)
-    h.controller.openResource('dsh-resource://file/session/s-test/c.txt')
+    h.controller.openResource('kmv-resource://file/session/s-test/c.txt')
     h.controller.float(h.tabOf('c.txt'), { ...RECT, x: 400 })
     // The replaced tab is the panel the reader is using, so it is the topmost one.
     h.controller.focus(h.from)
@@ -467,7 +467,7 @@ describe('SidebarRightController — replacing a tab', () => {
   })
 
   it.each([true, false])('keeps a files-like page that names itself as replaceTab and opens a file already shown elsewhere (floating: %s)', (floating) => {
-    const h = harness()
+    const h = komova()
     h.tabs.register({ id: 'test/files', kind: 'files', title: () => 'files' })
     const cleaned = vi.fn<SidebarRightCloseHandler>()
     h.controller.registerCloseHandler('files', cleaned)
@@ -487,10 +487,10 @@ describe('SidebarRightController — replacing a tab', () => {
 
 describe('SidebarRightController — layout operations', () => {
   it('focuses an existing tab and its pane, and leaves a missing tab alone', () => {
-    const { controller, publish, layout, tabOf, entries, expand } = harness()
+    const { controller, publish, layout, tabOf, entries, expand } = komova()
     expand()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     expect(getPane(layout(), layout().activePaneId).activeTabId).toBe(tabOf('a.txt'))
     const before = entries()
@@ -502,13 +502,13 @@ describe('SidebarRightController — layout operations', () => {
   })
 
   it('splits nothing before the seat has materialized the surface', () => {
-    const { controller, publish } = harness()
+    const { controller, publish } = komova()
     publish()
     expect(controller.split()).toBeUndefined()
   })
 
   it('splits the active docked pane and names the new one, or nothing when the budget or the room rule says no', () => {
-    const { controller, instance, publish, layout, entries, room, expand } = harness()
+    const { controller, instance, publish, layout, entries, room, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     publish()
@@ -539,9 +539,9 @@ describe('SidebarRightController — layout operations', () => {
   })
 
   it('floats a docked tab, and leaves a floating or missing tab alone', () => {
-    const { controller, publish, layout, tabOf, entries } = harness()
+    const { controller, publish, layout, tabOf, entries } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     controller.float(tabOf('a.txt'), { x: 10, y: 20, width: 300, height: 200 })
     expect(layout().floats).toHaveLength(1)
@@ -555,9 +555,9 @@ describe('SidebarRightController — layout operations', () => {
   })
 
   it('docks a floating panel back into the active docked pane, and leaves a docked or missing pane alone', () => {
-    const { controller, publish, layout, tabOf, entries } = harness()
+    const { controller, publish, layout, tabOf, entries } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
     controller.float(tabOf('a.txt'))
     publish()
@@ -574,10 +574,10 @@ describe('SidebarRightController — layout operations', () => {
   })
 
   it('expands a collapsed column in the one entry that docks a panel, beside docked tabs or into an empty column', () => {
-    const { controller, instance, publish, layout, tabOf, titles, entries } = harness()
+    const { controller, instance, publish, layout, tabOf, titles, entries } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
-    controller.openResource('dsh-resource://file/session/s-test/b.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/b.txt')
     controller.float(tabOf('b.txt'))
     controller.toggleExpanded()
     expect(layout().expanded).toBe(false)
@@ -616,18 +616,18 @@ describe('SidebarRightController — layout operations', () => {
 
 describe('SidebarRightController — a tab\'s own actions', () => {
   const OTHER = 's-other' as SessionId
-  const A_TXT = 'dsh-resource://file/session/s-test/a.txt'
-  const B_TXT = 'dsh-resource://file/session/s-test/b.txt'
+  const A_TXT = 'kmv-resource://file/session/s-test/a.txt'
+  const B_TXT = 'kmv-resource://file/session/s-test/b.txt'
 
   it('opens into an adopted store before that store has created its session surface', () => {
-    const { controller, show, titles } = harness()
+    const { controller, show, titles } = komova()
     show(OTHER)
     controller.openResourceIn(SESSION, A_TXT)
     expect(titles()).toContain('a.txt')
   })
 
   it('land in the session the tab is in through its own adopted store, after another session came on screen', () => {
-    const { controller, adopt, show, publish, layout, expand } = harness()
+    const { controller, adopt, show, publish, layout, expand } = komova()
     expand()
     publish()
     controller.openResource(A_TXT)
@@ -662,7 +662,7 @@ describe('SidebarRightController — a tab\'s own actions', () => {
   })
 
   it('do nothing for a session whose store is not adopted, and again once its adoption is released', () => {
-    const { controller, adopt, unadopt, instance, publish, layout, titles } = harness()
+    const { controller, adopt, unadopt, instance, publish, layout, titles } = komova()
     publish()
     controller.openResource(A_TXT)
     const own = Object.values(layout().tabs).find(tab => tab.title === 'a.txt')
@@ -685,7 +685,7 @@ describe('SidebarRightController — a tab\'s own actions', () => {
   })
 
   it('adoption syncs the Tab domain on each commit of that store: the seeded guide is pinned, a closed tab aborted', () => {
-    const { controller, adopt, instance, pin } = harness()
+    const { controller, adopt, instance, pin } = komova()
     const first = adopt(SESSION, instance)
     // An empty adopted surface has no resources to pin; another Session's
     // commits do not populate it.
@@ -716,7 +716,7 @@ describe('SidebarRightController — a tab\'s own actions', () => {
     const replacement = createSidebarRightStore(() => ({ kind: 'guide', title: 'seed' })).create()
     const third = adopt(SESSION, replacement)
     const pins = pin.mock.calls.length
-    instance.actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/c.txt', title: 'c' }, () => {})
+    instance.actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/c.txt', title: 'c' }, () => {})
     expect(pin.mock.calls.length).toBe(pins)
     expect(held.signal.aborted).toBe(false)
     replacement.actions.open(SESSION)
@@ -728,16 +728,16 @@ describe('SidebarRightController — a tab\'s own actions', () => {
 
 describe('SidebarRightController — hiding tabs', () => {
   it('collapses a docked tab and closes a floating tab without toggling the dock', () => {
-    const { controller, publish, layout, tabOf } = harness()
+    const { controller, publish, layout, tabOf } = komova()
     publish()
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     const docked = tabOf('a.txt')
     controller.hide(docked)
     expect(layout().expanded).toBe(false)
     expect(layout().tabs[docked]).toBeDefined()
     controller.hide(docked)
     expect(layout().expanded).toBe(false)
-    controller.openResource('dsh-resource://file/session/s-test/b.txt')
+    controller.openResource('kmv-resource://file/session/s-test/b.txt')
     const floating = tabOf('b.txt')
     controller.float(floating)
     const expanded = layout().expanded
@@ -751,28 +751,28 @@ describe('SidebarRightController — hiding tabs', () => {
 
 describe('SidebarRightController — the readable slice', () => {
   it('answers for the no-session case rather than throwing', () => {
-    const { controller } = harness()
+    const { controller } = komova()
     expect(controller.isExpanded()).toBe(false)
     expect(controller.active()).toBeUndefined()
     controller.hide('missing' as TabId)
   })
 
   it('reports the last committed surface', () => {
-    const { controller, publish, layout } = harness()
+    const { controller, publish, layout } = komova()
     publish()
     controller.toggleExpanded()
     publish()
     expect(controller.isExpanded()).toBe(true)
-    controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    controller.openResource('kmv-resource://file/session/s-test/a.txt')
     publish()
-    expect(Object.values(layout().tabs).filter(tab => tab.contentId === 'dsh-resource://file/session/s-test/a.txt')).toHaveLength(1)
-    expect(controller.active()?.contentId).toBe('dsh-resource://file/session/s-test/a.txt')
+    expect(Object.values(layout().tabs).filter(tab => tab.contentId === 'kmv-resource://file/session/s-test/a.txt')).toHaveLength(1)
+    expect(controller.active()?.contentId).toBe('kmv-resource://file/session/s-test/a.txt')
   })
 })
 
 describe('SidebarRightController — the on-screen Session', () => {
   it('acts on the on-screen Session through its adopted store', () => {
-    const { controller, publish, layout } = harness()
+    const { controller, publish, layout } = komova()
     publish()
     controller.toggleExpanded()
     expect(controller.isExpanded()).toBe(true)
@@ -780,7 +780,7 @@ describe('SidebarRightController — the on-screen Session', () => {
   })
 
   it('goes back to refusing writes once no Session is on screen', () => {
-    const { controller, publish } = harness()
+    const { controller, publish } = komova()
     const release = publish()
     release()
     expect(() => { controller.toggleExpanded() }).toThrow('no session surface is mounted')
@@ -788,14 +788,14 @@ describe('SidebarRightController — the on-screen Session', () => {
   })
 
   it('refuses writes for an on-screen Session whose store the runtime has not minted', () => {
-    const { controller, show } = harness()
+    const { controller, show } = komova()
     show('s-unminted' as SessionId)
-    expect(() => { controller.openResource('dsh-resource://file/session/s-test/a.txt') }).toThrow('no session surface is mounted')
+    expect(() => { controller.openResource('kmv-resource://file/session/s-test/a.txt') }).toThrow('no session surface is mounted')
     expect(controller.active()).toBeUndefined()
   })
 
   it('treats panes its seat has not measured as having room', () => {
-    const { controller, show, instance, layout, expand } = harness()
+    const { controller, show, instance, layout, expand } = komova()
     instance.actions.open(SESSION)
     expand()
     show(SESSION)
@@ -806,10 +806,10 @@ describe('SidebarRightController — the on-screen Session', () => {
 
 describe('explicit tab resource cleanup', () => {
   it.each(['close', 'replace'] as const)('immediately removes the tab after a synchronous cleanup handler during %s', (operation) => {
-    const h = harness()
+    const h = komova()
     const release = h.adopt(SESSION, h.instance)
     const unbind = h.publish()
-    h.controller.openResource('dsh-resource://file/session/s-test/terminal')
+    h.controller.openResource('kmv-resource://file/session/s-test/terminal')
     const tabId = h.tabOf('terminal')
     const original = h.layout().tabs[tabId]
     const handler = vi.fn(() => { expect(h.layout().tabs[tabId]).toBe(original) })
@@ -831,10 +831,10 @@ describe('explicit tab resource cleanup', () => {
   })
 
   it('does not invoke cleanup on collapse or when revealing the same tab', () => {
-    const h = harness()
+    const h = komova()
     h.adopt(SESSION, h.instance)
     h.publish()
-    const address = 'dsh-resource://file/session/s-test/terminal'
+    const address = 'kmv-resource://file/session/s-test/terminal'
     h.controller.openResource(address)
     h.publish()
     const tabId = h.tabOf('terminal')
@@ -847,10 +847,10 @@ describe('explicit tab resource cleanup', () => {
   })
 
   it.each(['close', 'replace'] as const)('preserves a tab when its synchronous %s handler throws', (operation) => {
-    const h = harness()
+    const h = komova()
     h.adopt(SESSION, h.instance)
     h.publish()
-    h.controller.openResource('dsh-resource://file/session/s-test/terminal')
+    h.controller.openResource('kmv-resource://file/session/s-test/terminal')
     const tabId = h.tabOf('terminal')
     const release = h.controller.registerCloseHandler('text', () => { throw new Error('cannot retain cleanup') })
     const perform = () => {
@@ -866,7 +866,7 @@ describe('explicit tab resource cleanup', () => {
 })
 
 it('releases close handlers without a stale disposer removing a replacement', () => {
-  const h = harness()
+  const h = komova()
   h.adopt(SESSION, h.instance)
   h.publish()
   const first = vi.fn(() => {})
@@ -876,13 +876,13 @@ it('releases close handlers without a stale disposer removing a replacement', ()
   release()
   const releaseSecond = h.controller.registerCloseHandler('text', second)
   release()
-  h.controller.openResource('dsh-resource://file/session/s-test/one')
+  h.controller.openResource('kmv-resource://file/session/s-test/one')
   h.publish()
   h.controller.closeIn(SESSION, h.tabOf('one'))
   expect(first).not.toHaveBeenCalled()
   expect(second).toHaveBeenCalledOnce()
   releaseSecond()
-  h.controller.openResource('dsh-resource://file/session/s-test/two')
+  h.controller.openResource('kmv-resource://file/session/s-test/two')
   h.publish()
   const tabId = h.tabOf('two')
   h.controller.openTab('guide', { replaceTab: tabId, revealIfOpened: false })
@@ -891,15 +891,15 @@ it('releases close handlers without a stale disposer removing a replacement', ()
 })
 
 it('limits batch-close candidates to the captured pane and invalidates a moved anchor', () => {
-  const h = harness()
+  const h = komova()
   h.expand()
   const unpublish = h.publish()
-  h.controller.openResource('dsh-resource://file/session/s-test/first.txt')
+  h.controller.openResource('kmv-resource://file/session/s-test/first.txt')
   const first = h.tabOf('first.txt'), pane = findTabPane(h.layout(), first).id
-  h.controller.openResource('dsh-resource://file/session/s-test/second.txt', { paneId: pane })
+  h.controller.openResource('kmv-resource://file/session/s-test/second.txt', { paneId: pane })
   const second = h.tabOf('second.txt')
   const other = h.controller.split(pane)!
-  h.controller.openResource('dsh-resource://file/session/s-test/other.txt', { paneId: other })
+  h.controller.openResource('kmv-resource://file/session/s-test/other.txt', { paneId: other })
   const candidates = h.controller.menuTabs(SESSION, pane, first)
   expect(candidates).toMatchObject({ close: true, right: [second] })
   expect(candidates.all).not.toContain(h.tabOf('other.txt'))
@@ -914,10 +914,10 @@ it('limits batch-close candidates to the captured pane and invalidates a moved a
 })
 
 describe('SidebarRightController — opening from a floating tab', () => {
-  const file = (name: string): string => `dsh-resource://file/session/s-test/${name}`
+  const file = (name: string): string => `kmv-resource://file/session/s-test/${name}`
   /** A floating source tab, the only tab left, so the docked area is empty and the column collapsed. */
   function floating() {
-    const h = harness()
+    const h = komova()
     h.tabs.register({ id: 'test/files', kind: 'files', title: () => 'files' })
     h.publish()
     h.controller.openResource(file('page.txt'))
@@ -960,20 +960,20 @@ describe('SidebarRightController — opening from a floating tab', () => {
 
 describe('SidebarRightController — flashing a reveal', () => {
   it('flashes the pane holding a revealed tab, restarting on a repeat, and leaves new content unflashed', () => {
-    const h = harness()
+    const h = komova()
     h.publish()
-    h.controller.openResource('dsh-resource://file/session/s-test/page.txt')
-    h.controller.openResource('dsh-resource://file/session/s-test/a.txt', { preferNewPane: true })
+    h.controller.openResource('kmv-resource://file/session/s-test/page.txt')
+    h.controller.openResource('kmv-resource://file/session/s-test/a.txt', { preferNewPane: true })
     const pane = findTabPane(h.layout(), h.tabOf('a.txt')).id
     const flashes = h.controller.flashOf(SESSION)
     expect(flashes.getSnapshot()).toBeUndefined()
     h.controller.focus(h.tabOf('page.txt'))
-    h.controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    h.controller.openResource('kmv-resource://file/session/s-test/a.txt')
     expect(flashes.getSnapshot()).toEqual({ paneId: pane, serial: 1 })
-    h.controller.openResource('dsh-resource://file/session/s-test/a.txt')
+    h.controller.openResource('kmv-resource://file/session/s-test/a.txt')
     expect(flashes.getSnapshot()).toEqual({ paneId: pane, serial: 2 })
     expect(h.controller.flashOf(SESSION)).toBe(flashes)
-    h.controller.openResource('dsh-resource://file/session/s-test/b.txt')
+    h.controller.openResource('kmv-resource://file/session/s-test/b.txt')
     expect(flashes.getSnapshot()?.serial).toBe(2)
     // Forgetting the Session releases its source; the next one starts with no request.
     h.forget(SESSION)
@@ -985,7 +985,7 @@ describe('SidebarRightController — flashing a reveal', () => {
 
 describe('SidebarRightController — page uniqueness for a floating replacement', () => {
   it('turns a floating guide into a page in its panel while a docked pane shows that page', () => {
-    const h = harness()
+    const h = komova()
     h.tabs.register({ id: 'test/files', kind: 'files', title: () => 'Files' })
     h.expand()
     h.publish()

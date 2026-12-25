@@ -1,9 +1,9 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import type { PeerId, PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@komova/cordis'
+import type { Fiber } from '@komova/cordis'
+import TypertGateway from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import type { PeerId, PeerScope } from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DynamicCordisRunnerService from '../src/index.ts'
 import { CordisInspectRegistryService, InspectError } from '../src/inspect-registry.ts'
@@ -120,7 +120,7 @@ describe('Client inspect completion', () => {
     expect(requests).toEqual([])
     expect(vi.getTimerCount()).toBe(0)
     expect(await query.result).toEqual({
-      error: 'InspectError: Client inspect query Service.listService has no connected Harness page. Open or reconnect the Harness page, then retry.',
+      error: 'InspectError: Client inspect query Service.listService has no connected Komova page. Open or reconnect the Komova page, then retry.',
       code: 'INSPECT_CLIENT_UNAVAILABLE',
     })
     expect(registry.list()).toHaveLength(1)
@@ -135,7 +135,7 @@ describe('Client inspect completion', () => {
     await vi.advanceTimersByTimeAsync(99)
     expect(query.settled()).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
-    expect(await query.result).toEqual({ error: timeout + 'Open or reconnect the Harness page, then retry.', code: 'INSPECT_TIMEOUT' })
+    expect(await query.result).toEqual({ error: timeout + 'Open or reconnect the Komova page, then retry.', code: 'INSPECT_TIMEOUT' })
     expect(answer(query)).toEqual({ accepted: false })
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -192,7 +192,7 @@ describe('Client inspect completion', () => {
     const query = start()
     expect(registry.resolveClientQuery(AGENT_B.id, query.request.requestId, failure)).toEqual({ accepted: false })
     await vi.advanceTimersByTimeAsync(100)
-    expect(await query.result).toEqual({ error: timeout + 'Open or reconnect the Harness page, then retry.', code: 'INSPECT_TIMEOUT' })
+    expect(await query.result).toEqual({ error: timeout + 'Open or reconnect the Komova page, then retry.', code: 'INSPECT_TIMEOUT' })
   })
 
   it('ends unanswered requests and accepts a fresh retry after manifest publication', async () => {
@@ -200,7 +200,7 @@ describe('Client inspect completion', () => {
     registry.syncClientManifest([manifest])
     expect(requests).toHaveLength(1)
     await vi.advanceTimersByTimeAsync(100)
-    expect(await first.result).toEqual({ error: timeout + 'Open or reconnect the Harness page, then retry.', code: 'INSPECT_TIMEOUT' })
+    expect(await first.result).toEqual({ error: timeout + 'Open or reconnect the Komova page, then retry.', code: 'INSPECT_TIMEOUT' })
     const retry = start()
     expect(retry.request.requestId).not.toBe(first.request.requestId)
     expect(answer(first)).toEqual({ accepted: false })
@@ -294,7 +294,7 @@ describe('Inspect query failure codes', () => {
     })
   })
 
-  it('keeps a Host provider HarnessError and its cancellation, and still classifies a distinct late failure', async () => {
+  it('keeps a Host provider KomovaError and its cancellation, and still classifies a distinct late failure', async () => {
     const coded = new InspectError('unknown entry id "x"', 'INSPECT_TARGET_NOT_FOUND')
     const reason = new Error('caller cancelled')
     const late = new Error('cleanup failed')

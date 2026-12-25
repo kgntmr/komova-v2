@@ -1,12 +1,12 @@
 import { queryObjects } from 'node:v8'
 import { runInNewContext } from 'node:vm'
-import { RemoteError, typertOwnedValue } from '@deepseek-ai/dsh-typert-protocol'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
+import { RemoteError, typertOwnedValue } from '@komova/kmv-typert-protocol'
+import { Context, Service } from '@komova/cordis'
+import type { Fiber } from '@komova/cordis'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { z } from 'zod'
-import { RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { openConnectionWebSocket } from '@deepseek-ai/dsh-client-connection/src/client/socket.ts'
+import { RemoteMock } from '@komova/kmv-remote-mock'
+import { openConnectionWebSocket } from '@komova/kmv-client-connection/src/client/socket.ts'
 import {
   apply as applyConnection,
   installConnection,
@@ -14,7 +14,7 @@ import {
   type ConnectionGeneration,
   type ConnectionGenerationSource,
   type ConnectionHandle,
-} from '@deepseek-ai/dsh-client-connection/client'
+} from '@komova/kmv-client-connection/client'
 import type {
   InvocationDescriptor,
   RemoteResult,
@@ -25,8 +25,8 @@ import type {
   TypertLookup,
   TypertRemoteScopeApi,
   TypertRemoteNamespace,
-} from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+} from '@komova/kmv-typert-protocol'
+import TypertRegistry from '@komova/kmv-typert-registry'
 import type { ClientRemote } from '../src/client/index.ts'
 import { apply, inject, isRemoteFailure, RemoteStream } from '../src/client/index.ts'
 import {
@@ -51,7 +51,7 @@ interface FixtureAgent {
   readonly agentId: string
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Events {
     /**
      * Test-only forwarded Host event.
@@ -86,7 +86,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface TypertRemoteEventSelection extends
     Record<'fixture/changed' | 'fixture/idle' | 'fixture/approval', true> {}
 
@@ -352,7 +352,7 @@ async function benchFiber(
 ): Promise<{
   readonly ctx: Context
   readonly client: Fiber
-  readonly generation: GenerationHarness
+  readonly generation: GenerationKomova
   readonly start: ReturnType<typeof vi.fn<ConnectionHandle['start']>>
 }> {
   const ctx = new Context()
@@ -360,7 +360,7 @@ async function benchFiber(
   const rpc = carrier === 'web'
     ? { call }
     : { call, open }
-  const generation = new GenerationHarness()
+  const generation = new GenerationKomova()
   const start = vi.fn<ConnectionHandle['start']>(() => ({ stop: () => {} }))
   ctx.provide('connection', {
     interactions: 'answer',
@@ -389,7 +389,7 @@ interface GenerationRun {
   abort(reason?: unknown): void
 }
 
-class GenerationHarness {
+class GenerationKomova {
   private source: ConnectionGenerationSource | undefined
   private active: AbortController | undefined
 
@@ -467,7 +467,7 @@ async function loaderReadinessBench(
 }> {
   const ctx = new Context()
   await ctx.plugin(TypertRegistry)
-  const generation = new GenerationHarness()
+  const generation = new GenerationKomova()
   const stop = vi.fn<() => void>()
   const start = vi.fn<ConnectionHandle['start']>(() => ({ stop }))
   const call = vi.fn<ConnectionHandle['rpc']['call']>()
@@ -570,7 +570,7 @@ async function eventBench(
   readonly ctx: Context
   readonly client: Fiber
   readonly carrier: RemoteEventCarrier
-  readonly generation: GenerationHarness
+  readonly generation: GenerationKomova
   readonly run: GenerationRun
   readonly call: ConnectionHandle['rpc']['call']
 }> {
@@ -612,7 +612,7 @@ describe('Client Remote transport readiness', () => {
   it('reports Host facts as plain reads and keeps them through Connection withdrawal', async () => {
     const ctx = new Context()
     await ctx.plugin(TypertRegistry)
-    const generation = new GenerationHarness()
+    const generation = new GenerationKomova()
     const live: { snapshot: ConnectionGeneration | undefined } = { snapshot: undefined }
     const handle: ConnectionHandle = {
       interactions: 'answer',
@@ -649,7 +649,7 @@ describe('Client Remote transport readiness', () => {
   })
 
   it('forwards each connection retry to the browser WebSocket owner', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       const { client, start } = await benchFiber(
         vi.fn<ConnectionHandle['rpc']['call']>(),
@@ -666,9 +666,9 @@ describe('Client Remote transport readiness', () => {
   })
 
   it.each([false, true])('replaces a stalled carrier and restores events (socket opened: %s)', async (autoOpen) => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       vi.useFakeTimers()
-      Object.assign(globalThis.location, { hostname: 'harness.example', search: '' })
+      Object.assign(globalThis.location, { hostname: 'komova.example', search: '' })
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       FakeWebSocket.autoOpen = autoOpen
       const ctx = new Context()
@@ -737,7 +737,7 @@ describe('Client Remote transport readiness', () => {
   })
 
   it('starts a fresh WebSocket attempt when Loader settles after the eager attempt failed', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       const readiness = deferredReadiness()
       const { client, start } = await loaderReadinessBench(readiness.promise, 'web')
@@ -2077,7 +2077,7 @@ describe('Client Typert API', () => {
   })
 
   it('opens the forwarded-event stream on the browser Remote mux', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const call = vi.fn<ConnectionHandle['rpc']['call']>()
         .mockResolvedValue({ ok: true, value: undefined })
       const { ctx, client, generation } = await benchFiber(call, 'web')
@@ -2147,13 +2147,13 @@ describe('Client Typert API', () => {
 
   it('publishes injected Host facts after Remote events report ready', async () => {
     const locationDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'location')
-    const transportDescriptor = Object.getOwnPropertyDescriptor(globalThis, '__DSH_TRANSPORT__')
+    const transportDescriptor = Object.getOwnPropertyDescriptor(globalThis, '__KMV_TRANSPORT__')
     const mock = RemoteMock.create({ host: { home: '/home/mock' } })
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
       value: { hostname: '127.0.0.1', search: '' },
     })
-    Object.defineProperty(globalThis, '__DSH_TRANSPORT__', {
+    Object.defineProperty(globalThis, '__KMV_TRANSPORT__', {
       configurable: true,
       value: { rpc: mock.rpc } satisfies ClientTransportHooks,
     })
@@ -2172,8 +2172,8 @@ describe('Client Typert API', () => {
       await ctx.fiber.dispose()
       if (locationDescriptor === undefined) Reflect.deleteProperty(globalThis, 'location')
       else Object.defineProperty(globalThis, 'location', locationDescriptor)
-      if (transportDescriptor === undefined) Reflect.deleteProperty(globalThis, '__DSH_TRANSPORT__')
-      else Object.defineProperty(globalThis, '__DSH_TRANSPORT__', transportDescriptor)
+      if (transportDescriptor === undefined) Reflect.deleteProperty(globalThis, '__KMV_TRANSPORT__')
+      else Object.defineProperty(globalThis, '__KMV_TRANSPORT__', transportDescriptor)
     }
   })
 
@@ -2379,7 +2379,7 @@ describe('Client Typert API', () => {
   it('normalizes worker-local structural stream failures without sharing class identity', async () => {
     const cases = [{
       failure: Object.assign(new Error('fixture Host rejected the stream'), {
-        dshRemoteStreamFailure: {
+        kmvRemoteStreamFailure: {
           kind: 'remote' as const,
           code: 'fixture/rejected',
           details: { retry: false },
@@ -2395,7 +2395,7 @@ describe('Client Typert API', () => {
       },
     }, {
       failure: Object.assign(new Error('worker carrier stopped'), {
-        dshRemoteStreamFailure: { kind: 'carrier' as const },
+        kmvRemoteStreamFailure: { kind: 'carrier' as const },
       }),
       assert: (error: unknown) => {
         expect(error).toBeInstanceOf(RemoteStreamCarrierError)
@@ -2433,7 +2433,7 @@ describe('Client Typert API', () => {
     ;(globalThis as WebSocketGlobal).WebSocket = FakeWebSocket as unknown as typeof WebSocket
     Object.defineProperty(globalThis, 'document', {
       configurable: true,
-      value: { baseURI: 'https://harness.example/' },
+      value: { baseURI: 'https://komova.example/' },
     })
     FakeWebSocket.sockets.length = 0
     const call = vi.fn<ConnectionHandle['rpc']['call']>()
@@ -2445,7 +2445,7 @@ describe('Client Typert API', () => {
       const firstItem = first.next()
       await vi.waitFor(() => { expect(FakeWebSocket.sockets[0]?.sent).toHaveLength(1) })
       const socket = FakeWebSocket.sockets[0]!
-      expect(socket.url).toBe('wss://harness.example/api/remote.mux')
+      expect(socket.url).toBe('wss://komova.example/api/remote.mux')
       const opened = JSON.parse(socket.sent[0]!) as { streamId: string }
       expect(opened).toMatchObject({
         type: 'open',
@@ -2546,7 +2546,7 @@ describe('Client Typert API', () => {
   })
 
   it('sends handle uplink items as wire frames, queued until the open frame, and half-closes on end', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2585,7 +2585,7 @@ describe('Client Typert API', () => {
   })
 
   it('terminates the handle uplink when the downlink ends first', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2608,7 +2608,7 @@ describe('Client Typert API', () => {
   })
 
   it('sends cancel and ends the downlink quietly when the handle is disposed', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2642,7 +2642,7 @@ describe('Client Typert API', () => {
   })
 
   it('sends cancel on dispose while nobody reads, and drops what was buffered', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2669,7 +2669,7 @@ describe('Client Typert API', () => {
   })
 
   it('ends the uplink the moment a terminal frame arrives, before the consumer reads it', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2691,7 +2691,7 @@ describe('Client Typert API', () => {
   })
 
   it('ignores server frames for a stream it no longer tracks', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2748,7 +2748,7 @@ describe('Client Typert API', () => {
   })
 
   it('sends a top-level undefined item as an item frame without value', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2770,7 +2770,7 @@ describe('Client Typert API', () => {
   })
 
   it('disposes on an iterator return that precedes the first read', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2843,7 +2843,7 @@ describe('Client Typert API', () => {
   })
 
   it('sends cancel and fails the downlink when the caller signal aborts', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = await bench(vi.fn<ConnectionHandle['rpc']['call']>(), 'web')
       const dispose = await ctx.remote.$mount({ package: '@fixture/attach', descriptors: [attachDescriptor()] })
       try {
@@ -2868,9 +2868,9 @@ describe('Client Typert API', () => {
 
 describe('Remote stream client carrier lifecycle', () => {
   it('reopens answering streams only after the replacement generation is ready', async () => {
-    await withFakeWebSocket('https://harness.example/', async () => {
+    await withFakeWebSocket('https://komova.example/', async () => {
       const ctx = new Context()
-      installConnection(ctx, { interactions: 'answer', location: { hostname: 'harness.example' } })
+      installConnection(ctx, { interactions: 'answer', location: { hostname: 'komova.example' } })
       const connection = ctx.get('connection') as ConnectionHandle
       const mux = new RemoteStreamMuxClient(undefined, true, () => connection.generation.getSnapshot())
       const cleanup = Promise.withResolvers<undefined>()
@@ -2957,7 +2957,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('does not pull another uplink item when sending ends the stream', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const client = new RemoteStreamMuxClient()
       client.start()
       const socket = FakeWebSocket.sockets[0]!
@@ -2984,7 +2984,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('releases sent uplink read results while the stream stays open', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       class ReadResult implements IteratorYieldResult<string> {
         readonly done = false
         readonly value = 'item'
@@ -3032,8 +3032,8 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('connects to the shell-owned Host while the document uses a local asset origin', async () => {
-    await withFakeWebSocket('dsh-app://app', async () => {
-      vi.stubGlobal('__DSH_TRANSPORT__', { streamBaseUrl: 'http://127.0.0.1:43210' })
+    await withFakeWebSocket('kmv-app://app', async () => {
+      vi.stubGlobal('__KMV_TRANSPORT__', { streamBaseUrl: 'http://127.0.0.1:43210' })
       const client = new RemoteStreamMuxClient()
       try {
         client.start()
@@ -3046,7 +3046,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('fails the downlink and cancels when an uplink iterable throws, and swallows a rejecting uplink return()', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const client = new RemoteStreamMuxClient()
       client.start()
       const socket = FakeWebSocket.sockets[0]!
@@ -3087,7 +3087,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('connects without a logical stream, waits for owner-driven retries, and stops permanently', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       const client = new RemoteStreamMuxClient()
       client.start()
@@ -3135,7 +3135,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('rejects a stream waiting on an established socket when its close completes', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       FakeWebSocket.dispatchClose = false
       const client = new RemoteStreamMuxClient()
@@ -3162,7 +3162,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('mints a new wire stream id when the same endpoint opens on a replacement socket', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const client = new RemoteStreamMuxClient()
       client.start()
       const first = client.open('feed/follow', { label: 'same' }, new AbortController().signal)
@@ -3190,7 +3190,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('replaces an in-flight candidate and an open socket on reconnect', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       const client = new RemoteStreamMuxClient()
       client.start()
@@ -3223,7 +3223,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('coalesces repeated candidate replacements and drops one queued after close', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       FakeWebSocket.autoOpen = false
       const client = new RemoteStreamMuxClient()
       client.start()
@@ -3242,7 +3242,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('shares an in-flight connection and resolves the mux route against the document base', async () => {
-    await withFakeWebSocket('https://harness.example/mounted/app/', async () => {
+    await withFakeWebSocket('https://komova.example/mounted/app/', async () => {
       FakeWebSocket.autoOpen = false
       const client = new RemoteStreamMuxClient()
       client.start()
@@ -3254,7 +3254,7 @@ describe('Remote stream client carrier lifecycle', () => {
       const secondPending = second.next()
       expect(FakeWebSocket.sockets).toHaveLength(1)
       const socket = FakeWebSocket.sockets[0]!
-      expect(socket.url).toBe('wss://harness.example/mounted/app/api/remote.mux')
+      expect(socket.url).toBe('wss://komova.example/mounted/app/api/remote.mux')
 
       socket.open()
       await vi.waitFor(() => { expect(socket.sent).toHaveLength(2) })
@@ -3268,7 +3268,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('rejects an answering stream when its initial socket never opens', async () => {
-    await withFakeWebSocket('http://harness.example/', async () => {
+    await withFakeWebSocket('http://komova.example/', async () => {
       FakeWebSocket.autoOpen = false
       const client = new RemoteStreamMuxClient(undefined, true)
       client.start()
@@ -3283,7 +3283,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('fails waiters with one socket attempt and lets the owner start the next attempt', async () => {
-    await withFakeWebSocket('http://harness.example/', async () => {
+    await withFakeWebSocket('http://komova.example/', async () => {
       FakeWebSocket.autoOpen = false
       const closedClient = new RemoteStreamMuxClient()
       closedClient.start()
@@ -3318,12 +3318,12 @@ describe('Remote stream client carrier lifecycle', () => {
       abort.abort('cancelled while connecting')
       await expect(aborted).rejects.toBe('cancelled while connecting')
       await abortedClient.close()
-      expect(FakeWebSocket.sockets[3]?.url).toBe('ws://harness.example/api/remote.mux')
+      expect(FakeWebSocket.sockets[3]?.url).toBe('ws://komova.example/api/remote.mux')
     })
   })
 
   it('fails active streams on an invalid frame and ignores later frames', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const client = new RemoteStreamMuxClient()
       client.start()
       const stream = client.open('feed/follow', {}, new AbortController().signal)[Symbol.asyncIterator]()
@@ -3345,7 +3345,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('completes a stream and drops a frame racing with cancellation', async () => {
-    await withFakeWebSocket('https://harness.example', async () => {
+    await withFakeWebSocket('https://komova.example', async () => {
       const client = new RemoteStreamMuxClient()
       client.start()
       const completed = client.open('feed/follow', {}, new AbortController().signal)
@@ -3370,7 +3370,7 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('contains non-Error cancellation reasons and late socket close events', async () => {
-    await withFakeWebSocket('http://harness.example', async () => {
+    await withFakeWebSocket('http://komova.example', async () => {
       const cancelledClient = new RemoteStreamMuxClient()
       cancelledClient.start()
       const abort = new AbortController()

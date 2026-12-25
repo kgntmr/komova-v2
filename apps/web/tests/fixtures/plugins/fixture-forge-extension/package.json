@@ -8,14 +8,14 @@
     ".": "./index.js",
     "./client": "./client.js"
   },
-  "dsh": {
+  "kmv": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-experimental-client-ui-forge"
+        "@komova/kmv-experimental-client-ui-forge"
       ]
     }
   }

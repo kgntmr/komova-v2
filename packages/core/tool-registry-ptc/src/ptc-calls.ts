@@ -1,10 +1,10 @@
 /** Cancellation and settlement of complete PTC calls, including nested tools. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { errorMessage } from '@deepseek-ai/dsh-error'
+import type { Context } from '@komova/cordis'
+import type { SessionId } from '@komova/kmv-session'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import type {} from '@komova/kmv-sandbox-policy'
+import type {} from '@komova/kmv-working-directory'
+import { errorMessage } from '@komova/kmv-error'
 import { CodeRunFailedError } from './errors.ts'
 
 /** A committed workspace switch interrupts program preparation or execution. */

@@ -1,18 +1,18 @@
 /** Headless exit status after parent summaries fail outside a durable terminal. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentDefaultModelConfig from '@deepseek-ai/dsh-agent-default-model'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import AgentDefaultModelConfig from '@komova/kmv-agent-default-model'
+import AgentLoop from '@komova/kmv-agent-loop'
+import { mountAgentLoopTestDependencies } from '@komova/kmv-agent-loop-testkit'
+import { createUserMessage, LlmAdapter } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import type { SessionId, SessionEvent } from '@komova/kmv-session'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { apply } from '../src/index.ts'
 import { internals } from '../src/runner-internals.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const originalInternals = { ...internals }
 let ctx: Context | undefined
@@ -38,7 +38,7 @@ class StalledAdapter extends LlmAdapter {
   }
 }
 
-async function harness(adapter: LlmAdapter = new MockAdapter([
+async function komova(adapter: LlmAdapter = new MockAdapter([
   textResponse('waiting'), textResponse('summary'), textResponse('recovered'),
 ])) {
   const context = new Context()
@@ -69,7 +69,7 @@ function followup(parent: Agent): void {
 describe('headless terminal failures', () => {
   it('reports the cancelled turn when its plugin is disposed during a run', async () => {
     const adapter = new StalledAdapter()
-    const test = await harness(adapter)
+    const test = await komova(adapter)
     // Disposal removes the plugin's own listeners before the cancelled turn closes.
     let result!: ReturnType<typeof test.run>
     const runner = test.ctx.plugin({ name: 'headless-runner', apply: (runnerCtx: Context) => { result = test.run(true, runnerCtx) } })
@@ -90,7 +90,7 @@ describe('headless terminal failures', () => {
     { failedEvent: 'turn/start', json: true },
     { failedEvent: 'turn/end', json: true },
   ] as const)('fails after a later $failedEvent cannot commit (json=$json)', async ({ failedEvent, json }) => {
-    const test = await harness()
+    const test = await komova()
     const failures: unknown[] = []
     test.ctx.on('agent/error', ({ error }) => { failures.push(error) })
     const waitForTreeWork = vi.fn().mockImplementationOnce((parent: Agent) => {
@@ -107,7 +107,7 @@ describe('headless terminal failures', () => {
     const result = await test.run(json)
     expect(failures).toHaveLength(1)
     expect(result.code).toBe(1)
-    expect(result.err).toBe(`dsh: summary ${failedEvent} unavailable\n`)
+    expect(result.err).toBe(`kmv: summary ${failedEvent} unavailable\n`)
     if (json) {
       const events = result.out.trim().split('\n').map(line => JSON.parse(line) as { type: string; message?: string })
       expect(events.at(-1)).toEqual({ type: 'error', message: `summary ${failedEvent} unavailable` })
@@ -118,7 +118,7 @@ describe('headless terminal failures', () => {
   })
 
   it.each([false, true])('uses the durable outcome after a summary hook fails (recover=%s)', async (recover) => {
-    const test = await harness()
+    const test = await komova()
     const waitForTreeWork = vi.fn().mockImplementationOnce((parent: Agent) => {
       const stop = test.ctx.on('agent/pre-step', () => {
         stop()
@@ -137,7 +137,7 @@ describe('headless terminal failures', () => {
     // result is lost to the hook failure and the last answer is the final one.
     await expect(test.run()).resolves.toEqual(recover
       ? { code: 0, out: 'recovered\n', err: '' }
-      : { code: 1, out: 'waiting\n', err: 'dsh: UNKNOWN: summary hook failed\n' })
+      : { code: 1, out: 'waiting\n', err: 'kmv: UNKNOWN: summary hook failed\n' })
     const [agent] = test.ctx.agents.list()
     const admitted = (agent?.session.snapshotEvents() ?? [])
       .flatMap(event => event.type === 'user/message' && event.data.source.kind === 'user' ? [event.data.content] : [])
@@ -146,7 +146,7 @@ describe('headless terminal failures', () => {
   })
 
   it.each(['turn/start', 'turn/end'] as const)('accepts a recovered summary after a missing %s', async (failedEvent) => {
-    const test = await harness()
+    const test = await komova()
     const waitForTreeWork = vi.fn().mockImplementationOnce((parent: Agent) => {
       const append = parent.session.append.bind(parent.session)
       let failed = false
@@ -173,7 +173,7 @@ describe('headless terminal failures', () => {
   })
 
   it('ignores a different Agent failure during root completion', async () => {
-    const test = await harness()
+    const test = await komova()
     const { agent: other } = await test.ctx.agents.create({
       sessionId: brandString<SessionId>('other'), agentOptions: { provider: 'mock', model: 'mock' },
     })

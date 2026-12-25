@@ -1,20 +1,20 @@
 /**
- * Browser-safe `dsh-session:` URI and `@[label](uri)` mention encoding shared by the Host resolver and web clients.
+ * Browser-safe `kmv-session:` URI and `@[label](uri)` mention encoding shared by the Host resolver and web clients.
  *
- * @module @deepseek-ai/dsh-session-reference/grammar
+ * @module @komova/kmv-session-reference/grammar
  */
 
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { bytesToBase64 } from '@deepseek-ai/dsh-util-crypto'
+import type { SessionId } from '@komova/kmv-session/types'
+import { bytesToBase64 } from '@komova/kmv-util-crypto'
 import type { SessionReferenceInput } from './types.ts'
 
-/** URI scheme reserved for DeepSeek Harness session snapshots. */
-export const SESSION_REFERENCE_SCHEME = 'dsh-session:'
+/** URI scheme reserved for Komova session snapshots. */
+export const SESSION_REFERENCE_SCHEME = 'kmv-session:'
 
 /**
  * Encode any JavaScript session-id string as a canonical lossless URI.
  * @param sessionId - opaque session id to serialize.
- * @returns canonical `dsh-session:` URI.
+ * @returns canonical `kmv-session:` URI.
  */
 export function encodeSessionReferenceUri(sessionId: SessionId): string {
   const payload = bytesToBase64(new TextEncoder().encode(JSON.stringify(sessionId)))

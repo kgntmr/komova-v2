@@ -3,16 +3,16 @@
  * events in immutable generation files under one directory per session and serves the handle-based
  * `SessionPersistence` API: `create`/`open` return per-session handles, and
  * every read validates the same fail-closed storage contract.
- * @module @deepseek-ai/dsh-session-persistence-jsonl
+ * @module @komova/kmv-session-persistence-jsonl
  */
 
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, type Fiber } from '@komova/cordis'
+import z from '@komova/schemastery'
 import {
   createSessionFormatCatalogWithChildren,
   SessionFormatUnsupportedMigrationError,
   sessionFormatCatalog,
-} from '@deepseek-ai/dsh-session-format-catalog'
+} from '@komova/kmv-session-format-catalog'
 import { readdirSync, type Dirent } from 'node:fs'
 import { open, mkdir, readdir, realpath, link, rm, stat, truncate } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -34,14 +34,14 @@ import {
   type SessionPersistenceRevision as PersistenceRevision,
   type SessionDeletionReservation, type SessionPersistenceCapabilities,
   type SessionPersistenceReserveDeletionOptions,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@komova/kmv-session-persistence'
 import { JsonlBackendTracker, JsonlSessionHandle, type StorageHandleState } from './storage.ts'
 import { SessionWriteLease } from './lease.ts'
 import { isDeletionResidue, JsonlSessionDeletionReservation, type JsonlDeletionOwner } from './deletion.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId, SessionHeader, SessionOrigin, SessionLogOffset as SessionLogOffsetType } from '@deepseek-ai/dsh-session'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-llm'
+import { SESSION_FORMAT_VERSION, SessionLogOffset } from '@komova/kmv-session'
+import type { SessionEvent, SessionId, SessionHeader, SessionOrigin, SessionLogOffset as SessionLogOffsetType } from '@komova/kmv-session'
 import {
   assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, generationLogPath, logPath, logSuffix,
   parseGenerationLogFilename, projectDir, scanLog, sessionDir, SessionLogScanner, toHeaderLine,
@@ -479,7 +479,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * @param options - optional cancellation, inherited prefix length, and fork source.
    * @returns the owned write handle.
    * @throws {SessionPersistenceNotFoundError} when the fork parent does not exist.
-   * @throws {HarnessError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events,
+   * @throws {KomovaError} with `SESSION_FORK_PREFIX_NOT_PERSISTED` when the parent stores fewer than `endSeq` events,
    *   and with `SESSION_FORK_INHERITED_COUNT_MISMATCH`, before the parent is read, when a seeded header's
    *   inherited count differs from `endSeq`.
    */
@@ -492,7 +492,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     toHeaderLine(snapshot, options?.inheritedEventCount)
     if (source !== undefined) {
       const mismatch = checkForkSource(snapshot.id, snapshot, options?.inheritedEventCount, source)
-      if (mismatch !== undefined) throw new HarnessError(mismatch, SESSION_FORK_INHERITED_COUNT_MISMATCH)
+      if (mismatch !== undefined) throw new KomovaError(mismatch, SESSION_FORK_INHERITED_COUNT_MISMATCH)
     }
     const inheritedEventCount = SessionLogOffset(options?.inheritedEventCount ?? 0)
     await this.ensureRootEncoding()
@@ -541,7 +541,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     signal?.throwIfAborted()
     const stored = (await this.requireStoredLog(parentId, signal)).events
     if (endSeq > stored.length) {
-      throw new HarnessError(`Parent Session "${parentId}" is not persisted through ${endSeq} events`, 'SESSION_FORK_PREFIX_NOT_PERSISTED')
+      throw new KomovaError(`Parent Session "${parentId}" is not persisted through ${endSeq} events`, 'SESSION_FORK_PREFIX_NOT_PERSISTED')
     }
     return stored.slice(0, endSeq)
   }

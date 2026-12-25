@@ -2,16 +2,16 @@
  * Backend-shared storage validation: the version gate, the fail-closed event
  * vocabulary, append-batch materialization, and contiguity — one place so
  * every backend refuses the same inputs identically.
- * @module @deepseek-ai/dsh-session-persistence/storage-contract
+ * @module @komova/kmv-session-persistence/storage-contract
  */
 
 import {
   adoptSessionEvent,
   KNOWN_SESSION_EVENT_TYPES,
   SESSION_FORMAT_VERSION,
-} from '@deepseek-ai/dsh-session'
-import { snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+} from '@komova/kmv-session'
+import { snapshotJsonValue } from '@komova/kmv-util-values'
+import type { SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
 import {
   SessionFormatUnsupportedError,
   SessionPersistenceCorruptionError,
@@ -74,7 +74,7 @@ export function validateStoredEvents(
   for (const event of events) {
     if (!KNOWN_SESSION_EVENT_TYPES.has(event.type) && event.ignorable !== true) {
       throw unsupported(
-        `session "${meta.id}" contains event type "${event.type}" (seq ${event.seq}) unknown to this harness and not marked ignorable; refusing to interpret the log — it was likely written by a newer harness`,
+        `session "${meta.id}" contains event type "${event.type}" (seq ${event.seq}) unknown to this Komova instance and not marked ignorable; refusing to interpret the log — it was likely written by a newer version of Komova`,
         location,
       )
     }
@@ -85,7 +85,7 @@ export function validateStoredEvents(
       if (typeof data === 'object' && data !== null
         && (data as Record<string, unknown>)['reason'] === 'fallback') {
         throw unsupported(
-          `session "${meta.id}" contains a request/header event (seq ${event.seq}) with the unsupported legacy reason "fallback"; refusing to interpret the log — it was written by a retired pre-release harness`,
+          `session "${meta.id}" contains a request/header event (seq ${event.seq}) with the unsupported legacy reason "fallback"; refusing to interpret the log — it was written by a retired pre-release komova`,
           location,
         )
       }
@@ -110,7 +110,7 @@ export const SESSION_FORK_INHERITED_COUNT_MISMATCH = 'SESSION_FORK_INHERITED_COU
  * Check a fork source against the prefix it shares: a seeded child inherits
  * exactly the parent's first `endSeq` events, and the child's own events
  * continue from that seq. The backend raises the returned mismatch as a
- * `HarnessError` with code {@link SESSION_FORK_INHERITED_COUNT_MISMATCH}
+ * `KomovaError` with code {@link SESSION_FORK_INHERITED_COUNT_MISMATCH}
  * before it reads the parent.
  * @param id - the child Session the creation names.
  * @param header - the child header.

@@ -24,10 +24,10 @@
   min-width: 0;
   padding: 12px;
   overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
-  border: 1.5px dashed var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-lg);
-  background: color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+  color: var(--kmw-alias-label-tertiary);
+  border: 1.5px dashed var(--kmw-alias-border-l2);
+  border-radius: var(--kmw-radius-lg);
+  background: color-mix(in srgb, var(--kmw-alias-bg-base) 72%, transparent);
   backdrop-filter: blur(6px);
   transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
   animation: zoneIn 140ms ease-out;
@@ -38,11 +38,11 @@
 }
 
 .zone[data-active] .card {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   background:
-    linear-gradient(color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color) 8%, transparent)),
-    color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
-  border-color: var(--dsw-alias-brand-primary-new-colorprimary-new-color);
+    linear-gradient(color-mix(in srgb, var(--kmw-alias-brand-primary-new-colorprimary-new-color) 8%, transparent)),
+    color-mix(in srgb, var(--kmw-alias-bg-base) 72%, transparent);
+  border-color: var(--kmw-alias-brand-primary-new-colorprimary-new-color);
 }
 
 .card svg {
@@ -54,7 +54,7 @@
 .label {
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   font-weight: 500;
   line-height: 1.4;
   text-overflow: ellipsis;

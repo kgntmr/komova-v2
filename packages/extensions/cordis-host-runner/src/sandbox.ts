@@ -2,7 +2,7 @@
  * Evaluates trusted Host plugins in fresh VM contexts. API traps guide cooperative code toward managed
  * services. Host-realm helpers make this unsuitable for isolating untrusted code.
  * @see [Trust stance](../README.md#trust-stance)
- * @module @deepseek-ai/dsh-cordis-host-runner/sandbox
+ * @module @komova/kmv-cordis-host-runner/sandbox
  */
 
 import { createContext, runInContext, Script } from 'node:vm'
@@ -86,17 +86,17 @@ function nodeApiTraps(): Record<string, () => never> {
 
 /**
  * Build the vm context one host half evaluates in: the tagged console, the
- * `harness` registration helpers, the encoding primitives, the Node-API traps,
+ * `komova` registration helpers, the encoding primitives, the Node-API traps,
  * and the dual-realm `instanceof` patch, already `createContext`-ed.
  * @param id - the package id (`dyn-<n>`), used as the console tag and filename stem.
- * @param harnessExtras - per-package `harness` verbs beyond the registration pair (`handle`).
+ * @param komovaExtras - per-package `komova` verbs beyond the registration pair (`handle`).
  * @returns the contextified sandbox object to pass to {@link evaluateHostCode}.
  */
-export function createSandbox(id: string, harnessExtras: Record<string, unknown> = {}): object {
+export function createSandbox(id: string, komovaExtras: Record<string, unknown> = {}): object {
   const sandbox = {
     ...nodeApiTraps(),
     console: taggedConsole(id),
-    harness: { defineTool: sandboxDefineTool, registerTool: sandboxRegisterTool, ...harnessExtras },
+    komova: { defineTool: sandboxDefineTool, registerTool: sandboxRegisterTool, ...komovaExtras },
     // Web APIs absent from fresh vm contexts — made available so the model
     // can encode/decode base64 without Buffer (which is also absent). Host
     // closures over Buffer, never Buffer itself.

@@ -1,14 +1,14 @@
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService, restoreCheckpoint, type CheckpointRows,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { SESSION_FORMAT_VERSION, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
+} from '@komova/kmv-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { SESSION_FORMAT_VERSION, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SessionStore, { appendPluginRecord } from '@komova/kmv-session-store'
 import { WorktreeError } from '../src/index.ts'
 import type { SessionWorktree, SessionWorktreeRecord } from '../src/index.ts'
 import { CREATED_RECORD } from '../src/projection.ts'
@@ -16,7 +16,7 @@ import {
   changesSessionWorktree, CreationFailure, messageOf, occupiedWorktree, REQUEST_RECORD, sessionWorktreeProjection, within,
 } from '../src/session-worktree.ts'
 import type { SessionWorktreeProjectionState } from '../src/session-worktree.ts'
-import { EARLIER_REQUEST_RECORD, OTHER_RECORD, startStep, startTurn } from './session-harness.ts'
+import { EARLIER_REQUEST_RECORD, OTHER_RECORD, startStep, startTurn } from './session-komova.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -25,7 +25,7 @@ afterEach(async () => {
 })
 
 const WORKTREE: SessionWorktree = {
-  path: '/work/repo/.agents/worktrees/dsh/0a1b2c3d', branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
+  path: '/work/repo/.agents/worktrees/kmv/0a1b2c3d', branch: 'kmv/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: '/work/repo',
 }
 
 /** The payload the worktree service records for the creation of {@link WORKTREE}. */
@@ -87,7 +87,7 @@ describe('sessionWorktree projection', () => {
     appendPluginRecord(session, CREATED_RECORD, created)
     expect(state().created).toEqual({ ...created, from: 'main' })
     const settled = state()
-    appendPluginRecord(session, CREATED_RECORD, { ...created, branch: 'dsh/ffffffff' })
+    appendPluginRecord(session, CREATED_RECORD, { ...created, branch: 'kmv/ffffffff' })
     expect(state()).toBe(settled)
   })
 
@@ -209,7 +209,7 @@ describe('sessionWorktree projection', () => {
 
     appendPluginRecord(session, REQUEST_RECORD, { action: 'created', worktree: { ...WORKTREE, from: 'main' } })
     const created = state()
-    appendPluginRecord(session, REQUEST_RECORD, { action: 'created', worktree: { ...WORKTREE, branch: 'dsh/ffffffff' } })
+    appendPluginRecord(session, REQUEST_RECORD, { action: 'created', worktree: { ...WORKTREE, branch: 'kmv/ffffffff' } })
     appendPluginRecord(session, REQUEST_RECORD, { action: 'request', from: null })
     appendPluginRecord(session, REQUEST_RECORD, { action: 'cancel' })
 
@@ -396,10 +396,10 @@ describe('CreationFailure', () => {
   })
 
   it('reports any other failure as a failed command', () => {
-    expect(new CreationFailure('dsh-0a1b2c3d', 'checkout', 'confinement denied', 'confinement denied')).toMatchObject({
+    expect(new CreationFailure('kmv-0a1b2c3d', 'checkout', 'confinement denied', 'confinement denied')).toMatchObject({
       code: 'WORKTREE_COMMAND_FAILED', exists: false, phase: 'checkout', cause: 'confinement denied',
     })
-    expect(new CreationFailure('dsh-0a1b2c3d', 'fetch', 'timed out', new WorktreeError('timed out', 'WORKTREE_TIMEOUT')))
+    expect(new CreationFailure('kmv-0a1b2c3d', 'fetch', 'timed out', new WorktreeError('timed out', 'WORKTREE_TIMEOUT')))
       .toMatchObject({ code: 'WORKTREE_TIMEOUT', exists: false })
   })
 })

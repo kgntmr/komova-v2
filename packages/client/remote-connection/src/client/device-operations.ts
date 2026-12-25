@@ -1,9 +1,9 @@
 /** Immediate sign-out requests and their notices in the browser shell. */
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { RemoteResult, TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-device-hub/remote'
-import type { DeviceId, DeviceLogoutResult } from '@deepseek-ai/dsh-device-hub/types'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { createSnapshotStore, type ObservableSnapshot } from '@komova/kmv-client-store'
+import type { RemoteResult, TypertClientRemote } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-device-hub/remote'
+import type { DeviceId, DeviceLogoutResult } from '@komova/kmv-device-hub/types'
+import { assertNever } from '@komova/kmv-util-values'
 
 type Outcome = Extract<DeviceLogoutResult, { status: 'rejected' }>['reason']
   | 'completed' | 'partial' | 'failed' | 'unknown' | 'current-device' | 'device-required'

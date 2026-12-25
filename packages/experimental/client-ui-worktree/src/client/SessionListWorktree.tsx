@@ -5,12 +5,12 @@
  */
 
 import type { ReactNode } from 'react'
-import { IconGitBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { IconGitBranchOutlineRegular } from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 // Type-only: pulls the ui-workspace SlotMap merge (the Session row seats).
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
 // Type-only: pulls the `sessionWorktree` value into the Session list's summary values.
-import type {} from '@deepseek-ai/dsh-experimental-worktree/types'
+import type {} from '@komova/kmv-experimental-worktree/types'
 import { branchLabel } from './branch-name.ts'
 import type { NS } from './locales.ts'
 import css from './SessionListWorktree.module.css'

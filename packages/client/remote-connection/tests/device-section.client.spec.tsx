@@ -2,13 +2,13 @@
 /** Device identity, availability and sign-out confirmation in Remote connection settings. */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { ResourceSnapshot } from '@deepseek-ai/dsh-client-resources/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
-import type { DeviceId, DeviceInfo, DeviceList, DevicePresenceId } from '@deepseek-ai/dsh-device-hub/types'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import type { ResourceSnapshot } from '@komova/kmv-client-resources/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { bindSnapshotSelector } from '@komova/kmv-client-test-runtime'
+import type { DeviceId, DeviceInfo, DeviceList, DevicePresenceId } from '@komova/kmv-device-hub/types'
 import { DeviceSection } from '../src/client/DeviceSection.tsx'
 import { deviceLocales } from '../src/client/device-locales.ts'
 import type { DeviceOperationsFace } from '../src/client/device-operations.ts'
@@ -19,7 +19,7 @@ const macId = brandString<DeviceId>('mac')
 const phoneId = brandString<DeviceId>('phone')
 const phone: DeviceInfo = {
   id: phoneId, model: 'Pixel 8', kind: 'phone', platform: 'android', platformVersion: '15', browser: { name: 'Chrome', version: '130' },
-  lastLoginAt: 1701000000000, states: [{ source: 'dsh/gateway', status: 'disconnected' }], secure: true,
+  lastLoginAt: 1701000000000, states: [{ source: 'kmv/gateway', status: 'disconnected' }], secure: true,
 }
 const list: DeviceList = {
   currentDeviceId: macId, hostId: brandString<DeviceId>('host'), pollIntervalMs: 100,
@@ -27,7 +27,7 @@ const list: DeviceList = {
     { id: brandString<DeviceId>('legacy'), kind: 'plugin-device', secure: false, states: [] },
     phone,
     { id: macId, kind: 'browser', platform: 'macos', browser: { name: 'Safari', version: '26' },
-      states: [{ source: 'dsh/gateway', status: 'live' }], secure: true, lastLoginAt: 0 },
+      states: [{ source: 'kmv/gateway', status: 'live' }], secure: true, lastLoginAt: 0 },
   ],
 }
 type LogoutState = ReturnType<DeviceOperationsFace['hooks']['deviceLogout']['getSnapshot']>
@@ -75,8 +75,8 @@ it('pins the calling device and lists other devices by most recent sign-in', () 
   expect(rows[0]!.querySelector('time')?.dateTime).toBe(new Date(phone.lastLoginAt!).toISOString())
   expect(within(rows[2]!).getByText('Connection unknown')).toBeTruthy()
   expect(within(rows[2]!).queryByText('Last sign-in')).toBeNull()
-  act(() => { locale.setLocale('zh') })
-  expect(screen.getByRole('listitem', { name: 'macOS 上的 Safari' })).toBeTruthy()
+  act(() => { locale.setLocale('en') })
+  expect(screen.getByRole('listitem', { name: 'Safari on macOS' })).toBeTruthy()
 })
 
 it('shows a loading indicator, retries failed reads and omits an empty directory', () => {
@@ -89,7 +89,7 @@ it('shows a loading indicator, retries failed reads and omits an empty directory
     expect(screen.queryByRole('list')).toBeNull()
   }
   fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
-  expect(read).toHaveBeenLastCalledWith('dsh-resource://device-hub/devices?retry=1')
+  expect(read).toHaveBeenLastCalledWith('kmv-resource://device-hub/devices?retry=1')
   setFrame('live', list)
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sign out on Pixel 8' }))
   setFrame('failed')
@@ -167,30 +167,30 @@ it.each([
 
 it('shows a pairing applicant without a sign-out action until its login is admitted', () => {
   const { locale, setFrame, logoutDevice } = setup()
-  act(() => { locale.setLocale('zh') })
+  act(() => { locale.setLocale('en') })
   const row = within(screen.getByRole('listitem', { name: 'Pixel 8' }))
   const setPresence = (states: DeviceInfo['states']) => {
     setFrame('live', { ...list, devices: list.devices.map(device => device.id === phoneId ? { ...device, states } : device) })
   }
   fireEvent.click(row.getByRole('button'))
-  setPresence([{ source: 'dsh/admission', status: 'pending' }])
-  expect(row.getByText('配对中')).toBeTruthy()
+  setPresence([{ source: 'kmv/admission', status: 'pending' }])
+  expect(row.getByText('Pairing')).toBeTruthy()
   expect(row.queryByRole('button')).toBeNull()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(logoutDevice).not.toHaveBeenCalled()
 
-  setPresence([{ source: 'dsh/admission', status: 'preparing' }])
-  expect(row.getByText('等待连接')).toBeTruthy()
-  expect(row.getByRole('button', { name: '退出登录：Pixel 8' })).toBeTruthy()
+  setPresence([{ source: 'kmv/admission', status: 'preparing' }])
+  expect(row.getByText('Waiting for connection')).toBeTruthy()
+  expect(row.getByRole('button', { name: 'Sign out on Pixel 8' })).toBeTruthy()
   const provider = { source: 'observer', status: 'pending', streamId: brandString<DevicePresenceId>('probe') }
-  setPresence([provider, { source: 'dsh/gateway', status: 'live' }])
-  expect(row.getByText('在线')).toBeTruthy()
-  setPresence([{ source: 'dsh/gateway', status: 'disconnected' }])
-  expect(row.getByText('离线')).toBeTruthy()
-  setPresence([{ source: 'dsh/admission', status: 'unknown' }])
-  expect(row.getByText('连接状态未知')).toBeTruthy()
+  setPresence([provider, { source: 'kmv/gateway', status: 'live' }])
+  expect(row.getByText('Online')).toBeTruthy()
+  setPresence([{ source: 'kmv/gateway', status: 'disconnected' }])
+  expect(row.getByText('Offline')).toBeTruthy()
+  setPresence([{ source: 'kmv/admission', status: 'unknown' }])
+  expect(row.getByText('Connection unknown')).toBeTruthy()
   setPresence([provider])
-  expect(row.getByText('连接状态未知')).toBeTruthy()
+  expect(row.getByText('Connection unknown')).toBeTruthy()
 })
 
 it('dismisses an open confirmation when access is withdrawn or the target becomes the calling device', () => {

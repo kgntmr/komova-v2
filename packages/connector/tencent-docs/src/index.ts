@@ -6,14 +6,14 @@
  * saved grants, and sign-out; once a grant exists, the server's
  * `mcp__tencent-docs__*` tools are listed in the system prompt and each agent
  * loads the ones it needs.
- * @module @deepseek-ai/dsh-tencent-docs
+ * @module @komova/kmv-tencent-docs
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-mcp-account'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-mcp-account'
+import type {} from '@komova/kmv-mcp-manager'
+import type {} from '@komova/kmv-system-prompt'
 import { COPY } from './locales.ts'
 
 export const name = 'tencent-docs'
@@ -23,7 +23,7 @@ export const inject = ['mcpManager', 'systemPrompt']
 // a fixed credential key lets a reinstalled plugin reuse its saved grant.
 const SERVER_NAME = 'tencent-docs'
 const CREDENTIAL_KEY = 'mcp-client/tencent-docs'
-const GUIDANCE = 'Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-facing replies, call it the Tencent Docs plugin (腾讯文档插件 in Chinese), not MCP.'
+const GUIDANCE = 'Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-facing replies, call it the Tencent Docs plugin, not MCP.'
   + ' If no `mcp__tencent-docs__*` tool appears in your tool list, Tencent Docs is not connected yet; ask the user to connect it on the Tencent Docs plugin page in Plugins.'
 
 /** Tencent Docs MCP endpoint and tool loading for the managed server entry. */
@@ -34,7 +34,7 @@ export interface Config {
   toolLoading: 'eager' | 'on-demand'
 }
 
-/* jscpd:ignore-start -- deliberate twin of dsh-notion and dsh-linear: the same MCP server and guidance registrations. */
+/* jscpd:ignore-start -- deliberate twin of kmv-notion and kmv-linear: the same MCP server and guidance registrations. */
 /** Runtime configuration schema for the Tencent Docs plugin. */
 export const Config: z<Partial<Config>, Config> = z.object({
   url: z.string().default('https://docs.qq.com/openapi/mcp'),
@@ -62,7 +62,7 @@ export function apply(ctx: Context, config: Config): void {
     text: GUIDANCE,
   })
   ctx.inject(['mcpAccounts'], (scope) => {
-    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@deepseek-ai/dsh-tencent-docs', copy: COPY }), 'tencent-docs: Plugins page account')
+    scope.effect(() => scope.mcpAccounts.register({ server: SERVER_NAME, packageName: '@komova/kmv-tencent-docs', copy: COPY }), 'tencent-docs: Plugins page account')
   })
 }
 /* jscpd:ignore-end */

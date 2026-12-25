@@ -101,8 +101,8 @@ export function SegmentedControl<Value extends string>({
   }
 
   const indicator = {
-    '--dsh-segment-count': String(options.length),
-    '--dsh-segment-index': String(selected),
+    '--kmv-segment-count': String(options.length),
+    '--kmv-segment-index': String(selected),
   } as CSSProperties
 
   return (

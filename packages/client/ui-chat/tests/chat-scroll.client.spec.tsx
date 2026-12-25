@@ -19,7 +19,7 @@ afterEach(async () => {
   }
 })
 
-function ScrollHarness({ input, onMotion }: {
+function ScrollKomova({ input, onMotion }: {
   readonly input: ChatScrollInput
   readonly onMotion: (motion: FlowMotionRows) => void
 }) {
@@ -64,7 +64,7 @@ function mountScroll(deferCompletedTurns = true, initial: Partial<ChatScrollInpu
   }
   vi.stubGlobal('ResizeObserver', Observer)
   const onMotion = (motion: FlowMotionRows): void => { callbacks.motion = motion }
-  const view = render(<ScrollHarness input={input} onMotion={onMotion} />)
+  const view = render(<ScrollKomova input={input} onMotion={onMotion} />)
   const scroller = within(view.container).getByTestId('scrollport')
   const spacer = scroller.querySelector<HTMLElement>('[data-chat-turn-spacer]')
   if (spacer === null) throw new Error('Missing fold spacer')
@@ -86,7 +86,7 @@ function mountScroll(deferCompletedTurns = true, initial: Partial<ChatScrollInpu
     grow: (next: number) => { height = next },
     update: (patch: Partial<ChatScrollInput>) => {
       input = { ...input, ...patch }
-      view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+      view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
     },
     startFold: () => {
       const motion = callbacks.motion
@@ -121,7 +121,7 @@ function mountRows(heights: readonly number[]) {
     transcriptView: 'standard', loadedTurns: [], hasMore: false, loadingOlder: false, historyLoadStatus: 'idle', consumeOlder: vi.fn(() => false),
     loadOlder: vi.fn(), loadThrough: vi.fn(async () => {}), chatScroll: { read: () => null, save: vi.fn() },
   }
-  const view = render(<ScrollHarness input={input} onMotion={(motion) => { callbacks.motion = motion }}
+  const view = render(<ScrollKomova input={input} onMotion={(motion) => { callbacks.motion = motion }}
   />)
   const scroller = within(view.container).getByTestId('scrollport')
   const column = within(view.container).getByTestId('column')
@@ -293,7 +293,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
     loadOlder: vi.fn(), loadThrough: vi.fn(async () => {}), chatScroll: { read: () => null, save: vi.fn() },
   }
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: reduced })))
-  const view = render(<ScrollHarness input={input} onMotion={onMotion} />)
+  const view = render(<ScrollKomova input={input} onMotion={onMotion} />)
   const scroller = within(view.container).getByTestId('scrollport')
   const column = within(view.container).getByTestId('column')
   const spacer = scroller.querySelector<HTMLElement>('[data-chat-turn-spacer]')!
@@ -329,7 +329,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
     getBoundingClientRect: { value: () => ({ top: -top, bottom: contentHeight() - top, height: contentHeight() }) },
   })
   input = { ...input, isOpen: true }
-  view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+  view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
   top = test.top
   scrollTo.mockClear()
   return {
@@ -339,7 +339,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
       row.hidden = false
       if (verbose) {
         input = { ...input, transcriptView: 'verbose' }
-        view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+        view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
       }
     },
     growDuringFold(height: number, newSubmission: boolean) {
@@ -347,7 +347,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
       input = newSubmission
         ? { ...input, submissionId: 'second-distinct-input' }
         : { ...input, order: ['new-stream-content'], running: true }
-      view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+      view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
     },
     cancelReading() {
       fireEvent.wheel(scroller, { deltaY: -20 })
@@ -357,7 +357,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
     },
     updateInput() {
       input = { ...input, submissionId: null, lastKey: 'durable-input', lastIsUser: true }
-      view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+      view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
     },
     bodyTop: () => test.earlier + rowHeight() - top,
     submit() {
@@ -368,7 +368,7 @@ function mountVisibleFold(test: typeof visibleFoldCases[number], reduced: boolea
         motion?.collapse(row, () => { row.hidden = true })
       })
       input = { ...input, submissionId: `visible-fold-input-${submission}` }
-      view.rerender(<ScrollHarness input={input} onMotion={onMotion} />)
+      view.rerender(<ScrollKomova input={input} onMotion={onMotion} />)
     },
   }
 }

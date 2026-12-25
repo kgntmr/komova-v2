@@ -132,8 +132,8 @@ describe('Typert-backed Cordis catalog', () => {
     // plugin provides them, so describing one as a service would answer "add the
     // plugin that provides it" for a key where no such plugin exists.
     expect(byKey.has('headlessIo')).toBe(false)
-    expect(byKey.has('dshHomePath')).toBe(false)
-    expect(byKey.has('dshPath')).toBe(false)
+    expect(byKey.has('kmvHomePath')).toBe(false)
+    expect(byKey.has('kmvPath')).toBe(false)
     expect(byKey.has('launcherEnvironment')).toBe(false)
   })
 })

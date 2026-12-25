@@ -1,17 +1,17 @@
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { Context } from '@deepseek-ai/cordis'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import type { Context } from '@komova/cordis'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment'
+import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
 import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular,
   FileTypeIcon, fileSizeText, IconEditOutlineRegular, InlineEditor, IconQueueOutlineRegular, IconSendOutlineRegular,
   IconTrashOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InboxState } from '@deepseek-ai/dsh-agent/types'
-import type { QueueAction } from '@deepseek-ai/dsh-api-session-controller/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+} from '@komova/kmv-client-ui-primitives/client'
+import type { InboxState } from '@komova/kmv-agent/types'
+import type { QueueAction } from '@komova/kmv-api-session-controller/types'
+import type { MessageId } from '@komova/kmv-llm/types'
 import type { UserTextFacts } from '../index.ts'
 import { NS } from '../locales.ts'
 import css from './QueueDock.module.css'

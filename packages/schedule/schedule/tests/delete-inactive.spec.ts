@@ -1,18 +1,18 @@
 /** Host-wide removal of every ended task shares per-row deletion's durability rules. */
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm/types'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createAfterScheduleRecord, createEveryScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
-import type { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import type { DomainFacility } from '@komova/kmv-storage-domain'
 import { scheduleDomain, scheduleTaskSchema, type ScheduleTask } from '../src/storage.ts'
-import { StorageError } from '@deepseek-ai/dsh-storage'
+import { StorageError } from '@komova/kmv-storage'
 import { MemoryMediaPool } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
-import { agentFor, gatedScheduleBackend, harness } from './harness.ts'
-import { registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { agentFor, gatedScheduleBackend, komova } from './komova.ts'
+import { registerTestAgent } from '@komova/kmv-agent-loop-testkit'
 
-const tests: Awaited<ReturnType<typeof harness>>[] = []
+const tests: Awaited<ReturnType<typeof komova>>[] = []
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-09-16T00:00:00Z'))
@@ -47,10 +47,10 @@ function endedRow(sessionId: SessionId, id: string, title: string): ScheduleTask
 /**
  * Boot a service whose store already holds the given rows.
  * @param rows - task rows present before activation.
- * @returns the started harness with its storage pool.
+ * @returns the started Komova with its storage pool.
  */
 async function seeded(rows: readonly ScheduleTask[]) {
-  const test = await harness({ beforeService: async (_ctx, facility) => {
+  const test = await komova({ beforeService: async (_ctx, facility) => {
     const domain = await facility.open(scheduleDomain)
     for (const row of rows) await domain.table('tasks').put(row.record.id, row)
     await domain.close()
@@ -121,7 +121,7 @@ it('clears a large ended set in one batch and stays idempotent across repeated c
   const endedCount = 5_000
   const activeCount = 5_000
   let facilityRef: DomainFacility | undefined
-  const test = await harness({
+  const test = await komova({
     pool,
     backend,
     beforeService: async (_ctx, facility) => {
@@ -185,7 +185,7 @@ it('reports the batch failure', async () => {
       throw new Error('injected batch failure')
     },
   })
-  const test = await harness({
+  const test = await komova({
     pool,
     backend,
     beforeService: async (_ctx, facility) => {
@@ -222,7 +222,7 @@ it('quarantines the Host domain when the backend reports unknown-state', async (
       throw new StorageError('unknown-state', 'injected unknown-state')
     },
   })
-  const test = await harness({
+  const test = await komova({
     pool,
     backend,
     beforeService: async (_ctx, facility) => {
@@ -260,7 +260,7 @@ it('reports a rejection reason that carries no Error as a labeled Error', async 
       throw undefined
     },
   })
-  const test = await harness({
+  const test = await komova({
     pool,
     backend,
     beforeService: async (_ctx, facility) => {

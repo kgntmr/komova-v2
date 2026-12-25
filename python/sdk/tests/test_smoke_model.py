@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deepseek_harness import RunResult
+from komova import RunResult
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,7 +34,7 @@ def live_result(**overrides: object) -> RunResult:
 
 @pytest.fixture
 def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
-    import deepseek_harness
+    import komova
 
     state = SimpleNamespace(
         prompts=[], session_ids=[], challenges=[], checked_logs=[], closed=False,
@@ -50,12 +50,12 @@ def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         state.challenges.append(value)
         return value
 
-    class ScriptedHarness:
+    class ScriptedKomova:
         def __init__(self, **kwargs: object) -> None:
             state.root = Path(kwargs["cwd"])
             assert "toolChoice" not in kwargs
 
-        def __enter__(self) -> ScriptedHarness:
+        def __enter__(self) -> ScriptedKomova:
             return self
 
         def __exit__(self, *args: object) -> None:
@@ -97,7 +97,7 @@ def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "unit-test-key")
     monkeypatch.setenv("DEEPSEEK_BASE_URL", "https://api.invalid")
-    monkeypatch.setattr(deepseek_harness, "DeepSeekHarness", ScriptedHarness)
+    monkeypatch.setattr(komova, "Komova", ScriptedKomova)
     monkeypatch.setattr(globals_["secrets"], "token_hex", fresh_challenge)
     monkeypatch.setitem(globals_, "assert_zstd_session_log", state.checked_logs.append)
     return state

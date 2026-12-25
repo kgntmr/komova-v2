@@ -5,33 +5,33 @@
 /:
   en: 60db7ae899ed9fd9
   zh: 4fe10fa8823aa6d1
-/deepseek-ai-dsh-webhook-github:
-  en: 5d7866a2fc1af1ce
-  zh: dc9c443910df7b07
-/deepseek-ai-dsh-webhook-github/summary:
-  en: 2db19f03dc3daea7
-  zh: 291598d5f67485b9
-/deepseek-ai-dsh-webhook-github/table-of-contents:
+/komova-kmv-webhook-github:
+  en: 34ba9e72c19a549f
+  zh: bd4ccabef28e489a
+/komova-kmv-webhook-github/summary:
+  en: 6a2d15995a66d66f
+  zh: 453732d740b1b17d
+/komova-kmv-webhook-github/table-of-contents:
   en: b946752a1c17cd00
   zh: cdaaea55e4da6831
-/deepseek-ai-dsh-webhook-github/configuration:
+/komova-kmv-webhook-github/configuration:
   en: a32a5195a6ae6a61
   zh: a135089e86948290
-/deepseek-ai-dsh-webhook-github/http-contract:
+/komova-kmv-webhook-github/http-contract:
   en: 2d8b5cb8d44bef8e
   zh: a98ec470d9d6bc2d
-/deepseek-ai-dsh-webhook-github/dedicated-listener-composition:
-  en: a3f54e237a8cbd3d
-  zh: ce530fabb2036388
-/deepseek-ai-dsh-webhook-github/model-experience:
-  en: 17c5ff7cc39c5a2e
-  zh: f6fe32ae981dc4b6
-/deepseek-ai-dsh-webhook-github/model-experience/kv-cache-effect:
+/komova-kmv-webhook-github/dedicated-listener-composition:
+  en: 47209c4329cf0da7
+  zh: acf1716f43214d06
+/komova-kmv-webhook-github/model-experience:
+  en: 6585bf838b74e3b8
+  zh: 8e53705bb03718ac
+/komova-kmv-webhook-github/model-experience/kv-cache-effect:
   en: a7c54f451f61179e
   zh: aaf25d0781ad4d6b
-/deepseek-ai-dsh-webhook-github/known-limitations-and-deferred-work:
+/komova-kmv-webhook-github/known-limitations-and-deferred-work:
   en: 0c3192c3e300bb46
   zh: 7c84d20e6a8a768e
-/deepseek-ai-dsh-webhook-github/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-webhook-github/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

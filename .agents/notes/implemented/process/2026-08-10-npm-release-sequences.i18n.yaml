@@ -3,47 +3,47 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-10-npm-release-sequences.md
 /agent-note-private-npm-publication-as-three-independent-sequences:
-  en: 176f873a6b094838
-  zh: 9baeba69cbaea9cf
+  en: 88a1ee8b03271b17
+  zh: 5be6a9e43d1961fe
 /agent-note-private-npm-publication-as-three-independent-sequences/problem:
-  en: b94462e04e350571
-  zh: 07cef78e4cf7a9ac
+  en: c0be79604157e1f7
+  zh: 28429d8bda508900
 /agent-note-private-npm-publication-as-three-independent-sequences/decision:
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/three-independent-sequences:
-  en: c1d7c618fa93ab10
-  zh: 887ad2a37ed18035
+  en: 41d74a033c568170
+  zh: 2233af92dc295e24
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/versions-land-in-the-repository-from-a-local-command-ci-only-checks-and-uploads:
-  en: 71d4cda384013bfb
-  zh: 909d853c18496925
+  en: 8bc5ad1f3891eccb
+  zh: fbb55b3f6be36ce3
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/vendor-advance-the-complete-family-with-per-package-tags:
-  en: 321f48c7e4afac24
-  zh: 974a7fa1a75c810d
+  en: bf422ac08507b138
+  zh: 45b270c2937727b1
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/publication-runs-only-on-github-and-the-registry-decides-what-goes-out:
-  en: 8c8cd90e6eabe07d
-  zh: 7035b71a6eeeb379
+  en: 369e3571d6146411
+  zh: 52fb12cf9a9e763e
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workspace-internal-references-use-the-workspace-protocol:
-  en: 82a7925d449fc283
-  zh: 653358a1ffbad80a
+  en: 55ed318b7afcd0f7
+  zh: 35caca21ff89e56a
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/published-dependency-faces-use-an-explicit-policy:
-  en: 30a64e0e919a27c0
-  zh: 19729d7ebee35439
+  en: 115f50d2cc70cd27
+  zh: a7ca34b47de15041
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/an-optional-dependency-is-never-loaded-at-module-scope:
   en: d83f6cf38529c5b5
   zh: 4df5659b2154d3b7
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/release-family-objects:
-  en: a99231633b293c25
-  zh: c1d4318ad0e10071
+  en: 36fd6b62dec5c5db
+  zh: 2406f7cbeeb47c7a
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workflow-shape-pack-on-pr-push-publish-from-a-manual-dispatch-workflow:
-  en: ea0acc6409da4d5c
-  zh: ac0bd2fe41f4fe67
+  en: 0b005e97c9c7bcc0
+  zh: 72de17e5fa8f1784
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/repository-changes-this-carried:
-  en: c505237cad2c4128
-  zh: 55364ba462536680
+  en: da531345967cf410
+  zh: 5d2eef2fa4cfa9b2
 /agent-note-private-npm-publication-as-three-independent-sequences/alternatives-considered:
-  en: ed22fa8a47b5c4b6
-  zh: 7b367971a51a67ff
+  en: 4d9d282674445fe5
+  zh: 03d88003865bf9d2
 /agent-note-private-npm-publication-as-three-independent-sequences/consequences:
-  en: 46f82110175ea3f7
-  zh: 1cdd1c99bfb88440
+  en: 3dd40dd700abda30
+  zh: 773cebfe37be66ba

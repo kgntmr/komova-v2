@@ -27,7 +27,10 @@ function Editor(props: {
     ? <DeepSeekModelsEditor {...shared} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
     : <ModelListEditor
       {...shared} probe={{ settingsNs: 'llm-pi-ai' }} onBusyChange={() => {}}
-      operations={{ discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(), writeSettings: vi.fn() }}
+      operations={{
+        discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(),
+        startingModels: vi.fn(), saveDefaultModel: vi.fn(), writeSettings: vi.fn(),
+      }}
     />
 }
 
@@ -135,7 +138,7 @@ describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
     const dataTransfer = transfer()
     fireEvent.dragStart(source, { dataTransfer })
     expect(dataTransfer.effectAllowed).toBe('move')
-    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-dsh-model-order', '1')
+    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-kmv-model-order', '1')
     fireEvent.dragOver(destination, { dataTransfer })
     expect(dataTransfer.dropEffect).toBe('move')
     expect(changed).not.toHaveBeenCalled()
@@ -233,7 +236,7 @@ describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
   it('marks a row that can be dragged with a hidden six-dot mark, and no other row', () => {
     const models = [{ id: 'first' }, { id: 'second' }]
     const view = render(<Editor family={family} initial={models} changed={vi.fn()} />)
-    const mark = (position: number) => entry(position).querySelector('[data-icon^="dsw-icon-drag-dots-fill"]')
+    const mark = (position: number) => entry(position).querySelector('[data-icon^="kmw-icon-drag-dots-fill"]')
     expect(mark(1)?.parentElement?.getAttribute('aria-hidden')).toBe('true')
     // The mark names nothing: the row's text stays the model alone.
     expect(entry(1).textContent).toBe('first')

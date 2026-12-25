@@ -10,9 +10,9 @@ Python 工具 SDK 最初让提供方能在保留类型化工具调用的同时�
 
 ## Decision
 
-`dsh-tool-registry-ptc` 仅支持 TypeScript。它移除 Python schema 渲染及导出、语言分发、完成值呈现与 Python 专属绑定排除规则。不支持的提供方在通过 PTC 注册表组装提示词或执行程序时失败，也会在以自有 `runtime` 构造 `PtcToolRegistry` 时失败。PTC 根注册表的选择保持生效，避免无效提供方暴露继承的 native 工具。TypeScript 程序保留其 SDK、参数、显式输出选择、规范嵌套结果及取消行为。
+`kmv-tool-registry-ptc` 仅支持 TypeScript。它移除 Python schema 渲染及导出、语言分发、完成值呈现与 Python 专属绑定排除规则。不支持的提供方在通过 PTC 注册表组装提示词或执行程序时失败，也会在以自有 `runtime` 构造 `PtcToolRegistry` 时失败。PTC 根注册表的选择保持生效，避免无效提供方暴露继承的 native 工具。TypeScript 程序保留其 SDK、参数、显式输出选择、规范嵌套结果及取消行为。
 
-运行时服务仍独立于工具。其源码语言描述符让每个消费方检查自身要求；直接调用运行时的消费方可以保留完成值。Harness Python SDK、运行时 wheel 与其他工具的 Python 环境有各自的消费方，继续受到支持。
+运行时服务仍独立于工具。其源码语言描述符让每个消费方检查自身要求；直接调用运行时的消费方可以保留完成值。Komova Python SDK、运行时 wheel 与其他工具的 Python 环境有各自的消费方，继续受到支持。
 
 [PTC 基础](../feature/2026-06-15-ptc.zh.md)与[类型化返回值](../feature/2026-07-20-ptc-typed-tool-returns.zh.md)仍因独立的分发、持久化及值语义而保持活跃。其中与语言有关的事实遵循本决定。[归档的语言分发决定](../../archived/feature/2026-07-31-ptc-language-dispatch.md)保持为冻结历史。
 
@@ -20,7 +20,7 @@ Python 工具 SDK 最初让提供方能在保留类型化工具调用的同时�
 
 **保留外部 Python 提供方支持。** 这在删除实现后保留了能力，但仍需要渲染器、另一套输出语义和跨语言命名限制。彻底移除使工具程序只有一种受支持语言，并提供明确迁移路径。
 
-**同时移除 Python SDK 与运行时打包。** 这些包启动 Harness 并消费其公共协议，并不执行 Python PTC 程序。移除它们会丢弃独立的受支持客户端。
+**同时移除 Python SDK 与运行时打包。** 这些包启动 Komova 并消费其公共协议，并不执行 Python PTC 程序。移除它们会丢弃独立的受支持客户端。
 
 ## Consequences
 

@@ -1,8 +1,8 @@
 /** Shared pure fold of the Session's turn and step events. */
 import type { TurnBoundaryProjection } from './types.ts'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import { brandNumber } from '@deepseek-ai/dsh-brand'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import type { SessionSeq } from '@komova/kmv-session/types'
+import { brandNumber } from '@komova/kmv-brand'
 import { z as zod } from 'zod'
 
 const sessionSeqSchema = zod.number().int().nonnegative().transform(brandNumber<SessionSeq>)

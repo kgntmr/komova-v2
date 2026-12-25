@@ -4,12 +4,12 @@
  * only the redacted authorized prefix; the canonical log keeps every event.
  */
 
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { SessionEvent } from '@komova/kmv-session'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@komova/kmv-loader-smoke'
 
 const driver = fileURLToPath(new URL(
   './fixtures/driver.ts',
@@ -147,7 +147,7 @@ describe('session-telemetry-otel through the production headless profile', () =>
       libBinScript: driver,
       configPath,
       tsconfigPath: repoTsconfig,
-      env: { DSH_TELEMETRY_E2E_FEEDBACK: 'none' },
+      env: { KMV_TELEMETRY_E2E_FEEDBACK: 'none' },
       inspect: async (cwd) => { output = await readFixtureOutput(cwd) },
     })
     expect(stderr).not.toContain('UNHANDLED')
@@ -166,13 +166,13 @@ describe('session-telemetry-otel through the production headless profile', () =>
       libBinScript: driver,
       configPath,
       tsconfigPath: repoTsconfig,
-      env: { DSH_TELEMETRY_E2E_MODE: mode },
+      env: { KMV_TELEMETRY_E2E_MODE: mode },
       inspect: async (cwd) => { output = await readFixtureOutput(cwd) },
     })
 
     expect(output.captures).toEqual([])
     expect(output.logContent).toContain('fixture feedback')
-    expect(stderr.match(/invalid DSH_TELEMETRY_MODE/g) ?? []).toHaveLength(mode === 'FULL' ? 1 : 0)
+    expect(stderr.match(/invalid KMV_TELEMETRY_MODE/g) ?? []).toHaveLength(mode === 'FULL' ? 1 : 0)
     expect(stderr).not.toContain('entry did not activate')
     expect(stdout.match(/OpenTelemetry session upload is DISABLED; this feedback is not uploaded through OpenTelemetry/)?.[0])
       .toMatchInlineSnapshot('"OpenTelemetry session upload is DISABLED; this feedback is not uploaded through OpenTelemetry"')

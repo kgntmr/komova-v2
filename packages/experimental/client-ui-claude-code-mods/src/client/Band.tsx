@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import type { HostObservable, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SerializedElement, SerializedNode, SurfaceSnapshot } from '@deepseek-ai/dsh-experimental-claude-code-mods/types'
+import type { HostObservable, PropsLocale, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
+import type { SerializedElement, SerializedNode, SurfaceSnapshot } from '@komova/kmv-experimental-claude-code-mods/types'
 import { NS } from './locales.ts'
 import css from './Band.module.css'
 

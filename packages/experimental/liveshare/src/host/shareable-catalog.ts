@@ -2,7 +2,7 @@
  * Groups eligible plugin methods for both the share dialog and authorization. Exclude core and LiveShare
  * namespaces. A catalog entry alone grants nothing and says nothing about read or write access.
  * @see [Owner configuration](../../README.md#owner-configuration)
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/shareable-catalog
+ * @module @komova/kmv-experimental-liveshare/src/host/shareable-catalog
  */
 
 import { createRequire } from 'node:module'
@@ -13,7 +13,7 @@ import type { ShareableEndpointOffer, ShareablePluginCatalog } from './viewer-ca
 /**
  * Namespaces whose methods never enter the share catalog.
  *
- * These are DSH core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
+ * These are Komova core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
  * management Remote. A method that is not listed stays governed by the existing share roles.
  */
 export const EXCLUDED_SHARE_NAMESPACES: ReadonlySet<string> = new Set([
@@ -25,7 +25,7 @@ export const EXCLUDED_SHARE_NAMESPACES: ReadonlySet<string> = new Set([
 ])
 
 /** Languages the owner-facing dialog can display. */
-const TITLE_LANGUAGES = ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const
+const TITLE_LANGUAGES = ['en'] as const
 
 /** How one registering package joins the catalog. */
 export interface PluginGrouping {

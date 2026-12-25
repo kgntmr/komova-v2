@@ -3,13 +3,13 @@ description: "验证 Session 的工作目录，并控制何时在运行时上下
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-working-directory-context
+# @komova/kmv-working-directory-context
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-working-directory-context` 告诉模型它在哪个目录中工作。默认情况下，即使 Agent（智能体）关闭了可选运行时上下文，模型仍能看到工作目录。预设可以省略这一行，Host 仍会验证目录。每次请求之前，插件通过 [`dsh-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`dsh-base` 与 `dsh-sdk-minimal` 两个 bundle 把它挂载在目录服务旁边。
+`kmv-working-directory-context` 告诉模型它在哪个目录中工作。默认情况下，即使 Agent（智能体）关闭了可选运行时上下文，模型仍能看到工作目录。预设可以省略这一行，Host 仍会验证目录。每次请求之前，插件通过 [`kmv-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`kmv-base` 与 `kmv-sdk-minimal` 两个 bundle 把它挂载在目录服务旁边。
 
 ## 目录
 
@@ -25,15 +25,15 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在包含 `@deepseek-ai/dsh-working-directory` 与 `@deepseek-ai/dsh-system-prompt` 的组合中挂载此插件；它注入的正是这两个服务。[`required` 配置项](../../../docs/config-catalog.zh.md#deepseek-aidsh-working-directory-context)默认为 `true`。
+在包含 `@komova/kmv-working-directory` 与 `@komova/kmv-system-prompt` 的组合中挂载此插件；它注入的正是这两个服务。[`required` 配置项](../../../docs/config-catalog.zh.md#komovakmv-working-directory-context)默认为 `true`。
 
 ```yaml
-- name: '@deepseek-ai/dsh-working-directory-context'
+- name: '@komova/kmv-working-directory-context'
 ```
 
 若要在某个预设中省略目录行，保留 Host 配置项，在该预设中挂载本插件并设置 `required: false`，同时将 persona 的 `includeRuntimeContext` 设为 `false`。[聊天预设](../../bundle/web-app/presets/chat.patch.yml)使用这两项设置。若启用可选运行时上下文，目录行仍然可见。目录变更和恢复仍会单独排入通知。
 
-该行给出经验证后由 `ctx.workingDirectory.get(session)` 报告的目录。使用实验性的 [`dsh-exec-host-policy`](../../experimental/exec-host-policy/README.zh.md) 插件时，只要 `ctx.execHostPolicy.canSwitchHosts(session)` 因 Session 只能使用一台机器而为 false，Session 选定的执行主机就是 Agent 唯一的机器，该行改为给出该主机上的目录。
+该行给出经验证后由 `ctx.workingDirectory.get(session)` 报告的目录。使用实验性的 [`kmv-exec-host-policy`](../../experimental/exec-host-policy/README.zh.md) 插件时，只要 `ctx.execHostPolicy.canSwitchHosts(session)` 因 Session 只能使用一台机器而为 false，Session 选定的执行主机就是 Agent 唯一的机器，该行改为给出该主机上的目录。
 
 -----
 
@@ -69,8 +69,8 @@ Host 在 `WORKING_DIRECTORY` 上下文顺序 100 处注册 `working-directory:cu
 包级约定不够用时阅读以下页面。
 
 - [工作目录](../../../docs/subsystems/working-directory.zh.md)——目录选择、恢复与模型上下文。
-- [`dsh-working-directory`](../../session/working-directory/README.zh.md)——本插件借以验证并读取目录的目录服务。
-- [`dsh-exec-host-policy`](../../experimental/exec-host-policy/README.zh.md)——执行主机选择与 `canSwitchHosts`。
+- [`kmv-working-directory`](../../session/working-directory/README.zh.md)——本插件借以验证并读取目录的目录服务。
+- [`kmv-exec-host-policy`](../../experimental/exec-host-policy/README.zh.md)——执行主机选择与 `canSwitchHosts`。
 - [context 组地图](../README.zh.md)——相邻的请求上下文包。
 
 -----

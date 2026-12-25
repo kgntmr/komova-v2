@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for kmv-v0.1.5-alpha.1.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/releases/kmv-v0.1.5-alpha.1.md
+/:
+  en: 7ff9bb851d32e986
+  zh: 161b2586fb9ebc07
+/persistence-release-kmv-v0-1-5-alpha-1:
+  en: 56fc1d7959faf53d
+  zh: bd06f12052683268
+/persistence-release-kmv-v0-1-5-alpha-1/summary:
+  en: dba208d5975c7186
+  zh: 00ecfa3426c98c44
+/persistence-release-kmv-v0-1-5-alpha-1/table-of-contents:
+  en: 0ff4a6f3c6af323f
+  zh: f5c7bd70cc1585c7
+/persistence-release-kmv-v0-1-5-alpha-1/release-evidence:
+  en: e5b73ebb5eb0d7a0
+  zh: ab9f402dd32478fd
+/persistence-release-kmv-v0-1-5-alpha-1/declaration:
+  en: af9cea43334ee692
+  zh: c6c8bd0d6a17718a
+/persistence-release-kmv-v0-1-5-alpha-1/structural-changes:
+  en: b5f68991a076ac50
+  zh: 4593e46ada9541e9
+/persistence-release-kmv-v0-1-5-alpha-1/verification:
+  en: 8ccca317964523b1
+  zh: 2c8b3e70a3320778
+/persistence-release-kmv-v0-1-5-alpha-1/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

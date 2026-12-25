@@ -2,32 +2,32 @@
 
 import { Readable } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import { brandString } from '@komova/kmv-brand'
+import AgentRegistry from '@komova/kmv-agent'
 import type {
   Agent,
   AgentStartRequest,
   AssistantStreamFrame,
-} from '@deepseek-ai/dsh-agent'
-import AgentDefaultModelConfig from '@deepseek-ai/dsh-agent-default-model'
-import AgentPresets, { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { type LlmAttemptId, type ReasoningEffortId, type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage, type MessageId, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ApprovalService, { setApprovalPolicy, type ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import type { Session, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
+} from '@komova/kmv-agent'
+import AgentDefaultModelConfig from '@komova/kmv-agent-default-model'
+import AgentPresets, { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { type LlmAttemptId, type ReasoningEffortId, type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage, type MessageId, type StreamChunk } from '@komova/kmv-llm'
+import { SessionLogOffset } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SandboxPolicyService from '@komova/kmv-sandbox-policy'
+import ApprovalService, { setApprovalPolicy, type ApprovalPolicy } from '@komova/kmv-user-approval'
+import type { Session, SessionId, UserMessage } from '@komova/kmv-session'
+import { SessionQueryError } from '@komova/kmv-session-query'
+import { AgentModel, modelSelectionProjectionDefinition } from '@komova/kmv-agent'
 import {
   MemorySessionDataService, createInboxStub, createLiveSession, provideWorkingDirectoryFixture,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-agent-loop-testkit'
 import { apply, Config } from '../src/index.ts'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
+import SubagentRuntime from '@komova/kmv-subagent'
 import { internals } from '../src/runner-internals.ts'
 
 const originalInternals = { ...internals }
@@ -57,7 +57,7 @@ function withPresetProjection(stub: ObservationStub): ObservationStub {
 
 /** Runner invocation options layered over the scripted Agent factory. */
 interface BenchOptions {
-  /** Provider-resolved cwd, which can differ from the harness process directory. */
+  /** Provider-resolved cwd, which can differ from the Komova process directory. */
   filesystemCwd?: string
   task?: string
   useStdin?: boolean
@@ -139,7 +139,7 @@ function appendTurn(
   })
 }
 
-/** Append the preset-selection event owned by dsh-agent-preset-registry. */
+/** Append the preset-selection event owned by kmv-agent-preset-registry. */
 function selectPreset(session: Session, agentPreset: string): void {
   const target = session as unknown as { append(type: string, data: unknown): void }
   target.append('agent-preset/selected', { agentPreset })
@@ -648,13 +648,13 @@ describe('headless runner', () => {
     const result = await running
     expect(streamed).toEqual({
       out: '',
-      err: 'dsh: reasoning:\nchecking the workspace safely\nsecond pass\n',
+      err: 'kmv: reasoning:\nchecking the workspace safely\nsecond pass\n',
       order: [],
     })
     expect(result).toEqual({
       code: 0,
       out: 'done\n',
-      err: 'dsh: reasoning:\nchecking the workspace safely\nsecond pass\n',
+      err: 'kmv: reasoning:\nchecking the workspace safely\nsecond pass\n',
       order: ['flush', 'exit'],
     })
     await test.ctx.fiber.dispose()
@@ -693,11 +693,11 @@ describe('headless runner', () => {
     })
     const running = test.run()
     await reasoningAppended.promise
-    expect(test.output().err).toBe('dsh: reasoning:\nunfinished reasoning')
+    expect(test.output().err).toBe('kmv: reasoning:\nunfinished reasoning')
 
     releaseEnd.resolve(undefined)
     await ended.promise
-    expect(test.output().err).toBe('dsh: reasoning:\nunfinished reasoning\n')
+    expect(test.output().err).toBe('kmv: reasoning:\nunfinished reasoning\n')
 
     finish.resolve(undefined)
     await expect(running).resolves.toMatchObject({ code: 1 })
@@ -728,7 +728,7 @@ describe('headless runner', () => {
     expect(await test.run()).toMatchObject({
       code: 1,
       out: '\n',
-      err: 'dsh: SERVER: provider unavailable\n',
+      err: 'kmv: SERVER: provider unavailable\n',
     })
     await test.ctx.fiber.dispose()
   })
@@ -751,7 +751,7 @@ describe('headless runner', () => {
     expect(await test.run()).toMatchObject({
       code: 1,
       out: '\n',
-      err: 'dsh: reasoning:\ntrying recovery\ndsh: SERVER: provider unavailable\n',
+      err: 'kmv: reasoning:\ntrying recovery\nkmv: SERVER: provider unavailable\n',
     })
     await test.ctx.fiber.dispose()
   })
@@ -792,7 +792,7 @@ describe('headless runner', () => {
     const result = await test.run()
     expect(result.code).toBe(1)
     expect(result.out).toBe('')
-    expect(result.err).toMatch(/^dsh: Cannot read properties of null/)
+    expect(result.err).toMatch(/^kmv: Cannot read properties of null/)
     await test.ctx.fiber.dispose()
   })
 
@@ -814,7 +814,7 @@ describe('headless runner', () => {
     })
     expect(await test.run()).toMatchObject({
       code: 1,
-      err: 'dsh: a task is required, for example: dsh --profile headless "run the tests"\n',
+      err: 'kmv: a task is required, for example: kmv --profile headless "run the tests"\n',
     })
     await test.ctx.fiber.dispose()
   })
@@ -1213,7 +1213,7 @@ describe('headless runner', () => {
     })
     const result = await test.run()
     expect(result.code).toBe(1)
-    expect(result.err).toBe('dsh: log is corrupt\n')
+    expect(result.err).toBe('kmv: log is corrupt\n')
     await test.ctx.fiber.dispose()
   })
 
@@ -1305,7 +1305,7 @@ describe('headless runner', () => {
     ctx.provide('agents', { create: () => Promise.reject(new Error('factory exploded')) } as never)
     apply(ctx, { task: 't' })
     expect(await exited).toBe(1)
-    expect(err).toBe('dsh: factory exploded\n')
+    expect(err).toBe('kmv: factory exploded\n')
     await ctx.fiber.dispose()
   })
 
@@ -1327,7 +1327,7 @@ describe('headless runner', () => {
     ctx.provide('agents', { create: () => rejected } as never)
     apply(ctx, { task: 't' })
     expect(await exited).toBe(1)
-    expect(err).toBe('dsh: factory exploded\n')
+    expect(err).toBe('kmv: factory exploded\n')
     await ctx.fiber.dispose()
   })
 

@@ -1,7 +1,7 @@
 /** Controlled source and engine completions exercise admission and shared content ownership. */
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ConversionQueue, type QueueRequest } from '../src/queue.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 import { Config, type OfficeSourceKey, type OfficeKitGeneration, type OfficeKitRequest } from '../src/index.ts'
 
 const output = { kind: 'pdf' as const, pdf: new Uint8Array([37, 80, 68, 70]), missingFonts: ['Font'] }
@@ -11,7 +11,7 @@ function source(key: string, byte = 1, priority: OfficeKitRequest['priority'] = 
     source: { key: brandString<OfficeSourceKey>(key), version: 'v1', bytes: 1, read } } satisfies QueueRequest
   return { read, request }
 }
-function harness(config: Partial<Config> = {}) {
+function komova(config: Partial<Config> = {}) {
   const convert = vi.fn<ConstructorParameters<typeof ConversionQueue>[2]>().mockResolvedValue(output)
   const queue = new ConversionQueue(Config(config), brandString<OfficeKitGeneration>('test'), convert)
   onTestFinished(() => queue.dispose())
@@ -19,7 +19,7 @@ function harness(config: Partial<Config> = {}) {
 }
 
 it('shares authorized source metadata before reading and content across distinct source paths', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<undefined>()
   const complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
@@ -43,7 +43,7 @@ it('shares authorized source metadata before reading and content across distinct
 })
 
 it('continues queued work when the first queued reader cancels immediately after admission', async () => {
-  const h = harness({ maxConcurrentConversions: 1 })
+  const h = komova({ maxConcurrentConversions: 1 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('active', 1).request)
@@ -70,7 +70,7 @@ it('continues queued work when the first queued reader cancels immediately after
 })
 
 it('promotes a queued prewarm when a foreground reader joins, without another source read', async () => {
-  const h = harness({ maxConcurrentConversions: 1 })
+  const h = komova({ maxConcurrentConversions: 1 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('active', 1).request)
@@ -90,7 +90,7 @@ it('promotes a queued prewarm when a foreground reader joins, without another so
 })
 
 it('evicts queued speculation for foreground work and bounds the metadata queue', async () => {
-  const h = harness({ maxConcurrentConversions: 1, maxQueuedJobs: 1 })
+  const h = komova({ maxConcurrentConversions: 1, maxQueuedJobs: 1 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('active').request)
@@ -112,7 +112,7 @@ it('evicts queued speculation for foreground work and bounds the metadata queue'
 })
 
 it('refuses disabled prewarming before reading a source while admitting foreground work', async () => {
-  const h = harness({ maxBackgroundConversions: 0 })
+  const h = komova({ maxBackgroundConversions: 0 })
   const a = source('a', 1, 'background')
   await expect(h.queue.read(a.request)).rejects.toMatchObject({ code: 'busy' })
   expect(a.read).not.toHaveBeenCalled()
@@ -122,7 +122,7 @@ it('refuses disabled prewarming before reading a source while admitting foregrou
 })
 
 it('refuses disabled prewarming joins and releases cancelled foreground capacity', async () => {
-  const h = harness({ maxBackgroundConversions: 0, maxConcurrentConversions: 1, maxQueuedJobs: 1, maxReaders: 5 })
+  const h = komova({ maxBackgroundConversions: 0, maxConcurrentConversions: 1, maxQueuedJobs: 1, maxReaders: 5 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const running = source('running', 1), queued = source('queued', 2), later = source('later', 3)
@@ -157,7 +157,7 @@ it('refuses disabled prewarming joins and releases cancelled foreground capacity
 })
 
 it('reserves foreground capacity while limiting concurrent prewarming', async () => {
-  const h = harness({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
+  const h = komova({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('first', 1, 'background').request)
@@ -172,7 +172,7 @@ it('reserves foreground capacity while limiting concurrent prewarming', async ()
 })
 
 it('holds reserved source capacity until canceled engine work actually settles', async () => {
-  const h = harness({ maxConcurrentConversions: 2, maxInputBytes: 1, maxSourceBytes: 1 })
+  const h = komova({ maxConcurrentConversions: 2, maxInputBytes: 1, maxSourceBytes: 1 })
   const entered = Promise.withResolvers<AbortSignal>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce((_bytes, _extension, signal: AbortSignal) => { entered.resolve(signal); return complete.promise })
   const caller = new AbortController()
@@ -191,7 +191,7 @@ it('holds reserved source capacity until canceled engine work actually settles',
 })
 
 it('bounds shared readers and leaves other readers alive after cancellation', async () => {
-  const h = harness({ maxReaders: 2 })
+  const h = komova({ maxReaders: 2 })
   const entered = Promise.withResolvers<AbortSignal>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce((_bytes, _extension, signal: AbortSignal) => { entered.resolve(signal); return complete.promise })
   const a = source('a'), caller = new AbortController()
@@ -207,7 +207,7 @@ it('bounds shared readers and leaves other readers alive after cancellation', as
 })
 
 it('keeps digest-shared readers alive when the original source reader leaves', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<AbortSignal>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce((_bytes, _extension, signal: AbortSignal) => { entered.resolve(signal); return complete.promise })
   const a = source('a'), b = source('b'), caller = new AbortController()
@@ -224,7 +224,7 @@ it('keeps digest-shared readers alive when the original source reader leaves', a
 })
 
 it('rejects source version changes and oversized reads without converting or retaining them', async () => {
-  const h = harness({ maxInputBytes: 2, maxSourceBytes: 2 })
+  const h = komova({ maxInputBytes: 2, maxSourceBytes: 2 })
   const a = source('a')
   a.read.mockResolvedValueOnce({ bytes: new Uint8Array([1]), version: 'v2' })
   await expect(h.queue.read(a.request)).rejects.toMatchObject({ code: 'source-changed' })
@@ -237,7 +237,7 @@ it('rejects source version changes and oversized reads without converting or ret
 })
 
 it('reserves the input cap for an unknown stat size and rejects known overflow before reading', async () => {
-  const h = harness({ maxInputBytes: 2, maxSourceBytes: 2 })
+  const h = komova({ maxInputBytes: 2, maxSourceBytes: 2 })
   const a = source('a')
   await expect(h.queue.read({ ...a.request, source: { ...a.request.source, bytes: 3 } })).rejects.toMatchObject({ code: 'input-too-large' })
   expect(a.read).not.toHaveBeenCalled()
@@ -247,7 +247,7 @@ it('reserves the input cap for an unknown stat size and rejects known overflow b
 })
 
 it('evicts least-recently-used content and bounds pre-read aliases independently', async () => {
-  const h = harness({ maxCachedEntries: 2, maxCachedBytes: 8, maxSourceEntries: 1 })
+  const h = komova({ maxCachedEntries: 2, maxCachedBytes: 8, maxSourceEntries: 1 })
   const a = source('a', 1), alias = source('alias', 1), b = source('b', 2), c = source('c', 3)
   await h.queue.read(a.request)
   await h.queue.read(alias.request)
@@ -262,7 +262,7 @@ it('evicts least-recently-used content and bounds pre-read aliases independently
 })
 
 it('does not retain failures or PDFs above the retention budget', async () => {
-  const h = harness({ maxCachedBytes: 1 })
+  const h = komova({ maxCachedBytes: 1 })
   const a = source('a')
   h.convert.mockRejectedValueOnce(new Error('engine failure'))
   await expect(h.queue.read(a.request)).rejects.toThrow('engine failure')
@@ -272,7 +272,7 @@ it('does not retain failures or PDFs above the retention budget', async () => {
 })
 
 it('evicts every alias of the least-recently-used PDF while preserving other aliases', async () => {
-  const h = harness({ maxCachedEntries: 2 })
+  const h = komova({ maxCachedEntries: 2 })
   const a = source('a', 1), alias = source('alias', 1), b = source('b', 2), c = source('c', 3)
   await h.queue.read(a.request)
   await h.queue.read(alias.request)
@@ -288,7 +288,7 @@ it('evicts every alias of the least-recently-used PDF while preserving other ali
 })
 
 it('keeps a synchronous abort replacement shareable after the old conversion settles late', async () => {
-  const h = harness({ maxConcurrentConversions: 2 })
+  const h = komova({ maxConcurrentConversions: 2 })
   const firstEntered = Promise.withResolvers<undefined>(), firstComplete = Promise.withResolvers<typeof output>()
   const replacementEntered = Promise.withResolvers<undefined>(), replacementComplete = Promise.withResolvers<typeof output>()
   const replacementSpawned = Promise.withResolvers<{ work: ReturnType<ConversionQueue['read']> }>()
@@ -334,7 +334,7 @@ it('keeps a synchronous abort replacement shareable after the old conversion set
 })
 
 it('separates Office extensions and converter generations in content identity', async () => {
-  const h = harness(), a = source('a')
+  const h = komova(), a = source('a')
   const first = await h.queue.read(a.request)
   const otherFormat = await h.queue.read({ ...a.request, extension: 'pptx' })
   const other = new ConversionQueue(Config({}), brandString<OfficeKitGeneration>('replacement'), h.convert)
@@ -345,7 +345,7 @@ it('separates Office extensions and converter generations in content identity', 
 })
 
 it('reserves the final reader admission for foreground interest', async () => {
-  const h = harness({ maxReaders: 2 })
+  const h = komova({ maxReaders: 2 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const a = source('a', 1, 'background')
@@ -359,7 +359,7 @@ it('reserves the final reader admission for foreground interest', async () => {
 })
 
 it('serves ready PDFs while every outstanding reader slot is occupied', async () => {
-  const h = harness({ maxReaders: 1 }), cached = source('cached')
+  const h = komova({ maxReaders: 1 }), cached = source('cached')
   await h.queue.read(cached.request)
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
@@ -373,7 +373,7 @@ it('serves ready PDFs while every outstanding reader slot is occupied', async ()
 })
 
 it('keeps background reservations behind foreground work waiting for source capacity', async () => {
-  const h = harness({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
+  const h = komova({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
   const running = source('running', 1), foreground = source('foreground', 2), background = source('background', 3, 'background')
   const entered = Promise.withResolvers<undefined>(), foregroundEntered = Promise.withResolvers<undefined>()
   const complete = Promise.withResolvers<typeof output>(), foregroundComplete = Promise.withResolvers<typeof output>()
@@ -403,7 +403,7 @@ it('keeps background reservations behind foreground work waiting for source capa
 })
 
 it('starts eligible background work when its queued foreground blocker is cancelled', async () => {
-  const h = harness({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
+  const h = komova({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
   const running = source('running', 1), foreground = source('foreground', 2), background = source('background', 3, 'background')
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
@@ -426,7 +426,7 @@ it('starts eligible background work when its queued foreground blocker is cancel
 })
 
 it('starts eligible background work after a queued promotion loses its final foreground reader', async () => {
-  const h = harness({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
+  const h = komova({ maxInputBytes: 50, maxSourceBytes: 60, maxConcurrentConversions: 2 })
   const running = source('running', 1), promoted = source('promoted', 2, 'background'), background = source('background', 3, 'background')
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
@@ -457,7 +457,7 @@ it('starts eligible background work after a queued promotion loses its final for
 })
 
 it('counts a demoted queued prewarm against background concurrency when it starts', async () => {
-  const h = harness({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
+  const h = komova({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
   const complete = Promise.withResolvers<typeof output>(), prewarmComplete = Promise.withResolvers<typeof output>()
   const prewarmEntered = Promise.withResolvers<undefined>()
   h.convert.mockImplementation((bytes) => {
@@ -488,7 +488,7 @@ it('counts a demoted queued prewarm against background concurrency when it start
 })
 
 it('releases source indexes when the last reader for each digest-shared path leaves', async () => {
-  const h = harness({ maxReaders: 2, maxSourceEntries: 2 })
+  const h = komova({ maxReaders: 2, maxSourceEntries: 2 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('retained').request)
@@ -512,7 +512,7 @@ it('releases source indexes when the last reader for each digest-shared path lea
 })
 
 it('rereads a cancelled source on reopen while sharing its running or completed conversion', async () => {
-  const h = harness({ maxReaders: 2, maxSourceEntries: 2 })
+  const h = komova({ maxReaders: 2, maxSourceEntries: 2 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const first = h.queue.read(source('retained').request), reopened = source('reopened')
@@ -535,7 +535,7 @@ it('rereads a cancelled source on reopen while sharing its running or completed 
 })
 
 it('keeps speculative admission occupied after promotion while allowing other foreground work', async () => {
-  const h = harness({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
+  const h = komova({ maxConcurrentConversions: 2, maxBackgroundConversions: 1 })
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const original = source('original', 1, 'background'), waiting = source('waiting', 2, 'background')
@@ -551,7 +551,7 @@ it('keeps speculative admission occupied after promotion while allowing other fo
 })
 
 it('classifies provider disposal independently from caller cancellation', async () => {
-  const h = harness()
+  const h = komova()
   const entered = Promise.withResolvers<undefined>(), complete = Promise.withResolvers<typeof output>()
   h.convert.mockImplementationOnce(() => { entered.resolve(undefined); return complete.promise })
   const pending = expect(h.queue.read(source('active').request)).rejects.toMatchObject({ code: 'unavailable' })

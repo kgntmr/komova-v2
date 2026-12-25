@@ -4,20 +4,20 @@
  * removed checkout; and creates the worktree a Session requests before it starts.
  */
 
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import * as sandboxPolicyGit from '@deepseek-ai/dsh-sandbox-policy-git'
-import type {} from '@deepseek-ai/dsh-settings'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type { WorkingDirectoryHost } from '@deepseek-ai/dsh-working-directory'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Context, Service, type Volatile } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type { Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-fs'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import type {} from '@komova/kmv-sandbox-policy'
+import * as sandboxPolicyGit from '@komova/kmv-sandbox-policy-git'
+import type {} from '@komova/kmv-settings'
+import { appendPluginRecord } from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionId, UserMessage } from '@komova/kmv-session'
+import type { ProjectionHandle } from '@komova/kmv-session-projection'
+import type { WorkingDirectoryHost } from '@komova/kmv-working-directory'
+import { KomovaError } from '@komova/kmv-error'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 import { within, WorktreeReclamation } from './archive.ts'
 import { inspectSource, listWorktreeBases, missingSessionWorktree, sourceBlocker } from './checkout.ts'
 import type { GitQuery, SourceCheckout } from './checkout.ts'
@@ -91,7 +91,7 @@ const REMOTE_REFS = 'refs/remotes/'
 /** Runs one confined Git command; output with an exit code outside `allowedExitCodes` throws. */
 type GitRun = (directory: string, args: string[], allowedExitCodes?: number[], env?: NodeJS.ProcessEnv) => ReturnType<typeof runCommand>
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     worktrees: WorktreeService
   }
@@ -132,7 +132,7 @@ export class WorktreeService extends Service {
   static Config = z.object({
     retainOnArchive: z.boolean().default(false).volatile(),
     directory: z.string().default('.agents/worktrees'),
-    namePrefix: z.string().default('dsh-'),
+    namePrefix: z.string().default('kmv-'),
     gitCommand: z.string().default('git'),
     nodeCommand: z.string().default('node'),
     timeoutMs: z.number().default(300_000),
@@ -960,8 +960,8 @@ async function fetchRemoteBranch(run: GitRun, repositoryRoot: string, ref: strin
 
 /**
  * Add retained-artifact context to a failure without changing its routable identity:
- * a `HarnessError` keeps its `name` and `code`, and caller cancellation stays an `AbortError`.
- * A `HarnessError` subclass other than `WorktreeError` is rebuilt as a plain `HarnessError`, so
+ * a `KomovaError` keeps its `name` and `code`, and caller cancellation stays an `AbortError`.
+ * A `KomovaError` subclass other than `WorktreeError` is rebuilt as a plain `KomovaError`, so
  * callers route on `name` and `code` rather than on `instanceof` the original subclass.
  * @param context - operation summary placed before the original message.
  * @param error - failure thrown after allocation began.
@@ -971,8 +971,8 @@ async function fetchRemoteBranch(run: GitRun, repositoryRoot: string, ref: strin
 function retainedFailure(context: string, error: unknown, signal: AbortSignal): Error {
   const message = `${context} ${error instanceof Error ? error.message : String(error)}`
   if (error instanceof WorktreeError) return new WorktreeError(message, error.code, { cause: error })
-  if (error instanceof HarnessError) {
-    const wrapped = new HarnessError(message, error.code, { cause: error })
+  if (error instanceof KomovaError) {
+    const wrapped = new KomovaError(message, error.code, { cause: error })
     wrapped.name = error.name
     return wrapped
   }

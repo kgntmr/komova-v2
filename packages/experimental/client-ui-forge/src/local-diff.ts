@@ -6,10 +6,10 @@
  * `ctx.fs`, both within `maxDiffBytes`.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import { FsError } from '@komova/kmv-fs'
+import type { Session } from '@komova/kmv-session'
+import { assertNever } from '@komova/kmv-util-values'
 import { rangeStart } from './commit-range.ts'
 import { decodeText, oversizedUntrackedFile, parseDiff, parseNumstat, untrackedFile } from './diff.ts'
 import type { ParsedDiffFile } from './diff.ts'
@@ -22,8 +22,8 @@ import { BASE_REF_PREFIXES, parseBaseBranches, parseName, parseWorktrees, remote
 import type {
   ForgeBaseBranches, ForgeCheckout, ForgeCommitRange, ForgeLocalChanges, ForgeLocalCommits, ForgeLocalDiff, ForgeLocalScope,
 } from './types.ts'
-import type { ForgeCommit } from '@deepseek-ai/dsh-experimental-forge/types'
-import type { SessionWorktree } from '@deepseek-ai/dsh-experimental-worktree/types'
+import type { ForgeCommit } from '@komova/kmv-experimental-forge/types'
+import type { SessionWorktree } from '@komova/kmv-experimental-worktree/types'
 
 /** Git limits plus the size limits of local diffs. */
 export interface DiffConfig extends GitConfig {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import type { DesktopBrowserReservation } from '../src/types.ts'
-import { electronFixture } from './electron-harness.client.ts'
+import { electronFixture } from './electron-komova.client.ts'
 
 const target = { kind: 'https' as const, url: 'https://example.test/', title: 'Example' }
 const fixtures: ReturnType<typeof electronFixture>[] = []

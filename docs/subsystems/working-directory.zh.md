@@ -2,7 +2,7 @@
 
 [English](working-directory.md) | 中文
 
-Session 的当前目录由 [`dsh-working-directory`](../../packages/session/working-directory/README.zh.md) 拥有。不可变 header 标识原始项目；`workspace-root/change` 记录后续目录相关操作所用目录的每次移动。生成的[持久化目录](../persistence-catalog.zh.md) 拥有事件声明。
+Session 的当前目录由 [`kmv-working-directory`](../../packages/session/working-directory/README.zh.md) 拥有。不可变 header 标识原始项目；`workspace-root/change` 记录后续目录相关操作所用目录的每次移动。生成的[持久化目录](../persistence-catalog.zh.md) 拥有事件声明。
 
 ## 目录选择
 
@@ -16,7 +16,7 @@ Session 的当前目录由 [`dsh-working-directory`](../../packages/session/work
 
 ## 模型上下文
 
-[`dsh-working-directory-context`](../../packages/context/working-directory-context/README.zh.md) 在每次组装提示词之前通过 `ensure` 验证目录。默认情况下，即使关闭可选运行时上下文，模型仍会在用户上下文快照中看到目录。预设可以将目录标记为可选，让它随可选运行时上下文一起省略。当 `ctx.execHostPolicy` 报告模型无法切换宿主且 Session 已选定执行宿主时，快照改为给出该宿主的目录。已提交的目录变更会尝试通过普通 Agent 收件箱排入通知，提交后 Session 的工具调用仍在执行宿主上运行时除外，而只改变宿主选择的变更不排入通知；取消或销毁可能丢弃尚未进入请求的通知。即使快照省略了目录，目录事件也会保留。目录上下文不进入系统提示词。
+[`kmv-working-directory-context`](../../packages/context/working-directory-context/README.zh.md) 在每次组装提示词之前通过 `ensure` 验证目录。默认情况下，即使关闭可选运行时上下文，模型仍会在用户上下文快照中看到目录。预设可以将目录标记为可选，让它随可选运行时上下文一起省略。当 `ctx.execHostPolicy` 报告模型无法切换宿主且 Session 已选定执行宿主时，快照改为给出该宿主的目录。已提交的目录变更会尝试通过普通 Agent 收件箱排入通知，提交后 Session 的工具调用仍在执行宿主上运行时除外，而只改变宿主选择的变更不排入通知；取消或销毁可能丢弃尚未进入请求的通知。即使快照省略了目录，目录事件也会保留。目录上下文不进入系统提示词。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 

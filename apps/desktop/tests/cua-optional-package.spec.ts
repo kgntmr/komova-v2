@@ -9,9 +9,9 @@ import { expect, it, onTestFinished } from 'vitest'
 import { pnpmCommand } from '../../../scripts/release/process.ts'
 
 const repository = resolve(import.meta.dirname, '../../..')
-const providerName = '@deepseek-ai/dsh-cua-macos'
-const windowsProvider = '@deepseek-ai/dsh-cua-windows'
-const bundleName = '@deepseek-ai/dsh-web-app'
+const providerName = '@komova/kmv-cua-macos'
+const windowsProvider = '@komova/kmv-cua-windows'
+const bundleName = '@komova/kmv-web-app'
 const readManifest = async (path: string): Promise<Record<string, unknown>> =>
   JSON.parse(await readFile(join(repository, path, 'package.json'), 'utf8')) as Record<string, unknown>
 
@@ -46,7 +46,7 @@ it('fetches the platform-declared CUA provider tarballs with an empty cache for 
   expect(windows.os).toEqual(['win32', 'linux'])
   expect(native.os).toEqual(['darwin'])
   const version = '1.0.0'
-  const bundleDependencies = Object.fromEntries(['@deepseek-ai/dsh-cua', '@deepseek-ai/dsh-app-cast', '@deepseek-ai/dsh-computer-use', '@deepseek-ai/dsh-frame-forwarding'].map((name) => {
+  const bundleDependencies = Object.fromEntries(['@komova/kmv-cua', '@komova/kmv-app-cast', '@komova/kmv-computer-use', '@komova/kmv-frame-forwarding'].map((name) => {
     expect(bundle.dependencies).toHaveProperty(name)
     return [name, version]
   }))
@@ -59,11 +59,11 @@ it('fetches the platform-declared CUA provider tarballs with an empty cache for 
     { name: windowsProvider, version, os: windows.os, files: windows.files },
   ]
   const generation = 'a'.repeat(64)
-  const nativePayload = `native/bin/darwin-arm64/${generation}/DSH Computer Use.app/Contents/MacOS/dsh-cua-native`
+  const nativePayload = `native/bin/darwin-arm64/${generation}/Komova Computer Use.app/Contents/MacOS/kmv-cua-native`
   const packages = new Map<string, { manifest: Record<string, unknown>; bytes: Buffer }>()
   for (const manifest of manifests) {
     const name = String(manifest.name)
-    const directory = join(root, name.replace('@deepseek-ai/', ''))
+    const directory = join(root, name.replace('@komova/', ''))
     await mkdir(directory)
     await writeFile(join(directory, 'package.json'), JSON.stringify(manifest))
     if (name === providerName) {
@@ -127,7 +127,7 @@ it('fetches the platform-declared CUA provider tarballs with an empty cache for 
       `--config.cache-dir=${join(project, 'cache')}`, `--config.state-dir=${join(project, 'state')}`,
     ], project)
     expect(requests).toContain(`/${bundleName}.tgz`)
-    expect(requests).toContain('/@deepseek-ai/dsh-cua.tgz')
+    expect(requests).toContain('/@komova/kmv-cua.tgz')
     expect(requests.includes(`/${providerName}.tgz`), `${target}: ${JSON.stringify(requests)}\n${output}`)
       .toBe(target === 'darwin' || unrestricted)
     expect(requests.includes(`/${windowsProvider}.tgz`), `${target}: ${JSON.stringify(requests)}\n${output}`)

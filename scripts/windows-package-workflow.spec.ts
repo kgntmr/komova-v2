@@ -39,7 +39,7 @@ const workflows = [x64, windowsWorkflow('arm64', 'windows-arm64-package.yml')]
 it.each(workflows)('Windows $arch: serializes Linux and Windows packaging jobs on the same host', ({ job }) => {
   const linux = yaml.load(readFileSync(resolve(root, '.github/workflows/linux-package.yml'), 'utf8')) as Workflow
   expect(linux.jobs.package!.concurrency).toEqual(job.concurrency)
-  expect(linux.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'dsh-linux-package'])
+  expect(linux.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'kmv-linux-package'])
   expect(Object.keys(linux.on)).toEqual(['workflow_dispatch'])
   expect(linux.permissions).toEqual({})
 })
@@ -77,13 +77,13 @@ it.skipIf(process.platform !== 'win32')('resets only the allocated checkout with
 
 it.each(workflows)('Windows $arch: routes manual packaging to the dedicated runner with explicit preset and signing selection', ({ job, workflow, arch }) => {
   expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch'])
-  expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-dsh', 'build-number', 'manual'] } } })
+  expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { version_mode: { default: 'default', options: ['default', 'follow-kmv', 'build-number', 'manual'] } } })
   expect(workflow.jobs.package).not.toHaveProperty('name')
-  expect(job.env.DSH_DESKTOP_TARGET_ARCH).toBe(arch)
-  expect(job['runs-on']).toBe('dsh-win-package-trial')
+  expect(job.env.KMV_DESKTOP_TARGET_ARCH).toBe(arch)
+  expect(job['runs-on']).toBe('kmv-win-package-trial')
   expect(JSON.stringify(job.env)).not.toContain('runner.')
-  expect(job.steps.find(step => step.name === 'Configure persistent pnpm store')?.env?.DSH_DESKTOP_PACKAGE_CACHE_DIR)
-    .toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
+  expect(job.steps.find(step => step.name === 'Configure persistent pnpm store')?.env?.KMV_DESKTOP_PACKAGE_CACHE_DIR)
+    .toBe('${{ runner.tool_cache }}/kmv-desktop-package-cache')
   expect(job.concurrency).toEqual({ group: 'ci4web-package', queue: 'max', 'cancel-in-progress': false })
   expect(workflow.permissions).toEqual({ contents: 'read' })
   expect(Object.keys(workflow.on.workflow_dispatch!.inputs).sort()).toEqual([
@@ -96,10 +96,10 @@ it.each(workflows)('Windows $arch: routes manual packaging to the dedicated runn
   expect(workflow.on.workflow_dispatch!.inputs.version_mode!.default).toBe('default')
   expect(workflow.on.workflow_dispatch!.inputs.source_ref!.default).toBe('master')
   expect(workflow.on.workflow_dispatch!.inputs.update_channel).toMatchObject({ options: ['stable', 'develop', 'nightly'], default: 'stable' })
-  expect(job.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-dsh' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
+  expect(job.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-kmv' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
   expect(job.env.PACKAGE_SOURCE_REF).toBe('${{ inputs.source_ref }}')
-  expect(job.env.DSH_DESKTOP_UPDATE_CHANNEL).toBe('${{ inputs.update_channel }}')
-  expect(job.env.DSH_PACKAGING_PRESET).toBe('${{ inputs.preset }}')
+  expect(job.env.KMV_DESKTOP_UPDATE_CHANNEL).toBe('${{ inputs.update_channel }}')
+  expect(job.env.KMV_PACKAGING_PRESET).toBe('${{ inputs.preset }}')
   expect(job.env.PACKAGE_SIGNING).toBe('${{ inputs.signing }}')
   expect(job.steps.find(step => step.id === 'checkout')!.with).toMatchObject({ clean: true, 'persist-credentials': false, ref: '${{ inputs.source_ref }}' })
   expect(job.steps.find(step => step.uses?.startsWith('pnpm/action-setup@'))?.with?.dest)
@@ -161,27 +161,27 @@ it.skipIf(process.platform !== 'win32')('keeps the dependency store stable acros
       const environmentFile = resolve(directory, run + '.env')
       execFileSync('pwsh', ['-NoProfile', '-File', script], {
         env: { ...process.env, GITHUB_WORKSPACE: workspace,
-          PACKAGE_CACHE_NAMESPACE: '', DSH_DESKTOP_PACKAGE_CACHE_DIR: packageCache,
+          PACKAGE_CACHE_NAMESPACE: '', KMV_DESKTOP_PACKAGE_CACHE_DIR: packageCache,
           PNPM_HOME: resolve(directory, run, 'pnpm'), GITHUB_ENV: environmentFile },
         stdio: 'pipe',
       })
       return readFileSync(environmentFile, 'utf8').trim()
     })
     expect(outputs.map(output => output.split(/\r?\n/u))).toEqual(Array.from({ length: 2 }, () => [
-      `DSH_DESKTOP_PACKAGE_CACHE_DIR=${packageCache}`, `PNPM_CONFIG_STORE_DIR=${store}`,
+      `KMV_DESKTOP_PACKAGE_CACHE_DIR=${packageCache}`, `PNPM_CONFIG_STORE_DIR=${store}`,
     ]))
     const runNamespace = (namespace: string) => {
       const output = resolve(directory, 'namespace.env')
       rmSync(output, { force: true })
       execFileSync('pwsh', ['-NoProfile', '-File', script], {
         env: { ...process.env, GITHUB_WORKSPACE: workspace,
-          PACKAGE_CACHE_NAMESPACE: namespace, DSH_DESKTOP_PACKAGE_CACHE_DIR: packageCache, GITHUB_ENV: output },
+          PACKAGE_CACHE_NAMESPACE: namespace, KMV_DESKTOP_PACKAGE_CACHE_DIR: packageCache, GITHUB_ENV: output },
         stdio: 'pipe',
       })
       return readFileSync(output, 'utf8').trim().split(/\r?\n/u)
     }
     expect(runNamespace('perf-1')).toEqual([
-      `DSH_DESKTOP_PACKAGE_CACHE_DIR=${resolve(packageCache, 'perf-1')}`, `PNPM_CONFIG_STORE_DIR=${resolve(store, 'perf-1')}`,
+      `KMV_DESKTOP_PACKAGE_CACHE_DIR=${resolve(packageCache, 'perf-1')}`, `PNPM_CONFIG_STORE_DIR=${resolve(store, 'perf-1')}`,
     ])
     for (const invalid of ['../escape', 'Upper', 'has space', 'con', 'perf\n', 'a'.repeat(65)]) {
       expect(() => runNamespace(invalid)).toThrow()

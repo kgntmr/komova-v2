@@ -1,4 +1,5 @@
 - insert:
     - id: remote-config
-      name: '@deepseek-ai/dsh-remote-config'
-      disabled: false
+      name: '@komova/kmv-remote-config'
+      # Komova serves no remote configuration. Set your own `endpoint` before turning it on.
+      disabled: true

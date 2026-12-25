@@ -3,13 +3,13 @@ description: "面向用户与维护者的系统提示词组装说明，用于添
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-system-prompt
+# @komova/kmv-system-prompt
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-system-prompt` 组装有序提示词段、运行时事实、变量和工具 schema。每个 Session 只接收新增或变化的系统文本；未变指令保留在历史中。Cordis 生命周期决定已注册来源是否活跃。同名注册支持作用域覆盖。无效的完整提示词组合和未解析变量会使组装失败。
+`kmv-system-prompt` 组装有序提示词段、运行时事实、变量和工具 schema。每个 Session 只接收新增或变化的系统文本；未变指令保留在历史中。Cordis 生命周期决定已注册来源是否活跃。同名注册支持作用域覆盖。无效的完整提示词组合和未解析变量会使组装失败。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在任何运行 agent 的地方挂载 `dsh-system-prompt`：它提供 `ctx.systemPrompt`，即每个提示词贡献所落入的注册表。通过 `agent.ctx` 注册只向该 agent 贡献内容。同名段以最近的作用域为准；同一作用域中，最后一个活跃注册优先。兄弟作用域互不影响。
+在任何运行 agent 的地方挂载 `kmv-system-prompt`：它提供 `ctx.systemPrompt`，即每个提示词贡献所落入的注册表。通过 `agent.ctx` 注册只向该 agent 贡献内容。同名段以最近的作用域为准；同一作用域中，最后一个活跃注册优先。兄弟作用域互不影响。
 
 <a id="configure-the-prompt"></a>
 ### 配置提示词
@@ -35,9 +35,9 @@ kind: "package-reference"
 配置拥有固定开场白、runtime 上下文、部署 persona 前缀与后缀与工具顺序；其余一切来自已注册的贡献。
 
 ```yaml
-- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@komova/kmv-system-prompt'
   config:
-    includeHarnessIdentity: true
+    includeKomovaIdentity: true
     includeRuntimeContext: true
     personaPrefix: 'You are the deployment assistant.'
     toolOrder: ['<unlisted-tools>']
@@ -45,15 +45,15 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `includeHarnessIdentity` | `true` | 是否包含顺序为 −1000 的第一方固定开场白 `You are an AI agent powered by DeepSeek Harness.`。仅当兼容性部署拥有完整系统提示词时设为 false。 |
+| `includeKomovaIdentity` | `true` | 是否包含顺序为 −1000 的第一方固定开场白 `You are an AI agent powered by Komova.`。仅当兼容性部署拥有完整系统提示词时设为 false。 |
 | `includeRuntimeContext` | `true` | 是否在组装中包含可选的有序动态 runtime 上下文 |
 | `personaPrefix` | `''` | 全局 persona 前缀模板，顺序为 `0`，位于第一方指导之前 |
 | `personaSuffix` | `''` | 全局 `deployment:persona-suffix` 模板，顺序为 `10200`，位于第一方指导之后 |
 | `toolOrder` | — | 显式面向模型工具顺序，含一个 `'<unlisted-tools>'` 其余项标记 |
 
-每个字段都在每次组装时读取，因此配置更新不会重新挂载插件，所有注册保持不变。Session 以普通的段更新收到改动后的 `personaPrefix` 或 `personaSuffix`。`includeHarnessIdentity` 变为 false 时，已收到身份段的 Session 会被告知该段不再适用，服务以关闭状态启动时，之前运行中留下的 Session 也是如此；变为 true 时，Session 收到身份段。`includeRuntimeContext` 从下一次组装或上下文刷新起生效。改动后的 `toolOrder` 随运行中 Session 的下一个请求头记入日志：每次请求都声明完整工具列表的路由从该请求起发送新顺序，在请求序列内保持声明不变的路由沿用该序列开始时的顺序。含重复名称或缺少其余项标记的更新会记入日志，运行中的顺序保持不变；`null` 表示没有配置顺序；指定了未注册工具的顺序会使每次组装失败，直到它被改正。
+每个字段都在每次组装时读取，因此配置更新不会重新挂载插件，所有注册保持不变。Session 以普通的段更新收到改动后的 `personaPrefix` 或 `personaSuffix`。`includeKomovaIdentity` 变为 false 时，已收到身份段的 Session 会被告知该段不再适用，服务以关闭状态启动时，之前运行中留下的 Session 也是如此；变为 true 时，Session 收到身份段。`includeRuntimeContext` 从下一次组装或上下文刷新起生效。改动后的 `toolOrder` 随运行中 Session 的下一个请求头记入日志：每次请求都声明完整工具列表的路由从该请求起发送新顺序，在请求序列内保持声明不变的路由沿用该序列开始时的顺序。含重复名称或缺少其余项标记的更新会记入日志，运行中的顺序保持不变；`null` 表示没有配置顺序；指定了未注册工具的顺序会使每次组装失败，直到它被改正。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-system-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
+生成的[配置目录](../../../docs/config-catalog.zh.md#komovakmv-system-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
 
 ### 贡献提示词段
 
@@ -170,10 +170,10 @@ ctx.systemPrompt.variable('response_language', () => 'English')
 
 首次接受的组装会在用户消息之前提交初始 `system/message`，即使所有段都为空。非空段提供其文本；空头节点保留在日志和表层中，但不产生模型请求消息。被拒绝的组装或提交前取消都不会写入系统头节点。后续准入追加文本或顺序变化的段，可在新文本前附上 `replacement` 通知。省略通知时会指出被替换的段；空通知省略此前缀。显式空文本更新使用其替换通知；未提供时使用默认撤回通知。只有所有可见注册均已释放，且此前已向该 Session 提交过来源时，才会发送退役通知，随后移出已提交投影。压缩后的下一次请求被接受时，组装重新求值活跃来源，在头节点提交当前指令，包括上次普通准入后的变更。运行时上下文仍是独立的带来源用户角色快照。
 
-##### harness 身份
+##### komova 身份
 
 ```markdown
-You are an AI agent powered by DeepSeek Harness.
+You are an AI agent powered by Komova.
 ```
 
 #### Token 影响
@@ -188,7 +188,7 @@ You are an AI agent powered by DeepSeek Harness.
 
 #### 模型看到什么
 
-对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
+对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#komovakmv-tool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
 
 #### Token 影响
 

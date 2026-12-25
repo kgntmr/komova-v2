@@ -1,5 +1,5 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@komova/cordis'
+import type { SessionEvent } from '@komova/kmv-session'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { runFixtureTurn } from '../src/agent-turn.ts'
 
@@ -13,7 +13,7 @@ function fixtureContext(overrides: object): Context {
   return Object.assign(ctx, overrides)
 }
 
-function turnHarness(): {
+function turnKomova(): {
   readonly ctx: Context
   readonly session: { readonly id: string }
   readonly foreignSession: object
@@ -88,22 +88,22 @@ describe('runFixtureTurn', () => {
   })
 
   it('selects the ordinary fork beside a subagent and observes only its owned interval', async () => {
-    const harness = turnHarness()
+    const komova = turnKomova()
     const observed: SessionEvent[] = []
-    harness.setFollowup((message) => {
-      harness.emit(harness.foreignSession, {
+    komova.setFollowup((message) => {
+      komova.emit(komova.foreignSession, {
         type: 'assistant/message', seq: 0, time: 0, data: { stream: [], message: { content: [] } },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'step/start', seq: 0, time: 0, data: { turn: 1, step: 1 },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'agent/inbox/spliced', seq: 1, time: 1, data: { inserted: [{ id: 'other' }] },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'agent/inbox/spliced', seq: 2, time: 2, data: { inserted: [message] },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'assistant/attempt', seq: 3, time: 3,
         data: {
           turn: 1,
@@ -119,10 +119,10 @@ describe('runFixtureTurn', () => {
           ],
         },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'feedback/record', seq: 4, time: 4, data: { text: 'interleaved' },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'assistant/message', seq: 5, time: 5,
         data: {
           turn: 1,
@@ -132,7 +132,7 @@ describe('runFixtureTurn', () => {
           usage: { inputTokens: 4, outputTokens: 5, cacheReadTokens: 6 },
         },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'assistant/attempt', seq: 6, time: 6,
         data: {
           turn: 1,
@@ -146,11 +146,11 @@ describe('runFixtureTurn', () => {
           }],
         },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'assistant/message', seq: 7, time: 7,
         data: { turn: 1, step: 2, stream: [], message: { content: [{ type: 'tool-call' }] } },
       })
-      harness.emit(harness.session, {
+      komova.emit(komova.session, {
         type: 'assistant/attempt', seq: 8, time: 8,
         data: {
           turn: 1,
@@ -158,12 +158,12 @@ describe('runFixtureTurn', () => {
           stream: [{ type: 'text-chunks', time0: 8, index: 0, dt: [], texts: ['no usage'] }],
         },
       })
-      harness.emit(harness.foreignSession, {
+      komova.emit(komova.foreignSession, {
         type: 'assistant/message', seq: 9, time: 9, data: { stream: [], message: { content: [] } },
       })
     })
 
-    await expect(runFixtureTurn(harness.ctx, {
+    await expect(runFixtureTurn(komova.ctx, {
       task: 'prove the fixture',
       onEvent: (_sessionId, current) => { observed.push(current) },
     })).resolves.toEqual({
@@ -179,20 +179,20 @@ describe('runFixtureTurn', () => {
       },
     })
     expect(observed.map(current => current.seq)).toEqual([2, 3, 4, 5, 6, 7, 8])
-    expect(harness.whenIdle).toHaveBeenCalledTimes(2)
-    expect(harness.flush).toHaveBeenCalledWith(harness.session)
-    expect(harness.disposeListener).toHaveBeenCalledOnce()
+    expect(komova.whenIdle).toHaveBeenCalledTimes(2)
+    expect(komova.flush).toHaveBeenCalledWith(komova.session)
+    expect(komova.disposeListener).toHaveBeenCalledOnce()
   })
 
   it('omits usage when the interval records none', async () => {
-    const harness = turnHarness()
-    harness.setFollowup((message) => {
-      harness.emit(harness.session, {
+    const komova = turnKomova()
+    komova.setFollowup((message) => {
+      komova.emit(komova.session, {
         type: 'agent/inbox/spliced', seq: 0, time: 0, data: { inserted: [message] },
       })
     })
 
-    await expect(runFixtureTurn(harness.ctx, { task: 'no model step' })).resolves.toEqual({
+    await expect(runFixtureTurn(komova.ctx, { task: 'no model step' })).resolves.toEqual({
       type: 'result',
       sessionId: 'fixture-session',
       output: '',
@@ -200,11 +200,11 @@ describe('runFixtureTurn', () => {
   })
 
   it('always removes its listener when the turn fails', async () => {
-    const harness = turnHarness()
-    harness.whenIdle.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('turn failed'))
+    const komova = turnKomova()
+    komova.whenIdle.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('turn failed'))
 
-    await expect(runFixtureTurn(harness.ctx, { task: 'fail' })).rejects.toThrow('turn failed')
-    expect(harness.disposeListener).toHaveBeenCalledOnce()
-    expect(harness.flush).not.toHaveBeenCalled()
+    await expect(runFixtureTurn(komova.ctx, { task: 'fail' })).rejects.toThrow('turn failed')
+    expect(komova.disposeListener).toHaveBeenCalledOnce()
+    expect(komova.flush).not.toHaveBeenCalled()
   })
 })

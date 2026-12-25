@@ -62,7 +62,7 @@ internal sealed class WindowBorder : Forms.NativeWindow, IDisposable
         dispatcher = Dispatcher.CurrentDispatcher;
         CreateHandle(new Forms.CreateParams
         {
-            Caption = "DSH window border",
+            Caption = "Komova window border",
             Style = unchecked((int)0x80000000),
             ExStyle = 0x08000000 | 0x80 | 0x20 | 0x80000 | 0x00200000,
             Width = 1,

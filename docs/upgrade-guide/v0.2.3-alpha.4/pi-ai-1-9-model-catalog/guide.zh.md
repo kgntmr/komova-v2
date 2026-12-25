@@ -9,7 +9,7 @@ description: "pi-ai 1.9.0 目录移除了 22 个聊天模型 ID，其中包括�
 
 ## 变更
 
-pi-ai 依赖从 1.8.0 升级到 1.9.0。在 DSH 列出的提供商中，其目录移除了 22 个聊天模型 ID，新增 55 个。针对已移除 ID 保存的 `modelOverrides` 会报告目录条目缺失诊断；新的覆盖配置会被拒绝。显式 `models` 条目会失去目录默认值。
+pi-ai 依赖从 1.8.0 升级到 1.9.0。在 Komova 列出的提供商中，其目录移除了 22 个聊天模型 ID，新增 55 个。针对已移除 ID 保存的 `modelOverrides` 会报告目录条目缺失诊断；新的覆盖配置会被拒绝。显式 `models` 条目会失去目录默认值。
 
 | 提供商 | 已移除的模型 ID |
 |---|---|
@@ -21,7 +21,7 @@ pi-ai 依赖从 1.8.0 升级到 1.9.0。在 DSH 列出的提供商中，其目�
 
 `openrouter` 的 8 个模型的目录 `contextWindow` 或 `maxTokens` 降低：`deepseek/deepseek-v3.2`、`deepseek/deepseek-v4-flash-0731`、`deepseek/deepseek-v4.1-flash`、`google/gemma-3-27b-it`、`meta/muse-glimmer-30b`、`moonshotai/kimi-k3.1-pro`、`nvidia/nemotron-3.5-lightning` 和 `qwen/qwen3-235b-a22b-2507`。`huggingface` 的 13 个模型的推理档位有变化，`mistral/zai-glm-5-4` 开始接受图像输入。显式覆盖配置仍然优先。
 
-目录还列出了 `google-ai-ultra`，它需要应用自行注册的 Google 客户端。DSH 不提供该提供商。
+目录还列出了 `google-ai-ultra`，它需要应用自行注册的 Google 客户端。Komova 不提供该提供商。
 
 ## 迁移
 

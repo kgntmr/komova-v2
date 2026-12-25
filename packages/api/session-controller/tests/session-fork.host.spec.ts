@@ -4,30 +4,30 @@ import {
   MemorySessionDataService,
   createUnpublishedSession,
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
+  mountAgentLoopTestKomova,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-agent-loop-testkit'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
+import { Context } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent } from '@komova/kmv-agent'
+import { BasicCompactionEngine } from '@komova/kmv-compaction-basic'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { type ToolCallId, createMessage, createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { TOOL_OUTCOME_UNKNOWN, SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, buildSessionHeader, checkSessionLog } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { appendInheritedSeedMarker } from '@deepseek-ai/dsh-session-data'
-import type { SessionData, SessionDataCreateOptions } from '@deepseek-ai/dsh-session-data'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import { PersistedSessionData } from '@deepseek-ai/dsh-session-data-persisted/src/data.ts'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+import { type ToolCallId, createMessage, createUserMessage, type ReasoningEffortId } from '@komova/kmv-llm'
+import { TOOL_OUTCOME_UNKNOWN, SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, buildSessionHeader, checkSessionLog } from '@komova/kmv-session'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@komova/kmv-session'
+import { appendInheritedSeedMarker } from '@komova/kmv-session-data'
+import type { SessionData, SessionDataCreateOptions } from '@komova/kmv-session-data'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import { PersistedSessionData } from '@komova/kmv-session-data-persisted/src/data.ts'
+import SessionStore from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@komova/kmv-session-persistence'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import TokenMeter from '@komova/kmv-token-meter'
+import type { Workspace } from '@komova/kmv-workspace'
 import {
   createServiceBackedSession, createSessionTestRemote, installSessionReadTestServices, testSessionPersistence,
 } from './test-remote.ts'
@@ -310,7 +310,7 @@ describe('sessions.fork', () => {
     const ctx = new Context()
     try {
       await mountAgentLoopTestDependencies(ctx)
-      const harness = await mountAgentLoopTestHarness(ctx)
+      const komova = await mountAgentLoopTestKomova(ctx)
       await ctx.plugin(TokenMeter)
       await installSessionReadTestServices(ctx)
       const compact = new BasicCompactionEngine(ctx, { auto: false })
@@ -319,7 +319,7 @@ describe('sessions.fork', () => {
       ])
       ctx.llm.registerAdapter(['mock'], adapter)
       ctx.provide('workspaceRegistry', { list: () => [], archivedSessionIds: [] } as never)
-      const source = await harness.create(sid('manual-compaction-source'), { provider: 'mock', model: 'mock' })
+      const source = await komova.create(sid('manual-compaction-source'), { provider: 'mock', model: 'mock' })
       const originalPrompt = 'older conversation history '.repeat(60)
       source.followup(message(originalPrompt))
       await source.whenIdle()
@@ -354,11 +354,11 @@ describe('sessions.fork', () => {
       const ctx = new Context()
       try {
         await mountAgentLoopTestDependencies(ctx)
-        const harness = await mountAgentLoopTestHarness(ctx)
+        const komova = await mountAgentLoopTestKomova(ctx)
         const adapter = new MockAdapter(Array.from({ length: 4 }, () => textResponse('reply')))
         ctx.llm.registerAdapter(['mock'], adapter)
         ctx.provide('workspaceRegistry', { list: () => [], archivedSessionIds: [] } as never)
-        const source = await harness.create(sid('source'), { provider: 'mock', model: 'mock' })
+        const source = await komova.create(sid('source'), { provider: 'mock', model: 'mock' })
         source.followup(message('A'))
         await source.whenIdle()
         const boundary = source.session.snapshotEvents().at(-1)!.seq
@@ -760,9 +760,9 @@ describe('sessions.fork', () => {
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
     await mountAgentLoopTestDependencies(ctx)
-    const harness = await mountAgentLoopTestHarness(ctx)
+    const komova = await mountAgentLoopTestKomova(ctx)
     ctx.provide('workspaceRegistry', { list: () => [], archivedSessionIds: [] } as never)
-    const { session: source } = await harness.create(sid('session-routed'))
+    const { session: source } = await komova.create(sid('session-routed'))
     source.append('turn/start', { turn: 1 })
     source.append('request/header', {
       header: {

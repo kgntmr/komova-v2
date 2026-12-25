@@ -6,8 +6,8 @@
   en: 0edffb2c3cf3214b
   zh: 772410da8e3c144c
 /review-workbench:
-  en: 9695fdcdd0fcb83f
-  zh: eeaaa4c42a9bcdf4
+  en: 9316e030315e7f98
+  zh: d075f3b79bd73b99
 /review-workbench/summary:
   en: 485426240261ba1a
   zh: 82773e78347ca17d
@@ -17,12 +17,9 @@
 /review-workbench/read-the-evidence:
   en: dcbb7b9e867a0b7b
   zh: 6ce55482e1763a62
-/review-workbench/run-from-github-actions:
-  en: 8b89771e7021079a
-  zh: 59ef3a62d47df6af
 /review-workbench/publish-from-the-cli:
   en: e76bb108f30b892e
   zh: 83b0987ee73ca208
 /review-workbench/test-the-viewer:
-  en: bbd00712c41db8a3
-  zh: 37b237ece972088d
+  en: 1b0ef1362be58fe8
+  zh: eaaaeb4550ff1eef

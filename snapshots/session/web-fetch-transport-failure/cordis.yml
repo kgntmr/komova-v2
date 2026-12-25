@@ -6,13 +6,13 @@
       name: './web-fetch-transport-failure-fixture.mjs'
 
 - id: web
-  name: '@deepseek-ai/dsh-web'
+  name: '@komova/kmv-web'
 
 - id: web-fetch-http
-  name: '@deepseek-ai/dsh-web-fetch-http'
+  name: '@komova/kmv-web-fetch-http'
   disabled: true
 
 - id: tool-web
-  name: '@deepseek-ai/dsh-tool-web'
+  name: '@komova/kmv-tool-web'
   config:
     search: false

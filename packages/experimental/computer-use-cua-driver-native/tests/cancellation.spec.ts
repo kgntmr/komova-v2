@@ -1,19 +1,19 @@
 /** Provider unload owns screenshot admission as well as the native call. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
 
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import LocalAttachmentStore from '@komova/kmv-attachment-local'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import ComputerUseRegistry from '@komova/kmv-computer-use'
+import { brandString } from '@komova/kmv-brand'
+import { LlmAdapter, type ToolCallId } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import type { ToolExecution } from '@komova/kmv-tools'
 import * as NativeProvider from '../src/index.ts'
 import { fixture, resetFixture } from './fixtures/cua-driver.ts'
 
@@ -27,8 +27,8 @@ beforeEach(async () => {
   ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(ComputerUseRegistry)
-  root = await mkdtemp(join(tmpdir(), 'dsh-native-cancellation-'))
-  await ctx.plugin(LocalAttachmentStore, { dshHome: root })
+  root = await mkdtemp(join(tmpdir(), 'kmv-native-cancellation-'))
+  await ctx.plugin(LocalAttachmentStore, { kmvHome: root })
 })
 
 afterEach(async () => {
@@ -55,8 +55,8 @@ it('aborts model admission on unload, restores caller cancellation, and closes t
     }
   }
   ctx.llm.registerAdapter(['visual'], new BlockingModel())
-  const harness = await mountAgentLoopTestHarness(ctx)
-  const agent = await harness.create(brandString<SessionId>('native-admission'), { provider: 'visual', model: 'vision' })
+  const komova = await mountAgentLoopTestKomova(ctx)
+  const agent = await komova.create(brandString<SessionId>('native-admission'), { provider: 'visual', model: 'vision' })
   const fiber = ctx.plugin(NativeProvider)
   await fiber
   let dispatch: ToolExecution | undefined

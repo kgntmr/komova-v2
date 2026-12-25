@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { UserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
 import {
   deriveBrowserTimeZoneContext,
   renderBrowserTimeZoneContext,
   reportedBrowserTimeZone,
 } from '../src/request-zone.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

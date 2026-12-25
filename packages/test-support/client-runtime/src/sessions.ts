@@ -1,33 +1,33 @@
 /** Test-owned Session Controller faces over declarative fixtures. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import type { Context } from '@komova/cordis'
+import type { ImageAttachmentRef } from '@komova/kmv-attachment'
 import {
   createScope, MutableSessionEventSource, scopeOf, SESSION_SEARCH_RESULT_LIMIT,
-} from '@deepseek-ai/dsh-api-session-controller/client'
+} from '@komova/kmv-api-session-controller/client'
 import type {
   AgentContext, ISessions, ProjectionsFace, SessionBinding, SessionFace, SessionListState,
   SessionEventLikeEntry, SessionLiveEventEntry, SessionSearchResultItem,
   SessionReference, SessionReferenceSource, SessionRetainFacet, SessionRetainInfo, SessionRetainOptions,
   SessionSnapshot, SessionSummary, SessionTarget, SubmissionHandle,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import { scopeIdentityOf } from '@deepseek-ai/dsh-api-session-controller/src/client/scope.ts'
-import { executionDirectory, sessionDirectory } from '@deepseek-ai/dsh-api-session-controller/src/client/sessions/directories.ts'
+} from '@komova/kmv-api-session-controller/client'
+import { scopeIdentityOf } from '@komova/kmv-api-session-controller/src/client/scope.ts'
+import { executionDirectory, sessionDirectory } from '@komova/kmv-api-session-controller/src/client/sessions/directories.ts'
 import {
   EMPTY_RETAIN_INFO,
   heldFacets,
   shiftRetention,
-} from '@deepseek-ai/dsh-api-session-controller/src/client/sessions/facets.ts'
-import type { SessionRequestId } from '@deepseek-ai/dsh-api-session-controller/types'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@komova/kmv-api-session-controller/src/client/sessions/facets.ts'
+import type { SessionRequestId } from '@komova/kmv-api-session-controller/types'
+import type { SubagentAddress } from '@komova/kmv-subagent/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { ObservableSnapshot, SnapshotStore } from '@komova/kmv-client-store'
+import type { SessionId } from '@komova/kmv-session/types'
 import { sessionSnapshot } from './fixtures.ts'
 import type {
   SessionFixture, SessionFixtureSnapshot, Stabilizer,
 } from './fixtures.ts'
 
-declare module '@deepseek-ai/dsh-api-session-controller/client' {
+declare module '@komova/kmv-api-session-controller/client' {
   interface SessionReferenceSourceMap {
     testFixture: unknown
     testView: unknown

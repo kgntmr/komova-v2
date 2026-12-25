@@ -1,15 +1,15 @@
 /** Account operations over a scripted dws: the load-time check, status JSON, the download step, sign-in, sign-out, and disposal. */
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import type { Context } from '@komova/cordis'
+import type { ConnectorOperationId } from '@komova/kmv-client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import * as Dingtalk from '../src/index.ts'
 import { DWS_RELEASE, executableFileName } from '../src/release.ts'
 import type { DingtalkOperationKind, DingtalkState } from '../src/types.ts'
 import {
   closeHost, createHost, type CliReply, type DingtalkHost, type DingtalkPage, type ScriptedProcess, type ScriptedSubprocess,
-} from './harness.ts'
+} from './komova.ts'
 
 const STATUS = 'auth status --format json'
 const LOGIN = 'auth login --no-browser --format json'
@@ -18,10 +18,10 @@ const LOGIN_LINK = 'https://login.dingtalk.com/oauth2/auth?client_id=fixture-cli
 const CONFIG = { releaseUrls: ['https://releases.invalid/download'], releaseTimeoutMs: 5_000 }
 
 const status = (fields: Record<string, unknown>): CliReply => ({ stdout: `${JSON.stringify({ success: true, ...fields }, null, 2)}\n` })
-const CONNECTED = status({ authenticated: true, user_name: '测试用户', corp_name: '测试组织', corp_id: 'corp-fixture', user_id: 'user-fixture' })
+const CONNECTED = status({ authenticated: true, user_name: 'TestsUSER', corp_name: '测试组织', corp_id: 'corp-fixture', user_id: 'user-fixture' })
 const NAMELESS = status({ authenticated: true })
-const SIGNED_OUT = status({ authenticated: false, message: '未登录' })
-const EXPIRED = status({ authenticated: false, reason: 'token_refresh_failed', message: 'Token 刷新失败' })
+const SIGNED_OUT = status({ authenticated: false, message: 'Not signed in' })
+const EXPIRED = status({ authenticated: false, reason: 'token_refresh_failed', message: 'Token Refresh failed' })
 const UNVERIFIED = status({ authenticated: false, reason: 'keychain_unavailable', message: '系统钥匙串不可用' })
 
 type Script = (process: ScriptedProcess) => void
@@ -97,7 +97,7 @@ describe('DingTalk account operations', () => {
   })
 
   it.each<[string, CliReply, DingtalkState['account']]>([
-    ['a signed-in user with names', CONNECTED, { state: 'connected', userName: '测试用户', corpName: '测试组织' }],
+    ['a signed-in user with names', CONNECTED, { state: 'connected', userName: 'TestsUSER', corpName: '测试组织' }],
     ['a signed-in user without names', NAMELESS, { state: 'connected' }],
     ['no sign-in', SIGNED_OUT, { state: 'signed-out' }],
     ['a sign-in whose refresh failed', EXPIRED, { state: 'signed-out' }],
@@ -113,7 +113,7 @@ describe('DingTalk account operations', () => {
 
   it.each<[string, CliReply]>([
     ['a failed status command', { exitCode: 1, stderr: '{"error":{"message":"internal"}}' }],
-    ['a status that is not JSON', { stdout: '状态:          未登录\n' }],
+    ['a status that is not JSON', { stdout: 'Status:          Not signed in\n' }],
     ['a status without the authenticated field', status({ message: 'unexpected' })],
   ])('keeps the previous account and reports only the command and exit code on %s', async (_name, reply) => {
     script[STATUS] = [SIGNED_OUT, reply]
@@ -186,7 +186,7 @@ describe('DingTalk account operations', () => {
     authorizing.reply({ stdout: '{"success": true, "message": "登录成功", "user_name": "测试用户"}\n' })
 
     expect(await settled(id)).toEqual({
-      account: { state: 'connected', userName: '测试用户', corpName: '测试组织' }, result: { id, kind: 'sign-in', outcome: 'succeeded' },
+      account: { state: 'connected', userName: 'TestsUSER', corpName: '测试组织' }, result: { id, kind: 'sign-in', outcome: 'succeeded' },
     })
     expect(commands()).toEqual([STATUS, LOGIN, STATUS])
     expect(errors()).toEqual([])

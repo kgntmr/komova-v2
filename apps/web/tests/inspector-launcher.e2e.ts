@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { isDraggableAt } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
+import { isDraggableAt } from '@komova/kmv-client-web/src/window-drag/regions.ts'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import { collectWindowSurface, saveFailureShot } from './support.ts'
 
@@ -142,14 +142,14 @@ it('stays below the Windows caption row and takes the press over a macOS window 
 
   // Windows: the frame, and with it the Session header, starts below the 40px caption row, also in fullscreen.
   await mark('data-windows-titlebar', '')
-  await page.evaluate(() => { document.documentElement.style.setProperty('--dsh-windows-titlebar-height', '40px') })
+  await page.evaluate(() => { document.documentElement.style.setProperty('--kmv-windows-titlebar-height', '40px') })
   await drag(1407, 2)
   await expect.poll(corner).toEqual([1390, 132])
   await mark('data-fullscreen', '')
   expect(await corner()).toEqual([1390, 132])
   await mark('data-fullscreen', null)
   await mark('data-windows-titlebar', null)
-  await page.evaluate(() => { document.documentElement.style.removeProperty('--dsh-windows-titlebar-height') })
+  await page.evaluate(() => { document.documentElement.style.removeProperty('--kmv-windows-titlebar-height') })
   await expect.poll(corner).toEqual([1390, 92])
 
   // macOS: the Plugins page head owns window drag over its own box. A window too short for the launcher's track keeps
@@ -271,7 +271,7 @@ it('drags the launcher by touch in a phone viewport, where a tap still opens the
   } catch (error) {
     throw new Error(JSON.stringify({
       corner: await corner(), expanded: await launcher.getAttribute('aria-expanded'), menus: await menu.count(),
-      stored: await page.evaluate(() => localStorage.getItem('dsh.experimental-inspector.launcher-position.v0')),
+      stored: await page.evaluate(() => localStorage.getItem('kmv.experimental-inspector.launcher-position.v0')),
     }), { cause: error })
   }
 })

@@ -1,14 +1,14 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory'
-import type { PluginInventoryEntry, PluginInventorySnapshot } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import { createUserMessage, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { Context } from '@deepseek-ai/cordis'
-import { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { pluginEntryId } from '@komova/kmv-host-plugin-inventory'
+import type { PluginInventoryEntry, PluginInventorySnapshot } from '@komova/kmv-host-plugin-inventory/types'
+import { createUserMessage, type UserMessage } from '@komova/kmv-llm'
+import { Context } from '@komova/cordis'
+import { agentEvents, type Agent, type PreStepDecision } from '@komova/kmv-agent'
+import { SessionId, SESSION_FORMAT_VERSION } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@komova/kmv-agent-loop-testkit'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { formatPluginMention } from '../src/grammar.ts'
 import {
@@ -74,10 +74,10 @@ describe('plugin reference context', () => {
     writeFileSync(join(dir, 'README.md'), '# Acme\n')
     const rows = [row('live', 'live'), row('off', 'off'), row('declared')]
     const source = reader([bundle('@acme/plugin', {
-      meta: { title: { en: 'Acme', zh: '插件' } }, version: '1.2.3', source: 'link:/src/acme', rows,
+      meta: { title: { en: 'Acme' } }, version: '1.2.3', source: 'link:/src/acme', rows,
     })], [entry('live'), entry('off', false)], { '@acme/plugin': dir })
     expect(await render(['@acme/plugin'], source, join(root, 'workspace'))).toEqual([{
-      packageName: '@acme/plugin', label: '@acme/plugin', title: { en: 'Acme', zh: '插件' }, version: '1.2.3',
+      packageName: '@acme/plugin', label: '@acme/plugin', title: { en: 'Acme' }, version: '1.2.3',
       availability: 'profile', installed: true, selected: true,
       packageDir: dir, manifestPath: join(dir, 'package.json'), readmePath: join(dir, 'README.md'), insideWorkspace: true,
       rowCount: 3,

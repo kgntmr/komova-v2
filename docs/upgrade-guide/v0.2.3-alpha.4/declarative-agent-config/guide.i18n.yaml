@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/declarative-agent-config/guide.md
 /:
-  en: 0355513b2543fdb2
-  zh: 2a7d2ff00aa9e728
-/declarative-agent-config-is-removed-from-dsh-agent-loop:
-  en: dfe2c7b3b14fc159
-  zh: e10161e17252efdf
-/declarative-agent-config-is-removed-from-dsh-agent-loop/change:
-  en: 9d3f1f10b4bb423a
-  zh: 07ae072b60cb6a64
-/declarative-agent-config-is-removed-from-dsh-agent-loop/migration:
-  en: eddcd43d5163763f
-  zh: d0e7613502746aac
+  en: 36377aa36876d038
+  zh: 4a405b5047cebabf
+/declarative-agent-config-is-removed-from-kmv-agent-loop:
+  en: 10fde09441bd4a15
+  zh: b49d09f137c19624
+/declarative-agent-config-is-removed-from-kmv-agent-loop/change:
+  en: 818e0ab531660515
+  zh: 5dff3ce3474a5667
+/declarative-agent-config-is-removed-from-kmv-agent-loop/migration:
+  en: 6a4aa88889ac3e7e
+  zh: 4708c2d804054211

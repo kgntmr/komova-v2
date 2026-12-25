@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-sandbox-local",
-  "description": "Local process-sandbox backends for the DeepSeek Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed",
+  "name": "@komova/kmv-sandbox-local",
+  "description": "Local process-sandbox backends for the Komova sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/sandbox/sandbox-local"
   },
   "type": "module",
@@ -32,23 +32,23 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sandbox": "workspace:*",
+    "@komova/kmv-session": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-sandbox-windows-acl": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/node-addon-system": "workspace:~",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-util-bwrap": "workspace:*"
+    "@komova/kmv-sandbox-windows-acl": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/node-addon-system": "workspace:~",
+    "@komova/schemastery": "workspace:~",
+    "@komova/kmv-util-bwrap": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-llm": "workspace:*",
+    "@komova/kmv-sandbox": "workspace:*",
+    "@komova/kmv-session": "workspace:*"
   }
 }

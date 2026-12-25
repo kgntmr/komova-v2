@@ -13,5 +13,5 @@ description: "原生电脑操作提供方默认注册内置的 computer-use 技�
 
 ## 迁移
 
-1. 要保留原来的行为，请在现有提供方配置中设置 `offerSkill: false`，也可以在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中添加提供方条目。macOS 使用 `cua-macos`，Windows 使用 `cua-windows`。补丁会替换整个条目的配置，请保留提供方的其他设置。
+1. 要保留原来的行为，请在现有提供方配置中设置 `offerSkill: false`，也可以在 `$KMV_HOME/profiles/<profile>/cordis.patch.yml` 中添加提供方条目。macOS 使用 `cua-macos`，Windows 使用 `cua-windows`。补丁会替换整个条目的配置，请保留提供方的其他设置。
 2. 启用电脑操作后新建会话，检查 skill 目录中 `computer-use` 的描述是否来自自己的 skill。如果没有其他同名 skill，目录中应当没有这一项。

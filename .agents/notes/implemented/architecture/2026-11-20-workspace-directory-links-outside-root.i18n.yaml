@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-20-workspace-directory-links-outside-root.md
 /agent-note-list-and-watch-directories-through-links-that-leave-the-workspace-root:
-  en: a065e457add84e2a
-  zh: 403f54bf20f4804c
+  en: 6d68680e4648cb84
+  zh: c16baecc09763c5c
 /agent-note-list-and-watch-directories-through-links-that-leave-the-workspace-root/problem:
-  en: 2feccd9277388f3b
-  zh: 29aee108d0b4e96d
+  en: 14e4edb863d80dfb
+  zh: 5a4f2b739f8b8226
 /agent-note-list-and-watch-directories-through-links-that-leave-the-workspace-root/decision:
-  en: 49485b65a4bbb28e
-  zh: 499287335ac2da46
+  en: c7e9af3ba4489ea8
+  zh: 4e7e281d6506dee4
 /agent-note-list-and-watch-directories-through-links-that-leave-the-workspace-root/alternatives-considered:
   en: 3b38a1af8d54b2fb
   zh: bea84fedb72fe6f7

@@ -11,7 +11,7 @@ English | [中文](guide.zh.md)
 
 Several workspaces may start in one directory and may hold one title, so only `workspaceId` identifies a workspace.
 
-**Scheduled tasks.** The `schedule` storage domain (`<DSH_HOME>/storages/schedule.json` with the default JSON backend) is now version 3. The `create` values of a `new_once` or `new` target accept `workspaceId`: the created Session starts in the main directory of that workspace's environment and belongs to the workspace. `create.cwd` no longer places a Session in the workspace registered at that directory; it names the directory of a Session that belongs to no workspace, and a target holds at most one of the two. At each start the Host gives each target that an earlier release stored that workspace's id when exactly one workspace starts in its directory, and writes nothing otherwise. A directory that the new release stores is never looked up. An earlier release refuses the rewritten store with `version-mismatch`.
+**Scheduled tasks.** The `schedule` storage domain (`<KMV_HOME>/storages/schedule.json` with the default JSON backend) is now version 3. The `create` values of a `new_once` or `new` target accept `workspaceId`: the created Session starts in the main directory of that workspace's environment and belongs to the workspace. `create.cwd` no longer places a Session in the workspace registered at that directory; it names the directory of a Session that belongs to no workspace, and a target holds at most one of the two. At each start the Host gives each target that an earlier release stored that workspace's id when exactly one workspace starts in its directory, and writes nothing otherwise. A directory that the new release stores is never looked up. An earlier release refuses the rewritten store with `version-mismatch`.
 
 Creating or editing a task with a `workspaceId` that no workspace has fails with `invalid_rule`. After a workspace is deleted, each delivery of a task that names it fails with `workspace/not-found`, creates no Session, and leaves the task active and due. The `schedule_create` and `schedule_edit` tools report `target.create.workspaceId` for a caller that belongs to a workspace.
 
@@ -23,12 +23,12 @@ In the Web application each task shows its workspace's name, or Deleted workspac
 
 ## Migration
 
-1. If you may return to an earlier release, copy `<DSH_HOME>/storages/schedule.json` and `workspace.json` ([environment guide](../workspace-environment/guide.md)), or the storage database when domains are routed to SQLite, before the first start of the new release. To return, stop the application and restore both.
+1. If you may return to an earlier release, copy `<KMV_HOME>/storages/schedule.json` and `workspace.json` ([environment guide](../workspace-environment/guide.md)), or the storage database when domains are routed to SQLite, before the first start of the new release. To return, stop the application and restore both.
 2. Where code passes `create.cwd` so that created Sessions appear in a workspace, pass the workspace's id:
 
    ```ts
-   import type { ScheduleTargetRequest } from '@deepseek-ai/dsh-schedule'
-   import type { Workspace } from '@deepseek-ai/dsh-workspace'
+   import type { ScheduleTargetRequest } from '@komova/kmv-schedule'
+   import type { Workspace } from '@komova/kmv-workspace'
 
    declare const workspace: Workspace
 

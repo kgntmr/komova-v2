@@ -2,18 +2,18 @@
  * Named one-shot subagent providers backed by OAR's default runtime registry.
  * OAR owns native processes; installation checks occur on delegation.
  *
- * @module @deepseek-ai/dsh-experimental-subagent-oar
+ * @module @komova/kmv-experimental-subagent-oar
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
 import { defaultRuntimes } from '@botiverse/oar'
 import {
   assertPositiveFinite,
   NO_START_CAPABILITIES,
   type SubagentProvider,
-} from '@deepseek-ai/dsh-subagent'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+} from '@komova/kmv-subagent'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
 import { startOarRun, type OarRunSpec } from './run.ts'
 
 export { OarFailure, type OarFailureCode } from './run.ts'

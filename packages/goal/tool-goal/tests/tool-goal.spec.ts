@@ -1,44 +1,44 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { ToolExecutionPipeline } from '@komova/kmv-tools/pipeline'
+import { executeToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { afterAll, afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus, Inbox } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalRef } from '@deepseek-ai/dsh-goal'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context, FiberState } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentRegistry, { agentEvents } from '@komova/kmv-agent'
+import type { Agent, AgentStatus, Inbox } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import type { GoalId } from '@komova/kmv-goal/types'
+import GoalService from '@komova/kmv-goal'
+import type { GoalRef } from '@komova/kmv-goal'
+import type { ToolCallId } from '@komova/kmv-llm/types'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { MessageSource } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
 import {
   buildSessionHeader,
   SESSION_FORMAT_VERSION,
   type SessionEvent,
   type SessionId,
   SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import * as toolGoal from '@deepseek-ai/dsh-tool-goal'
-import { goalToolTurnProjectionDefinition } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
+} from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import SessionStore, { type Session } from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import type { ToolExecutionResult } from '@komova/kmv-tools'
+import * as toolGoal from '@komova/kmv-tool-goal'
+import { goalToolTurnProjectionDefinition } from '@komova/kmv-tool-goal/src/projection.ts'
 import {
   checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService, prepareStoredSession,
   unsupportedModel, createInboxStub,
   registerTestAgent,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows } from '@komova/kmv-agent-loop-testkit'
 import { z } from 'zod'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -145,7 +145,7 @@ async function services(): Promise<Context> {
   return ctx
 }
 
-async function harness(config: toolGoal.Config = {}) {
+async function komova(config: toolGoal.Config = {}) {
   const ctx = await services()
   const fiber = await ctx.plugin(toolGoal, config)
   const root = await stubAgent(`goal-tool-root-${Math.random()}`, undefined, ctx)
@@ -211,7 +211,7 @@ function resultGoal(result: ToolExecutionResult): Record<string, unknown> {
 
 describe('goal tool registration and presentation', () => {
   it('registers three exclusive tools plus configured guidance and disposes all contributions', async () => {
-    const { ctx, fiber } = await harness({ blockedAfterConsecutiveRounds: 5 })
+    const { ctx, fiber } = await komova({ blockedAfterConsecutiveRounds: 5 })
     expect(['create_goal', 'get_goal', 'update_goal'].map(name => ctx.tools.get(name)?.name))
       .toEqual(['create_goal', 'get_goal', 'update_goal'])
     expect(['create_goal', 'get_goal', 'update_goal'].map(name => ctx.tools.get(name)?.host)).toEqual(['independent', 'independent', 'independent'])
@@ -290,7 +290,7 @@ describe('goal tool registration and presentation', () => {
   })
 
   it('uses args-only generic render intent and soft-fails malformed replay args', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     expect(ctx.tools.get('get_goal')?.presentCall?.({})).toEqual({
       card: 'generic', title: 'Read current goal', kind: 'read',
     })
@@ -373,7 +373,7 @@ describe('goal tool registration and presentation', () => {
 
 describe('goal tool execution authority', () => {
   it('lets a root model infer create intent from its accepted human turn', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' }, '请持续工作直到这个功能完成')
     const result = await execute(ctx, 'create_goal', {
       objective: 'Finish the feature', max_goal_rounds: 9,
@@ -386,7 +386,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('rejects agentless, driverless, non-human, and live-child creation', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const agentless = await execute(ctx, 'get_goal', {})
     expect(agentless.error?.info?.code).toBe('GOAL_TOOL_AGENT_REQUIRED')
 
@@ -415,7 +415,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('rejects stale agent objects and agents outside running status through the executor', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' })
     // A distinct agent object over root's exact session: same id, not the live
     // registered instance, so the executor must reject it.
@@ -429,7 +429,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('treats a fork resumed as a runtime root as direct-human authority', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const originalTurn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'resume the fork' })
     closeTurn(root, originalTurn)
@@ -458,7 +458,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('rejects calls before a turn and after its end boundary', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const before = await execute(ctx, 'get_goal', {}, root.agent)
     expect(before.error?.info?.code).toBe('GOAL_TOOL_DRIVER_REQUIRED')
 
@@ -469,7 +469,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('rejects terminal reporting without human input or a current goal round', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'test' })
     const result = await execute(ctx, 'update_goal', {
       goal_id: 'goal-missing', revision: 1, action: 'complete',
@@ -482,7 +482,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('does not carry human authority into a later non-human turn', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const turn = openTurn(root, { kind: 'user' })
     await execute(ctx, 'get_goal', {}, root.agent)
     closeTurn(root, turn)
@@ -493,7 +493,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('reconstructs current-turn authority when the tools mount after input was committed', async () => {
-    const { ctx, root, fiber } = await harness()
+    const { ctx, root, fiber } = await komova()
     await fiber.dispose()
     openTurn(root, { kind: 'user' })
     await ctx.plugin(toolGoal, {})
@@ -502,7 +502,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('ignores human input committed between turns', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const turn = openTurn(root, { kind: 'test' })
     closeTurn(root, turn)
     root.session.append('user/message', createUserMessage({
@@ -569,7 +569,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('accepts direct human steering in a goal-sourced root turn', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const humanTurn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'steer me' })
     closeTurn(root, humanTurn)
@@ -587,7 +587,7 @@ describe('goal tool execution authority', () => {
   })
 
   it('rejects an initiator different from exec.agent', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const other = await stubAgent('goal-tool-other')
     await registerTestAgent(ctx, other.agent)
     openTurn(other, { kind: 'user' })
@@ -598,7 +598,7 @@ describe('goal tool execution authority', () => {
 
 describe('goal tool state transitions', () => {
   it('reads null, then edits and pauses by exact revision in one human turn', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' })
     expect(resultJson(await execute(ctx, 'get_goal', {}, root.agent))).toEqual({ goal: null })
     let goal = resultGoal(await execute(ctx, 'create_goal', { objective: 'old' }, root.agent))
@@ -622,7 +622,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('rejects update_goal resume of a durable paused goal in a later human turn', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const firstTurn = openTurn(root, { kind: 'user' })
     let goal = resultGoal(await execute(ctx, 'create_goal', { objective: 'pause me' }, root.agent))
     goal = resultGoal(await execute(ctx, 'update_goal', {
@@ -639,7 +639,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('injects one wrap-up instruction for an autonomous completion but leaves a human pause interactive', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const humanTurn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'pause cleanly' })
     const paused = await execute(ctx, 'update_goal', {
@@ -674,7 +674,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('completes without a wrap-up instruction under direct human authority', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'finish now' })
     const complete = await execute(ctx, 'update_goal', {
@@ -686,13 +686,13 @@ describe('goal tool state transitions', () => {
   })
 
   it('rearms a restored active goal only after a new direct human prompt', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     let turn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'continue later' })
     closeTurn(root, turn)
     await agentEvents(ctx, root.agent).serial('agent/created', { source: 'resume' })
     expect(ctx.goals.get(root.agent)?.activation).toBe('disarmed')
-    turn = openTurn(root, { kind: 'user' }, '继续')
+    turn = openTurn(root, { kind: 'user' }, 'Continue')
     const resumed = await execute(ctx, 'update_goal', {
       goal_id: created.id, revision: created.revision, action: 'resume',
     }, root.agent)
@@ -702,7 +702,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('returns structured domain and conditional-argument failures', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' })
     const invalidCreate = await execute(ctx, 'create_goal', { objective: ' ' }, root.agent)
     expect(invalidCreate.error?.info?.code).toBe('GOAL_INVALID_OBJECTIVE')
@@ -744,7 +744,7 @@ describe('goal tool state transitions', () => {
   it.each(['edit', 'pause', 'resume', 'complete', 'blocked'] as const)(
     'ignores populated fields unused by action %s without changing other goal values',
     async (action) => {
-      const { ctx, root } = await harness()
+      const { ctx, root } = await komova()
       openTurn(root, { kind: 'user' })
       const goal = ctx.goals.create(root.agent, { objective: 'keep this objective', maxGoalRounds: 4 })
       if (action === 'resume') ctx.goals.disarm(root.agent)
@@ -773,7 +773,7 @@ describe('goal tool state transitions', () => {
   )
 
   it('accepts empty fillers in fields unused by the selected action', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     openTurn(root, { kind: 'user' })
     let goal = ctx.goals.create(root.agent, { objective: 'valid' })
 
@@ -846,7 +846,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('allows exact goal rounds to complete but not edit or pause', async () => {
-    const { ctx, root } = await harness()
+    const { ctx, root } = await komova()
     const humanTurn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'round-owned' })
     closeTurn(root, humanTurn)
@@ -866,7 +866,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('enforces the configured model self-block lower bound across admitted rounds', async () => {
-    const { ctx, root } = await harness({ blockedAfterConsecutiveRounds: 3 })
+    const { ctx, root } = await komova({ blockedAfterConsecutiveRounds: 3 })
     let turn = openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'blocked eventually' })
     closeTurn(root, turn)
@@ -906,7 +906,7 @@ describe('goal tool state transitions', () => {
   })
 
   it('lets direct human authority block before the model threshold', async () => {
-    const { ctx, root } = await harness({ blockedAfterConsecutiveRounds: 9 })
+    const { ctx, root } = await komova({ blockedAfterConsecutiveRounds: 9 })
     openTurn(root, { kind: 'user' })
     const created = ctx.goals.create(root.agent, { objective: 'human stop' })
     const blocked = await execute(ctx, 'update_goal', {

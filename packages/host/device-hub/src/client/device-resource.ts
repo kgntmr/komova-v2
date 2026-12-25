@@ -1,21 +1,21 @@
 /** Subscribers share a read-only device directory for the current connection. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ResourceProvider } from '@deepseek-ai/dsh-client-resources/client'
-import { RemoteError, remoteErrorOf, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-device-hub/remote'
+import type { Context } from '@komova/cordis'
+import type { ResourceProvider } from '@komova/kmv-client-resources/client'
+import { RemoteError, remoteErrorOf, type RemoteResult } from '@komova/kmv-typert-protocol'
+import type {} from '@komova/kmv-device-hub/remote'
 import type { DeviceList } from '../types.ts'
 import { hubRetryDelay } from './retry.ts'
 
 export type { DeviceList } from '../types.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface ResourceProtocolMap {
     /** The Host identifier and read-only device directory for this connection. */
     'device-hub': DeviceList
   }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The device list request did not return a response. */
     'device-hub/read-failed': {}

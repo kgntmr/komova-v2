@@ -3,32 +3,32 @@
  * a job registry is present, even foreground calls register at launch so callers can resume waiting after
  * a timeout.
  * @see [Running a command](../README.md#running-a-command)
- * @module @deepseek-ai/dsh-tool-pwsh
+ * @module @komova/kmv-tool-pwsh
  */
 
 import { isAbsolute, resolve as resolvePath } from 'node:path'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, TerminalCallView, ToolDefinition, ToolExecution, ToolResult, ToolResultView } from '@deepseek-ai/dsh-tools'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { JobId, JobRegistry, JobView } from '@deepseek-ai/dsh-jobs'
-import type {} from '@deepseek-ai/dsh-shell-env'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_SCHEMA_FIELDS, ESCALATION_TARGETS, approveEscalation, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
-import { subprocessSpawnFailure } from '@deepseek-ai/dsh-subprocess'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import { parseExitStatus } from '@deepseek-ai/dsh-shell'
+import type {} from '@komova/kmv-working-directory'
+import { FiberState } from '@komova/cordis'
+import type { Context } from '@komova/cordis'
+import z from '@komova/schemastery'
+import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import type { GenericCallView, TerminalCallView, ToolDefinition, ToolExecution, ToolResult, ToolResultView } from '@komova/kmv-tools'
+import { KomovaError } from '@komova/kmv-llm'
+import type { JobId, JobRegistry, JobView } from '@komova/kmv-jobs'
+import type {} from '@komova/kmv-shell-env'
+import type {} from '@komova/kmv-user-approval'
+import type { SandboxExecutionPolicy, SandboxMode } from '@komova/kmv-sandbox'
+import { ESCALATION_SCHEMA_FIELDS, ESCALATION_TARGETS, approveEscalation, validateEscalationArgs } from '@komova/kmv-sandbox'
+import { subprocessSpawnFailure } from '@komova/kmv-subprocess'
+import type { SandboxPolicyService } from '@komova/kmv-sandbox-policy'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@komova/kmv-shell'
+import { parseExitStatus } from '@komova/kmv-shell'
 import { processJob, processOutcome, processSources, ringDelta } from './background.ts'
 import type { ProcessJobHooks } from './background.ts'
 import { renderPwshJobRead, renderPwshPromoted, renderPwshResult } from './render.ts'
 import type { RenderablePwshResult } from './render.ts'
 
-declare module '@deepseek-ai/dsh-jobs' {
+declare module '@komova/kmv-jobs' {
   interface JobKindMap {
     pwsh: 'pwsh'
   }
@@ -92,7 +92,7 @@ interface PwshForegroundResult {
   sandbox?: { mode: string; denied: boolean; enforcement?: string; runnerFailed?: boolean }
 }
 
-/* jscpd:ignore-start -- minimal mirror of dsh-tool-bash's validation and execute plumbing (Agent Note). */
+/* jscpd:ignore-start -- minimal mirror of kmv-tool-bash's validation and execute plumbing (Agent Note). */
 /** Which optional argument groups the registered schema advertises in this composition. */
 interface AdvertisedArgs {
   /** `sandbox_permissions` and `justification`; advertised only with a sandboxing executor. */
@@ -140,7 +140,7 @@ function pwshDescription(windowsSandbox: boolean): string {
   const base = 'Execute a PowerShell command (`pwsh -Command`) and return its stdout/stderr. '
     + 'Each call runs in a fresh pwsh process; pass `workdir` instead of using `cd`. Paths use native Windows form (`C:\\...`); read environment '
     + 'variables with `$env:NAME`. '
-    + 'Managed `$env:DSH_*` variables expose current harness environment facts. '
+    + 'Managed `$env:KMV_*` variables expose current Komova environment facts. '
     + 'Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. '
     + 'On Windows a force-killed command settles as `[exit code: 1]` without a signal marker — treat it as an interruption, not a command failure. '
     + 'Provide `description` before `command` in the arguments. '
@@ -190,7 +190,7 @@ function canonicalPwshResult(result: ShellRunResult, cwd: string): PwshForegroun
     timedOut: result.timedOut,
     aborted: result.aborted,
     timeoutMs: result.timeoutMs,
-    /* jscpd:ignore-start -- the canonical projection and background-handle shape mirror dsh-tool-bash's by design (Agent Note). */
+    /* jscpd:ignore-start -- the canonical projection and background-handle shape mirror kmv-tool-bash's by design (Agent Note). */
     stdout: output(result.stdout),
     stderr: output(result.stderr),
     ...result.sandbox !== undefined ? {
@@ -205,8 +205,8 @@ function canonicalPwshResult(result: ShellRunResult, cwd: string): PwshForegroun
 }
 
 /** The structured abort the foreground paths throw when the caller cancels the call. */
-function toolAborted(): HarnessError {
-  const error = new HarnessError('tool call aborted', TOOL_ABORTED)
+function toolAborted(): KomovaError {
+  const error = new KomovaError('tool call aborted', TOOL_ABORTED)
   error.name = 'AbortError'
   return error
 }
@@ -239,7 +239,7 @@ const BACKGROUND_OUTPUT_PROPERTIES = {
 } as const
 /* jscpd:ignore-end */
 
-/* jscpd:ignore-start -- deliberate mirror of dsh-tool-bash's apply() preamble (pwsh-tool-and-executor Agent Note). */
+/* jscpd:ignore-start -- deliberate mirror of kmv-tool-bash's apply() preamble (pwsh-tool-and-executor Agent Note). */
 export function apply(ctx: Context, config: Config = {}): void {
   const backgroundEnabled = config.enableRunInBackground ?? true
   // Keeping a timed-out command needs the whole background surface: the job
@@ -252,7 +252,7 @@ export function apply(ctx: Context, config: Config = {}): void {
     throw new Error('tool-pwsh: the mounted bash executor confines but ctx.sandboxPolicy is missing')
   }
   /* jscpd:ignore-end */
-  /* jscpd:ignore-start -- deliberate mirror of dsh-tool-bash's escalation resolver (pwsh-tool-and-executor Agent Note). */
+  /* jscpd:ignore-start -- deliberate mirror of kmv-tool-bash's escalation resolver (pwsh-tool-and-executor Agent Note). */
   /**
    * Require the policy resolver at load when confinement is available. Resolve any escalation through
    * {@link approveEscalation} before executing the command.
@@ -293,7 +293,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   const pwshTool = (jobs: JobRegistry | undefined): ToolDefinition => {
     const background = jobs !== undefined
     const promote = background && promoteOnTimeout
-    /* jscpd:ignore-start -- the job start and wait mirror dsh-tool-bash's by design (pwsh-tool-and-executor Agent Note). */
+    /* jscpd:ignore-start -- the job start and wait mirror kmv-tool-bash's by design (pwsh-tool-and-executor Agent Note). */
     /** Register the command as a job; the process spawns inside the starter, after admission. */
     const startJob = (
       registry: JobRegistry, args: PwshToolArgs, exec: ToolExecution, spec: ShellExecSpec, attached = false,
@@ -414,7 +414,7 @@ export function apply(ctx: Context, config: Config = {}): void {
     const tool = defineTool({
       name: 'pwsh',
       description: pwshDescription(escalationModes.length > 0),
-      /* jscpd:ignore-start -- deliberate mirror of dsh-tool-bash's parameter surface (pwsh-tool-and-executor Agent Note). */
+      /* jscpd:ignore-start -- deliberate mirror of kmv-tool-bash's parameter surface (pwsh-tool-and-executor Agent Note). */
       parameters: {
         description: {
           type: 'string',
@@ -437,10 +437,10 @@ export function apply(ctx: Context, config: Config = {}): void {
       },
       /* jscpd:ignore-end */
       output: {
-        // The foreground result wire shape mirrors dsh-tool-bash's by contract —
+        // The foreground result wire shape mirrors kmv-tool-bash's by contract —
         // consumers of one must accept the other (see the pwsh-tool-and-executor
         // Agent Note).
-        /* jscpd:ignore-start -- deliberate result-schema symmetry with dsh-tool-bash. */
+        /* jscpd:ignore-start -- deliberate result-schema symmetry with kmv-tool-bash. */
         schema: {
           oneOf: [
             {
@@ -516,7 +516,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         }],
         presentationMeta: (_args, value) => ({ cwd: value.cwd }),
       },
-      /* jscpd:ignore-start -- the execute path mirrors dsh-tool-bash's by design (see the pwsh-tool-and-executor Agent Note). */
+      /* jscpd:ignore-start -- the execute path mirrors kmv-tool-bash's by design (see the pwsh-tool-and-executor Agent Note). */
       async execute(args: PwshToolArgs, exec) {
         validatePwshArgs(args, { escalation: escalationModes.length > 0, background: backgroundEnabled })
         // Description is display metadata; workdir defaults to the caller's session.
@@ -536,12 +536,12 @@ export function apply(ctx: Context, config: Config = {}): void {
           command: args.command,
           ...workdir !== undefined ? { workdir } : {},
           ...args.timeoutMs !== undefined ? { timeoutMs: args.timeoutMs } : {},
-          dshEnv: ctx.shellEnv.collect(exec),
+          kmvEnv: ctx.shellEnv.collect(exec),
           ...policy !== undefined ? { sandboxPolicy: policy } : {},
         }
         if (args.run_in_background === true) {
           if (jobs === undefined) {
-            throw new ToolContextUnavailableError('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+            throw new ToolContextUnavailableError('background jobs unavailable: load @komova/kmv-jobs and @komova/kmv-tool-jobs')
           }
           // The caller owns cancellation until ctx.jobs commits detached ownership.
           if (exec.signal.aborted) throw toolAborted()

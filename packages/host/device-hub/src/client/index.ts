@@ -1,10 +1,10 @@
 /** Browser presence and the read-only device directory. */
-import type { Context } from '@deepseek-ai/cordis'
-import deviceHubRemote from '@deepseek-ai/dsh-device-hub/remote'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@komova/cordis'
+import deviceHubRemote from '@komova/kmv-device-hub/remote'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-api-remote-access/client'
+import type { ConnectionHandle } from '@komova/kmv-client-connection/client'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { followBrowserDetails } from './browser-details.ts'
 import { browserProfileKey } from './browser-profile.ts'
 import { deviceResource } from './device-resource.ts'
@@ -27,7 +27,7 @@ export interface DeviceRecognitionRequest {
   report(evidence: JsonValue): Promise<void>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Available while the Host requests evidence and the current Peer can submit it. */
     deviceRecognition: DeviceRecognitionRequest

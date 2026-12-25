@@ -3,19 +3,19 @@
  * for mounted code viewers.
  * @see [Use this package](../../README.md#use-this-package)
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import type {} from '@komova/kmv-client-locale/client'
+import type { ShortcutCatalogEntry, ShortcutCommandId } from '@komova/kmv-client-shortcuts/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { modalSelector, observeComposition } from '@komova/kmv-client-ui-primitives/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-slots/client'
+import type {} from '@komova/kmv-client-ui-theme/client'
 import { CodeViewer } from './CodeViewer.tsx'
 import type { CodeViewerInjected, CodeViewerInput, FindShortcut } from './CodeViewer.tsx'
 import { codeKeyAction } from './keys.ts'
 import type { CodeKeyAction } from './keys.ts'
-import { de, en, es, fr, ja, pt, ru, zh } from './locales.ts'
+import { en } from './locales.ts'
 import type { CodeViewerLocaleKey } from './locales.ts'
 
 export type {
@@ -26,7 +26,7 @@ export type { CodeViewerLocaleKey } from './locales.ts'
 const NS = 'codeViewer'
 const FIND = { code: 'KeyF', modifiers: ['primary'] } as const
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Code viewer controls, status notices, and search panel phrases. */
     codeViewer: CodeViewerLocaleKey
@@ -55,7 +55,7 @@ export const inject = ['slots', 'locale']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-code-viewer: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-code-viewer: dictionaries')
   const t = ctx.locale.bind(NS)
   // Action runners of the mounted editors, keyed by each editor's root element.
   const editors = new Map<Element, (action: CodeKeyAction) => void>()

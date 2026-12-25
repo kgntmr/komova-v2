@@ -12,7 +12,7 @@ function operations(discoverModels: ModelsOperations['discoverModels']): ModelsO
   return {
     discoverModels,
     storeCredential: vi.fn(),
-    removeCredential: vi.fn(),
+    removeCredential: vi.fn(), startingModels: vi.fn(), saveDefaultModel: vi.fn(),
     writeSettings: vi.fn(),
   }
 }

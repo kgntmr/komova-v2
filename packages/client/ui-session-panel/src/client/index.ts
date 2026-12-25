@@ -8,17 +8,17 @@
  * Session's main folder row and, while the Workspace UI is loaded, the
  * environment row whose button opens the Edit workspace dialog.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { EnvironmentView } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type {} from '@deepseek-ai/dsh-client-connection/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type { Context as ClientContext } from '@komova/cordis'
+import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@komova/kmv-client-store'
+import type {} from '@komova/kmv-client-ui-conversation/client'
+import type {} from '@komova/kmv-client-ui-chat/client'
+import type { RemoteHostFacts } from '@komova/kmv-api-remotes/client'
+import type { EnvironmentView } from '@komova/kmv-api-workspace-controller/client'
+import type {} from '@komova/kmv-client-connection/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
 // Type-only: pulls the `uiWorkspace` service merge.
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type {} from '@komova/kmv-client-ui-workspace/client'
 import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
 import { EnvironmentSection } from './EnvironmentSection.tsx'
 import { islandSource } from './island.ts'
@@ -33,9 +33,9 @@ import type {
   ProjectEnvironmentRowInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
 } from './slots.ts'
 import { SessionPanelState } from './visibility.ts'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
+import { en, NS, type SessionPanelKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Session panel copy. */
     sessionPanel: SessionPanelKey
@@ -53,7 +53,7 @@ export type {
   SessionPanelActivityItemDetails, SessionPanelActivityItemStatus, SessionPanelActivityItemUsage,
 } from './activities.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Where plugins report the work of Sessions; the Session panel and Session island read from it. */
     sessionPanelActivities: SessionPanelActivities
@@ -80,7 +80,7 @@ export const inject = ['slots', 'locale', 'remote', 'uiResponsive']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-session-panel: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-session-panel: dictionaries')
   const t = ctx.locale.bind(NS)
   const state = new SessionPanelState()
   ctx.effect(() => () => { state.dispose() }, 'ui-session-panel: overlay follower and dock probes')

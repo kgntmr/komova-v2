@@ -1,30 +1,30 @@
-## zh-CN 01:30:01
+## en 01:30:01
 
-- text: 夜深了，在想什么？ 预览版
+- text: What's on your mind tonight? Preview
 
-## zh-CN 08:30:01
+## en 08:30:01
 
-- text: 早上好，带着好奇心出发吧 预览版
+- text: Good morning, let curiosity lead the way Preview
 
-## zh-CN 14:30:01
+## en 14:30:01
 
-- text: 今天想创造什么？ 预览版
+- text: What do you want to create today? Preview
 
-## zh-CN 14:31:01
+## en 14:31:01
 
-- text: 开始深度求索吧 预览版
+- text: Ready when you are Preview
 
-## zh-CN 14:32:01
+## en 14:32:01
 
-- text: 欢迎回来，有新想法了吗？ 预览版
+- text: Welcome back, got a new idea? Preview
 
-## zh-CN 20:30:01
+## en 20:30:01
 
-- text: 一起探索智能的边界 预览版
+- text: Let's explore the edges of intelligence Preview
 
-## zh-CN 08:30:05
+## en 08:30:05
 
-- text: 探索未至之境 预览版
+- text: What shall we work on today? Preview
 
 ## en-US 01:30:01
 

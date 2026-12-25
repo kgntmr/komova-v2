@@ -1,12 +1,12 @@
 import { executeTool } from './execute-tool.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { textOutput } from './fixture.ts'
-import { defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { bindScopeParent, createScope } from '@deepseek-ai/dsh-scope'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import { defineTool, projectToolSchema } from '@komova/kmv-tools'
+import { bindScopeParent, createScope } from '@komova/kmv-scope'
+import { SessionId } from '@komova/kmv-session'
+import { ToolCallId } from '@komova/kmv-llm'
 import { z } from 'zod'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
+import { updateVolatile } from '@komova/cosmokit'
 import { Config } from '../src/config.ts'
 import { newId, reportId, reportSchema, taskId, taskReceiptSchema, treeId } from '../src/records.ts'
 import type { PluginConfig } from '../src/config.ts'
@@ -512,10 +512,10 @@ describe('agent tools in the production loop', () => {
       ).toContain(
         "discussion replies in English. Follow the user's language instructions for all other work and conversation.",
       )
-      updateVolatile((f.plugin.effectiveConfig as PluginConfig).language, Config({ language: 'zh-CN' }).language)
+      updateVolatile((f.plugin.effectiveConfig as PluginConfig).language, Config({ language: 'en' }).language)
       const text = (await prompt()).sections.find(section => section.name === 'timeline:planning')?.text
       expect(text).toContain('For Timeline task-tree content only')
-      expect(text).toContain('discussion replies in 简体中文.')
+      expect(text).toContain('discussion replies in English.')
       expect(text).not.toContain('All titles, descriptions, user-facing texts must')
       expect(text).toContain("reuse the goal's tree")
       expect(text).toContain('Group work by deliverable and split large steps into checkable child tasks.')

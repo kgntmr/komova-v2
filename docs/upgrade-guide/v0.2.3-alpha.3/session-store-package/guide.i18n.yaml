@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/session-store-package/guide.md
 /:
-  en: 9489e17c75afaf2f
-  zh: 8c04c4257f43dc95
-/mount-deepseek-ai-dsh-session-store-to-provide-ctx-sessions:
-  en: 85cbbfa214941959
-  zh: 1ae36574ffe55298
-/mount-deepseek-ai-dsh-session-store-to-provide-ctx-sessions/change:
-  en: aae6caf3073336de
-  zh: 0b5e2ab606c0c413
-/mount-deepseek-ai-dsh-session-store-to-provide-ctx-sessions/migration:
-  en: a755e2abc30dc76c
-  zh: 4badd15fc43a079c
+  en: ba16f450c9c6b85c
+  zh: 3b6f644aa66411d5
+/mount-komova-kmv-session-store-to-provide-ctx-sessions:
+  en: 38ae683823750999
+  zh: 3e4f9e0e52892676
+/mount-komova-kmv-session-store-to-provide-ctx-sessions/change:
+  en: 8924ff2c23447f49
+  zh: c58c3980b6d0e9ae
+/mount-komova-kmv-session-store-to-provide-ctx-sessions/migration:
+  en: 3ff8cdac59a673e7
+  zh: 13e734ef15cae59e

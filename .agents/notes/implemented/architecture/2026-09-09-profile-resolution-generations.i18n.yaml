@@ -3,41 +3,41 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-profile-resolution-generations.md
 /agent-note-add-immutable-profile-resolution-generations:
-  en: 6a4338564c01ad91
-  zh: 241248cff9bd4cfc
+  en: dd8b1fe554c61824
+  zh: c5b5c8749cd484a6
 /agent-note-add-immutable-profile-resolution-generations/problem:
-  en: 907a40c722a6faff
-  zh: a471d7034d8c231f
+  en: a017b70a84a01033
+  zh: 991a6bf600ca5350
 /agent-note-add-immutable-profile-resolution-generations/decision:
   en: a3022a87337058c5
   zh: 1d53a08a25ed6eb3
 /agent-note-add-immutable-profile-resolution-generations/decision/one-selection-algorithm:
-  en: eae0faee66f97e5e
-  zh: 6d400543869aa7b3
+  en: 0af242700576c26b
+  zh: 0aa268a6bfdb4498
 /agent-note-add-immutable-profile-resolution-generations/decision/ordinary-and-linked-package-examples:
   en: f77ef79e2499a0dc
   zh: 4bc28292763a1075
 /agent-note-add-immutable-profile-resolution-generations/decision/source-and-built-module-identity:
-  en: 64d8cc4205c1c409
-  zh: ce65c6465d63021e
+  en: 3e827ca3e291f36e
+  zh: 546969f21d1da819
 /agent-note-add-immutable-profile-resolution-generations/decision/immutable-generations:
-  en: 3eee1f75de380148
-  zh: 17aee3e22e367cf4
+  en: c7654919682b9e55
+  zh: 4126146b6c5ca40e
 /agent-note-add-immutable-profile-resolution-generations/decision/shared-esm-and-commonjs-rule:
-  en: 0e0575a04a081b52
-  zh: 94c74334939e6d13
+  en: dab225a74d9c9d53
+  zh: fe61b7bceaa5b883
 /agent-note-add-immutable-profile-resolution-generations/decision/active-plugin-list-and-package-metadata:
-  en: 031404dd5b36d408
-  zh: de21e819edffbcf7
+  en: f5de19bf750eb5ee
+  zh: 6ff9ee8717dc57e1
 /agent-note-add-immutable-profile-resolution-generations/decision/workers-and-generation-updates:
-  en: 99308bd758859e02
-  zh: 35f1e7719fe80d2e
+  en: 6786a5421450ecda
+  zh: a9b3a60eed9b0c82
 /agent-note-add-immutable-profile-resolution-generations/decision/additive-package-changes:
-  en: 3b2c7d91d0189ae1
-  zh: 71cd1ed3225528a7
+  en: 8b3151c4436698b6
+  zh: ce3ea9e12307dc01
 /agent-note-add-immutable-profile-resolution-generations/decision/filesystem-and-runtime-carriers:
-  en: b0607713102a093d
-  zh: 2de9c33bfaa0e3e2
+  en: 2c5c454ea0889238
+  zh: 6f9f2f48820fab5f
 /agent-note-add-immutable-profile-resolution-generations/decision/performance-and-verification:
   en: bf7bd2f8371f54f3
   zh: 426c3b33af8874b8
@@ -45,8 +45,8 @@
   en: 2426173c58a17a48
   zh: 0423b3700273accd
 /agent-note-add-immutable-profile-resolution-generations/verification:
-  en: 74cb43ea2ccdb334
-  zh: b966bbed43a83c82
+  en: aa4cbd1080a506b6
+  zh: f1497674f2617b5b
 /agent-note-add-immutable-profile-resolution-generations/consequences:
   en: 457a7d1e82b45fe0
   zh: 800036e083a7674c

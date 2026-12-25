@@ -2,7 +2,7 @@
  * Keeps provider validation notes beside the sticky action row. The card controls submission. Only a
  * pending write may disable cancellation, even for a read-only card.
  * @see [Editing a provider](../../README.md#editing-a-provider)
- * @module dsh-client-ui-settings-models/client/EditorFooter
+ * @module kmv-client-ui-settings-models/client/EditorFooter
  */
 
 import type { ReactNode } from 'react'

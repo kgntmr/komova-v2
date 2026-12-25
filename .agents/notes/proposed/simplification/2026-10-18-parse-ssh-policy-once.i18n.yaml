@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-10-18-parse-ssh-policy-once.md
 /agent-note-parse-ssh-policies-once-at-request-admission:
-  en: 0c215d7a2d291857
-  zh: df3c91383d122974
+  en: 39f6eb3e4ccfd608
+  zh: 6bcae43c979e537d
 /agent-note-parse-ssh-policies-once-at-request-admission/problem:
   en: 3cb8bcfb464726d4
   zh: f87f7cc23e7d161c
 /agent-note-parse-ssh-policies-once-at-request-admission/proposal:
-  en: 20e1c0227f05a94d
-  zh: 11f73fc224353dcc
+  en: b8ecf93c7fed5a2f
+  zh: 9ee414d51b5390cc
 /agent-note-parse-ssh-policies-once-at-request-admission/alternatives-considered:
   en: 98230674c8b68772
   zh: 068c70ede9914a05

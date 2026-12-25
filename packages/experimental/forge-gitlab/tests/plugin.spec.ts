@@ -1,9 +1,9 @@
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
-import ForgeService from '@deepseek-ai/dsh-experimental-forge'
-import type { ForgeCommandRule } from '@deepseek-ai/dsh-experimental-forge-session'
+import { Context, Service } from '@komova/cordis'
+import ForgeService from '@komova/kmv-experimental-forge'
+import type { ForgeCommandRule } from '@komova/kmv-experimental-forge-session'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GLAB_COMMANDS } from '../src/commands.ts'
 import * as ForgeGitLab from '../src/index.ts'
@@ -77,10 +77,10 @@ describe('forge-gitlab plugin', () => {
 
   it('reports tool-missing on every platform when no file has the name of a bare glabCommand', async () => {
     const context = await forge()
-    await context.plugin(ForgeGitLab, { glabCommand: 'dsh-forge-gitlab-spec-absent-glab' })
+    await context.plugin(ForgeGitLab, { glabCommand: 'kmv-forge-gitlab-spec-absent-glab' })
 
     await expect(context.forge.readiness({ forge: 'gitlab', host: 'gitlab.com' }, new AbortController().signal)).resolves.toEqual({
-      state: 'tool-missing', message: 'glab was not found: dsh-forge-gitlab-spec-absent-glab', signIn: null,
+      state: 'tool-missing', message: 'glab was not found: kmv-forge-gitlab-spec-absent-glab', signIn: null,
     })
   })
 

@@ -2,18 +2,18 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@komova/cordis'
+import type { DomainFacility } from '@komova/kmv-storage-domain'
+import { JsonStorageBackend } from '@komova/kmv-storage-json'
+import type { SessionId } from '@komova/kmv-session'
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest'
 import ScheduleService from '../src/index.ts'
 import { scheduleDomain, type ScheduleTask } from '../src/storage.ts'
 import { createAfterScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
 import { ScheduleRuntime } from '../src/runtime.ts'
-import { agentFor, boundTask, harness, taskTable, storedUnit } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { agentFor, boundTask, komova, taskTable, storedUnit } from './komova.ts'
+import { brandString } from '@komova/kmv-brand'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -33,7 +33,7 @@ afterEach(async () => {
 })
 /** Create a root whose earlier Host store, one whole-unit file, holds the given tasks or bytes. */
 async function rootWith(tasks: Record<string, unknown>, bytes?: string) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-schedule-recovery-'))
   roots.push(root)
   const path = join(root, 'schedule.json')
   if (bytes !== undefined || Object.keys(tasks).length > 0) {
@@ -79,7 +79,7 @@ it.each([
     resolveCalls: () => number
   } | undefined
   const changed = vi.fn()
-  await expect(harness({
+  await expect(komova({
     backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, facility) => {
       const agent = await agentFor(ctx)
@@ -127,13 +127,13 @@ it.each([
   const bytes = typeof broken === 'string' ? broken
     : typeof broken === 'number' ? encoded({ kept: valid }, broken) : encoded({ kept: { ...valid, record: undefined, ...broken } })
   await writeFile(file, bytes)
-  await expect(harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) }))
+  await expect(komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) }))
     .rejects.toMatchObject({ code })
   expect(vi.getTimerCount()).toBe(0)
   expect(await readFile(file, 'utf8')).toBe(bytes)
 
   await writeFile(file, encoded({ kept: valid }))
-  const repaired = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const repaired = await komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   expect((await repaired.service.list({ active: true })).items).toMatchObject([rule])
 })
 
@@ -154,7 +154,7 @@ it.each([
 ])('rejects malformed or inconsistent earlier history without rewriting the earlier file %#', async (deliveryHistory) => {
   const bytes = encoded({ 'z-broken': { ...repairedTask, deliveryHistory } })
   const { root, path } = await rootWith({}, bytes)
-  await expect(harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) }))
+  await expect(komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) }))
     .rejects.toMatchObject({ code: 'invalid-record', detail: { table: 'tasks', key: 'z-broken' } })
   expect(await readFile(path, 'utf8')).toBe(bytes)
 })
@@ -164,7 +164,7 @@ it.each([true, false])('reads earlier history with receipt=%s without rewriting 
   const taskId = brandString<ScheduleId>(legacy.record.id)
   const bytes = encoded({ [taskId]: legacy })
   const { root, path } = await rootWith({}, bytes)
-  const test = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const test = await komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   const changed = vi.fn()
   test.ctx.on('schedule/changed', changed)
   expect(await test.service.history({ id: taskId, limit: 100 })).toEqual({
@@ -183,7 +183,7 @@ it.each([true, false])('reads earlier history with receipt=%s without rewriting 
 it.each(['create', 'delete'] as const)('returns the durable %s result when an ancestor unloads before dispatch admission', async (operation) => {
   const future = { ...oldTask, record: { ...oldTask.record, scheduledAt: '2026-09-17T00:00:00.000Z' } }
   const { root, path } = await rootWith(operation === 'delete' ? { 'a-good': future } : {})
-  const test = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const test = await komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   await vi.advanceTimersByTimeAsync(0)
   const admission = vi.spyOn(test.ctx.agents, 'withoutInitiator')
   const warning = vi.spyOn(test.ctx.logger, 'warn')
@@ -227,7 +227,7 @@ it.each(['create', 'delete'] as const)('returns the durable %s result when an an
 
 it('supports explicit initialization of a directly constructed service', async () => {
   const { root } = await rootWith({})
-  const test = await harness({ direct: true, backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const test = await komova({ direct: true, backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   expect(await test.service.catalog()).toEqual([])
   expect(test.resolve).not.toHaveBeenCalled()
 })
@@ -236,7 +236,7 @@ it('logs startup dispatch admission failure without rejecting initialized storag
   const { root } = await rootWith({})
   let facility: DomainFacility | undefined
   let admission: MockInstance<Context['agents']['withoutInitiator']> | undefined
-  const test = await harness({
+  const test = await komova({
     backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, storage) => {
       facility = storage
@@ -268,7 +268,7 @@ it('does not start dispatch when storage opens after its owner begins unloading'
     unload: () => Promise<void>
   }>()
   const release = Promise.withResolvers<undefined>()
-  const startup = harness({
+  const startup = komova({
     backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx),
     beforeService: async (ctx, facility) => {
       const launch = vi.spyOn(ctx.agents, 'withoutInitiator')
@@ -327,7 +327,7 @@ it('reads a hand-authored earlier daily alias, pinned target, and receipt withou
   }
   const bytes = encoded({ daily })
   const { root, path } = await rootWith({}, bytes)
-  const test = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const test = await komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   const expected = [{
     ...daily.record, target: { kind: 'session', sessionId: daily.sessionId }, status: daily.status, lastDelivery: { ...daily.lastDelivery, targetSessionId: daily.sessionId },
   }]
@@ -337,7 +337,7 @@ it('reads a hand-authored earlier daily alias, pinned target, and receipt withou
   const file = path
   const imported = await readFile(file, 'utf8')
   await test.ctx.fiber.dispose()
-  const reopened = await harness({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
+  const reopened = await komova({ backend: new JsonStorageBackend(root), onContext: ctx => contexts.push(ctx) })
   expect(await reopened.service.catalog()).toMatchObject(expected)
   expect(await readFile(path, 'utf8')).toBe(bytes)
   expect(await readFile(file, 'utf8')).toBe(imported)

@@ -9,10 +9,10 @@
   height: 28px;
   padding: 0 4px 0 12px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   outline: none;
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
@@ -21,21 +21,21 @@
 }
 
 .seat[aria-expanded='true'] {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .seat:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .seat:focus-visible {
-  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  box-shadow: 0 0 0 2px var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
 }
 
 .seat:disabled {
-  color: var(--dsw-alias-label-dimmed);
+  color: var(--kmw-alias-label-dimmed);
   cursor: default;
 }
 
@@ -52,7 +52,7 @@
 }
 
 .chevron {
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 /* The preset name is the first text the row gives up: the glyph stays, and the

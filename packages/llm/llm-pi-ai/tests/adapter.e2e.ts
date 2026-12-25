@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Message, ToolSchema } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import type { PiAiProviderProfile } from '@deepseek-ai/dsh-llm-pi-ai'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context } from '@komova/cordis'
+import { brandString } from '@komova/kmv-brand'
+import LlmRuntime, { createToolResultMessage, createUserMessage, type ToolCallId, type ReasoningEffortId } from '@komova/kmv-llm'
+import type { Message, ToolSchema } from '@komova/kmv-llm'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
+import type { PiAiProviderProfile } from '@komova/kmv-llm-pi-ai'
+import * as LlmDeepSeek from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
 import { assemble, type AssembledResult } from './assemble.ts'
 
 /**
@@ -18,7 +18,7 @@ import { assemble, type AssembledResult } from './assemble.ts'
 const FLASH = 'deepseek-flash'
 const contexts: Context[] = []
 
-async function harness(_model: string, config: Partial<PiAiProviderProfile> = {}) {
+async function komova(_model: string, config: Partial<PiAiProviderProfile> = {}) {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(LlmRuntime)
@@ -67,7 +67,7 @@ const weatherTool: ToolSchema = {
 
 describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () => {
   it(`${FLASH} + provider-default reasoning: plain text generation`, async () => {
-    const ctx = await harness(FLASH)
+    const ctx = await komova(FLASH)
     const result = await assemble(ctx,{
       model: FLASH,
       messages: ask('Reply with exactly the word: pong'),
@@ -78,7 +78,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () =>
   })
 
   it('flash + reasoning off: plain text without reasoning blocks', async () => {
-    const ctx = await harness(FLASH)
+    const ctx = await komova(FLASH)
     const result = await assemble(ctx,{
       model: FLASH,
       reasoningEffort: brandString<ReasoningEffortId>('off'),
@@ -91,7 +91,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () =>
   })
 
   it(`${FLASH} + reasoning high: reasoning blocks present`, async () => {
-    const ctx = await harness(FLASH)
+    const ctx = await komova(FLASH)
     const result = await assemble(ctx,{
       model: FLASH,
       reasoningEffort: brandString<ReasoningEffortId>('high'),
@@ -104,7 +104,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () =>
   })
 
   it('flash + reasoning max: tool-call round trip', async () => {
-    const ctx = await harness(FLASH)
+    const ctx = await komova(FLASH)
 
     const first = await assemble(ctx,{
       model: FLASH,
@@ -151,10 +151,10 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('llm-pi-ai e2e (real API)', () =>
     const deepseekCtx = new Context()
     contexts.push(deepseekCtx)
     await deepseekCtx.plugin(LlmRuntime)
-    await deepseekCtx.plugin(DeepSeekAuth)
+    await deepseekCtx.plugin(KomovaAuth)
     await deepseekCtx.plugin(LlmDeepSeek, { thinking: 'disabled' })
 
-    const piCtx = await harness(FLASH)
+    const piCtx = await komova(FLASH)
 
     const prompt = ask('Reply with exactly the word: pong')
     const [fromDeepSeek, fromPiAi] = await Promise.all([

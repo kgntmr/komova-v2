@@ -1,18 +1,18 @@
 /**
  * Session data: one Session's header, inherited cut, and event log, and the
  * service that creates and opens it.
- * @module @deepseek-ai/dsh-session-data
+ * @module @komova/kmv-session-data
  */
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
+import { Context, FiberState, Service } from '@komova/cordis'
 import type { ZodType } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { buildForkSeed, buildSessionHeader, SessionForkError, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeq, SessionSeqCursor } from '@deepseek-ai/dsh-session'
+import { KomovaError } from '@komova/kmv-error'
+import { buildForkSeed, buildSessionHeader, SessionForkError, SessionLogOffset } from '@komova/kmv-session'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeq, SessionSeqCursor } from '@komova/kmv-session'
 import { SessionStateRegistry, viewOf } from './state.ts'
 import type { StateEntry } from './state.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     sessionData: SessionDataService
   }
@@ -229,7 +229,7 @@ export interface ReadonlySessionData {
    * @throws {@link SessionForkError} with code `INVALID_BOUNDARY` when `at` is not a stored event of this data:
    *   it lies beyond the log, or at or beyond {@link ReadonlySessionData.persistedEventCount}, where data
    *   opened for reading holds interrupted-turn closers that storage does not.
-   * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} from array data, which does not implement
+   * @throws `KomovaError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} from array data, which does not implement
    *   fork, and when the bound service has expired; nothing is stored then.
    */
   fork(childId: SessionId, options: SessionForkOptions): Promise<SessionData>
@@ -260,24 +260,24 @@ export interface SessionData extends ReadonlySessionData {
   readonlyView(): ReadonlySessionData
 }
 
-/** `HarnessError` code with which a read open rejects a stored log that fails Session validation; `cause` is the validation error. */
+/** `KomovaError` code with which a read open rejects a stored log that fails Session validation; `cause` is the validation error. */
 export const SESSION_DATA_CORRUPT = 'SESSION_DATA_CORRUPT'
 
-/** `HarnessError` code with which read-only Session data rejects `append`. */
+/** `KomovaError` code with which read-only Session data rejects `append`. */
 export const SESSION_DATA_READONLY = 'SESSION_DATA_READONLY'
 
 /**
- * `HarnessError` code with which `register` refuses a persisted form that is
+ * `KomovaError` code with which `register` refuses a persisted form that is
  * invalid: `stateVersion` is not a non-negative integer, or `stateVersion` and
  * `stateSchema` are not given together.
  */
 export const SESSION_STATE_INVALID_PERSISTED_FORM = 'SESSION_STATE_INVALID_PERSISTED_FORM'
 
-/** `HarnessError` code of a kernel read whose state key is not registered on the data's service. */
+/** `KomovaError` code of a kernel read whose state key is not registered on the data's service. */
 export const SESSION_STATE_UNREGISTERED = 'SESSION_STATE_UNREGISTERED'
 
 /**
- * `HarnessError` code of `create` and `open` called on a `sessionData` service
+ * `KomovaError` code of `create` and `open` called on a `sessionData` service
  * instance that has expired, and of the core array data's `fork`, which does
  * not create children through a service.
  */
@@ -419,7 +419,7 @@ export abstract class SessionDataService extends Service {
    * the key registers again, which starts a new generation from `init`.
    * @param registration - key, initial state, transition, and persisted form.
    * @returns the registration's effect disposer, awaitable to the handle after the registration handoff.
-   * @throws `HarnessError` with code {@link SESSION_STATE_INVALID_PERSISTED_FORM}, synchronously, when the persisted
+   * @throws `KomovaError` with code {@link SESSION_STATE_INVALID_PERSISTED_FORM}, synchronously, when the persisted
    *   form is invalid (`stateVersion` is not a non-negative integer, or `stateVersion` and `stateSchema` are not given
    *   together), and with code `SESSION_STATE_VERSION_CONFLICT` when the key is live at another `stateVersion`.
    */
@@ -427,17 +427,17 @@ export abstract class SessionDataService extends Service {
     const { key, stateVersion, stateSchema } = registration
     if (stateVersion === undefined) {
       if (stateSchema !== undefined) {
-        throw new HarnessError(`session state ${JSON.stringify(key)} stateSchema requires a stateVersion`, SESSION_STATE_INVALID_PERSISTED_FORM)
+        throw new KomovaError(`session state ${JSON.stringify(key)} stateSchema requires a stateVersion`, SESSION_STATE_INVALID_PERSISTED_FORM)
       }
     } else {
       if (!Number.isSafeInteger(stateVersion) || stateVersion < 0) {
-        throw new HarnessError(
+        throw new KomovaError(
           `session state ${JSON.stringify(key)} stateVersion must be a non-negative integer, got ${String(stateVersion)}`,
           SESSION_STATE_INVALID_PERSISTED_FORM,
         )
       }
       if (stateSchema === undefined) {
-        throw new HarnessError(`session state ${JSON.stringify(key)} stateVersion ${String(stateVersion)} requires a stateSchema`, SESSION_STATE_INVALID_PERSISTED_FORM)
+        throw new KomovaError(`session state ${JSON.stringify(key)} stateVersion ${String(stateVersion)} requires a stateSchema`, SESSION_STATE_INVALID_PERSISTED_FORM)
       }
     }
     const { entry, dispose } = this.states.retain(this.ctx, registration)
@@ -534,7 +534,7 @@ export abstract class SessionDataService extends Service {
    * @param header - complete new header supplied by the caller.
    * @param options - seed, inherited cut, fork parent, and cancellation.
    * @returns writable data owned by the caller, not yet used to construct a Session.
-   * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
+   * @throws `KomovaError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
    *   before any storage access; when validation or storage creation fails, nothing is left open.
    */
   create(header: SessionHeader, options?: SessionDataCreateOptions): Promise<SessionData>
@@ -595,11 +595,11 @@ export abstract class SessionDataService extends Service {
    * `open` calls it before opening a handle, so the refusal precedes every
    * storage access.
    * @param id - the Session the caller asked for, named in the error.
-   * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once the instance expired.
+   * @throws `KomovaError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once the instance expired.
    */
   protected assertLive(id: SessionId): void {
     if (!this.expired) return
-    throw new HarnessError(
+    throw new KomovaError(
       `session "${id}" data needs a live "sessionData" service; this one has unloaded`,
       SESSION_DATA_SERVICE_UNAVAILABLE,
     )
@@ -618,9 +618,9 @@ export abstract class SessionDataService extends Service {
    * @param id - stored Session identity.
    * @param options - access mode and cancellation.
    * @returns writable data owned by the caller.
-   * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
+   * @throws `KomovaError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
    *   before any storage access; `SessionPersistenceNotFoundError` from
-   *   `@deepseek-ai/dsh-session-persistence` when no stored Session has `id` or no persistence backend is mounted;
+   *   `@komova/kmv-session-persistence` when no stored Session has `id` or no persistence backend is mounted;
    *   other storage and validation errors unchanged.
    */
   abstract open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>
@@ -630,7 +630,7 @@ export abstract class SessionDataService extends Service {
    * @param id - stored Session identity.
    * @param options - access mode and cancellation.
    * @returns a snapshot taken at open.
-   * @throws `SESSION_DATA_SERVICE_UNAVAILABLE` and `SessionPersistenceNotFoundError` as for write opens; `HarnessError` with code
+   * @throws `SESSION_DATA_SERVICE_UNAVAILABLE` and `SessionPersistenceNotFoundError` as for write opens; `KomovaError` with code
    *   {@link SESSION_DATA_CORRUPT} when the stored log fails Session validation; other storage errors unchanged.
    */
   abstract open(id: SessionId, options: SessionDataReadOptions): Promise<ReadonlySessionData>

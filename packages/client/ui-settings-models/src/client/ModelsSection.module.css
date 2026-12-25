@@ -1,4 +1,4 @@
-/* Every color resolves through a `--dsw-alias-*` token. Bare `--border` /
+/* Every color resolves through a `--kmw-alias-*` token. Bare `--border` /
  * `--surface` / `--text-*` names, which nothing in this app defines, would
  * render the light-mode literals written as their fallbacks and stay light
  * under the dark theme. */
@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: 24px;
   max-width: 720px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .title {
@@ -16,28 +16,28 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .intro {
   margin: 0;
   font-size: 14px;
   line-height: 22px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .notice {
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-warn-label);
+  color: var(--kmw-alias-state-warn-label);
 }
 
 .savedNotice {
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .rows {
@@ -51,9 +51,9 @@
 
 /* Provider cards share the settings material; editors use the inset module fill. */
 .rowCard {
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
-  background: var(--dsw-alias-settings-card-fill);
-  border-radius: var(--dsw-radius-xl);
+  border: 0.5px solid var(--kmw-alias-settings-card-stroke);
+  background: var(--kmw-alias-settings-card-fill);
+  border-radius: var(--kmw-radius-xl);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -65,7 +65,7 @@
    so opening a row does not move its content. */
 .rowCardOpen {
   border-color: transparent;
-  background: var(--dsw-alias-bg-module-platform);
+  background: var(--kmw-alias-bg-module-platform);
   padding: 14px 16px;
 }
 
@@ -88,7 +88,7 @@
   font-size: 14px;
   line-height: 22px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* Reads as an annotation on the name, not as a second name: caption size and
@@ -98,11 +98,11 @@
 .rowTag {
   flex: none;
   padding: 1px 6px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-xs);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-xs);
   font-size: 11px;
   line-height: 16px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .credentialDot {
@@ -116,11 +116,11 @@
 }
 
 .credentialDotConfigured {
-  background: var(--dsw-alias-state-success-primary);
+  background: var(--kmw-alias-state-success-primary);
 }
 
 .credentialDotMissing {
-  background: var(--dsw-alias-state-error-primary);
+  background: var(--kmw-alias-state-error-primary);
 }
 
 /* The missing-key state in words beside its dot, at caption size like the row tag. */
@@ -131,7 +131,7 @@
   gap: 6px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .accountStatus {
@@ -141,7 +141,7 @@
   gap: 6px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-state-success-primary);
+  color: var(--kmw-alias-state-success-primary);
 }
 
 .rowActions {
@@ -165,7 +165,7 @@
   height: 36px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -173,31 +173,31 @@
 }
 
 .primaryButton {
-  background: var(--dsw-alias-button-primary-fill);
-  color: var(--dsw-alias-label-primary-foreground);
+  background: var(--kmw-alias-button-primary-fill);
+  color: var(--kmw-alias-label-primary-foreground);
 }
 
 @media (hover: hover) {
   .primaryButton:hover:not(:disabled) {
-    background: var(--dsw-alias-button-primary-hover);
+    background: var(--kmw-alias-button-primary-hover);
   }
 }
 
 .secondaryButton,
 .addButton {
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0.5px solid var(--kmw-alias-border-l3);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .secondaryButton:hover:not(:disabled),
   .addButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 
   .secondaryButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-solid);
+    background: var(--kmw-alias-interactive-bg-hover-solid);
   }
 }
 
@@ -209,9 +209,9 @@
   height: 36px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -220,7 +220,7 @@
 
 @media (hover: hover) {
   .dangerButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-danger);
+    background: var(--kmw-alias-interactive-bg-hover-danger);
   }
 }
 
@@ -229,7 +229,7 @@
 .rowActions .dangerButton {
   height: 28px;
   padding: 0 10px;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   font-size: 12px;
   line-height: 18px;
 }
@@ -254,7 +254,7 @@
 .foldToggle:focus-visible,
 .customizedSummary:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  box-shadow: 0 0 0 2px var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
 }
 
 /* Editing surface: a filled module on the panel, matching the settings
@@ -262,8 +262,8 @@
 .editor {
   --editor-inset: 16px;
   --editor-end: 14px;
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-module-platform);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-bg-module-platform);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -298,13 +298,13 @@
   font-size: 14px;
   line-height: 22px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .editorRoute {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .field {
@@ -320,18 +320,18 @@
   font-size: 12px;
   line-height: 18px;
   font-weight: 500;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 .helpButton {
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 0.5px solid var(--dsw-alias-border-l3);
+  border: 0.5px solid var(--kmw-alias-border-l3);
   border-radius: 50%;
   corner-shape: round;
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font: inherit;
   font-size: 11px;
   line-height: 15px;
@@ -340,14 +340,14 @@
 }
 
 .helpButton:focus-visible {
-  color: var(--dsw-alias-label-primary);
-  border-color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-primary);
+  border-color: var(--kmw-alias-label-tertiary);
 }
 
 @media (hover: hover) {
   .helpButton:hover {
-    color: var(--dsw-alias-label-primary);
-    border-color: var(--dsw-alias-label-tertiary);
+    color: var(--kmw-alias-label-primary);
+    border-color: var(--kmw-alias-label-tertiary);
   }
 }
 
@@ -356,9 +356,9 @@
 .textAction {
   padding: 0 2px;
   border: none;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font: inherit;
   font-size: 12px;
   line-height: 18px;
@@ -369,7 +369,7 @@
 
 @media (hover: hover) {
   .textAction:hover:not(:disabled) {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -377,7 +377,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* Notes, then the actions. In an onboarding step the two stack; in a card they
@@ -420,8 +420,8 @@
   gap: 8px 12px;
   margin: 0 calc(-1 * var(--editor-inset)) calc(-1 * var(--editor-end));
   padding: 12px var(--editor-inset);
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
-  background: var(--dsw-alias-bg-module-platform);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
+  background: var(--kmw-alias-bg-module-platform);
 }
 
 /* The page's scroll area ends with padding, which leaves the stuck row short
@@ -478,8 +478,8 @@
   min-width: 180px;
   gap: 6px;
   height: 44px;
-  border: 1px dashed var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-xl);
+  border: 1px dashed var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-xl);
 }
 
 /* The add card's mode switch with the one-line purpose of the chosen mode
@@ -506,8 +506,8 @@
 
 .addCard,
 .setupCard {
-  border-radius: var(--dsw-radius-xl);
-  background: var(--dsw-alias-bg-module-platform);
+  border-radius: var(--kmw-radius-xl);
+  background: var(--kmw-alias-bg-module-platform);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -539,7 +539,7 @@
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 .foldHead {
@@ -557,7 +557,7 @@
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .foldToggle {
@@ -567,21 +567,21 @@
   margin-left: -4px;
   padding: 2px 2px 2px 4px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .foldToggle:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .foldMeta {
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .foldActions {
@@ -610,12 +610,12 @@
   width: fit-content;
   padding: 2px 4px;
   margin-left: -4px;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   cursor: pointer;
   font-size: 12px;
   line-height: 18px;
   font-weight: 500;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   list-style: none;
 }
 
@@ -640,21 +640,21 @@
 /* The nested fold labels a part of the retry policy, so it reads at field-label weight. */
 .retryFold > .customizedSummary {
   font-weight: 400;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 @media (hover: hover) {
   .customizedSummary:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .modelEmpty {
   margin: 0;
   padding: 12px;
-  border: 1px dashed var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-lg);
-  color: var(--dsw-alias-label-tertiary);
+  border: 1px dashed var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-lg);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -681,8 +681,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px 28px;
   column-gap: 6px;
   position: relative;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-lg);
   padding: 6px 6px 6px 12px;
 }
 
@@ -690,7 +690,7 @@
    reason under one field does not move the other controls of the head. Folded,
    the row hides the marked field, so its own outline carries the mark. */
 .modelEntry[data-invalid]:not(:has(> .modelRow[data-expanded])) {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--kmw-alias-state-error-primary);
 }
 
 .modelEntry[data-invalid] > .modelRow {
@@ -719,7 +719,7 @@
   top: 50%;
   left: 7px;
   display: inline-flex;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-50%);
@@ -772,22 +772,22 @@
 .modelSummaryId {
   font-size: 14px;
   line-height: 22px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .modelSummaryId[data-unnamed] {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .modelSummaryName {
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
 }
 
 @media (hover: hover) {
   .modelEntry:has(.modelSummary:hover) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -834,7 +834,7 @@
 }
 
 .modelDragPreview {
-  background: var(--dsw-alias-bg-module-platform);
+  background: var(--kmw-alias-bg-module-platform);
 }
 
 /* Cover half the row gap plus the border's inward, pixel-rounded positioning edge. */
@@ -863,17 +863,17 @@
     linear-gradient(
       55deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 0 / 5px 7px no-repeat,
     linear-gradient(
       125deg,
       transparent calc(50% - 1px),
-      var(--dsw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
+      var(--kmw-alias-state-business-primary) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     ) 0 5px / 5px 7px no-repeat,
     linear-gradient(
-      var(--dsw-alias-state-business-primary) 0 0
+      var(--kmw-alias-state-business-primary) 0 0
     ) 4px 5px / calc(100% - 4px) 2px no-repeat;
 }
 
@@ -895,16 +895,16 @@
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .iconButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -916,8 +916,8 @@
 /* The delete glyph keeps the danger tint the rest of the section uses. */
 @media (hover: hover) {
   .iconButtonDanger:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-danger);
-    color: var(--dsw-alias-state-error-primary);
+    background: var(--kmw-alias-interactive-bg-hover-danger);
+    color: var(--kmw-alias-state-error-primary);
   }
 }
 
@@ -994,7 +994,7 @@
 }
 
 .modelFieldLabel {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -1045,10 +1045,10 @@
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   font-size: 12px;
   line-height: 18px;
@@ -1058,7 +1058,7 @@
 
 @media (hover: hover) {
   .addModelButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -1067,13 +1067,13 @@
   width: 100%;
   height: 32px;
   padding: 0 10px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-md);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
-  background: var(--dsw-alias-bg-layer-1);
-  color: var(--dsw-alias-label-primary);
+  background: var(--kmw-alias-bg-layer-1);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* Enum pickers hold a handful of short options; a field-width dropdown reads
@@ -1085,16 +1085,16 @@ select.input {
 
 .input:focus {
   outline: none;
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--kmw-alias-state-business-primary);
 }
 
 /* A field a save refused keeps its mark while it has the keyboard. */
 .input[aria-invalid='true'] {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--kmw-alias-state-error-primary);
 }
 
 .input::placeholder {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .input:disabled {
@@ -1126,7 +1126,7 @@ select.input {
   white-space: nowrap;
   font-size: 14px;
   line-height: 22px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .keyInputFilled {
@@ -1142,20 +1142,20 @@ select.input {
   width: 32px;
   padding: 0;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   background: none;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .keyToggle:hover:not(:disabled) {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .keyToggle:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -1182,7 +1182,7 @@ select.input {
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* A stored provider failure with the guide link that follows it. */
@@ -1200,7 +1200,7 @@ select.input {
 }
 
 .guideLink {
-  color: var(--dsw-alias-link);
+  color: var(--kmw-alias-link);
   text-decoration: none;
 }
 
@@ -1215,13 +1215,13 @@ select.input {
 }
 
 .deleteConfirm:not(:disabled) {
-  --dsh-button-outline-color: var(--dsw-alias-state-error-primary);
-  color: var(--dsw-alias-state-error-primary);
+  --kmv-button-outline-color: var(--kmw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 @media (hover: hover) {
   .deleteConfirm:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-danger);
+    background: var(--kmw-alias-interactive-bg-hover-danger);
   }
 }
 
@@ -1250,8 +1250,8 @@ select.input {
      scrollbar indirection is rebound here rather than on the scrolling child:
      the elevation choice belongs with the surface and inherits down (see
      ui-theme styles/scrollbar.css for the contract). */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 .candidateToolbar {
@@ -1278,7 +1278,7 @@ select.input {
 }
 
 .candidate {
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
 }
 
 .candidateLabel {
@@ -1301,7 +1301,7 @@ select.input {
 
 .candidateEmpty {
   margin: 24px 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
   text-align: center;
@@ -1342,7 +1342,7 @@ select.input {
   display: block;
   margin-top: 2px;
   max-width: 32ch;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
   white-space: normal;
@@ -1357,9 +1357,9 @@ select.input {
   height: 36px;
   padding: 0 14px;
   border: 0;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
-  color: var(--dsw-alias-label-primary);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-module-platform);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   cursor: pointer;
 }
@@ -1376,12 +1376,12 @@ select.input {
 
 @media (hover: hover) {
   .preferenceTrigger:hover:enabled {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .preferenceTrigger:disabled {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: default;
 }
 

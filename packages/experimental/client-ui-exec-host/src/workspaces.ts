@@ -10,8 +10,8 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, realpath } from 'node:fs/promises'
 import { join, sep } from 'node:path'
-import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { withFileLock, writeFileAtomic } from '@komova/kmv-atomic-write'
+import { KomovaError } from '@komova/kmv-error'
 
 /** Longest placeholder name in UTF-8 bytes; common file systems accept 255. */
 const MAX_NAME_BYTES = 120
@@ -34,7 +34,7 @@ export type ExecHostWorkspaceErrorCode =
   | 'EXEC_HOST_WORKSPACE_POLICY_UNAVAILABLE'
 
 /** A Session of a remote workspace cannot be placed on that workspace's execution host. */
-export class ExecHostWorkspaceError extends HarnessError {
+export class ExecHostWorkspaceError extends KomovaError {
   declare readonly code: ExecHostWorkspaceErrorCode
 
   /**

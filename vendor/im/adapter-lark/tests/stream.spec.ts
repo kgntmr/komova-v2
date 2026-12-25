@@ -13,12 +13,12 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { createThreadChat, Satori, type Target } from '@deepseek-ai/cordis-plugin-im-core'
-import { streamingScripts } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import LarkBot, { Config, type LarkConfig } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
+import { Context } from '@komova/cordis'
+import Http from '@komova/cordis-plugin-http'
+import { createThreadChat, Satori, type Target } from '@komova/cordis-plugin-im-core'
+import { streamingScripts } from '@komova/cordis-plugin-im-core/src/testing.ts'
+import LarkBot, { Config, type LarkConfig } from '@komova/cordis-plugin-im-adapter-lark'
+import * as Markdown from '@komova/cordis-plugin-im-markdown'
 
 const CHAT = 'oc_chat'
 const target: Target = { chat: { id: CHAT, type: 'group' } }

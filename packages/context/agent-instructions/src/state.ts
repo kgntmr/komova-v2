@@ -1,14 +1,14 @@
 /**
  * Session-visible workspace instruction state and dynamic reconciliation.
  *
- * @module @deepseek-ai/dsh-agent-instructions/state
+ * @module @komova/kmv-agent-instructions/state
  */
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
+import type { Agent } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { Message } from '@komova/kmv-llm'
+import type { Session, UserMessage } from '@komova/kmv-session'
+import type { FsVersion } from '@komova/kmv-fs'
 import type { ResolvedConfig } from './config.ts'
 import { instructionContentSha1, trimmedInstructionDigest } from './digest.ts'
 import {
@@ -54,7 +54,7 @@ export interface AgentInstructionSource {
   changes: AgentInstructionChange[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'agent-instructions': AgentInstructionSource
   }
@@ -337,7 +337,7 @@ export async function reconcileInstructionContext(
     && !homeFiles.has(scopeInstructionFile(scope, projectRoot, resolved).absolutePath)
   const seenFiles = new Set<string>()
   // Per-group trimmed-content identities kept so far this pass, iterated in
-  // candidate order (base before local, harness home before shared agents root,
+  // candidate order (base before local, Komova home before shared agents root,
   // this machine before an execution host); a later candidate matching an
   // earlier one is a duplicate and is dropped or removed rather than rendered twice.
   const keptTrimmedByGroup = new Map<string, Set<string>>()

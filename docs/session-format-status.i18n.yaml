@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/session-format-status.md
 /session-format-version-and-release-status:
-  en: 91b0700056e51bc2
-  zh: acf848640296be3a
+  en: 17c4a56f18ded776
+  zh: 3fbe5c4c15df685b
 /session-format-version-and-release-status/summary:
   en: 702f6c39cc29beca
   zh: 75cd72d886640bb5
@@ -12,17 +12,17 @@
   en: 4b723de0471eae1b
   zh: b308bf89ea47ae05
 /session-format-version-and-release-status/sources-of-truth:
-  en: 72161e23afc0d17f
-  zh: feb493aba044b923
+  en: bce88c6db3c17624
+  zh: de79c20777f0eab5
 /session-format-version-and-release-status/finalization-record:
-  en: c84a45a0489804c9
-  zh: 4f4474a678c90ffe
+  en: 8271d08d24d158fc
+  zh: b7e60adb7cb5cde3
 /session-format-version-and-release-status/release-record:
-  en: 83ce79a241b630d7
-  zh: 53f3c461ef731f67
+  en: f60cb70aa60e77a4
+  zh: 99cce6d840626a23
 /session-format-version-and-release-status/updating-the-record:
-  en: 0d6e8f65604b1394
-  zh: 0c8dd27ad4d37649
+  en: 0a6e8c068b65dad6
+  zh: b513b3ff364c169e
 /session-format-version-and-release-status/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

@@ -1,8 +1,8 @@
 /** Shared Files resolution, bounded stale-id recovery, and normalized-image diagnostics. */
 
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import type { RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { deadline } from '@deepseek-ai/dsh-timeout'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import type { RequestImageAttachment } from '@komova/kmv-attachment'
+import { deadline } from '@komova/kmv-timeout'
 import { FILES_API_TIMEOUT, type DeepSeekFileStore, type DeepSeekFileConnection, type DeepSeekFilePolicy, type FileRequestBackoff } from './file-store.ts'
 import type { DeepSeekFileId } from './file-id.ts'
 
@@ -79,7 +79,7 @@ function normalizedImageDiagnostic(
   const target = exact ?? (files.length === 1 ? files[0] : undefined)
   if (target !== undefined) {
     return `DeepSeek rejected normalized image ${normalizedImageFacts(target)}: ${providerMessage}. `
-      + 'The provider rejected bytes already normalized by the harness; PNG, JPEG, WebP, and GIF remain supported input formats.'
+      + 'The provider rejected bytes already normalized by Komova; PNG, JPEG, WebP, and GIF remain supported input formats.'
   }
   const candidates = [...new Map(files.map(file => [
     `${file.version.variantId}\0${file.location.message}\0${file.location.image}`,
@@ -87,7 +87,7 @@ function normalizedImageDiagnostic(
   ])).values()]
   return `DeepSeek rejected a normalized request image: ${providerMessage}. Candidate images: `
     + `${candidates.map(normalizedImageFacts).join('; ')}. `
-    + 'The provider rejected bytes already normalized by the harness; PNG, JPEG, WebP, and GIF remain supported input formats.'
+    + 'The provider rejected bytes already normalized by Komova; PNG, JPEG, WebP, and GIF remain supported input formats.'
 }
 
 

@@ -13,7 +13,7 @@ description: "contextMenu.button Factory 与 conversation.hero.brand.mark slot �
 
 [菜单按钮](../../../../packages/client/ui-context-menu/README.zh.md)现在自行负责样式，并接受 `size?: 'sm' | 'row'`。`size: 'sm'` 仍显示标签提示，按钮由 36px 宽的紧凑基础按钮改为 28px 正方形，内含 15px 的二级色图标。`size: 'row'` 为新增取值：24px 点击热区、-4px 外边距，内含 14px 的三级色图标，不显示提示。省略 `size` 时仍渲染不带样式的原生按钮。
 
-`conversation.hero.brand.mark` 的占用方现在只收到 `{ size }`。首屏的颜色、溢出与悬停摆动只作用于它自己的后备鲸鱼标志。
+`conversation.hero.brand.mark` 的占用方现在只收到 `{ size }`。首屏的颜色、溢出与悬停摆动只作用于它自己的后备标志。
 
 ## 迁移
 

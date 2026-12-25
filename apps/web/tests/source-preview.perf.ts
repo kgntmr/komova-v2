@@ -2,11 +2,11 @@
  * Manual, threshold-free source-preview measurements through built Web assets and the shipped profile scaffold.
  *
  * After `pnpm run build`, run from the repository root:
- * DSH_PREVIEW_PERF=1 \
+ * KMV_PREVIEW_PERF=1 \
  *   pnpm run test:web:perf:built apps/web/tests/source-preview.perf.ts
  * Stop other builds and measured jobs before running.
  * Results and methodology go to ignored .artifacts/source-preview-perf/codemirror-<unique run>/.
- * Without DSH_PREVIEW_PERF=1 the diagnostic collects and skips, without launching a browser or scaffold.
+ * Without KMV_PREVIEW_PERF=1 the diagnostic collects and skips, without launching a browser or scaffold.
  *
  * Measurement card:
  * - Operation: real Files clicks, one explicit append, real wheel input, and Find Enter after query setup.
@@ -38,8 +38,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type CDPSession, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import { SESSION_FORMAT_VERSION } from '@komova/kmv-session'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { openSyntheticSession } from './synthetic-session.ts'
 import { newEnglishPage, REPO_ROOT } from './support.ts'
@@ -312,7 +312,7 @@ async function verifyPrefix(page: Page, lines: readonly string[], loaded: number
 async function runSample(workload: typeof CASES[number], sample: number): Promise<Sample> {
   const stage = (name: string) => { console.log(`[codemirror/${workload.name}/${sample}] ${name}`) }
   stage('launch scaffold')
-  const root = await mkdtemp(join(tmpdir(), 'dsh-source-preview-perf-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-source-preview-perf-'))
   try {
     const overlay = join(root, 'paging.patch.yml')
     await writeFile(overlay, `- id: workspace-files\n  config:\n    maxLines: ${PAGE_LINES}\n    maxBytes: ${PAGE_BYTES}\n    maxFileBytes: ${FILE_BYTES}\n`)
@@ -438,12 +438,12 @@ function summarize(samples: readonly Sample[]) {
   }))
 }
 
-describe.skipIf(process.env.DSH_PREVIEW_PERF !== '1')('source preview manual performance diagnostic', () => {
+describe.skipIf(process.env.KMV_PREVIEW_PERF !== '1')('source preview manual performance diagnostic', () => {
   let output: string
   let metadata: object
   const samples: Sample[] = []
   beforeAll(async () => {
-    if (webSnapshotMode() !== 'replay') throw new Error('Performance diagnostic requires DSH_SNAPSHOT=replay')
+    if (webSnapshotMode() !== 'replay') throw new Error('Performance diagnostic requires KMV_SNAPSHOT=replay')
     const parent = join(REPO_ROOT, '.artifacts/source-preview-perf')
     await mkdir(parent, { recursive: true })
     output = await mkdtemp(join(parent, 'codemirror-'))

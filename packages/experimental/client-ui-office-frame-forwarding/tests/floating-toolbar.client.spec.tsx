@@ -10,9 +10,9 @@ test('pointer reveal, leave, active controls and unmount own their hide timer', 
   vi.stubGlobal('PointerEvent', class extends MouseEvent { readonly pointerType: string; constructor(type: string,
     options: PointerEventInit) { super(type, options); this.pointerType = options.pointerType ?? '' } })
   let toolbar: ReturnType<typeof useFloatingToolbar>
-  function Harness() { toolbar = useFloatingToolbar(); return <div data-visible={toolbar.visible} onPointerMove={
+  function Komova() { toolbar = useFloatingToolbar(); return <div data-visible={toolbar.visible} onPointerMove={
     toolbar.onPointerMove} onPointerLeave={toolbar.onPointerLeave} /> }
-  const view = render(<Harness />), region = view.container.firstElementChild!
+  const view = render(<Komova />), region = view.container.firstElementChild!
   const visible = () => region.getAttribute('data-visible')
   fireEvent.pointerMove(region, { pointerType: 'mouse', clientY: 0 })
   expect(visible()).toBe('true')

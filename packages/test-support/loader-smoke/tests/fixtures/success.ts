@@ -1,4 +1,4 @@
-/** Successful subprocess fixture for the Loader-smoke harness. */
+/** Successful subprocess fixture for the Loader-smoke komova. */
 
 let input = ''
 process.stdin.setEncoding('utf8')
@@ -9,8 +9,8 @@ process.stdin.on('end', () => {
     args: process.argv.slice(2),
     execArgv: process.execArgv,
     cwd: process.cwd(),
-    dshHome: process.env.DSH_HOME,
-    agentsHome: process.env.DSH_AGENTS_HOME,
+    kmvHome: process.env.KMV_HOME,
+    agentsHome: process.env.KMV_AGENTS_HOME,
     marker: process.env.LOADER_SMOKE_MARKER,
     input,
   }))

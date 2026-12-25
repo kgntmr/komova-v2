@@ -5,15 +5,15 @@
  * @see [Session tiers](../../README.md#session-tiers)
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { FsError, type FileSystem, type FsTarget } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
+import { FsError, type FileSystem, type FsTarget } from '@komova/kmv-fs'
 import {
   ToolArgsError, type PreToolDecision, type ToolDefinition, type ToolExecution,
-} from '@deepseek-ai/dsh-tools'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
+} from '@komova/kmv-tools'
+import type { Session } from '@komova/kmv-session'
+import type { SandboxExecutionPolicy } from '@komova/kmv-sandbox'
+import { scopeOf } from '@komova/kmv-scope'
 import { forkToolDenial, LiveshareForkDeniedError } from './fork-errors.ts'
 import { forkToolGuard, installChildEnforcement, type ForkToolExecution } from './fork-tool-guard.ts'
 import { READ_ONLY_FORK_CEILING, WRITE_FORK_CEILING } from './fork-policy.ts'

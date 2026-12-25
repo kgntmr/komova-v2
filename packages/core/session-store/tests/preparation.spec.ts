@@ -1,9 +1,9 @@
 import { memoryContext } from './context.ts'
 import { fixtureSession } from './fixtures.ts'
 import { describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionPreparation } from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { SessionId } from '@komova/kmv-session'
+import { SessionPreparation } from '@komova/kmv-session-store'
+import { brandString } from '@komova/kmv-brand'
 
 describe('SessionPreparation', () => {
   it('retains the exact Session and releases provider state only once', async () => {

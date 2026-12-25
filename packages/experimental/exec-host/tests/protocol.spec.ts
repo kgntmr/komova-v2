@@ -106,7 +106,7 @@ describe('protocol refusal', () => {
     const host = { version: '2.0.0', protocol: { major: 1, minor: 1 }, requires: ['later'] }
     const message = protocolUnsupportedMessage({ host, daemon: { ...daemon, capabilities: ['other'] } })
     expect(message).toContain('The execution host daemon at /daemon.js is version 1.0.0 speaking protocol 1.0 with capabilities other')
-    expect(message).toContain('this Harness is version 2.0.0 speaking protocol 1.1 and requires capabilities later')
+    expect(message).toContain('this Komova instance is version 2.0.0 speaking protocol 1.1 and requires capabilities later')
     expect(message).toContain('The daemon does not provide later.')
     expect(message).toContain('Upgrade the daemon to a release that provides later; a transport that installs daemons replaces an older one by itself.')
   })
@@ -145,7 +145,7 @@ describe('RpcPeer', () => {
     const { client } = pair(async (method) => {
       switch (method) {
         case 'typed': throw Object.assign(new TypeError('bad input'), { code: 'E_INPUT' })
-        case 'errno': return await readFile('/nonexistent/dsh-exec-host-protocol')
+        case 'errno': return await readFile('/nonexistent/kmv-exec-host-protocol')
         case 'numeric': throw Object.assign(new Error('numeric code'), { code: 42 })
         case 'named': throw Object.assign(new Error('numeric name'), { name: 42 })
         case 'undescribable': throw Object.create(null)

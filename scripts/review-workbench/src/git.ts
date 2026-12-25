@@ -41,7 +41,7 @@ const previewHome = 'packages/experimental/webworker-runtime/tests/fixtures/vfs-
 function generated(p: string): boolean {
   if (p.startsWith(previewHome)) {
     const file = p.slice(previewHome.length)
-    return /^(?:sessions\/--dsh-workspace--\/[^/]+\/session\.v\d+\.jsonl|storages\/[^/]+\.json)$/.test(file)
+    return /^(?:sessions\/--kmv-workspace--\/[^/]+\/session\.v\d+\.jsonl|storages\/[^/]+\.json)$/.test(file)
   }
   return (
     /^(THIRD_PARTY_NOTICES\.md|docs\/(cli-help[^/]*|cordis-api\/[^/]+|agent-lifecycle)(\.zh)?\.md)$/.test(p) ||
@@ -50,7 +50,7 @@ function generated(p: string): boolean {
     /^docs\/(persistence-schema\.json|(.+-)?(config|tool|persistence)-catalog\.)/.test(p) ||
     /^docs\/(event-producer-consumer\.|module-graph\.|dependency-catalog\.json)/.test(p) ||
     /^docs\/persistence-changes\/.+\.schema\.json|\/native\/protocol\.schema\.json$/.test(p) ||
-    /\.generated\.|\/dsh-doc\/references\/packages\.md$|\/generated-remote-stub\.ts$/.test(p) ||
+    /\.generated\.|\/kmv-doc\/references\/packages\.md$|\/generated-remote-stub\.ts$/.test(p) ||
     /(^|\/)(pnpm-lock\.yaml|packages\.lock\.json|package-lock\.json|Cargo\.lock|uv\.lock)$/.test(p) ||
     /^api-report\/[^/]+\/[^/]+\.md$/.test(p) ||
     p === '.agents/notes/archived/manifest.json' ||

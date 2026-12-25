@@ -1,11 +1,11 @@
 /**
  * Recent dialogue and tool steps recorded as text inside a compaction checkpoint.
  *
- * @module @deepseek-ai/dsh-compaction-basic/recent-messages
+ * @module @komova/kmv-compaction-basic/recent-messages
  */
 
-import type { ContentBlock, Message, ToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { ContentBlock, Message, ToolResultMessage } from '@komova/kmv-llm'
+import { assertNever } from '@komova/kmv-util-values'
 import type { ToolResultLimits } from './types.ts'
 
 /** User-role sources that carry a person's or an external task's input. */

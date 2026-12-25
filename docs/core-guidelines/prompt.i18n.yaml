@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/prompt.md
 /p-prompt:
-  en: d789ef7514ed64aa
-  zh: 0ac5d67750b1e11d
+  en: 344a95501c193560
+  zh: b4b3a0fcb56a240e
 /p-prompt/p-1-describe-a-tool-in-its-schema-description-not-in-a-system-prompt-section:
   en: 3c4cdc8badf88fea
   zh: 521751aad29b282b
@@ -18,8 +18,8 @@
   en: b9b5449b4e5cc2bf
   zh: fa9be57f4cf4a267
 /p-prompt/p-1-describe-a-tool-in-its-schema-description-not-in-a-system-prompt-section/exception:
-  en: fb88bd962bddf885
-  zh: 92330ff0a4240cc8
+  en: b904c0042d013005
+  zh: 2235caffee055a97
 /p-prompt/p-1-describe-a-tool-in-its-schema-description-not-in-a-system-prompt-section/enforcement:
   en: 3b2035e3ac824766
   zh: 3db9c0727a1d4cff

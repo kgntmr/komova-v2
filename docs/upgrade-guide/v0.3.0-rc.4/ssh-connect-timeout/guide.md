@@ -13,6 +13,6 @@ English | [中文](guide.zh.md)
 
 ## Migration
 
-1. For an explicit SSH execution host, set `connectTimeoutMs` on the `exec-host-ssh` row in `$DSH_HOME/profiles/<profile>/cordis.patch.yml` to the milliseconds the slowest connection needs. For aliases contributed by `exec-host-ssh-config`, set `ssh.connectTimeoutMs` on that provider's row. Setting 60000 restores the former wait on an SSH connection attempt.
+1. For an explicit SSH execution host, set `connectTimeoutMs` on the `exec-host-ssh` row in `$KMV_HOME/profiles/<profile>/cordis.patch.yml` to the milliseconds the slowest connection needs. For aliases contributed by `exec-host-ssh-config`, set `ssh.connectTimeoutMs` on that provider's row. Setting 60000 restores the former wait on an SSH connection attempt.
 2. Remove any `ConnectTimeout` from the OpenSSH configuration file for that destination, or move its value to the provider setting; the provider's command-line option takes precedence.
 3. Connect to the host again, for example by adding its folder or running a tool call there, and confirm that the connection opens. If it still times out, raise the value.

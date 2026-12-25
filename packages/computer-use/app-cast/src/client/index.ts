@@ -1,9 +1,9 @@
 /** Application casting Client entry. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type { Context } from '@komova/cordis'
+import type { SyncedConfig } from '@komova/kmv-client-config/types'
 import { DEFAULT_RECONNECT_DELAY_MS } from '../defaults.ts'
 import type { AppCastClientConfig } from '../types.ts'
-import remote from '@deepseek-ai/dsh-app-cast/remote'
+import remote from '@komova/kmv-app-cast/remote'
 import { mountAppCast } from './mount.ts'
 export { inject } from './mount.ts'
 

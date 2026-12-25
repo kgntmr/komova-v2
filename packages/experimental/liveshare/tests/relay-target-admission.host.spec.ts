@@ -3,31 +3,31 @@
  * registers for each Session a reader names, the Gateway refusing a reader Peer before the controller
  * runs, and the pre-step re-check of queued reader input, including input recovered from a durable Inbox.
  */
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { Context } from '@komova/cordis'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import { createUserMessage } from '@komova/kmv-llm'
 import {
-  MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import type { SessionRequestId } from '@deepseek-ai/dsh-api-session-controller'
-import { Peer } from '@deepseek-ai/dsh-client-connection'
+  MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import TypertGateway from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import type { SessionRequestId } from '@komova/kmv-api-session-controller'
+import { Peer } from '@komova/kmv-client-connection'
 import * as JsonlSessionPersistence from '../../../session/session-persistence-jsonl/src/index.ts'
-import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry'
+import { TypertRegistry } from '@komova/kmv-typert-registry'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { TunnelRegistrationToken, TunnelWorkerEvent } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
-import { identityKeyOf } from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+import type { TunnelRegistrationToken, TunnelWorkerEvent } from '@komova/kmv-experimental-liveshare-protocol'
+import { identityKeyOf } from '@komova/kmv-experimental-liveshare-protocol'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
 import { apply } from '../src/host/share-host.ts'
 import { shareViewerPrincipal } from '../src/host/viewer-principal.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const worker = vi.hoisted(() => ({ event: undefined as ((event: TunnelWorkerEvent) => void) | undefined }))
 vi.mock('../src/host/tunnel-worker.ts', () => ({ TunnelWorker: class {
@@ -41,7 +41,7 @@ const stranger = { ...actor, subjectId: 'other-viewer' }
 
 type Mode = 'view' | 'write'
 
-async function harness(empty = false, mode: Mode = 'write', options: { readonly gateway?: boolean } = {}) {
+async function komova(empty = false, mode: Mode = 'write', options: { readonly gateway?: boolean } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'liveshare-agent-target-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   const file = join(directory, 'owner.json')
@@ -102,16 +102,16 @@ describe('share-bound receiving Session admission', () => {
     ['other-child', 'fork-unknown-child'],
     ['stranger-child', 'fork-viewer-mismatch'],
   ])('denies reader prompt and cancel on %s', async (id, reason) => {
-    const fixture = await harness()
+    const fixture = await komova()
     await fixture.start()
     expect(fixture.decide(id, 'session/prompt')).toEqual({ kind: 'deny', reason })
     expect(fixture.decide(id, 'session/cancel')).toEqual({ kind: 'deny', reason })
   })
 
   it('refuses a reader Peer at the Gateway before the controller prompts or cancels an unshared Session', async () => {
-    const fixture = await harness(false, 'write', { gateway: true })
+    const fixture = await komova(false, 'write', { gateway: true })
     await mountAgentLoopTestDependencies(fixture.ctx)
-    const driver = await mountAgentLoopTestHarness(fixture.ctx)
+    const driver = await mountAgentLoopTestKomova(fixture.ctx)
     await createSessionTestController(fixture.ctx, {
       cwd: process.cwd(), defaultModelSelection: () => ({ provider: 'unused', model: 'unused' }),
     })
@@ -133,7 +133,7 @@ describe('share-bound receiving Session admission', () => {
   })
 
   it('allows the reader its own fork, and its source only once a confined layer exists', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     await fixture.start()
     expect(fixture.decide('own-child', 'session/prompt')).toEqual({ kind: 'allow' })
     // A concrete prompt also needs the child's installed ceiling, which preparing the child installs.
@@ -143,7 +143,7 @@ describe('share-bound receiving Session admission', () => {
   })
 
   it('recomputes the reader\u2019s snapshot from the registered policy when the Relay ends its admission', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     await fixture.start()
     const reader = shareViewerPrincipal('share', actor)
     const resources = () => {
@@ -165,7 +165,7 @@ describe('share-bound receiving Session admission', () => {
     // Both tiers drive the shared Session while its confined layer stands. This fixture installs none,
     // so the source is refused for the layer rather than for the tier, and the reader's own branch is
     // driven.
-    const fixture = await harness(false, 'view')
+    const fixture = await komova(false, 'view')
     await fixture.start()
     expect(fixture.decide('own-child', 'session/prompt')).toEqual({ kind: 'allow' })
     expect(fixture.decide('source', 'session/prompt')).toEqual({ kind: 'deny', reason: 'source-write-unavailable' })
@@ -173,7 +173,7 @@ describe('share-bound receiving Session admission', () => {
 
 
   it('retains ordinary Owner pre-step when no reader input is recorded', async () => {
-    const fixture = await harness(true)
+    const fixture = await komova(true)
     await fixture.start()
     const next = async (): Promise<PreStepDecision> => ({ kind: 'enter', messages: [] })
     expect(await fixture.ctx.waterfall('agent/pre-step', { modelSelection: { provider: 'mock', model: 'mock' }, agent: fixture.agent('private'), turn: 1, step: 1,
@@ -182,7 +182,7 @@ describe('share-bound receiving Session admission', () => {
 
   it.each(['private', 'other-source', 'other-child', 'stranger-child'])(
     'rejects queued reader pre-step on %s independently of API admission', async (id) => {
-      const fixture = await harness()
+      const fixture = await komova()
       await fixture.start()
       const message = createUserMessage({ content: [{ type: 'text', text: 'queued' }],
         source: { kind: 'user', rpcId: 'queued' as SessionRequestId, principal: shareViewerPrincipal('share', actor) } })
@@ -193,10 +193,10 @@ describe('share-bound receiving Session admission', () => {
   )
 
   it('rejects a deleted share from recovered durable Inbox without process-local share history', async () => {
-    const fixture = await harness(true)
+    const fixture = await komova(true)
     await mountAgentLoopTestDependencies(fixture.ctx)
     await fixture.ctx.plugin(JsonlSessionPersistence, { root: join(dirname(fixture.file), 'sessions'), compression: 'none' })
-    await mountAgentLoopTestHarness(fixture.ctx)
+    await mountAgentLoopTestKomova(fixture.ctx)
     const reached = Promise.withResolvers<PreStepDecision>()
     fixture.ctx.on('agent/pre-step', async (_input, next) => {
       const decision = await next()

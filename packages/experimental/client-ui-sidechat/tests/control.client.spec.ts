@@ -1,14 +1,14 @@
 /** `/side` forks through `sidechat` with the localized `titlePrefix`, opens the child beside the active Session, and runs row actions. */
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { OpenState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { InputState } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SidebarRightPlacement, SidebarRightTarget, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { RemoteError } from '@komova/kmv-client-test-runtime'
+import type { OpenState } from '@komova/kmv-api-session-controller/client'
+import type { InputState } from '@komova/kmv-client-ui-conversation/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { SidebarRightPlacement, SidebarRightTarget, TabId } from '@komova/kmv-client-ui-sidebar-right/client'
+import type { RemoteFailure, RemoteResult } from '@komova/kmv-typert-protocol'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import * as primitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import * as primitives from '@komova/kmv-client-ui-primitives/client'
 import { SidechatControl } from '../src/client/control.ts'
 import { sidechatAddress } from '../src/client/resource.ts'
 import type { SidechatMenuTarget } from '../src/client/section.tsx'
@@ -51,7 +51,7 @@ interface MockInput {
   readonly state: ReturnType<typeof createSnapshotStore<Pick<InputState, 'phase' | 'queue'>>>
 }
 
-function harness(mounted: SessionId | null = MAIN, origin?: 'subagent' | 'side', listsChild = true) {
+function komova(mounted: SessionId | null = MAIN, origin?: 'subagent' | 'side', listsChild = true) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   const opened: { main: SessionId; address: string; options?: SidebarRightPlacement & { readonly kind?: string } }[] = []
@@ -219,7 +219,7 @@ function harness(mounted: SessionId | null = MAIN, origin?: 'subagent' | 'side',
 
 describe('SidechatControl.fork', () => {
   it('forks the source with the localized side title prefix without a separate rename RPC and opens the child in the mounted Session', async () => {
-    const { control, fork, rename, opened } = harness(MAIN)
+    const { control, fork, rename, opened } = komova(MAIN)
     control.fork(SOURCE)
     await vi.waitFor(() => { expect(opened).toHaveLength(1) })
     expect(fork).toHaveBeenCalledExactlyOnceWith({ sessionId: SOURCE, titlePrefix: 'msg:title' })
@@ -228,7 +228,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('opens the child once the Host announces it', async () => {
-    const h = harness(MAIN, undefined, false)
+    const h = komova(MAIN, undefined, false)
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.fork).toHaveBeenCalledOnce() })
     await Promise.resolve()
@@ -239,7 +239,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('releases a wait for an announcement at disposal without opening', async () => {
-    const h = harness(MAIN, undefined, false)
+    const h = komova(MAIN, undefined, false)
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.fork).toHaveBeenCalledOnce() })
     await Promise.resolve()
@@ -254,27 +254,27 @@ describe('SidechatControl.fork', () => {
   })
 
   it('forks on every call and never without a mounted Session', async () => {
-    const h = harness()
+    const h = komova()
     h.control.fork(SOURCE)
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.opened).toHaveLength(2) })
     expect(h.fork).toHaveBeenCalledTimes(2)
     expect(h.rename).not.toHaveBeenCalled()
-    const none = harness(null)
+    const none = komova(null)
     none.control.fork(SOURCE)
     expect(none.fork).not.toHaveBeenCalled()
     expect(none.warn).toHaveBeenCalledWith('Side conversation not created: no conversation is on screen')
   })
 
   it.each([['subagent', 'subagentSource'], ['side', 'sideSource']] as const)('declines a %s source with a notice', (origin, key) => {
-    const { control, fork } = harness(MAIN, origin)
+    const { control, fork } = komova(MAIN, origin)
     control.fork(SOURCE)
     expect(fork).not.toHaveBeenCalled()
     expect(control.notice.getSnapshot()).toEqual({ serial: 1, key })
   })
 
   it('reports a source without a started Turn as having no started turn, without logging', async () => {
-    const h = harness()
+    const h = komova()
     h.fork.mockResolvedValueOnce(failed(new RemoteError('session/fork-unavailable', 'no started turn', { sessionId: SOURCE })))
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.control.notice.getSnapshot()).toEqual({ serial: 1, key: 'noTurn' }) })
@@ -283,7 +283,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('reports a failed creation as a dismissable notice and logs it', async () => {
-    const h = harness()
+    const h = komova()
     h.fork.mockResolvedValueOnce(failed(new RemoteError('gateway/internal', 'Connection lost', {})))
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.control.notice.getSnapshot()).toEqual({ serial: 1, key: 'createFailed' }) })
@@ -297,7 +297,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('opens a created child whose Workspace attachment failed, without a notice', async () => {
-    const h = harness(MAIN)
+    const h = komova(MAIN)
     h.fork.mockResolvedValueOnce(failed(new RemoteError('session/workspace-attach-failed', 'full', { sessionId: CHILD, workspaceId: 'ws' })))
     h.control.fork(SOURCE)
     await vi.waitFor(() => { expect(h.opened).toEqual([{ main: MAIN, address: sidechatAddress(CHILD), options: { kind: 'sidechat' } }]) })
@@ -306,7 +306,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('neither opens nor reports after disposal', async () => {
-    const h = harness()
+    const h = komova()
     const slow = Promise.withResolvers<RemoteResult<{ sessionId: SessionId }>>()
     h.fork.mockReturnValueOnce(slow.promise)
     h.control.fork(SOURCE)
@@ -315,7 +315,7 @@ describe('SidechatControl.fork', () => {
     await slow.promise
     await Promise.resolve()
     expect(h.opened).toEqual([])
-    const failing = harness()
+    const failing = komova()
     failing.fork.mockImplementationOnce(() => { failing.control.dispose(); return Promise.resolve(failed(new RemoteError('gateway/internal', 'late', {}))) })
     failing.control.fork(SOURCE)
     await vi.waitFor(() => { expect(failing.fork).toHaveBeenCalledOnce() })
@@ -325,19 +325,19 @@ describe('SidechatControl.fork', () => {
   })
 
   it('forks with an initial quote into the child draft and releases the temporary reference right after openResourceIn retains the tab', async () => {
-    const unmounted = harness(null)
+    const unmounted = komova(null)
     expect(unmounted.control.fork(SOURCE, undefined, 'Selected excerpt')).toBe(false)
     expect(unmounted.warn).toHaveBeenCalledWith('Side conversation not created: no conversation is on screen')
 
-    const subagent = harness(MAIN, 'subagent')
+    const subagent = komova(MAIN, 'subagent')
     expect(subagent.control.fork(SOURCE, undefined, 'Selected excerpt')).toBe(false)
     expect(subagent.control.notice.getSnapshot()).toEqual({ serial: 1, key: 'subagentSource' })
 
-    const side = harness(MAIN, 'side')
+    const side = komova(MAIN, 'side')
     expect(side.control.fork(SOURCE, undefined, 'Selected excerpt')).toBe(false)
     expect(side.control.notice.getSnapshot()).toEqual({ serial: 1, key: 'sideSource' })
 
-    const h = harness()
+    const h = komova()
     expect(h.control.fork(SOURCE, undefined, '   ')).toBe(false)
     expect(h.fork).not.toHaveBeenCalled()
 
@@ -348,7 +348,7 @@ describe('SidechatControl.fork', () => {
     expect(h.ensureRetainStore(CHILD).getSnapshot().referenceCount).toBe(0)
 
     // Synchronous tab retention inside `openResourceIn` overlaps with the temporary reference, which releases right after.
-    const live = harness()
+    const live = komova()
     live.setRetainTabOnOpen(true)
     expect(live.control.fork(SOURCE, undefined, 'Second excerpt')).toBe(true)
     await vi.waitFor(() => { expect(live.opened).toHaveLength(1) })
@@ -386,7 +386,7 @@ describe('SidechatControl.fork', () => {
   })
 
   it('forwards pane and Start-tab replacement from forkFromTarget for current docked and floating targets', async () => {
-    const h = harness()
+    const h = komova()
     const guideId = 'tab-guide' as TabId
     const filesId = 'tab-files' as TabId
     h.setSessionTabs([{ id: guideId, kind: 'guide' }, { id: filesId, kind: 'files' }])
@@ -485,7 +485,7 @@ describe('SidechatControl row actions', () => {
   const target: SidechatMenuTarget = { sessionId: CHILD, title: 'Draft', displayTitle: 'Captured title' }
 
   it('tracks rename requests and submits or rejects through session.rename', async () => {
-    const h = harness()
+    const h = komova()
     h.control.requestRename(target)
     expect(h.control.renameTarget.getSnapshot()).toEqual({ sessionId: CHILD, title: 'Draft' })
     await h.control.rename(CHILD, 'Updated')
@@ -500,7 +500,7 @@ describe('SidechatControl row actions', () => {
   it('copies the Session ID and publishes success or failure unless disposed', async () => {
     const clip = vi.spyOn(primitives, 'writeClipboard')
     onTestFinished(() => { clip.mockRestore() })
-    const h = harness()
+    const h = komova()
     clip.mockResolvedValueOnce(true)
     await h.control.copySessionId(CHILD)
     expect(h.control.notice.getSnapshot()).toEqual({ serial: 1, key: 'sessionIdCopied', tone: 'success' })
@@ -514,7 +514,7 @@ describe('SidechatControl row actions', () => {
   })
 
   it('archives an idle side conversation, closes its open tabs, raises confirmation on active work, and reports other failures', async () => {
-    const h = harness()
+    const h = komova()
     h.unclosableSessions.add(TAKEN)
     h.openTabs.set([
       { sessionId: MAIN, tabId: 'tab-child', kind: 'sidechat', contentId: sidechatAddress(CHILD) },
@@ -543,7 +543,7 @@ describe('SidechatControl row actions', () => {
     h.control.closeArchiveConfirm()
     expect(h.control.archiveConfirm.getSnapshot()).toBeNull()
 
-    const unlisted = harness(MAIN, undefined, false)
+    const unlisted = komova(MAIN, undefined, false)
     unlisted.archiveSession.mockRejectedValueOnce(makeArchiveError('workspace/session-active', { sessionId: CHILD, activity }))
     unlisted.control.archive(target)
     await vi.waitFor(() => {
@@ -561,13 +561,13 @@ describe('SidechatControl row actions', () => {
   })
 
   it('stops and archives on confirmation, watches archived tabs across windows, reopens closed tabs on Undo, and drops late outcomes after disposal', async () => {
-    const h = harness()
+    const h = komova()
     const stopWatching = h.control.watchArchivedTabs()
     onTestFinished(() => { stopWatching() })
     // Simulate workspace archive arriving inside `archiveSession` before its Promise settles (and across other tabs).
     h.openTabs.set([
       { sessionId: MAIN, tabId: 'tab-running', kind: 'sidechat', contentId: sidechatAddress(CHILD) },
-      { sessionId: MAIN, tabId: 'tab-file', kind: 'file', contentId: 'dsh-resource://file/session/main/a.ts' },
+      { sessionId: MAIN, tabId: 'tab-file', kind: 'file', contentId: 'kmv-resource://file/session/main/a.ts' },
     ])
     h.archiveSession.mockImplementationOnce(async () => {
       h.workspaceList.set({ archivedSessionIds: [CHILD] })
@@ -616,7 +616,7 @@ describe('SidechatControl row actions', () => {
     expect(h.error).toHaveBeenCalledWith('Side conversation unarchive failed', expect.any(Error))
 
     // Unsubscribing or disposing before a queued microtask runs cancels the pending close pass.
-    const unsubscribedBeforeFlush = harness()
+    const unsubscribedBeforeFlush = komova()
     unsubscribedBeforeFlush.workspaceList.set({ archivedSessionIds: [CHILD] })
     unsubscribedBeforeFlush.openTabs.set([{ sessionId: MAIN, tabId: 'tab-skip', kind: 'sidechat', contentId: sidechatAddress(CHILD) }])
     const stopEarly = unsubscribedBeforeFlush.control.watchArchivedTabs()
@@ -624,7 +624,7 @@ describe('SidechatControl row actions', () => {
     await Promise.resolve()
     expect(unsubscribedBeforeFlush.closedTabs).toEqual([])
 
-    const disposedBeforeFlush = harness()
+    const disposedBeforeFlush = komova()
     const stopDisposed = disposedBeforeFlush.control.watchArchivedTabs()
     onTestFinished(() => { stopDisposed() })
     await Promise.resolve()
@@ -636,7 +636,7 @@ describe('SidechatControl row actions', () => {
     expect(disposedBeforeFlush.closedTabs).toEqual([])
 
     // Disposal clears open dialogs and suppresses late archive, stopAndArchive, and undoArchive completions.
-    const late = harness()
+    const late = komova()
     late.control.requestRename(target)
     late.archiveSession.mockImplementationOnce(() => { late.control.dispose(); return Promise.resolve() })
     late.control.archive(target)
@@ -644,24 +644,24 @@ describe('SidechatControl row actions', () => {
     await Promise.resolve()
     expect(late.control.notice.getSnapshot()).toBeNull()
 
-    const lateFail = harness()
+    const lateFail = komova()
     lateFail.archiveSession.mockImplementationOnce(() => { lateFail.control.dispose(); return Promise.reject(new Error('late')) })
     lateFail.control.archive(target)
     await Promise.resolve()
     expect(lateFail.control.notice.getSnapshot()).toBeNull()
 
-    const lateStop = harness()
+    const lateStop = komova()
     lateStop.archiveSession.mockImplementationOnce(() => { lateStop.control.dispose(); return Promise.resolve() })
     await lateStop.control.stopAndArchive(CHILD)
     expect(lateStop.control.notice.getSnapshot()).toBeNull()
 
-    const lateRestoreOk = harness()
+    const lateRestoreOk = komova()
     lateRestoreOk.unarchiveSession.mockImplementationOnce(() => { lateRestoreOk.control.dispose(); return Promise.resolve() })
     lateRestoreOk.control.undoArchive(CHILD, [MAIN])
     await Promise.resolve()
     expect(lateRestoreOk.opened).toEqual([])
 
-    const lateUndo = harness()
+    const lateUndo = komova()
     lateUndo.unarchiveSession.mockImplementationOnce(() => { lateUndo.control.dispose(); return Promise.reject(new Error('late')) })
     lateUndo.control.undoArchive(CHILD)
     await Promise.resolve()
@@ -669,7 +669,7 @@ describe('SidechatControl row actions', () => {
   })
 
   it('inserts an assistant reply into the source main conversation draft or reports unavailability', () => {
-    const h = harness()
+    const h = komova()
     // Blank text or disposed control returns false quietly.
     expect(h.control.insertIntoMain(CHILD, '   ')).toBe(false)
     expect(h.control.notice.getSnapshot()).toBeNull()
@@ -724,7 +724,7 @@ describe('SidechatControl row actions', () => {
   })
 
   it('calls sidechat.archiveUnused without a Toast when the last visible tab in this window closes with no submission', async () => {
-    const h = harness()
+    const h = komova()
     const childAddress = sidechatAddress(CHILD)
     h.retainBinding(CHILD)
     // Composer draft text or a claimed slash-command prefix lives only in Client memory and still auto-archives.
@@ -739,7 +739,7 @@ describe('SidechatControl row actions', () => {
   })
 
   it('calls sidechat.archiveUnused for an unretained side tab so cold or restored tabs are checked on the Host', async () => {
-    const h = harness()
+    const h = komova()
     const childAddress = sidechatAddress(CHILD)
     h.openTabs.set([{ sessionId: MAIN, tabId: 'tab-cold', kind: 'sidechat', contentId: childAddress }])
     h.control.closeTab(MAIN, { id: 'tab-cold' as TabId, contentId: childAddress })
@@ -748,14 +748,14 @@ describe('SidechatControl row actions', () => {
   })
 
   it('skips sidechat.archiveUnused for foreign, non-side, running, denied, mounted, archived, or multi-tab closes', async () => {
-    const h = harness()
+    const h = komova()
     const childAddress = sidechatAddress(CHILD)
     const closeAndRemove = (ownerSessionId: SessionId, tabId: string, contentId = childAddress): void => {
       h.control.closeTab(ownerSessionId, { id: tabId as TabId, contentId })
       h.openTabs.set(h.openTabs.getSnapshot().filter(entry => !(entry.sessionId === ownerSessionId && entry.tabId === tabId)))
     }
 
-    h.control.closeTab(MAIN, { id: 'tab-file' as TabId, contentId: 'dsh-resource://file/session/main/a.ts' })
+    h.control.closeTab(MAIN, { id: 'tab-file' as TabId, contentId: 'kmv-resource://file/session/main/a.ts' })
     h.openTabs.set([{ sessionId: MAIN, tabId: 'tab-source', kind: 'sidechat', contentId: sidechatAddress(SOURCE) }])
     closeAndRemove(MAIN, 'tab-source', sidechatAddress(SOURCE))
 
@@ -800,7 +800,7 @@ describe('SidechatControl row actions', () => {
   })
 
   it('logs RPC failures from sidechat.archiveUnused unless disposed', async () => {
-    const h = harness()
+    const h = komova()
     const childAddress = sidechatAddress(CHILD)
     const rpcErr = new RemoteError('gateway/internal', 'offline', {})
     h.archiveUnused.mockResolvedValueOnce(failed(rpcErr))
@@ -812,7 +812,7 @@ describe('SidechatControl row actions', () => {
     })
     expect(h.control.notice.getSnapshot()).toBeNull()
 
-    const disposed = harness()
+    const disposed = komova()
     disposed.archiveUnused.mockImplementationOnce(() => {
       disposed.control.dispose()
       return Promise.resolve(failed(rpcErr))

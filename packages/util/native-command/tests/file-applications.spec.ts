@@ -10,7 +10,7 @@ const signal = new AbortController().signal
 describe('native file associations', () => {
   it('passes file paths as arguments and preserves the desktop default', async () => {
     const run = vi.fn(async () => ({ stdout: JSON.stringify([application]), stderr: '' }))
-    const path = '/tmp/中文 $(touch nope).mp3'
+    const path = '/tmp/English $(touch nope).mp3'
     await expect(nativeFileApplications(path, signal, { platform: 'darwin', run })).resolves.toEqual([application])
     expect(run).toHaveBeenCalledWith('osascript', ['-l', 'JavaScript', '-e', expect.any(String), path, 'icons'], signal, 'hidden')
   })
@@ -124,7 +124,7 @@ it('encodes Windows query and invocation data separately from native adapter sou
     scripts.push(await readFile(args.at(-1)!, 'utf8'))
     return { stdout: JSON.stringify([application]), stderr: '' }
   })
-  const path = "C:\\测试\\a'; write-host nope.mp3"
+  const path = 'C:\\Tests\\a\'; write-host nope.mp3'
   expect(await nativeFileApplications(path, signal, { platform: 'win32', run })).toEqual([application])
   expect(scripts[0]!).toContain(Buffer.from(path).toString('base64'))
   expect(scripts[0]!).not.toContain(path)

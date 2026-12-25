@@ -1,18 +1,18 @@
 import { executeTool } from './execute-tool.ts'
 import { describe, expect, it, vi } from 'vitest'
-import { updateVolatile } from '@deepseek-ai/cosmokit'
-import { createUserMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { updateVolatile } from '@komova/cosmokit'
+import { createUserMessage, ToolCallId } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
 import { textOutput } from './fixture.ts'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool } from '@komova/kmv-tools'
 import { Config } from '../src/config.ts'
 import type { PluginConfig } from '../src/config.ts'
 import { newId, taskId } from '../src/records.ts'
 import { delegationContext } from '../src/delegation.ts'
 import { setup } from './fixture.ts'
-import { executeDefinitionFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { bindScopeParent, createScope } from '@deepseek-ai/dsh-scope'
-import type { ToolDefinition, ToolRegistry } from '@deepseek-ai/dsh-tools'
+import { executeDefinitionFixture } from '@komova/kmv-tool-testkit'
+import { bindScopeParent, createScope } from '@komova/kmv-scope'
+import type { ToolDefinition, ToolRegistry } from '@komova/kmv-tools'
 
 describe('manager-owned delegated planning', () => {
   it('limits guidance when restored worker ancestry is missing or cyclic', async () => {
@@ -40,7 +40,7 @@ describe('manager-owned delegated planning', () => {
     }
   })
   it('hides worker planning, keeps user forks independent, and shares bounded assignment references', async () => {
-    const f = await setup({ intervalMs: 86400000, language: 'zh-CN' })
+    const f = await setup({ intervalMs: 86400000, language: 'en' })
     let sequence = 0
     const call = (name: string, args: object) =>
       executeTool(f.ctx, {

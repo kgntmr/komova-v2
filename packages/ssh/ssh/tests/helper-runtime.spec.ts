@@ -1,11 +1,11 @@
-/** Real helper dispatch over private in-memory transport, without changing the Harness process cwd. */
+/** Real helper dispatch over private in-memory transport, without changing the Komova process cwd. */
 import { readFile, symlink, writeFile } from 'node:fs/promises'
 import { describe, expect, it, vi } from 'vitest'
-import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
-import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local'
+import { LocalSandboxProvider } from '@komova/kmv-sandbox-local'
+import { SubprocessExecutableNotFoundError } from '@komova/kmv-subprocess'
+import { LocalSubprocessRuntime } from '@komova/kmv-subprocess-local'
 import { z } from 'zod'
-import { createHelperHarness as helper } from './fixtures/helper.ts'
+import { createHelperKomova as helper } from './fixtures/helper.ts'
 import { hunkSchema, moveOptionsSchema, moveResultSchema, deleteResultSchema, targetSchema, writeBytesResultSchema, writeResultSchema, editResultSchema, infoSchema, entriesSchema } from '../src/schemas.ts'
 
 

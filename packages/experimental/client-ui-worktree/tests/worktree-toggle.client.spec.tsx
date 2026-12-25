@@ -5,11 +5,11 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { WorktreeBases } from '@deepseek-ai/dsh-experimental-worktree/types'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { en, zh } from '../src/client/locales.ts'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import { bindSnapshotSelector, makeTranslate } from '@komova/kmv-client-test-runtime'
+import type { WorktreeBases } from '@komova/kmv-experimental-worktree/types'
+import { RemoteError, type RemoteResult } from '@komova/kmv-typert-protocol'
+import { en } from '../src/client/locales.ts'
 import type { WorktreeSnapshot } from '../src/client/source.ts'
 import type { WorktreeRequestResult } from '../src/client/WorktreeNameDialog.tsx'
 import { WorktreeToggle, type WorktreeToggleInjected } from '../src/client/WorktreeToggle.tsx'
@@ -170,7 +170,7 @@ describe('WorktreeToggle checkbox', () => {
 
   it.each([
     ['en', en, 'Current branch: main', 'Not on a branch · 0a1b2c3'],
-    ['zh', zh, '当前分支：main', '未在分支上 · 0a1b2c3'],
+    ['en', en, 'Current branch: main', 'Not on a branch · 0a1b2c3'],
   ] as const)('names the branch and detached checkout in an informational tooltip (%s)', (_locale, copy, branchLabel, detachedLabel) => {
     const b = option(editable(), makeTranslate(copy))
     const chip = b.view.getByRole('button', { name: branchLabel })
@@ -473,7 +473,7 @@ describe('WorktreeToggle branch name', () => {
   })
 
   it('shows a chosen name in Chinese copy', () => {
-    const b = option(editable({ request: { from: 'refs/heads/main', name: 'fix/login' } }), makeTranslate(zh))
-    expect(b.base()?.textContent).toBe('fix/login · 基于 main')
+    const b = option(editable({ request: { from: 'refs/heads/main', name: 'fix/login' } }), makeTranslate(en))
+    expect(b.base()?.textContent).toBe('fix/login · From main')
   })
 })

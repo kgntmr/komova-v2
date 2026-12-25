@@ -7,7 +7,7 @@ import pytest
 
 from pydantic import ValidationError
 
-from deepseek_harness import DeepSeekHarness
+from komova import Komova
 
 
 def test_session_directories_are_independent_and_relative_paths_stay_on_the_wire(tmp_path: Path) -> None:
@@ -43,9 +43,9 @@ for line in sys.stdin:
     print(json.dumps({'jsonrpc': '2.0', 'id': frame['id'], 'result': result}), flush=True)
 """.strip()
     )
-    with DeepSeekHarness(cwd=str(tmp_path), _launch_args=(sys.executable, str(runtime))) as harness:
-        first = harness.start_session("first")
-        second = harness.start_session("second")
+    with Komova(cwd=str(tmp_path), _launch_args=(sys.executable, str(runtime))) as komova:
+        first = komova.start_session("first")
+        second = komova.start_session("second")
         assert first.get_working_directory() == str(tmp_path)
         assert first.set_working_directory("child") == str(tmp_path / "child")
         assert first.get_working_directory() == str(tmp_path / "child")

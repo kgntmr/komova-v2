@@ -1,10 +1,10 @@
 /** Deployment configuration for DeepSeek speech synthesis and its one explicit resolve step. */
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import type { SynthesisProviderId } from '@deepseek-ai/dsh-text-to-speech/types'
+import z from '@komova/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import type { SynthesisProviderId } from '@komova/kmv-text-to-speech/types'
 
 
-/** Registration id and the wait bound of one synthesis request; `ctx.deepseekAuth` supplies the endpoint and credential. */
+/** Registration id and the wait bound of one synthesis request; `ctx.komovaAuth` supplies the endpoint and credential. */
 export interface Config {
   /** Unique registration id; `text-to-speech` selects this exact id. */
   providerId: string

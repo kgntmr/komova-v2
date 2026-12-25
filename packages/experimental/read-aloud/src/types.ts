@@ -1,10 +1,10 @@
 /** JSON-safe inputs and results of the experimental read-aloud Remote namespace. */
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SynthesisFailureCode } from '@deepseek-ai/dsh-text-to-speech/types'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
+import type { MessageId } from '@komova/kmv-llm/types'
+import type { SessionId } from '@komova/kmv-session/types'
+import type { SynthesisFailureCode } from '@komova/kmv-text-to-speech/types'
+import type {} from '@komova/kmv-typert-protocol'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@komova/kmv-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The Session holds no assistant message with the requested identity. */
     'readAloud/message-not-found': { readonly reason: string }
@@ -19,7 +19,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
 }
 
 /**
- * Whether a reading can start now, and the voices to choose from. `sign-in-required`: neither a DeepSeek account
+ * Whether a reading can start now, and the voices to choose from. `sign-in-required`: neither a Komova account
  * sign-in nor a DeepSeek API key is available. `unavailable`: the configured provider is not registered or its
  * settings do not resolve.
  */
@@ -48,7 +48,7 @@ export interface VoiceSelection {
 export interface SampleRequest {
   /** One of `SynthesisFacts.voices`. */
   readonly voice: string
-  /** Language of the Host's sample sentence, such as `zh`; a language without one hears the English sentence. */
+  /** Language of the Host's sample sentence, such as `ja`; a language without one hears the English sentence. */
   readonly language: string
 }
 

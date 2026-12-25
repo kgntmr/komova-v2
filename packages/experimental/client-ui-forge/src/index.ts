@@ -1,10 +1,10 @@
 /** Host Remote of the forge panel: checkout, code host, sign-in, and change request state per Session. */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
-import { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import { Context, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-agent'
+import type {} from '@komova/kmv-api-remote-access'
+import { changeRequestKey } from '@komova/kmv-experimental-forge'
 import type {
   AutoMergeRequest, BranchUpdateMethod, ChangeRequestActivity, ChangeRequestDescription, ChangeRequestKey, ChangeRequestRef,
   ChangeRequestReviewer,
@@ -12,15 +12,15 @@ import type {
   ForgeFailure,
   ForgeLineComment, ForgeReadiness, ForgeRerunRequest, ForgeReviewChange, ForgeReviewData, ForgeReviewerCandidate, ForgeReviewRequest,
   ForgeReviewResult, ForgeReviewWrite, ForgeReviewWriteResult, ForgeViewedFiles, ForgeViewedRequest, MergeMethod,
-} from '@deepseek-ai/dsh-experimental-forge'
-import type { SessionChangeRequest } from '@deepseek-ai/dsh-experimental-forge-session'
-import { WorktreeError } from '@deepseek-ai/dsh-experimental-worktree'
-import type { SessionWorktree } from '@deepseek-ai/dsh-experimental-worktree/types'
-import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-query'
-import { deadline, MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-experimental-forge'
+import type { SessionChangeRequest } from '@komova/kmv-experimental-forge-session'
+import { WorktreeError } from '@komova/kmv-experimental-worktree'
+import type { SessionWorktree } from '@komova/kmv-experimental-worktree/types'
+import type { Session, SessionEvent, SessionId } from '@komova/kmv-session'
+import type {} from '@komova/kmv-session-query'
+import { deadline, MAX_TIMER_DELAY_MS } from '@komova/kmv-timeout'
+import { Remote, RemoteError, TypertRemoteService } from '@komova/kmv-typert-protocol'
+import { assertNever } from '@komova/kmv-util-values'
 import { gitIn, inspectCheckout } from './git.ts'
 import type { Inspection } from './git.ts'
 import { LOCAL_REF_PREFIX } from './branch-name.ts'
@@ -51,7 +51,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Remote that serves the forge panel of the GUI. */
     forgePanel: ForgePanelController
@@ -182,8 +182,8 @@ export class ForgePanelController extends TypertRemoteService {
       throw new Error('forge-panel: reviewMaxBackoffMs must be at least reviewListIntervalMs and reviewCountIntervalMs')
     }
     // TODO(forge-worktree-split): drop this notice one release after `worktreePrefix` moved to the worktree service.
-    // The released default, `dsh-`, named branches as an absent key did, so only another value has lost its effect.
-    if ('worktreePrefix' in config && config.worktreePrefix !== 'dsh-') {
+    // The released default, `kmv-`, named branches as an absent key did, so only another value has lost its effect.
+    if ('worktreePrefix' in config && config.worktreePrefix !== 'kmv-') {
       ctx.logger.warn('forge-panel: worktreePrefix is no longer read; set namePrefix on the worktree row to name generated branches')
     }
     for (const key of ['testPaths', 'interfacePaths'] as const) {

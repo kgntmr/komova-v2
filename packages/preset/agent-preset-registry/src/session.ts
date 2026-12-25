@@ -2,13 +2,13 @@
  * Read the agentPreset projection to recover changes after creation. The frozen header describes only the
  * starting preset. Selection stays open until a turn runs under a recorded preset.
  * @see [Preset selection](../README.md#preset-selection)
- * @module @deepseek-ai/dsh-agent-preset-registry/session
+ * @module @komova/kmv-agent-preset-registry/session
  */
 
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
 import { z } from 'zod'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@komova/kmv-session/types' {
   interface SessionEventMap {
     /**
      * The session's agent preset was recorded after creation: chosen before a
@@ -16,7 +16,7 @@ declare module '@deepseek-ai/dsh-session/types' {
      * Session without one started a turn. Log-only: it records the composition
      * later turns ran under, so a resumed or forked session rebuilds the same
      * one instead of the header's creation-time value. Subagent restoration
-     * reads this saved selection independently of its creator (`dsh-subagent`
+     * reads this saved selection independently of its creator (`kmv-subagent`
      * README, "Restoring child composition").
      */
     'agent-preset/selected': { agentPreset: string }

@@ -3,13 +3,13 @@ description: "通过 Config 派生表单查看和编辑插件的即时配置。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-settings
+# @komova/kmv-settings
 
 [English](README.md) | 中文
 
 ## 概述
 
-编辑插件通过 `.volatile()` 声明的字段，并查看其实际值。表单以 profile 条目 id 标识插件、保留秘密值，并拒绝过期写入。更改通过当前 profile 的 Cordis patch 持久化；若 Harness home patch 覆盖了组合包或 profile patch 所声明条目的配置，则通过 home patch 持久化。
+编辑插件通过 `.volatile()` 声明的字段，并查看其实际值。表单以 profile 条目 id 标识插件、保留秘密值，并拒绝过期写入。更改通过当前 profile 的 Cordis patch 持久化；若 Komova home patch 覆盖了组合包或 profile patch 所声明条目的配置，则通过 home patch 持久化。
 
 ## 目录
 
@@ -27,12 +27,12 @@ kind: "package-reference"
 
 ```yaml
 - id: settings
-  name: '@deepseek-ai/dsh-settings'
+  name: '@komova/kmv-settings'
 ```
 
 此插件没有配置字段。表单只展示活动且可唯一定位的 profile 条目中的 volatile 字段。普通配置仍通过 Cordis 配置文件编辑。
 
-Settings 启动后、Loader 完成所有条目的加载时，早期版本留在 harness home 中的 `settings.yaml` 会被导入一次：每个 section 写入同名条目（`ui-developer-tools` → `ui-settings`、`ui-onboarding` → `ui-settings-general`、`shell` → 当前平台的 shell 执行器条目），文件在第一次写入前改名为 `settings.yaml.imported`，被当前组合拒绝的 section 会记录日志并只保留在改名后的文件中。
+Settings 启动后、Loader 完成所有条目的加载时，早期版本留在 komova home 中的 `settings.yaml` 会被导入一次：每个 section 写入同名条目（`ui-developer-tools` → `ui-settings`、`ui-onboarding` → `ui-settings-general`、`shell` → 当前平台的 shell 执行器条目），文件在第一次写入前改名为 `settings.yaml.imported`，被当前组合拒绝的 section 会记录日志并只保留在改名后的文件中。
 
 重置恢复写入覆盖层以下的值，包括 schema 默认值。命令行 overlay 优先级更高；表单写入若会被它覆盖，则被拒绝。
 

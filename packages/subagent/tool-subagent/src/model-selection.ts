@@ -1,12 +1,12 @@
 /** Child LLM route selection for the subagent tool. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import type { LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { AgentOptions, ModelSelection } from '@deepseek-ai/dsh-agent'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
-import { ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import z from '@deepseek-ai/schemastery'
+import { brandString } from '@komova/kmv-brand'
+import type { ReasoningEffortId } from '@komova/kmv-llm/types'
+import type { LlmRuntime } from '@komova/kmv-llm'
+import type { AgentOptions, ModelSelection } from '@komova/kmv-agent'
+import { SubagentError } from '@komova/kmv-subagent'
+import { ToolArgsError, ToolContextUnavailableError } from '@komova/kmv-tools'
+import z from '@komova/schemastery'
 
 /** One exact child LLM route authorized by a user setting. */
 export interface AllowedModelRoute {

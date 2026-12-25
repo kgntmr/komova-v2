@@ -32,7 +32,7 @@ static void PollCompletion(HWND window, CompletionProbe& probe) {
             && input.hwndMoveSize == window && GetWindowRect(window, &current)
             && EqualRect(&current, &probe.bounds) && IsWindowEnabled(finish)
             && SendMessageW(launch, BM_GETCHECK, 0, 0) == BST_CHECKED
-            && GetPropW(window, L"HarnessInstaller.CompletedPercent") == reinterpret_cast<HANDLE>(100);
+            && GetPropW(window, L"KomovaInstaller.CompletedPercent") == reinterpret_cast<HANDLE>(100);
     } else if (GetTickCount64() < probe.deadline) {
         return;
     }
@@ -48,7 +48,7 @@ static bool CompleteWhileMinimized(HWND window, HWND progress) {
         const HWND finish = FindWindowExW(progress, nullptr, L"Button", L"Finish");
         if (finish && IsWindowVisible(finish)) {
             return IsIconic(window) && (foreground == window || GetForegroundWindow() != window)
-                && GetPropW(window, L"HarnessInstaller.Succeeded") != nullptr;
+                && GetPropW(window, L"KomovaInstaller.Succeeded") != nullptr;
         }
         MSG message;
         while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
@@ -95,7 +95,7 @@ int wmain(int argc, wchar_t** argv) {
     WNDCLASSW type = {};
     type.lpfnWndProc = WindowProc;
     type.hInstance = GetModuleHandleW(nullptr);
-    type.lpszClassName = L"HarnessInstallerRenderTest";
+    type.lpszClassName = L"KomovaInstallerRenderTest";
     type.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     if (!RegisterClassW(&type)) return 3;
     HWND window = CreateWindowW(type.lpszClassName, interactive ? argv[6] : L"Installer rendering test",
@@ -104,8 +104,8 @@ int wmain(int argc, wchar_t** argv) {
     if (!window || FAILED(InstallerApplyFrame(window))) return 4;
     HWND stock = CreateWindowW(L"STATIC", L"", WS_CHILD | WS_VISIBLE, 0, 0, 1, 1, window, nullptr, type.hInstance, nullptr);
     HWND source = CreateWindowW(L"STATIC", L"", WS_CHILD, 0, 0, 1, 1, stock, nullptr, type.hInstance, nullptr);
-    SetPropW(window, L"HarnessInstaller.Stage", reinterpret_cast<HANDLE>(1));
-    SetPropW(window, L"HarnessInstaller.ExtractProgress", reinterpret_cast<HANDLE>(50));
+    SetPropW(window, L"KomovaInstaller.Stage", reinterpret_cast<HANDLE>(1));
+    SetPropW(window, L"KomovaInstaller.ExtractProgress", reinterpret_cast<HANDLE>(50));
     const auto createProgress = [&]() {
         return InstallerShowProgress(window, source, dark, static_cast<UINT>(dpi), hoverArgb, pressedArgb, argv[1],
             L"Preparing %d%%", L"Extracting %d%%", L"Copying %d%%", L"Registering %d%%", L"Cleaning %d%%");
@@ -130,8 +130,8 @@ int wmain(int argc, wchar_t** argv) {
     ShowWindow(window, SW_RESTORE);
     UpdateWindow(warmup);
     DestroyWindow(warmup);
-    RemovePropW(window, L"HarnessInstaller.CompletedPercent");
-    RemovePropW(window, L"HarnessInstaller.Succeeded");
+    RemovePropW(window, L"KomovaInstaller.CompletedPercent");
+    RemovePropW(window, L"KomovaInstaller.Succeeded");
     const DWORD initialGdi = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     HWND progress = createProgress();
     if (!progress) { DestroyWindow(window); return 5; }

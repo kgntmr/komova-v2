@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Agent } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { brandString } from '@komova/kmv-brand'
+import type { MessageId } from '@komova/kmv-llm/types'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { ScheduleRuntime } from '../src/runtime.ts'
 import { MAX_TIMER_DELAY_MS } from '../src/time-source.ts'
 import { SourceError } from '../src/source-error.ts'
@@ -16,9 +16,9 @@ import {
 import type { ScheduleRecord, ScheduleId } from '../src/types.ts'
 import type { ScheduleTask } from '../src/storage.ts'
 import type { ScheduleDeliveryReceipt } from '../src/types.ts'
-import { agentFor, boundTask, harness } from './harness.ts'
+import { agentFor, boundTask, komova } from './komova.ts'
 
-const tests: Awaited<ReturnType<typeof harness>>[] = []
+const tests: Awaited<ReturnType<typeof komova>>[] = []
 const runtimes: ScheduleRuntime[] = []
 const beforeDispose: Array<() => Promise<void>> = []
 const ORIGINAL = brandString<SessionId>('original')
@@ -34,8 +34,8 @@ afterEach(async () => {
     vi.useRealTimers()
   }
 })
-async function setup(tasks: ScheduleTask[], options: Parameters<typeof harness>[0] = {}) {
-  const test = await harness(options); tests.push(test)
+async function setup(tasks: ScheduleTask[], options: Parameters<typeof komova>[0] = {}) {
+  const test = await komova(options); tests.push(test)
   const agent = await agentFor(test.ctx)
   test.resolve.mockResolvedValue({ agent })
   const commit = vi.fn(async (task: ScheduleTask) => {

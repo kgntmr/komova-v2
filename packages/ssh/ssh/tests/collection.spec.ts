@@ -1,10 +1,10 @@
 /** Collected output remains byte-addressable and recoverable across transport lag and helper teardown. */
 import { createHash } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { describe, expect, it } from 'vitest'
-import { SshSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-ssh'
-import { createHelperHarness } from './fixtures/helper.ts'
+import { SshSubprocessRuntime } from '@komova/kmv-subprocess-ssh'
+import { createHelperKomova } from './fixtures/helper.ts'
 import { doneSchema, preparedSchema } from '../src/schemas.ts'
 import { z } from 'zod'
 
@@ -12,7 +12,7 @@ const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 
 describe.skipIf(process.platform === 'win32')('SSH collected output', () => {
   it('captures the full stream while the snapshot reader is paused and retains its spill after disconnect', async () => {
-    const helper = await createHelperHarness()
+    const helper = await createHelperKomova()
     let spill: string | undefined
     try {
       const payload = 'abcdef'.repeat(12000)
@@ -42,7 +42,7 @@ describe.skipIf(process.platform === 'win32')('SSH collected output', () => {
   }, 15_000)
 
   it('uses raw byte offsets for the final tail and exposes the complete remote spill', async () => {
-    const helper = await createHelperHarness()
+    const helper = await createHelperKomova()
     const ctx = new Context()
     ctx.provide('ssh', helper.connection as never)
     const fiber = await ctx.plugin(SshSubprocessRuntime)

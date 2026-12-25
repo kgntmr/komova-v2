@@ -1,8 +1,8 @@
-import { prepareWebsiteInstaller } from '@deepseek-ai/dsh-desktop-publisher/desktop-website-installer.ts'
+import { prepareWebsiteInstaller } from '@komova/kmv-desktop-publisher/desktop-website-installer.ts'
 import { desktopTargetPlatform } from '../scripts/desktop-build-paths.mjs'
-import { publishDesktopRelease, type DesktopPublishOperations, type DesktopRemoteObject } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish.ts'
+import { publishDesktopRelease, type DesktopPublishOperations, type DesktopRemoteObject } from '@komova/kmv-desktop-publisher/desktop-publish.ts'
 import { rollbackDesktopChannel } from '../scripts/desktop-rollback.ts'
-import { prepareDesktopRollout } from '@deepseek-ai/dsh-desktop-publisher/desktop-rollout.ts'
+import { prepareDesktopRollout } from '@komova/kmv-desktop-publisher/desktop-rollout.ts'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { desktopReleasesRoot, retainDesktopCi, resolveDesktopRetentionRunner } from '../scripts/retain-desktop-ci.ts'
-import { verifyRetainedDesktopRelease } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
+import { verifyRetainedDesktopRelease } from '@komova/kmv-desktop-publisher/desktop-release-store.ts'
 import { verifyDesktopArchive } from '../scripts/archive-desktop-ci.ts'
 import { prepareDesktopPublication } from '../scripts/publish-desktop-ci.ts'
 
@@ -29,21 +29,21 @@ async function retainedFixture(target: 'win-x64' | 'win-arm64' | 'mac-x64' | 'ma
   await mkdir(artifacts, { recursive: true })
   await mkdir(join(config, 'presets'), { recursive: true })
   await writeFile(join(appRoot, 'package.json'), '{"version":"1.0.0"}')
-  await writeFile(join(config, 'presets/test.env'), `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${'a'.repeat(32)}\n`)
+  await writeFile(join(config, 'presets/test.env'), `KMV_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${'a'.repeat(32)}\n`)
   const windows = target.startsWith('win-')
   const suffix = debug ? '-' + qualification : ''
-  const base = `deepseek-harness-1.0.0-${target}${suffix}`
+  const base = `komova-1.0.0-${target}${suffix}`
   const names = windows ? [`${base}.exe`] : [`${base}.dmg`, `${base}.zip`]
   if (!debug) {
     names.push(windows ? `${base}.exe.blockmap` : `${base}.zip.blockmap`, `${target}-release.json`, windows ? 'stable.yml' : 'stable-mac.yml')
   }
   await Promise.all(names.map(name => writeFile(join(artifacts, name), `fixture ${name}`)))
   const env = {
-    DSH_DESKTOP_RELEASES_DIR: '', DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_TARGET_PLATFORM: platform,
-    DSH_DESKTOP_TARGET_ARCH: arch, PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0',
+    KMV_DESKTOP_RELEASES_DIR: '', KMV_PACKAGING_CONFIG_DIR: config, KMV_PACKAGING_PRESET: 'test', KMV_DESKTOP_TARGET_PLATFORM: platform,
+    KMV_DESKTOP_TARGET_ARCH: arch, PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0',
     PACKAGE_SIGNING: qualification === 'unsigned' ? 'unsigned' : 'signed', PACKAGE_SKIP_NOTARIZATION: qualification === 'unnotarized' ? 'true' : 'false', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '2',
     GITHUB_STEP_SUMMARY: join(root, 'summary.md'),
-    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'dsh-dedicated', target: [target] } }),
+    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'kmv-dedicated', target: [target] } }),
     GITHUB_REPOSITORY: 'owner/repository', GITHUB_SHA: 'b'.repeat(40), RUNNER_NAME: 'dedicated',
   }
   const directory = await retainDesktopCi(env, appRoot)
@@ -118,20 +118,20 @@ it.each([
   expect(manifest.source.publishRequested).toBeUndefined()
   const summary = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8')
   if (debug) {
-    expect(summary).toContain('不能发布到 test 或 production')
+    expect(summary).toContain('cannot be published to test or production')
     expect(summary).not.toContain('Publish separately')
     await expect(prepareDesktopPublication({ ...env, DESKTOP_PUBLISH_STABLE: 'true', DESKTOP_PUBLISH_ROUTE: JSON.stringify({
       runId: '123', attempt: '2', commit: env.GITHUB_SHA, runnerName: env.RUNNER_NAME, target, preset: 'test', sourceRef: 'master', channel: 'stable',
-    }) })).rejects.toThrow('重跑当前发布任务无效')
+    }) })).rejects.toThrow('running this publish job again has no effect')
     await expect(summary).toMatchFileSnapshot(`./expected/retained-${qualification}.md`)
   } else expect(summary).toContain('Publish separately with package_run_id=123 and package_run_attempt=2')
 })
 
 it('rejects missing or ambiguous archival routing before packaging starts', () => {
-  const env = { RUNNER_NAME: 'dedicated', DSH_DESKTOP_TARGET_PLATFORM: 'darwin', DSH_DESKTOP_TARGET_ARCH: 'arm64' }
+  const env = { RUNNER_NAME: 'dedicated', KMV_DESKTOP_TARGET_PLATFORM: 'darwin', KMV_DESKTOP_TARGET_ARCH: 'arm64' }
   expect(() => resolveDesktopRetentionRunner(env)).toThrow('DESKTOP_PUBLISH_RUNNERS is required')
   expect(() => resolveDesktopRetentionRunner({ ...env, DESKTOP_PUBLISH_RUNNERS: JSON.stringify({
-    dedicated: { label: 'dsh-shared', target: 'mac-arm64' }, other: { label: 'dsh-shared', target: 'mac-arm64' },
+    dedicated: { label: 'kmv-shared', target: 'mac-arm64' }, other: { label: 'kmv-shared', target: 'mac-arm64' },
   }) })).toThrow('unique artifact routing label')
 })
 
@@ -202,24 +202,24 @@ it.each([
   const target = 'linux-x64'
   const artifacts = join(root, '.desktop-build', 'targets', target, 'artifacts')
   const config = join(root, 'config')
-  const origin = production ? 'https://download.deepseek.com' : 'https://updates.example.com'
+  const origin = production ? 'https://download.example.com' : 'https://updates.example.com'
   const id = 'a'.repeat(32)
-  const prefix = production ? 'dsh-desk' : `dsh-desk/${id}`
+  const prefix = production ? 'kmv-desk' : `kmv-desk/${id}`
   const commit = 'b'.repeat(40)
-  const filename = 'deepseek-harness-1.0.0-linux-x86_64.AppImage'
+  const filename = 'komova-1.0.0-linux-x86_64.AppImage'
   const env = {
-    DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: preset, DSH_DESKTOP_UPDATE_CHANNEL: channel,
-    DSH_DESKTOP_TARGET_PLATFORM: 'linux', DSH_DESKTOP_TARGET_ARCH: 'x64', PACKAGE_SOURCE_REF: 'master',
+    KMV_PACKAGING_CONFIG_DIR: config, KMV_PACKAGING_PRESET: preset, KMV_DESKTOP_UPDATE_CHANNEL: channel,
+    KMV_DESKTOP_TARGET_PLATFORM: 'linux', KMV_DESKTOP_TARGET_ARCH: 'x64', PACKAGE_SOURCE_REF: 'master',
     PACKAGE_SOURCE_SHA: commit, PACKAGE_VERSION: '1.0.0', GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: '1',
     GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: 'c'.repeat(40), RUNNER_NAME: 'linux',
-    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ linux: { label: 'dsh-linux', target } }),
+    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ linux: { label: 'kmv-linux', target } }),
   }
   await mkdir(artifacts, { recursive: true })
   await mkdir(join(config, 'presets'), { recursive: true })
   await mkdir(join(config, 'publishing'))
   await writeFile(join(config, `publishing/${preset}.json`), JSON.stringify({ origin, bucket: 'test-123', credentialsFile: join(root, 'absent'),
     ...(production ? { githubApp: { clientId: 'fixture', privateKeyFile: join(root, 'key') } } : {}) }))
-  await writeFile(join(config, `presets/${preset}.env`), production ? 'DSH_DESKTOP_AUTO_UPDATE_ENV=production\n' : `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
+  await writeFile(join(config, `presets/${preset}.env`), production ? 'KMV_DESKTOP_AUTO_UPDATE_ENV=production\nDOWNLOAD_PROD_ORIGIN=https://download.example.com\n' : `KMV_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
   await writeFile(join(root, 'package.json'), '{"version":"1.0.0"}')
   const record = { schemaVersion: 1, target, environment: preset, channel, version: '1.0.0',
     publicUrl: `${origin}/${prefix}/feeds/linux-x64/`, commit, dirty: false }
@@ -227,7 +227,7 @@ it.each([
   const entry = { url: filename, size: payload.length, sha512: createHash('sha512').update(payload).digest('base64') }
   const yaml = (file = entry) => JSON.stringify({ version: record.version, files: [file], packages: { x64: { path: 'stale.7z' } } })
   await writeFile(join(artifacts, filename), payload)
-  await writeFile(join(artifacts, 'deepseek-harness-0.9.0-linux-x86_64.AppImage'), payload)
+  await writeFile(join(artifacts, 'komova-0.9.0-linux-x86_64.AppImage'), payload)
   await writeFile(join(artifacts, 'other-linux.yml'), yaml())
   const completionPath = join(artifacts, 'linux-x64-release.json')
   await writeFile(completionPath, JSON.stringify(record))
@@ -251,9 +251,9 @@ it.each([
     ['stable', 'develop', 'nightly'].map(name => `${prefix}/feeds/linux-x64/${name}-linux.yml`),
   )
   if (channel === 'stable') {
-    const installer = await prepareWebsiteInstaller(directory, manifest, { ...selected.route, runnerLabel: 'dsh-linux' }, 'owner/repo', 'test-123')
+    const installer = await prepareWebsiteInstaller(directory, manifest, { ...selected.route, runnerLabel: 'kmv-linux' }, 'owner/repo', 'test-123', 'https://download.example.com')
     try {
-      expect(installer.plan.publicUrl).toBe('https://download.deepseek.com/desktop/dsh-latest-linux-x64.AppImage')
+      expect(installer.plan.publicUrl).toBe('https://download.example.com/desktop/kmv-latest-linux-x64.AppImage')
       expect(installer.contentDisposition).toContain(filename)
     } finally {
       await installer.handle.close()
@@ -261,7 +261,7 @@ it.each([
   } else {
     await expect(prepareDesktopPublication({ ...inputs, DESKTOP_UPLOAD_WEBSITE: 'true' })).rejects.toThrow('stable')
   }
-  const rollout = await prepareDesktopRollout(directory, manifest, { DSH_DESKTOP_AUTO_UPDATE_ENV: preset, DOWNLOAD_PROD_COS_BUCKET: 'test-123', DOWNLOAD_TEST_COS_BUCKET: 'test-123',
+  const rollout = await prepareDesktopRollout(directory, manifest, { KMV_DESKTOP_AUTO_UPDATE_ENV: preset, DOWNLOAD_PROD_ORIGIN: 'https://download.example.com', DOWNLOAD_PROD_COS_BUCKET: 'test-123', DOWNLOAD_TEST_COS_BUCKET: 'test-123',
     DOWNLOAD_TEST_ORIGIN: origin, DOWNLOAD_TEST_RELEASE_ID: id }, 'nightly')
   expect(rollout.expected).not.toContain('stale.7z')
   const objects = new Map<string, DesktopRemoteObject>()

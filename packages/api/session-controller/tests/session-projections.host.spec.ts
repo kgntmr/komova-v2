@@ -11,42 +11,42 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import { z } from 'zod'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionHeader, UserMessage } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import SessionProjectionCache, { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import type { SessionControlFrame, SessionFollowFrame } from '@deepseek-ai/dsh-api-session-controller/types'
+import AgentRegistry from '@komova/kmv-agent'
+import { AttachmentStore } from '@komova/kmv-attachment'
+import { agentPresetProjectionDefinition } from '@komova/kmv-agent-preset-registry'
+import { createUserMessage } from '@komova/kmv-llm'
+import { buildForkSeed, SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent, SessionHeader, UserMessage } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import type { ProjectionDefinition } from '@komova/kmv-session-projection'
+import type { SessionProjectionSummaryExcluded } from '@komova/kmv-session-projection/types'
+import SessionProjectionCache, { projectionCacheDomainSpec } from '@komova/kmv-session-projection-cache'
+import { titleProjectionDefinition } from '@komova/kmv-session-title'
+import Storage from '@komova/kmv-storage'
+import * as StorageDomain from '@komova/kmv-storage-domain'
+import * as StorageJson from '@komova/kmv-storage-json'
+import type { SessionControlFrame, SessionFollowFrame } from '@komova/kmv-api-session-controller/types'
 import {
   createLiveSession,
   MemorySessionDataService,
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
+  mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
 import { createSessionTestRemote, testSessionPersistence, type TestSessionRemote } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const ownedContexts = new Set<Context>()
 afterEach(async () => {
   await Promise.all([...ownedContexts].map(ctx => ctx.fiber.dispose()))
   ownedContexts.clear()
 })
-let nextHarnessSession = 1
+let nextKomovaSession = 1
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@komova/kmv-session-projection/types' {
   interface SessionProjectionMap {
     'test/last-user': { text: string } | null
     'test/summary-excluded': SessionProjectionSummaryExcluded<number>
@@ -121,7 +121,7 @@ const privatePromptUnit = () => ({
   stateVersion: 1,
 }) satisfies ProjectionDefinition<'test/private-prompt', string | null>
 
-async function harness(withRegistry: boolean): Promise<{
+async function komova(withRegistry: boolean): Promise<{
   ctx: Context
   session: Session
   readonly claim: (target: 'next-turn' | 'next-step') => UserMessage[]
@@ -132,7 +132,7 @@ async function harness(withRegistry: boolean): Promise<{
     await ctx.plugin(SessionStore)
     await ctx.plugin(MemorySessionDataService)
     await ctx.plugin(AgentRegistry)
-    const session = await createLiveSession(ctx, { id: brandString<SessionId>('projections-store-only-harness'), meta: { cwd: '/workspace' } })
+    const session = await createLiveSession(ctx, { id: brandString<SessionId>('projections-store-only-komova'), meta: { cwd: '/workspace' } })
     return {
       ctx,
       session,
@@ -140,9 +140,9 @@ async function harness(withRegistry: boolean): Promise<{
     }
   }
   await mountAgentLoopTestDependencies(ctx)
-  const loop = await mountAgentLoopTestHarness(ctx)
+  const loop = await mountAgentLoopTestKomova(ctx)
   const agent = await loop.create(
-    brandString<SessionId>(`session-projections-${String(nextHarnessSession++)}`),
+    brandString<SessionId>(`session-projections-${String(nextKomovaSession++)}`),
     {},
     { cwd: '/workspace' },
   )
@@ -201,7 +201,7 @@ describe('session.history projections block', () => {
   })
 
   it('tracks pending and used model selections across repeated request headers', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await remote(ctx)
     await new Promise(resolve => setTimeout(resolve, 0))
     const selected = { provider: 'p', model: 'next' }
@@ -229,7 +229,7 @@ describe('session.history projections block', () => {
   })
 
   it('serves the unit value on the tail page with asOfSeq = last event seq', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     seedMessages(session, 3)
     const snapshot = await opening(await remote(ctx), session.id)
@@ -245,7 +245,7 @@ describe('session.history projections block', () => {
     const ctx = new Context()
     ownedContexts.add(ctx)
     await mountAgentLoopTestDependencies(ctx)
-    await mountAgentLoopTestHarness(ctx)
+    await mountAgentLoopTestKomova(ctx)
     const coldId = brandString<SessionId>('cold-persisted-queue')
     const meta: SessionHeader = { version: SESSION_FORMAT_VERSION, id: coldId, createdAt: 1, cwd: '/tmp', isSeeded: false }
     const message = createUserMessage({
@@ -273,7 +273,7 @@ describe('session.history projections block', () => {
   })
 
   it('removes claimed steering from the pending Inbox projection immediately', async () => {
-    const { ctx, session, claim } = await harness(true)
+    const { ctx, session, claim } = await komova(true)
     const proxy = await remote(ctx)
     const message = createUserMessage({
       content: [{ type: 'text', text: 'apply this now' }],
@@ -313,7 +313,7 @@ describe('session.history projections block', () => {
   })
 
   it('returns a complete current replacement cut on each follow generation', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     seedMessages(session, 2)
 
@@ -327,7 +327,7 @@ describe('session.history projections block', () => {
   })
 
   it('projects an empty log at cursor -1', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
 
     const snapshot = await opening(await remote(ctx), session.id)
@@ -340,7 +340,7 @@ describe('session.history projections block', () => {
   })
 
   it('publishes the attachments imageLimits as a constant unit while both seams are composed', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const limits = {
       maxImageBytes: 5 * 1024 * 1024,
       maxImagesPerMessage: 20,
@@ -383,14 +383,14 @@ describe('session.history projections block', () => {
   })
 
   it("publishes image limits from the Controller's attachment dependency", async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     seedMessages(session, 1)
     const snapshot = await opening(await remote(ctx), session.id)
     expect(snapshot.projections.values.imageLimits).toEqual(ctx.attachments.imageLimits)
   })
 
   it('never carries the block on loadOlder pages (beforeSeq present)', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     seedMessages(session, 5)
     const older = await page(await remote(ctx), request({
@@ -402,7 +402,7 @@ describe('session.history projections block', () => {
   })
 
   it('serves no block when the composition has no projection registry', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     seedMessages(session, 2)
     const response = await page(await remote(ctx), request({ sessionId: session.id, throughSeq: session.seq - 1 }))
     expect(response.ok).toBe(true)
@@ -411,7 +411,7 @@ describe('session.history projections block', () => {
   })
 
   it('never exposes a host-only unit through history, listing, or push frames', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(internalCountUnit())
     const proxy = await remote(ctx)
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -447,7 +447,7 @@ describe('session.history projections block', () => {
   })
 
   it('drops a disposed registration from subsequent tail pages (empty block, key absent)', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const dispose = await ctx.sessionProjections.register(lastUserUnit())
     seedMessages(session, 1)
     const proxy = await remote(ctx)
@@ -467,7 +467,7 @@ describe('session.history projections block', () => {
   })
 
   it('removes the gateway-owned Session-list unit when the gateway fiber unloads', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     expect('sessionListMetadata' in ctx.sessionProjections.getProjections(session).values).toBe(false)
     const fiber = ctx.plugin(Object.assign(async (gatewayCtx: Context) => {
       await createSessionTestRemote(gatewayCtx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
@@ -484,7 +484,7 @@ describe('session.history projections block', () => {
 
 describe('session.list projections column', () => {
   it('serves every summary wire value from the live registry', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     const gateway = await remote(ctx)
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -502,7 +502,7 @@ describe('session.list projections column', () => {
   })
 
   it('lists the latest preset selected by a blank Session instead of its creation preset', async () => {
-    const { ctx } = await harness(true)
+    const { ctx } = await komova(true)
     const session = await createLiveSession(ctx, {
       id: brandString<SessionId>('preset-list'),
       meta: { cwd: '/workspace', agentPreset: 'standard' },
@@ -519,7 +519,7 @@ describe('session.list projections column', () => {
   })
 
   it('computes every summary key for a live row without computing summary-excluded units', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     seedMessages(session, 1)
     await ctx.sessionProjections.register(lastUserUnit())
     const excludedApply = vi.fn((state: number) => state + 1)
@@ -542,7 +542,7 @@ describe('session.list projections column', () => {
   })
 
   it('carries list metadata and unavailable retry eligibility through registered summary keys', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     seedMessages(session, 1)
     const response = await (await remote(ctx)).list(request({}))
     if (!response.ok) throw new Error('unreachable')
@@ -554,7 +554,7 @@ describe('session.list projections column', () => {
   })
 
   it('serves the summary projection hints from the cache with zero log loads', async () => {
-    const { ctx } = await harness(true)
+    const { ctx } = await komova(true)
     const coldId = brandString<SessionId>('session-cold-listing')
     const load = () => { throw new Error('list must not load event logs') }
     ctx.provide('sessionPersistence', testSessionPersistence(ctx, {
@@ -596,7 +596,7 @@ describe('session.list projections column', () => {
   })
 
   it('keeps persisted host-only state out of a cold session.list response', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-api-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-api-projcache-'))
     const ctx = new Context()
     try {
       await ctx.plugin(Storage)
@@ -650,7 +650,7 @@ describe('session.list projections column', () => {
   })
 
   it('lists a forked Session\'s cached title after a Host restart without opening its body', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-api-projcache-'))
+    const root = await mkdtemp(join(tmpdir(), 'kmv-api-projcache-'))
     const id = brandString<SessionId>('session-cold-fork')
     /** One Host process over `root`: storage stack, registry with the title unit, and the cache. */
     const boot = async (): Promise<Context> => {
@@ -742,7 +742,7 @@ describe('session.list projections column', () => {
   })
 
   it('cold rows without a cache plugin (or without a stored row) just lack the column', async () => {
-    const { ctx } = await harness(true)
+    const { ctx } = await komova(true)
     const coldId = brandString<SessionId>('session-cold-uncached')
     ctx.provide('sessionPersistence', testSessionPersistence(ctx, {
       list: async () => [{ version: SESSION_FORMAT_VERSION, id: coldId, createdAt: 5, isSeeded: false, cwd: '/tmp' }],
@@ -755,7 +755,7 @@ describe('session.list projections column', () => {
   })
 
   it('a throwing column read degrades that row, never the listing', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register({
       ...lastUserUnit(),
       wire: {
@@ -772,7 +772,7 @@ describe('session.list projections column', () => {
   })
 
   it('a stopped host-only unit leaves the control baseline, history read, and listing intact', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     await ctx.sessionProjections.register({
       ...internalCountUnit(),
@@ -795,7 +795,7 @@ describe('session.list projections column', () => {
   })
 
   it('a unit stopped by a failed transition fails every live read as its own fold did', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
     const failure = new Error('unit stopped')
     await ctx.sessionProjections.register({
@@ -840,7 +840,7 @@ describe('Session control projection frames', () => {
   }
 
   it('broadcasts one frame per event listing changed views in registration order and skips same-reference applies', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     const proxy = await remote(ctx)
     // The controller's onEventChanged subscription lives in an inject child whose
@@ -891,7 +891,7 @@ describe('Session control projection frames', () => {
   })
 
   it('streams one observeProjections change per event for the observed Session only', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     await ctx.sessionProjections.register(lastUserUnit())
     const proxy = await remote(ctx)
     await new Promise(resolve => setTimeout(resolve, 0))

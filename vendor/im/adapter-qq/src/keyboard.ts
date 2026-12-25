@@ -12,11 +12,11 @@
  * - Labels longer than 10 characters are truncated (`moved`, reason `qq-label-truncated`); disabled buttons and
  * buttons beyond 5 rows × 5 become their text fallback and are reported `dropped`.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-qq/keyboard
+ * @module @komova/cordis-plugin-im-adapter-qq/keyboard
  */
 
-import type { ButtonPermission, Element, Theme } from '@deepseek-ai/satori-element'
-import { INTERACTION_DROPPED, type RenderContext, type RenderReport } from '@deepseek-ai/cordis-plugin-im-core'
+import type { ButtonPermission, Element, Theme } from '@komova/satori-element'
+import { INTERACTION_DROPPED, type RenderContext, type RenderReport } from '@komova/cordis-plugin-im-core'
 import type { QqKeyboard, QqKeyboardButton, QqKeyboardRow } from './api.ts'
 import type { ButtonNode, QqNode, QqTypes } from './modes/shared.ts'
 
@@ -79,7 +79,7 @@ export function keyboardButton(el: Element<'button'>, label: string): QqKeyboard
       type: 0,
       permission: wirePermission(attrs.permission),
       data: '',
-      unsupport_tips: `${label}（当前 QQ 版本不支持此按钮）`,
+      unsupport_tips: `${label} (this QQ version does not support the button)`,
     },
   }
   const action = button.action!

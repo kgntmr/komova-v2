@@ -3,22 +3,22 @@
  * start fulfills. The activation manager owns execution, result delivery and cleanup. Treat in-process
  * descriptors, requests and results as borrowed immutable values.
  * @see [Subagent](../../../../docs/subsystems/subagent.md)
- * @module @deepseek-ai/dsh-subagent
+ * @module @komova/kmv-subagent
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@komova/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import type { ContentBlock, MessageId, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@komova/cordis'
+import z from '@komova/schemastery'
+import type {} from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-attachment'
+import { brandString } from '@komova/kmv-brand'
+import { scopeTarget } from '@komova/kmv-scope'
+import type { Scoped } from '@komova/kmv-scope'
+import type { ContentBlock, MessageId, ReasoningEffortId } from '@komova/kmv-llm'
+import type { Agent, ModelSelection } from '@komova/kmv-agent'
+import type { SessionId } from '@komova/kmv-session'
+import { canonicalClientTimeZone } from '@komova/kmv-util-time'
+import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@komova/kmv-typert-protocol'
 import {
   rejectModelSelection, rejectPrompt, validateControlRequest,
 } from './control.ts'
@@ -105,7 +105,7 @@ export type { SubagentDescendantListEntry } from './list-children.ts'
 export type { SubagentRunEndInfo, SubagentRunInfo } from './types.ts'
 export type { SubagentCatalogEntry, SubagentIdentityProjection, SubagentTimingProjection } from './projection-types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     subagents: SubagentRuntime
   }

@@ -3,8 +3,8 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { posix } from 'node:path'
-import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@deepseek-ai/dsh-exec-host'
-import type { BootstrapRelease } from '@deepseek-ai/dsh-exec-host/bootstrap-releases'
+import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@komova/kmv-exec-host'
+import type { BootstrapRelease } from '@komova/kmv-exec-host/bootstrap-releases'
 import { gt, satisfies, valid } from 'semver'
 import { z } from 'zod'
 import { installBinaryWithFallback, readBootstrapFile, tryBinarySources } from './binary-install.ts'
@@ -14,7 +14,7 @@ import { downloadRipgrep, RIPGREP_TARBALL_MAX_BYTES, type RipgrepDownload } from
 import { SILENT_PROGRESS } from '../progress.ts'
 
 
-const metadataPrefix = '// dsh-exec-host-daemon '
+const metadataPrefix = '// kmv-exec-host-daemon '
 
 /** Wire protocol a daemon artifact speaks: both ends of a connection require an equal major. */
 export interface DaemonProtocol {
@@ -53,14 +53,14 @@ const metadataSchema = z.object({
  */
 export async function loadDaemon(): Promise<DaemonBundle> {
   try {
-    const source = await readFile(new URL(import.meta.resolve('@deepseek-ai/dsh-exec-host/daemon.js')), 'utf8')
+    const source = await readFile(new URL(import.meta.resolve('@komova/kmv-exec-host/daemon.js')), 'utf8')
     const newline = source.indexOf('\n')
     const line = source.slice(0, newline)
     if (newline < 0 || !line.startsWith(metadataPrefix) || Buffer.byteLength(line) > 4096) throw new Error('missing or oversized daemon metadata banner')
     const metadata = metadataSchema.parse(JSON.parse(line.slice(metadataPrefix.length)))
     return { source, ...metadata, digest: createHash('sha256').update(source).digest('hex') }
   } catch (cause) {
-    throw new SshExecHostError('EXEC_HOST_SSH_BOOTSTRAP_FAILED', 'Cannot read the installed execution host daemon artifact. Reinstall the matching Harness package.', { cause })
+    throw new SshExecHostError('EXEC_HOST_SSH_BOOTSTRAP_FAILED', 'Cannot read the installed execution host daemon artifact. Reinstall the matching Komova package.', { cause })
   }
 }
 
@@ -124,8 +124,8 @@ const downloadRipgrep = ${downloadRipgrep.toString()};
   }
   const { fs, path, crypto, os, child_process: childProcess } = dependencies;
   // A daemon serves the protocol major it was built for, so releases of different majors keep their own file.
-  daemonPath = daemonPath || path.join(os.homedir(), '.cache', 'dsh', 'daemon', 'daemon-' + request.protocol.major + '.js');
-  // The name carries the release and target, so Harness releases that pin different ripgrep releases keep their own file.
+  daemonPath = daemonPath || path.join(os.homedir(), '.cache', 'kmv', 'daemon', 'daemon-' + request.protocol.major + '.js');
+  // The name carries the release and target, so Komova releases that pin different ripgrep releases keep their own file.
   const ripgrepPath = path.join(path.dirname(daemonPath), 'rg-' + request.ripgrep + '-' + process.platform + '-' + process.arch);
   const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
   // Hash an open file from its start without loading it whole.
@@ -178,9 +178,9 @@ const downloadRipgrep = ${downloadRipgrep.toString()};
     if (fields === 'node,protocol,version' && Number.isInteger(metadata.protocol) && typeof metadata.version === 'string') {
       const speaks = request.protocol.major + '.' + request.protocol.minor;
       fail('EXEC_HOST_DAEMON_UPGRADE_REQUIRED', daemonPath + ' holds daemon version ' + metadata.version + ' speaking single-integer protocol '
-        + metadata.protocol + ', which releases before protocol 1.0 use; this Harness speaks protocol ' + speaks + ' and never replaces it.'
-        + ' Upgrade the Harness that installed it to a release that speaks protocol ' + request.protocol.major
-        + ', or configure a distinct daemonPath for each Harness; remove the file after inspection only when no Harness uses it.');
+        + metadata.protocol + ', which releases before protocol 1.0 use; this Komova instance speaks protocol ' + speaks + ' and never replaces it.'
+        + ' Upgrade Komova that installed it to a release that speaks protocol ' + request.protocol.major
+        + ', or configure a distinct daemonPath for each Komova instance; remove the file after inspection only when no Komova instance uses it.');
     }
     if (fields !== 'capabilities,node,protocol,version') incompatible('invalid daemon metadata fields');
     if (typeof metadata.version !== 'string' || metadata.version === '' || typeof metadata.node !== 'string') incompatible('invalid daemon metadata fields');
@@ -206,8 +206,8 @@ const downloadRipgrep = ${downloadRipgrep.toString()};
       const newline = first.subarray(0, count).indexOf(10);
       if (newline < 0) incompatible('missing or oversized daemon metadata banner');
       const line = first.subarray(0, newline).toString('utf8');
-      const prefix = '// dsh-exec-host-daemon ';
-      const legacyPrefix = '// dsh-environment-daemon ';
+      const prefix = '// kmv-exec-host-daemon ';
+      const legacyPrefix = '// kmv-environment-daemon ';
       let matched;
       if (line.startsWith(prefix)) matched = prefix;
       else if (line.startsWith(legacyPrefix)) matched = legacyPrefix;
@@ -319,7 +319,7 @@ function isNewer(file: DaemonFile, bundle: DaemonBundle): boolean {
 function upgradeRequired(host: string, file: DaemonFile, bundle: DaemonBundle, detail: string, action: string): SshExecHostError {
   return new SshExecHostError(
     EXEC_HOST_DAEMON_UPGRADE_REQUIRED,
-    `The execution daemon on ${host} at ${file.daemonPath} speaks ${describe(file.version, file.protocol)} and provides ${describeCapabilities(file.capabilities)}; this Harness speaks ${describe(bundle.version, bundle.protocol)} and requires ${describeCapabilities(bundle.capabilities)}. ${detail} ${action}`,
+    `The execution daemon on ${host} at ${file.daemonPath} speaks ${describe(file.version, file.protocol)} and provides ${describeCapabilities(file.capabilities)}; this Komova instance speaks ${describe(bundle.version, bundle.protocol)} and requires ${describeCapabilities(bundle.capabilities)}. ${detail} ${action}`,
   )
 }
 
@@ -327,9 +327,9 @@ function upgradeRequired(host: string, file: DaemonFile, bundle: DaemonBundle, d
  * Decide how the daemon a probe found relates to the local bundle.
  *
  * An equal protocol major with every capability the bundle requires is reused as it stands, including a newer same-major
- * minor and different patch releases, so one destination serves several Harness versions. A same-release file with
+ * minor and different patch releases, so one destination serves several Komova versions. A same-release file with
  * different bytes, or one that predates a required capability, is replaced. A different major, and a file that a
- * capability gap would force this older Harness to overwrite with a lower protocol, fail instead: neither is silently
+ * capability gap would force this older Komova instance to overwrite with a lower protocol, fail instead: neither is silently
  * downgraded.
  * @param file - the daemon found at the destination.
  * @param bundle - locally installed artifact.
@@ -341,8 +341,8 @@ function upgradeRequired(host: string, file: DaemonFile, bundle: DaemonBundle, d
 function decide(host: string, file: DaemonFile, bundle: DaemonBundle): 'reuse' | 'replace' {
   if (file.protocol.major !== bundle.protocol.major) {
     const action = file.protocol.major < bundle.protocol.major
-      ? `Upgrade the Harness that installed this daemon to protocol ${bundle.protocol.major} and reload it, or configure a distinct daemonPath for each Harness; remove ${file.daemonPath} after inspection only when no Harness uses it.`
-      : `Upgrade this Harness to one that speaks protocol ${file.protocol.major}, or configure a distinct daemonPath for each Harness; remove ${file.daemonPath} after inspection only when no Harness uses it.`
+      ? `Upgrade Komova that installed this daemon to protocol ${bundle.protocol.major} and reload it, or configure a distinct daemonPath for each Komova instance; remove ${file.daemonPath} after inspection only when no Komova instance uses it.`
+      : `Upgrade this Komova instance to one that speaks protocol ${file.protocol.major}, or configure a distinct daemonPath for each Komova instance; remove ${file.daemonPath} after inspection only when no Komova instance uses it.`
     throw upgradeRequired(host, file, bundle, 'A protocol major difference is never upgraded, replaced or downgraded automatically, and one connection never mixes majors.', action)
   }
   const missing = bundle.capabilities.filter(name => !file.capabilities.includes(name))
@@ -353,7 +353,7 @@ function decide(host: string, file: DaemonFile, bundle: DaemonBundle): 'reuse' |
     throw new SshExecHostError('EXEC_HOST_SSH_DAEMON_INCOMPATIBLE', `Daemon on ${host} at ${file.daemonPath} speaks protocol ${file.protocol.major}.${file.protocol.minor} of version ${file.version}, which is not a semantic version, and lacks ${missing.join(', ')}. Its release cannot be ordered against ${bundle.version}; remove the file after inspection or configure an absent daemon path.`)
   }
   if (isNewer(file, bundle)) {
-    throw upgradeRequired(host, file, bundle, `It lacks ${missing.join(', ')}, so it would have to be replaced, and it comes from a newer release: this Harness never downgrades a daemon in place.`, `Upgrade this Harness to ${file.version} or later, configure a distinct daemonPath for each Harness, or remove ${file.daemonPath} after inspection and let this Harness install its own.`)
+    throw upgradeRequired(host, file, bundle, `It lacks ${missing.join(', ')}, so it would have to be replaced, and it comes from a newer release: this Komova never downgrades a daemon in place.`, `Upgrade this Komova instance to ${file.version} or later, configure a distinct daemonPath for each Komova instance, or remove ${file.daemonPath} after inspection and let this Komova install its own.`)
   }
   return 'replace'
 }
@@ -453,7 +453,7 @@ export async function bootstrapDaemon(
       if (payload !== undefined) stdin = Buffer.concat([header, payload])
     } else {
       const executable = shellQuote(config.node)
-      command = `command -v ${executable} >/dev/null 2>&1 || { printf '%s\\n' 'DSH_NODE_NOT_FOUND' >&2; exit 127; }; exec ${executable} -e ${shellQuote(posixScript)} ${shellQuote(JSON.stringify(request))}`
+      command = `command -v ${executable} >/dev/null 2>&1 || { printf '%s\\n' 'KMV_NODE_NOT_FOUND' >&2; exit 127; }; exec ${executable} -e ${shellQuote(posixScript)} ${shellQuote(JSON.stringify(request))}`
     }
     let result: SshCommandResult
     try {
@@ -467,7 +467,7 @@ export async function bootstrapDaemon(
     if (fields.mode === 'ripgrep' && (result.exitCode === 255 || result.exitCode === null)) {
       throw new RipgrepSshUnavailable('EXEC_HOST_SSH_BOOTSTRAP_FAILED', `SSH connection failed on ${config.host}: ${result.stderr}`)
     }
-    if (result.exitCode === 127 && result.stderr.trim() === 'DSH_NODE_NOT_FOUND') {
+    if (result.exitCode === 127 && result.stderr.trim() === 'KMV_NODE_NOT_FOUND') {
       throw new SshExecHostError('EXEC_HOST_SSH_NODE_NOT_FOUND', `Node executable ${config.node} was not found on ${config.host}. Install Node ${bundle.node} or configure its executable path.`)
     }
     try {

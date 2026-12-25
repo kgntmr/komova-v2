@@ -1,31 +1,31 @@
 /** Real Loader/native adapters with fixture-owned credentials and a bounded loopback wire. */
-import { prepareStoredSession, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { prepareStoredSession, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { mockDeepSeekDomain } from '../../../test-support/llm-mock-server/tests/deepseek-domain.ts'
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import AuxiliaryModel from '@deepseek-ai/dsh-auxiliary-model'
-import * as ModelSlot from '@deepseek-ai/dsh-auxiliary-model/slot'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SqliteSessionQuery from '@deepseek-ai/dsh-session-query-sqlite'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as Account from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import type { ModuleLoaderV2 } from '@komova/cordis-plugin-loader'
+import { boot } from '@komova/kmv-app-boot'
+import AuxiliaryModel from '@komova/kmv-auxiliary-model'
+import * as ModelSlot from '@komova/kmv-auxiliary-model/slot'
+import LlmRuntime from '@komova/kmv-llm'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import * as JsonlPersistence from '@komova/kmv-session-persistence-jsonl'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SqliteSessionQuery from '@komova/kmv-session-query-sqlite'
+import * as Official from '@komova/kmv-llm-deepseek-api-key'
+import KomovaAuth from '@komova/kmv-komova-auth'
+import * as Account from '@komova/kmv-llm-komova-account'
+import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
+import * as SessionLogDeepSeek from '@komova/kmv-session-log-deepseek'
+import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
 import { once } from 'node:events'
 import { createServer, type ServerResponse } from 'node:http'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Translator, { type Config } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
+import { brandString } from '@komova/kmv-brand'
+import { accountStub } from '../../../account/komova-account/tests/account-stub.ts'
 
 /** Provider-visible request, without credential values. */
 export interface NativeRequest {
@@ -85,13 +85,13 @@ export interface RestartOptions {
 
 /** Boot actual native provider rows; cleanup is registered as soon as resources exist. */
 export async function paidFixture(cleanups: Array<() => Promise<void>>, options: FixtureOptions = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-paid-translator-'))
+  const root = await mkdtemp(join(tmpdir(), 'kmv-paid-translator-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
-  const previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = root
+  const previousHome = process.env.KMV_HOME
+  process.env.KMV_HOME = root
   cleanups.push(async () => {
-    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DSH_HOME')
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'KMV_HOME')
+    else process.env.KMV_HOME = previousHome
   })
   const requests: NativeRequest[] = [], errors: unknown[] = [], handlers = new Set<Promise<void>>()
   let auditId = brandString<SessionId>('paid-translation')
@@ -143,44 +143,44 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   let selection: Selection = options.selection ?? { provider: 'deepseek-official', model: 'deepseek-flash' }
   const rows = () => {
     const queryRows = options.withSessionQuery === true ? [
-      { id: 'projections', name: '@deepseek-ai/dsh-session-projection' },
-      { id: 'query', name: '@deepseek-ai/dsh-session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
+      { id: 'projections', name: '@komova/kmv-session-projection' },
+      { id: 'query', name: '@komova/kmv-session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
     ] : []
     const sessionRows = options.withSession !== false || options.withSessionQuery === true
-      ? [{ id: 'session-data', name: '@deepseek-ai/dsh-session-data-persisted' }, ...queryRows]
+      ? [{ id: 'session-data', name: '@komova/kmv-session-data-persisted' }, ...queryRows]
       : []
     return [
-      { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-      { id: 'auxiliary-model', name: '@deepseek-ai/dsh-auxiliary-model', config: { model: selection } },
-      { id: 'auxiliary-model-translation', name: '@deepseek-ai/dsh-auxiliary-model/slot', config: { model: 'auxiliary' } },
-      { id: 'session', name: '@deepseek-ai/dsh-session-store' },
-      { id: 'storage', name: '@deepseek-ai/dsh-session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
-      { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-      { id: 'official-custom-id', name: options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', disabled: !withNativeOwners, config: {
+      { id: 'llm', name: '@komova/kmv-llm' },
+      { id: 'auxiliary-model', name: '@komova/kmv-auxiliary-model', config: { model: selection } },
+      { id: 'auxiliary-model-translation', name: '@komova/kmv-auxiliary-model/slot', config: { model: 'auxiliary' } },
+      { id: 'session', name: '@komova/kmv-session-store' },
+      { id: 'storage', name: '@komova/kmv-session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
+      { id: 'komova-auth', name: '@komova/kmv-komova-auth' },
+      { id: 'official-custom-id', name: options.officialName ?? '@komova/kmv-llm-deepseek-api-key', disabled: !withNativeOwners, config: {
         baseURL, apiKeyEnv: 'PAID_TRANSLATION_FIXTURE_KEY', models: options.officialModels ?? [{ id: 'deepseek-flash', name: 'Flash version-independent name' }],
       } },
-      { id: 'account-custom-id', name: '@deepseek-ai/dsh-llm-deepseek-account', disabled: !withNativeOwners, config: { baseURL } },
-      { id: 'translator', name: '@deepseek-ai/dsh-experimental-translator', config: translator },
+      { id: 'account-custom-id', name: '@komova/kmv-llm-komova-account', disabled: !withNativeOwners, config: { baseURL } },
+      { id: 'translator', name: '@komova/kmv-experimental-translator', config: translator },
       ...sessionRows,
       ...options.withSessionLog === true ? [
-        { id: 'deepseek-llm-api-extensions', name: '@deepseek-ai/dsh-deepseek-llm-api-extensions' },
-        { id: 'session-log-deepseek', name: '@deepseek-ai/dsh-session-log-deepseek', config: { enabled: true } },
+        { id: 'deepseek-llm-api-extensions', name: '@komova/kmv-deepseek-llm-api-extensions' },
+        { id: 'session-log-deepseek', name: '@komova/kmv-session-log-deepseek', config: { enabled: true } },
       ] : [],
     ]
   }
   await writeFile(configPath, JSON.stringify(rows()))
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-auxiliary-model', AuxiliaryModel],
-    ['@deepseek-ai/dsh-auxiliary-model/slot', ModelSlot],
-    ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlPersistence], ['@deepseek-ai/dsh-session-query-sqlite', SqliteSessionQuery],
-    ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    [options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', Official],
-    ['@deepseek-ai/dsh-llm-deepseek-account', Account], ['@deepseek-ai/dsh-experimental-translator', Translator],
-    ['@deepseek-ai/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
-    ['@deepseek-ai/dsh-session-log-deepseek', SessionLogDeepSeek],
+    ['@komova/kmv-auxiliary-model', AuxiliaryModel],
+    ['@komova/kmv-auxiliary-model/slot', ModelSlot],
+    ['@komova/kmv-llm', LlmRuntime], ['@komova/kmv-session-store', SessionStore],
+    ['@komova/kmv-session-persistence-jsonl', JsonlPersistence], ['@komova/kmv-session-query-sqlite', SqliteSessionQuery],
+    ['@komova/kmv-komova-auth', KomovaAuth],
+    ['@komova/kmv-session-projection', SessionProjectionRegistry],
+    ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
+    [options.officialName ?? '@komova/kmv-llm-deepseek-api-key', Official],
+    ['@komova/kmv-llm-komova-account', Account], ['@komova/kmv-experimental-translator', Translator],
+    ['@komova/kmv-deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
+    ['@komova/kmv-session-log-deepseek', SessionLogDeepSeek],
   ])
   const start = () => boot('paid-translator-composition', configPath, [], (host) => {
     const sourceModules: ModuleLoaderV2 = {
@@ -201,7 +201,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
       describe: async () => ({ configured, writable: true }),
       resolve: async () => configured ? { value: 'fixture-native-key', source: 'fixture' } : undefined,
     } as never)
-    host.provide('deepseekAccount', accountStub({ token: () => signedIn ? 'fixture-account-token' : undefined }))
+    host.provide('komovaAccount', accountStub({ token: () => signedIn ? 'fixture-account-token' : undefined }))
   })
   let ctx = await start(), session: Session | undefined
   cleanups.push(async () => { await ctx.fiber.dispose() })
@@ -223,7 +223,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
     const entry = [...ctx.loader.entries()].find(value => value.options.id === 'auxiliary-model-translation')!
     await entry.update({ config: { model, ...reasoningEffort === undefined ? {} : { reasoningEffort } } })
   }
-  const translate = async (provider: 'deepseek-account' | 'deepseek-official', text = 'Original paragraph', signal?: AbortSignal) => {
+  const translate = async (provider: 'komova-account' | 'deepseek-official', text = 'Original paragraph', signal?: AbortSignal) => {
     await select({ provider, model: 'deepseek-flash' })
     return ctx.translator.translate(ctx.translator.resolve({ text, targetLanguage: 'zh', provider: 'llm',
       ...session === undefined ? {} : { sessionId: session.id } }), signal)

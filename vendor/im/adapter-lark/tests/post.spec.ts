@@ -11,10 +11,10 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
-import { type Element, h, type Fragment } from '@deepseek-ai/satori-element'
-import type { Prepared, SerializeContext } from '@deepseek-ai/cordis-plugin-im-core'
-import { expectGolden, mountFakeAdapter, renderCorpus, runConformance } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
+import * as Markdown from '@komova/cordis-plugin-im-markdown'
+import { type Element, h, type Fragment } from '@komova/satori-element'
+import type { Prepared, SerializeContext } from '@komova/cordis-plugin-im-core'
+import { expectGolden, mountFakeAdapter, renderCorpus, runConformance } from '@komova/cordis-plugin-im-core/src/testing.ts'
 import {
   createPostMode, POST_PAYLOAD_BYTES, POST_UPDATE_LIMIT, postRequestBody, type PostDraft, type PostPayload,
   type PostTextDraft,
@@ -157,7 +157,7 @@ describe('shared markdown builders', () => {
       .toBe('<at user_id="ou_1xy">Alice</at>')
     expect(mentionMarkdown('card', { type: 'user', id: 'ou_1><b>', name: 'Alice' })).toBe('<at id=ou_1b>Alice</at>')
     // Punctuation stripped down to `all` or `here` is recognized as @everyone and degrades to plain text.
-    expect(mentionMarkdown('post', { type: 'user', id: 'all"', name: '所有人' })).toBe('@所有人')
+    expect(mentionMarkdown('post', { type: 'user', id: 'all"', name: 'everyone' })).toBe('@everyone')
     expect(mentionMarkdown('card', { type: 'user', id: 'here>', name: '在线' })).toBe('@在线')
     expect(mentionMarkdown('post', { type: 'user', id: '"><' })).toBe('')
   })
@@ -309,15 +309,15 @@ describe('post inline content', () => {
     const { bot, mode } = await mount({ allowAtAll: false })
     const { payloads, report } = await bot.render(target, h('p', h('at', { type: 'all' }), ' build is green'))
     expect(mode.elements.has('element.at.all')).toBe(false)
-    expect(mdTexts(payloads[0])).toEqual(['@所有人 build is green'])
+    expect(mdTexts(payloads[0])).toEqual(['@everyone build is green'])
     expect(report.degraded.map(entry => `${entry.tag}.${entry.variant}`)).toEqual(['at.all'])
   })
 
   it('never mentions everyone for a user whose id spells it', async () => {
     // Feishu reads `user_id="all"` as @everyone; a `user` mention carries no `all` variant for allowAtAll to withhold.
     const { bot } = await mount({ allowAtAll: false })
-    const { payloads } = await bot.render(target, h('p', h('at', { type: 'user', id: 'all', name: '所有人' }), ' hi'))
-    expect(mdTexts(payloads[0])).toEqual(['@所有人 hi'])
+    const { payloads } = await bot.render(target, h('p', h('at', { type: 'user', id: 'all', name: 'everyone' }), ' hi'))
+    expect(mdTexts(payloads[0])).toEqual(['@everyone hi'])
   })
 
   it('keeps a hard break inside one paragraph', async () => {
@@ -524,7 +524,7 @@ describe('post render report', () => {
     const { report } = await bot.render(target, h('p', 'see ', h('spoiler', 'secret'), ' and ',
       h('button', { type: 'action', id: 'b1', onClick: () => {} }, 'Press')))
     expect(report.degraded.map(entry => entry.tag)).toEqual(['spoiler', 'button'])
-    expect(report.summary()).toBe('剧透、按钮已降级；按钮不可点击')
+    expect(report.summary()).toBe('degraded: spoiler, button; buttons are not clickable')
   })
 })
 

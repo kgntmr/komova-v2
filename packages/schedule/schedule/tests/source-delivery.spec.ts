@@ -1,19 +1,19 @@
 /** Source delivery shares task admission, durable acknowledgement, and disposal with Schedule management. */
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
-import { FiberState, type Context, type Fiber } from '@deepseek-ai/cordis'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { FiberState, type Context, type Fiber } from '@komova/cordis'
+import { SessionId } from '@komova/kmv-session'
+import { createInboxStub } from '@komova/kmv-agent-loop-testkit'
 import type { AutomationCandidate } from '../src/source-types.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { RemoteError } from '@komova/kmv-typert-protocol'
 import { createAfterScheduleRecord, ScheduleId } from '../src/domain.ts'
 import ScheduleService from '../src/index.ts'
 import { scheduleDomain, type ScheduleTask } from '../src/storage.ts'
 import {
-  agentFor, boundTask, gatedScheduleBackend, harness, seededTask, seedTasks, taskTable, type HarnessAgent,
-} from './harness.ts'
+  agentFor, boundTask, gatedScheduleBackend, komova, seededTask, seedTasks, taskTable, type KomovaAgent,
+} from './komova.ts'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 
-const active: Awaited<ReturnType<typeof harness>>[] = []
+const active: Awaited<ReturnType<typeof komova>>[] = []
 const beforeDispose: Array<() => Promise<void>> = []
 const ID = ScheduleId('source-task')
 const TARGET = SessionId('source-target')
@@ -35,8 +35,8 @@ function stored(fields: Partial<ScheduleTask> = {}): ScheduleTask {
   return boundTask(TARGET, record, fields)
 }
 
-async function setup(task: ScheduleTask | undefined = stored(), options: Parameters<typeof harness>[0] = {}) {
-  const test = await harness({
+async function setup(task: ScheduleTask | undefined = stored(), options: Parameters<typeof komova>[0] = {}) {
+  const test = await komova({
     ...options,
     beforeService: async (_ctx, facility) => {
       if (task !== undefined) await seedTasks(facility, [task])
@@ -55,7 +55,7 @@ function releaseGate() {
   return gate
 }
 
-function sentText(message: Parameters<HarnessAgent['followup']>[0]): string {
+function sentText(message: Parameters<KomovaAgent['followup']>[0]): string {
   const first = message.content[0]
   assert(first?.type === 'text')
   expect(message.content).toEqual([{ type: 'text', text: first.text }])
@@ -71,7 +71,7 @@ it('refuses submission while the constructed service awaits its domain', async (
   const release = releaseGate()
   const memory = new MemoryStorageBackend(new MemoryMediaPool())
   let ctx: Context | undefined
-  const opening = harness({
+  const opening = komova({
     direct: true,
     onContext: (context) => { ctx = context },
     backend: {
@@ -137,7 +137,7 @@ it('shares one task admission across independent callers', async () => {
 it('admits an earlier declared consumer only after Schedule becomes ready', async () => {
   let submit: ((candidate: AutomationCandidate) => Promise<void>) | undefined
   let consumer: Fiber | undefined
-  const test = await harness({
+  const test = await komova({
     onContext: (ctx) => {
       consumer = ctx.plugin({
         name: 'source-consumer-ordering',
@@ -354,7 +354,7 @@ it('recovers the last queued identity without delivering the newly refused sourc
   inbox.append('next-step', previous)
   const remove = vi.spyOn(inbox, 'remove')
   const idle = Promise.withResolvers<undefined>()
-  const followup = vi.fn((message: Parameters<HarnessAgent['followup']>[0]): void => { inbox.append('next-turn', message) })
+  const followup = vi.fn((message: Parameters<KomovaAgent['followup']>[0]): void => { inbox.append('next-turn', message) })
   test.resolve.mockResolvedValue({ agent: { ...test.agent, inbox, followup, whenIdle: () => idle.promise } })
   vi.setSystemTime(Date.now() + 60_000)
   try {
@@ -446,7 +446,7 @@ it.each(['new_once', 'new'] as const)('uses the existing %s target reservation a
     ? { kind, create: {} }
     : { kind, sessionId: SessionId('reserved-source-target'), create: {} })
   const test = await setup(initial)
-  const agents = new Map<SessionId, HarnessAgent>()
+  const agents = new Map<SessionId, KomovaAgent>()
   test.resolve.mockImplementation(async (id) => {
     const agent = agents.get(id)
     return agent === undefined ? { error: new RemoteError('session/not-found', 'No Session', { sessionId: id }) } : { agent }
@@ -723,7 +723,7 @@ it.each([
     })
     await taskTable(test.ctx).put(tailId, boundTask(TARGET,
       createAfterScheduleRecord(tailId, 'Unrelated task', 3600, Date.now(), 'Unrelated task')))
-    const agents = new Map<SessionId, HarnessAgent>()
+    const agents = new Map<SessionId, KomovaAgent>()
     test.createSession.mockImplementation(async (request) => {
       await pause('create')
       agents.set(request.sessionId!, await agentFor(test.ctx, request.sessionId))

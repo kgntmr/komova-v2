@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/skills.md
 /skills:
-  en: ad77015352a17ed6
-  zh: 5c84933161845393
+  en: 80d906f88437a267
+  zh: afaed8bc1aba06d0
 /skills/provider-registry:
-  en: 3fe1dff933bdb3f4
-  zh: b3f21b85a38bfaef
+  en: 0d2d6701a0c64128
+  zh: 303c78959fe06154
 /skills/local-discovery-priority:
-  en: 390fc00bbccfb777
-  zh: 96ff7abfbd4b911b
+  en: 0bd2e902b781c657
+  zh: deb94f36df3f9eac
 /skills/skill-identity:
   en: 61295a9cf1c51588
   zh: 1c4c1582688d2310
@@ -18,11 +18,11 @@
   en: a8c9550e1e0390b6
   zh: a77075ee738ba8c0
 /skills/lookup-and-configuration:
-  en: 0c4173e448cf47b2
-  zh: 3cba1816482077c8
+  en: eaec9f4771746b6c
+  zh: 6ddbeeb90508ec4e
 /skills/session-catalog-and-tool-contract:
-  en: 2ae0a66ccab7feff
-  zh: 8c7af8e4640063b4
+  en: cb8361d7790fae97
+  zh: 29fed876512987cf
 /skills/browser-session-catalog:
   en: 1209dc6ee65fd476
   zh: af3b7ef836564d05

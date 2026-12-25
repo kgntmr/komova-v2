@@ -1,23 +1,23 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import type { ActionCardFields } from '@deepseek-ai/dsh-action-cards'
-import type { BundleInfo, ChangeResult, ListBundlesOptions, PluginInstallFailureKind } from '@deepseek-ai/dsh-plugin-manager/types'
-import { HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@deepseek-ai/dsh-official-bundles'
+import { getKmvRuntimeVersion } from '@komova/kmv-app-boot'
+import type { ActionCardFields } from '@komova/kmv-action-cards'
+import type { BundleInfo, ChangeResult, ListBundlesOptions, PluginInstallFailureKind } from '@komova/kmv-plugin-manager/types'
+import { HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@komova/kmv-official-bundles'
 import { CONNECTORS_TAB_BUNDLE } from '../src/connectors.ts'
 import * as PluginRecommendations from '../src/index.ts'
 import { ACTION, bundle, cardId, fixture } from './fixture.ts'
 
-const FEISHU = '@deepseek-ai/dsh-feishu'
-const NOTION = '@deepseek-ai/dsh-notion'
-const LINEAR = '@deepseek-ai/dsh-linear'
+const FEISHU = '@komova/kmv-feishu'
+const NOTION = '@komova/kmv-notion'
+const LINEAR = '@komova/kmv-linear'
 const BUILDS = ['@larksuite/cli@1.0.97']
-const version = getDshRuntimeVersion()
+const version = getKmvRuntimeVersion()
 const install = { saveExact: true, expected: { name: FEISHU, version } }
 /** An installed connector as the plugin manager lists it: a profile dependency, neither official nor optional. */
 const feishu: BundleInfo = {
   name: FEISHU, official: false, optional: false, availability: 'profile', enabled: false, installed: true, removable: true,
-  rows: [], overrides: [], meta: { title: { en: 'Feishu', zh: '飞书' }, description: { en: 'Use Feishu documents.', zh: '使用飞书文档。' } },
+  rows: [], overrides: [], meta: { title: { en: 'Feishu' }, description: { en: 'Use Feishu documents.' } },
 }
 /** The shipped optional bundle that adds the Connectors tab, switched off. */
 const tab: BundleInfo = { ...bundle, name: CONNECTORS_TAB_BUNDLE }
@@ -43,7 +43,7 @@ async function connectorCard(listed: BundleInfo[] = []) {
     if (names === undefined) return listed
     return listed.filter(item => names.includes(item.name))
   })
-  f.propose(undefined, { title: '飞书', brief: '读取你分享的飞书文档。', details: { name: FEISHU } })
+  f.propose(undefined, { title: 'Feishu', brief: '读取你分享的飞书文档。', details: { name: FEISHU } })
   const act = (verb: string, payload?: ActionCardFields) => f.ctx.actionCards.act(f.agent, cardId, verb, payload)
   return { ...f, act }
 }
@@ -58,9 +58,9 @@ describe('official connector cards', () => {
     const packages: string[] = []
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
-      const manifest = JSON.parse(await readFile(new URL(`${entry.name}/package.json`, root), 'utf8')) as { name: string; dsh?: { bundle?: object } }
+      const manifest = JSON.parse(await readFile(new URL(`${entry.name}/package.json`, root), 'utf8')) as { name: string; kmv?: { bundle?: object } }
       // The account and skill helpers beside the connectors declare no bundle.
-      if (manifest.dsh?.bundle !== undefined) packages.push(manifest.name)
+      if (manifest.kmv?.bundle !== undefined) packages.push(manifest.name)
     }
     expect(OFFICIAL_CONNECTOR_CATALOG.map(entry => entry.packageName).toSorted()).toEqual(packages.toSorted())
   })
@@ -87,7 +87,7 @@ describe('official connector cards', () => {
     const catalog = JSON.parse(skill!.content.split('## Official plugins\n\n')[1]!) as { name: string }[]
     const connectors = new Set(OFFICIAL_CONNECTOR_CATALOG.map(entry => entry.packageName))
     expect(catalog.map(entry => entry.name).filter(name => !connectors.has(name))).toEqual([bundle.name])
-    const card = f.propose('card-hidden', { title: 'Execution host', brief: 'Run tool calls elsewhere.', details: { name: '@deepseek-ai/dsh-client-ui-exec-host' } })
+    const card = f.propose('card-hidden', { title: 'Execution host', brief: 'Run tool calls elsewhere.', details: { name: '@komova/kmv-client-ui-exec-host' } })
     expect(await f.ctx.pluginRecommendations.describe(f.agent, card)).toEqual({ status: 'refused', reason: 'unavailable' })
   })
 
@@ -113,8 +113,6 @@ describe('official connector cards', () => {
     const installable = { status: 'installable', title: meta.title, description: meta.description }
     const described = await f.ctx.pluginRecommendations.describe(f.agent, cardId)
     expect(described).toEqual(installable)
-    // The card has the connector's text in every shipped language, not only in English and Chinese.
-    expect(described).toHaveProperty('description.ja', meta.description.ja)
     // A selection whose package the profile no longer holds is installed again.
     f.manager.listBundles.mockResolvedValueOnce([{ ...feishu, installed: false, enabled: true, error: { code: 'not-bundle' } }])
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual(installable)
@@ -131,7 +129,7 @@ describe('official connector cards', () => {
     }
   })
 
-  it('installs a connector the profile does not hold at the DSH version and records it enabled', async () => {
+  it('installs a connector the profile does not hold at the Komova version and records it enabled', async () => {
     const f = await connectorCard()
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(await f.act('enable')).toEqual(decision('enabled'))
@@ -235,7 +233,7 @@ describe('official connector cards', () => {
     await entered.promise
     // A second card's catalog read keeps the unload waiting, so the installation answers while this plugin still unloads.
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: 'Feishu', brief: 'ReadFeishuMessage。', details: { name: FEISHU } })
     const reading = Promise.withResolvers<undefined>()
     const listing = Promise.withResolvers<BundleInfo[]>()
     onTestFinished(() => { listing.resolve([]) })
@@ -257,13 +255,13 @@ describe('official connector cards', () => {
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(FEISHU, true)
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: 'Feishu', brief: 'ReadFeishuMessage。', details: { name: FEISHU } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, enabled: true }])
     expect(await f.ctx.actionCards.act(f.agent, second, 'enable')).toEqual({ status: 'settled',
       decision: { cardId: second, action: ACTION, phase: 'already-enabled' } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, error: { code: 'incompatible-version' } }])
     f.agent.session.append('turn/start', { turn: 3 })
-    const broken = f.propose('card-connector-3', { title: '飞书', brief: '读取飞书日程。', details: { name: FEISHU } })
+    const broken = f.propose('card-connector-3', { title: 'Feishu', brief: '读取飞书日程。', details: { name: FEISHU } })
     expect(await f.ctx.actionCards.act(f.agent, broken, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.manager.setBundleEnabled).toHaveBeenCalledOnce()
     expect(f.manager.installBundle).not.toHaveBeenCalled()

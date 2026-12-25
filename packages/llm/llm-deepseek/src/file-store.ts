@@ -1,9 +1,9 @@
-/** DeepSeek Files API upload reuse, invalidation, and quota recovery. @module dsh-llm-deepseek/file-store */
+/** DeepSeek Files API upload reuse, invalidation, and quota recovery. @module kmv-llm-deepseek/file-store */
 
 import { setTimeout as delay } from 'node:timers/promises'
-import { timeoutOf, type TimeoutReason } from '@deepseek-ai/dsh-timeout'
-import type { RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { LlmError } from '@deepseek-ai/dsh-llm'
+import { timeoutOf, type TimeoutReason } from '@komova/kmv-timeout'
+import type { RequestImageAttachment } from '@komova/kmv-attachment'
+import { LlmError } from '@komova/kmv-llm'
 import { DeepSeekFilesClient, DeepSeekFilesError, isFilesQuotaError } from './files-api.ts'
 import type { DeepSeekFileId } from './file-id.ts'
 import { messagesApiRoot } from './messages-api.ts'
@@ -13,7 +13,7 @@ import type { DeepSeekUploadRecord } from './upload-index.ts'
 
 import { MAX_IMAGE_BYTES } from './defaults.ts'
 export { MAX_IMAGE_BYTES } from './defaults.ts'
-const OWNED_FILE_PREFIX = 'dsh-'
+const OWNED_FILE_PREFIX = 'kmv-'
 /** Per-image deadline whose expiry during upload starts Files backoff. */
 export const FILES_API_TIMEOUT = 'DEEPSEEK_FILES_API_TIMEOUT'
 
@@ -377,7 +377,7 @@ export class DeepSeekFileStore {
   }
 
   /**
-   * Delete the oldest provider files whose names identify harness ownership.
+   * Delete the oldest provider files whose names identify Komova ownership.
    * @param connection - endpoint and API-key snapshot.
    * @param count - positive maximum number of files to delete.
    * @param signal - request cancellation.
@@ -412,7 +412,7 @@ export class DeepSeekFileStore {
   }
 
   /**
-   * Delete every remote harness-owned file in the active API-key namespace and clear its index.
+   * Delete every remote komova-owned file in the active API-key namespace and clear its index.
    * @param connection - endpoint and API-key snapshot.
    * @param signal - request cancellation.
    * @returns number of deleted files.

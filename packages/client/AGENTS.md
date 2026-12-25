@@ -1,8 +1,8 @@
 # AGENTS.md — Web client stack
 
-Rules for `packages/client/*` (the browser side of the dsh web GUI) plus its build entry `apps/web`. They supplement repo-wide [conventions](../../AGENTS.md#conventions) and [package rules](../AGENTS.md). Read [Web Client architecture](../../docs/subsystems/web-client.md), [Slots](../../docs/subsystems/slots.md), [Conversation](../../docs/subsystems/conversation.md), [Client component rules](../../docs/defensive-patterns/client-components.md), and [Conversation and Session rules](../../docs/defensive-patterns/conversation-and-session.md) before changing the corresponding layer.
+Rules for `packages/client/*` (the browser side of the kmv web GUI) plus its build entry `apps/web`. They supplement repo-wide [conventions](../../AGENTS.md#conventions) and [package rules](../AGENTS.md). Read [Web Client architecture](../../docs/subsystems/web-client.md), [Slots](../../docs/subsystems/slots.md), [Conversation](../../docs/subsystems/conversation.md), [Client component rules](../../docs/defensive-patterns/client-components.md), and [Conversation and Session rules](../../docs/defensive-patterns/conversation-and-session.md) before changing the corresponding layer.
 
-Packages here use the directory prefix `@deepseek-ai/dsh-client-<name>`.
+Packages here use the directory prefix `@komova/kmv-client-<name>`.
 
 ## Slot, reactive, and component discipline
 
@@ -20,7 +20,7 @@ The `/client` entrypoint of a UI plugin package is its public browser API, not a
 
 1. **Export no values beyond Cordis loading needs** — `apply` / `inject` (and `Config` where present), plus store factories consumed type-only by components (`ReturnType<typeof createXXXStore>`), and shared types. Keep components, pure helpers, constants, and store handles internal; adding any new value export requires user sign-off. Value exports on the `immediately` plugin packages `ui-slots`, `ui-primitives`, and `ui-dockkit` are a shrinking historical exception, not a precedent.
 2. **Same-package tests import internals directly** (`../src/client/...` or `./src/*`). Never widen the public API to make a test compile.
-3. **A feature plugin MUST NOT runtime-import or re-export another feature plugin's values, and MUST NOT declare `dsh.client.external` to obtain them.** Use `import type` for declarations, injected Cordis services for behavior, and slots for UI; escalate if neither fits. Shared runtime code belongs only in a narrow static owner (`client/store` or a browser-safe `util/` package), never in `ui-slots`, `ui-primitives`, or `ui-dockkit` value exports; a feature plugin may request a `packages/api/` row via `dsh.client.external`, and transport/generated API assemblies keep their explicit infrastructure edges.
+3. **A feature plugin MUST NOT runtime-import or re-export another feature plugin's values, and MUST NOT declare `kmv.client.external` to obtain them.** Use `import type` for declarations, injected Cordis services for behavior, and slots for UI; escalate if neither fits. Shared runtime code belongs only in a narrow static owner (`client/store` or a browser-safe `util/` package), never in `ui-slots`, `ui-primitives`, or `ui-dockkit` value exports; a feature plugin may request a `packages/api/` row via `kmv.client.external`, and transport/generated API assemblies keep their explicit infrastructure edges.
 
 ## Layering red lines
 
@@ -34,28 +34,28 @@ The `/client` entrypoint of a UI plugin package is its public browser API, not a
 
 Npm sections describe installation and development relationships; each build face decides its artifact contents independently. [`verify-package-dependencies`](../../scripts/verify-package-dependencies.ts) enforces package sections and [`verify-client-packages`](../../scripts/verify-client-packages.ts) enforces Client loading and module requests.
 
-1. **Matching Cordis peers:** every client package keeps `@deepseek-ai/cordis` in matching `peerDependencies` and `devDependencies` (including static packages).
-2. **Coverage scope:** every `packages/client/` package and any package elsewhere declaring `dsh.client` (including `packages/experimental/`) is covered. All Host entries are scanned, including non-browser entries built outside `src/client/` (Workers, child processes); a `./client` export alone does not select this policy.
-3. **Browser and type edges are `devDependencies` only:** workspace/third-party Client imports, type-only imports, module augmentations, TypeScript project references, `dsh.client.inject`, and metadata-only peers stay in `devDependencies`.
+1. **Matching Cordis peers:** every client package keeps `@komova/cordis` in matching `peerDependencies` and `devDependencies` (including static packages).
+2. **Coverage scope:** every `packages/client/` package and any package elsewhere declaring `kmv.client` (including `packages/experimental/`) is covered. All Host entries are scanned, including non-browser entries built outside `src/client/` (Workers, child processes); a `./client` export alone does not select this policy.
+3. **Browser and type edges are `devDependencies` only:** workspace/third-party Client imports, type-only imports, module augmentations, TypeScript project references, `kmv.client.inject`, and metadata-only peers stay in `devDependencies`.
 4. **Host value imports require classified exports:** a Host-entry workspace value import belongs in `dependencies` only when listed in `safeHostDependencyExports`; shared-identity/stateful exports appear in `peerRequiredHostExports` and stay in matching `peerDependencies` and `devDependencies`.
-5. **Only Host runtime libraries belong in `dependencies`:** browser-only third-party code stays in `devDependencies` (whether inlined into `lib/client.js` or merged by Vite for static libraries, whose stylesheets travel in `__$dsh_client_module_manifest`). Distributed browser code remains subject to license disclosure ([reference](../../.agents/notes/implemented/process/2026-08-26-published-dependency-faces.md)).
-6. **Independent externality per face:** dynamic browser halves use the baseline plus `dsh.client.external`; statically linked faces externalize every bare specifier; Node faces externalize production `dependencies` ([`tsdown.client.ts`](tsdown.client.ts)).
+5. **Only Host runtime libraries belong in `dependencies`:** browser-only third-party code stays in `devDependencies` (whether inlined into `lib/client.js` or merged by Vite for static libraries, whose stylesheets travel in `__$kmv_client_module_manifest`). Distributed browser code remains subject to license disclosure ([reference](../../.agents/notes/implemented/process/2026-08-26-published-dependency-faces.md)).
+6. **Independent externality per face:** dynamic browser halves use the baseline plus `kmv.client.external`; statically linked faces externalize every bare specifier; Node faces externalize production `dependencies` ([`tsdown.client.ts`](tsdown.client.ts)).
 7. **Closed published payload:** `files` covers every relative runtime import and emitted asset (checked by `publint`).
 8. **Root-only React types:** `@types/react` and `@types/react-dom` belong only in root `package.json` `devDependencies` (package-local pnpm links slow JSX checking); packages still declare `react` and `react-dom` when imported.
 9. **Package assets:** place assets under `src/client/assets/` (relative `import` or CSS `url()`, extensions `.svg`/`.png`/`.webp`/`.jpg`/`.jpeg`/`.woff2`/`.woff`/`.ttf`/`.otf`) or inside an imported dependency stylesheet (emitted under `lib/assets/vendor/<dep>/`; `@font-face` keeps only its first `url()`). Declare `"./assets/*": "./lib/assets/*"` in `exports` and `lib/assets` in `files` ([asset route](modules/README.md)).
 
 ## Build-time browser environment
 
-Client code may statically read `process.env.DSH_CLIENT_*` (public artifact content, no dynamic lookup or enumeration; unset names resolve to `undefined`). Vite, dynamic tsdown bundles, and client Node halves share the same build values (`dev:web` supplies them to source Host launches). Complete builds write a digest record validated by release packing and built Web tests; use runtime configuration for values that change after build.
+Client code may statically read `process.env.KMV_CLIENT_*` (public artifact content, no dynamic lookup or enumeration; unset names resolve to `undefined`). Vite, dynamic tsdown bundles, and client Node halves share the same build values (`dev:web` supplies them to source Host launches). Complete builds write a digest record validated by release packing and built Web tests; use runtime configuration for values that change after build.
 
 ## Shared modules and the module graph
 
 [`web/src/platform.ts`](web/src/platform.ts) centralizes `PLATFORM_MODULES` (Cordis, Zod, and `client/store` seeded by the shell; React, React DOM, and TanStack Virtual provided by `ui-react`; and `ui-slots`, `ui-primitives`, `ui-dockkit` resolved by package name) and `PRELOADED_CLIENT_EXTERNALS` (empty unless a dynamic row's factory must arrive before shell boot).
 
-1. **Implicit baseline externals:** omit `PLATFORM_MODULES` entries from `dsh.client.external`.
-2. **Scoped `dsh.client.external`:** reserved for infrastructure, transport, or generated assemblies (feature plugins may request only `packages/api/` rows); requesting `<specifier>` also covers `<specifier>/client`.
+1. **Implicit baseline externals:** omit `PLATFORM_MODULES` entries from `kmv.client.external`.
+2. **Scoped `kmv.client.external`:** reserved for infrastructure, transport, or generated assemblies (feature plugins may request only `packages/api/` rows); requesting `<specifier>` also covers `<specifier>/client`.
 3. **Silence means private copy:** non-baseline third-party libraries may be bundled privately; `import type` creates no module request.
-4. **Supplier forms:** a request resolves to a dynamic row id, a shell static key, or an id listed in `provides` of an `immediately` bundle's entry registration. `provides` is restricted to `ui-react` — feature plugins never provide module ids, and there is no `dsh.client.provide` manifest field.
+4. **Supplier forms:** a request resolves to a dynamic row id, a shell static key, or an id listed in `provides` of an `immediately` bundle's entry registration. `provides` is restricted to `ui-react` — feature plugins never provide module ids, and there is no `kmv.client.provide` manifest field.
 5. **Dual-side validation:** the build preset rejects undeclared workspace value imports; [`verify-client-packages`](../../scripts/verify-client-packages.ts) rejects malformed/redundant requests, missing suppliers, sync cycles, and misconfigured platform modules; the shell rejects `react`/`react-dom` imports ([`reject-react.ts`](../../apps/web/reject-react.ts)).
 6. **Package-local chunks:** source `import()` splits chunks whose synchronous inter-chunk requires appear in registration `deps` (prefetched together; entry-required chunks merge into the entry). Chunks must not import the package entry, and `deps` never crosses packages.
 7. **`provides` preset option:** `clientBundle(dir, libEntry, { provides: { '<id>': 'src/client/<file>.ts' } })` emits per-id chunks for `immediately: true` packages only (`ui-react` is the sole user).
@@ -69,7 +69,7 @@ Client code may statically read `process.env.DSH_CLIENT_*` (public artifact cont
 
 ### The module graph sits below cordis DI
 
-Cordis service `inject` (runtime fiber waiting, replaceable providers, cycles allowed) and module-graph `external` (synchronous materialization `require`, throws immediately if unsatisfied, single module identity, cycles rejected) are distinct layers, separate from informational `dsh.client.inject`. `loader.internal = modules` sequences module factories topologically before Cordis activates fibers above them. `packages/client/web` is the non-Loader shell that seeds Cordis, Zod, and `client/store` without importing React.
+Cordis service `inject` (runtime fiber waiting, replaceable providers, cycles allowed) and module-graph `external` (synchronous materialization `require`, throws immediately if unsatisfied, single module identity, cycles rejected) are distinct layers, separate from informational `kmv.client.inject`. `loader.internal = modules` sequences module factories topologically before Cordis activates fibers above them. `packages/client/web` is the non-Loader shell that seeds Cordis, Zod, and `client/store` without importing React.
 
 ## Conversation Node discipline
 
@@ -81,7 +81,7 @@ One UI feature = one plugin package (`src/client/` browser half). Multi-domain p
 
 ## Styling and localization
 
-Follow [docs/web-styling.md](../../docs/web-styling.md) (shared `--dsw-*` tokens in `ui-theme/src/styles/`, CSS Modules + `clsx`, no literal colors/component libraries/Tailwind, English code comments), [dsh-client-ui-ux](../../.agents/skills/dsh-client-ui-ux/SKILL.md), and [dsh-responsive-ui](../../.agents/skills/dsh-responsive-ui/SKILL.md). Menus (including custom listboxes, except the listed schedule containers) use `Menu` or `MenuSurface` preserving shared transparency and blur ([component rules](../../docs/web-styling.md#component-rules)).
+Follow [docs/web-styling.md](../../docs/web-styling.md) (shared `--kmw-*` tokens in `ui-theme/src/styles/`, CSS Modules + `clsx`, no literal colors/component libraries/Tailwind, English code comments), [kmv-client-ui-ux](../../.agents/skills/kmv-client-ui-ux/SKILL.md), and [kmv-responsive-ui](../../.agents/skills/kmv-responsive-ui/SKILL.md). Menus (including custom listboxes, except the listed schedule containers) use `Menu` or `MenuSurface` preserving shared transparency and blur ([component rules](../../docs/web-styling.md#component-rules)).
 
 UI copy follows the root [locale-owned copy rule](../../AGENTS.md#conventions) (`verify-client-ui-i18n`): Cordis-free primitives require complete label props and own no fallback copy, user/model/wire data stays verbatim, and internal matching uses discriminants or stable ids rather than localized text.
 
@@ -102,8 +102,8 @@ The rule covers lists filtered in memory, including a Host search that supplies 
 Follow [docs/testing.md](../../docs/testing.md). Component specs use a first-line `// @vitest-environment jsdom` pragma, render with realistic props or a driven fixture runtime, and assert user-visible behavior (not class names, hook internals, or render counts); unreachable defensive arms require `/* v8 ignore -- <reason> */`. Run the narrowest rung that covers your change:
 
 1. **Every GUI code change:** `pnpm run test:gui` (fast inner loop; no browser/server).
-2. **Changes affecting assembled browser or visible UI/conversation output:** also run `DSH_SNAPSHOT=replay pnpm run test:web` (`refresh` only after confirming intentional output changes; `record` with key to re-record).
-3. **Before a PR:** select narrow checks with [dsh-pre-push-checks](../../.agents/skills/dsh-pre-push-checks/SKILL.md).
+2. **Changes affecting assembled browser or visible UI/conversation output:** also run `KMV_SNAPSHOT=replay pnpm run test:web` (`refresh` only after confirming intentional output changes; `record` with key to re-record).
+3. **Before a PR:** select narrow checks with [kmv-pre-push-checks](../../.agents/skills/kmv-pre-push-checks/SKILL.md).
 
 If `test:gui` is red on untouched code, neither silently fix nor ignore it — report it in your handoff.
 
@@ -111,9 +111,9 @@ If `test:gui` is red on untouched code, neither silently fix nor ignore it — r
 
 Reference examples: `ui-workspace` (complete), `ui-sidebar` / `ui-user-questions` (minimal). Before writing a reusable control, check the [ui-primitives catalog](ui-primitives/README.md#component-catalog). Local UI changes are exempt from Agent Notes per root [AGENTS.md](../../AGENTS.md#conventions); write an Agent Note only for durable cross-package or architectural decisions.
 
-1. **Package skeleton:** `package.json` (`@deepseek-ai/dsh-client-<name>`, exports `.`/`./client`/`./src/*`/`./package.json`, optional `./assets/*`, `dsh.client`, `files`), `tsconfig.json` (extends `tsconfig.base.client.json`), `tsdown.config.ts` (`clientBundle(import.meta.dirname, ['lib/types/index.js'])`), `src/index.ts` (empty node-half `apply`), `src/css-modules.d.ts` if using CSS Modules, and `README.md`.
-2. **Three required registrations:** `tsconfig.client.json` `references` entry; `dsh.client` row in `packages/bundle/web-app/cordis.patch.yml`; dependency in `packages/bundle/web-app/package.json`.
-3. **`dsh.client` manifest:** `platform: 'web'` and `./client` export required; `immediately: true` only for stage-one-prefetch infrastructure; `inject` edges are informational only (activation order is Cordis service `inject`); non-baseline `external` sequences dynamic suppliers ([shared modules](#shared-modules-and-the-module-graph)).
+1. **Package skeleton:** `package.json` (`@komova/kmv-client-<name>`, exports `.`/`./client`/`./src/*`/`./package.json`, optional `./assets/*`, `kmv.client`, `files`), `tsconfig.json` (extends `tsconfig.base.client.json`), `tsdown.config.ts` (`clientBundle(import.meta.dirname, ['lib/types/index.js'])`), `src/index.ts` (empty node-half `apply`), `src/css-modules.d.ts` if using CSS Modules, and `README.md`.
+2. **Three required registrations:** `tsconfig.client.json` `references` entry; `kmv.client` row in `packages/bundle/web-app/cordis.patch.yml`; dependency in `packages/bundle/web-app/package.json`.
+3. **`kmv.client` manifest:** `platform: 'web'` and `./client` export required; `immediately: true` only for stage-one-prefetch infrastructure; `inject` edges are informational only (activation order is Cordis service `inject`); non-baseline `external` sequences dynamic suppliers ([shared modules](#shared-modules-and-the-module-graph)).
 4. **Cross-package slots:** use `ctx.slots.inject(name, () => ctx.slots.register(...))` (return a generator yielding each registration for atomic multi-registration rollback); a bare `slots.register` into an undeclared slot throws.
-5. **Bundle before probing `dsh web`:** run `pnpm --filter <pkg> bundle` — the registry serves `lib/client.js`, not sources.
+5. **Bundle before probing `kmv web`:** run `pnpm --filter <pkg> bundle` — the registry serves `lib/client.js`, not sources.
 6. **Verify declarations:** check every edge against [dependency declaration](#dependency-declaration) and [shared modules](#shared-modules-and-the-module-graph).

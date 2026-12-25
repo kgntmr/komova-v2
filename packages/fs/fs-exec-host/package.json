@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-fs-exec-host",
-  "description": "Filesystem operations of a registered execution host for DeepSeek Harness — the ctx.fs rules applied where the file lives",
+  "name": "@komova/kmv-fs-exec-host",
+  "description": "Filesystem operations of a registered execution host for Komova — the ctx.fs rules applied where the file lives",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/fs/fs-exec-host"
   },
   "type": "module",
@@ -30,19 +30,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/kmv-fs": "workspace:*",
+    "@komova/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-file-operations": "workspace:*",
+    "@komova/kmv-util-file-operations": "workspace:*",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-exec-host": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-fs-patch": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*"
+    "@komova/cordis": "workspace:~",
+    "@komova/kmv-exec-host": "workspace:*",
+    "@komova/kmv-fs": "workspace:*",
+    "@komova/kmv-fs-local": "workspace:*",
+    "@komova/kmv-fs-patch": "workspace:*",
+    "@komova/kmv-sandbox": "workspace:*"
   }
 }

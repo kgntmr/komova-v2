@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DESKTOP_ONLY_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@deepseek-ai/dsh-official-bundles'
-import type { BundleInfo } from '@deepseek-ai/dsh-plugin-manager/types'
+import { DESKTOP_ONLY_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@komova/kmv-official-bundles'
+import type { BundleInfo } from '@komova/kmv-plugin-manager/types'
 import { ACTION, bundle, cardId, fixture } from './fixture.ts'
 
 const connectors = new Set(OFFICIAL_CONNECTOR_CATALOG.map(entry => entry.packageName))

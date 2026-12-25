@@ -1,6 +1,6 @@
 # The worktree service and its surfaces as a composition of their own, without the forge bundle that ships them.
 - insert:
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: '@komova/kmv-experimental-worktree'
     - id: worktree-ui
-      name: '@deepseek-ai/dsh-client-ui-worktree'
+      name: '@komova/kmv-client-ui-worktree'

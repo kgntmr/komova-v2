@@ -3,80 +3,80 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-workspace/README.md
 /:
-  en: 5940d8dd6fb05976
-  zh: 0699164bddc8f8d9
-/deepseek-ai-dsh-client-ui-workspace:
-  en: fb4e0030003ca90e
-  zh: a0febd5bc0e8907f
-/deepseek-ai-dsh-client-ui-workspace/summary:
+  en: a86a1fd3f2a59d4f
+  zh: e833d86ab7c87da8
+/komova-kmv-client-ui-workspace:
+  en: ef32a3a85119cd45
+  zh: ffe4111ed2eae246
+/komova-kmv-client-ui-workspace/summary:
   en: 03faef219dc59c96
   zh: f96785a630593346
-/deepseek-ai-dsh-client-ui-workspace/table-of-contents:
+/komova-kmv-client-ui-workspace/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-workspace/use-this-package:
-  en: e66fc7c46e7054bb
-  zh: e9e2fa93961a24dc
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/workspaces-and-their-folders:
-  en: 1efa053ebc37a914
-  zh: ebdc50a6f3c5aa55
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/reordering-and-view-options:
-  en: 3174cfef3ee2c574
-  zh: 519612917d2cc1b8
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/workspace-hierarchy:
+/komova-kmv-client-ui-workspace/use-this-package:
+  en: 8a3d9efafc311b14
+  zh: 950f56cb11884075
+/komova-kmv-client-ui-workspace/use-this-package/workspaces-and-their-folders:
+  en: afb759d3f15e5f74
+  zh: 3d861ae5520ce1e1
+/komova-kmv-client-ui-workspace/use-this-package/reordering-and-view-options:
+  en: 48e21dbf7487b79f
+  zh: 9c9495584d6dc777
+/komova-kmv-client-ui-workspace/use-this-package/workspace-hierarchy:
   en: cd8635fa6516441d
   zh: c06e251fe3dd895b
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/search:
-  en: 1a1e90c2ed1fd3c1
-  zh: b57fedcec1f00367
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/managing-sessions:
-  en: beae7e9fc0a0162b
-  zh: 30437025fa0e86fb
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/pending-interactions:
+/komova-kmv-client-ui-workspace/use-this-package/search:
+  en: 783bf26d1646fb36
+  zh: 5cf8ee3f5b24c008
+/komova-kmv-client-ui-workspace/use-this-package/managing-sessions:
+  en: 572fa64babc1252a
+  zh: 12c9e9412eba7253
+/komova-kmv-client-ui-workspace/use-this-package/pending-interactions:
   en: 27089341ac2cbcc4
   zh: 63d818a53a7c20e9
-/deepseek-ai-dsh-client-ui-workspace/use-this-package/active-schedule-markers:
-  en: de7b4ac49b078a12
-  zh: 28e1dd2f628d90dc
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation:
-  en: ff42a8a572df70c0
-  zh: 03002e560b958f6a
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/the-directory-flow-hole:
+/komova-kmv-client-ui-workspace/use-this-package/active-schedule-markers:
+  en: 48e61d5f3cbb6ac9
+  zh: 4a23c4e0b9226073
+/komova-kmv-client-ui-workspace/understand-the-implementation:
+  en: f41f9e47740935a5
+  zh: a881d5bb0f938a9d
+/komova-kmv-client-ui-workspace/understand-the-implementation/the-directory-flow-hole:
   en: 8c0696f812ae3488
   zh: ddcc26e98eff0afc
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/header-actions:
+/komova-kmv-client-ui-workspace/understand-the-implementation/header-actions:
   en: 7ad3e14f4773255e
   zh: a6ec5eb148960128
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/the-reusable-workspace-picker:
+/komova-kmv-client-ui-workspace/understand-the-implementation/the-reusable-workspace-picker:
   en: 029ec1761656801e
   zh: 524dfd341be0e62e
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/session-row-actions:
-  en: d309a8bc5085616b
-  zh: 66152a89d58cb7cb
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/session-row-actions/packaged-client-plugin:
+/komova-kmv-client-ui-workspace/understand-the-implementation/session-row-actions:
+  en: dd78894863469260
+  zh: 6ab0e066d3884566
+/komova-kmv-client-ui-workspace/understand-the-implementation/session-row-actions/packaged-client-plugin:
   en: 36934671b80b11ae
   zh: 8e0aea6162e35e77
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/session-row-actions/dynamic-client-package:
-  en: ad4a333892f2fe92
-  zh: 3a670fd401f4d7a7
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/view-state:
-  en: 12d422baab883675
-  zh: 15a5c9faf769e5c3
-/deepseek-ai-dsh-client-ui-workspace/understand-the-implementation/hover-cards:
+/komova-kmv-client-ui-workspace/understand-the-implementation/session-row-actions/dynamic-client-package:
+  en: 78cb05fae65c4251
+  zh: dd16474d6ced1f35
+/komova-kmv-client-ui-workspace/understand-the-implementation/view-state:
+  en: 2b52c84bb28df479
+  zh: 56b64bd0c26372d8
+/komova-kmv-client-ui-workspace/understand-the-implementation/hover-cards:
   en: 8bcb7bd90d7c5773
   zh: 17663be926a099d2
-/deepseek-ai-dsh-client-ui-workspace/further-exploration:
-  en: 501db8436d33c980
-  zh: 61424b3e6d6ba84f
-/deepseek-ai-dsh-client-ui-workspace/model-experience:
+/komova-kmv-client-ui-workspace/further-exploration:
+  en: 47afcb58ef31ee92
+  zh: 8fdc02ace6fc9a22
+/komova-kmv-client-ui-workspace/model-experience:
   en: 3120df665299c634
   zh: 1d9f365d091d0d2a
-/deepseek-ai-dsh-client-ui-workspace/model-experience/kv-cache-effect:
+/komova-kmv-client-ui-workspace/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-client-ui-workspace/known-limitations-and-deferred-work:
-  en: 0108cd7a967431f9
-  zh: ebeab18f79d34699
-/deepseek-ai-dsh-client-ui-workspace/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-client-ui-workspace/known-limitations-and-deferred-work:
+  en: 6647963363b4337b
+  zh: aa2a0cdbdb6b94d1
+/komova-kmv-client-ui-workspace/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

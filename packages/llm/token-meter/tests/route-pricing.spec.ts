@@ -1,19 +1,19 @@
-import { imageOffloadProjection } from '@deepseek-ai/dsh-compaction-image-offload/projection'
+import { imageOffloadProjection } from '@komova/kmv-compaction-image-offload/projection'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@komova/cordis'
 import {
   LlmRuntime, LlmAdapter, createMessage, createToolResultMessage, createUserMessage, projectFilesToText, type ToolCallId,
-} from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmImageRequestPricing, Message, StreamChunk, TokenUsage, UserMessage } from '@deepseek-ai/dsh-llm'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { type Session, canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import type { EpochHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { MemorySessionDataService, createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@komova/kmv-llm'
+import type { GenerateOptions, LlmImageRequestPricing, Message, StreamChunk, TokenUsage, UserMessage } from '@komova/kmv-llm'
+import type { AttachmentId } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment'
+import { type SessionId } from '@komova/kmv-session'
+import { type Session, canonicalHeader } from '@komova/kmv-session-store'
+import type { EpochHeader } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import TokenMeter from '@komova/kmv-token-meter'
+import { MemorySessionDataService, createUnpublishedSession } from '@komova/kmv-agent-loop-testkit'
 import { estimateContent, estimateMessage } from '../src/estimate.ts'
 
 /** Adapter double declaring fixed per-occurrence image prices for one route. */
@@ -71,13 +71,13 @@ function header(model: string): EpochHeader {
   return canonicalHeader({ config: { provider: 'mock', model } })
 }
 
-interface Harness {
+interface Komova {
   ctx: Context
   meter: TokenMeter
   session: Session
 }
 
-async function harness(pricing: (model: string) => LlmImageRequestPricing | undefined): Promise<Harness> {
+async function komova(pricing: (model: string) => LlmImageRequestPricing | undefined): Promise<Komova> {
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose() })
   await ctx.plugin(MemorySessionDataService)
@@ -127,7 +127,7 @@ function appendSuccessfulCall(session: Session, value: EpochHeader, usage?: Toke
 
 describe('request projection pricing', () => {
   it('prices file blocks as the exact handle text dispatched to the provider', async () => {
-    const { meter, session } = await harness(() => undefined)
+    const { meter, session } = await komova(() => undefined)
     const ref = fileRef('archive.zip')
     const message = createUserMessage({
       content: [{ type: 'file', attachment: ref }],
@@ -143,7 +143,7 @@ describe('request projection pricing', () => {
   })
 
   it('prices a first multimodal request estimate with the routed visual tokens', async () => {
-    const { ctx, meter, session } = await harness(() => fixedPricing)
+    const { ctx, meter, session } = await komova(() => fixedPricing)
     const message = imageMessage('photo')
     session.append('user/message', message, { surfaceOp: 'append' })
     session.append('request/header', { header: header('vision'), reason: 'initial' })
@@ -164,7 +164,7 @@ describe('request projection pricing', () => {
   })
 
   it('adds a post-anchor image at its routed price on top of provider usage', async () => {
-    const { meter, session } = await harness(() => fixedPricing)
+    const { meter, session } = await komova(() => fixedPricing)
     const usage: TokenUsage = { inputTokens: 5000, outputTokens: 50 }
     appendSuccessfulCall(session, header('vision'), usage)
     const before = meter.measure(session)
@@ -183,7 +183,7 @@ describe('request projection pricing', () => {
     const substitution: LlmImageRequestPricing = {
       priceImages: images => images.map(() => ({ visualTokens: 0, text: placeholder })),
     }
-    const { meter, session } = await harness(model => (model === 'vision' ? fixedPricing : substitution))
+    const { meter, session } = await komova(model => (model === 'vision' ? fixedPricing : substitution))
     const message = imageMessage('photo')
     session.append('user/message', message, { surfaceOp: 'append' })
     session.append('request/header', { header: header('vision'), reason: 'initial' })
@@ -199,7 +199,7 @@ describe('request projection pricing', () => {
   })
 
   it('keeps the fixed heuristic for routes and services that declare no pricing', async () => {
-    const { meter, session } = await harness(() => undefined)
+    const { meter, session } = await komova(() => undefined)
     const message = imageMessage('photo')
     session.append('user/message', message, { surfaceOp: 'append' })
     session.append('request/header', { header: header('vision'), reason: 'initial' })
@@ -220,7 +220,7 @@ describe('request projection pricing', () => {
         ? { visualTokens: 0, text: placeholder }
         : { visualTokens: VISUAL_TOKENS, text: HANDLE_TEXT })),
     }
-    const { ctx, meter, session } = await harness(() => markedPricing)
+    const { ctx, meter, session } = await komova(() => markedPricing)
     session.append('turn/start', { turn: 1 })
     const older = imageMessage('older')
     const newer = imageMessage('newer')
@@ -250,7 +250,7 @@ describe('request projection pricing', () => {
 
   it('fails loud when a route answers a mismatched occurrence count', async () => {
     const broken: LlmImageRequestPricing = { priceImages: () => [] }
-    const { meter, session } = await harness(() => broken)
+    const { meter, session } = await komova(() => broken)
     session.append('user/message', imageMessage('photo'), { surfaceOp: 'append' })
     session.append('request/header', { header: header('vision'), reason: 'initial' })
     expect(() => meter.measure(session))
@@ -259,7 +259,7 @@ describe('request projection pricing', () => {
 
   it('offloads one of two equal attachments without rewriting the prior usage anchor', async () => {
     const placeholder = '[offloaded]'
-    const { ctx, meter, session } = await harness(() => ({
+    const { ctx, meter, session } = await komova(() => ({
       priceImages: images => images.map(block => block.offloaded === true
         ? { visualTokens: 0, text: placeholder }
         : { visualTokens: VISUAL_TOKENS, text: HANDLE_TEXT }),
@@ -289,7 +289,7 @@ describe('request projection pricing', () => {
   })
 
   it('prices tool-result images through the same route pricing', async () => {
-    const { meter, session } = await harness(() => fixedPricing)
+    const { meter, session } = await komova(() => fixedPricing)
     const result = createToolResultMessage({
       callId: brandString<ToolCallId>('call-1'),
       content: [

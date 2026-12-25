@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { linkedWorktree } from '../src/linked-worktree.ts'
-import { cleanup, filesystem, git, repository, scratch, worktree } from './harness.ts'
+import { cleanup, filesystem, git, repository, scratch, worktree } from './komova.ts'
 
 const signal = new AbortController().signal
 

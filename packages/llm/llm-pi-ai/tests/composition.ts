@@ -2,18 +2,18 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import Loader, { type EntryOptions, type ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import Include, { stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { readProfilePatches, reconcileProfilePatches } from '@deepseek-ai/dsh-app-boot'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import * as ProviderRow from '@deepseek-ai/dsh-llm-pi-ai/provider'
+import type { Context } from '@komova/cordis'
+import Loader, { type EntryOptions, type ModuleLoaderV2 } from '@komova/cordis-plugin-loader'
+import Include, { stringifyEntryYaml, type PatchOptions } from '@komova/cordis-plugin-include'
+import { readProfilePatches, reconcileProfilePatches } from '@komova/kmv-app-boot'
+import * as LlmPiAi from '@komova/kmv-llm-pi-ai'
+import * as ProviderRow from '@komova/kmv-llm-pi-ai/provider'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
 
 /** Module name of the adapter row. */
-export const ADAPTER = '@deepseek-ai/dsh-llm-pi-ai'
+export const ADAPTER = '@komova/kmv-llm-pi-ai'
 /** Module name of a provider row. */
-export const PROVIDER = '@deepseek-ai/dsh-llm-pi-ai/provider'
+export const PROVIDER = '@komova/kmv-llm-pi-ai/provider'
 /** Entry id of the adapter row, which is the settings namespace of its `providers` dict. */
 export const NS = 'llm-pi-ai'
 
@@ -38,7 +38,7 @@ export function sourceModules(modules: ReadonlyMap<string, unknown>): ModuleLoad
 
 /** Mount a profile whose bundle holds the adapter row, over the patch files a test stores first.
  * @param ctx Fresh context; services mounted on it before this call are visible to the rows.
- * @param home Empty directory for the profile, which also stands for the Harness home.
+ * @param home Empty directory for the profile, which also stands for the Komova home.
  * @param files The profile's own patch, the home patch, and bundle rows placed before the adapter row.
  * @returns The two patch paths and a reload that applies their current content.
  */

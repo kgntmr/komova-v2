@@ -6,29 +6,29 @@
  * A plugin that carries its own configuration renders it on this page through
  * the slots the page declares (`slot-contract.ts`).
  */
-import type {} from '@deepseek-ai/dsh-client-product-analytics/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
+import type {} from '@komova/kmv-client-product-analytics/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type {} from '@komova/kmv-client-ui-theme/client'
 // Type-only: the ctx.modules Context merge.
-import type {} from '@deepseek-ai/dsh-client-modules/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type {} from '@komova/kmv-client-modules/client'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { Context as ClientContext } from '@komova/cordis'
 // Type-only: the root `main` keyed slot the page registers into, declared by
 // ui-layout with the panel id brand, and the `sidebar.panellist` list the
 // entry registers into, declared by ui-sidebar.
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type { HostObservable } from '@komova/kmv-client-ui-slots/client'
+import type { MainPanelId } from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-responsive/client'
+import type {} from '@komova/kmv-client-ui-sidebar/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
 // Type-only: the ctx.remoteAccess Context merge.
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
+import type {} from '@komova/kmv-api-remote-access/client'
 // Type-only: the ctx.remote Context merge and the forwarded-event key face.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import type {} from '@komova/kmv-api-remotes/client'
 import { installPluginReference } from './plugin-reference.ts'
 // Type-only: the forwarded events' own declaration (`$on`'s key face resolves
 // through the owning package's client-safe types subpath).
-import type {} from '@deepseek-ai/dsh-plugin-manager/types'
+import type {} from '@komova/kmv-plugin-manager/types'
 import { BundleFeaturePreview, PluginDetailShell } from './PluginDetailShell.tsx'
 import { PluginEnableButton, PluginManagerPage } from './PluginManagerPage.tsx'
 import { PluginRefreshToast, type PluginRefreshToastFace } from './PluginRefreshToast.tsx'
@@ -37,12 +37,12 @@ import { configLedgerSource } from './config-ledger.ts'
 import { tabLedgerSource } from './tab-ledger.ts'
 import { createSectionLedger, type PluginSectionRegistry } from './section-ledger.ts'
 import { PluginManagerController } from './manager-store.ts'
-import { en, ja, es, fr, de, ru, pt, zh, type PluginManagerLocaleKey } from './locales.ts'
+import { en, type PluginManagerLocaleKey } from './locales.ts'
 import { createNavigationStore, MINE_SIDEBAR_WIDTH_STORAGE_KEY } from './navigation-store.ts'
 import { followCompletedUpgrades, followRemovedPackages } from './removed-package-selection.ts'
 import type {} from './slot-contract.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@komova/cordis' {
   interface Context {
     /** Read-only management activity, independent of the visible Plugins page. */
     pluginChanges: {
@@ -94,7 +94,7 @@ export type {
   PluginSectionSnapshot, PluginSectionToggle,
 } from './slot-contract.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@komova/kmv-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Plugin manager tab copy. */
     'pluginManager': PluginManagerLocaleKey
@@ -120,7 +120,7 @@ export const inject = [
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-plugin-manager: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-plugin-manager: dictionaries')
   ctx.effect(() => ctx.slots.registerFactory({
     name: 'plugins.detail.shell', scope: 'root', locale: NS,
   }, PluginDetailShell), 'ui-plugin-manager: detail shell factory')

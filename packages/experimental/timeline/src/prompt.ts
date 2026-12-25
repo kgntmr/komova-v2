@@ -1,4 +1,4 @@
-// Report roles and exclusion rules adapted from kermanx/dsh-progress-check (MIT).
+// Report roles and exclusion rules adapted from kermanx/kmv-progress-check (MIT).
 import { z } from 'zod'
 import type { OutputLanguage } from './policy.ts'
 import type { Summary } from './records.ts'
@@ -18,12 +18,11 @@ const compactScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu
  * @returns the validated progress, questions, and actions.
  */
 export function parseSummary(text: string, language: OutputLanguage | undefined): Summary {
-  const compact = language === 'zh-CN' || language === 'ja'
   const line = z
     .string()
     .trim()
     .min(1)
-    .max(compact ? 160 : 320)
+    .max(320)
     .refine(
       value =>
         language !== undefined || value.length <= 160 || (value.match(compactScript)?.length ?? 0) * 2 <= value.length,

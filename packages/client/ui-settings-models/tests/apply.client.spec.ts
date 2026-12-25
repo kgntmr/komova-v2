@@ -1,27 +1,27 @@
 /** Models section registration: slot declaration injection, the locale-following label thunk, and HMR recovery. */
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { ModelCatalog } from '@deepseek-ai/dsh-api-settings-controller/types'
-import Schema from '@deepseek-ai/schemastery'
-import { Context } from '@deepseek-ai/cordis'
+import type { JsonValue } from '@komova/kmv-util-values'
+import type { ModelCatalog } from '@komova/kmv-api-settings-controller/types'
+import Schema from '@komova/schemastery'
+import { Context } from '@komova/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { ModelCatalogState, ModelDirectoryResolver } from '@deepseek-ai/dsh-client-ui-model-selection/client'
-import { resolveSlotLabel, type PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { RemoteError, syncedConfig, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
-import { remoteDefaultResponses } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/remote-default-responses.ts'
-import { ok, RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/dsh-client-ui-settings/client'
-import { apply, inject, refreshIfLoaded } from '@deepseek-ai/dsh-client-ui-settings-models/client'
+import type { ModelCatalogState, ModelDirectoryResolver } from '@komova/kmv-client-ui-model-selection/client'
+import { resolveSlotLabel, type PropsRenderSlots } from '@komova/kmv-client-ui-slots/client'
+import { SlotRegistry } from '@komova/kmv-client-ui-renderer/client'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { RemoteError, syncedConfig, TestRemote } from '@komova/kmv-client-test-runtime'
+import { remoteDefaultResponses } from '@komova/kmv-client-test-runtime/src/assembly/remote-default-responses.ts'
+import { ok, RemoteMock } from '@komova/kmv-remote-mock'
+import { apply as settingsApply, inject as settingsInject } from '@komova/kmv-client-ui-settings/client'
+import { apply, inject, refreshIfLoaded } from '@komova/kmv-client-ui-settings-models/client'
 import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE, WELCOME_NOTICE_VERSION,
 } from '../src/onboarding-copy.ts'
 import { ModelsSection } from '../src/client/ModelsSection.tsx'
-import { zh } from '../src/client/locales.ts'
-import { DeepSeekOnboardingDialog } from '../src/client/DeepSeekOnboardingDialog.tsx'
+import { en } from '../src/client/locales.ts'
+import { KomovaOnboardingDialog } from '../src/client/KomovaOnboardingDialog.tsx'
 import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@komova/kmv-client-store'
+import type { ObservableSnapshot } from '@komova/kmv-client-store'
 import * as hostPlugin from '../src/index.ts'
 
 afterEach(() => { vi.unstubAllGlobals() })
@@ -35,7 +35,7 @@ async function bench(mock = RemoteMock.create().load(remoteDefaultResponses), se
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
   const locale = new LocaleRuntime(ctx)
-  locale.setLocale('zh')
+  locale.setLocale('en')
   ctx.provide('locale', locale)
   const remote = new TestRemote(ctx, {
     credentials: {
@@ -71,7 +71,7 @@ function declare(slots: SlotRegistry): () => void {
 
 /** The official-DeepSeek step's injected automatic-onboarding source. */
 function automaticSource(slots: SlotRegistry): ObservableSnapshot<boolean> {
-  const entry = slots.entries('settings.onboarding').find(candidate => candidate.options.id === 'deepseek-official')!
+  const entry = slots.entries('settings.onboarding').find(candidate => candidate.options.id === 'ai-provider')!
   return (entry.inject as () => { hooks: { automatic: ObservableSnapshot<boolean> } })().hooks.automatic
 }
 
@@ -89,7 +89,7 @@ describe('ui-settings-models apply', () => {
     try {
       const plugin = ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: false }))
       await plugin.await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['welcome-notice', 'deepseek-official'])
+      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['welcome-notice', 'ai-provider'])
       expect(automaticSource(slots).getSnapshot()).toBe(false)
       expect(slots.entries('settings.section').map(entry => entry.options.id)).toEqual(['models'])
       await plugin.dispose()
@@ -120,14 +120,14 @@ describe('ui-settings-models apply', () => {
     }
   })
 
-  it('leaves automatic onboarding and the welcome notice to the native shell', async () => {
-    vi.stubGlobal('dshDesktop', {})
+  it('asks for a provider in the native shell without the welcome notice', async () => {
+    vi.stubGlobal('kmvDesktop', {})
     const { ctx, slots } = await bench()
     declare(slots)
     try {
       await ctx.plugin({ inject: [...inject], apply }, syncedConfig({ credentialOnboarding: true })).await()
-      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['deepseek-official'])
-      expect(automaticSource(slots).getSnapshot()).toBe(false)
+      expect(slots.entries('settings.onboarding').map(entry => entry.options.id)).toEqual(['ai-provider'])
+      expect(automaticSource(slots).getSnapshot()).toBe(true)
     } finally {
       await ctx.fiber.dispose()
     }
@@ -151,10 +151,10 @@ describe('ui-settings-models apply', () => {
     expect(before.slots.spec('settings.models.provider-card')).toMatchObject({ kind: 'keyed', scope: 'root' })
     expect(before.slots.spec('settings.models.footer')).toMatchObject({ kind: 'list', scope: 'root' })
     // The nav label is a locale-following thunk; owners resolve at read time.
-    expect(resolveSlotLabel(entry.options.label)).toBe('模型')
+    expect(resolveSlotLabel(entry.options.label)).toBe('Models')
     const injected = (entry.inject as unknown as () => import('../src/client/ModelsSection.tsx').ModelsSectionInjected)()
-    expect(injected.t('nav')).toBe('模型')
-    expect(injected.t('deleteTitle')).toBe('删除 {provider}？')
+    expect(injected.t('nav')).toBe('Models')
+    expect(injected.t('deleteTitle')).toBe('Delete {provider}?')
     expect(typeof injected.controller.load).toBe('function')
     expect(injected.hooks.snapshot).toBe(injected.controller.store)
     expect(typeof injected.operations.writeSettings).toBe('function')
@@ -164,17 +164,17 @@ describe('ui-settings-models apply', () => {
       component: WelcomeNotice,
       options: { id: 'welcome-notice', order: -100 },
     })
-    const deepSeek = onboarding.find(entry => entry.options.id === 'deepseek-official')!
-    expect(deepSeek.component).toBe(DeepSeekOnboardingDialog)
-    const analytics = (deepSeek.inject!() as object) as import('../src/client/DeepSeekOnboardingDialog.tsx').DeepSeekOnboardingInjected
+    const deepSeek = onboarding.find(entry => entry.options.id === 'ai-provider')!
+    expect(deepSeek.component).toBe(KomovaOnboardingDialog)
+    const analytics = (deepSeek.inject!() as object) as import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected
     analytics.track?.('api_key_save_click', {})
     const track = vi.fn()
     before.ctx.provide('productAnalytics', { track } as never)
     analytics.track?.('api_key_save_click', {})
     expect(track).toHaveBeenCalledWith('api_key_save_click', {})
-    expect(deepSeek.options).toMatchObject({ id: 'deepseek-official', order: 0 })
+    expect(deepSeek.options).toMatchObject({ id: 'ai-provider', order: 0 })
     const deepSeekInjected = (
-      deepSeek.inject as unknown as () => import('../src/client/DeepSeekOnboardingDialog.tsx').DeepSeekOnboardingInjected
+      deepSeek.inject as unknown as () => import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected
     )()
     expect(deepSeekInjected.hooks.models).toBe(injected.controller.store)
     expect(typeof deepSeekInjected.operations.storeCredential).toBe('function')
@@ -199,9 +199,9 @@ describe('ui-settings-models apply', () => {
     expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Models')
     const injected = b.slots.entries('settings.section')[0]!.inject as unknown as () => import('../src/client/ModelsSection.tsx').ModelsSectionInjected
     expect(injected().t('deleteTitle')).toBe('Delete {provider}?')
-    b.locale.setLocale('zh')
-    expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('模型')
-    expect(injected().t('deleteTitle')).toBe('删除 {provider}？')
+    b.locale.setLocale('en')
+    expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Models')
+    expect(injected().t('deleteTitle')).toBe('Delete {provider}?')
   })
 
   it('locale change while the slot is undeclared stays a no-op', async () => {
@@ -209,7 +209,7 @@ describe('ui-settings-models apply', () => {
     await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
     b.locale.setLocale('en')
     expect(b.slots.entries('settings.section')).toHaveLength(0)
-    b.locale.setLocale('zh')
+    b.locale.setLocale('en')
   })
 
   it('re-registers after an HMR collapse re-declares the slot (stale disposer must not block)', async () => {
@@ -229,7 +229,7 @@ describe('ui-settings-models apply', () => {
     // The locale path also recovers through the same ledger re-check.
     b.locale.setLocale('en')
     expect(resolveSlotLabel(b.slots.entries('settings.section')[0]!.options.label)).toBe('Models')
-    b.locale.setLocale('zh')
+    b.locale.setLocale('en')
   })
 
   it('accepts extension entries under the declared seats and cascades them with the declarer', async () => {
@@ -315,7 +315,7 @@ describe('ui-settings-models apply', () => {
     const entry = slots.entries('settings.section')[0]!
     const { controller } = (entry.inject!() as object) as import('../src/client/ModelsSection.tsx').ModelsSectionInjected
     await controller.load()
-    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: zh.loadFailed })
+    expect(controller.store.getSnapshot().auxiliary).toMatchObject({ error: en.loadFailed })
     expect(slots.entries('plugins.item')).toHaveLength(0)
 
     const recovered: ModelCatalog = {
@@ -337,8 +337,8 @@ describe('ui-settings-models apply', () => {
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(controller.reloadAuxiliary()).resolves.toBe(zh.auxiliarySettingsFailed)
-    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: zh.auxiliarySettingsFailed })
+    await expect(controller.reloadAuxiliary()).resolves.toBe(en.auxiliarySettingsFailed)
+    expect(controller.store.getSnapshot().auxiliary).toEqual({ error: en.auxiliarySettingsFailed })
     await expect(controller.reloadAuxiliary()).resolves.toBeNull()
     expect(controller.store.getSnapshot().auxiliary).toEqual({ catalog: recovered, namespace })
     expect(slots.entries('plugins.item')).toHaveLength(1)
@@ -352,12 +352,12 @@ describe('ui-settings-models apply', () => {
     await settings.ensure()
     source.set({ value: null, status: 'error', error: 'catalog offline' })
     pending.resolve(undefined)
-    await expect(retry).resolves.toBe(zh.loadFailed)
+    await expect(retry).resolves.toBe(en.loadFailed)
     expect(refreshCatalog).toHaveBeenCalledOnce()
     mock.remote.settings.describe.mockResolvedValueOnce({
       ok: false, error: new RemoteError('gateway/internal', 'read failed', {}),
     })
-    await expect(injected.reload()).resolves.toBe(zh.auxiliarySettingsFailed)
+    await expect(injected.reload()).resolves.toBe(en.auxiliarySettingsFailed)
     source.set({ value: catalog, status: 'ready', error: null })
     await expect(injected.reload()).resolves.toBeNull()
   })
@@ -365,7 +365,7 @@ describe('ui-settings-models apply', () => {
   it('moves the title controls from the built-in list to the active bundle and removes stale registrations', async () => {
     const { source, slots, fiber } = await pluginModels()
     const task = {
-      id: 'session-title', settingsNs: 'auxiliary-model-session-title', label: { en: 'Titles', zh: '标题' }, defaultModel: 'auxiliary', defaultEffort: 'lowest',
+      id: 'session-title', settingsNs: 'auxiliary-model-session-title', label: { en: 'Titles' }, defaultModel: 'auxiliary', defaultEffort: 'lowest',
     } as const
     const set = (rowId?: string) => {
       const descriptor = rowId === undefined ? task : { ...task, rowId }
@@ -375,13 +375,13 @@ describe('ui-settings-models apply', () => {
     set()
     await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(1) })
     const first = slots.entries('plugins.item')[0]!
-    expect(resolveSlotLabel(first.options.label)).toBe('标题')
+    expect(resolveSlotLabel(first.options.label)).toBe('Titles')
     expect((first.inject as () => object)()).toMatchObject({ taskId: task.id })
     set()
     expect(slots.entries('plugins.item')[0]).toBe(first)
-    const renamed = { ...task, label: { en: 'New titles', zh: '新标题' } }
+    const renamed = { ...task, label: { en: 'New titles' } }
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [renamed] } })
-    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('新标题')
+    expect(resolveSlotLabel(slots.entries('plugins.item')[0]!.options.label)).toBe('New titles')
     const current = slots.entries('plugins.item')[0]
     source.set({ status: 'ready', error: null, value: { ...catalog, auxiliarySlots: [structuredClone(renamed)] } })
     expect(slots.entries('plugins.item')[0]).toBe(current)
@@ -415,17 +415,16 @@ describe('ui-settings-models apply', () => {
     expect(ids()).toEqual(occupied)
   })
 
-  it('registers the zh/en nav dictionaries and disposes everything with the fiber', async () => {
+  it('registers the nav dictionary and disposes everything with the fiber', async () => {
     const b = await bench()
     declare(b.slots)
     const fiber = b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
-    expect(b.locale.bind('settings.models')('nav')).toBe('模型')
+    expect(b.locale.bind('settings.models')('nav')).toBe('Models')
     await fiber.dispose()
     expect(b.slots.entries('settings.section')).toHaveLength(0)
     expect(b.slots.entries('settings.onboarding')).toHaveLength(0)
     // The (ns, locale) seats are free again — the dictionary disposers ran.
-    expect(() => b.locale.register('settings.models', 'zh', {})).not.toThrow()
     expect(() => b.locale.register('settings.models', 'en', {})).not.toThrow()
   })
 })
@@ -463,15 +462,15 @@ describe('pushed invalidations', () => {
     declare(b.slots)
     await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
     const entry = b.slots.entries('settings.onboarding')
-      .find(candidate => candidate.options.id === 'deepseek-official')!
+      .find(candidate => candidate.options.id === 'ai-provider')!
     const injected = (
       entry.inject as unknown as
-      () => import('../src/client/DeepSeekOnboardingDialog.tsx').DeepSeekOnboardingInjected
+      () => import('../src/client/KomovaOnboardingDialog.tsx').KomovaOnboardingInjected
     )()
     injected.controller.store.update((state) => { state.status = 'ready' })
     const load = vi.spyOn(injected.controller, 'load').mockResolvedValue()
     b.remote.emit('credentials/reference-updated', ['DEEPSEEK_API_KEY'])
-    b.remote.emit('llm/models-updated', ['deepseek-account'])
+    b.remote.emit('llm/models-updated', ['komova-account'])
     b.remote.emit('auxiliary-model/changed', [])
     expect(load).toHaveBeenCalledTimes(3)
   })

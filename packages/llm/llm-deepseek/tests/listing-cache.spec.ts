@@ -1,6 +1,6 @@
 /** Credential-scoped listing cache: first-use waits, background refresh, retention, and disposal. */
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { timeoutOf } from '@deepseek-ai/dsh-timeout'
+import { timeoutOf } from '@komova/kmv-timeout'
 import { ModelListingCache } from '../src/listing-cache.ts'
 import type { ListingCacheDependencies, ListingCredential, ListingCredentialInput } from '../src/listing-cache.ts'
 import type { ListingSettings } from '../src/listing-config.ts'
@@ -24,7 +24,7 @@ const listing = (...ids: string[]): ModelListing => ({
   entries: ids.map(id => ({ id, requirement: { kind: 'none' }, capabilities: { usable: true, facts: { inputModalities: ['text'] } } })),
 })
 
-function harness(timeoutMs = 60_000, honorsAbort = true) {
+function komova(timeoutMs = 60_000, honorsAbort = true) {
   let clock = 0
   let token: string | undefined = 'token-a'
   const loads: Array<{
@@ -70,14 +70,14 @@ function harness(timeoutMs = 60_000, honorsAbort = true) {
 }
 
 it('reports an unauthenticated view without loading', async () => {
-  const { catalog, loads, credential } = harness()
+  const { catalog, loads, credential } = komova()
   credential(undefined)
   await expect(catalog.view()).resolves.toEqual({ authenticated: false, listing: undefined })
   expect(loads).toEqual([])
 })
 
 it('sends client and credential headers without changing the listing scope', async () => {
-  const { catalog, loads, flush, resolveCredential } = harness()
+  const { catalog, loads, flush, resolveCredential } = komova()
   const first = catalog.view()
   await flush()
   expect(loads[0]!.headers).toEqual({ 'x-client-platform': 'web', [TOKEN_HEADER]: 'token-a' })
@@ -93,7 +93,7 @@ it('sends client and credential headers without changing the listing scope', asy
 })
 
 it('accepts a plain credential-header map, including a header named headers', async () => {
-  const { catalog, loads, flush, resolveCredential } = harness()
+  const { catalog, loads, flush, resolveCredential } = komova()
   const headers = { [TOKEN_HEADER]: 'token-a', headers: 'custom-value' }
   resolveCredential.mockResolvedValueOnce(headers)
   const view = catalog.view()
@@ -104,7 +104,7 @@ it('accepts a plain credential-header map, including a header named headers', as
 })
 
 it('shares one first load between concurrent callers', async () => {
-  const { catalog, loads, info, flush } = harness()
+  const { catalog, loads, info, flush } = komova()
   const first = catalog.view()
   const second = catalog.view()
   await flush()
@@ -117,14 +117,14 @@ it('shares one first load between concurrent callers', async () => {
 })
 
 it('bounds the first wait by the request deadline and serves no listing after a failure', async () => {
-  const { catalog, loads, warn } = harness(5)
+  const { catalog, loads, warn } = komova(5)
   await expect(catalog.view()).resolves.toEqual({ authenticated: true, listing: undefined })
   expect(timeoutOf(loads[0]!.signal, LISTING_TIMEOUT)?.timeoutMs).toBe(5)
   expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('using the bundled catalog'))
 })
 
 it('abandons only the caller\'s wait when its signal aborts', async () => {
-  const { catalog, loads, flush } = harness()
+  const { catalog, loads, flush } = komova()
   const controller = new AbortController()
   const waiting = catalog.view(controller.signal)
   await flush()
@@ -137,12 +137,12 @@ it('abandons only the caller\'s wait when its signal aborts', async () => {
 })
 
 it('rejects a caller whose signal is already aborted', async () => {
-  const { catalog } = harness()
+  const { catalog } = komova()
   await expect(catalog.view(AbortSignal.abort(new Error('gone')))).rejects.toThrow('gone')
 })
 
 it('refreshes a stale listing in the background and keeps it through a failing streak', async () => {
-  const { catalog, loads, info, warn, flush, advance } = harness()
+  const { catalog, loads, info, warn, flush, advance } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(listing('a'))
@@ -176,7 +176,7 @@ it('refreshes a stale listing in the background and keeps it through a failing s
 })
 
 it('rescopes on another credential and discards the previous credential\'s result', async () => {
-  const { catalog, loads, flush, credential } = harness()
+  const { catalog, loads, flush, credential } = komova()
   const first = catalog.view()
   await flush()
   credential('token-b')
@@ -193,7 +193,7 @@ it('rescopes on another credential and discards the previous credential\'s resul
 })
 
 it('aborts in-flight work on dispose and loads nothing afterwards', async () => {
-  const { catalog, loads, warn, flush } = harness()
+  const { catalog, loads, warn, flush } = komova()
   const waiting = catalog.view()
   await flush()
   await catalog.dispose()
@@ -205,7 +205,7 @@ it('aborts in-flight work on dispose and loads nothing afterwards', async () => 
 })
 
 it('drops a successful result that settles after disposal', async () => {
-  const { catalog, loads, flush } = harness(60_000, false)
+  const { catalog, loads, flush } = komova(60_000, false)
   const waiting = catalog.view()
   await flush()
   const disposal = catalog.dispose()
@@ -216,7 +216,7 @@ it('drops a successful result that settles after disposal', async () => {
 })
 
 it('discards the listing on invalidation, so the next access waits for a fresh load', async () => {
-  const { catalog, loads, flush } = harness()
+  const { catalog, loads, flush } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(listing('a'))
@@ -233,7 +233,7 @@ it('discards the listing on invalidation, so the next access waits for a fresh l
 })
 
 it('aborts an in-flight load on invalidation and ignores its result', async () => {
-  const { catalog, loads, flush, warn } = harness(60_000, false)
+  const { catalog, loads, flush, warn } = komova(60_000, false)
   const waiting = catalog.view()
   await flush()
   catalog.invalidate()
@@ -251,7 +251,7 @@ const badgedListing = (text: string): ModelListing => ({
 
 it('automatically publishes replacement badges and their removal without another read', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, flush, advance } = harness()
+  const { catalog, loads, changed, flush, advance } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -271,7 +271,7 @@ it('automatically publishes replacement badges and their removal without another
 
 it.each(['failure', 'timeout'] as const)('retains badges after refresh %s and replaces them after recovery', async (failure) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, warn, flush, advance } = harness(50)
+  const { catalog, loads, changed, warn, flush, advance } = komova(50)
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -305,7 +305,7 @@ it.each(['failure', 'timeout'] as const)('retains badges after refresh %s and re
 
 it('does not notify or log for identical listings and stops its timer on disposal', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, info, flush, advance } = harness()
+  const { catalog, loads, changed, info, flush, advance } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -324,7 +324,7 @@ it('does not notify or log for identical listings and stops its timer on disposa
 
 it('awaits an admitted automatic load on disposal and suppresses its late publication', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, flush, advance } = harness(60_000, false)
+  const { catalog, loads, changed, flush, advance } = komova(60_000, false)
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -344,7 +344,7 @@ it('awaits an admitted automatic load on disposal and suppresses its late public
 
 it('keeps zero max age as access-only refresh without an automatic loop', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, flush, advance, settings } = harness()
+  const { catalog, loads, flush, advance, settings } = komova()
   settings.maxAgeMs = 0
   const first = catalog.view()
   await flush()
@@ -361,7 +361,7 @@ it('keeps zero max age as access-only refresh without an automatic loop', async 
 
 it('uses current configuration and stops following a disabled listing', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, flush, advance, settings, resolveSettings } = harness()
+  const { catalog, loads, changed, flush, advance, settings, resolveSettings } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -382,7 +382,7 @@ it('uses current configuration and stops following a disabled listing', async ()
 
 it('removes a signed-out listing and discovers a replacement credential automatically', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, flush, advance, credential } = harness()
+  const { catalog, loads, changed, flush, advance, credential } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -406,7 +406,7 @@ it('removes a signed-out listing and discovers a replacement credential automati
 
 it('retains badges on credential lookup failures, reports the streak once, and retries', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, warn, flush, advance, resolveCredential } = harness()
+  const { catalog, loads, changed, warn, flush, advance, resolveCredential } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(badgedListing('New'))
@@ -430,7 +430,7 @@ it('retains badges on credential lookup failures, reports the streak once, and r
 
 it.each(['resolve', 'reject'] as const)('awaits a pending automatic credential lookup on disposal (%s)', async (outcome) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const { catalog, loads, changed, warn, flush, advance, resolveCredential } = harness()
+  const { catalog, loads, changed, warn, flush, advance, resolveCredential } = komova()
   const first = catalog.view()
   await flush()
   loads[0]!.settle.resolve(listing('a'))
@@ -452,7 +452,7 @@ it.each(['resolve', 'reject'] as const)('awaits a pending automatic credential l
 })
 
 it('keeps the committed listing and reports a failed change observer', async () => {
-  const { catalog, loads, changed, warn, flush } = harness()
+  const { catalog, loads, changed, warn, flush } = komova()
   changed.mockImplementation(() => { throw new Error('observer failed') })
   const first = catalog.view()
   await flush()

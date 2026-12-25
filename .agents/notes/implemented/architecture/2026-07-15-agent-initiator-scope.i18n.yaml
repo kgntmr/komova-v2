@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-15-agent-initiator-scope.md
 /agent-note-initiating-agent-scope-over-asynclocalstorage:
-  en: b0a59e3a34c41826
-  zh: 7131428a14901d14
+  en: 573d05c04b7237c5
+  zh: 342a89520d025da2
 /agent-note-initiating-agent-scope-over-asynclocalstorage/problem:
-  en: a26991200892c735
-  zh: 04a7dfaca64e3f0c
+  en: 9598a90e7b4b75c5
+  zh: 6b13d33b0d28dbad
 /agent-note-initiating-agent-scope-over-asynclocalstorage/decision:
-  en: 6e1ed2545a1bfa1f
-  zh: 95a3065fed8acd6b
+  en: 09959f5cca1cf3f0
+  zh: cc87dc7943bd9d39
 /agent-note-initiating-agent-scope-over-asynclocalstorage/verification:
-  en: 312f5c4b843d515e
-  zh: a8993e3b84844fab
+  en: 76de1bf954b4ac49
+  zh: 07dca78df75df53d
 /agent-note-initiating-agent-scope-over-asynclocalstorage/alternatives-considered:
-  en: fd2ae1369fb3fbc6
-  zh: e2a3d7f9331fc8ac
+  en: b44d0eaf75522a6f
+  zh: 38f2655c85a455e1
 /agent-note-initiating-agent-scope-over-asynclocalstorage/consequences:
   en: 625c6afc49489e29
   zh: ed7e5c5e56c781fb

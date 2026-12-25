@@ -1,5 +1,5 @@
 /**
- * `node:util` for the worker: the members harness code actually imports. Node's
+ * `node:util` for the worker: the members Komova code actually imports. Node's
  * inspect output is only used in diagnostics, so a JSON-shaped rendering is
  * enough; `promisify` follows Node's error-first callback convention exactly
  * because zlib-style APIs are wrapped with it at module scope.
@@ -168,7 +168,7 @@ export const __esModule = true
 /**
  * The `node:util` declarations this module stands in for. Five members keep this
  * module's own types: `promisify`, `callbackify`, and `inspect` are the plain
- * conversions the harness calls, without Node's overload ladders and the
+ * conversions Komova calls, without Node's overload ladders and the
  * `custom`/`styles`/`defaultOptions` members hung off them; `types` publishes the
  * four predicates in use rather than Node's forty; and `TextDecoder` is the DOM
  * class, whose `decode` input union the Node declaration does not accept.

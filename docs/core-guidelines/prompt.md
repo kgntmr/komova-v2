@@ -16,9 +16,9 @@ Rules for model-visible text, such as [system prompt sections](../subsystems/sys
 ### Example, bad
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@komova/cordis'
+import type { ToolDefinition } from '@komova/kmv-tools'
+import type {} from '@komova/kmv-system-prompt'
 
 declare const lspTool: Omit<ToolDefinition, 'description'>
 
@@ -37,8 +37,8 @@ The section describes only the `lsp` tool. It needs its own name, order, and lif
 ### Example
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@komova/cordis'
+import type { ToolDefinition } from '@komova/kmv-tools'
 
 declare const lspTool: Omit<ToolDefinition, 'description'>
 
@@ -52,7 +52,7 @@ export function apply(ctx: Context): void {
 
 ### Exception
 
-Guidance about the relation between two or more tools belongs in a system prompt section, such as "read a file before you edit it" or "use `search` for ordinary navigation and `lsp` when textual matches are ambiguous". No single tool's description owns that guidance. Tools can also come from users, MCP servers, or third-party plugins, so a rule that involves them belongs in a section that a harness plugin registers, which is more trusted than those descriptions.
+Guidance about the relation between two or more tools belongs in a system prompt section, such as "read a file before you edit it" or "use `search` for ordinary navigation and `lsp` when textual matches are ambiguous". No single tool's description owns that guidance. Tools can also come from users, MCP servers, or third-party plugins, so a rule that involves them belongs in a section that a komova plugin registers, which is more trusted than those descriptions.
 
 A habit that applies across calls of one tool, such as checking the bash exit-code marker on every result, also stays in that tool's section.
 

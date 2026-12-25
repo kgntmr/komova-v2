@@ -5,12 +5,12 @@
  * `updatedAt` stamping and invalid-account pruning happen exactly once.
  * Not re-exported from the package entrypoint — consumers see only the
  * `Workspace` interface.
- * @module @deepseek-ai/dsh-workspace/src/entity
+ * @module @komova/kmv-workspace/src/entity
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type { KvTable } from '@deepseek-ai/dsh-storage-domain'
+import { KomovaError } from '@komova/kmv-error'
+import type { SessionHeader, SessionId } from '@komova/kmv-session'
+import type { KvTable } from '@komova/kmv-storage-domain'
 import type { StoredWorkspaceRecord, WorkspaceRecord } from './spec.ts'
 import type { EnvironmentId, Workspace, WorkspaceId } from './types.ts'
 
@@ -29,7 +29,7 @@ export class WorkspaceMoveInvalidError extends Error {
  * An attachSession request named a session that another workspace already accounts. Nothing was written.
  * Code `WORKSPACE_SESSION_OWNED`.
  */
-export class WorkspaceSessionOwnedError extends HarnessError {
+export class WorkspaceSessionOwnedError extends KomovaError {
   /**
    * @param sessionId - The session that stays where it is.
    * @param ownerId - The workspace that accounts it.

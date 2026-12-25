@@ -5,36 +5,36 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
-  en: b7174eab3476579d
-  zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
-  en: 31bb2df46519e8c4
-  zh: 81922979d1d60a86
-/dsh-cli-help/dsh:
-  en: e0695abcf7d8b521
-  zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
-  en: adad99c125d0ac51
-  zh: f11024971184f737
-/dsh-cli-help/dsh-acp:
-  en: 2268bd3e0a355896
-  zh: 6e6915012df5d734
-/dsh-cli-help/dsh-cua-mcp:
-  en: de9600e0fee62ad8
-  zh: 968425d97c41d6ae
-/dsh-cli-help/dsh-headless:
-  en: 878a1dd78017964d
-  zh: bb43d91b4beb9bda
-/dsh-cli-help/dsh-sdk:
-  en: 701f239c5157dedb
-  zh: ee11be2932b05ce4
-/dsh-cli-help/dsh-sdk-minimal:
-  en: ee007f3fc95d1813
-  zh: 4e42ef72c9df4c44
-/dsh-cli-help/dsh-sdk-preset:
-  en: 7a450daf089fb347
-  zh: 2006ee799307e13d
-/dsh-cli-help/dsh-web:
-  en: 5d073104e8954cc8
-  zh: 91cd28f7c6ac96ac
+/kmv-cli-help:
+  en: 3caf225dfa96fd4f
+  zh: 3dc4f6a6a47a36c9
+/kmv-cli-help/contents:
+  en: e177c72c180143de
+  zh: 0c4350d4144a702c
+/kmv-cli-help/kmv:
+  en: 4e227790ff163c04
+  zh: f950cbd53732a63a
+/kmv-cli-help/kmv-plugin:
+  en: a2fa6ed550429b42
+  zh: d0d70d1deb0281cc
+/kmv-cli-help/kmv-acp:
+  en: 511dcd1f286dd98d
+  zh: b31fefbb031df6a4
+/kmv-cli-help/kmv-cua-mcp:
+  en: 71ad7aec46a34eae
+  zh: b57f1f2d878e9edc
+/kmv-cli-help/kmv-headless:
+  en: dd7ab74e35560861
+  zh: 8e08ff34ddfdd91d
+/kmv-cli-help/kmv-sdk:
+  en: 7ad7284943aa9544
+  zh: d64ddf03aaa2ad8e
+/kmv-cli-help/kmv-sdk-minimal:
+  en: 88a4782a3094bb2a
+  zh: c2673a65a5767041
+/kmv-cli-help/kmv-sdk-preset:
+  en: da2f49e05e95870b
+  zh: 3e7c18ac312195d2
+/kmv-cli-help/kmv-web:
+  en: 4ab37de9d355ee68
+  zh: c0783f78f0db695f

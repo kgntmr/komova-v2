@@ -1,4 +1,4 @@
-/* The viewer's brand content: LiveShare, its owner, and the owner's DSH version inside the
+/* The viewer's brand content: LiveShare, its owner, and the owner's Komova version inside the
    sidebar's own brand row. Everything is 24px tall and ellipsized so a narrow or long-named
    share never widens the row or covers the Session header. */
 
@@ -10,7 +10,7 @@
   min-width: 0;
   max-width: 100%;
   height: 24px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   text-decoration: none;
 }
 
@@ -39,7 +39,7 @@
 .owner {
   max-width: 100%;
   overflow: hidden;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 10px;
   font-weight: 400;
   line-height: 12px;
@@ -51,8 +51,8 @@
   flex: none;
   padding: 0 4px;
   border-radius: 3px;
-  color: var(--dsw-alias-label-primary-inverted);
-  background: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary-inverted);
+  background: var(--kmw-alias-label-primary);
   font-family: var(--ds-font-family-code);
   font-size: 9px;
   font-weight: 500;

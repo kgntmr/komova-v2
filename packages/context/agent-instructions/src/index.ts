@@ -2,19 +2,19 @@
  * Loads initial instructions before the first request and queues changes after successful file operations.
  * Project instructions follow the execution host. Without a filesystem provider the plugin does nothing.
  * @see [What the agent gets](../README.md#what-the-agent-gets)
- * @module @deepseek-ai/dsh-agent-instructions
+ * @module @komova/kmv-agent-instructions
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@komova/kmv-working-directory'
+import type { Context } from '@komova/cordis'
 import * as nodePath from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ToolHostTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-exec-host-policy'
+import type { Agent, PreStepDecision } from '@komova/kmv-agent'
+import type { ExecHostRegistry, ExecHostRunner } from '@komova/kmv-exec-host'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { Session, UserMessage } from '@komova/kmv-session'
+import type { ToolHostTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@komova/kmv-tools'
+import type {} from '@komova/kmv-exec-host-policy'
 import { Config, resolveConfig, workspaceBaselineIdentity, type ResolvedConfig } from './config.ts'
 import { executionHostHomeFiles, loadBaselineInstructionSet, type ExecutionHostFiles } from './files.ts'
 import { trimmedInstructionDigest } from './digest.ts'
@@ -298,7 +298,7 @@ export function apply(ctx: Context, config: Config): void {
       const replacePreviousBaseline = baselinePresent && !keepVisibleBaseline
       const instructions = await loadBaselineInstructionSet({
         cwd,
-        dshHome: resolved.dshHome,
+        kmvHome: resolved.kmvHome,
         agentsHome: resolved.agentsHome,
         projectRootMarkers: resolved.projectRootMarkers,
         maxBytes: resolved.maxBytes,

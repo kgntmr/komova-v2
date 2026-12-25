@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 24px;
   max-width: 720px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 .title {
@@ -16,7 +16,7 @@
 .intro {
   margin: 0;
   font-size: 14px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   line-height: 22px;
 }
 
@@ -37,7 +37,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 500;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .cards {
@@ -51,26 +51,26 @@
 }
 
 .card {
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
-  border-radius: var(--dsw-radius-xl);
+  border: 0.5px solid var(--kmw-alias-settings-card-stroke);
+  border-radius: var(--kmw-radius-xl);
   display: flex;
   flex-direction: column;
-  background: var(--dsw-alias-settings-card-fill);
+  background: var(--kmw-alias-settings-card-fill);
   transition: border-color .16s, background .16s;
 }
 
 
 @media (hover: hover) {
   .card:hover:not(.cardActive) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 /* The default preset reads as selected exactly like the Appearance cubes:
    platform fill + the selected border. */
 .cardActive {
-  background: var(--dsw-alias-bg-module-platform);
-  border-color: var(--dsw-alias-border-selected);
+  background: var(--kmw-alias-bg-module-platform);
+  border-color: var(--kmw-alias-border-selected);
 }
 
 /* Mode selection is off, not the preset itself: mute only the selectable
@@ -78,12 +78,12 @@
 /* A broken preset reads as damaged before anything else: the card cannot be
    picked, so its border carries the warning the disabled body cannot. */
 .cardBroken {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--kmw-alias-state-error-primary);
 }
 
 @media (hover: hover) {
   .cardBroken:hover {
-    border-color: var(--dsw-alias-state-error-primary);
+    border-color: var(--kmw-alias-state-error-primary);
   }
 }
 
@@ -95,8 +95,8 @@
   line-height: 17px;
   white-space: nowrap;
   font-weight: 500;
-  background: var(--dsw-alias-state-error-primary);
-  color: var(--dsw-alias-bg-layer-3);
+  background: var(--kmw-alias-state-error-primary);
+  color: var(--kmw-alias-bg-layer-3);
 }
 
 /* The discovery-reported reason, verbatim: it names the rows and the fix.
@@ -112,9 +112,9 @@
   width: max-content;
   max-width: 100%;
   padding: 6px 8px;
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-label-primary);
-  color: var(--dsw-alias-bg-layer-3);
+  border-radius: var(--kmw-radius-sm);
+  background: var(--kmw-alias-label-primary);
+  color: var(--kmw-alias-bg-layer-3);
   font-size: 11px;
   font-weight: 400;
   line-height: 1.5;
@@ -144,7 +144,7 @@
 }
 
 .cardMain:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -188,7 +188,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px 16px 12px;
-  border-radius: var(--dsw-radius-xl) var(--dsw-radius-xl) 0 0;
+  border-radius: var(--kmw-radius-xl) var(--kmw-radius-xl) 0 0;
 }
 
 .cardMain:disabled {
@@ -196,7 +196,7 @@
 }
 
 .cardMain:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
@@ -238,7 +238,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.55;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -256,10 +256,10 @@
 .cardId {
   flex-shrink: 0;
   max-width: 35%;
-  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--kmw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
   line-height: 21px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -272,7 +272,7 @@
   justify-content: flex-end;
   gap: 2px;
   padding: 6px 10px;
-  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  border-top: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 .cardHelp {
@@ -287,16 +287,16 @@
   min-height: 28px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .helpButton:focus-visible {
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 @media (hover: hover) {
   .helpButton:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
@@ -306,10 +306,10 @@
   position: relative;
   appearance: none;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   padding: 6px;
   background: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -317,13 +317,13 @@
 
 @media (hover: hover) {
   .iconButton:hover {
-    background: var(--dsw-alias-bg-layer-1);
-    color: var(--dsw-alias-label-primary);
+    background: var(--kmw-alias-bg-layer-1);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .iconButton:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -1px;
 }
 
@@ -334,9 +334,9 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 3px 8px;
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-label-primary);
-  color: var(--dsw-alias-bg-layer-3);
+  border-radius: var(--kmw-radius-sm);
+  background: var(--kmw-alias-label-primary);
+  color: var(--kmw-alias-bg-layer-3);
   font-size: 11px;
   line-height: 17px;
   white-space: nowrap;
@@ -365,23 +365,23 @@
   padding: 12px;
   max-height: min(60vh, 560px);
   overflow: auto;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-layer-2);
-  color: var(--dsw-alias-label-secondary);
-  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-alias-bg-layer-2);
+  color: var(--kmw-alias-label-secondary);
+  font-family: var(--kmw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 12.5px;
   line-height: 1.5;
   white-space: pre;
   tab-size: 2;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
 }
 
 .error {
   margin: 0;
   font-size: 12px;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 /* The conversational authoring entry, after the card grid. Dashed like the
@@ -395,19 +395,19 @@
   justify-content: center;
   gap: 6px;
   height: 44px;
-  border: 1px dashed var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-lg);
+  border: 1px dashed var(--kmw-alias-border-l3);
+  border-radius: var(--kmw-radius-lg);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .creatorButton:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 

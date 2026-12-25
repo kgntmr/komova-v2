@@ -2,14 +2,14 @@
 /** Session rows dropped on a composer insert Session references through the Session's real draft editor. */
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { ComposerBlockRegistry } from '@deepseek-ai/dsh-client-ui-conversation/src/client/input/blocks.ts'
-import { SessionInputShell } from '@deepseek-ai/dsh-client-ui-conversation/src/client/input/facade.ts'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { en, zh } from '../src/client/locales.ts'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { ComposerBlockRegistry } from '@komova/kmv-client-ui-conversation/src/client/input/blocks.ts'
+import { SessionInputShell } from '@komova/kmv-client-ui-conversation/src/client/input/facade.ts'
+import { createDocumentPortal } from '@komova/kmv-client-ui-renderer/src/client/document-portal.tsx'
+import type { HostObservable } from '@komova/kmv-client-ui-slots/client'
+import type { SessionId } from '@komova/kmv-session/types'
+import { en } from '../src/client/locales.ts'
 import { registerSessionDrop, trackSessionDrops } from '../src/client/session-drop.ts'
 import {
   ComposerDrop, SessionDropZone,
@@ -22,7 +22,7 @@ const Portal = createDocumentPortal(document)
 const MAIN = 'main' as SessionId
 const ASIDE = 'aside' as SessionId
 const OTHER = 'other' as SessionId
-const OTHER_MENTION = '@[Research](dsh-session:Im90aGVyIg)'
+const OTHER_MENTION = '@[Research](kmv-session:Im90aGVyIg)'
 
 afterEach(() => { cleanup() })
 
@@ -33,7 +33,7 @@ function dispatchDrag(type: string, data: Record<string, string> = {}): void {
   document.body.dispatchEvent(event)
 }
 
-const dragOther = (): void => { dispatchDrag('dragstart', { 'application/x-dsh-session': OTHER }) }
+const dragOther = (): void => { dispatchDrag('dragstart', { 'application/x-kmv-session': OTHER }) }
 
 /** A composer card laid out at a viewport rectangle, showing its draft editor editable unless told otherwise. */
 function card(rect: { left: number; top: number; width: number; height: number }, editable = true): HTMLElement {
@@ -120,7 +120,7 @@ describe('Session drop tracking', () => {
     // A drag without Session data offers nothing; the main Session itself is offered to the other Session's composer.
     dispatchDrag('dragstart', { 'text/plain': OTHER })
     expect(drops.source.getSnapshot()).toBeUndefined()
-    dispatchDrag('dragstart', { 'application/x-dsh-session': MAIN })
+    dispatchDrag('dragstart', { 'application/x-kmv-session': MAIN })
     expect(drops.source.getSnapshot()).toEqual({
       sessionId: MAIN, targets: [{ sessionId: OTHER, left: 0, top: 200, width: 600, height: 100 }],
     })
@@ -219,7 +219,7 @@ describe('Session drop registration', () => {
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
     runtime.ctx.provide('locale', locale)
-    runtime.ctx.effect(() => locale.register('reference', { en, zh }))
+    runtime.ctx.effect(() => locale.register('reference', { en }))
     locale.setLocale('en')
     await runtime.declare({
       'conversation.input.overlay': { kind: 'list', scope: 'session' },
@@ -294,7 +294,7 @@ describe('Session drop registration', () => {
     offerMain(b)
     await b.runtime.sessions.add({ id: 'untitled', summary: { displayTitle: 'workspace' } })
     b.zone.reference(MAIN, 'untitled' as SessionId)
-    expect(b.shell.snapshot.occurrences).toMatchObject([{ label: 'untitled', ref: '@[untitled](dsh-session:InVudGl0bGVkIg)' }])
+    expect(b.shell.snapshot.occurrences).toMatchObject([{ label: 'untitled', ref: '@[untitled](kmv-session:InVudGl0bGVkIg)' }])
   })
 
   it('offers no target for a Session the list does not carry, a draft that cannot be edited, or one that is not shown', async () => {
@@ -302,7 +302,7 @@ describe('Session drop registration', () => {
     const element = offerMain(b)
     dragOther()
     expect(b.offered()).toBeDefined()
-    dispatchDrag('dragstart', { 'application/x-dsh-session': 'unlisted' })
+    dispatchDrag('dragstart', { 'application/x-kmv-session': 'unlisted' })
     expect(b.offered()).toBeUndefined()
     b.blocks.set(MAIN, { reason: 'unavailable' })
     dragOther()

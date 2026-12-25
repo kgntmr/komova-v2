@@ -1,13 +1,13 @@
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import SandboxPolicy, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import { type SessionId } from '@komova/kmv-session'
+import Sessions from '@komova/kmv-session-store'
+import SandboxPolicy, { setSandboxMode } from '@komova/kmv-sandbox-policy'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjections from '@komova/kmv-session-projection'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { PolicyProcesses } from '../src/policy-processes.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import { createLiveSession } from '@komova/kmv-agent-loop-testkit'
 
 async function setup() {
   const ctx = new Context()

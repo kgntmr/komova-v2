@@ -11,7 +11,7 @@ export const HISTORY_MS = 7 * 24 * 60 * MINUTE_MS
 /** Maximum active discussions in one Session. */
 export const MAX_ANNOTATIONS = 512
 /** Languages that Timeline can request from the model. */
-export const outputLanguages = ['en', 'zh-CN', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const
+export const outputLanguages = ['en'] as const
 /** Language options including the current app language and the agent's own choice. */
 export const languages = ['ui', 'chat', ...outputLanguages] as const
 /** A fixed output language, the app preference, or the language the agent chooses from the chat. */
@@ -25,41 +25,6 @@ export const languageText: Record<OutputLanguage, { label: string; noActivity: s
     noActivity: 'No activity.',
     priority: 'Timeline priority changed',
   },
-  'zh-CN': {
-    label: '简体中文',
-    noActivity: '无活动。',
-    priority: '时间线优先级已更改',
-  },
-  ja: {
-    label: '日本語',
-    noActivity: '活動はありません。',
-    priority: 'タスクの優先度が変更されました',
-  },
-  es: {
-    label: 'Español',
-    noActivity: 'Sin actividad.',
-    priority: 'Cambió la prioridad de las tareas',
-  },
-  fr: {
-    label: 'Français',
-    noActivity: 'Aucune activité.',
-    priority: 'La priorité des tâches a changé',
-  },
-  de: {
-    label: 'Deutsch',
-    noActivity: 'Keine Aktivität.',
-    priority: 'Aufgabenpriorität geändert',
-  },
-  ru: {
-    label: 'Русский',
-    noActivity: 'Нет активности.',
-    priority: 'Приоритет задач изменён',
-  },
-  pt: {
-    label: 'Português (Brasil)',
-    noActivity: 'Sem atividade.',
-    priority: 'A prioridade das tarefas mudou',
-  },
 }
 /** Supported counts of displayed decimal places. */
 export const progressPrecisions = [0, 1, 2, 3] as const
@@ -67,13 +32,12 @@ export const progressPrecisions = [0, 1, 2, 3] as const
 export type ProgressPrecision = (typeof progressPrecisions)[number]
 
 /**
- * Resolve Harness language tags; unsupported language packs use English output.
+ * Resolve Komova language tags; unsupported language packs use English output.
  * @param locale - the active app locale or its client service.
  * @returns a supported model language, falling back to English.
  */
 export function appLanguage(locale: string): OutputLanguage {
   const primary = locale.toLowerCase().split('-')[0]
-  if (primary === 'zh') return 'zh-CN'
   return outputLanguages.find(language => language === primary) ?? 'en'
 }
 

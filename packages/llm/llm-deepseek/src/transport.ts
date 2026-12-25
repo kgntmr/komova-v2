@@ -1,8 +1,8 @@
 /** Normalize HTTP and in-band Messages errors into provider-neutral failures. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { isContextWindowExceededError, isQuotaExceededError, LlmError, type ProviderRequestId, type ProviderTraceId } from '@deepseek-ai/dsh-llm'
-import type { BuiltinLlmFailureCode, LlmFailure } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@komova/kmv-brand'
+import { isContextWindowExceededError, isQuotaExceededError, LlmError, type ProviderRequestId, type ProviderTraceId } from '@komova/kmv-llm'
+import type { BuiltinLlmFailureCode, LlmFailure } from '@komova/kmv-llm'
 
 /** Read only provider error fields used by bounded Files recovery.
  * @param raw - decoded HTTP error response.

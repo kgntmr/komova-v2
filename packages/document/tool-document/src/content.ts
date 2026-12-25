@@ -1,12 +1,12 @@
 /**
  * Canonical Office tool results and their model-facing content.
- * @module @deepseek-ai/dsh-tool-document/content
+ * @module @komova/kmv-tool-document/content
  */
 
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { AttachmentId, ImageAttachmentRef, ImageMediaType } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { OfficeConversionFormat, OfficeRecalculationFormat, DocumentRenderer } from '@deepseek-ai/dsh-office-kit'
+import type { ContentBlock } from '@komova/kmv-llm'
+import type { AttachmentId, ImageAttachmentRef, ImageMediaType } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { OfficeConversionFormat, OfficeRecalculationFormat, DocumentRenderer } from '@komova/kmv-office-kit'
 
 /**
  * One rendered image and the document location it shows. The attachment fields are those of the stored reference;

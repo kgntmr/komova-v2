@@ -1,11 +1,11 @@
 /** Body of a `create_personalized_page` card: location choice, creation progress, undo and restore. */
 import { useCallback, useId, useState, useSyncExternalStore } from 'react'
 import { z } from 'zod'
-import { Button, IconChevronDownOutlineRegular, IconWarningTriangleOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ActionCardBodyProps } from '@deepseek-ai/dsh-client-ui-action-cards/client'
-import type { CreationSlot, PageData, PageDetails, PageVerb } from '@deepseek-ai/dsh-creation-recommendations/types'
+import { Button, IconChevronDownOutlineRegular, IconWarningTriangleOutlineRegular, Menu, Tooltip } from '@komova/kmv-client-ui-primitives/client'
+import type { PropsLocale } from '@komova/kmv-client-ui-slots/client'
+import type { SnapshotStore } from '@komova/kmv-client-store'
+import type { ActionCardBodyProps } from '@komova/kmv-client-ui-action-cards/client'
+import type { CreationSlot, PageData, PageDetails, PageVerb } from '@komova/kmv-creation-recommendations/types'
 import type { RecommendationKey } from './locales.ts'
 import css from './Card.module.css'
 

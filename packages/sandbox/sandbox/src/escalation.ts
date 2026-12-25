@@ -3,11 +3,11 @@
  * EscalationAsk} with the calling agent and tool identity so all families share the same ordering and
  * refusal messages.
  * @see [Denied calls and escalation](../README.md#denied-calls-and-escalation)
- * @module dsh-sandbox/escalation
+ * @module kmv-sandbox/escalation
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { KomovaError } from '@komova/kmv-error'
+import { assertNever } from '@komova/kmv-util-values'
 import { escalationDisplayReason } from './locales.ts'
 import type { SandboxMode } from './index.ts'
 
@@ -31,7 +31,7 @@ export const SANDBOX_ESCALATION_ERROR_CODES = [
 export type SandboxEscalationErrorCode = typeof SANDBOX_ESCALATION_ERROR_CODES[number]
 
 /** A `sandbox_permissions` request that did not produce a grant; nothing executed. */
-export class SandboxEscalationError extends HarnessError {
+export class SandboxEscalationError extends KomovaError {
   override readonly code: SandboxEscalationErrorCode
 
   /**

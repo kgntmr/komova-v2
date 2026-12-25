@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process'
 import { isAbsolute, join, normalize, win32 } from 'node:path'
 import { userInfo } from 'node:os'
 import { promisify } from 'node:util'
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
+import { scrubbedParentEnv } from '@komova/kmv-subprocess'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import type { DesktopMessages } from './locale.ts'
 import type { UpdateDialogOptions } from './update-dialog.ts'
@@ -58,7 +58,7 @@ function parseState(value: unknown, platform: NodeJS.Platform): CommandState {
   if (!object(value) || typeof value.fingerprint !== 'string' || !/^[a-f0-9]{64}$/u.test(value.fingerprint)
     || typeof value.managed !== 'boolean' || typeof value.available !== 'boolean') throw new Error('Invalid command-manager response.')
   const destination = platform === 'win32' && typeof value.directory === 'string'
-    ? join(value.directory, 'dsh.cmd') : value.destination
+    ? join(value.directory, 'kmv.cmd') : value.destination
   const launcher = platform === 'win32' ? destination : value.launcher
   if (typeof destination !== 'string' || !isAbsolute(destination) || typeof launcher !== 'string' || !isAbsolute(launcher)) {
     throw new Error('Invalid command-manager locations.')
@@ -118,11 +118,11 @@ export function presentCommandManagement(
 async function shellCommand(): Promise<{ activeCommand?: string; selectionUnknown?: boolean }> {
   const shell = userInfo().shell
   if (shell === null) return { selectionUnknown: true }
-  const script = "printf '\\0DSH_COMMAND\\0'; command -v dsh; printf '\\0'"
+  const script = "printf '\\0KMV_COMMAND\\0'; command -v kmv; printf '\\0'"
   const query = promisify(execFile)(shell, ['-ilc', script], { env: scrubbedParentEnv(), timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 65536 })
   query.child.stdin?.end()
   const { stdout } = await query
-  const value = stdout.split('\0DSH_COMMAND\0')[1]?.split('\0')[0]?.trim()
+  const value = stdout.split('\0KMV_COMMAND\0')[1]?.split('\0')[0]?.trim()
   if (value === undefined) return { selectionUnknown: true }
   if (value === '') return {}
   return isAbsolute(value) && !/[\r\n]/u.test(value) ? { activeCommand: value } : { selectionUnknown: true }

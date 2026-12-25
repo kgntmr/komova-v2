@@ -1,8 +1,8 @@
 /** Shared route selection through live Loader configuration. */
-import z from '@deepseek-ai/schemastery'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { LlmAdapter, LlmError, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import z from '@komova/schemastery'
+import { Context } from '@komova/cordis'
+import LlmRuntime, { LlmAdapter, LlmError, ReasoningEffortId } from '@komova/kmv-llm'
+import type { GenerateOptions, LlmModelInfo, StreamChunk } from '@komova/kmv-llm'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import AuxiliaryModel, { type AuxiliarySlot } from '../src/index.ts'
 import * as Slot from '../src/slot.ts'
@@ -48,22 +48,22 @@ describe('auxiliary model selection', () => {
   it('prefers advertised account Flash regardless of provider registration order', async () => {
     const { slot, register } = await fixture()
     const official = register('deepseek-official', ['deepseek-flash'])
-    register('deepseek-account', ['deepseek-flash'])
+    register('komova-account', ['deepseek-flash'])
     const listing = vi.spyOn(official, 'listModels')
-    expect((await slot.resolve(chat)).route).toMatchObject({ provider: 'deepseek-account', model: 'deepseek-flash' })
+    expect((await slot.resolve(chat)).route).toMatchObject({ provider: 'komova-account', model: 'deepseek-flash' })
     expect(listing).not.toHaveBeenCalled()
   })
 
   it('uses API-key Flash when the account has no advertised Flash alias', async () => {
     const { slot, register } = await fixture()
-    register('deepseek-account', ['deepseek-v4-flash', 'deepseek-v4-pro'])
+    register('komova-account', ['deepseek-v4-flash', 'deepseek-v4-pro'])
     register('deepseek-official', ['deepseek-flash'])
     expect((await slot.resolve(chat)).route).toMatchObject({ provider: 'deepseek-official', model: 'deepseek-flash' })
   })
 
   it('uses the supplied chat route when official catalogs contain no Flash alias', async () => {
     const { slot, register } = await fixture()
-    register('deepseek-account', [])
+    register('komova-account', [])
     register('deepseek-official', ['deepseek-v4-flash'])
     register(chat.provider, [chat.model])
     expect((await slot.resolve(chat)).route).toMatchObject({ provider: chat.provider, model: chat.model })
@@ -90,7 +90,7 @@ describe('auxiliary model selection', () => {
     await live.replace({})
     expect(read).not.toHaveBeenCalled()
     expect((await slot.resolve(read)).route).toEqual(chat)
-    register('deepseek-account', ['deepseek-flash'])
+    register('komova-account', ['deepseek-flash'])
     expect((await slot.resolve(read)).route.model).toBe('deepseek-flash')
     expect(read).toHaveBeenCalledOnce()
     await live.fiber.dispose()
@@ -106,7 +106,7 @@ describe('auxiliary model selection', () => {
     const second = slot.resolve(chat)
     caller.abort(new Error('stop one task'))
     await expect(first).rejects.toBe(caller.signal.reason)
-    expect((await second).route.provider).toBe('deepseek-account')
+    expect((await second).route.provider).toBe('komova-account')
     expect(listing).toHaveBeenCalledOnce()
     await slot.resolve(chat)
     expect(listing).toHaveBeenCalledTimes(2)
@@ -118,7 +118,7 @@ describe('auxiliary model selection', () => {
     onTestFinished(() => { first.resolve(true) })
     const lookup = vi.spyOn(ctx.llm, 'isModelInCatalog').mockReturnValueOnce(first.promise).mockResolvedValue(true)
     const pending = slot.resolve(chat)
-    register('deepseek-account', ['deepseek-flash'])
+    register('komova-account', ['deepseek-flash'])
     const second = slot.resolve(chat)
     expect(lookup).toHaveBeenCalledTimes(2)
     first.resolve(true)
@@ -127,7 +127,7 @@ describe('auxiliary model selection', () => {
 
   it('propagates discovery errors without trying the API-key or chat route', async () => {
     const { slot, register } = await fixture()
-    const account = register('deepseek-account', ['deepseek-flash'])
+    const account = register('komova-account', ['deepseek-flash'])
     const official = register('deepseek-official', ['deepseek-flash'])
     vi.spyOn(account, 'listModels').mockRejectedValue(new LlmError('catalog unavailable', 'SERVER'))
     const listing = vi.spyOn(official, 'listModels')
@@ -137,7 +137,7 @@ describe('auxiliary model selection', () => {
 
   it('keeps explicit routes unchanged and leaves unavailable-provider errors to request preparation', async () => {
     const { ctx, slot, register, live } = await fixture({ model: chat })
-    const account = register('deepseek-account', ['deepseek-flash'])
+    const account = register('komova-account', ['deepseek-flash'])
     register(chat.provider, [])
     const listing = vi.spyOn(account, 'listModels')
     expect((await slot.resolve()).route).toMatchObject({ provider: chat.provider, model: chat.model })
@@ -150,7 +150,7 @@ describe('auxiliary model selection', () => {
 
   it('keeps an in-flight selection stable and applies live changes to the next call', async () => {
     const { slot, register, live } = await fixture()
-    const account = register('deepseek-account', [])
+    const account = register('komova-account', [])
     register(chat.provider, [chat.model])
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<readonly LlmModelInfo[]>()
@@ -175,7 +175,7 @@ describe('auxiliary model selection', () => {
 
   it('honors cancellation before and during discovery', async () => {
     const { slot, register } = await fixture()
-    const account = register('deepseek-account', ['deepseek-flash'])
+    const account = register('komova-account', ['deepseek-flash'])
     const controller = new AbortController()
     controller.abort(new Error('cancelled'))
     const listing = vi.spyOn(account, 'listModels')
@@ -206,7 +206,7 @@ describe('auxiliary model selection', () => {
 
   it('ends cancellation promptly while retaining ownership of a pending catalog read', async () => {
     const { slot, register, live } = await fixture()
-    const account = register('deepseek-account', [])
+    const account = register('komova-account', [])
     const entered = Promise.withResolvers<undefined>(), release = Promise.withResolvers<readonly LlmModelInfo[]>()
     onTestFinished(() => { release.resolve([]) })
     vi.spyOn(account, 'listModels').mockImplementationOnce(() => { entered.resolve(undefined); return release.promise })
@@ -306,7 +306,7 @@ describe('auxiliary model selection', () => {
       { provider: chat.provider, model: 'absent' }, chat,
     ] })
     register(chat.provider, [chat.model])
-    register('deepseek-account', ['deepseek-flash'])
+    register('komova-account', ['deepseek-flash'])
     expect((await slot.resolve()).route).toEqual(chat)
   })
 
@@ -467,7 +467,7 @@ describe('auxiliary model selection', () => {
   it('follows the primary model on each call without inheriting other request controls', async () => {
     const { ctx, slot, register } = await fixture()
     await row(ctx, 'summary', { model: 'primary' })
-    const advertised = register('deepseek-account', ['deepseek-flash'])
+    const advertised = register('komova-account', ['deepseek-flash'])
     const discover = vi.spyOn(advertised, 'listModels')
     expect((await slot.resolve(chat)).route).toEqual(chat)
     const next = { provider: 'local', model: 'fast' }

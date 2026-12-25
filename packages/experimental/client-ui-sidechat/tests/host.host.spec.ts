@@ -7,17 +7,17 @@
  * `origin === 'side'`, withdraws on an ordinary fork, and retires when the
  * plugin unloads.
  */
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, SessionStartSource } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import SessionStore, { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { checkpointRowsOf, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context, type Fiber } from '@komova/cordis'
+import AgentRegistry from '@komova/kmv-agent'
+import type { Agent, SessionStartSource } from '@komova/kmv-agent'
+import { brandString } from '@komova/kmv-brand'
+import { RemoteError, remoteErrorOf } from '@komova/kmv-typert-protocol'
+import SessionStore, { pluginRecordOf } from '@komova/kmv-session-store'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@komova/kmv-session'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import { checkpointRowsOf, createLiveSession } from '@komova/kmv-agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import SidechatController from '../src/index.ts'
 import { FORKED_RECORD, sideConversationsProjection } from '../src/projection.ts'
@@ -33,7 +33,7 @@ const SIDECHAT_RETIREMENT_TEXT =
 
 const sid = (id: string): SessionId => brandString<SessionId>(id)
 
-interface Harness {
+interface Komova {
   ctx: Context
   sidechatFiber: Fiber
   /** Sessions the Session Controller double resumes by id; a missing id is the controller's not-found failure. */
@@ -42,7 +42,7 @@ interface Harness {
   warnings: string[]
 }
 
-async function harness(): Promise<Harness> {
+async function komova(): Promise<Komova> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
@@ -101,7 +101,7 @@ const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resol
 
 describe('side conversation Host half', () => {
   it('keeps an unused side conversation unlisted until its first post-fork usage event, records once, and excludes ordinary forks', async () => {
-    const { ctx, resolved } = await harness()
+    const { ctx, resolved } = await komova()
     const main = await createLiveSession(ctx, { id: sid('main'), meta: { cwd: '/proj' } })
     main.append('turn/start', { turn: 1 })
     main.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -149,7 +149,7 @@ describe('side conversation Host half', () => {
   })
 
   it('resumes a cold source on first side usage, serializes concurrent siblings, and logs a source that cannot be resumed', async () => {
-    const { ctx, resumable, resolved, warnings } = await harness()
+    const { ctx, resumable, resolved, warnings } = await komova()
     const cold = sid('cold-main')
     resumable.set(cold, async () => ctx.sessions.get(cold) ?? await createLiveSession(ctx, { id: cold, meta: { cwd: '/proj' } }))
     const side = await started(ctx, 'cold-side', { origin: 'side', parentSession: cold })
@@ -162,7 +162,7 @@ describe('side conversation Host half', () => {
     const prelisted = sid('cold-prelisted')
     resumable.set(prelisted, async () => {
       const existing = ctx.sessions.get(prelisted) ?? await createLiveSession(ctx, { id: prelisted, meta: { cwd: '/proj' } })
-      const { appendPluginRecord } = await import('@deepseek-ai/dsh-session-store')
+      const { appendPluginRecord } = await import('@komova/kmv-session-store')
       appendPluginRecord(existing, FORKED_RECORD, { sourceId: prelisted, childId: sid('prelisted-side'), childCreatedAt: 1 })
       return existing
     })
@@ -183,9 +183,9 @@ describe('side conversation Host half', () => {
   })
 
   it('skips a record naming another source, one an earlier build wrote differently, and a repeated child', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const main = await createLiveSession(ctx, { id: sid('odd-main'), meta: { cwd: '/proj' } })
-    const { appendPluginRecord } = await import('@deepseek-ai/dsh-session-store')
+    const { appendPluginRecord } = await import('@komova/kmv-session-store')
     appendPluginRecord(main, FORKED_RECORD, { sourceId: main.id, childId: sid('twice'), childCreatedAt: 1 })
     appendPluginRecord(main, FORKED_RECORD, { sourceId: main.id, childId: sid('twice'), childCreatedAt: 1 })
     appendPluginRecord(main, FORKED_RECORD, { sourceId: sid('elsewhere'), childId: sid('foreign'), childCreatedAt: 1 })
@@ -194,7 +194,7 @@ describe('side conversation Host half', () => {
   })
 
   it('restores a checkpoint to the state a full fold reaches, and rejects one from another build', async () => {
-    const { ctx } = await harness()
+    const { ctx } = await komova()
     const main = await createLiveSession(ctx, { id: sid('checkpoint-main'), meta: { cwd: '/proj' } })
     const checkpointSide = await started(ctx, 'checkpoint-side', { origin: 'side', parentSession: main.id })
     checkpointSide.append('turn/start', { turn: 1 })
@@ -209,7 +209,7 @@ describe('side conversation Host half', () => {
   })
 
   it('emits sidechat:policy on side conversations, withdraws it on ordinary forks, and retires it on plugin disposal', async () => {
-    const { ctx, sidechatFiber } = await harness()
+    const { ctx, sidechatFiber } = await komova()
     const updatesOf = async (session?: Session) => (await ctx.systemPrompt.assemble(
       session === undefined ? {} : { session },
     )).systemUpdates(false).map(entry => entry.message)

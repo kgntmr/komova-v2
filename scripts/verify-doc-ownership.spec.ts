@@ -20,14 +20,14 @@ function writeFiles(rootDir: string, files: Readonly<Record<string, string>>): v
 }
 
 function makeValidRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-doc-ownership-'))
+  const dir = mkdtempSync(join(tmpdir(), 'kmv-doc-ownership-'))
   onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
   writeFiles(dir, {
     'AGENTS.md': [
       '# AGENTS.md',
       '',
       '```',
-      'packages/    @deepseek-ai/dsh-<pkg> workspaces (packages/README.md)',
+      'packages/    @komova/kmv-<pkg> workspaces (packages/README.md)',
       'docs/        Documentation',
       '```',
       '',
@@ -49,15 +49,15 @@ function makeValidRepo(): string {
       '- [Cross-group](../util/brand/README.md)',
       '',
     ].join('\n'),
-    'packages/core/agent/package.json': '{"name":"@deepseek-ai/dsh-agent"}\n',
-    'packages/core/session/package.json': '{"name":"@deepseek-ai/dsh-session"}\n',
+    'packages/core/agent/package.json': '{"name":"@komova/kmv-agent"}\n',
+    'packages/core/session/package.json': '{"name":"@komova/kmv-session"}\n',
     'packages/util/README.md': [
       '# packages/util',
       '',
       '- [`brand/`](./brand/README.md)',
       '',
     ].join('\n'),
-    'packages/util/brand/package.json': '{"name":"@deepseek-ai/dsh-brand"}\n',
+    'packages/util/brand/package.json': '{"name":"@komova/kmv-brand"}\n',
     'docs/subsystems/README.md': [
       '# Subsystems',
       '',
@@ -255,7 +255,7 @@ describe('auditDocOwnership', () => {
   })
 
   it('guards against an empty corpus', () => {
-    const empty = mkdtempSync(join(tmpdir(), 'dsh-doc-ownership-empty-'))
+    const empty = mkdtempSync(join(tmpdir(), 'kmv-doc-ownership-empty-'))
     onTestFinished(() => { rmSync(empty, { recursive: true, force: true }) })
     const audit = auditDocOwnership(empty)
     expect(audit.violations).toEqual(expect.arrayContaining([

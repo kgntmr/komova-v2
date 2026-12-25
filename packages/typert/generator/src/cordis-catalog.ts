@@ -2,7 +2,7 @@
  * Cordis catalog-specific projection over the compiler-independent Typert
  * model. This module owns Cordis validation and text projection mechanics;
  * callers supply repository-specific type classifications and inherited data.
- * @module @deepseek-ai/dsh-typert-generator
+ * @module @komova/kmv-typert-generator
  */
 
 import { WorkspaceAnalyzer, WorkspaceCaches } from './analyzer.ts'
@@ -57,7 +57,7 @@ function reportTypeLinkViolations(gate: string, violations: string[]): void {
   )
 }
 
-/** One harness event, extracted from an `interface Events` block. */
+/** One komova event, extracted from an `interface Events` block. */
 export interface EventEntry {
   /** Scoped name, e.g. `agent/request`. */
   name: string
@@ -97,7 +97,7 @@ export interface ServiceMethodEntry {
   jsDoc: string
 }
 
-/** One harness service, extracted from an `interface Context` block. */
+/** One komova service, extracted from an `interface Context` block. */
 export interface ServiceEntry {
   /** The `ctx.<key>` name, e.g. `llm`. */
   key: string
@@ -131,9 +131,9 @@ export interface CordisCatalogPolicy {
   readonly foundationTypeNames: ReadonlySet<string>
   /** Repository types deliberately documented outside the linked data catalog. */
   readonly typeLinkExemptions: Readonly<Record<string, string>>
-  /** Framework Services included in the model-facing runtime catalog but not the harness documentation partition. */
+  /** Framework Services included in the model-facing runtime catalog but not Komova documentation partition. */
   readonly runtimeServices?: readonly ServiceEntry[]
-  /** Harness Services omitted from the model-facing runtime catalog because dynamic Plugins must not call them. */
+  /** Komova Services omitted from the model-facing runtime catalog because dynamic Plugins must not call them. */
   readonly runtimeServiceExclusions?: ReadonlySet<string>
   /** Manually curated framework events inherited by every plugin. */
   readonly inheritedEvents: readonly InheritedEntry[]
@@ -776,12 +776,12 @@ function renderRuntimeApi(
     ' * `pnpm run verify-cordis-api` in doc-sync).',
     ' *',
     ' * The machine-readable cordis API catalog `cordis_inspect` serves to the',
-    ' * model: harness services (summary + structured public method contracts),',
-    ' * harness events (mode + structured listener contracts), and the inherited `ctx` API. Produced by',
+    ' * model: komova services (summary + structured public method contracts),',
+    ' * komova events (mode + structured listener contracts), and the inherited `ctx` API. Produced by',
     ' * the same AST walk as docs/cordis-catalog, so this data and the rendered',
     ' * docs cannot diverge.',
     ' *',
-    ' * @module @deepseek-ai/dsh-cordis-host-runner/api-catalog',
+    ' * @module @komova/kmv-cordis-host-runner/api-catalog',
     ' */',
     '',
     '/* jscpd:ignore-start */',
@@ -807,7 +807,7 @@ function renderRuntimeApi(
     '  throws?: readonly string[]',
     '}',
     '',
-    '/** One harness `ctx.<key>` service and its public methods. */',
+    '/** One komova `ctx.<key>` service and its public methods. */',
     'export interface ServiceApiEntry {',
     '  /** The `ctx.<key>` name, e.g. `tools`. */',
     '  key: string',
@@ -819,7 +819,7 @@ function renderRuntimeApi(
     '  methods: readonly ServiceApiMethod[]',
     '}',
     '',
-    '/** One harness event: its dispatch mode, exact signature, and listener contract. */',
+    '/** One komova event: its dispatch mode, exact signature, and listener contract. */',
     'export interface EventApiEntry {',
     '  /** The scoped event name, e.g. `agent/status`. */',
     '  name: string',
@@ -851,7 +851,7 @@ function renderRuntimeApi(
     '  declaration: string',
     '}',
     '',
-    '/** Every harness `ctx.<key>` service, sorted by key. */',
+    '/** Every komova `ctx.<key>` service, sorted by key. */',
     'export const SERVICE_API: readonly ServiceApiEntry[] = [',
   ]
   for (const service of services) {
@@ -880,7 +880,7 @@ function renderRuntimeApi(
   lines.push(
     ']',
     '',
-    '/** Every harness event, sorted by name. */',
+    '/** Every komova event, sorted by name. */',
     'export const EVENT_API: readonly EventApiEntry[] = [',
   )
   for (const event of [...events].sort((left, right) => left.name.localeCompare(right.name))) {
@@ -1056,7 +1056,7 @@ function sourceLink(source: string): string {
   return `[\`${file}\`](../../${file})`
 }
 
-/** Render one harness event entry onto its owning page, nested under its scope heading. */
+/** Render one Komova event entry onto its owning page, nested under its scope heading. */
 function renderEvent(e: EventEntry, onPage: string, linkedTypePages: Readonly<Record<string, string>>): string[] {
   const out = [...anchorFor(`${e.name} — ${e.mode}`), `#### \`${e.name}\` — ${e.mode}`, '']
   if (e.doc) out.push(e.doc, '')
@@ -1067,7 +1067,7 @@ function renderEvent(e: EventEntry, onPage: string, linkedTypePages: Readonly<Re
   return out
 }
 
-/** Render one harness service entry onto its owning page. */
+/** Render one Komova service entry onto its owning page. */
 function renderService(s: ServiceEntry, onPage: string, linkedTypePages: Readonly<Record<string, string>>): string[] {
   const kind = s.abstract ? ' (abstract seam)' : ''
   const access = `ctx.${s.key.replaceAll(':', '.')}`
@@ -1142,7 +1142,7 @@ export function renderInheritedPage(policy: CordisCatalogPolicy): string {
     ...BANNER,
     '# Inherited Cordis API',
     '',
-    'The framework `ctx` members and events every plugin sees beyond the harness tier — pinned vendor source ([vendoring policy](../../vendor/README.md)), summarized tersely so the harness pages stay focused on repository-owned vocabulary. Detailed Context, Fiber, Registry, and Service APIs are generated in [context.md](context.md), [fiber.md](fiber.md), [registry.md](registry.md), and [service.md](service.md); the event-dispatch methods in [events.md](events.md).',
+    'The framework `ctx` members and events every plugin sees beyond Komova tier — pinned vendor source ([vendoring policy](../../vendor/README.md)), summarized tersely so Komova pages stay focused on repository-owned vocabulary. Detailed Context, Fiber, Registry, and Service APIs are generated in [context.md](context.md), [fiber.md](fiber.md), [registry.md](registry.md), and [service.md](service.md); the event-dispatch methods in [events.md](events.md).',
     '',
     GATE_NOTICE,
     '',

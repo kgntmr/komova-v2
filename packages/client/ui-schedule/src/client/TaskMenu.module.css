@@ -15,18 +15,18 @@
   flex-direction: column;
   gap: 0;
   border: 0;
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-specific-menu);
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+  border-radius: var(--kmw-radius-lg);
+  background: var(--kmw-specific-menu);
+  backdrop-filter: var(--kmw-menu-backdrop-filter);
+  --kmw-elevation-stroke-color: var(--kmw-alias-border-l1);
+  box-shadow: var(--kmw-elevation-prominent);
   /* Elevated surface: the scrollbar thumb takes the l2 elevation tokens. The
      declaration sits on the card rather than on `.scrollable .viewport`
      because the elevation is a property of this surface, and the custom
      properties inherit down to whichever descendant actually scrolls (see
      ui-theme styles/scrollbar.css for the rebinding contract). */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+  --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -39,7 +39,7 @@
 .portal {
   position: fixed;
   position-area: none;
-  position-try-fallbacks: --dsh-schedule-task-above, --dsh-schedule-task-end, --dsh-schedule-task-above-end, --dsh-schedule-task-window, --dsh-schedule-task-viewport;
+  position-try-fallbacks: --kmv-schedule-task-above, --kmv-schedule-task-end, --kmv-schedule-task-above-end, --kmv-schedule-task-window, --kmv-schedule-task-viewport;
   top: max(12px, calc(anchor(bottom) + 4px));
   bottom: 12px;
   left: max(12px, anchor(left));
@@ -61,12 +61,12 @@
   left: 12px;
   right: max(12px, anchor(right));
   justify-self: end;
-  position-try-fallbacks: --dsh-schedule-task-above, --dsh-schedule-task-start, --dsh-schedule-task-above-start, --dsh-schedule-task-window, --dsh-schedule-task-viewport;
+  position-try-fallbacks: --kmv-schedule-task-above, --kmv-schedule-task-start, --kmv-schedule-task-above-start, --kmv-schedule-task-window, --kmv-schedule-task-viewport;
 }
 
 /* Tall lists scroll inside the window's layout bounds. */
 .scrollable {
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - max(12px, var(--kmv-frame-overlay-top, 12px)));
 }
 
 .viewport {
@@ -85,7 +85,7 @@
 .header {
   flex: none;
   padding: 5px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l2);
 }
 
 .itemWrap {
@@ -101,18 +101,18 @@
   min-height: 34px;
   padding: 6px 8px;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--kmw-radius-md);
   background: transparent;
   cursor: pointer;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   text-align: left;
 }
 
 @media (hover: hover) {
   .item:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -120,7 +120,7 @@
    same fill the pointer gets: the fill is the row's focus indication, and the
    browser's default ring would double it. */
 .item:focus-visible:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
   outline: none;
 }
 
@@ -136,7 +136,7 @@
   height: 14px;
   align-items: center;
   justify-content: center;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .itemIcon svg,
@@ -155,7 +155,7 @@
 
 .check {
   flex: none;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
 }
 
 /* Selected cell keeps the plain fill (marker is the trailing check); the
@@ -166,21 +166,21 @@
 
 /* Destructive row: error text/icon, danger hover fill. */
 .danger {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 .danger .itemIcon {
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }
 
 @media (hover: hover) {
   .danger:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-danger);
+    background: var(--kmw-alias-interactive-bg-hover-danger);
   }
 }
 
 .danger:focus-visible:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover-danger);
+  background: var(--kmw-alias-interactive-bg-hover-danger);
   outline: none;
 }
 
@@ -189,7 +189,7 @@
   padding: 6px 8px;
   font-size: 11px;
   line-height: 15px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* Separator cell (figma 122:9481): py 4 / px 2 around the hairline. l2, not
@@ -197,7 +197,7 @@
 .separator {
   height: 0.5px;
   margin: 3px 2px;
-  background: var(--dsw-alias-border-l2);
+  background: var(--kmw-alias-border-l2);
 }
 
 /* Two data separators in a row draw one line. */
@@ -206,20 +206,20 @@
 }
 
 /* Every candidate reserves the same window insets, including flipped placements. */
-@position-try --dsh-schedule-task-above {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-schedule-task-above {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: max(12px, calc(anchor(top) + 4px));
   align-self: end;
 }
 
-@position-try --dsh-schedule-task-end {
+@position-try --kmv-schedule-task-end {
   left: 12px;
   right: max(12px, anchor(right));
   justify-self: end;
 }
 
-@position-try --dsh-schedule-task-above-end {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-schedule-task-above-end {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: max(12px, calc(anchor(top) + 4px));
   left: 12px;
   right: max(12px, anchor(right));
@@ -227,14 +227,14 @@
   justify-self: end;
 }
 
-@position-try --dsh-schedule-task-start {
+@position-try --kmv-schedule-task-start {
   left: max(12px, anchor(left));
   right: 12px;
   justify-self: start;
 }
 
-@position-try --dsh-schedule-task-above-start {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-schedule-task-above-start {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: max(12px, calc(anchor(top) + 4px));
   left: max(12px, anchor(left));
   right: 12px;
@@ -242,16 +242,16 @@
   justify-self: start;
 }
 
-@position-try --dsh-schedule-task-window {
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+@position-try --kmv-schedule-task-window {
+  top: max(12px, var(--kmv-frame-overlay-top, 12px));
   bottom: 12px;
   margin: 0;
   align-self: safe end;
 }
 
-@position-try --dsh-schedule-task-viewport {
+@position-try --kmv-schedule-task-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: max(12px, var(--kmv-frame-overlay-top, 12px)) 12px 12px;
   margin: 0;
   align-self: safe end;
   justify-self: safe end;

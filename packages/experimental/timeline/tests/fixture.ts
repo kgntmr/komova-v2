@@ -1,21 +1,21 @@
-// Real AgentLoop fixture adapted from kermanx/dsh-progress-check (MIT).
+// Real AgentLoop fixture adapted from kermanx/kmv-progress-check (MIT).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@komova/cordis'
+import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@komova/kmv-llm'
+import type { LlmModelReasoningInfo } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import { SessionId } from '@komova/kmv-session'
+import { pluginRecordOf } from '@komova/kmv-session-store'
+import type { SessionEvent } from '@komova/kmv-session'
+import { defineTool } from '@komova/kmv-tools'
 import {
   mountAgentLoopTestDependencies,
-  mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type {} from '@deepseek-ai/dsh-session-persistence'
+  mountAgentLoopTestKomova,
+} from '@komova/kmv-agent-loop-testkit'
+import * as Jsonl from '@komova/kmv-session-persistence-jsonl'
+import type {} from '@komova/kmv-session-persistence'
 import * as Timeline from '../src/index.ts'
 
 export const textOutput = {
@@ -127,7 +127,7 @@ export async function setup(
   adapter = new Adapter(),
   restore?: { root: string; sessionId: SessionId },
 ) {
-  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'dsh-timeline-test-')))
+  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'kmv-timeline-test-')))
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(Jsonl, { root, compression: 'none' })
@@ -144,7 +144,7 @@ export async function setup(
   // Scheduler tests deliberately use the minimum interval; production defaults are tested separately.
   const rollupFactors = config.intervalMs === 86400000 ? [] : [5, 12, 24]
   const plugin = await ctx.plugin(Timeline, { intervalMs: 60000, rollupFactors, ...config })
-  const harness = await mountAgentLoopTestHarness(ctx)
+  const komova = await mountAgentLoopTestKomova(ctx)
   let lifecycle
   try {
     lifecycle =
@@ -224,7 +224,7 @@ export async function setup(
     start,
     close,
     reports,
-    harness,
+    komova,
     waitRecords,
     disposeAgent: () => lifecycle.dispose(),
   }

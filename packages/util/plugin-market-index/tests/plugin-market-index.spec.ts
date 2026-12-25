@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MarketIndexError, marketInstallTarget, parseMarketIndex } from '../src/index.ts'
 
-const INDEX_URL = 'https://market.example/dsh/index.json'
+const INDEX_URL = 'https://market.example/kmv/index.json'
 const COMMIT = '3f9c2e1d8a4b6c0e7f1a2b3c4d5e6f708192a3b4'
 
 function npmVersion(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -9,16 +9,16 @@ function npmVersion(overrides: Record<string, unknown> = {}): Record<string, unk
 }
 
 function entry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  return { name: '@scope/dsh-foo', versions: [npmVersion()], ...overrides }
+  return { name: '@scope/kmv-foo', versions: [npmVersion()], ...overrides }
 }
 
 function document(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     format: 1,
-    title: { en: 'Example Market', zh: '示例市场' },
+    title: { en: 'Example Market' },
     metadata: {
       categories: { productivity: { title: 'Productivity' } },
-      labels: { official: { title: { en: 'Official', zh: '官方' } }, ui: { title: 'UI' } },
+      labels: { official: { title: { en: 'Official' } }, ui: { title: 'UI' } },
       sortKeys: { downloads: { title: 'Downloads', order: 'desc' } },
     },
     plugins: [entry()],
@@ -55,18 +55,18 @@ describe('parseMarketIndex', () => {
           description: 'Does foo',
           icon: 'icons/foo.svg',
           author: 'Jane Doe',
-          homepage: 'https://github.com/jane/dsh-foo#readme',
-          repository: { url: 'https://github.com/jane/dsh-plugins', directory: 'packages/foo', type: 'git' },
+          homepage: 'https://github.com/jane/kmv-foo#readme',
+          repository: { url: 'https://github.com/jane/kmv-plugins', directory: 'packages/foo', type: 'git' },
           metadata: { category: 'productivity', keywords: ['review'], labels: ['official', 'ui'], sortKeys: { downloads: 12 }, extra: 1 },
           unknown: 'ignored',
           versions: [
             npmVersion({ version: '1.2.3-rc.1', publishTimestamp: 1 }),
-            npmVersion({ source: { type: 'npm', registry: 'https://registry.example/', note: 'x' }, engines: { dsh: '>=0.2.0', node: '>=22' } }),
+            npmVersion({ source: { type: 'npm', registry: 'https://registry.example/', note: 'x' }, engines: { kmv: '>=0.2.0', node: '>=22' } }),
             npmVersion({ version: '1.10.0', publishTimestamp: 2, engines: {} }),
           ],
         }),
         {
-          name: 'dsh-bar',
+          name: 'kmv-bar',
           icon: 'data:image/png;base64,iVBORw==',
           versions: [{
             version: '1.0.0-rc.1+build.5', publishTimestamp: 0,
@@ -77,31 +77,31 @@ describe('parseMarketIndex', () => {
     }), INDEX_URL)
     expect(index).toEqual({
       format: 1,
-      title: { en: 'Example Market', zh: '示例市场' },
+      title: { en: 'Example Market' },
       description: 'Community bundles',
       metadata: {
         categories: { productivity: { title: 'Productivity' } },
-        labels: { official: { title: { en: 'Official', zh: '官方' } }, ui: { title: 'UI' } },
+        labels: { official: { title: { en: 'Official' } }, ui: { title: 'UI' } },
         sortKeys: { downloads: { title: 'Downloads', order: 'desc' } },
       },
       plugins: [
         {
-          name: '@scope/dsh-foo',
+          name: '@scope/kmv-foo',
           title: { en: 'Foo', 'zh-cn': '甲' },
           description: 'Does foo',
-          icon: 'https://market.example/dsh/icons/foo.svg',
+          icon: 'https://market.example/kmv/icons/foo.svg',
           author: 'Jane Doe',
-          homepage: 'https://github.com/jane/dsh-foo#readme',
-          repository: { url: 'https://github.com/jane/dsh-plugins', directory: 'packages/foo' },
+          homepage: 'https://github.com/jane/kmv-foo#readme',
+          repository: { url: 'https://github.com/jane/kmv-plugins', directory: 'packages/foo' },
           metadata: { category: 'productivity', keywords: ['review'], labels: ['official', 'ui'], sortKeys: { downloads: 12 } },
           versions: [
             { version: '1.10.0', publishTimestamp: 2, source: { type: 'npm' }, engines: {} },
-            { version: '1.2.3', publishTimestamp: 1790476800, source: { type: 'npm', registry: 'https://registry.example/' }, engines: { dsh: '>=0.2.0' } },
+            { version: '1.2.3', publishTimestamp: 1790476800, source: { type: 'npm', registry: 'https://registry.example/' }, engines: { kmv: '>=0.2.0' } },
             { version: '1.2.3-rc.1', publishTimestamp: 1, source: { type: 'npm' }, engines: {} },
           ],
         },
         {
-          name: 'dsh-bar',
+          name: 'kmv-bar',
           icon: 'data:image/png;base64,iVBORw==',
           metadata: { keywords: [], labels: [], sortKeys: {} },
           versions: [{
@@ -121,7 +121,7 @@ describe('parseMarketIndex', () => {
       metadata: {
         future: [],
         categories: { productivity: { title: 'Productivity', future: null } },
-        labels: { official: { title: { en: 'Official', zh: '官方' }, future: false }, ui: { title: 'UI' } },
+        labels: { official: { title: { en: 'Official' }, future: false }, ui: { title: 'UI' } },
         sortKeys: { downloads: { title: 'Downloads', order: 'desc', future: {} } },
       },
       plugins: [entry({ versions: [npmVersion({ future: [], source: { type: 'npm', future: false } })] })],
@@ -145,7 +145,7 @@ describe('parseMarketIndex', () => {
   })
 
   it('preserves free-form keywords without declarations, including order, duplicates, and empty strings', () => {
-    for (const keywords of [[], ['market-specific', ' npm ', '中文', '', 'market-specific']]) {
+    for (const keywords of [[], ['market-specific', ' npm ', 'English', '', 'market-specific']]) {
       const index = parseMarketIndex({ format: 1, title: 'Keywords', plugins: [entry({ metadata: { keywords } })] }, INDEX_URL)
       expect(index.plugins[0]?.metadata.keywords).toEqual(keywords)
     }
@@ -216,7 +216,7 @@ describe('parseMarketIndex', () => {
     expect(entryRejection({ versions: [] })).toBe('$.plugins[0].versions must be a non-empty array')
     expect(entryRejection({ versions: npmVersion() })).toBe('$.plugins[0].versions must be a non-empty array')
     expect(entryRejection({ versions: [npmVersion(), npmVersion({ publishTimestamp: 5 })] })).toBe('$.plugins[0].versions[1].version duplicates 1.2.3')
-    expect(rejection(document({ plugins: [entry(), entry()] })).message).toBe('$.plugins[1].name duplicates @scope/dsh-foo')
+    expect(rejection(document({ plugins: [entry(), entry()] })).message).toBe('$.plugins[1].name duplicates @scope/kmv-foo')
   })
 
   it('rejects version identity, time, and engine violations', () => {
@@ -227,10 +227,10 @@ describe('parseMarketIndex', () => {
       expect(versionRejection({ publishTimestamp })).toBe('$.plugins[0].versions[0].publishTimestamp must be an integer number of Unix seconds in [0, 10^11)')
     }
     expect(versionRejection({ engines: '>=1' })).toBe('$.plugins[0].versions[0].engines must be an object')
-    expect(versionRejection({ engines: { dsh: '' } })).toBe('$.plugins[0].versions[0].engines.dsh must be a string with a non-whitespace character')
-    expect(versionRejection({ engines: { dsh: 1 } })).toBe('$.plugins[0].versions[0].engines.dsh must be a string with a non-whitespace character')
-    expect(versionRejection({ engines: { dsh: 'workspace:*' } })).toBe('$.plugins[0].versions[0].engines.dsh must not be a workspace: range')
-    expect(versionRejection({ engines: { dsh: 'broken' } })).toBe('$.plugins[0].versions[0].engines.dsh must be a SemVer range')
+    expect(versionRejection({ engines: { kmv: '' } })).toBe('$.plugins[0].versions[0].engines.kmv must be a string with a non-whitespace character')
+    expect(versionRejection({ engines: { kmv: 1 } })).toBe('$.plugins[0].versions[0].engines.kmv must be a string with a non-whitespace character')
+    expect(versionRejection({ engines: { kmv: 'workspace:*' } })).toBe('$.plugins[0].versions[0].engines.kmv must not be a workspace: range')
+    expect(versionRejection({ engines: { kmv: 'broken' } })).toBe('$.plugins[0].versions[0].engines.kmv must be a SemVer range')
   })
 
   it('rejects malformed sources', () => {
@@ -298,9 +298,9 @@ describe('parseMarketIndex', () => {
 
 describe('marketInstallTarget', () => {
   it('pins npm versions to their exact version and registry', () => {
-    expect(marketInstallTarget('dsh-foo', { version: '1.2.3', source: { type: 'npm' } })).toEqual({ spec: 'dsh-foo@1.2.3' })
-    expect(marketInstallTarget('@s/dsh-foo', { version: '1.2.3', source: { type: 'npm', registry: 'https://r.example/' } }))
-      .toEqual({ spec: '@s/dsh-foo@1.2.3', registry: 'https://r.example/' })
+    expect(marketInstallTarget('kmv-foo', { version: '1.2.3', source: { type: 'npm' } })).toEqual({ spec: 'kmv-foo@1.2.3' })
+    expect(marketInstallTarget('@s/kmv-foo', { version: '1.2.3', source: { type: 'npm', registry: 'https://r.example/' } }))
+      .toEqual({ spec: '@s/kmv-foo@1.2.3', registry: 'https://r.example/' })
   })
 
   it('pins Git versions to their commit and package directory', () => {

@@ -63,7 +63,7 @@
       "path": "../../interaction/permission-presets"
     },
     {
-      "path": "../../account/deepseek-auth"
+      "path": "../../account/komova-auth"
     },
     {
       "path": "../../util/time"

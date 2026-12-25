@@ -2,8 +2,8 @@
 
 import { createHmac } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
+import type { CredentialProvider } from '@komova/kmv-credentials'
+import type { PeerId } from '@komova/kmv-typert-protocol'
 import { BrowserAuth, browserDeviceIdentity } from '../src/browser-auth.ts'
 import type { BrowserLoginLedger, BrowserLoginAdmission } from '../src/browser-auth.ts'
 import type { ConnectionIndexRequest, ConnectionIndexResponse } from '../src/types.ts'
@@ -126,7 +126,7 @@ describe('API credentials', () => {
     expect(res.state).toEqual({
       status: 401,
       headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' },
-      body: 'dsh web authentication required; reopen the URL printed by dsh web.\n',
+      body: 'kmv web authentication required; reopen the URL printed by kmv web.\n',
     })
     expect(publish).not.toHaveBeenCalled()
   })
@@ -546,17 +546,17 @@ describe('BrowserAuth', () => {
 
   it('keeps HTTPS port 443 distinct from HTTP port 80 with one signing secret', async () => {
     const auth = await createAuth(new RecordCredentials())
-    const plain = exchange(auth, 'harness.example')
-    const tls = exchange(auth, 'harness.example', true)
-    expect(auth.authenticateBrowser(request('/', 'harness.example', { cookie: plain.cookie }), true)).toBeUndefined()
-    expect(auth.authenticateBrowser(request('/', 'harness.example', { cookie: tls.cookie }), true)).toBeDefined()
-    expect(auth.authenticateBrowser(request('/', 'harness.example:443', { cookie: tls.cookie }), true)).toBeDefined()
-    expect(auth.authenticateBrowser(request('/', 'harness.example', { cookie: tls.cookie }), false)).toBeUndefined()
+    const plain = exchange(auth, 'komova.example')
+    const tls = exchange(auth, 'komova.example', true)
+    expect(auth.authenticateBrowser(request('/', 'komova.example', { cookie: plain.cookie }), true)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', 'komova.example', { cookie: tls.cookie }), true)).toBeDefined()
+    expect(auth.authenticateBrowser(request('/', 'komova.example:443', { cookie: tls.cookie }), true)).toBeDefined()
+    expect(auth.authenticateBrowser(request('/', 'komova.example', { cookie: tls.cookie }), false)).toBeUndefined()
   })
 
   it('rejects HTTP cookie replay after enabling TLS on the same authority', async () => {
     const store = new RecordCredentials()
-    const authority = 'harness.example:3080'
+    const authority = 'komova.example:3080'
     const plain = exchange(await createAuth(store), authority)
     const restarted = await createAuth(store)
     const denied = response()
@@ -574,9 +574,9 @@ describe('BrowserAuth', () => {
 
   it('preserves the caller authority and mount while adding only this process token', async () => {
     const auth = await createAuth(new RecordCredentials())
-    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/dsh/'))
+    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/kmv/'))
     expect(mounted.origin).toBe('https://gateway.example')
-    expect(mounted.pathname).toBe('/tools/dsh/')
+    expect(mounted.pathname).toBe('/tools/kmv/')
     expect([...mounted.searchParams.keys()]).toEqual(['token'])
 
     const loopback = new URL(auth.authenticatedUrl('http://127.0.0.1:3080/'))
@@ -618,7 +618,7 @@ describe('BrowserAuth', () => {
       })
       expect(denied.state.body).toBe(candidate.method === 'HEAD'
         ? undefined
-        : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+        : 'kmv web authentication required; reopen the URL printed by kmv web.\n')
     }
   })
 
@@ -676,7 +676,7 @@ describe('BrowserAuth', () => {
 
     // Request order is unrelated to issue order; the three earliest sign-ins go.
     const crowded = exchange(auth, '127.0.0.1:3080', false, [
-      'theme=dark', ...[...others].reverse(), previous, 'dsh-auth-fixture=signed', 'flag',
+      'theme=dark', ...[...others].reverse(), previous, 'kmv-auth-fixture=signed', 'flag',
     ].join('; '))
     expect(setCookies(crowded.state)).toEqual([
       expect.stringMatching(new RegExp(`^${cookieNameOf(previous)}=v1\\..*; Max-Age=2592000; Path=/; `, 'u')),
@@ -691,7 +691,7 @@ describe('BrowserAuth', () => {
   it('orders other ports by the issue time their cookies claim, unreadable values first', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-20T00:00:00.000Z'))
-    // Another Harness home signs with a secret this process cannot verify.
+    // Another Komova home signs with a secret this process cannot verify.
     const elsewhere = signedInPorts(await createAuth(new RecordCredentials()), 41_000, 16)
     const auth = await createAuth(new RecordCredentials())
     const claim = (payload: unknown): string => `v1.${Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')}.unverified`

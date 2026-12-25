@@ -1,27 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildSessionHeader, type SessionId, SessionLogOffset, type SessionEvent } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage, type ToolCallId, LlmAdapter } from '@komova/kmv-llm'
+import type { GenerateOptions, StreamChunk } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { buildSessionHeader, type SessionId, SessionLogOffset, type SessionEvent } from '@komova/kmv-session'
+import type { Session as SessionInterface } from '@komova/kmv-session'
+import { Session } from '@komova/kmv-session-store'
+import AgentRegistry, { agentEvents, type Agent } from '@komova/kmv-agent'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentLoop from '@komova/kmv-agent-loop'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import {
   checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies, restoreCheckpoint,
   unsupportedInbox, unsupportedModel,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as timeContext from '@deepseek-ai/dsh-time-context'
-import type { Config } from '@deepseek-ai/dsh-time-context'
+} from '@komova/kmv-agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
+import * as timeContext from '@komova/kmv-time-context'
+import type { Config } from '@komova/kmv-time-context'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'compaction-basic': { kind: 'compaction-basic' } & ContextFormed
     'time-context-test': { kind: 'time-context-test' } & ContextFormed
@@ -182,7 +182,7 @@ class ScriptedAdapter extends LlmAdapter {
   }
 }
 
-async function loopHarness(adapter: ScriptedAdapter, config: Config = {}): Promise<Context> {
+async function loopKomova(adapter: ScriptedAdapter, config: Config = {}): Promise<Context> {
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(AgentLoop, {})
@@ -613,7 +613,7 @@ describe('real agent-loop request history', () => {
     ['cancels'],
   ] as const)('does not commit a preparation reading when a downstream pre-step listener %s', async (mode) => {
     const adapter = new ScriptedAdapter([textResponse('unused')])
-    const ctx = await loopHarness(adapter)
+    const ctx = await loopKomova(adapter)
     ctx.on('agent/pre-step', ({ agent: subject }, next) => {
       if (mode === 'throws') throw new Error('later pre-step failure')
       subject.cancel({ kind: 'user' })
@@ -632,7 +632,7 @@ describe('real agent-loop request history', () => {
 
   it('persists one ordered context per request, accumulates readings, and leaves system headers unchanged', async () => {
     const adapter = new ScriptedAdapter([toolCallResponse(), textResponse('done')])
-    const ctx = await loopHarness(adapter, { refreshIntervalMs: 0 })
+    const ctx = await loopKomova(adapter, { refreshIntervalMs: 0 })
     ctx.tools.register(defineContentToolFixture({
       name: 'tick',
       description: 'advance fake time',

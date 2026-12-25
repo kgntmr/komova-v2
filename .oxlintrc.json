@@ -15,7 +15,7 @@
     "**/lib/**",
     "**/node_modules/**",
     "**/.sessions/**",
-    ".claude/**", // Harness-local state belongs to other checkouts, not this checkout's sources.
+    ".claude/**", // Komova-local state belongs to other checkouts, not this checkout's sources.
     "**/.doc-typecheck-*/**",
     "**/.node-next-types-*/**",
     "**/.oxlint-contract-*/**", // Scratch files created by the executable lint-contract tests.
@@ -64,7 +64,7 @@
           {
             "object": "crypto",
             "property": "randomUUID",
-            "message": "browsers withhold crypto.randomUUID outside secure contexts (plain-HTTP LAN pages); mint through @deepseek-ai/dsh-util-crypto instead"
+            "message": "browsers withhold crypto.randomUUID outside secure contexts (plain-HTTP LAN pages); mint through @komova/kmv-util-crypto instead"
           }
         ],
         "typescript/await-thenable": "error",

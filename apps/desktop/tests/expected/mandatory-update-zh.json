@@ -1,10 +1,10 @@
 {
-  "title": "存在进行中的会话",
-  "detail": "更新将中断进行中的会话并重启应用，是否继续？",
+  "title": "Sessions in progress",
+  "detail": "Update将interruptedIn progress的Session and RestartApplication，是否Continue？",
   "status": "",
-  "version": "新版本：1.0.1-nightly.1",
+  "version": "Update：1.0.1-nightly.1",
   "buttons": [
-    "中断会话并更新",
-    "稍后更新"
+    "interruptedSession and Update",
+    "Update later"
   ]
 }

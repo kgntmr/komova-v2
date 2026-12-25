@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 DEV_BUNDLE_SUFFIX = ".dev"
-DEV_DISPLAY_NAME = "DSH Computer Use Dev"
+DEV_DISPLAY_NAME = "Komova Computer Use Dev"
 
 
 def bundle_digest(application):
@@ -56,7 +56,7 @@ def select(output, temporary, key, name):
     receipt = Path(temporary) / "current.json"
     receipt.write_text(json.dumps({"bundle": key}) + "\n")
     os.replace(receipt, output / "current.json")
-    return output / key / name / "Contents/MacOS/dsh-cua-native"
+    return output / key / name / "Contents/MacOS/kmv-cua-native"
 
 
 def publish(binary, output, identity, plist, companion, variant="release", keychain=None):
@@ -67,12 +67,12 @@ def publish(binary, output, identity, plist, companion, variant="release", keych
     """
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".prepare-", dir=output) as temporary:
-        name = f"{DEV_DISPLAY_NAME}.app" if variant == "dev" else "DSH Computer Use.app"
+        name = f"{DEV_DISPLAY_NAME}.app" if variant == "dev" else "Komova Computer Use.app"
         staged = Path(temporary) / name
-        executable = staged / "Contents/MacOS/dsh-cua-native"
+        executable = staged / "Contents/MacOS/kmv-cua-native"
         executable.parent.mkdir(parents=True)
         shutil.copy2(binary, executable)
-        bundled_companion = staged / "Contents/Helpers/dsh-app-cast-helper"
+        bundled_companion = staged / "Contents/Helpers/kmv-app-cast-helper"
         bundled_companion.parent.mkdir()
         shutil.copy2(companion, bundled_companion)
         (staged / "Contents/Info.plist").write_bytes(application_info(plist, variant))
@@ -80,7 +80,7 @@ def publish(binary, output, identity, plist, companion, variant="release", keych
         resources = staged / "Contents/Resources"
         resources.mkdir()
         shutil.copy2(companion.with_suffix(".LICENSE"), resources / "LICENSE.frame-forwarding")
-        for filename in ["DSHComputerUse.icns", "LICENSE.computer-use-icon", "LICENSE.cua-driver"]:
+        for filename in ["KMVComputerUse.icns", "LICENSE.computer-use-icon", "LICENSE.cua-driver"]:
             shutil.copy2(plist.with_name(filename), resources / filename)
         index = None
         # Names can resolve to a renewed certificate; only fingerprints identify a stable signing key.
@@ -137,12 +137,12 @@ def main():
     output = args.output_directory or root / "bin" / f"darwin-{architecture}"
     subprocess.run(["/usr/bin/xcrun", "swift", "build", "--package-path", str(root),
                     "--scratch-path", str(scratch), "--configuration", "release",
-                    "--product", "dsh-cua-native", "--arch", args.arch], check=True)
+                    "--product", "kmv-cua-native", "--arch", args.arch], check=True)
     companion_output = scratch / "app-cast"
     subprocess.run(["node", str(root.parents[1] / "app-cast/native/build.mjs"), "--arch", architecture,
                     "--output-directory", str(companion_output.resolve())], check=True)
-    executable = publish(scratch / "release/dsh-cua-native", output, args.identity, root / "Info.plist",
-                         companion_output / "dsh-app-cast-helper", args.variant, args.keychain)
+    executable = publish(scratch / "release/kmv-cua-native", output, args.identity, root / "Info.plist",
+                         companion_output / "kmv-app-cast-helper", args.variant, args.keychain)
     print(executable)
 
 

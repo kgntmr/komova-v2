@@ -5,28 +5,28 @@ import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { WindowsNativeRuntime } from '../src/native-runtime.ts'
 import { watchWindowActivity } from '../src/recent-activity.ts'
-import { StateResult } from '@deepseek-ai/dsh-cua/protocol'
+import { StateResult } from '@komova/kmv-cua/protocol'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CuaOperation } from '@deepseek-ai/dsh-cua/api'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import { NativeError, NativeClient, type NativeChannel } from '@deepseek-ai/dsh-cua/native-client'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubprocessLocal from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@komova/cordis'
+import Include from '@komova/cordis-plugin-include'
+import Loader from '@komova/cordis-plugin-loader'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import type { CuaOperation } from '@komova/kmv-cua/api'
+import UserQuestions from '@komova/kmv-user-questions'
+import ComputerUseRegistry from '@komova/kmv-computer-use'
+import { NativeError, NativeClient, type NativeChannel } from '@komova/kmv-cua/native-client'
+import type { ToolCallId } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import SubprocessLocal from '@komova/kmv-subprocess-local'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as WindowsProvider from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const native = vi.hoisted(() => ({ connect: vi.fn<WindowsNativeRuntime['connect']>(), request: vi.fn<NativeClient['request']>(),
   cleanup: vi.fn<NativeClient['requestCleanup']>(), clients: [] as { disposed: boolean }[],
 }))
-vi.mock('@deepseek-ai/dsh-cua/native-client', async original => ({
-  ...await original<typeof import('@deepseek-ai/dsh-cua/native-client')>(),
+vi.mock('@komova/kmv-cua/native-client', async original => ({
+  ...await original<typeof import('@komova/kmv-cua/native-client')>(),
   NativeClient: class {
     private channel: NativeChannel
     constructor(...args: ConstructorParameters<typeof NativeClient>) {
@@ -62,7 +62,7 @@ async function setup(allow: boolean, history: number | 'off' = 30_000, simulateU
   native.request.mockReset().mockResolvedValue([])
   native.cleanup.mockReset().mockResolvedValue({})
   native.clients.length = 0
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-cua-windows-loader-'))
+  const directory = await mkdtemp(join(tmpdir(), 'kmv-cua-windows-loader-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }) }
@@ -72,7 +72,7 @@ async function setup(allow: boolean, history: number | 'off' = 30_000, simulateU
   const simulation = simulateUserInput ? '    simulateUserInput: true\n' : ''
   await writeFile(configPath, profile + simulation + `    recentActivityWindowMs: ${history}\n` + (allow ? '' : '    blockSystemInput: true\n'))
   await mountAgentLoopTestDependencies(ctx)
-  await mountAgentLoopTestHarness(ctx)
+  await mountAgentLoopTestKomova(ctx)
   await ctx.plugin(ComputerUseRegistry)
   await ctx.plugin(SubprocessLocal)
   ctx.baseUrl = `${pathToFileURL(directory).href}/`
@@ -101,7 +101,7 @@ it.each([false, true])('shows and dispatches explicit Windows system input only 
   const { ctx, agent, call } = await setup(allow)
   expect(ctx.tools.get('cua', agent)).toBeDefined()
   const prompt = await ctx.systemPrompt.assemble({ scope: agent })
-  const promptText = prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text
+  const promptText = prompt.sections.find(section => section.name === 'computer-use:kmv-cua')?.text
   if (promptText === undefined) throw new Error('Windows CUA prompt section is missing')
   expect(promptText).toContain('Windows:')
   expect(promptText.includes('You can request system input.')).toBe(allow)

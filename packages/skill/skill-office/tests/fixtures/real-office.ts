@@ -1,15 +1,15 @@
 /** Shared model configuration and context assertions for real Office workflows. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@komova/cordis'
 import { expect } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageBlock } from '@deepseek-ai/dsh-llm'
-import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@komova/kmv-brand'
+import type { ImageBlock } from '@komova/kmv-llm'
+import { type SessionId, type SessionEvent } from '@komova/kmv-session'
+import { createUnpublishedSession } from '@komova/kmv-agent-loop-testkit'
 
 /** @returns Model provider patches for the configured development or official API. */
 export function officeModelPatches() {
   const model = process.env.MODEL_NAME ?? 'deepseek-flash'
-  const completions = process.env.DSH_OFFICE_TEST_API === 'openai-completions'
+  const completions = process.env.KMV_OFFICE_TEST_API === 'openai-completions'
   return [
     ...completions ? [
       { id: 'llm-deepseek', disabled: true },
@@ -28,8 +28,8 @@ export function officeModelPatches() {
 /** @returns Patches mounting the Office kit and tools, which the headless profile does not compose. */
 export function officeToolPatches() {
   return [{ insert: [
-    { id: 'office-kit', name: '@deepseek-ai/dsh-office-kit' },
-    { id: 'tool-document', name: '@deepseek-ai/dsh-tool-document' },
+    { id: 'office-kit', name: '@komova/kmv-office-kit' },
+    { id: 'tool-document', name: '@komova/kmv-tool-document' },
   ] }]
 }
 

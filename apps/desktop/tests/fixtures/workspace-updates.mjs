@@ -13,7 +13,7 @@ import { fixture } from './workspace-update-adapters.mjs'
 import { DesktopUpdateHttpExecutor } from '../../lib/types/updates/electron-updater/http-executor.js'
 import { desktopUpdateReadyConfirmation, resolveDesktopLocale } from '../../lib/types/locale.js'
 
-const root = process.env.DSH_WORKSPACE_UPDATE_ROOT
+const root = process.env.KMV_WORKSPACE_UPDATE_ROOT
 assert.ok(root)
 const interactive = process.argv.includes('--interactive')
 const application = join(root, 'app')
@@ -29,8 +29,8 @@ const hooks = registerHooks({ resolve(specifier, context, next) {
 } })
 const server = await createUpdateServer()
 server.select('healthy', '0.1.6-nightly.1')
-process.env.DSH_DESKTOP_APP_ID = 'com.deepseek.qualification'
-process.env.DSH_DESKTOP_MANDATORY_UPDATE_CONFIG = JSON.stringify({ origin: new URL(server.url).origin,
+process.env.KMV_DESKTOP_APP_ID = 'com.komova.qualification'
+process.env.KMV_DESKTOP_MANDATORY_UPDATE_CONFIG = JSON.stringify({ origin: new URL(server.url).origin,
   allowedPageOrigins: ['https://downloads.example.com'], intervalMs: 600_000, timeoutMs: 5000, maxBackoffMs: 600_000, jitter: 0 })
 const config = join(root, 'app-update.yml')
 await writeFile(config, 'updaterCacheDirName: private-workspace-cache\n')
@@ -99,10 +99,10 @@ async function documentReady(window, expression) {
   })`))
 }
 async function windowAt(url) {
-  if (process.platform === 'win32' && url === 'dsh-app://shell/mandatory-update.html') {
-    return mandatoryFrameDriver(await windowAt('dsh-app://app/'))
+  if (process.platform === 'win32' && url === 'kmv-app://shell/mandatory-update.html') {
+    return mandatoryFrameDriver(await windowAt('kmv-app://app/'))
   }
-  if (process.platform !== 'win32' && url === 'dsh-app://shell/mandatory-update.html') {
+  if (process.platform !== 'win32' && url === 'kmv-app://shell/mandatory-update.html') {
     let contents
     await waitFor(() => { contents = webContents.getAllWebContents().find(candidate => candidate.getURL() === url); return contents !== undefined }, 'mandatory view document')
     return { webContents: contents, isDestroyed: () => contents.isDestroyed() }
@@ -124,7 +124,7 @@ async function windowAt(url) {
 }
 async function control(action) {
   const { url } = JSON.parse(await readFile(join(root, 'host-control.json'), 'utf8'))
-  const response = await fetch(`${url}/${action}`, { method: 'POST', headers: { 'x-qualification-token': process.env.DSH_WORKSPACE_UPDATE_TOKEN } })
+  const response = await fetch(`${url}/${action}`, { method: 'POST', headers: { 'x-qualification-token': process.env.KMV_WORKSPACE_UPDATE_TOKEN } })
   assert.equal(response.status, 200, response.status === 200 ? undefined : await response.text())
   return response.json()
 }
@@ -173,7 +173,7 @@ async function dialogWith(message) {
   let found
   await waitFor(async () => {
     for (const contents of webContents.getAllWebContents()) {
-      if (contents.getURL() !== 'dsh-app://shell/update-dialog.html') continue
+      if (contents.getURL() !== 'kmv-app://shell/update-dialog.html') continue
       let window = dialogDrivers.get(contents)
       if (!window) {
         const owner = BrowserWindow.fromWebContents(contents)
@@ -197,13 +197,13 @@ async function qualify() {
     console.log('workspace qualification: compiled main module loaded')
     await fixture.ready.promise
     console.log('workspace qualification: Host process ready')
-    mainWindow = await windowAt('dsh-app://app/')
-    await documentReady(mainWindow, `document.querySelector('[class*="frame"]') && window.dshDesktop?.updates`)
+    mainWindow = await windowAt('kmv-app://app/')
+    await documentReady(mainWindow, `document.querySelector('[class*="frame"]') && window.kmvDesktop?.updates`)
     await waitFor(() => mainWindow.isVisible() || BrowserWindow.getAllWindows().some(window =>
       window.isVisible() && window.webContents.getURL().endsWith('/welcome.html')), 'workspace or welcome')
     if (!mainWindow.isVisible()) {
       const welcome = BrowserWindow.getAllWindows().find(window => window.webContents.getURL().endsWith('/welcome.html'))
-      await welcome.webContents.executeJavaScript('void window.dshWelcome.skip()')
+      await welcome.webContents.executeJavaScript('void window.kmvWelcome.skip()')
       await waitFor(() => mainWindow.isVisible(), 'visible workspace')
     }
     await waitFor(async () => !await fixture.host.updateTasks('inspect'), 'workspace startup API requests to settle')
@@ -272,10 +272,10 @@ async function qualify() {
     await clickText(downloadError, messages.updateAcknowledge)
     await documentReady(mainWindow, `document.querySelector('button[data-error="true"]')`)
     await screenshot(mainWindow, 'retry.png')
-    await press(mainWindow, `document.querySelector('button[aria-label="收起侧边栏"]')`)
-    await documentReady(mainWindow, `document.querySelector('button[aria-label="打开侧边栏"] [role="img"][data-error="true"]')`)
+    await press(mainWindow, `document.querySelector('button[aria-label="Collapse sidebar"]')`)
+    await documentReady(mainWindow, `document.querySelector('button[aria-label="Open sidebar"] [role="img"][data-error="true"]')`)
     await screenshot(mainWindow, 'collapsed-error.png')
-    await press(mainWindow, `document.querySelector('button[aria-label="打开侧边栏"]')`)
+    await press(mainWindow, `document.querySelector('button[aria-label="Open sidebar"]')`)
     await documentReady(mainWindow, `document.querySelector('button[data-error="true"]')`)
     cases.push('download-integrity-error-and-persistent-retry')
 
@@ -283,7 +283,7 @@ async function qualify() {
     await press(mainWindow, `document.querySelector('button[data-error="true"]')`)
     await server.arrived()
     await documentReady(mainWindow, `document.querySelector('button[aria-disabled="true"]')`)
-    assert.equal(webContents.getAllWebContents().some(contents => contents.getURL() === 'dsh-app://shell/update-dialog.html'), false)
+    assert.equal(webContents.getAllWebContents().some(contents => contents.getURL() === 'kmv-app://shell/update-dialog.html'), false)
     await screenshot(mainWindow, 'downloading.png')
     server.release()
     const confirmation = desktopUpdateReadyConfirmation(messages, '0.1.6-nightly.1', process.platform)
@@ -308,7 +308,7 @@ async function qualify() {
     server.policy('force')
     checkMenu.click()
     console.log('workspace qualification: mandatory check dispatched')
-    const mandatory = await windowAt('dsh-app://shell/mandatory-update.html')
+    const mandatory = await windowAt('kmv-app://shell/mandatory-update.html')
     console.log('workspace qualification: mandatory window loaded')
     await documentReady(mandatory, `document.getElementById('title')?.textContent === '需要更新'`)
     console.log('workspace qualification: mandatory title rendered')
@@ -334,7 +334,7 @@ async function qualify() {
     await screenshot(mandatory, 'mandatory-block.png')
     server.policy('failure')
     checkMenu.click()
-    await waitFor(async () => (await mandatory.webContents.executeJavaScript('window.dshMandatoryUpdate.status()')).policy.error === 'unavailable', 'retained policy failure')
+    await waitFor(async () => (await mandatory.webContents.executeJavaScript('window.kmvMandatoryUpdate.status()')).policy.error === 'unavailable', 'retained policy failure')
     assert.equal(await mandatory.webContents.executeJavaScript("document.getElementById('error').hidden"), true)
     assert.equal((await control('status')).queued, 1)
     await screenshot(mandatory, 'mandatory-retained-error.png')
@@ -351,7 +351,7 @@ async function qualify() {
     await control('hold-shutdown')
     await clickText(stop, messages.updateStopTasks)
     await documentReady(mainWindow, `[...document.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(messages.updateInstalling)})`)
-    assert.equal(await mainWindow.webContents.executeJavaScript("document.body.innerText.includes('重新连接中')"), false)
+    assert.equal(await mainWindow.webContents.executeJavaScript('document.body.innerText.includes(\'Reconnecting\')'), false)
     await screenshot(mainWindow, 'installing-before-host-exit.png')
     await waitFor(() => fixture.coordinator.state.phase === 'error', 'unclean Host stop rejection')
     assert.equal(fixture.coordinator.state.message, messages.updateStopFailed)
@@ -375,11 +375,11 @@ async function qualify() {
 
     server.policy('force')
     checkMenu.click()
-    let forcedRecovery = await windowAt('dsh-app://shell/mandatory-update.html')
+    let forcedRecovery = await windowAt('kmv-app://shell/mandatory-update.html')
     await waitFor(() => mainWindow.isEnabled(), 'ordinary modal releases the main window for recovery')
     await press(forcedRecovery, `document.getElementById('update')`)
     await documentReady(forcedRecovery, `document.getElementById('update')?.textContent === ${JSON.stringify(messages.installAndRestart)}`)
-    assert.equal(webContents.getAllWebContents().some(contents => contents.getURL() === 'dsh-app://shell/update-dialog.html'), false)
+    assert.equal(webContents.getAllWebContents().some(contents => contents.getURL() === 'kmv-app://shell/update-dialog.html'), false)
     const forcedHost = fixture.host
     await control('hold-shutdown')
     await press(forcedRecovery, `document.getElementById('update')`)

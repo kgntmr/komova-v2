@@ -16,8 +16,8 @@ const PRO = {
   input_modalities: ['text'], output_modalities: ['text'],
   api_capabilities: { anthropic_messages: { system_prompt_update: 'leading-only' } },
 }
-const requires = (version: unknown) => ({ client_requirements: { 'deepseek-harness': { min_version: version } } })
-const shows = (badge: unknown) => ({ client_metadata: { 'deepseek-harness': { badge } } })
+const requires = (version: unknown) => ({ client_requirements: { 'komova': { min_version: version } } })
+const shows = (badge: unknown) => ({ client_metadata: { 'komova': { badge } } })
 const resolve = (rows: object[] | undefined, overrides: Record<string, ModelOverride> = {}) => resolveListedCatalog({
   listing: rows === undefined ? undefined : parseModelListing({ data: rows }).entries,
   supported: resolveAdapterOptions({}).models,
@@ -141,7 +141,7 @@ describe('with a listing', () => {
   })
 
   it('collects badges of offered models only and reports a dropped badge', () => {
-    const badge = { text: { en: 'New', zh: '新' }, tone: 'info' }
+    const badge = { text: { en: 'New' }, tone: 'info' }
     const catalog = resolve([
       { ...FLASH, ...shows(badge) },
       { ...PRO, ...shows({ text: '' }) },
@@ -151,7 +151,7 @@ describe('with a listing', () => {
     expect([...catalog.badges]).toEqual([['deepseek-flash', badge]])
     expect(catalog.offered[0]).not.toHaveProperty('badge')
     expect(catalog.problems).toEqual([
-      expect.stringMatching(/^model "deepseek-v4-pro" shows no badge: client_metadata\["deepseek-harness"\]\.badge\.text is not a string/),
+      expect.stringMatching(/^model "deepseek-v4-pro" shows no badge: client_metadata\["komova"\]\.badge\.text is not a string/),
     ])
   })
 

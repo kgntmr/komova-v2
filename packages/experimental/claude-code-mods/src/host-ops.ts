@@ -1,6 +1,6 @@
 /**
  * The engine behavior for each mods API call this bridge serves, mapped onto
- * harness services: commands and tools on the agent's scoped registries,
+ * komova services: commands and tools on the agent's scoped registries,
  * `ui.ask` on the user-questions answerer, files on `ctx.fs`, processes on
  * `ctx.subprocess`, the store on a storage domain, session facts on the
  * agent's Session and projections. A service a deployment did not compose
@@ -8,27 +8,27 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Context } from '@komova/cordis'
+import type { Agent } from '@komova/kmv-agent'
 // Type-only: activate the `ctx.get('subprocess')` Context declaration.
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type { CommandDefinition } from '@deepseek-ai/dsh-commands'
-import type { FileSystem, FsTarget } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { ContentBlock, Message } from '@deepseek-ai/dsh-llm'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-token-meter'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { AskUserQuestionOption } from '@deepseek-ai/dsh-user-questions'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type {} from '@komova/kmv-subprocess'
+import type { CommandDefinition } from '@komova/kmv-commands'
+import type { FileSystem, FsTarget } from '@komova/kmv-fs'
+import { brandString } from '@komova/kmv-brand'
+import { KomovaError } from '@komova/kmv-error'
+import { createUserMessage, type ToolCallId } from '@komova/kmv-llm'
+import { extractTextContent } from '@komova/kmv-llm/message'
+import type { ContentBlock, Message } from '@komova/kmv-llm'
+import { scopeOf } from '@komova/kmv-scope'
+import type { WorkingDirectoryService } from '@komova/kmv-working-directory'
+import type {} from '@komova/kmv-token-meter'
+import { defineDomain, domainTable } from '@komova/kmv-storage-domain'
+import type { Domain } from '@komova/kmv-storage-domain'
+import { assertObjectJsonSchema } from '@komova/kmv-tools'
+import type { ToolDefinition, ToolExecutionResult } from '@komova/kmv-tools'
+import type { AskUserQuestionOption } from '@komova/kmv-user-questions'
+import { randomUUID } from '@komova/kmv-util-crypto'
+import type { JsonValue } from '@komova/kmv-util-values'
 import { record, requireString, stringify } from './values.ts'
 import { z as zod } from 'zod'
 import type { LoadedMod } from './chain.ts'
@@ -45,7 +45,7 @@ export interface AgentBinding {
 }
 
 /** The mods API version string `$.session.version()` reports. */
-export const MODS_API_VERSION: SessionVersion = Object.freeze({ version: 'claude-code-mods/0.1', engine: 'deepseek-harness' })
+export const MODS_API_VERSION: SessionVersion = Object.freeze({ version: 'claude-code-mods/0.1', engine: 'komova' })
 
 /** Largest file `$.fs.read` returns and `$.fs.write` accepts, Claude Code's own limit. */
 export const FS_MAX_BYTES = 4 * 1024 * 1024
@@ -80,7 +80,7 @@ const storeDomainSpec = defineDomain({
 })
 
 /** A call to a mod-registered tool that no `tool.call` hook answered; code `MOD_UNANSWERED`. */
-export class ModUnansweredError extends HarnessError {
+export class ModUnansweredError extends KomovaError {
   constructor(message: string) {
     super(message, 'MOD_UNANSWERED')
     this.name = 'ModUnansweredError'
@@ -119,7 +119,7 @@ function requireAgent(context: OpContext<AgentBinding>, op: string): Agent {
 
 /**
  * Project one tool outcome onto Claude Code's `tool.call` result.
- * @param result - the harness tool outcome.
+ * @param result - the Komova tool outcome.
  * @returns its text as `result`, with `isError` on a failure.
  */
 export function toolCallResultOf(result: ToolExecutionResult): ToolCallResult {
@@ -164,7 +164,7 @@ function sizeOf(info: { size?: number } | undefined): number {
 }
 
 /**
- * Build the op table over the composed harness services.
+ * Build the op table over the composed Komova services.
  * @param options - the context, aliases, limits, and registration tracking.
  * @returns engine behaviors by event name.
  */
@@ -175,7 +175,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
   function store(): Promise<Domain<typeof storeDomainSpec>> {
     if (storeDomain !== undefined) return storeDomain
     const domains = ctx.get('storageDomain')
-    if (domains === undefined) throw new Error('$.store needs a storage domain service (dsh-storage-domain), which this deployment did not compose')
+    if (domains === undefined) throw new Error('$.store needs a storage domain service (kmv-storage-domain), which this deployment did not compose')
     const opened = domains.open(storeDomainSpec)
     storeDomain = opened
     ctx.effect(() => () => opened.then(domain => domain.close()), 'claude-code-mods: close store domain')
@@ -189,7 +189,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
 
   function directories(): WorkingDirectoryService {
     const service = ctx.get('workingDirectory')
-    if (service === undefined) throw new Error('$.session.cwd and session-owned operations need dsh-working-directory, which this deployment did not compose')
+    if (service === undefined) throw new Error('$.session.cwd and session-owned operations need kmv-working-directory, which this deployment did not compose')
     return service
   }
 
@@ -199,7 +199,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
 
   function fs(): FileSystem {
     const service = ctx.get('fs')
-    if (service === undefined) throw new Error('$.fs needs a filesystem service (dsh-fs), which this deployment did not compose')
+    if (service === undefined) throw new Error('$.fs needs a filesystem service (kmv-fs), which this deployment did not compose')
     return service
   }
 
@@ -252,7 +252,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
     'ui.ask': async (input, context) => {
       const agent = requireAgent(context, 'ui.ask')
       const questions = ctx.get('userQuestions')
-      if (questions === undefined) throw new Error('$.ui.ask needs a user-questions service (dsh-user-questions), which this deployment did not compose')
+      if (questions === undefined) throw new Error('$.ui.ask needs a user-questions service (kmv-user-questions), which this deployment did not compose')
       const { question, options: labels, header, multiSelect } = record(input)
       const choices: AskUserQuestionOption[] | undefined = Array.isArray(labels)
         ? labels.map(label => ({ label: requireString(label, '$.ui.ask option') }))
@@ -280,7 +280,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
       if (!REGISTERED_NAME.test(name)) throw new Error(`"/${name}" refused: command names are letters, digits, "_" and "-", up to 64 characters`)
       const description = requireString(spec.description, '$.command.register description')
       const registry = (binding.agent?.ctx ?? ctx).get('commands')
-      if (registry === undefined) throw new Error('$.command.register needs a command registry (dsh-commands), which this deployment did not compose')
+      if (registry === undefined) throw new Error('$.command.register needs a command registry (kmv-commands), which this deployment did not compose')
       const lowered = name.toLowerCase()
       const definition: CommandDefinition = {
         name: lowered,
@@ -303,7 +303,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
     'command.run': async (input, context) => {
       const agent = requireAgent(context, 'command.run')
       const registry = ctx.get('commands')
-      if (registry === undefined) throw new Error('$.command.run needs a command registry (dsh-commands), which this deployment did not compose')
+      if (registry === undefined) throw new Error('$.command.run needs a command registry (kmv-commands), which this deployment did not compose')
       const { command, args } = record(input)
       const name = requireString(command, '$.command.run command')
       const line = typeof args === 'string' && args.length > 0 ? `/${name} ${args}` : `/${name}`
@@ -334,7 +334,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
       // The schema reaches the model, so an unsupported keyword fails this call, not a later request.
       assertObjectJsonSchema(inputSchema)
       const registry = (binding.agent?.ctx ?? ctx).get('tools')
-      if (registry === undefined) throw new Error('$.tool.register needs a tool registry (dsh-tools), which this deployment did not compose')
+      if (registry === undefined) throw new Error('$.tool.register needs a tool registry (kmv-tools), which this deployment did not compose')
       const fullName = modToolName(mod.name, name)
       const definition: ToolDefinition = {
         name: fullName,
@@ -355,7 +355,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
     'tool.call': async (input, context) => {
       const agent = context.binding.agent
       const registry = ctx.get('tools')
-      if (registry === undefined) throw new Error('$.tool.call needs a tool registry (dsh-tools), which this deployment did not compose')
+      if (registry === undefined) throw new Error('$.tool.call needs a tool registry (kmv-tools), which this deployment did not compose')
       const { tool, tool_use_id: _ignored, agentId: _agent, ...args } = record(input)
       const callId = brandString<ToolCallId>(`mod-${randomUUID()}`)
       // The pipeline raises `tool.call` for this call from the calling mod, so only earlier mods see it.
@@ -364,7 +364,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
         const batch = await registry.execute({
           calls: [{
             type: 'tool-call', id: callId,
-            name: aliases.toHarness(requireString(tool, '$.tool.call tool')),
+            name: aliases.toKomova(requireString(tool, '$.tool.call tool')),
             arguments: JSON.stringify(args),
           }],
           ...agent === undefined ? {} : { agent },
@@ -498,7 +498,7 @@ export function createHostOps(options: HostOpsOptions): OpTable<AgentBinding> {
     // ---- processes: argv, no shell, collected output ----
     'process.run': async (input, context) => {
       const subprocess = ctx.get('subprocess')
-      if (subprocess === undefined) throw new Error('$.process.run needs a subprocess service (dsh-subprocess), which this deployment did not compose')
+      if (subprocess === undefined) throw new Error('$.process.run needs a subprocess service (kmv-subprocess), which this deployment did not compose')
       const { argv, init } = record(input)
       if (!Array.isArray(argv) || argv.length === 0 || !argv.every(item => typeof item === 'string')) {
         throw new TypeError('$.process.run needs a non-empty argv list of strings')

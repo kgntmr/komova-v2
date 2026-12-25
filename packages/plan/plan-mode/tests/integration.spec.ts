@@ -1,22 +1,22 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import LlmRuntime, { createUserMessage, type GenerateOptions, type Message, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
-import UserQuestionService, { UserQuestionError } from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@komova/cordis'
+import Loader from '@komova/cordis-plugin-loader'
+import AgentPresets from '@komova/kmv-agent-preset-registry'
+import LlmRuntime, { createUserMessage, type GenerateOptions, type Message, type StreamChunk } from '@komova/kmv-llm'
+import { type SessionId, type SessionEvent } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import ToolRuntime from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import AgentLoop from '@komova/kmv-agent-loop'
+import PlanModeController from '@komova/kmv-plan-mode'
+import UserQuestionService, { UserQuestionError } from '@komova/kmv-user-questions'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@komova/kmv-brand'
 
 const PLAN_CONFIG = { section: 'Test plan mode instructions.' }
 
@@ -28,7 +28,7 @@ const PLAN_CONFIG = { section: 'Test plan mode instructions.' }
  * Only the model is mocked; the loop, the session log, and the plugin are
  * real.
  */
-async function harness(adapter: MockAdapter): Promise<Context> {
+async function komova(adapter: MockAdapter): Promise<Context> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(SessionStore)
@@ -102,7 +102,7 @@ describe('plan mode through the agent loop', () => {
       toolCallResponse('call-1', 'write', {}, 'Writing during plan.'),
       textResponse('Noted in the plan.'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('it-plan-seed'), { provider: 'mock', model: 'mock' })
     // Selected while idle: the mode commits immediately, before the first assembly.
     ctx.planMode.set(agent, true)
@@ -140,7 +140,7 @@ describe('plan mode through the agent loop', () => {
       textResponse('First turn, default mode.'),
       textResponse('Second turn, plan mode.'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('it-plan-flip'), { provider: 'mock', model: 'mock' })
 
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'hello' }], source: { kind: 'user' } }))
@@ -185,7 +185,7 @@ describe('plan mode through the agent loop', () => {
       textResponse('Recovered with the original step assembly.'),
       textResponse('Entered plan mode on the next step.'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('it-plan-retry-flip'), { provider: 'mock', model: 'mock' })
     ctx.on('agent/request-finish', async ({ agent: subject, reason }, next) => {
       if (subject !== agent || reason.kind !== 'error') return next()
@@ -235,7 +235,7 @@ describe('plan mode through the agent loop', () => {
       toolCallResponse('call-1', 'select_plan', {}, 'Selecting plan mode.'),
       textResponse('Entered plan mode on the next accepted step.'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('it-plan-rejected-step'), { provider: 'mock', model: 'mock' })
     // The selection arrives while the first step's tool runs, so it waits for a pre-step.
     ctx.tools.register(defineContentToolFixture({
@@ -275,7 +275,7 @@ describe('plan mode through the agent loop', () => {
 
   it('introduces policy once and sends only status on exit and reentry', async () => {
     const adapter = new MockAdapter(Array.from({ length: 3 }, () => textResponse('ok')))
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     const agent = await ctx.agentLoop.create(brandString<SessionId>('plan-status-cycle'), { provider: 'mock', model: 'mock' })
     for (const active of [true, false, true]) {
       ctx.planMode.set(agent, active)
@@ -299,7 +299,7 @@ describe('plan mode through the agent loop', () => {
       // Consumed only if the dismissal regresses to another model request.
       textResponse('Waiting for your message.'),
     ])
-    const ctx = await harness(adapter)
+    const ctx = await komova(adapter)
     await ctx.plugin(UserQuestionService)
     ctx.on('user-questions/request', () => Promise.reject(new UserQuestionError('the user cancelled ask_user_question', 'ASK_CANCELLED')))
     const agent = await ctx.agentLoop.create(brandString<SessionId>('it-plan-dismiss'), { provider: 'mock', model: 'mock' })
@@ -321,7 +321,7 @@ describe('plan mode through the agent loop', () => {
 
 describe('plan mode in agent presets', () => {
   /** Boot the loop with two presets that each mount their own plan-mode service, as the Web presets do. */
-  async function presetHarness(adapter: MockAdapter): Promise<Context> {
+  async function presetKomova(adapter: MockAdapter): Promise<Context> {
     const ctx = new Context()
     ctx.baseUrl = import.meta.url
     await ctx.plugin(Loader)
@@ -356,7 +356,7 @@ describe('plan mode in agent presets', () => {
 
   it('offers the exit tool after a blank Session switches to a preset another Session runs', async () => {
     const adapter = new MockAdapter([textResponse('Planning.')])
-    const ctx = await presetHarness(adapter)
+    const ctx = await presetKomova(adapter)
     // The second preset's plan-mode service is already running for another Session.
     const other = await create(ctx, 'it-preset-other', 'second')
     expect(ctx.tools.get('exit_plan_mode', other.agent)).toBeUndefined()
@@ -371,7 +371,7 @@ describe('plan mode in agent presets', () => {
   })
 
   it('offers the exit tool when a preset selection is recorded while the Agent is created', async () => {
-    const ctx = await presetHarness(new MockAdapter([]))
+    const ctx = await presetKomova(new MockAdapter([]))
     const { agent } = await create(ctx, 'it-preset-recorded', 'second', (created) => {
       created.session.append('plan/mode', { active: true })
       created.session.append('agent-preset/selected', { agentPreset: 'second' })

@@ -38,16 +38,16 @@ mkdirSync(bin, { recursive: true })
 /** Write the record Desktop packaging compares with the helper and with the LibreOffice Kit it ships before signing the helper. */
 function record(output) {
   const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex')
-  copyFileSync(resolve(sdkRoot, 'LICENSE'), resolve(bin, 'dsh-app-cast-helper.LICENSE'))
-  writeFileSync(resolve(bin, 'dsh-app-cast-helper.json'), JSON.stringify({ platform: target, sha256, sdk: sdk.version }) + '\n')
+  copyFileSync(resolve(sdkRoot, 'LICENSE'), resolve(bin, 'kmv-app-cast-helper.LICENSE'))
+  writeFileSync(resolve(bin, 'kmv-app-cast-helper.json'), JSON.stringify({ platform: target, sha256, sdk: sdk.version }) + '\n')
 }
 /** Compile the Windows helper with MSVC and return its path. */
 function buildWindows() {
   if (process.env.VSCMD_ARG_TGT_ARCH !== arch) throw new Error('app-cast: run in the MSVC developer environment for ' + arch)
   // The ARM64 prebuild references STL symbols absent from VS 2022. Compile its SDK sources with the helper.
   const inputs = compileSdk ? sdk.sources.map(source => resolve(sdkRoot, source)) : [library]
-  const scratch = mkdtempSync(resolve(tmpdir(), 'dsh-app-cast-'))
-  const output = resolve(bin, 'dsh-app-cast-helper.exe')
+  const scratch = mkdtempSync(resolve(tmpdir(), 'kmv-app-cast-'))
+  const output = resolve(bin, 'kmv-app-cast-helper.exe')
   run('cl', [
     '/nologo', '/std:c++17', '/EHsc', '/MD', '/O2', '/utf-8', '/D_WIN32_WINNT=0x0A00',
     '/I' + dirname(resolve(sdkRoot, sdk.header)), resolve(root, 'windows/Main.cpp'),
@@ -60,7 +60,7 @@ function buildWindows() {
 
 /** Compile the macOS helper with swiftc, sign it ad hoc and return its path. */
 function buildMacOS() {
-  const output = resolve(bin, 'dsh-app-cast-helper')
+  const output = resolve(bin, 'kmv-app-cast-helper')
   const sources = readdirSync(resolve(root, 'macos')).filter(name => name.endsWith('.swift')).sort()
   const frameworks = ['ScreenCaptureKit', 'Metal', 'IOSurface', 'CoreFoundation', 'CoreMedia', 'CoreVideo', 'AppKit', 'CoreGraphics', 'ApplicationServices']
   run('xcrun', [

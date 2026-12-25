@@ -3,7 +3,7 @@ description: "Inspect the shared task board in the Web Session panel's Shared ta
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-agent-team
+# @komova/kmv-client-ui-agent-team
 
 English | [中文](README.zh.md)
 
@@ -57,7 +57,7 @@ The [Chat visibility policy](../ui-chat/src/client/contract/chat-visibility.ts) 
 |---|---|
 | [`src/client/mount.ts`](src/client/mount.ts) | Locale, Session panel section, and model-menu registrations |
 | [`src/client/TeamBoard.tsx`](src/client/TeamBoard.tsx) | Projection-derived task section |
-| [`src/client/locales.ts`](src/client/locales.ts) | Panel and command copy in eight languages |
+| [`src/client/locales.ts`](src/client/locales.ts) | Panel and command copy |
 | [`src/index.ts`](src/index.ts) | Inert Host entry |
 
 </details>

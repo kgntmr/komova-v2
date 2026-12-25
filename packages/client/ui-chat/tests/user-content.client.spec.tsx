@@ -1,27 +1,26 @@
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook } from '@komova/kmv-client-test-runtime'
 // @vitest-environment jsdom
 import { useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, type RenderResult, within } from '@testing-library/react'
-import type { AttachmentId, FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import type { PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { AttachmentId, FileAttachmentRef, ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import type { SessionId } from '@komova/kmv-session/types'
+import { SlotTestRuntime } from '@komova/kmv-client-test-runtime'
+import { LocaleRuntime } from '@komova/kmv-client-locale/client'
+import { en as commonEn } from '@komova/kmv-client-locale/src/locales/en.ts'
+import type { PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@komova/kmv-client-ui-slots/client'
 import type { UserContentAttachment, UserContentData, UserContentInput } from '../src/client/contract/slots.ts'
 import { UserContent } from '../src/client/chat/UserContent.tsx'
-import { en, NS, zh } from '../src/client/locale.ts'
-import type { UserTextInjected } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { en, NS } from '../src/client/locale.ts'
+import type { UserTextInjected } from '@komova/kmv-client-ui-conversation/client'
 import { UserTextRegistry } from '../../ui-conversation/src/client/conversation/user-text-registry.ts'
 import { UserText, PlainUserText, SessionReference } from '../../ui-conversation/src/client/user-text/UserText.tsx'
 import { sessionReferenceRule } from '../../ui-conversation/src/client/user-text/session-reference-rule.ts'
 import { collapseWhitespaceRule, trimWhitespaceRule } from '../../ui-conversation/src/client/user-text/whitespace-rules.ts'
 import { fileReferenceRule, folderReferenceRule } from '../../ui-reference/src/client/user-text-rules.ts'
 import { FileReference, FolderReference } from '../../ui-reference/src/client/FileReference.tsx'
-import { en as referenceEn, zh as referenceZh } from '../../ui-reference/src/client/locales.ts'
+import { en as referenceEn } from '../../ui-reference/src/client/locales.ts'
 import { skillReferenceRule } from '../../ui-skill/src/client/user-text-rules.ts'
 import { SkillReference } from '../../ui-skill/src/client/SkillReference.tsx'
 
@@ -48,9 +47,9 @@ async function bench() {
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
   runtime.ctx.provide('locale', locale)
-  locale.register('common', { en: commonEn, zh: commonZh })
-  locale.register(NS, { en, zh })
-  locale.register('reference', { en: referenceEn, zh: referenceZh })
+  locale.register('common', { en: commonEn })
+  locale.register(NS, { en })
+  locale.register('reference', { en: referenceEn })
   locale.setLocale('en')
   runtime.slots.installLocale(locale)
   const imageCalls: PropsRuntime<'conversation.chat.user.images'>[] = []
@@ -212,11 +211,11 @@ describe('user Content Factory', () => {
     expect(view.container.querySelector('pre')?.textContent).toContain(
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
-    act(() => { b.locale.setLocale('zh') })
-    expect(view.getByText('引用会话 · Alpha、Beta')).toBeTruthy()
-    expect(view.getByRole('button', { name: '▾ 附加内容块' })).toBeTruthy()
+    act(() => { b.locale.setLocale('en') })
+    expect(view.getByText('Referenced session · Alpha, Beta')).toBeTruthy()
+    expect(view.getByRole('button', { name: '▾ Extra content block' })).toBeTruthy()
     expect(view.container.querySelector('pre')?.textContent).toContain(
-      `… 已截断，共 ${JSON.stringify(block, null, 2).length} 字符`,
+      `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
   })
 

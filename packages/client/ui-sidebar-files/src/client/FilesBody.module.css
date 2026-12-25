@@ -6,8 +6,8 @@
   min-width: 0;
   height: 100%;
   min-height: 0;
-  color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-primary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   line-height: 1.5;
 }
 
@@ -38,11 +38,11 @@
   min-height: 0;
   /* The search bar's height, which also places the settings panel below it. */
   --files-search-bar-height: 42px;
-  color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-primary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   line-height: 1.5;
-  background: var(--dsw-alias-bg-base);
-  border-left: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--kmw-alias-bg-base);
+  border-left: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 /* The `files` page's navigator fills the page below its header. */
@@ -93,22 +93,22 @@
 /* Beside a preview in a row from FileNavigator `FILL_BELOW` on, the navigator
    is a raised card inset by the tree body's own 8px so its corners show, at a
    radius sized for a panel this narrow. The layer-1 background separates the
-   card in dark mode; its shadow is `--dsw-elevation-prominent` with the l2
+   card in dark mode; its shadow is `--kmw-elevation-prominent` with the l2
    hairline, l3 in dark mode as on menu cards (ui-theme
    styles/gradient-shadow-text.css). `light-dark()` follows the root
    `color-scheme` the theme presenter sets. */
 @media (width >= 768px) {
   .push,
   .overlay {
-    background: var(--dsw-alias-bg-layer-1);
+    background: var(--kmw-alias-bg-layer-1);
     border: 0;
-    border-radius: var(--dsw-radius-lg);
-    --dsw-elevation-stroke-color: light-dark(var(--dsw-alias-border-l2), var(--dsw-alias-border-l3));
-    box-shadow: var(--dsw-elevation-prominent);
+    border-radius: var(--kmw-radius-lg);
+    --kmw-elevation-stroke-color: light-dark(var(--kmw-alias-border-l2), var(--kmw-alias-border-l3));
+    box-shadow: var(--kmw-elevation-prominent);
     /* Elevated surface: the tree's scrollbar takes the l2 thumb pair (ui-theme
        styles/scrollbar.css). */
-    --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-    --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+    --kmv-scrollbar-thumb: var(--kmw-alias-scrollbar-bg-l2);
+    --kmv-scrollbar-thumb-hover: var(--kmw-alias-scrollbar-hover-l2);
   }
 
   /* From store `PUSH_FROM` on: a flex item of the row that narrows the body.
@@ -132,7 +132,7 @@
   /* The bar stops where the card's corners curve, so they do not clip it. */
   .push .body::-webkit-scrollbar-track,
   .overlay .body::-webkit-scrollbar-track {
-    margin: var(--dsw-radius-lg) 2px;
+    margin: var(--kmw-radius-lg) 2px;
   }
 }
 
@@ -154,7 +154,7 @@
   box-sizing: border-box;
   height: 38px;
   padding: 0 6px 0 16px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l3);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 /* Align the handoff to the upper glyph only when an entry or fallback supplies an element. */
@@ -205,7 +205,7 @@
 .note {
   margin: 0;
   padding: 3px 10px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font-size: 12px;
 }
 
@@ -223,7 +223,7 @@
   height: 20px;
   margin-block: -2px;
   padding: 0;
-  color: var(--dsw-alias-label-caption);
+  color: var(--kmw-alias-label-caption);
 }
 
 .status {
@@ -234,8 +234,8 @@
 
 .statusLine {
   margin: 0;
-  color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  color: var(--kmw-alias-label-secondary);
+  font-size: var(--kmv-content-font-size-secondary, 13px);
   line-height: 1.6;
 }
 
@@ -249,11 +249,11 @@
   width: 28px;
   height: 28px;
   padding: 6px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   line-height: 1;
   background: transparent;
   border: none;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: var(--kmw-radius-sm);
   cursor: pointer;
 }
 
@@ -270,15 +270,15 @@
 
 @media (hover: hover) {
   .tool:hover {
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--kmw-alias-label-primary);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
 .tool[aria-pressed='true'],
 .tool[aria-expanded='true'] {
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--kmw-alias-label-primary);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 /* The folder sheet before the chip's text; the chip's title row centres it
@@ -304,13 +304,13 @@
   box-sizing: border-box;
   height: 100%;
   padding: 0 2px;
-  background: var(--dsw-alias-bg-layer-1);
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md);
+  background: var(--kmw-alias-bg-layer-1);
+  border: 0.5px solid var(--kmw-alias-border-l4);
+  border-radius: var(--kmw-radius-md);
 }
 
 .searchField:focus-within {
-  border-color: var(--dsw-alias-state-business-primary);
+  border-color: var(--kmw-alias-state-business-primary);
 }
 
 /* The bar's icon controls: the header tool at a size that fits inside the field. */
@@ -329,7 +329,7 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 0 4px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   background: transparent;
   border: none;
@@ -337,7 +337,7 @@
 }
 
 .searchInput::placeholder {
-  color: var(--dsw-alias-label-dimmed);
+  color: var(--kmw-alias-label-dimmed);
 }
 
 /* The bar's own clear control replaces the browser's. */
@@ -354,8 +354,8 @@
   min-height: 18px;
   margin: 0;
   padding: 2px 18px 0;
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxs-12);
 }
 
 /* One sentence of the results status: the count. */
@@ -404,10 +404,10 @@
   flex-direction: column;
   min-height: 0;
   padding: 6px 4px 6px 10px;
-  background: var(--dsw-alias-bg-base);
-  border-radius: var(--dsw-radius-lg);
+  background: var(--kmw-alias-bg-base);
+  border-radius: var(--kmw-radius-lg);
   outline: none;
-  box-shadow: var(--dsw-elevation-prominent);
+  box-shadow: var(--kmw-elevation-prominent);
 }
 
 .settingsHeader {
@@ -427,8 +427,8 @@
   flex: 0 0 auto;
   margin: 0 0 4px;
   padding-right: 6px;
-  color: var(--dsw-alias-label-tertiary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-label-tertiary);
+  font: var(--kmw-font-xxs-12);
 }
 
 /* One rule, and the add field above them at the same height. */
@@ -441,7 +441,7 @@
   min-height: 32px;
   margin: 0;
   padding: 0 0 0 2px;
-  border-top: 0.5px solid var(--dsw-alias-border-l3);
+  border-top: 0.5px solid var(--kmw-alias-border-l3);
 }
 
 .addRule {
@@ -451,19 +451,19 @@
 /* The add row's plus glyph rides the tertiary ink, as the tree's folder glyph does. */
 .addRule .icon {
   flex: 0 0 auto;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 /* The add field draws no box of its own, so its row's rule marks where typing goes. */
 .addRule:focus-within {
-  border-top-color: var(--dsw-alias-state-business-primary);
+  border-top-color: var(--kmw-alias-state-business-primary);
 }
 
 .ruleInput {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font: inherit;
   background: transparent;
   border: none;
@@ -471,14 +471,14 @@
 }
 
 .ruleInput::placeholder {
-  color: var(--dsw-alias-label-dimmed);
+  color: var(--kmw-alias-label-dimmed);
 }
 
 .settingsError {
   flex: 0 0 auto;
   margin: 0 0 4px;
-  color: var(--dsw-alias-state-error-primary);
-  font: var(--dsw-font-xxs-12);
+  color: var(--kmw-alias-state-error-primary);
+  font: var(--kmw-font-xxs-12);
 }
 
 /* Only the list scrolls; the header and the add field stay put. */
@@ -506,11 +506,11 @@
   width: 14px;
   height: 14px;
   margin: 0 1px;
-  accent-color: var(--dsw-alias-state-business-primary);
+  accent-color: var(--kmw-alias-state-business-primary);
 }
 
 .ruleCheck:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
@@ -522,7 +522,7 @@
 
 /* A rule the reader turned off stays listed, in the tertiary ink. */
 .ruleOff .ruleName {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 @media (pointer: coarse) {

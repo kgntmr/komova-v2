@@ -9,14 +9,14 @@
  * default page arrives with the expansion that would otherwise show nothing.
  */
 import { describe, expect, it, vi } from 'vitest'
-import type { LayoutState, PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { dockPaneIds, findTabPane, getPane, getSplit } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { LayoutState, PaneId, TabId } from '@komova/kmv-client-ui-dockkit/client'
+import { dockPaneIds, findTabPane, getPane, getSplit } from '@komova/kmv-client-ui-dockkit/client'
 import { createSidebarRightStore } from '../src/client/stores.ts'
 import { pageAddress } from '../src/client/contract/seed.ts'
 
 const SESSION = 's-test'
 
-function harness() {
+function komova() {
   const instance = createSidebarRightStore(() => ({ kind: 'guide', title: 'Start' })).create()
   instance.actions.open(SESSION)
   const surface = () => {
@@ -38,10 +38,10 @@ function harness() {
 
 describe('createSidebarRightStore — the sequence', () => {
   it.each(['left', 'right'] as const)('splits one pane at its %s edge and records the tab move as one reversible intent', (zone) => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     actions.openContent(SESSION, {
-      kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a',
+      kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a',
     }, () => {})
     const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
     if (text === undefined) throw new Error('expected the text tab')
@@ -70,7 +70,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('splits on a sole tab\'s own edge drop, backfilling the vacated pane with the default page', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     const dragged = guide()
     const home = layout().activePaneId
@@ -101,7 +101,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it.each([false, true])('does not split an empty collapsed pane after close=%s', (afterClose) => {
-    const { actions, layout, surface } = harness()
+    const { actions, layout, surface } = komova()
     if (afterClose) {
       actions.openContent(SESSION, { kind: 'text', contentId: 'file:a', title: 'a' }, () => {})
       actions.closeTab(SESSION, Object.values(layout().tabs)[0]!.id)
@@ -116,7 +116,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it.each(['guide', 'files'])('opens %s in the requested pane and merges a moved duplicate there', (kind) => {
-    const { actions, layout } = harness()
+    const { actions, layout } = komova()
     const address = pageAddress(kind)
     actions.openContent(SESSION, { kind, contentId: address, title: kind }, () => {})
     const first = Object.values(layout().tabs)[0]!
@@ -142,7 +142,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('allows two docked panes and rejects further splits without recording', () => {
-    const { actions, layout, entries, expand } = harness()
+    const { actions, layout, entries, expand } = komova()
     expand()
     actions.splitPane(SESSION)
     expect(dockPaneIds(layout())).toHaveLength(2)
@@ -155,7 +155,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('rejects vertical drops and keeps split ratios within twenty to eighty percent', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     actions.openContent(SESSION, { kind: 'text', contentId: 'file:a', title: 'a' }, () => {})
     const before = entries()
@@ -174,7 +174,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('materializes a session empty on open without recording, then seeds the guide with the first expansion', () => {
-    const { actions, layout, entries } = harness()
+    const { actions, layout, entries } = komova()
     expect(layout().expanded).toBe(false)
     expect(Object.values(layout().tabs)).toHaveLength(0)
     expect(entries()).toBe(0)
@@ -195,8 +195,8 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('closes a tab once: a second close of a record already gone records nothing and throws nothing', () => {
-    const { actions, layout, entries } = harness()
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    const { actions, layout, entries } = komova()
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     const tab = Object.values(layout().tabs).find(record => record.title === 'a')
     if (tab === undefined) throw new Error('expected the opened tab')
     actions.closeTab(SESSION, tab.id)
@@ -208,7 +208,7 @@ describe('createSidebarRightStore — the sequence', () => {
   })
 
   it('steps nowhere before the first entry, and forward again through an undone one', () => {
-    const { actions, surface, layout } = harness()
+    const { actions, surface, layout } = komova()
     const start = surface()
     actions.undo(SESSION)
     expect(surface()).toBe(start)
@@ -224,7 +224,7 @@ describe('createSidebarRightStore — the sequence', () => {
 
 describe('createSidebarRightStore — the last docked tab', () => {
   it('refuses to close the guide standing as the docked surface\'s only tab, recording nothing', () => {
-    const { actions, surface, layout, entries, guide } = harness()
+    const { actions, surface, layout, entries, guide } = komova()
     actions.setExpanded(SESSION, true)
     const before = surface()
     const recorded = entries()
@@ -235,9 +235,9 @@ describe('createSidebarRightStore — the last docked tab', () => {
   })
 
   it('closes the last non-guide tab together with the column, leaving it empty until the next expansion seeds', () => {
-    const { actions, layout, entries, expand, guide } = harness()
+    const { actions, layout, entries, expand, guide } = komova()
     expand()
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
     if (text === undefined) throw new Error('expected the text tab beside the guide')
     // Two tabs: closing the guide is an ordinary close, and the column stays open.
@@ -272,9 +272,9 @@ describe('createSidebarRightStore — the last docked tab', () => {
   })
 
   it('closes a floating tab without touching the column: floats do not count as the last docked tab', () => {
-    const { actions, layout, guide } = harness()
+    const { actions, layout, guide } = komova()
     actions.setExpanded(SESSION, true)
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
     if (text === undefined) throw new Error('expected the text tab')
     actions.floatTab(SESSION, text.id, { x: 10, y: 20, width: 300, height: 200 })
@@ -289,7 +289,7 @@ describe('createSidebarRightStore — the last docked tab', () => {
 
 describe('createSidebarRightStore — floating panels and dividers', () => {
   it('closes the sole tab in a floating pane while retaining the docked pane', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     const floating = guide()
     actions.floatTab(SESSION, floating, { x: 10, y: 20, width: 300, height: 200 })
@@ -311,7 +311,7 @@ describe('createSidebarRightStore — floating panels and dividers', () => {
   })
 
   it('moves and resizes a floating panel, one entry each', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     actions.floatTab(SESSION, guide(), { x: 10, y: 20, width: 300, height: 200 })
     const [float] = layout().floats
@@ -325,7 +325,7 @@ describe('createSidebarRightStore — floating panels and dividers', () => {
   })
 
   it('focuses a pane as one entry, which a click on a floating panel records', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
     actions.floatTab(SESSION, guide(), { x: 10, y: 20, width: 300, height: 200 })
     const [float] = layout().floats
@@ -341,7 +341,7 @@ describe('createSidebarRightStore — floating panels and dividers', () => {
   })
 
   it('records a divider drag as the split\'s new fractions', () => {
-    const { actions, layout, entries, expand } = harness()
+    const { actions, layout, entries, expand } = komova()
     expand()
     actions.splitPane(SESSION)
     const rootId = getSplit(layout(), layout().rootId).id
@@ -353,7 +353,7 @@ describe('createSidebarRightStore — floating panels and dividers', () => {
   })
 
   it('reports the pane a split created, and only then', () => {
-    const { actions, layout, expand } = harness()
+    const { actions, layout, expand } = komova()
     expand()
     const settled = vi.fn<(paneId: PaneId) => void>()
     const before = dockPaneIds(layout())
@@ -374,9 +374,9 @@ describe('createSidebarRightStore — floating panels and dividers', () => {
 
 describe('createSidebarRightStore — focus', () => {
   it('records a focus only when it changes which tab or pane is active, docked or floating', () => {
-    const { actions, layout, entries, guide, expand } = harness()
+    const { actions, layout, entries, guide, expand } = komova()
     expand()
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
     if (text === undefined) throw new Error('expected the text tab')
     const home = layout().activePaneId
@@ -421,9 +421,9 @@ describe('createSidebarRightStore — focus', () => {
 
 describe('createSidebarRightStore — page uniqueness', () => {
   it('places and drops any other tab as the kit plans it, guides in the target pane or not', () => {
-    const { actions, layout, expand } = harness()
+    const { actions, layout, expand } = komova()
     expand()
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
     if (text === undefined) throw new Error('expected the text tab')
     actions.splitPane(SESSION)
@@ -440,10 +440,10 @@ describe('createSidebarRightStore — page uniqueness', () => {
   })
 
   it('reorders the guide within its own pane as a plain place', () => {
-    const { actions, layout, guide, expand } = harness()
+    const { actions, layout, guide, expand } = komova()
     expand()
     const pane = layout().activePaneId
-    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    actions.openContent(SESSION, { kind: 'text', contentId: 'kmv-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
     expect(getPane(layout(), pane).tabs[0]).toBe(guide())
     actions.placeTab(SESSION, guide(), pane, 2)
     expect(getPane(layout(), pane).tabs.at(-1)).toBe(guide())
@@ -453,11 +453,11 @@ describe('createSidebarRightStore — page uniqueness', () => {
 
 describe('createSidebarRightStore — reveals of floating tabs', () => {
   it('leaves a collapsed column collapsed when an open from one floating panel reveals another', () => {
-    const { actions, layout, expand } = harness()
+    const { actions, layout, expand } = komova()
     expand()
     const open = (name: string): TabId => {
       let tabId: TabId | undefined
-      actions.openContent(SESSION, { kind: 'text', contentId: `dsh-resource://file/session/s-test/${name}`, title: name }, (id) => { tabId = id })
+      actions.openContent(SESSION, { kind: 'text', contentId: `kmv-resource://file/session/s-test/${name}`, title: name }, (id) => { tabId = id })
       return tabId!
     }
     const a = open('a.txt')
@@ -469,7 +469,7 @@ describe('createSidebarRightStore — reveals of floating tabs', () => {
     const tabs = Object.keys(layout().tabs).length
     let settled: TabId | undefined
     actions.openContent(SESSION, {
-      kind: 'text', contentId: 'dsh-resource://file/session/s-test/b.txt', title: 'b.txt', replaceTab: a,
+      kind: 'text', contentId: 'kmv-resource://file/session/s-test/b.txt', title: 'b.txt', replaceTab: a,
     }, (id) => { settled = id })
     expect(settled).toBe(b)
     expect(layout().expanded).toBe(false)
@@ -479,7 +479,7 @@ describe('createSidebarRightStore — reveals of floating tabs', () => {
   })
 
   it('finds a page a replaced floating tab would open only in that tab\'s panel', () => {
-    const { actions, layout, expand, guide } = harness()
+    const { actions, layout, expand, guide } = komova()
     expand()
     actions.openContent(SESSION, { kind: 'files', contentId: pageAddress('files'), title: 'Files' }, () => {})
     const seeded = guide()

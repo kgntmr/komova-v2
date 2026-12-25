@@ -1,17 +1,17 @@
-import { AuxiliaryModel } from '@deepseek-ai/dsh-auxiliary-model'
-import * as ModelSlot from '@deepseek-ai/dsh-auxiliary-model/slot'
+import { AuxiliaryModel } from '@komova/kmv-auxiliary-model'
+import * as ModelSlot from '@komova/kmv-auxiliary-model/slot'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import { prepareStoredSession, createLiveSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { prepareStoredSession, createLiveSession, provideWorkingDirectoryFixture } from '@komova/kmv-agent-loop-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@komova/kmv-tool-testkit'
+import * as NativeToolRegistry from '@komova/kmv-tool-registry-native'
 import { externalTestParent } from '../../../subagent/subagent/tests/external-activation-helpers.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-instructions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { compactCheckpointSource } from '@deepseek-ai/dsh-compaction'
+import { Context, FiberState } from '@komova/cordis'
+import AgentRegistry, { type Agent } from '@komova/kmv-agent'
+import type {} from '@komova/kmv-agent-instructions'
+import { brandString } from '@komova/kmv-brand'
+import type { CompactionId } from '@komova/kmv-compaction/types'
+import { compactCheckpointSource } from '@komova/kmv-compaction'
 import LlmRuntime, {
   createMessage,
   createSystemMessage,
@@ -24,33 +24,33 @@ import LlmRuntime, {
   type GenerateOptions,
   type StreamChunk,
   type ToolSchema,
-} from '@deepseek-ai/dsh-llm'
+} from '@komova/kmv-llm'
 import PermissionPresetService, {
   AUTO_PRESET,
   type Config as PermissionConfig,
-} from '@deepseek-ai/dsh-permission-presets'
+} from '@komova/kmv-permission-presets'
 import {
   buildSessionHeader,
   type SessionId,
   SessionLogOffset,
   type Session,
   type SessionEvent,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
 import SubagentRuntime, {
   NO_START_CAPABILITIES,
   SUBAGENT_DESCRIPTOR_VERSION,
   type SubagentStartRequest,
-} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-shell'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
-import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED_BEFORE_DISPATCH, projectToolSchema, type PreToolDecision, type ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ApprovalService, { setApprovalPolicy, type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import * as AutoReview from '@deepseek-ai/dsh-experimental-auto-review'
+} from '@komova/kmv-subagent'
+import type {} from '@komova/kmv-shell'
+import SystemPrompt from '@komova/kmv-system-prompt'
+import * as ToolSubagent from '@komova/kmv-tool-subagent'
+import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED_BEFORE_DISPATCH, projectToolSchema, type PreToolDecision, type ToolExecutionToken } from '@komova/kmv-tools'
+import { defineContentToolFixture } from '@komova/kmv-tool-testkit'
+import ApprovalService, { setApprovalPolicy, type ApprovalOutcome } from '@komova/kmv-user-approval'
+import * as AutoReview from '@komova/kmv-experimental-auto-review'
 
 const EXPECTED_REVIEW_POLICY = `REVIEW_POLICY
 You are the final authorization reviewer for exactly one pending tool call. Your decision replaces human approval for this call. If you allow it, the call executes immediately with full host access and no later confirmation.
@@ -137,7 +137,7 @@ function reasoningDecisionChunks(text: string): StreamChunk[] {
   ]
 }
 
-async function harness(
+async function komova(
   script: ReviewScript[],
   permissionConfig: NonNullable<Parameters<typeof PermissionPresetService.Config>[0]> = { presets: PRESETS, defaultPreset: 'workspace-write' },
 ): Promise<{ ctx: Context; adapter: RecordingAdapter; auto: PluginFiber }> {
@@ -303,7 +303,7 @@ describe('native review request', () => {
     { scenario: 'unavailable provider', model: { provider: 'missing', model: 'reviewer' }, reasoningEffort: 'high', allowed: false },
     { scenario: 'unsupported primary model effort', model: 'primary', reasoningEffort: 'off', allowed: false },
   ])('checks the $scenario before allowing a tool', async ({ model, reasoningEffort, allowed }) => {
-    const { ctx, adapter } = await harness([decisionChunks('{"risk":"low","decision":"allow"}')])
+    const { ctx, adapter } = await komova([decisionChunks('{"risk":"low","decision":"allow"}')])
     vi.spyOn(adapter, 'resolveModel').mockImplementation(async (provider, id) => ({
       provider, id, name: 'Reviewer', reasoning: { efforts: [{ id: ReasoningEffortId('high'), name: 'High' }] },
     }))
@@ -329,7 +329,7 @@ describe('native review request', () => {
   })
 
   it('uses the latest route and exactly the filtered logged input', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       reasoningDecisionChunks('{"risk":"low","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -552,7 +552,7 @@ describe('native review request', () => {
   })
 
   it('scopes reused native call ids and started prefixes to one assistant step', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -599,7 +599,7 @@ describe('native review request', () => {
   })
 
   it('retains inherited user authority and keeps child creation and parent messages subordinate', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"medium","decision":"deny"}'),
       decisionChunks('{"risk":"medium","decision":"deny"}'),
     ])
@@ -729,7 +729,7 @@ describe('native review request', () => {
   })
 
   it.each([2, 3])('keeps ancestor creation prompts as facts across %s nested forks', async (depth) => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"medium","decision":"deny"}'),
     ])
     const probe = registerProbe(ctx)
@@ -779,7 +779,7 @@ describe('native review request', () => {
   })
 
   it.each([{}, { origin: 'subagent' as const }])('keeps a creation prompt without complete child identity as a fact: %j', async (meta) => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"medium","decision":"deny"}'),
     ])
     const probe = registerProbe(ctx)
@@ -805,7 +805,7 @@ describe('native review request', () => {
   })
 
   it('drops compacted direct authorization and keeps its checkpoint evidence-only', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"medium","decision":"deny"}'),
     ])
     const probe = registerProbe(ctx)
@@ -850,7 +850,7 @@ describe('native review request', () => {
   })
 
   it('opens each review with every message of the previous review when instructions load mid-session', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"low","decision":"allow"}'),
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ])
@@ -907,7 +907,7 @@ describe('native review request', () => {
         decision: 'deny',
       },
     ] as const
-    const { ctx, adapter } = await harness(cases.map(item =>
+    const { ctx, adapter } = await komova(cases.map(item =>
       decisionChunks(`{"risk":"medium","decision":"${item.decision}"}`)))
     const probe = registerProbe(ctx)
 
@@ -941,7 +941,7 @@ describe('native review request', () => {
   })
 
   it('reconstructs empty and non-JSON native argument text exactly as the agent loop does', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"low","decision":"allow"}'),
       decisionChunks('{"risk":"medium","decision":"allow"}'),
     ])
@@ -1003,7 +1003,7 @@ describe('native review request', () => {
         allowed: false, expectedReason: 'high reason',
       },
     ] as const
-    const { ctx, adapter } = await harness(cases.map(item => decisionChunks(item.response)))
+    const { ctx, adapter } = await komova(cases.map(item => decisionChunks(item.response)))
     const probe = registerProbe(ctx)
     const approvalReasons: Array<string | undefined> = []
     const displayReasons: unknown[] = []
@@ -1036,16 +1036,8 @@ describe('native review request', () => {
         ? 'Auto review denied tool "probe"'
         : `Auto review denied tool "probe": ${item.expectedReason}`)
       expect(displayReasons.at(-1)).toEqual(item.expectedReason === undefined
-        ? { en: 'Auto review denied this call.', zh: 'Auto review 拒绝了此调用。', ja: '自動認可レビューがこの呼び出しを拒否しました。',
-          es: 'Auto review ha denegado esta llamada.', fr: 'Auto review a refusé cet appel.',
-          de: 'Auto review hat diesen Aufruf abgelehnt.', ru: 'Автопроверка отклонила этот вызов.', pt: 'Auto review negou esta chamada.' }
-        : { en: `Auto review denied this call: ${item.expectedReason}`, zh: `Auto review 拒绝了此调用：${item.expectedReason}`,
-          ja: `自動認可レビューがこの呼び出しを拒否しました：${item.expectedReason}`,
-          es: `Auto review ha denegado esta llamada: ${item.expectedReason}`,
-          fr: `Auto review a refusé cet appel : ${item.expectedReason}`,
-          de: `Auto review hat diesen Aufruf abgelehnt: ${item.expectedReason}`,
-          ru: `Автопроверка отклонила этот вызов: ${item.expectedReason}`,
-          pt: `Auto review negou esta chamada: ${item.expectedReason}` })
+        ? { en: 'Auto review denied this call.' }
+        : { en: `Auto review denied this call: ${item.expectedReason}` })
     }
 
     expect(probe.runs()).toBe(2)
@@ -1058,7 +1050,7 @@ describe('native review request', () => {
     { outcome: 'rejected', runs: 0, error: 'the user rejected tool "probe"' },
     { outcome: 'cancelled', runs: 0, error: 'approval for tool "probe" was cancelled' },
   ] as const)('executes a reviewer-denied call only when the user answers $outcome with a grant', async ({ outcome, runs, error }) => {
-    const { ctx } = await harness([decisionChunks('{"risk":"medium","decision":"deny","reason":"not authorized"}')])
+    const { ctx } = await komova([decisionChunks('{"risk":"medium","decision":"deny","reason":"not authorized"}')])
     const probe = registerProbe(ctx)
     ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>(outcome))
     const { session, agent } = await autoSession(ctx, `ask-${outcome}`)
@@ -1080,7 +1072,7 @@ describe('native review request', () => {
   })
 
   it('keeps a downstream denial ahead of asking the user', async () => {
-    const { ctx } = await harness([decisionChunks('{"risk":"medium","decision":"deny"}')])
+    const { ctx } = await komova([decisionChunks('{"risk":"medium","decision":"deny"}')])
     const probe = registerProbe(ctx)
     let asked = false
     ctx.on('approval/request', () => {
@@ -1177,7 +1169,7 @@ describe('native review request', () => {
         { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } },
       ],
     ]
-    const { ctx, adapter } = await harness(invalidResponses)
+    const { ctx, adapter } = await komova(invalidResponses)
     const probe = registerProbe(ctx)
     const cases = invalidResponses.map((_, index) => `invalid-${String(index)}`)
     const messages: string[] = []
@@ -1213,7 +1205,7 @@ describe('native review request', () => {
     expect(adapter.requests).toHaveLength(cases.length)
   })
   it('reports a non-Error reviewer failure by its string value', async () => {
-    const { ctx } = await harness([])
+    const { ctx } = await komova([])
     const probe = registerProbe(ctx)
     ctx.on('llm/stream', () => {
       throw 'middleware refused'
@@ -1239,7 +1231,7 @@ describe('native review request', () => {
 describe('PTC and bypass semantics', () => {
   it('reviews one started inner call from its binding schema and preserves the raw final deny reason', async () => {
     const rawReason = '  exact "scope" was not authorized\nretry with a narrower target  '
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks(JSON.stringify({ risk: 'medium', decision: 'deny', reason: rawReason })),
     ])
     const probe = registerProbe(ctx)
@@ -1310,7 +1302,7 @@ describe('PTC and bypass semantics', () => {
   })
 
   it('scopes reused PTC root and sub-call ids to the open step', async () => {
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -1394,7 +1386,7 @@ describe('PTC and bypass semantics', () => {
   })
 
   it('does not review unscoped, non-Auto, or outer run_code executions', async () => {
-    const { ctx, adapter } = await harness([])
+    const { ctx, adapter } = await komova([])
     const probe = registerProbe(ctx)
     const ordinary = await createLiveSession(ctx, { id: brandString<SessionId>('ordinary'), meta: { cwd: '/workspace' } })
     const ordinaryAgent = agentFor(ordinary)
@@ -1435,7 +1427,7 @@ describe('out-of-process delegation boundary', () => {
         yield* decisionChunks(JSON.stringify({ risk: 'medium', decision }))
       }
     )()
-    const { ctx, adapter } = await harness([
+    const { ctx, adapter } = await komova([
       scriptedDecision('deny', 'deny'),
       scriptedDecision('allow', 'allow'),
     ])
@@ -1533,7 +1525,7 @@ describe('out-of-process delegation boundary', () => {
 
 describe('cancellation and integration teardown', () => {
   it('migrates live Auto Sessions when the integration restarts under an active root', async () => {
-    const { ctx, auto } = await harness([])
+    const { ctx, auto } = await komova([])
     const { session } = await autoSession(ctx, 'restart-auto')
 
     await auto.restart()
@@ -1560,7 +1552,7 @@ describe('cancellation and integration teardown', () => {
         if (outcome === 'failure') throw new Error('provider failed during application shutdown')
         yield* decisionChunks(`{"risk":"medium","decision":"${outcome}"}`)
       }
-      const { ctx } = await harness([controlled])
+      const { ctx } = await komova([controlled])
       const sessions = ctx.sessions
       const permissionPresets = ctx.permissionPresets
       const probe = registerProbe(ctx)
@@ -1650,7 +1642,7 @@ describe('cancellation and integration teardown', () => {
       if (outcome === 'failure') throw new Error('provider failed after cancellation')
       yield* decisionChunks(`{"risk":"medium","decision":"${outcome}"}`)
     }
-    const { ctx, adapter } = await harness([controlled])
+    const { ctx, adapter } = await komova([controlled])
     const probe = registerProbe(ctx)
     const { session, agent } = await autoSession(ctx, `caller-cancel-${outcome}`)
     appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
@@ -1682,7 +1674,7 @@ describe('cancellation and integration teardown', () => {
         if (outcome === 'failure') throw new Error('provider failed during disposal')
         yield* decisionChunks(`{"risk":"medium","decision":"${outcome}"}`)
       }
-      const { ctx, adapter, auto } = await harness([controlled])
+      const { ctx, adapter, auto } = await komova([controlled])
       const probe = registerProbe(ctx)
       const { session, agent } = await autoSession(ctx, `dispose-live-${outcome}`)
       appendHeader(session, [{ name: 'probe', description: 'probe', parameters: { type: 'object' } }])
@@ -1722,7 +1714,7 @@ describe('cancellation and integration teardown', () => {
     })
 
   it('closes Auto admission before migration observers can start another review', async () => {
-    const { ctx, adapter, auto } = await harness([
+    const { ctx, adapter, auto } = await komova([
       decisionChunks('{"risk":"low","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -1771,7 +1763,7 @@ describe('cancellation and integration teardown', () => {
   it('cancels an allowed review when disposal starts during a downstream guard', async () => {
     const downstreamEntered = Promise.withResolvers<undefined>()
     const releaseDownstream = Promise.withResolvers<undefined>()
-    const { ctx, auto } = await harness([
+    const { ctx, auto } = await komova([
       decisionChunks('{"risk":"medium","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -1806,7 +1798,7 @@ describe('cancellation and integration teardown', () => {
 
   it('cleans an admitted call that caller cancellation finalizes without dispatch', async () => {
     const controller = new AbortController()
-    const { ctx, auto } = await harness([
+    const { ctx, auto } = await komova([
       decisionChunks('{"risk":"medium","decision":"allow"}'),
     ])
     const probe = registerProbe(ctx)
@@ -1832,7 +1824,7 @@ describe('cancellation and integration teardown', () => {
   })
 
   it('reinstall restores Auto availability without re-enabling a migrated session', async () => {
-    const { ctx, auto } = await harness([])
+    const { ctx, auto } = await komova([])
     const { session } = await autoSession(ctx, 'reinstall-after-dispose')
 
     await auto.dispose()
@@ -2007,7 +1999,7 @@ describe('logged-fact failures', () => {
         appendNativeCall(session, callId, 'probe', '{}')
       } },
     ]
-    const { ctx, adapter } = await harness([])
+    const { ctx, adapter } = await komova([])
     const probe = registerProbe(ctx)
 
     for (const { id, prepare } of cases) {
@@ -2029,7 +2021,7 @@ describe('logged-fact failures', () => {
   })
 
   it('reviews a Session without a header directory using the deployment fallback', async () => {
-    const { ctx, adapter } = await harness([decisionChunks('{"risk":"low","decision":"allow"}')])
+    const { ctx, adapter } = await komova([decisionChunks('{"risk":"low","decision":"allow"}')])
     const probe = registerProbe(ctx)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('missing-cwd') })
     ctx.permissionPresets.set(session, AUTO_PRESET)
@@ -2051,7 +2043,7 @@ describe('logged-fact failures', () => {
   })
 
   it('fails closed for missing, ambiguous, or conflicting PTC facts', async () => {
-    const { ctx, adapter } = await harness([])
+    const { ctx, adapter } = await komova([])
     const probe = registerProbe(ctx)
     const cases: Array<{
       readonly id: string

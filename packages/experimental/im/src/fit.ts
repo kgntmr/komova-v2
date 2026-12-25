@@ -8,10 +8,10 @@
 import {
   directive, EXPRESSIVE_DIRECTIVE, h, normalize, PlatformError, STREAMABLE_DIRECTIVE, StreamLimitError,
   type Bot, type ContentDirectives, type Element, type Fragment, type SendOptions, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@komova/cordis-plugin-im-core'
 
 /** Truncation notice appended when body content is structurally trimmed to satisfy platform limits. */
-export const TRUNCATION_NOTICE = '…（内容超出平台上限，已截断）'
+export const TRUNCATION_NOTICE = '… (cut off: over the platform limit)'
 
 /** Root envelope tags kept intact ahead of trimmed body content. */
 const ENVELOPE_TAGS: ReadonlySet<string> = new Set(['quote', 'title'])

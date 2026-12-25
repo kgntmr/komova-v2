@@ -5,21 +5,21 @@
  * cancel, and every dispatched call speaks for the reader's own Peer, so the Gateway decides the same
  * policy on the resources it resolves from the call's actual wire arguments.
  */
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@komova/cordis'
+import type { AttachmentId, ImageAttachmentRef } from '@komova/kmv-attachment/types'
+import { brandString } from '@komova/kmv-brand'
+import { createUserMessage } from '@komova/kmv-llm'
+import type { SessionId } from '@komova/kmv-session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestKomova } from '@komova/kmv-agent-loop-testkit'
+import { TypertGatewayService } from '@komova/kmv-api-gateway'
+import RemoteAccessService from '@komova/kmv-api-remote-access'
+import { TypertRegistry } from '@komova/kmv-typert-registry'
+import type { PeerScope } from '@komova/kmv-typert-protocol'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { ConnectionAuthentication } from '@deepseek-ai/dsh-client-connection'
+import { ConnectionAuthentication } from '@komova/kmv-client-connection'
 import { HostConnectionService } from '../../../client/connection/src/rpc-host.ts'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
@@ -46,14 +46,14 @@ function deniedBy(action: string, reason: string) {
   }
 }
 
-async function harness(mode: ViewerSessionMode = 'write') {
+async function komova(mode: ViewerSessionMode = 'write') {
   const directory = mkdtempSync(join(tmpdir(), 'liveshare-target-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(TypertRegistry)
   await mountAgentLoopTestDependencies(ctx)
-  const driver = await mountAgentLoopTestHarness(ctx)
+  const driver = await mountAgentLoopTestKomova(ctx)
   new ConnectionAuthentication(ctx)
   new HostConnectionService(ctx, [])
   // Provided on the root Context that also constructs the Session controller below, which re-reads
@@ -119,7 +119,7 @@ async function harness(mode: ViewerSessionMode = 'write') {
 describe('viewer target admission through the share-viewer policy and the real Gateway', () => {
   it.each(['session/prompt', 'session/cancel'])(
     'refuses %s naming a Session this reader cannot see before anything is dispatched', async (method) => {
-      const fixture = await harness()
+      const fixture = await komova()
       const request = { sessionId: privateSession, requestId: 'attack', mode: 'queue',
         content: [{ type: 'text', text: 'must not enter private inbox' }],
         address: { kind: 'session', sessionId: source } }
@@ -133,9 +133,9 @@ describe('viewer target admission through the share-viewer policy and the real G
 
   it.each(['session/prompt', 'session/cancel'])(
     'refuses %s carrying both a Session id and an address before the target child runs', async (method) => {
-      const fixture = await harness()
+      const fixture = await komova()
       const childAgent = fixture.agents[1]
-      if (childAgent === undefined) throw new Error('the harness created no child Agent')
+      if (childAgent === undefined) throw new Error('Komova created no child Agent')
       const followup = vi.spyOn(childAgent, 'followup')
       const cancel = vi.spyOn(childAgent, 'cancel')
       onTestFinished(() => { followup.mockRestore(); cancel.mockRestore() })
@@ -158,7 +158,7 @@ describe('viewer target admission through the share-viewer policy and the real G
 
   it.each(['session/state', 'session/events'])(
     'admits %s for the visible source and refuses a hidden Session', async (method) => {
-      const fixture = await harness()
+      const fixture = await komova()
       const request = (sessionId: typeof source) => method === 'session/events'
         ? { address: { kind: 'session', sessionId }, throughSeq: 0 }
         : { sessionId }
@@ -170,7 +170,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   )
 
   it('refuses a fork of a Session other than the shared one before anything is dispatched', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const answer = await fixture.reader.answer('share', call('session/fork', {
       sessionId: privateSession, address: { kind: 'session', sessionId: source },
     }), actor)
@@ -179,7 +179,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   })
 
   it('names the policy’s refusal for another reader’s child, and drives both Sessions of a view share', async () => {
-    const write = await harness()
+    const write = await komova()
     const prompt = (sessionId: string) => call('session/prompt', { sessionId, requestId: 'refused', mode: 'queue',
       content: [{ type: 'text', text: 'refused' }] })
     expect(await write.reader.answer('share', prompt(child), { ...actor, tenantId: 'other-tenant' }))
@@ -188,7 +188,7 @@ describe('viewer target admission through the share-viewer policy and the real G
 
     // The view tier drives the shared Session and the branch this reader made: the confined layer is what
     // decides writing, and this reader's own branch runs under its own read-only ceiling.
-    const view = await harness('view')
+    const view = await komova('view')
     for (const sessionId of [source, child]) {
       expect(await view.reader.answer('share', prompt(sessionId), actor)).toMatchObject({ status: 200 })
     }
@@ -196,7 +196,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   })
 
   it('lets the Gateway refuse a hidden attachment without disclosing bytes', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     for (const [request, reason] of [
       // Two identities in one body are invalid resources before any policy reads either.
       [{ sessionId: privateSession, attachmentId: 'private-image', address: { kind: 'session', sessionId: source } },
@@ -217,7 +217,7 @@ describe('viewer target admission through the share-viewer policy and the real G
 
   it.each(['session/events', 'session/follow'])(
     'refuses %s naming a hidden Session or carrying two identities', async (method) => {
-      const fixture = await harness()
+      const fixture = await komova()
       for (const [request, reason] of [
         // A body carrying both `sessionId` and `address` names two Session identities, which the
         // Gateway's Session resolver refuses as invalid resources.
@@ -242,7 +242,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   )
 
   it('lets the Session Controller refuse a subagent address naming the reader\u2019s fork under another parent', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     const address = { kind: 'subagent', parentSessionId: privateSession, childSessionId: child, mode: 'continuable' }
     const answer = await fixture.reader.answer('share', call('session/events', { address, throughSeq: 0 }), actor)
     expect(answer).toMatchObject({
@@ -253,7 +253,7 @@ describe('viewer target admission through the share-viewer policy and the real G
 
   it.each(['session/attachment', 'session/fork', 'session/prompt', 'session/cancel'])(
     'fails closed when %s carries no Session identity', async (method) => {
-      const fixture = await harness()
+      const fixture = await komova()
       const answer = await fixture.reader.answer('share', call(method, { address: { sessionId: source } }), actor)
       // Fork is decided by the host before the policy: a body naming no Session is a malformed request,
       // not a permissions answer. Every other method reaches the policy and is refused there.
@@ -267,7 +267,7 @@ describe('viewer target admission through the share-viewer policy and the real G
   )
 
   it('keeps typed source and own-child requests available as the reader’s Peer', async () => {
-    const fixture = await harness()
+    const fixture = await komova()
     for (const sessionId of [source, child]) {
       expect(await fixture.reader.answer('share', call('session/prompt', { sessionId,
         requestId: `valid-${sessionId}`, mode: 'queue', content: [{ type: 'text', text: 'valid' }] }), actor))
@@ -293,7 +293,7 @@ describe('viewer target admission through the share-viewer policy and the real G
     expect(fixture.dispatch.mock.calls.every(([, peer]) => peer === fixture.peers[0])).toBe(true)
   })
 
-  // `skills/list` is unavailable to this harness (the skill catalog plugin is not mounted), so the
+  // `skills/list` is unavailable to this komova (the skill catalog plugin is not mounted), so the
   // Session resolver coverage for it stays with the generic Gateway and resolver tests.
   it.each([
     ['session/rename', { title: 'renamed-child' }, child],
@@ -302,7 +302,7 @@ describe('viewer target admission through the share-viewer policy and the real G
     ['session/fork', {}, source],
     ['session/projections', {}, child],
   ] as const)('refuses %s whose request names two Session identities', async (method, extra, target) => {
-    const fixture = await harness()
+    const fixture = await komova()
     const answer = await fixture.reader.answer('share', call(method, {
       sessionId: target,
       address: { kind: 'session', sessionId: source },

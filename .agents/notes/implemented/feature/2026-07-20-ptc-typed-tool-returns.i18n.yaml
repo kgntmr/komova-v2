@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-20-ptc-typed-tool-returns.md
 /agent-note-typed-tool-returns-in-ptc-mode:
-  en: 4b7c45b382db3a40
-  zh: 96e9210446ec35ed
+  en: 26ceea8729ad6111
+  zh: 7d4dda64c2c2530b
 /agent-note-typed-tool-returns-in-ptc-mode/problem:
-  en: e2403bc358c4e14b
-  zh: dd37923097a3b24c
+  en: 0100271798edf86c
+  zh: 6bef0ba114b0949d
 /agent-note-typed-tool-returns-in-ptc-mode/decision:
-  en: 551070979d428cad
-  zh: 49989479609ede54
+  en: 5ad2af82a5565745
+  zh: 2a805b881e0bd998
 /agent-note-typed-tool-returns-in-ptc-mode/decision/generated-sdk:
   en: abc7c95a3c3c9faa
   zh: 3a63bc51825f5cfb
@@ -18,14 +18,14 @@
   en: 54a130e3623890ed
   zh: 4972fa1c66838b62
 /agent-note-typed-tool-returns-in-ptc-mode/decision/outer-result-and-output-ledger:
-  en: 65dded48e9a29962
-  zh: f031661b3affdf1f
+  en: 9e7cf5b2c924e41e
+  zh: 3341f8b8b648562f
 /agent-note-typed-tool-returns-in-ptc-mode/decision/typed-handles-and-lifetime:
-  en: b2b9318c2812e3a4
-  zh: 73cf34bfd487e2f1
+  en: 010dd11dcf81bdc6
+  zh: b8d55a938a360dc5
 /agent-note-typed-tool-returns-in-ptc-mode/decision/persistence-metadata-and-spill:
-  en: 7bbe97b4fb1a7273
-  zh: 79951800ad26ddfb
+  en: 274694886725d9cd
+  zh: 2c56630c61519ddf
 /agent-note-typed-tool-returns-in-ptc-mode/testing:
   en: 531a4778a1ab5d56
   zh: 3934e812bb76f45f

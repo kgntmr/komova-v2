@@ -5,8 +5,8 @@
   height: var(--inspector-height);
   min-height: 0;
   overflow: hidden;
-  background: var(--dsw-alias-bg-base);
-  border-top: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--kmw-alias-bg-base);
+  border-top: 0.5px solid var(--kmw-alias-border-l3);
   box-sizing: border-box;
 }
 
@@ -23,10 +23,10 @@
   min-width: 0;
   height: 34px;
   padding: 0 8px;
-  color: var(--dsw-alias-label-primary);
+  color: var(--kmw-alias-label-primary);
   font-size: 13px;
   line-height: 20px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-bottom: 0.5px solid var(--kmw-alias-border-l2);
   box-sizing: border-box;
 }
 
@@ -53,7 +53,7 @@
   border-radius: 0;
   appearance: none;
   background: transparent;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -62,12 +62,12 @@
 
 @media (hover: hover) {
   .tab:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--kmw-alias-label-primary);
   }
 }
 
 .tab[aria-selected='true'] {
-  color: var(--dsw-alias-state-business-primary);
+  color: var(--kmw-alias-state-business-primary);
 }
 
 .tab[aria-selected='true']::after {
@@ -77,18 +77,18 @@
   bottom: 0;
   left: 10px;
   height: 2px;
-  background: var(--dsw-alias-state-business-primary);
+  background: var(--kmw-alias-state-business-primary);
 }
 
 .tab:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color, var(--kmw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
 .close {
   width: 28px;
   padding: 0;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--kmw-alias-label-tertiary);
 }
 
 .resize {
@@ -101,12 +101,12 @@
 }
 
 .resize:focus-visible {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--kmw-alias-interactive-bg-hover);
 }
 
 @media (hover: hover) {
   .resize:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
+    background: var(--kmw-alias-interactive-bg-hover);
   }
 }
 
@@ -149,7 +149,7 @@
   justify-content: center;
   gap: 8px;
   padding: 16px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--kmw-alias-label-secondary);
   font-size: 13px;
   line-height: 20px;
   text-align: center;
@@ -157,5 +157,5 @@
 
 .failureMessage {
   margin: 0;
-  color: var(--dsw-alias-state-error-primary);
+  color: var(--kmw-alias-state-error-primary);
 }

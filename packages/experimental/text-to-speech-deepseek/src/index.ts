@@ -1,36 +1,36 @@
 /**
- * Optional DeepSeek cloud synthesizer. Each text goes to `/v1/tools/tts`, authenticated through `ctx.deepseekAuth`
- * with the DeepSeek account sign-in first and the API key second, and comes back as streamed 24 kHz PCM. Activation
+ * Optional DeepSeek cloud synthesizer. Each text goes to `/v1/tools/tts`, authenticated through `ctx.komovaAuth`
+ * with the Komova account sign-in first and the API key second, and comes back as streamed 24 kHz PCM. Activation
  * sends no text and contacts no service.
- * @module @deepseek-ai/dsh-text-to-speech-deepseek
+ * @module @komova/kmv-text-to-speech-deepseek
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-credentials'
-import { DeepSeekAuthError } from '@deepseek-ai/dsh-deepseek-auth'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-credentials'
+import { KomovaAuthError } from '@komova/kmv-komova-auth'
 import type {
-  DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthUnresolved, DeepSeekAuthorization,
-} from '@deepseek-ai/dsh-deepseek-auth'
-import { SpeechSynthesisError } from '@deepseek-ai/dsh-text-to-speech'
-import type { SynthesisAvailability, SynthesisInput } from '@deepseek-ai/dsh-text-to-speech/types'
-import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+  KomovaAuthCandidate, KomovaAuthKind, KomovaAuthUnresolved, KomovaAuthorization,
+} from '@komova/kmv-komova-auth'
+import { SpeechSynthesisError } from '@komova/kmv-text-to-speech'
+import type { SynthesisAvailability, SynthesisInput } from '@komova/kmv-text-to-speech/types'
+import { idleWatchdog, timeoutOf } from '@komova/kmv-timeout'
+import { assertNever } from '@komova/kmv-util-values'
 import { CredentialAvailability } from './availability.ts'
 import { Config, resolveOptions, type ResolvedOptions } from './config.ts'
 import { describeTransport, openSynthesis } from './request.ts'
 
 export { Config } from './config.ts'
 export const name = 'text-to-speech-deepseek'
-export const inject = ['textToSpeech', 'deepseekAuth']
+export const inject = ['textToSpeech', 'komovaAuth']
 
 /** Path of the speech synthesis API under the origin of the chosen credential's deployment. */
 const TTS_PATH = '/v1/tools/tts'
 /** Credential kinds the speech synthesis API accepts. */
-const ACCEPTS: readonly DeepSeekAuthKind[] = ['account', 'api-key']
+const ACCEPTS: readonly KomovaAuthKind[] = ['account', 'api-key']
 /**
  * Order in which the kinds are tried: the account sign-in first, because its deployment is the official one unless a
  * deployment overrides it, while an API key often belongs to a custom endpoint.
  */
-const ORDER: readonly DeepSeekAuthKind[] = ['account', 'api-key']
+const ORDER: readonly KomovaAuthKind[] = ['account', 'api-key']
 /** The API bills and limits a request by 10,000 units where a Chinese character counts two, so 5,000 code units always fit. */
 const MAX_CHARACTERS = 5_000
 /** Sample rate of the API's `pcm` format. */
@@ -52,7 +52,7 @@ export function apply(ctx: Context, config: Config): void {
   const refresh = (): void => { void availability.refresh() }
   ctx.on('credentials/record-updated', refresh)
   ctx.on('credentials/reference-updated', refresh)
-  ctx.on('internal/service', (service: string) => { if (service === 'deepseekAccount') refresh() })
+  ctx.on('internal/service', (service: string) => { if (service === 'komovaAccount') refresh() })
   ctx.effect(() => ctx.textToSpeech.register({
     info: {
       id: options.providerId, name: 'DeepSeek', location: 'cloud',
@@ -65,15 +65,15 @@ export function apply(ctx: Context, config: Config): void {
 }
 
 /** The candidates of every kind in {@link ORDER}, each bound to the speech synthesis endpoint of its deployment. */
-function candidates(ctx: Context): (DeepSeekAuthCandidate | DeepSeekAuthUnresolved)[] {
-  return ORDER.flatMap(billing => ctx.deepseekAuth.candidates({
+function candidates(ctx: Context): (KomovaAuthCandidate | KomovaAuthUnresolved)[] {
+  return ORDER.flatMap(billing => ctx.komovaAuth.candidates({
     consumer: name, accepts: ACCEPTS, billing, destination: { path: TTS_PATH },
   }))
 }
 
-function unresolvedMessage(candidate: DeepSeekAuthUnresolved): string {
+function unresolvedMessage(candidate: KomovaAuthUnresolved): string {
   const error = candidate.error instanceof Error ? candidate.error.message : String(candidate.error)
-  return `The DeepSeek ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
+  return `The ${candidate.kind === 'account' ? 'Komova' : 'DeepSeek'} ${candidate.kind} ${candidate.unresolved} does not resolve: ${error}`
 }
 
 /** Ready while a kind has a credential, failed at a kind whose settings do not resolve, else waiting for a credential. */
@@ -86,18 +86,18 @@ async function inspect(ctx: Context): Promise<SynthesisAvailability> {
 }
 
 /** Release the first credential in {@link ORDER}; stops at a kind whose settings do not resolve. */
-async function authorize(ctx: Context, signal: AbortSignal): Promise<DeepSeekAuthorization> {
+async function authorize(ctx: Context, signal: AbortSignal): Promise<KomovaAuthorization> {
   for (const candidate of candidates(ctx)) {
     if ('unresolved' in candidate) throw new SpeechSynthesisError('service-error', unresolvedMessage(candidate), { cause: candidate.error })
     const authorization = await candidate.resolve(signal).catch((error: unknown) => {
-      if (error instanceof DeepSeekAuthError && error.code === 'INVALID_CREDENTIAL') {
+      if (error instanceof KomovaAuthError && error.code === 'INVALID_CREDENTIAL') {
         throw new SpeechSynthesisError('api-key-invalid', error.message, { cause: error })
       }
       throw error
     })
     if (authorization !== undefined) return authorization
   }
-  throw new SpeechSynthesisError('sign-in-required', 'Cloud synthesis requires a DeepSeek account sign-in or a DeepSeek API key')
+  throw new SpeechSynthesisError('sign-in-required', 'Cloud synthesis requires a Komova account sign-in or a DeepSeek API key')
 }
 
 /**
@@ -136,7 +136,7 @@ async function* request(ctx: Context, input: SynthesisInput, signal: AbortSignal
   const live = authorization.revoked === undefined ? signal : AbortSignal.any([signal, authorization.revoked])
   const signedOut = (error: unknown): never => {
     if (!signal.aborted && authorization.revoked?.aborted === true) {
-      throw new SpeechSynthesisError('sign-in-required', 'The DeepSeek account signed out during synthesis', { cause: error })
+      throw new SpeechSynthesisError('sign-in-required', 'The Komova account signed out during synthesis', { cause: error })
     }
     throw error
   }
@@ -167,7 +167,7 @@ async function* request(ctx: Context, input: SynthesisInput, signal: AbortSignal
       }
       // The account service contains its own storage failures, so the rejection below is always the reported failure.
       await authorization.reject?.()
-      throw new SpeechSynthesisError('sign-in-required', `The DeepSeek account sign-in was rejected (${opened.diagnostic})`)
+      throw new SpeechSynthesisError('sign-in-required', `The Komova account sign-in was rejected (${opened.diagnostic})`)
     case 'failed':
       console.error(LOG_TAG, `${path} failed (${opened.code}): ${opened.diagnostic}`)
       throw new SpeechSynthesisError(opened.code, `Cloud synthesis failed: ${opened.diagnostic}`)

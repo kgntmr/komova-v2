@@ -1,16 +1,16 @@
 /** The WeCom authorization section the Plugins page shows for each Host view. */
-import type { CliAccountText } from '@deepseek-ai/dsh-cli-account/types'
+import type { CliAccountText } from '@komova/kmv-cli-account/types'
 import type {
   ConnectorAccountButton, ConnectorAccountCopy, ConnectorAccountDisplay, ConnectorAccountFailure, ConnectorAccountOperation,
-} from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@komova/kmv-client-ui-connector-account/types'
+import { assertNever } from '@komova/kmv-util-values'
 import type { WecomTextKey } from './locales.ts'
 import type { WecomOperationKind, WecomState } from './types.ts'
 
 type Text = CliAccountText<WecomTextKey>
 
 /** The npm package whose bundle page carries the authorization section. */
-export const WECOM_PACKAGE = '@deepseek-ai/dsh-wecom'
+export const WECOM_PACKAGE = '@komova/kmv-wecom'
 
 /* jscpd:ignore-start -- CLI app plugins declare page operations, copy, and commands alike, each with its own text. */
 /**

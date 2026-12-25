@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/long-session-browser/README.md
 /long-session-browser-benchmark:
-  en: ef462d52a73e1f6c
-  zh: 51e7e99cb2b1d47b
+  en: a6e6264276947c29
+  zh: a00a930a5ce9ebc8
 /long-session-browser-benchmark/run:
   en: e52e52132fec9fbd
   zh: fd2265d32153358a
 /long-session-browser-benchmark/measurements:
-  en: eb814706531a36aa
-  zh: fcd688783a8feba5
+  en: 243ea29028385650
+  zh: 7d9cb8f21de5a178

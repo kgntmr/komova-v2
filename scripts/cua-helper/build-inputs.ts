@@ -124,13 +124,13 @@ export async function cuaHelperSourceMatches(root: string, repository: string, c
  * @returns File-owned signing settings and the selected preset; no values are logged.
  */
 export function readCuaSigningSettings(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const root = environment.DSH_PACKAGING_CONFIG_DIR
-  const preset = environment.DSH_PACKAGING_PRESET
+  const root = environment.KMV_PACKAGING_CONFIG_DIR
+  const preset = environment.KMV_PACKAGING_PRESET
   if (!root || !isAbsolute(root) || !['test', 'production'].includes(preset ?? '')) {
-    throw new Error('CUA reuse: DSH_PACKAGING_CONFIG_DIR and a test or production preset are required')
+    throw new Error('CUA reuse: KMV_PACKAGING_CONFIG_DIR and a test or production preset are required')
   }
   const settings = readDesktopPackageSettings(join(root, 'secrets/macos-signing.env'), () => true)
-  return { ...settings, DSH_PACKAGING_PRESET: preset }
+  return { ...settings, KMV_PACKAGING_PRESET: preset }
 }
 
 /**
@@ -147,7 +147,7 @@ export function cuaHelperBuildKey(source: string, environment: NodeJS.ProcessEnv
   const certificate = environment.CSC_LINK
   if (!certificate || !isAbsolute(certificate)) throw new Error('CUA reuse: CSC_LINK must identify the signing certificate file')
   const configuration = {
-    source, desktopArch: environment.CUA_DESKTOP_ARCH, preset: environment.DSH_PACKAGING_PRESET ?? 'local', ...signing,
+    source, desktopArch: environment.CUA_DESKTOP_ARCH, preset: environment.KMV_PACKAGING_PRESET ?? 'local', ...signing,
     certificate: createHash('sha256').update(readFileSync(certificate)).digest('hex'),
     node: process.version,
     swift: run('/usr/bin/xcrun', ['swift', '--version']),

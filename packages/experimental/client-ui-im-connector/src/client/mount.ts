@@ -2,22 +2,22 @@
  * Remote contribution, dictionaries and the IM bots surfaces, mounted and withdrawn together: the sidebar entry and
  * its `main` page, the outcome notices in `shell.overlay`, and the summary on the IM bundle's Plugins page.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-client-ui-im-connector/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@komova/cordis'
+import type {} from '@komova/kmv-api-remotes/client'
+import type {} from '@komova/kmv-client-locale/client'
+import type { MainPanelId } from '@komova/kmv-client-ui-layout/client'
+import type {} from '@komova/kmv-client-ui-plugin-manager/client'
+import type {} from '@komova/kmv-client-ui-renderer/client'
+import type {} from '@komova/kmv-client-ui-sidebar/client'
+import type {} from '@komova/kmv-client-ui-im-connector/remote'
+import type { TypertRemoteContribution } from '@komova/kmv-typert-protocol'
 import { botsActions, type BotsPageInjected } from './actions.ts'
 import { BotsIcon } from './BotsIcon.tsx'
 import { BotsPage } from './BotsPage.tsx'
 import { BotsToast, createBotToastSource, type BotsToastInjected } from './BotsToast.tsx'
 import { BundleSummary, type BundleSummaryInjected } from './BundleSummary.tsx'
 import { ImBotsModel, type DispatchChoiceReaders, type ImBotsStreamOpener } from './model.ts'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 
 /**
  * Services the plugin needs before it mounts its Remote. `remote:imConnector` is absent here: mounting the generated
@@ -29,7 +29,7 @@ export const inject = ['remote', 'slots', 'locale']
 export const PAGE_INJECT = ['remote:imConnector', 'remote:agentPresets', 'remote:models', 'slots', 'locale', 'layout']
 
 /** Package name of the IM bundle whose Plugins page shows the summary. */
-export const IM_BUNDLE = '@deepseek-ai/dsh-im-bundle'
+export const IM_BUNDLE = '@komova/kmv-im-bundle'
 
 /** Identity shared by the sidebar entry and its `main` page. */
 export const PANEL_ID = 'im-bots' as MainPanelId
@@ -58,7 +58,7 @@ function streamOpener(ctx: Context): ImBotsStreamOpener {
 }
 
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }), 'im-connector-ui: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'im-connector-ui: dictionaries')
   const t = ctx.locale.bind(NS)
   const model = new ImBotsModel(ctx.remote.imConnector, choiceReaders(ctx), streamOpener(ctx))
   ctx.effect(() => () => { model.dispose() }, 'im-connector-ui: bot model')

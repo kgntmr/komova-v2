@@ -1,9 +1,9 @@
 /**
  * Scriptable Messages HTTP/SSE server for transport, protocol, and
  * semantic-empty LLM recovery tests. Each accepted Messages request
- * consumes one behavior; the server never retries or interprets harness policy.
+ * consumes one behavior; the server never retries or interprets Komova policy.
  *
- * @module @deepseek-ai/dsh-llm-mock-server
+ * @module @komova/kmv-llm-mock-server
  */
 
 import { createServer } from 'node:http'

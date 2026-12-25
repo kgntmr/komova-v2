@@ -5,33 +5,33 @@
 /:
   en: 5c5d7b5f1329ac1b
   zh: b68d332df957109f
-/deepseek-ai-dsh-computer-use:
-  en: 2efee0c5f0d577bc
-  zh: fef4b81bfc121052
-/deepseek-ai-dsh-computer-use/summary:
-  en: 4cb331c550852b23
-  zh: d638995ab250397b
-/deepseek-ai-dsh-computer-use/table-of-contents:
+/komova-kmv-computer-use:
+  en: 6761c6f82bb17e16
+  zh: 1b884dacb2c5ea1e
+/komova-kmv-computer-use/summary:
+  en: 744ff08ce7555ed5
+  zh: 886d82f6c868e8e0
+/komova-kmv-computer-use/table-of-contents:
   en: d152484eb41ac6b4
   zh: 405b30feaf48c087
-/deepseek-ai-dsh-computer-use/use-this-package:
-  en: 66ffc2bb7d3fde41
-  zh: 4066645e046da98a
-/deepseek-ai-dsh-computer-use/understand-the-implementation:
+/komova-kmv-computer-use/use-this-package:
+  en: 4de8fa6d1fe23e83
+  zh: 448b775cfecc2fa5
+/komova-kmv-computer-use/understand-the-implementation:
   en: 181679887837591a
   zh: cc2e96766ce0aa63
-/deepseek-ai-dsh-computer-use/further-exploration:
-  en: 5fef3011f5c50685
-  zh: 823093a21495e2b3
-/deepseek-ai-dsh-computer-use/model-experience:
+/komova-kmv-computer-use/further-exploration:
+  en: e87f572d71f2ec90
+  zh: c71489d40a0576ba
+/komova-kmv-computer-use/model-experience:
   en: 8780c250dfaefaaa
   zh: 1c4b3598a131fb65
-/deepseek-ai-dsh-computer-use/model-experience/kv-cache-effect:
+/komova-kmv-computer-use/model-experience/kv-cache-effect:
   en: 0cc866a67a19d08b
   zh: e1c3bb5ee2fed596
-/deepseek-ai-dsh-computer-use/known-limitations-and-deferred-work:
-  en: 6b8a90585a227a46
-  zh: 7e0e3bf026fd67e9
-/deepseek-ai-dsh-computer-use/known-limitations-and-deferred-work/dev-note:
+/komova-kmv-computer-use/known-limitations-and-deferred-work:
+  en: cd778ed0249ae04f
+  zh: f195a1d353b52a2a
+/komova-kmv-computer-use/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 6c5f9788c6536776

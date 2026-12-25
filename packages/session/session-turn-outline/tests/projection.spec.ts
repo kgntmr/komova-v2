@@ -10,27 +10,27 @@
  */
 
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as SessionTurnOutlinePlugin from '@deepseek-ai/dsh-session-turn-outline'
-import { turnOutlineProjectionDefinition } from '@deepseek-ai/dsh-session-turn-outline/src/projection.ts'
-import type { TurnOutlineEntry, TurnOutlineState } from '@deepseek-ai/dsh-session-turn-outline/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@komova/cordis'
+import { createAssistantMessage, createUserMessage } from '@komova/kmv-llm'
+import type { ContextFormed } from '@komova/kmv-llm'
+import { type SessionId, SessionSeq } from '@komova/kmv-session'
+import SessionStore from '@komova/kmv-session-store'
+import type { Session, SessionEvent } from '@komova/kmv-session'
+import SessionProjectionRegistry from '@komova/kmv-session-projection'
+import * as SessionTurnOutlinePlugin from '@komova/kmv-session-turn-outline'
+import { turnOutlineProjectionDefinition } from '@komova/kmv-session-turn-outline/src/projection.ts'
+import type { TurnOutlineEntry, TurnOutlineState } from '@komova/kmv-session-turn-outline/types'
+import { brandString } from '@komova/kmv-brand'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@komova/kmv-agent-loop-testkit'
+import type { DecodedSessionLog } from '@komova/kmv-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@komova/kmv-llm' {
   interface MessageSourceMap {
     'test-injector': { kind: 'test-injector' } & ContextFormed
   }
 }
 
-async function harness(withOutlinePlugin: boolean): Promise<{ ctx: Context; session: Session }> {
+async function komova(withOutlinePlugin: boolean): Promise<{ ctx: Context; session: Session }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
@@ -84,14 +84,14 @@ describe('turn outline projection unit', () => {
   })
 
   it('serves an empty outline before any turn starts', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     expect(outlineOf(ctx, session)).toEqual([])
     expect(checkpointRowsOf(ctx, session).turnOutline)
       .toEqual({ ver: 2, seq: -1, val: { turns: [], draft: '' } })
   })
 
   it('folds each turn with its boundary seq, first prompt, and turn-end response', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const firstBoundary = session.append('turn/start', { turn: 1 }).seq
     appendPrompt(session, 'hello world')
     appendPrompt(session, 'a later steer must not replace the prompt')
@@ -107,7 +107,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('keeps the response empty while its turn is still open (draft only commits at turn/end)', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     appendPrompt(session, 'prompt')
     appendAssistant(session, 1, 1, 'streamed but unsettled')
@@ -118,7 +118,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('reads a bounded slice of one oversized text block instead of the whole payload', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: `giant ${'g'.repeat(500_000)}` }],
@@ -134,7 +134,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('collapses whitespace and caps previews at their card budgets with an ellipsis', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({
       content: [
@@ -153,7 +153,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('ignores non-human user/message sources and pre-turn prompts', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     appendPrompt(session, 'queued before any turn')
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({
@@ -166,7 +166,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('pushes at most three times per turn: boundary, prompt, and settled response', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const changes: { seq: SessionSeq; last: TurnOutlineEntry | undefined }[] = []
     ctx.sessionProjections.onChanged((_session, key, value, seq) => {
       if (key !== 'turnOutline') return
@@ -185,7 +185,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('keeps quiet on a draftless turn end and an empty in-turn prompt', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     session.append('turn/start', { turn: 1 })
     // Whitespace-only prompt text normalizes to nothing: the entry stays unlabeled.
     appendPrompt(session, ' \t  ')
@@ -240,7 +240,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('folds turns already in the log when the plugin mounts late (lazy cell build)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     session.append('turn/start', { turn: 1 })
     appendPrompt(session, 'pre-mount prompt')
     await ctx.plugin(SessionTurnOutlinePlugin)
@@ -248,7 +248,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('has no key without the plugin and drops it when the plugin unloads (HMR safety)', async () => {
-    const { ctx, session } = await harness(false)
+    const { ctx, session } = await komova(false)
     expect('turnOutline' in ctx.sessionProjections.getProjections(session).values).toBe(false)
     const fiber = await ctx.plugin(SessionTurnOutlinePlugin)
     session.append('turn/start', { turn: 1 })
@@ -258,7 +258,7 @@ describe('turn outline projection unit', () => {
   })
 
   it('rejects a persisted checkpoint whose turns are not strictly increasing', async () => {
-    const { ctx, session } = await harness(true)
+    const { ctx, session } = await komova(true)
     const checkpoint = checkpointRowsOf(ctx, session)
     const row = checkpoint.turnOutline
     expect(row).toBeDefined()

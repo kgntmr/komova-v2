@@ -2,11 +2,11 @@
 # `build` directory, with the host tools that let the model select it.
 - insert:
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: '@komova/kmv-experimental-worktree'
     - id: tool-worktree
-      name: '@deepseek-ai/dsh-experimental-tool-worktree'
+      name: '@komova/kmv-experimental-tool-worktree'
     - id: exec-host
-      name: '@deepseek-ai/dsh-exec-host'
+      name: '@komova/kmv-exec-host'
     - id: snapshot-build-environment
       name: '../subagent-execution-host/build-environment.ts'
       config:
@@ -14,7 +14,7 @@
         displayName: Build box
         cwd: !!js process.cwd() + '/build'
     - id: exec-host-policy
-      name: '@deepseek-ai/dsh-exec-host-policy'
+      name: '@komova/kmv-exec-host-policy'
       config:
         style: switch
     - id: snapshot-allow-hosts

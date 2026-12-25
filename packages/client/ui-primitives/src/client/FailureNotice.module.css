@@ -5,9 +5,9 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform);
-  color: var(--dsw-alias-label-secondary);
+  border-radius: var(--kmw-radius-md);
+  background: var(--kmw-alias-bg-module-platform);
+  color: var(--kmw-alias-label-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -50,9 +50,9 @@
 }
 
 .toggle:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline: var(--kmw-focus-ring-width) solid var(--kmw-focus-ring-color);
   outline-offset: 2px;
-  border-radius: var(--dsw-radius-xs);
+  border-radius: var(--kmw-radius-xs);
 }
 
 .details {

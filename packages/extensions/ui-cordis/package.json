@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-cordis",
+  "name": "@komova/kmv-client-ui-cordis",
   "description": "Cordis dynamic-plugin definition card: the keyed cordis_define tool row with its run/stop switch",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/kgntmr/komova-v2.git",
     "directory": "packages/extensions/ui-cordis"
   },
   "type": "module",
@@ -26,17 +26,17 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "kmv": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-cordis-client-runner",
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-tool",
-        "@deepseek-ai/dsh-client-ui-sidebar"
+        "@komova/kmv-client-connection",
+        "@komova/kmv-cordis-client-runner",
+        "@komova/kmv-api-remotes",
+        "@komova/kmv-client-locale",
+        "@komova/kmv-client-ui-renderer",
+        "@komova/kmv-client-ui-session",
+        "@komova/kmv-client-ui-tool",
+        "@komova/kmv-client-ui-sidebar"
       ],
       "platform": "web"
     }
@@ -47,23 +47,23 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@komova/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-cordis-client-runner": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-tool": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@komova/kmv-brand": "workspace:*",
+    "@komova/kmv-api-remotes": "workspace:*",
+    "@komova/kmv-client-connection": "workspace:*",
+    "@komova/kmv-cordis-client-runner": "workspace:*",
+    "@komova/kmv-client-locale": "workspace:*",
+    "@komova/kmv-session": "workspace:*",
+    "@komova/kmv-client-ui-primitives": "workspace:*",
+    "@komova/kmv-client-ui-sidebar": "workspace:*",
+    "@komova/kmv-client-ui-renderer": "workspace:*",
+    "@komova/kmv-client-ui-session": "workspace:*",
+    "@komova/kmv-client-ui-slots": "workspace:*",
+    "@komova/kmv-client-ui-tool": "workspace:*",
+    "@komova/kmv-util-values": "workspace:*",
+    "@komova/cordis": "workspace:~",
     "react": "^19.3.1"
   },
   "files": [
