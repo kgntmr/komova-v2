@@ -196,6 +196,14 @@ describe('ui-session-panel browser half', () => {
     ])
     roster.getSnapshot()
     expect(error).toHaveBeenCalledTimes(1)
+
+    // A language pack relabels the roster without repeating the diagnostic.
+    listener.mockClear()
+    ctx.effect(() => ctx.locale.addLanguage({ id: 'eo', label: 'Esperanto', fallback: 'en' }))
+    ctx.locale.setLocale('eo')
+    expect(listener).toHaveBeenCalled()
+    expect(roster.getSnapshot()).toHaveLength(2)
+    expect(error).toHaveBeenCalledTimes(1)
     dispose()
     disposeJobs()
     off()

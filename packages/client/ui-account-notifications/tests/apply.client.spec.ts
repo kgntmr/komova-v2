@@ -66,6 +66,39 @@ it('reads the unnotified bonus in the active locale and acknowledges only after 
   })
 }, 60_000)
 
+for (const refused of [false, true]) it(refused
+  ? 'retains notification content when the localization RPC is refused'
+  : 'refreshes consumed notification content on a language change without reading the unconsumed list again', async ({ start }) => {
+  vi.stubGlobal('kmvDesktop', {})
+  const c = await start()
+  const id = '4c1b0000-0000-4000-8000-000000000000'
+  const output = vi.spyOn(console, 'error').mockImplementation(() => {})
+  c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
+  c.mock.remote.account.reportNotificationEvent.mockResolvedValue(ok(true))
+  c.mock.remote.account.getNotificationContent.mockResolvedValue(refused
+    ? { ok: false, error: new RemoteError('gateway/internal', 'offline', {}) }
+    : ok(notification(id, { title: 'Avizo', body: 'Nova enhavo' })))
+  c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
+  const shown = () => notificationOperations(c).hooks.notices.getSnapshot()?.[0]
+  await vi.waitFor(() => { expect(shown()?.id).toBe(id) })
+  const before = shown()?.body
+  const reads = c.mock.remote.account.getNotifications.mock.calls.length
+  c.mock.remote.settings.mutate.mockResolvedValue(ok({
+    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'eo' },
+    applies: 'live', secrets: [], revision: 1,
+  }))
+  c.ctx.effect(() => c.ctx.locale.addLanguage({ id: 'eo', label: 'Esperanto', fallback: 'en' }))
+  c.ctx.locale.setLocale('eo')
+  if (refused) {
+    await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[komova-account] notification content read failed') })
+    expect(shown()?.body).toBe(before)
+  } else {
+    await vi.waitFor(() => { expect(shown()?.body).toBe('Nova enhavo') })
+    expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith(id, expect.objectContaining({ locale: 'eo' }))
+  }
+  expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(reads)
+}, 60_000)
+
 it('starts one notification poll across the credential commit and login-success frames', async ({ start }) => {
   const c = await start()
   c.mock.remote.models.initializeDefaultModel.mockResolvedValue(ok(undefined))

@@ -111,7 +111,6 @@ describe('Remote connection section', () => {
 
   it.each([
     ['en', 'unreachable-host'], ['en', 'untrusted-host'],
-    ['en', 'unreachable-host'], ['en', 'untrusted-host'],
   ] as const)('shows %s guidance for %s before the address and keeps pairing available', (language, availability) => {
     const copy = en
     const url = availability === 'unreachable-host' ? 'http://127.0.0.1:5432/' : 'https://untrusted.example/app/'

@@ -1630,6 +1630,8 @@ describe('PluginManagerPage', () => {
     set({ packages: [pkg({ meta: { title: 'Literal title', description: { en: 'English fallback.' } } })] })
     expect(within(detail()).getByRole('heading', { level: 3 }).textContent).toBe('Literal title')
     expect(within(detail()).getByText('English fallback.')).toBeTruthy()
+    set({ packages: [pkg({ meta: { title: 'Literal title', description: { en: '' } } })] })
+    expect(within(detail()).queryByText('English fallback.')).toBeNull()
     expect(document.querySelector('[data-package-meta-error]')).toBeNull()
   })
 

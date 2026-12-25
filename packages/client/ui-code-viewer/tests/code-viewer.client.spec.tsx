@@ -167,18 +167,19 @@ describe('CodeViewer', () => {
     document.body.append(externalTrigger)
     externalTrigger.focus()
     expect(document.activeElement).toBe(externalTrigger)
-    view.rerender(<CodeViewer {...initial} t={translate(en)} />)
+    // A language pack's copy, recognizable by its brackets.
+    const pack = Object.fromEntries(Object.entries(en).map(([key, text]) => [key, `[${text}]`])) as unknown as typeof en
+    view.rerender(<CodeViewer {...initial} t={translate(pack)} />)
     expect(document.activeElement).toBe(externalTrigger)
-    expect(view.getByRole('textbox', { name: 'Find' }).getAttribute('placeholder')).toBe('Find')
-    expect(view.getByRole('button', { name: 'Next' })).toBeTruthy()
-    const zhRegex = view.getByRole('button', { name: 'Regular expression', pressed: true })
-    expect(zhRegex).toBeTruthy()
-    expect(view.getByText('1 of 1')).toBeTruthy()
+    expect(view.getByRole('textbox', { name: '[Find]' }).getAttribute('placeholder')).toBe('[Find]')
+    expect(view.getByRole('button', { name: '[Next]' })).toBeTruthy()
+    const packRegex = view.getByRole('button', { name: '[Regular expression]', pressed: true })
+    expect(view.getByText('[1 of 1]')).toBeTruthy()
     expect(getSearchQuery(editor(view.container).state).search).toBe('alpha|beta')
 
     // Focus inside a find-panel control is restored to its localized counterpart across a locale switch.
-    zhRegex.focus()
-    expect(document.activeElement).toBe(zhRegex)
+    packRegex.focus()
+    expect(document.activeElement).toBe(packRegex)
     view.rerender(<CodeViewer {...initial} t={translate(en)} />)
     expect(document.activeElement).toBe(view.getByRole('button', { name: 'Regular expression', pressed: true }))
 

@@ -121,13 +121,13 @@ describe('MenuView', () => {
         source: 'command',
         status: 'ready',
         items: [
-          { name: 'plan', label: 'Plan', description: 'Enter or leave plan mode', icon: Glyph, section: 'Add' },
+          { name: 'plan', label: 'Think first', description: 'Enter or leave plan mode', icon: Glyph, section: 'Add' },
           { name: 'file', label: 'File', section: 'Add' },
         ],
       }],
     }))
     const options = screen.getAllByRole('option')
-    expect(options.map(o => o.textContent)).toEqual(['PlanEnter or leave plan mode', 'File'])
+    expect(options.map(o => o.textContent)).toEqual(['Think firstplanEnter or leave plan mode', 'File'])
     expect(options[0]?.querySelector('[data-glyph="plan"]')?.getAttribute('width')).toBe('14')
     // A label that is the name in another letter case renders no alias.
     expect(options[1]?.querySelectorAll('span')).toHaveLength(1)

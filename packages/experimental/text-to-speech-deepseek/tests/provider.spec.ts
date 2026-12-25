@@ -50,6 +50,8 @@ interface Setup {
   readonly stored?: Record<string, string>
   /** Settings of the connected account route; a throw marks the kind unresolved. */
   readonly accountConnection?: () => { baseURL: string }
+  /** Settings of the connected API key route; a throw marks the kind unresolved. */
+  readonly keyConnection?: Parameters<KomovaAuth['connect']>[2]
   /** Credential store failure on every read. */
   readonly storeFailure?: Error
   readonly config?: Partial<Provider.Config>
@@ -68,7 +70,7 @@ async function host(setup: Setup) {
   if (setup.account !== undefined) ctx.provide('komovaAccount', setup.account)
   await ctx.plugin(KomovaAuth)
   ctx.komovaAuth.connect('account', 'komova-account', setup.accountConnection ?? (() => ({ baseURL: setup.baseURL })))
-  ctx.komovaAuth.connect('api-key', 'deepseek-official', () => ({ baseURL: setup.baseURL, reference: KEY }))
+  ctx.komovaAuth.connect('api-key', 'deepseek-official', setup.keyConnection ?? (() => ({ baseURL: setup.baseURL, reference: KEY })))
   const fiber = ctx.plugin(Provider, setup.config ?? {})
   await fiber
   const tts = ctx.get('textToSpeech')!
@@ -155,6 +157,15 @@ it('stops at an account deployment whose settings do not resolve', async () => {
   ctx.emit('credentials/reference-updated', KEY)
   const offline = 'The Komova account connection does not resolve: settings offline'
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'failed', message: offline }) })
+  expect(requests).toHaveLength(0)
+})
+
+it('names DeepSeek when the settings of its API key do not resolve', async () => {
+  const { baseURL, requests } = await serviceDouble(audio(pcm(1, 1)))
+  const { state, spoken } = await host({ baseURL, keyConnection: () => { throw new Error('bad key settings') } })
+  const message = 'The DeepSeek api-key connection does not resolve: bad key settings'
+  await vi.waitFor(() => { expect(state()).toEqual({ phase: 'failed', message }) })
+  expect((await rejection(spoken())).message).toBe(message)
   expect(requests).toHaveLength(0)
 })
 

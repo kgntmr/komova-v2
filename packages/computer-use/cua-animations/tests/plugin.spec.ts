@@ -14,7 +14,7 @@ import type { SubprocessRuntime } from '@komova/kmv-subprocess'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as Animations from '../src/index.ts'
 import { animatorExecutable } from '../src/animator.ts'
-import { resolveHintLocale } from '../src/locales.ts'
+import { HINT_COPY, resolveHintLocale } from '../src/locales.ts'
 import { processes } from './process.ts'
 
 // Whether this package holds a built animator depends on the machine; each test decides it.
@@ -547,6 +547,36 @@ test('agent pauses show the unified paused hint while running, collapse overlapp
   expect(await fourth.at(1)).toEqual({ id: 19, method: 'settle', owner: session, window: '42' })
   fourth.answer(18)
   fourth.answer(19)
+})
+
+test('hint copy follows an added language live for running and paused agents', async () => {
+  const copies: Record<string, typeof HINT_COPY.en> = HINT_COPY
+  copies.eo = { automating: 'Komova laboras', automatingShort: 'Laboras', paused: 'Komova paŭzas', pausedShort: 'Paŭzas' }
+  cleanup.push(() => { delete copies.eo })
+  const { ctx, p, submit } = await fixture()
+  let preference = 'en'
+  ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference } }] } as never)
+  await Promise.resolve()
+  const changeTo = (next: string, seq: number) => {
+    preference = next
+    ctx.emit('settings/document-updated', 'locale' as SettingsNamespace, seq)
+  }
+
+  // Before the animator runs, a change only selects the copy its startup sends.
+  changeTo('eo', 1)
+  ctx.emit('agent/paused', { agent: { id: session } as Agent, id: brandString<AgentPauseId>('p1') })
+  submit('screenshot', notes)
+  const animator = await p.animator(0)
+  expect(await animator.at(0)).toMatchObject({ method: 'configure', defaultHint: 'Komova laboras' })
+  expect(await animator.at(1)).toMatchObject({ method: 'hint', text: 'Komova paŭzas', paused: true })
+  await animator.at(2)
+  for (const id of [1, 2, 3]) animator.answer(id)
+
+  changeTo('en', 2)
+  expect(await animator.at(3)).toMatchObject({ method: 'configure', defaultHint: 'Komova is operating', defaultShortHint: 'Operating' })
+  expect(await animator.at(4)).toMatchObject({ method: 'hint', owner: session, text: 'Komova is paused', paused: true })
+  animator.answer(4)
+  animator.answer(5)
 })
 
 test('hint copy stays English for running and paused agents under any locale setting', async () => {
