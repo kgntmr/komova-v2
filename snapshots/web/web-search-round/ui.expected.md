@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Use web_search once with queries
+  - navigation "Conversation hierarchy": Use web_search once with queries
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Use web_search once with queries ["Komova snapshot search","Komova multi-query search"]. Then reply exactly SEARCH_DONE and stop. {{clock}}
 - button "Copy"
@@ -23,7 +23,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

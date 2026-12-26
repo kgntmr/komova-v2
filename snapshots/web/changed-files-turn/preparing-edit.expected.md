@@ -1,1 +1,1 @@
-- text: Preparing tool call Edit intro.md
+- text: Preparing tool Edit intro.md

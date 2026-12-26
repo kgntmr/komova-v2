@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": "@ceshi @随便写点文字 @LICENSE @doc"
+  - navigation "Conversation hierarchy": "@ceshi @随便写点文字 @LICENSE @doc"
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "@ceshi @随便写点文字"
 - button "LICENSE"
@@ -19,7 +19,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

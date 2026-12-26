@@ -5,6 +5,6 @@
   - paragraph: "Need: Keep a small counter visible across conversations. Location: A card titled Today’s achievements in the right sidebar. Controls: Increment and reset buttons beside the current value. Storage: Save changes in browser storage across navigation and refresh.…"
   - button "Show more"
   - text: Add to
-  - 'button "Add to: Session tab"': Session tab
+  - 'button "Add to: Conversation tab"': Conversation tab
   - button "Not now"
   - button "Create"

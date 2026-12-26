@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Use one run_code program to
+  - navigation "Conversation hierarchy": Use one run_code program to
   - text: PTC mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Use one run_code program to do the following in order. Call present for missing.txt and catch its error without creating that file. Use bash to run exactly `printf \"DELIVERED_REPORT\\n\" > report.txt; printf \"DELIVERED_NOTE\\n\" > 说明.txt`. Call present for report.txt and 说明.txt. After present succeeds, deliberately throw the string \"AFTER_PRESENT\" (not an Error object) from that same run_code program. Do not retry the program or create any other files. Finish by mentioning `report.txt` and `说明.txt` in inline code, and put PRESENT_DONE in a separate paragraph. {{clock}}"
 - button "Copy"
@@ -17,7 +17,7 @@
 - button "Context injection skill-catalog"
 - button "Context injection time-context"
 - button "Think The user wants one run_code program that:"
-- button "Tool call ×3 Present files then deliberately throw AFTER_PRESENT Failed" [expanded]
+- button "Tool activity ×3 Present files then deliberately throw AFTER_PRESENT Failed" [expanded]
 - text: Failed
 - 'button "Source code Error: code run failed (exception): AFTER_PRESENT"'
 - button "Present files Delivery failed missing.txt"
@@ -55,7 +55,7 @@
 - button "Branch into a new conversation"
 - button "Usage 19K tok"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

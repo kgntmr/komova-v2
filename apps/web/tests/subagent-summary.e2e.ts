@@ -74,7 +74,7 @@ async function turnSettled(page: Page, turn: number): Promise<void> {
 
 async function expectSummary(card: Locator, text: string): Promise<void> {
   const header = card.locator('[data-disclosure-row]').first()
-  await expect.poll(() => header.textContent(), { timeout: 10_000 }).toBe(`Create subagent${text}`)
+  await expect.poll(() => header.textContent(), { timeout: 10_000 }).toBe(`Create agent${text}`)
 }
 
 async function expandTask(card: Locator, prompt: string): Promise<void> {
@@ -247,7 +247,7 @@ describe.skipIf(MODE === 'record')('web e2e: subagent task summary', () => {
     }
     const expectForkSummary = async (): Promise<void> => {
       await expect.poll(() => card.locator('[data-disclosure-row]').first().textContent())
-        .toBe(`Fork subagent${description}`)
+        .toBe(`Fork agent${description}`)
     }
     startTurn(agent, 6)
     const call = appendCall(agent, 6, callId, JSON.stringify({ description, prompt }), name)

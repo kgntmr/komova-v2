@@ -1,5 +1,5 @@
-- alert: This session is already in use, possibly by another running Komova instance (such as kmv web or the desktop app). Quit other running Komova instances and try again.
-- textbox "Message or run a task, / commands, @ files or sessions":
+- alert: This conversation is already in use, possibly by another running Komova instance (such as kmv web or the desktop app). Quit other running Komova instances and try again.
+- textbox "Message or run a task, / commands, @ files or conversations":
   - paragraph: Queue submission to retry
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write

@@ -1,11 +1,11 @@
 ## Running
 
 - text: Running
-- button "Fork subagent Review inherited conversation context"
+- button "Fork agent Review inherited conversation context"
 
 ## Creation receipt and complete task
 
-- button "Fork subagent Review inherited conversation context" [expanded]
+- button "Fork agent Review inherited conversation context" [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -23,7 +23,7 @@
 
 ## Restored creation receipt
 
-- button "Fork subagent Review inherited conversation context" [expanded]
+- button "Fork agent Review inherited conversation context" [expanded]
 - text: Recorded result
 - list:
   - listitem:

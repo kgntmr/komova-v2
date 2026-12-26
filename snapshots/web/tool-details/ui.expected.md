@@ -20,7 +20,7 @@
     - img "Added": +
     - text: Review the narrow layout Pending
 - button "Inspect"
-- button "Create automation task Review the build and open the demo" [expanded]
+- button "Create scheduled task Review the build and open the demo" [expanded]
 - list:
   - listitem:
     - text: Review the build and open the demo
@@ -31,7 +31,7 @@
     - term: Status
     - definition: Scheduled
 - button "Inspect"
-- button "Update automation task Review the build and open the demo" [expanded]
+- button "Update scheduled task Review the build and open the demo" [expanded]
 - list:
   - listitem:
     - text: Review the build and open the demo
@@ -42,7 +42,7 @@
     - term: Status
     - definition: Scheduled
 - button "Inspect"
-- button "Create automation task Weekly release review" [expanded]
+- button "Create scheduled task Weekly release review" [expanded]
 - list:
   - listitem:
     - text: Weekly release review
@@ -53,7 +53,7 @@
     - term: Status
     - definition: Enabled
 - button "Inspect"
-- button "View automation task Weekly release review" [expanded]
+- button "View scheduled task Weekly release review" [expanded]
 - list:
   - listitem:
     - text: Weekly release review
@@ -64,7 +64,7 @@
     - term: Status
     - definition: Enabled
 - button "Inspect"
-- button "Edit automation task Weekly release review" [expanded]
+- button "Edit scheduled task Weekly release review" [expanded]
 - list:
   - listitem:
     - text: Weekly release review
@@ -75,7 +75,7 @@
     - term: Status
     - definition: Paused
 - button "Inspect"
-- button "List automation tasks 3 automation tasks" [expanded]
+- button "List scheduled tasks 3 scheduled tasks" [expanded]
 - list:
   - listitem:
     - text: Review the build and open the demo
@@ -102,7 +102,7 @@
     - term: Status
     - definition: Ended
 - button "Inspect"
-- button "Edit automation task details-task" [expanded]
+- button "Edit scheduled task details-task" [expanded]
 - list:
   - listitem:
     - text: details-task
@@ -127,7 +127,7 @@
     - term: Rounds
     - definition: 0 / 8
 - button "Inspect"
-- button "List automation tasks 4 automation tasks" [expanded]
+- button "List scheduled tasks 4 scheduled tasks" [expanded]
 - list:
   - listitem:
     - text: Review the build and open the demo
@@ -162,7 +162,7 @@
     - term: Status
     - definition: Scheduled
 - button "Inspect"
-- button "Delete automation task details-reminder" [expanded]
+- button "Delete scheduled task details-reminder" [expanded]
 - list:
   - listitem:
     - text: details-reminder
@@ -294,10 +294,10 @@
       - list:
         - listitem: run-demo-1 Completed
 - button "Inspect"
-- 'button "Tool call workflow · return { reviewed: 12, needsDetails: [\"list_agents\", \"job_list\", \"terminal_list\"] };" [expanded]'
+- 'button "Tool activity workflow · return { reviewed: 12, needsDetails: [\"list_agents\", \"job_list\", \"terminal_list\"] };" [expanded]'
 - text: "IN { \"meta\": { \"name\": \"tool-card-audit\", \"description\": \"按类别汇总工具详情的展示方式\" }, \"code\": \"return { reviewed: 12, needsDetails: [\\\"list_agents\\\", \\\"job_list\\\", \\\"terminal_list\\\"] };\" } OUT workflow \"tool-card-audit\" completed (0 agents). Return value: { \"reviewed\": 12, \"needsDetails\": [ \"list_agents\", \"job_list\", \"terminal_list\" ] }"
 - button "Inspect"
-- button "Tool call ralph · 检查并整理工具卡片的布局问题" [expanded]
+- button "Tool activity ralph · 检查并整理工具卡片的布局问题" [expanded]
 - text: "IN { \"objective\": \"检查并整理工具卡片的布局问题\", \"maxRounds\": 3 } OUT Ralph worker reported completion after 2 rounds. Final report: { \"status\": \"complete\", \"summary\": \"已检查详情区域的换行和工具名称显示。\", \"evidence\": [ \"目标、任务清单和定时任务已逐项检查。\", \"列表类工具仍显示原始输出。\" ], \"nextSteps\": [], \"blocker\": \"\" }"
 - button "Inspect"
 - 'button "Read event tool/call · #5" [expanded]'
@@ -369,7 +369,7 @@
     - term: Derived events
     - definition: None
 - button "Inspect"
-- button "Search sessions 2 matches" [expanded]
+- button "Search conversations 2 matches" [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -395,7 +395,7 @@
     - term: Best match
     - definition: seq 1 | user/message | current | {{timestamp}}
 - button "Inspect"
-- button "Trace session 任务清单变化示例" [expanded]
+- button "Trace conversation 任务清单变化示例" [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -405,10 +405,10 @@
     - term: Availability
     - definition: persisted
   - listitem:
-    - text: Ancestor sessions
+    - text: Ancestor conversations
     - paragraph: None
   - listitem:
-    - text: Descendant sessions
+    - text: Descendant conversations
     - list:
       - listitem: review-child — Layout review | {{timestamp}} | persisted
       - listitem: review-grandchild — Narrow layout | {{timestamp}} | persisted
@@ -423,7 +423,7 @@
     - text: deepseek/deepseek-reasoner
     - paragraph: DeepSeek Reasoner
 - button "Inspect"
-- button "Create subagent 检查工具卡片布局，并列出三个最值得改进的地方。" [expanded]
+- button "Create agent 检查工具卡片布局，并列出三个最值得改进的地方。" [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -436,7 +436,7 @@
         - listitem:
           - paragraph: 检查工具卡片布局，并列出三个最值得改进的地方。
 - button "Inspect"
-- button "List subagents 3 agents" [expanded]
+- button "List agents 3 agents" [expanded]
 - text: Recorded result
 - list:
   - listitem: 检查工具卡片布局 Running agent-demo-review
@@ -604,7 +604,7 @@
     - term: Context
     - definition: fresh
 - button "Inspect"
-- button "List subagents 3 agents" [expanded]
+- button "List agents 3 agents" [expanded]
 - text: Recorded result
 - list:
   - listitem:

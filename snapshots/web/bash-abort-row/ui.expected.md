@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": "Run two shell commands: wait"
-  - button "Session panel"
+  - navigation "Conversation hierarchy": "Run two shell commands: wait"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Run two shell commands: wait for cancellation, then write skipped.txt. {{clock}}"
 - button "Copy"
@@ -19,7 +19,7 @@
 - button "Inspect"
 - text: Failed
 - 'button "Bash Error: tool call aborted before dispatch"'
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Full access"': Full access
 - 'button "Agent preset: Standard mode"': Standard mode

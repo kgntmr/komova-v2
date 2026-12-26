@@ -3950,7 +3950,7 @@ it.skipIf(MODE === 'record')('opens the local changes of a clean checkout and sh
   // Branches committed within one second list in either order.
   // The worktree mark can arrive after the branch names.
   await expect.poll(async () => (await menu.getByRole('menuitem').allTextContents()).sort())
-    .toEqual(['cacheWorktree', 'mainThis session', 'origin/main', 'release', 'topic'])
+    .toEqual(['cacheWorktree', 'mainThis conversation', 'origin/main', 'release', 'topic'])
   await page.getByRole('searchbox', { name: 'Search branches', exact: true }).fill('top')
   await expect.poll(async () => await menu.getByRole('menuitem').allTextContents()).toEqual(['topic'])
   await menu.getByRole('menuitem', { name: 'topic', exact: true }).click()

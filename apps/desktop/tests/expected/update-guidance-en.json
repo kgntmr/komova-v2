@@ -12,10 +12,10 @@
     "update": "Install and Restart"
   },
   {
-    "title": "Sessions in progress",
-    "detail": "Updating will interrupt ongoing sessions and restart the app. Continue?",
+    "title": "Conversations in progress",
+    "detail": "Updating will interrupt ongoing conversations and restart the app. Continue?",
     "version": "New version: 0.1.7-alpha.2",
-    "update": "Interrupt sessions and update",
+    "update": "Interrupt conversations and update",
     "later": "Update later"
   },
   {

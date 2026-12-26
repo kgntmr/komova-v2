@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Stream one TypeScript fence for
+  - navigation "Conversation hierarchy": Stream one TypeScript fence for
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Stream one TypeScript fence for the highlighting snapshot. {{clock}}
 - button "Copy"
@@ -19,7 +19,7 @@
 - code: "const first: number = 1 const second = \"two\" let tail"
 - status: Working
 - text: Working for {{duration}} ···
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current streaming-fence-highlight-test/streaming-fence": streaming-fence-highlight-test/streaming-fence

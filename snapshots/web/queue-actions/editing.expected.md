@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Reply with a one-sentence description
+  - navigation "Conversation hierarchy": Reply with a one-sentence description
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
 - button "Copy"

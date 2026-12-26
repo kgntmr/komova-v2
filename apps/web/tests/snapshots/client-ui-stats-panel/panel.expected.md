@@ -1,9 +1,9 @@
 - table "Statistics":
   - rowgroup:
-    - row "Turn / step Trigger Execution Context Output Cache hit First token Model time Output speed Tool time Total time":
+    - row "Turn / step Trigger Work Context Output Cache hit First token Model time Output speed Tool time Total time":
       - columnheader "Turn / step"
       - columnheader "Trigger"
-      - columnheader "Execution"
+      - columnheader "Work"
       - columnheader "Context"
       - columnheader "Output"
       - columnheader "Cache hit"

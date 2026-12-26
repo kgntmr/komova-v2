@@ -1,10 +1,10 @@
 - banner:
-  - navigation "Session hierarchy": Inline code links
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Inline code links
+  - button "Conversation panel"
   - button "More actions"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Show the local preview URL. {{clock}}
 - button "Copy"
@@ -32,7 +32,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

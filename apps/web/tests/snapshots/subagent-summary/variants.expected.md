@@ -1,6 +1,6 @@
 ## fallback
 
-- button "Create subagent Review the fallback summary." [expanded]
+- button "Create agent Review the fallback summary." [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -16,7 +16,7 @@
 
 ## reply
 
-- button "Create subagent Check synchronous agent reply" [expanded]
+- button "Create agent Check synchronous agent reply" [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -31,9 +31,9 @@
 
 ## title-only
 
-- button "Create subagent"
+- button "Create agent"
 
 ## error
 
 - text: Failed
-- button "Create subagent Subagent capacity exceeded"
+- button "Create agent Subagent capacity exceeded"

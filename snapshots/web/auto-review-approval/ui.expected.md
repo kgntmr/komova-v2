@@ -1,13 +1,13 @@
 ## Collapsed
 
 - banner:
-  - navigation "Session hierarchy": {{workspace}}
-  - button "Session panel"
+  - navigation "Conversation hierarchy": {{workspace}}
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Clean up the stale build log. {{clock}}
 - button "Copy"
@@ -15,10 +15,10 @@
 - button "Completed in {{duration}}" [expanded]
 - button "Called tools" [expanded]
 - text: Failed
-- 'button "Tool call Error: the user rejected tool \"mystery\""'
+- 'button "Tool activity Error: the user rejected tool \"mystery\""'
 - text: Failed
-- 'button "Tool call Error: Auto review of tool \"mystery\" failed; its body was not executed: auto-review: reviewer ended with error UNKNOWN: provider unavailable"'
-- textbox "Message or run a task, / commands, @ files or sessions"
+- 'button "Tool activity Error: Auto review of tool \"mystery\" failed; its body was not executed: auto-review: reviewer ended with error UNKNOWN: provider unavailable"'
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Auto review"': Auto review
 - 'button "Agent preset: Standard mode"': Standard mode
@@ -29,13 +29,13 @@
 ## Expanded
 
 - banner:
-  - navigation "Session hierarchy": {{workspace}}
-  - button "Session panel"
+  - navigation "Conversation hierarchy": {{workspace}}
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Clean up the stale build log. {{clock}}
 - button "Copy"
@@ -43,14 +43,14 @@
 - button "Completed in {{duration}}" [expanded]
 - button "Called tools" [expanded]
 - text: Failed
-- 'button "Tool call Error: the user rejected tool \"mystery\"" [expanded]'
+- 'button "Tool activity Error: the user rejected tool \"mystery\"" [expanded]'
 - text: "IN { \"target\": \"old-build.log\" } OUT Error: the user rejected tool \"mystery\""
 - button "Inspect"
 - text: Failed
-- 'button "Tool call Error: Auto review of tool \"mystery\" failed; its body was not executed: auto-review: reviewer ended with error UNKNOWN: provider unavailable" [expanded]'
+- 'button "Tool activity Error: Auto review of tool \"mystery\" failed; its body was not executed: auto-review: reviewer ended with error UNKNOWN: provider unavailable" [expanded]'
 - text: "IN { \"target\": \"notes.txt\" } OUT Error: Auto review of tool \"mystery\" failed; its body was not executed: auto-review: reviewer ended with error UNKNOWN: provider unavailable"
 - button "Inspect"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Auto review"': Auto review
 - 'button "Agent preset: Standard mode"': Standard mode

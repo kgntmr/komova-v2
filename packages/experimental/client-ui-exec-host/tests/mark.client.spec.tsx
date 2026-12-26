@@ -29,7 +29,7 @@ function translator(dictionary: Record<ExecHostLocaleKey, string>): ExecHostMark
 
 const HOSTS: readonly ExecHostOptionHost[] = [{ handle: 'build', displayName: 'Build machine' }]
 const ON_BUILD = { id: 'build', cwd: '/home/dev/projects/acme-api' }
-const TIP = `Tool calls run on Build machine in ${ON_BUILD.cwd}. The file tree, terminals, and diffs of this window show an empty folder on this machine.`
+const TIP = `Tool actions run on Build machine in ${ON_BUILD.cwd}. The file tree, terminals, and diffs of this window show an empty folder on this machine.`
 
 type Selection = { readonly id: string; readonly cwd: string } | null | undefined
 
@@ -158,7 +158,7 @@ it('follows the list: a host that is renamed, and one the list no longer holds, 
   // Only a list the Host sent can say that the machine is gone.
   enter(control)
   rest()
-  expect(screen.getByRole('tooltip').textContent).toBe(`Tool calls run on build in ${ON_BUILD.cwd}. That machine is no longer available.`)
+  expect(screen.getByRole('tooltip').textContent).toBe(`Tool actions run on build in ${ON_BUILD.cwd}. That machine is no longer available.`)
 })
 
 it('names the host by its handle once the list\'s stream failed, and does not call the machine unavailable', () => {

@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Load the editing-cordis-compositions ski
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Load the editing-cordis-compositions ski
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Load the editing-cordis-compositions skill with the skill tool, then reply DONE. {{date}} {{clock}}
 - button "Copy"
@@ -25,7 +25,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{date}} {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Full access"': Full access
 - 'button "Agent preset: Standard mode"': Standard mode
