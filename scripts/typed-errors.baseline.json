@@ -3777,9 +3777,6 @@
     "60c2d06cab47ae4408b6991bf2bc8b14a3b7f6ab53e35324a52bd36dee39fa44": 1,
     "e25ab6753b7696ec2e6ef535b0b583f53cc3f124c5439aef2c3407c9780080b1": 1
   },
-  "packages/experimental/speech-to-text-deepseek/src/request.ts": {
-    "7899d74507d60e4e66c521c9c6a2cc144e715c2c59055743360fd9de2095787b": 1
-  },
   "packages/experimental/speech-to-text-sensevoice/src/download-error.ts": {
     "51eb42bfcac686d290923fd7d19992b6594cb44cee0694926504fd47b9c98596": 1
   },

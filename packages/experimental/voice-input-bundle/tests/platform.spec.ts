@@ -10,11 +10,10 @@ it.each([
 ] as const)('selects available providers on %s/%s', (platform, arch, local) => {
   const rows = patch.flatMap(change => change.insert ?? [])
   const active = rows.filter(row => !interpolate({ process: { platform, arch } }, row.disabled)).map(row => row.id)
-  expect(active).toContain('speech-to-text-deepseek')
   expect(active.includes('speech-to-text-sensevoice')).toBe(local)
 })
 
-it('tries recognition on this machine before the cloud', () => {
+it('recognizes on this machine', () => {
   const speech = patch.flatMap(change => change.insert ?? []).find(row => row.id === 'speech-to-text')
-  expect(speech?.config).toEqual({ defaultProvider: 'auto', autoOrder: ['sensevoice-local', 'deepseek-asr'] })
+  expect(speech?.config).toEqual({ defaultProvider: 'auto', autoOrder: ['sensevoice-local'] })
 })

@@ -44,8 +44,8 @@ export interface SpeechDownloadFailure {
 }
 
 /**
- * Why a provider refuses recordings until the user acts; automatic selection skips it. `sign-in-required`: neither a
- * Komova account sign-in nor a DeepSeek API key is available.
+ * Why a provider refuses recordings until the user acts; automatic selection skips it. `sign-in-required`: the
+ * account or API key the provider needs is not available.
  */
 export type SpeechUnavailableReason = 'sign-in-required'
 
