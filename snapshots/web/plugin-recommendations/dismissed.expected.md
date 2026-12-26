@@ -2,5 +2,5 @@
   - text: Recommended plugin Official
   - 'button "View details: Voice input"':
     - strong: Voice input
-    - text: Dictate with DeepSeek cloud recognition through a Komova account or API key, or download the local SenseVoice model.
+    - text: Dictate with the SenseVoice model, downloaded once and run on this computer.
   - status: Dismissed
