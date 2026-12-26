@@ -139,14 +139,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click.',
   },
   {
-    key: 'deepseekChatImport',
-    pkg: 'deepseek-chat-import',
-    title: 'DeepSeek chat export import',
-    mode: 'service',
-    note: 'Serves the owner-only routes that import each conversation of a DeepSeek chat export as a Session, from an upload or from the signed-in account, '
-      + 'and the limits the browser reads first.',
-  },
-  {
     key: 'sessionAutoResume',
     pkg: 'session-auto-resume',
     title: 'Startup Session resumption',
@@ -439,19 +431,11 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Adapters register provider implementations; the loop and compaction call the provider-neutral stream service.',
   },
   {
-    key: 'sessionLogDeepSeek',
-    pkg: 'session-log-deepseek',
-    title: 'Session-log upload policy',
-    mode: 'core',
-    implementations: [],
-    note: 'Plugins register caller-owned exclusions before the canonical Session-log request contribution is prepared; unmatched requests use normal upload eligibility.',
-  },
-  {
     key: 'deepseekLlmApiExtensions',
     pkg: 'deepseek-llm-api-extensions',
     title: 'Official DeepSeek request extensions',
     mode: 'seam',
-    implementations: ['session-log-deepseek', 'plugin-package-inventory-deepseek'],
+    implementations: ['plugin-package-inventory-deepseek'],
     consumers: ['llm-deepseek'],
     note: 'Plugins prepare independent top-level fields; the official adapter merges them and commits their delivery state after HTTP acceptance.',
   },

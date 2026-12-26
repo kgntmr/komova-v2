@@ -5105,14 +5105,6 @@
   "packages/session/session-format/src/error.ts": {
     "0ef09f1cb4c3d1b17c126088d200ae135da2a0e253f5113807b1e7df051c2b83": 1
   },
-  "packages/session/session-log-deepseek/src/custom-endpoints.ts": {
-    "c10ed65870cb159d8e6e052c9ef28f99c71bf7007092cec6075ebe97f6dbae7f": 1
-  },
-  "packages/session/session-log-deepseek/src/index.ts": {
-    "266b1ed3bf9779fed514de7dccb2d97782c7c1ac471e6c52e7788f3719505260": 1,
-    "524c8863b5d0f67dca14550f5b83da840b2dc495c965c6b8cb68c71d636cbd2b": 2,
-    "87ef001367e9b16ed6e1ff30f638d5ee38ddb0db37d55349bafa59169e18f16e": 1
-  },
   "packages/session/session-persistence-jsonl/src/format.ts": {
     "08a299633687348db41ea02b6a7623c0b61454c5d0f6194294e73304517b432a": 1,
     "09bb0e5628ecd5ba9ebb2603d463525bcf825cd1e3de14f5c98a680bbc486754": 1,

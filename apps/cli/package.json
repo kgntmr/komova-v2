@@ -158,7 +158,6 @@
     "@komova/kmv-session-store": "workspace:*",
     "@komova/kmv-session-checkpoint-policy": "workspace:*",
     "@komova/kmv-session-data-persisted": "workspace:*",
-    "@komova/kmv-session-log-deepseek": "workspace:*",
     "@komova/kmv-session-persistence-jsonl": "workspace:*",
     "@komova/kmv-session-query": "workspace:*",
     "@komova/kmv-shell-env": "workspace:*",

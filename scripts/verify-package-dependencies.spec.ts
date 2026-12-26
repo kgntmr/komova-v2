@@ -268,9 +268,8 @@ describe('package dependency scope', () => {
       'deriveEventMessage', 'needsInheritedSeedMarker', 'validateSessionEventData', 'validateSurfaceMetadata',
     ])
     expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-store'])
-      .toEqual(['appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'])
+      .toEqual(['appendPluginRecord', 'pluginRecordOf'])
     expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-query']).toEqual(['SessionQueryError'])
-    expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-session-title']).toEqual(['normalizeSessionTitle'])
     expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@komova/kmv-timeout']).toEqual(['deadline', 'timeoutOf'])
   })
 

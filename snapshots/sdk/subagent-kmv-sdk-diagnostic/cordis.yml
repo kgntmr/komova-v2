@@ -17,11 +17,6 @@
     root: !!js kmvHomePath('sessions')
     compression: !!js "process.env.KMV_SNAPSHOT === undefined ? 'zstd' : 'none'"
 
-- id: session-log-deepseek
-  name: '@komova/kmv-session-log-deepseek'
-  config:
-    enabled: true
-
 - insert:
     - id: subagent-kmv-sdk-diagnostic
       name: '@komova/kmv-subagent-kmv-sdk'

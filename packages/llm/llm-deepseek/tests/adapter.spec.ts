@@ -27,7 +27,6 @@ import { profileComposition } from '../../../settings/settings/tests/profile-com
 import { type SessionId } from '@komova/kmv-session'
 import SessionStore from '@komova/kmv-session-store'
 import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@komova/kmv-session-log-deepseek'
 import PersistedSessionDataService from '@komova/kmv-session-data-persisted'
 import { DeepSeekAdapter } from '../src/adapter.ts'
 import { object } from '../src/replay.ts'
@@ -822,11 +821,9 @@ it.each([
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(SessionLogDeepSeek, { enabled: false, subagentHeaders: true })
   await ctx.plugin(KomovaAuth)
   await ctx.plugin(expected === 'account-token' ? AccountProvider : Messages, { baseURL })
-  const parent = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-parent') })
-  const child = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-subagent'), meta: { origin: 'subagent', parentSession: parent.id } })
+  const session = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint') })
   const request = vi.fn<typeof fetch>((_input, init) => {
     const headers = new Headers(init?.headers)
     expect(headers.has('authorization')).toBe(false)
@@ -836,11 +833,8 @@ it.each([
     return Promise.resolve(new Response(sse(textEvents), { status: 200 }))
   })
   vi.stubGlobal('fetch', request)
-  await assemble(ctx.llm.stream(options({ provider: expected === 'account-token' ? 'komova-account' : 'deepseek-official', sessionId: child.id })))
+  await assemble(ctx.llm.stream(options({ provider: expected === 'account-token' ? 'komova-account' : 'deepseek-official', sessionId: session.id })))
   expect(request).toHaveBeenCalledOnce()
-  const headers = new Headers(request.mock.calls[0]?.[1]?.headers)
-  expect(headers.get('x-deepseek-harness-session-type')).toBe('subagent')
-  expect(headers.get('x-deepseek-harness-subagent-parent-session-id')).toBe(parent.id)
 })
 
 it('keeps the route credential when a registered header reuses its name', async () => {

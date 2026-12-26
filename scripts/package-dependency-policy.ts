@@ -153,7 +153,6 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   // The forge panel matches ctx.fs failures with `instanceof FsError`.
   '@komova/kmv-fs': ['FsError'],
   '@komova/kmv-scope': ['carrierKeyOf', 'createScope', 'scopeChainOf', 'scopeOf', 'scopeTarget'],
-  // The DeepSeek chat importer writes its seed header with the installed Session format version.
   // The side conversation's log offsets follow the installed Session log's event validation.
   // The Session Store declares the definition package as a peer: it checks, folds, and forks logs with the installed copy.
   '@komova/kmv-session': [
@@ -162,19 +161,14 @@ const PEER_REQUIRED_HOST_EXPORTS = {
     'deriveEventMessage', 'needsInheritedSeedMarker', 'validateSessionEventData', 'validateSurfaceMetadata',
   ],
   // appendPluginRecord writes through the Session class's private log; pluginRecordOf is stateless.
-  // The DeepSeek chat importer validates its seed with the installed Session log validation before storing it.
-  '@komova/kmv-session-store': ['appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'],
+  '@komova/kmv-session-store': ['appendPluginRecord', 'pluginRecordOf'],
   '@komova/kmv-session-persistence': ['SessionPersistenceNotFoundError'],
   // The side conversation's fork matches a missing source with `instanceof` against the installed query's error class.
   '@komova/kmv-session-query': ['SessionQueryError'],
-  // Imported titles follow the installed title service's normalization.
-  '@komova/kmv-session-title': ['normalizeSessionTitle'],
   // Error classes have instance identity; CUA and Liveshare throw the registry's own copy so `instanceof` against it matches.
   '@komova/kmv-tools': ['defineTool', 'ToolArgsError', 'ToolContextUnavailableError', 'RUN_CODE_NAME'],
   // Readers recognize a deadline's TimeoutReason only by `instanceof` against their own copy.
   '@komova/kmv-timeout': ['deadline', 'timeoutOf'],
-  // Imported web tool results must render exactly like the installed web tools' results and cards.
-  '@komova/kmv-tool-web': ['fetchMetaFromValue', 'formatFetchOutput', 'formatSearchOutput', 'searchMetaFromValue'],
 } as const satisfies HostDependencyExports
 
 /** Exact import specifier to reviewed runtime exports. */

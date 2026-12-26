@@ -20,11 +20,7 @@ Status: implemented
 
 ## 增量会话日志字段
 
-`@komova/kmv-session-log-deepseek` 拥有默认开启的 `dsh_session_log` 字段。启用后，携带存活会话 id 的请求发往[符合条件的端点](../../../../packages/session/session-log-deepseek/README.zh.md#configuration)时，会发送该确切会话身份最大持久 `session-log-deepseek/delivery-accepted` 水位之后、能放进[有上限上传决策](2026-09-24-bounded-session-log-upload.zh.md)中 `maxBytes` 上限的最长连续权威事件段。发往不符合条件的主机的请求会省略日志字段，接受水位保持不变。该字段包含不可变会话 header 与完整事件信封。2xx 会为已发送的 `throughSeq` 追加新水位；该事件会进入下一次请求的后缀。Fork 日志会保留父级水位 id，因此子会话会在自己的身份下从序列零开始。并发接受可能乱序到达，最大水位仍保持权威。进程内 fold 会让每条会话事件只被扫描一次，并增量消费后续追加；新的会话对象或 HMR generation 会从持久历史重建该 fold。
-
-失败方向为至少一次。传输失败或提供方拒绝不会记录水位。远端接受后、水位持久化前发生崩溃，会在恢复后触发重放，绝不会跳过序列。现有会话检查点会持久化该事件；上传插件不拥有第二份存储。
-
-`events` 数组会直接包含完整的权威 `SessionEvent` 对象。发送方会复制事件的每个已有成员，不执行投影或脱敏；该字段自包含，无需根据 `messages` 重建内容。
+`dsh_session_log` 字段及其所属包已移除，任何请求都不再携带会话日志。`session-log-deepseek/delivery-accepted` 事件类型仍可读取，以兼容此前写入的日志。
 
 ## 插件包字段
 

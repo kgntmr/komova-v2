@@ -1328,38 +1328,6 @@ export interface Config extends CuaConfig {
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-cua-windows -->
 
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-deepseek-chat-import -->
-<a id="komovakmv-deepseek-chat-import"></a>
-
-## `@komova/kmv-deepseek-chat-import`
-
-- `inject`: `typert` · `connection` · `agents` · `sessionData` · `sessionPersistence` · `workspaceRegistry`
-- `source`: [`packages/account/deepseek-chat-import/src/index.ts`](../packages/account/deepseek-chat-import/src/index.ts)
-
-```ts config-catalog
-/** Deployment limits of the importer. */
-export interface Config {
-  /** Most Sessions one import writes, choosing the conversations the export index lists as most recently updated. */
-  maxSessions: number
-  /** Largest export archive, in bytes, one upload or account download may carry. */
-  maxUploadBytes: number
-  /**
-   * Directory an archive is staged in while it is imported; it needs free space for one archive of `maxUploadBytes`.
-   * The staged file has no name, and its bytes are freed when the import ends or the Host process exits.
-   */
-  stagingDirectory: string
-  /** Largest declared uncompressed size, in bytes, of one archive entry; larger entries are not decompressed. */
-  maxEntryBytes: number
-  /** Largest UTF-8 size, in bytes, of an imported title, matching the session-title service's limit of the composition. */
-  maxTitleBytes: number
-  /** Account import: wait, in milliseconds, between two reads of the server's export task. */
-  exportPollIntervalMs: number
-  /** Account import: longest wait, in milliseconds, for the server to finish the export; the server-side export continues after it. */
-  exportWaitTimeoutMs: number
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-deepseek-chat-import -->
-
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-device-hub -->
 <a id="komovakmv-device-hub"></a>
 
@@ -2930,7 +2898,7 @@ export interface Config {
 export interface Config {
   /** Platform origin serving auth-api and browser pages. */
   platformOrigin?: string
-  /** Komova API origin for account notifications and chat-history export. */
+  /** Komova API origin for account notifications. */
   komovaOrigin?: string
   /** Native desktop identity for account and embedded Platform requests; null identifies the client as web. */
   desktopPlatform?: 'darwin' | 'win32' | 'linux' | null
@@ -4477,39 +4445,6 @@ export interface Config {
 export type SessionAutoResumePolicy = 'resume' | 'ask' | 'off'
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-session-auto-resume -->
-
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-session-log-deepseek -->
-<a id="komovakmv-session-log-deepseek"></a>
-
-## `@komova/kmv-session-log-deepseek`
-
-- `inject`: `deepseekLlmApiExtensions` · `sessions`
-- `refs`: `Volatile` (`@komova/cordis`)
-- `source`: [`packages/session/session-log-deepseek/src/index.ts`](../packages/session/session-log-deepseek/src/index.ts)
-
-```ts config-catalog
-/** Session-log request contribution configuration. */
-export interface Config {
-  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `false`. */
-  enabled: Volatile<boolean>
-  /**
-   * Tell DeepSeek which requests come from subagents and which Session created each one.
-   * Defaults to `false`.
-   */
-  subagentHeaders: Volatile<boolean>
-  /**
-   * Largest serialized `dsh_session_log` field, in UTF-8 bytes, that one request carries.
-   * A request uploads the longest pending event prefix that fits; later requests continue
-   * after its acceptance. Defaults to 8 MiB.
-   */
-  maxBytes: number
-  /** Longest a single host-fact platform query may run, in milliseconds. Defaults to 5000. */
-  environmentQueryTimeoutMillis?: number
-  /** Largest stdout a single host-fact platform query may produce, in bytes. Defaults to 16384. */
-  environmentQueryMaxOutputBytes?: number
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-session-log-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-session-log-export -->
 <a id="komovakmv-session-log-export"></a>
@@ -6760,7 +6695,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@komova/kmv-client-ui-settings` | — | [`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts) |
 | `@komova/kmv-client-ui-settings-agent-loop` | — | [`packages/client/ui-settings-agent-loop/src/index.ts`](../packages/client/ui-settings-agent-loop/src/index.ts) |
 | `@komova/kmv-client-ui-settings-general` | — | [`packages/client/ui-settings-general/src/index.ts`](../packages/client/ui-settings-general/src/index.ts) |
-| `@komova/kmv-client-ui-settings-session-log` | — | [`packages/client/ui-settings-session-log/src/index.ts`](../packages/client/ui-settings-session-log/src/index.ts) |
 | `@komova/kmv-client-ui-settings-shell` | — | [`packages/client/ui-settings-shell/src/index.ts`](../packages/client/ui-settings-shell/src/index.ts) |
 | `@komova/kmv-client-ui-settings-subagent` | — | [`packages/client/ui-settings-subagent/src/index.ts`](../packages/client/ui-settings-subagent/src/index.ts) |
 | `@komova/kmv-client-ui-settings-web-search` | — | [`packages/client/ui-settings-web-search/src/index.ts`](../packages/client/ui-settings-web-search/src/index.ts) |

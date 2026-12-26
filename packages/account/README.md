@@ -28,7 +28,6 @@ Two packages provide the account feature and DeepSeek request authentication, an
 |---|---|---|
 | [`komova-account/`](komova-account/README.md) | Browser sign-in, the stored grant, Platform profile, balance, and notification reads, and Host-only request credentials for allowed destinations | `ctx.komovaAccount` |
 | [`komova-auth/`](komova-auth/README.md) | Request authentication for every DeepSeek API consumer: orders the API key and the account sign-in by billing, binds each to its deployment, and releases request headers | `ctx.komovaAuth` |
-| [`deepseek-chat-import/`](deepseek-chat-import/README.md) | Import of DeepSeek website chats from General settings, from the signed-in account or an uploaded export, stored as Sessions in a chosen Workspace | `ctx.deepseekChatImport` |
 
 -----
 

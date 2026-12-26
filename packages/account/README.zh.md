@@ -28,7 +28,6 @@ kind: "package-group"
 |---|---|---|
 | [`komova-account/`](komova-account/README.zh.md) | 浏览器登录、已存授权、Platform 资料、余额与通知读取，以及面向允许目标的仅限 Host 的请求凭据 | `ctx.komovaAccount` |
 | [`komova-auth/`](komova-auth/README.zh.md) | 面向所有 DeepSeek API 消费方的请求鉴权：按计费方式排定 API 密钥与账号登录的顺序，把每一种绑定到其部署，并释放请求头 | `ctx.komovaAuth` |
-| [`deepseek-chat-import/`](deepseek-chat-import/README.zh.md) | 在通用设置中从已登录的账号或上传的导出导入 DeepSeek 官网会话，存为所选工作区中的会话 | `ctx.deepseekChatImport` |
 
 -----
 

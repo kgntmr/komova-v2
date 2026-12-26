@@ -40,9 +40,6 @@
     - id: session
       name: '@komova/kmv-session-store'
 
-    - id: session-log-deepseek
-      name: '@komova/kmv-session-log-deepseek'
-
     - id: typert
       name: '@komova/kmv-typert-registry'
 

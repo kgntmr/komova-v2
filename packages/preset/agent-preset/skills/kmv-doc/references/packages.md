@@ -8,7 +8,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@komova/kmv-deepseek-chat-import` | yes | Import DeepSeek chat exports as stored Sessions in a chosen Workspace |
 | `@komova/kmv-komova-account` | yes | Sign in to Komova and manage account credentials and notifications |
 | `@komova/kmv-komova-auth` | no | DeepSeek request authentication (ctx.komovaAuth): choose between the API key and the account sign-in for one DeepSeek API request and release its headers |
 
@@ -128,7 +127,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@komova/kmv-client-ui-settings-agent-loop` | no | Settings page of the agent loop on the kmv web client's Plugins page: the parallel tool-call cap of the agent-loop namespace |
 | `@komova/kmv-client-ui-settings-general` | no | Settings ownerless-copy and product onboarding plugin: the General section, shell trigger/header chrome content, settings dictionaries, and the versioned welcome notice |
 | `@komova/kmv-client-ui-settings-models` | yes | Models settings and shared product-onboarding dialogs over existing settings and credential joins |
-| `@komova/kmv-client-ui-settings-session-log` | no | General settings control for Session-log upload with DeepSeek API requests |
 | `@komova/kmv-client-ui-settings-shell` | no | Settings page of the shell executor on the kmv web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace |
 | `@komova/kmv-client-ui-settings-subagent` | no | Settings page of Subagent delegation on the kmv web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents |
 | `@komova/kmv-client-ui-settings-web-search` | no | Settings page for web search and fetch on the kmv web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings |
@@ -457,7 +455,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@komova/kmv-session-checkpoint-policy` | no | Semantic session durability checkpoints before model requests and tool side effects |
 | `@komova/kmv-session-data-persisted` | no | Persisted SessionData service (ctx.sessionData): in-memory Session logs stored through the mounted session persistence backend |
 | `@komova/kmv-session-environment` | no | Records the saved environment a Session follows, keeps the Session's other directories in step with it, grants workspace-write under them, and lists them in the model context |
-| `@komova/kmv-session-log-deepseek` | yes | Incremental lossless session-log request extension for the official DeepSeek LLM API |
 | `@komova/kmv-session-persistence-jsonl` | yes | JSONL durable session persistence backend for the Komova |
 | `@komova/kmv-session-persistence-sqlite` | yes | SQLite Session event storage backend for the Komova |
 | `@komova/kmv-session-projection` | no | Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state |

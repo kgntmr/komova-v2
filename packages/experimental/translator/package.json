@@ -67,7 +67,6 @@
     "@komova/kmv-llm-komova-account": "workspace:*",
     "@komova/kmv-komova-account": "workspace:*",
     "@komova/kmv-deepseek-llm-api-extensions": "workspace:*",
-    "@komova/kmv-session-log-deepseek": "workspace:*",
     "@komova/kmv-session-projection": "workspace:*",
     "@komova/kmv-session-query-sqlite": "workspace:*",
     "@komova/kmv-komova-auth": "workspace:*",

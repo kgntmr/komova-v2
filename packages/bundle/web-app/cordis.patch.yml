@@ -552,18 +552,6 @@
     - id: entry-customization
       name: '@komova/kmv-client-ui-entry-customization'
 
-    - id: ui-settings-session-log
-      name: '@komova/kmv-client-ui-settings-session-log'
-
-    # DeepSeek chat import: the owner-only upload route and the General
-    # settings row that opens the import dialog. An archive is staged in the
-    # cache directory while it is imported; a patch that replaces this config
-    # restates the directory, or archives go to the system temporary directory.
-    - id: deepseek-chat-import
-      name: '@komova/kmv-deepseek-chat-import'
-      config:
-        stagingDirectory: !!js kmvHomePath('cache', 'deepseek-chat-import')
-
     # The official settings pages: one companion package per host-plane
     # namespace, each registering its page into the Plugins page while the
     # Host serves the namespace.

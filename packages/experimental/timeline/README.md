@@ -62,9 +62,9 @@ Importing the same checkpoint again selects the existing tree. Add `--copy` to c
 
 The file has a format version separate from the plugin version. Export a tree from the standalone plugin before switching to this edition, then import the file here. Disable the standalone plugin before enabling this edition.
 
-### Set languages and writing guidance
+### Writing guidance
 
-The interface follows Komova display language. **Follow app** uses the display language set in Komova. If the display language is automatic, Timeline uses the connected browser’s language for new task text and reports. Without a browser language, it uses the Host language. **Follow chat** sets no language for new task text and reports. The agent chooses the language from the conversation and your instructions. A higher report level sees only the reports it combines, so its language can differ from the conversation. Text that Timeline writes without the model, such as the report for a period without activity, uses the same language as **Follow app**. Timeline's own text is in English.
+Timeline's own text is in English. New task text and reports are written in English. The plugin page has no language setting.
 
 Edit **Task writing guidance** for task titles and details, **Instructions for all levels** for all reports, and the additional instructions for each report level. The defaults ask the agent to lead with concrete results, explain unfamiliar terms and numbers, and connect findings to your goal. You can restore the default guidance in the editor.
 
