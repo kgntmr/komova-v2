@@ -1481,169 +1481,6 @@ importers:
 
   native/system/packages/linux-x64: {}
 
-  packages/account/deepseek-chat-import:
-    dependencies:
-      '@komova/kmv-brand':
-        specifier: workspace:*
-        version: link:../../util/brand
-      '@komova/kmv-typert-protocol':
-        specifier: workspace:*
-        version: link:../../typert/protocol
-      '@komova/schemastery':
-        specifier: link:../../../vendor/schemastery
-        version: link:../../../vendor/schemastery
-      yauzl:
-        specifier: ^3.4.0
-        version: 3.4.0
-      zod:
-        specifier: 4.6.6
-        version: 4.6.6
-    devDependencies:
-      '@komova/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@komova/cordis-plugin-include':
-        specifier: workspace:~
-        version: link:../../../vendor/include
-      '@komova/cordis-plugin-loader':
-        specifier: workspace:~
-        version: link:../../../vendor/loader
-      '@komova/kmv-agent':
-        specifier: workspace:*
-        version: link:../../core/agent
-      '@komova/kmv-agent-loop-testkit':
-        specifier: workspace:*
-        version: link:../../test-support/agent-loop-testkit
-      '@komova/kmv-api-remote-access':
-        specifier: workspace:*
-        version: link:../../api/remote-access
-      '@komova/kmv-api-remotes':
-        specifier: workspace:*
-        version: link:../../api/remotes
-      '@komova/kmv-api-session-controller':
-        specifier: workspace:*
-        version: link:../../api/session-controller
-      '@komova/kmv-api-workspace-controller':
-        specifier: workspace:*
-        version: link:../../api/workspace-controller
-      '@komova/kmv-attachment':
-        specifier: workspace:*
-        version: link:../../attachment/attachment
-      '@komova/kmv-client-connection':
-        specifier: workspace:*
-        version: link:../../client/connection
-      '@komova/kmv-client-locale':
-        specifier: workspace:*
-        version: link:../../client/locale
-      '@komova/kmv-client-store':
-        specifier: workspace:*
-        version: link:../../client/store
-      '@komova/kmv-client-test-runtime':
-        specifier: workspace:*
-        version: link:../../test-support/client-runtime
-      '@komova/kmv-client-ui-conversation':
-        specifier: workspace:*
-        version: link:../../client/ui-conversation
-      '@komova/kmv-client-ui-layout':
-        specifier: workspace:*
-        version: link:../../client/ui-layout
-      '@komova/kmv-client-ui-primitives':
-        specifier: workspace:*
-        version: link:../../client/ui-primitives
-      '@komova/kmv-client-ui-renderer':
-        specifier: workspace:*
-        version: link:../../client/ui-renderer
-      '@komova/kmv-client-ui-settings':
-        specifier: workspace:*
-        version: link:../../client/ui-settings
-      '@komova/kmv-client-ui-settings-account':
-        specifier: workspace:*
-        version: link:../../client/ui-settings-account
-      '@komova/kmv-client-ui-slots':
-        specifier: workspace:*
-        version: link:../../client/ui-slots
-      '@komova/kmv-client-ui-workspace':
-        specifier: workspace:*
-        version: link:../../client/ui-workspace
-      '@komova/kmv-error':
-        specifier: workspace:*
-        version: link:../../util/error
-      '@komova/kmv-komova-account':
-        specifier: workspace:*
-        version: link:../komova-account
-      '@komova/kmv-llm':
-        specifier: workspace:*
-        version: link:../../llm/llm
-      '@komova/kmv-session':
-        specifier: workspace:*
-        version: link:../../core/session
-      '@komova/kmv-session-data':
-        specifier: workspace:*
-        version: link:../../core/session-data
-      '@komova/kmv-session-data-persisted':
-        specifier: workspace:*
-        version: link:../../session/session-data-persisted
-      '@komova/kmv-session-persistence':
-        specifier: workspace:*
-        version: link:../../session/session-persistence
-      '@komova/kmv-session-persistence-jsonl':
-        specifier: workspace:*
-        version: link:../../session/session-persistence-jsonl
-      '@komova/kmv-session-projection':
-        specifier: workspace:*
-        version: link:../../session/session-projection
-      '@komova/kmv-session-projection-cache':
-        specifier: workspace:*
-        version: link:../../session/session-projection-cache
-      '@komova/kmv-session-store':
-        specifier: workspace:*
-        version: link:../../core/session-store
-      '@komova/kmv-session-title':
-        specifier: workspace:*
-        version: link:../../session/session-title
-      '@komova/kmv-storage':
-        specifier: workspace:*
-        version: link:../../storage/storage
-      '@komova/kmv-storage-domain':
-        specifier: workspace:*
-        version: link:../../storage/storage-domain
-      '@komova/kmv-storage-json':
-        specifier: workspace:*
-        version: link:../../storage/storage-json
-      '@komova/kmv-tool-web':
-        specifier: workspace:*
-        version: link:../../web/tool-web
-      '@komova/kmv-typert-registry':
-        specifier: workspace:*
-        version: link:../../typert/registry
-      '@komova/kmv-util-values':
-        specifier: workspace:*
-        version: link:../../util/values
-      '@komova/kmv-web':
-        specifier: workspace:*
-        version: link:../../web/web
-      '@komova/kmv-workspace':
-        specifier: workspace:*
-        version: link:../../workspace/workspace
-      '@testing-library/react':
-        specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.2))(@types/react@19.3.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/yauzl':
-        specifier: ^3.4.0
-        version: 3.4.0
-      clsx:
-        specifier: ^2.0.0
-        version: 2.1.1
-      fflate:
-        specifier: ^0.8.2
-        version: 0.8.3
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-
   packages/account/komova-account:
     dependencies:
       '@komova/schemastery':
@@ -4013,9 +3850,6 @@ importers:
       '@komova/kmv-cua-animations':
         specifier: workspace:*
         version: link:../../computer-use/cua-animations
-      '@komova/kmv-deepseek-chat-import':
-        specifier: workspace:*
-        version: link:../../account/deepseek-chat-import
       '@komova/kmv-deliverable-file-references':
         specifier: workspace:*
         version: link:../../deliverables/deliverable-file-references
@@ -28842,9 +28676,6 @@ packages:
   '@types/yauzl@2.10.3':
     resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
 
-  '@types/yauzl@3.4.0':
-    resolution: {integrity: sha512-NRPn5w6h8dhcnmx3YIRQcqMywY/+nND/uOkJessedcrowO3C0AssHp3tMJpxKAwOhFOo0OV1y9VtsC5hbKKBAw==}
-
   '@typescript-eslint/types@8.61.0':
     resolution: {integrity: sha512-9QTQpZ5Iin4CdIodfbDQFSeiSJKidgYJYug1P9CC2xWgUTvlmixViqDZNciMjwLBZyJnG4tGmPl97rVAFb1AJg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -36935,10 +36766,6 @@ snapshots:
     dependencies:
       '@types/node': 22.20.1
     optional: true
-
-  '@types/yauzl@3.4.0':
-    dependencies:
-      '@types/node': 26.4.1
 
   '@typescript-eslint/types@8.61.0': {}
 

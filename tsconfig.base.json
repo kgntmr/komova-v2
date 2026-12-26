@@ -541,8 +541,6 @@
       // session-log-export lives under session-query/, so the generated aliases map only its
       // bare name; the browser half needs this explicit subpath for source-mode dynamic imports.
       "@komova/kmv-session-log-export/client": ["./packages/session-query/session-log-export/src/client"],
-      "@komova/kmv-deepseek-chat-import/client": ["./packages/account/deepseek-chat-import/src/client/index.ts"],
-      "@komova/kmv-deepseek-chat-import/types": ["./packages/account/deepseek-chat-import/src/types.ts"],
       "@komova/kmv-session-auto-resume/client": ["./packages/experimental/session-auto-resume/src/client/index.ts"],
       "@komova/kmv-session-auto-resume/types": ["./packages/experimental/session-auto-resume/src/types.ts"],
       "@komova/kmv-compaction-image-offload/projection": ["./packages/compaction/compaction-image-offload/src/projection.ts"],
@@ -593,7 +591,6 @@
       "@komova/kmv-credentials-local": ["./packages/credentials/credentials-local/src"],
       "@komova/kmv-cua-animations": ["./packages/computer-use/cua-animations/src"],
       "@komova/kmv-cua-mcp": ["./packages/computer-use/cua-mcp/src"],
-      "@komova/kmv-deepseek-chat-import": ["./packages/account/deepseek-chat-import/src"],
       "@komova/kmv-deepseek-llm-api-extensions": ["./packages/llm/deepseek-llm-api-extensions/src"],
       "@komova/kmv-deliverable-file-references": ["./packages/deliverables/deliverable-file-references/src"],
       "@komova/kmv-deque": ["./packages/util/deque/src"],

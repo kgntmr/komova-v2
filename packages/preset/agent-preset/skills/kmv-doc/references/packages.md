@@ -8,7 +8,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@komova/kmv-deepseek-chat-import` | yes | Import DeepSeek chat exports as stored Sessions in a chosen Workspace |
 | `@komova/kmv-komova-account` | yes | Sign in to Komova and manage account credentials and notifications |
 | `@komova/kmv-komova-auth` | no | DeepSeek request authentication (ctx.komovaAuth): choose between the API key and the account sign-in for one DeepSeek API request and release its headers |
 

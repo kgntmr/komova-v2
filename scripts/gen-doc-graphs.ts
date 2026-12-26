@@ -139,14 +139,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click.',
   },
   {
-    key: 'deepseekChatImport',
-    pkg: 'deepseek-chat-import',
-    title: 'DeepSeek chat export import',
-    mode: 'service',
-    note: 'Serves the owner-only routes that import each conversation of a DeepSeek chat export as a Session, from an upload or from the signed-in account, '
-      + 'and the limits the browser reads first.',
-  },
-  {
     key: 'sessionAutoResume',
     pkg: 'session-auto-resume',
     title: 'Startup Session resumption',

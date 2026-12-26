@@ -5444,7 +5444,6 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'settings.general.group\' (client-ui-settings-general), so it exists while that entry is mounted',
     occupants: [
-      'deepseek-chat-import ImportSessionsRow id \'deepseek-chat-import\'',
       'client-ui-settings-session-log UploadRow',
     ],
     replaceRisk: 'none',
@@ -6479,7 +6478,6 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'root\' (client-ui-layout), so it exists while that entry is mounted',
     occupants: [
-      'deepseek-chat-import ImportToast id \'deepseek-chat-import.failure\'',
       'client-remote-connection DeviceLogoutToast id \'remote-connection-device-logout\'',
       'client-remote-connection LoginLinkToast id \'remote-connection-copy\'',
       'client-remote-connection PairingToast id \'remote-connection-pairing-notice\'',

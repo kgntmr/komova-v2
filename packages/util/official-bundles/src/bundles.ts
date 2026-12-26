@@ -49,7 +49,7 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   // The Web composition mounts personalized recommendations itself
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.md)).
   '@komova/kmv-personalized-recommendations',
-  // The Web composition mounts the DeepSeek chat import row itself; the package stays installed as its plugin
+  // The DeepSeek chat import was removed; a profile that still lists its old bundle drops it
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/deepseek-chat-import-bundle-retired/guide.md)).
   '@komova/kmv-deepseek-chat-import',
 ])

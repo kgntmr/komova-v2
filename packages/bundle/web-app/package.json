@@ -234,8 +234,7 @@
     "@komova/kmv-client-ui-react": "workspace:*",
     "@komova/kmv-client-ui-slots": "workspace:*",
     "@komova/kmv-client-ui-primitives": "workspace:*",
-    "@komova/kmv-client-ui-dockkit": "workspace:*",
-    "@komova/kmv-deepseek-chat-import": "workspace:*"
+    "@komova/kmv-client-ui-dockkit": "workspace:*"
   },
   "optionalDependencies": {
     "@komova/kmv-cua-macos": "workspace:*",
