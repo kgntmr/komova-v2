@@ -18,8 +18,6 @@ import { formatPeriod, reportPeriods, validReportPeriods } from '../periods.ts'
 import {
   HISTORY_MS,
   languages,
-  languageText,
-  outputLanguages,
   MINUTE_MS,
   PROMPT_LIMIT,
   progressPrecisions,
@@ -251,29 +249,6 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
           <section className="timeline-settings-section" aria-label={t('general')}>
             <h2>{t('general')}</h2>
             <div className="timeline-config-controls">
-              <div className="timeline-setting">
-                <div className="timeline-setting-label">
-                  <label htmlFor={`${field}-language`}>{t('language')}</label>
-                  <OptionHelp text={t('languageHint')} />
-                </div>
-                <select
-                  id={`${field}-language`}
-                  value={value.language}
-                  disabled={state.saving || !source.writable}
-                  onChange={(event) => {
-                    const language = languages.find(item => item === event.currentTarget.value)
-                    if (language !== undefined) edit(value, { language })
-                  }}
-                >
-                  <option value="ui">{t('followAppLanguage')}</option>
-                  <option value="chat">{t('followChatLanguage')}</option>
-                  {outputLanguages.map(language => (
-                    <option key={language} value={language}>
-                      {languageText[language].label}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <div className="timeline-setting">
                 <div className="timeline-setting-label">
                   <label htmlFor={`${field}-decimals`}>{t('progressDecimals')}</label>
