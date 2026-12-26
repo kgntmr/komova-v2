@@ -6,7 +6,9 @@
 - navigation "Plugin navigation":
   - searchbox "Search plugin names"
   - heading "Installed" [level=2]
+  - button "Linear"
   - button "@fixture/live-client"
+  - button "Notion"
   - button "kmv-web-scaffold-defaults"
   - heading "Built-in" [level=2]
   - button "Agents"
