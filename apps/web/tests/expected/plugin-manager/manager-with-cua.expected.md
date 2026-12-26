@@ -7,6 +7,8 @@
   - searchbox "Search plugin names"
   - heading "Installed" [level=2]
   - button "@fixture/bundle"
+  - button "Linear"
+  - button "Notion"
   - button "kmv-web-scaffold-defaults"
   - heading "Built-in" [level=2]
   - button "Subagent"
