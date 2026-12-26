@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-theme",
   "description": "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --kmw-* token styles and Appearance settings row",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

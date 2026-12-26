@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-session-query",
   "description": "Combined session query service contract with concrete reads, traces, and filters",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

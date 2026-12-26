@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-experimental-session-search",
   "description": "Give agents tools to search and read earlier sessions from the current workspace.",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

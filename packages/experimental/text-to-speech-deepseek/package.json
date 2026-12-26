@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-text-to-speech-deepseek",
   "description": "DeepSeek speech synthesis through the /v1/tools/tts API, authenticated by the Komova account or API key",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

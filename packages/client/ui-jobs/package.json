@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-jobs",
   "description": "Session panel background-job list with on-demand streaming record panels",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-linear",
   "description": "Linear plugin: Linear's hosted MCP server, authorized through the shared MCP manager",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-plugin-market-generator",
   "description": "Reference generator of plugin market index files from a list of npm packages and Git repositories",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-sidebar-files",
   "description": "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

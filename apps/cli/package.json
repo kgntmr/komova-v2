@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv",
   "description": "kmv CLI: profile launch, plugin management, and configuration inspection",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

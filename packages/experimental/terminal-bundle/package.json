@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-experimental-terminal-bundle",
   "description": "Let the agent run long-lived commands in terminals you can watch in the sidebar.",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-experimental-worktree",
   "description": "Creates Git worktrees for Sessions, starts a new Session in a requested worktree, and restores a removed one",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

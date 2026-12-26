@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-web-app",
   "description": "The kmv browser-surface bundle: the web patch layer over kmv-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line)",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-responsive",
   "description": "Window media-query answers and mobile-device detection for every Web Client Slot component",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

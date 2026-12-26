@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-cua-mcp",
   "description": "Computer Use as an MCP stdio server: a kmv profile bundle that exposes cua_run_code to external agent apps",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

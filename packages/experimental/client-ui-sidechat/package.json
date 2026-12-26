@@ -1,6 +1,6 @@
 {
   "name": "@komova/kmv-client-ui-sidechat",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "description": "Branch the conversation at its current point into a side conversation that opens in the right Sidebar",
   "type": "module",
   "repository": {

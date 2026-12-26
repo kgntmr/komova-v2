@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-session-environment",
   "description": "Records the saved environment a Session follows, keeps the Session's other directories in step with it, grants workspace-write under them, and lists them in the model context",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },
