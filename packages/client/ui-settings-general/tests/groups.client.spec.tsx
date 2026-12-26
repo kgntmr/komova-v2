@@ -98,9 +98,6 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
   mock.remote.settings.describe.mockResolvedValue(ok({
     writable: true, hasDocument: false, namespaces: [localeView('en')],
   }))
-  // The provider onboarding step lists providers as soon as the shell mounts.
-  mock.remote.llm.listProviders.mockResolvedValue(ok([]))
-  mock.remote.llm.listConfigurableProviders.mockResolvedValue(ok([]))
   const client = await start()
   await client.ctx.configForms.describe().ensure()
   const groups = groupsOf(client)
