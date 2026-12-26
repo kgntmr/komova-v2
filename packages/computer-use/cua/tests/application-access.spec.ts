@@ -53,7 +53,7 @@ const alias = (letter: string, attributes: Record<string, string[]>) => Applicat
 })
 
 async function setup(
-  choice = 'Allow for this conversation',
+  choice = 'Allow for this session',
   options: { writable?: boolean; questions?: boolean; initial?: readonly CuaApplicationGrant[]; approvalTimeoutMs?: number } = {},
 ) {
   native.instances.length = 0
@@ -248,7 +248,7 @@ it.each([
   { writable: true, withIcon: true },
   { writable: false, withIcon: false },
 ])('describes fixed approval for %j', async ({ writable, withIcon }) => {
-  const f = await setup('Allow for this conversation', { writable })
+  const f = await setup('Allow for this session', { writable })
   const icon = 'data:image/png;base64,aWNvbg=='
   await f.access.select(f.agent, f.client, handle, identity, signal, withIcon ? icon : undefined)
   const request = f.answer.mock.calls[0]![0]
@@ -259,7 +259,7 @@ it.each([
     detail: writable
       ? 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.'
       : 'Once allowed, the agent can view and operate this app for this conversation.',
-    intent: { kind: 'approval', approve: 'Allow for this conversation', reject: 'Deny',
+    intent: { kind: 'approval', approve: 'Allow for this session', reject: 'Deny',
       subject: { name: 'Test application' }, display: {
         question: { en: 'Allow agent to control this application via Local Agent?' },
         detail: writable
@@ -272,8 +272,8 @@ it.each([
     },
   })
   expect(question.options).toEqual(writable
-    ? [{ label: 'Allow for this conversation' }, { label: 'Deny' }, { label: 'Always allow' }, { label: 'Always deny' }]
-    : [{ label: 'Allow for this conversation' }, { label: 'Deny' }])
+    ? [{ label: 'Allow for this session' }, { label: 'Deny' }, { label: 'Always allow' }, { label: 'Always deny' }]
+    : [{ label: 'Allow for this session' }, { label: 'Deny' }])
   if (writable) {
     expect(question.intent).toHaveProperty('remember', { approve: 'Always allow', reject: 'Always deny' })
     expect(question.intent).not.toHaveProperty('display.approve')
@@ -301,7 +301,7 @@ it('reuses session consent across application handles and connections without gr
   await expect(f.access.run(replacement, 'restarted-app' as CuaAppHandle, signal, async () => 'read')).resolves.toBe('read')
 })
 
-it.each(['Allow for this conversation', 'Always allow'])('shares %s across installation paths and keeps handles active across revoke until Always deny', async (choice) => {
+it.each(['Allow for this session', 'Always allow'])('shares %s across installation paths and keeps handles active across revoke until Always deny', async (choice) => {
   const f = await setup(choice)
   const copy = { ...identity, name: 'Second version', executablePath: '/Applications/Fixture Beta.app/Contents/MacOS/Fixture',
     iconPath: '/Applications/Fixture Beta.app' }
@@ -377,13 +377,13 @@ it('persists Always deny to the deny list, denies future requests across session
   f.setWritable(true)
   await f.access.retryApproval(launcher.id)
   expect((await f.access.status()).blockedApps).toEqual([])
-  f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
+  f.answer.mockResolvedValueOnce({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
   await f.access.select(other.agent, new NativeClient(f.ctx, nativeConfig, unusedConnector), handle, runtime, signal)
   expect(f.answer).toHaveBeenCalledTimes(2)
 })
 
 it('revokes existing session handles when another session adds the app to the deny list', async () => {
-  const f = await setup('Allow for this conversation')
+  const f = await setup('Allow for this session')
   await f.access.select(f.agent, f.client, handle, identity, signal)
   await expect(f.access.run(f.client, handle, signal, async () => 'allowed')).resolves.toBe('allowed')
   const other = await f.ctx.agents.create({ sessionId: brandString<SessionId>('always-deny-session') })
@@ -429,10 +429,10 @@ it('reuses saved identities when a task or helper is replaced', async () => {
 
 it.each([
   { answers: [] },
-  { answers: [{ id: 'another-question', selected: ['Allow for this conversation'] }] },
-  { answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation', 'Deny'] }] },
+  { answers: [{ id: 'another-question', selected: ['Allow for this session'] }] },
+  { answers: [{ id: 'cua-app-access', selected: ['Allow for this session', 'Deny'] }] },
   { answers: [{ id: 'cua-app-access', selected: [], custom: 'Always allow' }] },
-  { answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'], custom: 'different scope' }] },
+  { answers: [{ id: 'cua-app-access', selected: ['Allow for this session'], custom: 'different scope' }] },
 ])('does not interpret an incomplete or free-text answer as consent: %j', async (answer) => {
   const f = await setup()
   f.answer.mockResolvedValueOnce(answer)
@@ -500,7 +500,7 @@ it('reuses one accepted question for duplicate selections', async () => {
   const first = f.access.select(f.agent, f.client, handle, identity, signal)
   await entered.promise
   const second = f.access.select(f.agent, f.client, 'another-handle' as CuaAppHandle, identity, signal)
-  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
+  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
   await Promise.all([first, second])
   expect(f.answer).toHaveBeenCalledOnce()
   await expect(f.access.run(f.client, handle, signal, async () => 'allowed')).resolves.toBe('allowed')
@@ -565,7 +565,7 @@ it('rejects a delegated selection while the root approval is pending and shares 
   await expect(f.access.select(child.agent, client, 'child-handle' as CuaAppHandle, identity, signal))
     .rejects.toThrow('APP_APPROVAL_UNAVAILABLE: Application approval is unavailable in delegated tasks; use send_message to ask the root agent to approve Test application for this session, then retry')
   expect(f.answer).toHaveBeenCalledOnce()
-  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
+  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
   await root
   await f.access.select(child.agent, client, 'child-handle' as CuaAppHandle, identity, signal)
   expect(f.answer).toHaveBeenCalledOnce()
@@ -689,7 +689,7 @@ it('rejects an answer for a helper that exits while the human question is pendin
   const rejected = expect(selected).rejects.toThrow('NATIVE_CLOSED')
   await entered.promise
   f.client.invalidate()
-  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
+  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
   await rejected
 })
 
@@ -728,7 +728,7 @@ it('keeps an active task operation running when a different task denies the same
 })
 
 
-it.each(['Allow for this conversation', 'Always deny'])('retains %s when the same session gets a new agent', async (choice) => {
+it.each(['Allow for this session', 'Always deny'])('retains %s when the same session gets a new agent', async (choice) => {
   const f = await setup(choice)
   const select = f.access.select(f.agent, f.client, handle, identity, signal)
   if (choice === 'Always deny') await expect(select).rejects.toThrow('APP_ACCESS_DENIED')
@@ -783,7 +783,7 @@ it('retains conversation consent when the provider is recreated over the same st
 })
 
 it.each([
-  { choice: 'Allow for this conversation', first: identity, second: identity, last: identity },
+  { choice: 'Allow for this session', first: identity, second: identity, last: identity },
   { choice: 'Always allow', first: alias('a', { 'windows.aumid': ['A'] }),
     second: alias('b', { 'windows.aumid': ['A'], 'windows.executablePath': ['B'] }),
     last: alias('c', { 'windows.executablePath': ['B'] }) },
@@ -851,7 +851,7 @@ it('restores Always deny after a complete context restart and clears it via retr
   await expect(first.access.select(first.agent, first.client, handle, identity, signal)).rejects.toThrow('APP_ACCESS_DENIED')
   expect(first.answer).toHaveBeenCalledOnce()
   await first.ctx.fiber.dispose()
-  const restored = await open('Allow for this conversation')
+  const restored = await open('Allow for this session')
   const other = await restored.ctx.agents.create({ sessionId: brandString<SessionId>('denied-after-restart') })
   await expect(restored.access.select(other.agent, new NativeClient(restored.ctx, nativeConfig, unusedConnector), handle, identity, signal))
     .rejects.toThrow('APP_ACCESS_DENIED')
@@ -859,7 +859,7 @@ it('restores Always deny after a complete context restart and clears it via retr
   expect((await restored.access.status()).blockedApps).toHaveLength(1)
   await restored.access.retryApproval(identity.id)
   await restored.ctx.fiber.dispose()
-  const afterRetry = await open('Allow for this conversation')
+  const afterRetry = await open('Allow for this session')
   const fresh = await afterRetry.ctx.agents.create({ sessionId: brandString<SessionId>('after-restart-and-retry') })
   await afterRetry.access.select(fresh.agent, afterRetry.client, handle, identity, signal)
   expect(afterRetry.answer).toHaveBeenCalledOnce()
@@ -937,7 +937,7 @@ it.each(['revoked', 'session revision', 'alwaysDeny'])('rejects a delayed answer
       } : {},
     },
   } }))
-  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this conversation'] }] })
+  answer.resolve({ answers: [{ id: 'cua-app-access', selected: ['Allow for this session'] }] })
   await rejected
   const dispatch = vi.fn(async () => null)
   await expect(f.access.run(f.client, handle, signal, dispatch)).rejects.toThrow('APP_ACCESS_REQUIRED')
@@ -1029,7 +1029,7 @@ it('rejects a delayed approval when another session concurrently records Always 
 })
 
 it('awaits helper disposal and active operation settlement on Always deny and logs cleanup failures', async () => {
-  const f = await setup('Allow for this conversation')
+  const f = await setup('Allow for this session')
   await f.access.select(f.agent, f.client, handle, identity, signal)
   const entered = Promise.withResolvers<AbortSignal>()
   const cancelled = Promise.withResolvers<undefined>()
@@ -1065,7 +1065,7 @@ it('awaits helper disposal and active operation settlement on Always deny and lo
 })
 
 it('merges observed attributes and revokes newly bridged aliases when hitting an existing Always deny', async () => {
-  const f = await setup('Allow for this conversation')
+  const f = await setup('Allow for this session')
   const byPath = alias('a', { 'windows.executablePath': ['C:\\APP\\BRIDGED.EXE'] })
   const byAumid = alias('b', { 'windows.aumid': ['Bridged.App'] })
   const bridge = alias('c', { 'windows.aumid': ['Bridged.App'], 'windows.executablePath': ['C:\\APP\\BRIDGED.EXE'] })
@@ -1150,7 +1150,7 @@ it('contains throwing onHandlesChanged listeners so subsequent listeners and for
 it('auto-rejects with APP_ACCESS_TIMED_OUT without persisting denial when approvalTimeoutMs expires', async () => {
   vi.useFakeTimers()
   try {
-    const f = await setup('Allow for this conversation', { approvalTimeoutMs: 30_000 })
+    const f = await setup('Allow for this session', { approvalTimeoutMs: 30_000 })
     f.answer.mockImplementationOnce(request => new Promise((_resolve, reject) => {
       request.signal?.addEventListener('abort', () => { reject(new Error('cancelled')) }, { once: true })
     }))

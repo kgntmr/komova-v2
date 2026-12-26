@@ -28,7 +28,7 @@ it('asks again after a system input approval times out without caching a denial'
   const { agent } = await ctx.agents.create({ sessionId: brandString<SessionId>('cua-system-input-timeout') })
   const answer = vi.fn<() => Promise<AskUserQuestionAnswer>>()
     .mockImplementationOnce(() => new Promise(() => {}))
-    .mockResolvedValueOnce({ answers: [{ id: 'cua-system-input', selected: ['Allow for this conversation'] }] })
+    .mockResolvedValueOnce({ answers: [{ id: 'cua-system-input', selected: ['Allow for this session'] }] })
   ctx.on('user-questions/request', answer)
   const control = new SystemInputControl(ctx, true, 30_000)
   const prepare = () => control.resolve(agent, true).prepare!(new AbortController().signal)

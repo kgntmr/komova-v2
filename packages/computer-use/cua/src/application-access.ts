@@ -372,7 +372,7 @@ export class ApplicationAccess {
         requireOpenClient()
         const questions = this.ctx.get('userQuestions')
         if (!questions) throw new NativeError('APP_APPROVAL_UNAVAILABLE', 'No human answerer is available for application access')
-        const options = [{ label: 'Allow for this conversation' }, { label: 'Deny' }]
+        const options = [{ label: 'Allow for this session' }, { label: 'Deny' }]
         const offerRemember = allowSavedGrants && this.options.store.persistent
         if (offerRemember) options.push({ label: 'Always allow' }, { label: 'Always deny' })
         const display = offerRemember ? applicationAccessDisplay : sessionApplicationAccessDisplay
@@ -385,7 +385,7 @@ export class ApplicationAccess {
               question: `Allow computer use to launch if needed, read, capture, and control ${identity.name}?`,
               detail: display.detail.en,
               options, intent: {
-                kind: 'approval', approve: 'Allow for this conversation', reject: 'Deny',
+                kind: 'approval', approve: 'Allow for this session', reject: 'Deny',
                 ...(offerRemember ? { remember: { approve: 'Always allow', reject: 'Always deny' } } : {}),
                 subject: { name: identity.name, ...(icon === undefined ? {} : { icon }) },
                 display,
@@ -406,7 +406,7 @@ export class ApplicationAccess {
         const answer = result.answers.find(answer => answer.id === 'cua-app-access')
         const chosen = answer && !answer.custom?.trim() && answer.selected.length === 1 ? answer.selected[0] : undefined
         let scope: 'session' | 'persistent'
-        if (chosen === 'Allow for this conversation') scope = 'session'
+        if (chosen === 'Allow for this session') scope = 'session'
         else if (chosen === 'Always allow' && offerRemember && this.options.store.persistent) scope = 'persistent'
         else if (chosen === 'Always deny' && offerRemember && this.options.store.persistent) {
           await this.denyAlways(identity, observation, signal, op)

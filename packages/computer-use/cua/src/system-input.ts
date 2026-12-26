@@ -41,7 +41,8 @@ export class SystemInputControl {
       if (!questions) throw new NativeError('SYSTEM_INPUT_APPROVAL_UNAVAILABLE', 'No human answerer is available for system input')
       const id = 'cua-system-input'
       const display = { ...systemInputControlPrompt, approve: sessionApplicationAccessDisplay.approve }
-      const approve = display.approve.en
+      // Answer values are matched exactly by programmatic answerers; only the displayed label follows the product wording.
+      const approve = 'Allow for this session'
       const reject = 'Deny'
       const timeoutMs = this.approvalTimeoutMs
       this.decisions.set(agent, 'asking')
