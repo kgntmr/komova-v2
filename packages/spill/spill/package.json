@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-spill",
   "description": "Abstract spill storage seam (ctx.spillStore) for the Komova — save oversized tool text and return a retrieval locator",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

@@ -1,5 +1,5 @@
 - heading "Change requests & worktrees" [level=3]
-- text: v{{version}} Labs
+- text: Labs
 - paragraph: "Keep linked change requests beside your conversation, both GitHub pull requests and GitLab merge requests: follow checks and reviews, inspect diffs, and send feedback to the agent. Review local changes and use a separate worktree to isolate each task. GitHub features require the gh CLI installed and signed in on the host. GitLab merge requests require the glab CLI signed in on the host."
 - status
 - switch "Enable Change requests & worktrees": Enable
@@ -51,9 +51,6 @@
       - code: "@komova/kmv-experimental-client-ui-forge"
       - text: "Off"
 - complementary:
-  - heading "Version information" [level=4]
-  - term: Current version
-  - definition: {{version}}
   - term: Code source
   - definition: Built in
   - term: Package name

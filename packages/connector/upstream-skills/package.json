@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-upstream-skills",
   "description": "Host Service of CLI app plugins: each plugin registers its entry skill and a pinned directory of the vendor's GitHub repository, and the Service downloads that directory into the Komova cache and lists the entry skill over it",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

@@ -215,3 +215,22 @@ export function noticeText(notice: ManagerNotice, t: Translate): string {
     }
   }
 }
+
+/**
+ * Whether the product shows a package's version. Komova's own packages carry the running release's version, which the
+ * product does not display.
+ * @param name - package name, or an install spec that begins with one.
+ * @returns false for a Komova package.
+ */
+export function showsVersion(name: string): boolean {
+  return !name.startsWith('@komova/')
+}
+
+/**
+ * An install spec as the product shows it.
+ * @param spec - install spec, such as `name@version`.
+ * @returns the spec, without its version suffix when it names a Komova package.
+ */
+export function shownSpec(spec: string): string {
+  return showsVersion(spec) ? spec : spec.replace(/(?<=.)@.*$/, '')
+}

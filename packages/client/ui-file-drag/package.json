@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-file-drag",
   "description": "Application-owned file drag transfers and localized failure feedback",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

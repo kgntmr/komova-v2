@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-shared-texture",
   "description": "Host and Client shared-texture Cordis services (ctx.sharedTexture) and renderer bridge types",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

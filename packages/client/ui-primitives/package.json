@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-primitives",
   "description": "Pure React atoms for the kmv web UI: controls, icons, markdown, and JSON inspectors (zero cordis)",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-experimental-liveshare-protocol",
   "description": "Liveshare wire frames and the identity contract shared by the owner bundle and the Relay",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kgntmr/komova-v2.git",

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-experimental-client-ui-forge",
   "description": "Session panel entries for a Session's change requests and local changes, the review page, and their Host Remote",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

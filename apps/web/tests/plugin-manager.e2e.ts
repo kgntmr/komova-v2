@@ -1772,8 +1772,8 @@ ${facts.join('\n')}`,
     expect(fits).toBe(true)
     await preview.click()
     expect(await page.getByRole('dialog').count()).toBe(0)
-    await detail.getByText(`v${badgeVersion}`, { exact: true }).waitFor()
-    await detail.getByText(badgeVersion, { exact: true }).waitFor()
+    await detail.locator('[data-plugin-source]').waitFor()
+    expect(await detail.getByText(badgeVersion).count()).toBe(0)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'preview.expected.md'),
       await captureStableAria(page, '[data-plugin-detail]', scaffold.workspaceCwd, {
         replacements: [[badgeVersion, '{{version}}']],

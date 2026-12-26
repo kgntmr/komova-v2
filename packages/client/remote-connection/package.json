@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-remote-connection",
   "description": "QR login, private login links, and owner-approved browser pairing",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

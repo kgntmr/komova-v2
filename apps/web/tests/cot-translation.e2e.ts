@@ -213,8 +213,8 @@ it.skipIf(MODE === 'record')('persists Bing reasoning translation across reopen 
   expect(await provider.inputValue()).toBe('bing')
   expect(await target.inputValue()).toBe('auto')
   await panel.getByText('Expanded reasoning is sent to the selected service. It may contain private code or conversation details.', { exact: true }).waitFor()
-  await panel.getByText(`v${bundleVersion}`, { exact: true }).waitFor()
-  await panel.getByText(bundleVersion, { exact: true }).waitFor()
+  await panel.locator('[data-plugin-source]').waitFor()
+  expect(await panel.getByText(bundleVersion).count()).toBe(0)
   await compareOrRefreshGolden(join(EXPECTED, 'preferences.expected.md'),
     await captureStableAria(settings, '[data-plugin-detail]', scaffold.workspaceCwd, {
       replacements: [[BUNDLE, '{{bundle}}'], [bundleVersion, '{{version}}']],

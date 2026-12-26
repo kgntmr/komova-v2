@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-settings-subagent",
   "description": "Settings page of Subagent delegation on the kmv web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

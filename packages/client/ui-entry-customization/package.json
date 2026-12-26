@@ -1,6 +1,6 @@
 {
   "name": "@komova/kmv-client-ui-entry-customization",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "description": "Customize plugin entries in the left sidebar, conversation views, and right sidebar, and quickly create new plugins.",
   "publishConfig": { "access": "public" },
   "repository": {

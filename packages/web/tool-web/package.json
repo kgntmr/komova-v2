@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-tool-web",
   "description": "Model-facing web tools (web_search, web_fetch) over the Komova web capability seam (ctx.web)",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

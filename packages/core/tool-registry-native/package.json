@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-tool-registry-native",
   "description": "Native tool registry plugin",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-sdk-client",
   "description": "TypeScript client SDK for driving a Komova runtime subprocess over stdio JSON-RPC: the Komova high-level turns API and the lower-level KomovaClient",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

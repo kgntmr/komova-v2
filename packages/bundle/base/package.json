@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-base",
   "description": "The shared kmv core as a profile bundle: the first patch layer of base-backed profiles, inserting core rows over the empty profile root",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },

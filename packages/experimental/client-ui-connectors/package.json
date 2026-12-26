@@ -1,7 +1,7 @@
 {
   "name": "@komova/kmv-client-ui-connectors",
   "description": "Plugins page tab that lists, switches, and opens the official connectors and manages custom MCP servers",
-  "version": "0.4.0-alpha.1",
+  "version": "2.0.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"
