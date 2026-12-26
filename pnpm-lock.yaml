@@ -745,9 +745,6 @@ importers:
       '@komova/kmv-session-data-persisted':
         specifier: workspace:*
         version: link:../../packages/session/session-data-persisted
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../packages/session/session-log-deepseek
       '@komova/kmv-session-persistence-jsonl':
         specifier: workspace:*
         version: link:../../packages/session/session-persistence-jsonl
@@ -2975,9 +2972,6 @@ importers:
       '@komova/kmv-session-environment':
         specifier: workspace:*
         version: link:../../session/session-environment
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../session/session-log-deepseek
       '@komova/kmv-session-persistence-jsonl':
         specifier: workspace:*
         version: link:../../session/session-persistence-jsonl
@@ -3362,9 +3356,6 @@ importers:
       '@komova/kmv-session-data-persisted':
         specifier: workspace:*
         version: link:../../session/session-data-persisted
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../session/session-log-deepseek
       '@komova/kmv-session-persistence-jsonl':
         specifier: workspace:*
         version: link:../../session/session-persistence-jsonl
@@ -3760,9 +3751,6 @@ importers:
       '@komova/kmv-client-ui-settings-models':
         specifier: workspace:*
         version: link:../../client/ui-settings-models
-      '@komova/kmv-client-ui-settings-session-log':
-        specifier: workspace:*
-        version: link:../../client/ui-settings-session-log
       '@komova/kmv-client-ui-settings-shell':
         specifier: workspace:*
         version: link:../../client/ui-settings-shell
@@ -7435,45 +7423,6 @@ importers:
       react:
         specifier: ^19.3.1
         version: 19.3.1
-
-  packages/client/ui-settings-session-log:
-    devDependencies:
-      '@komova/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@komova/kmv-api-remotes':
-        specifier: workspace:*
-        version: link:../../api/remotes
-      '@komova/kmv-client-locale':
-        specifier: workspace:*
-        version: link:../locale
-      '@komova/kmv-client-store':
-        specifier: workspace:*
-        version: link:../store
-      '@komova/kmv-client-test-runtime':
-        specifier: workspace:*
-        version: link:../../test-support/client-runtime
-      '@komova/kmv-client-ui-layout':
-        specifier: workspace:*
-        version: link:../ui-layout
-      '@komova/kmv-client-ui-primitives':
-        specifier: workspace:*
-        version: link:../ui-primitives
-      '@komova/kmv-client-ui-renderer':
-        specifier: workspace:*
-        version: link:../ui-renderer
-      '@komova/kmv-client-ui-settings':
-        specifier: workspace:*
-        version: link:../ui-settings
-      '@komova/kmv-client-ui-slots':
-        specifier: workspace:*
-        version: link:../ui-slots
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
 
   packages/client/ui-settings-shell:
     devDependencies:
@@ -15984,9 +15933,6 @@ importers:
       '@komova/kmv-session-data-persisted':
         specifier: workspace:*
         version: link:../../session/session-data-persisted
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../session/session-log-deepseek
       '@komova/kmv-session-persistence':
         specifier: workspace:*
         version: link:../../session/session-persistence
@@ -18384,9 +18330,6 @@ importers:
       '@komova/kmv-session-data-persisted':
         specifier: workspace:*
         version: link:../../session/session-data-persisted
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../session/session-log-deepseek
       '@komova/kmv-session-projection':
         specifier: workspace:*
         version: link:../../session/session-projection
@@ -20483,85 +20426,6 @@ importers:
       '@komova/kmv-session-store':
         specifier: workspace:*
         version: link:../../core/session-store
-
-  packages/session/session-log-deepseek:
-    dependencies:
-      '@komova/kmv-brand':
-        specifier: workspace:*
-        version: link:../../util/brand
-      '@komova/kmv-host-environment':
-        specifier: workspace:*
-        version: link:../../telemetry/host-environment
-      '@komova/kmv-llm':
-        specifier: workspace:*
-        version: link:../../llm/llm
-      '@komova/kmv-util-values':
-        specifier: workspace:*
-        version: link:../../util/values
-      '@komova/schemastery':
-        specifier: link:../../../vendor/schemastery
-        version: link:../../../vendor/schemastery
-    devDependencies:
-      '@komova/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@komova/cordis-plugin-include':
-        specifier: workspace:~
-        version: link:../../../vendor/include
-      '@komova/cordis-plugin-loader':
-        specifier: workspace:~
-        version: link:../../../vendor/loader
-      '@komova/kmv-agent-loop-testkit':
-        specifier: workspace:*
-        version: link:../../test-support/agent-loop-testkit
-      '@komova/kmv-bash-sandbox':
-        specifier: workspace:*
-        version: link:../../shell/bash-sandbox
-      '@komova/kmv-command-feedback':
-        specifier: workspace:*
-        version: link:../../feedback/command-feedback
-      '@komova/kmv-deepseek-llm-api-extensions':
-        specifier: workspace:*
-        version: link:../../llm/deepseek-llm-api-extensions
-      '@komova/kmv-komova-auth':
-        specifier: workspace:*
-        version: link:../../account/komova-auth
-      '@komova/kmv-llm-deepseek':
-        specifier: workspace:*
-        version: link:../../llm/llm-deepseek
-      '@komova/kmv-llm-deepseek-api-key':
-        specifier: workspace:*
-        version: link:../../llm/llm-deepseek-api-key
-      '@komova/kmv-llm-mock-server':
-        specifier: workspace:*
-        version: link:../../test-support/llm-mock-server
-      '@komova/kmv-message-feedback':
-        specifier: workspace:*
-        version: link:../../feedback/message-feedback
-      '@komova/kmv-otel':
-        specifier: workspace:*
-        version: link:../../telemetry/otel
-      '@komova/kmv-sandbox-local':
-        specifier: workspace:*
-        version: link:../../sandbox/sandbox-local
-      '@komova/kmv-sandbox-policy':
-        specifier: workspace:*
-        version: link:../../sandbox/sandbox-policy
-      '@komova/kmv-session':
-        specifier: workspace:*
-        version: link:../../core/session
-      '@komova/kmv-session-persistence-jsonl':
-        specifier: workspace:*
-        version: link:../session-persistence-jsonl
-      '@komova/kmv-session-projection':
-        specifier: workspace:*
-        version: link:../session-projection
-      '@komova/kmv-session-store':
-        specifier: workspace:*
-        version: link:../../core/session-store
-      '@komova/kmv-subprocess-local':
-        specifier: workspace:*
-        version: link:../../subprocess/subprocess-local
 
   packages/session/session-persistence:
     dependencies:
@@ -24749,9 +24613,6 @@ importers:
       '@komova/kmv-session-data-persisted':
         specifier: workspace:*
         version: link:../../packages/session/session-data-persisted
-      '@komova/kmv-session-log-deepseek':
-        specifier: workspace:*
-        version: link:../../packages/session/session-log-deepseek
       '@komova/kmv-session-persistence':
         specifier: workspace:*
         version: link:../../packages/session/session-persistence

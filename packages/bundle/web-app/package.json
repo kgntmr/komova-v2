@@ -132,7 +132,6 @@
     "@komova/kmv-client-ui-settings-agent-loop": "workspace:*",
     "@komova/kmv-client-ui-settings-general": "workspace:*",
     "@komova/kmv-client-ui-settings-models": "workspace:*",
-    "@komova/kmv-client-ui-settings-session-log": "workspace:*",
     "@komova/kmv-client-ui-settings-shell": "workspace:*",
     "@komova/kmv-client-ui-settings-subagent": "workspace:*",
     "@komova/kmv-client-ui-settings-web-search": "workspace:*",

@@ -20,11 +20,7 @@ The provider-neutral `llm` package and `llm-pi-ai` contain no extension type, se
 
 ## Incremental session-log field
 
-`@komova/kmv-session-log-deepseek` owns the default-on `dsh_session_log` field. When enabled, each request with a live Session id and an [eligible destination](../../../../packages/session/session-log-deepseek/README.md#configuration) sends the longest contiguous canonical event run after the greatest durable `session-log-deepseek/delivery-accepted` watermark for that same Session identity that fits the `maxBytes` limit of the [bounded-upload decision](2026-09-24-bounded-session-log-upload.md). Ineligible hosts receive no log field and do not advance the watermark. The field includes the immutable Session header and complete event envelopes. A 2xx appends a new watermark for the transmitted `throughSeq`; that event enters the following request's suffix. Forked logs retain parent watermark ids, so a child starts from sequence zero under its own identity. Concurrent acceptances may arrive out of order, and the maximum watermark remains authoritative. A process-local fold scans each Session event once and incrementally consumes later appends; a new Session object or HMR generation rebuilds the fold from durable history.
-
-The failure direction is at least once. A transport or provider rejection records no watermark. A crash after remote acceptance but before the watermark persists causes replay after resume, never a skipped sequence. Existing session checkpoints persist the event; the upload plugin owns no second store.
-
-The `events` array contains complete canonical `SessionEvent` objects directly. The sender copies every present event member without projection or redaction; the field is self-contained and requires no reconstruction against `messages`.
+The `dsh_session_log` field and the package that owned it have been removed, so no request carries the Session log. The `session-log-deepseek/delivery-accepted` event type stays readable for logs written earlier.
 
 ## Plugin package field
 

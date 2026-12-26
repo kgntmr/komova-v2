@@ -161,18 +161,14 @@ const PEER_REQUIRED_HOST_EXPORTS = {
     'deriveEventMessage', 'needsInheritedSeedMarker', 'validateSessionEventData', 'validateSurfaceMetadata',
   ],
   // appendPluginRecord writes through the Session class's private log; pluginRecordOf is stateless.
-  '@komova/kmv-session-store': ['appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'],
+  '@komova/kmv-session-store': ['appendPluginRecord', 'pluginRecordOf'],
   '@komova/kmv-session-persistence': ['SessionPersistenceNotFoundError'],
   // The side conversation's fork matches a missing source with `instanceof` against the installed query's error class.
   '@komova/kmv-session-query': ['SessionQueryError'],
-  // Imported titles follow the installed title service's normalization.
-  '@komova/kmv-session-title': ['normalizeSessionTitle'],
   // Error classes have instance identity; CUA and Liveshare throw the registry's own copy so `instanceof` against it matches.
   '@komova/kmv-tools': ['defineTool', 'ToolArgsError', 'ToolContextUnavailableError', 'RUN_CODE_NAME'],
   // Readers recognize a deadline's TimeoutReason only by `instanceof` against their own copy.
   '@komova/kmv-timeout': ['deadline', 'timeoutOf'],
-  // Imported web tool results must render exactly like the installed web tools' results and cards.
-  '@komova/kmv-tool-web': ['fetchMetaFromValue', 'formatFetchOutput', 'formatSearchOutput', 'searchMetaFromValue'],
 } as const satisfies HostDependencyExports
 
 /** Exact import specifier to reviewed runtime exports. */

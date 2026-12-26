@@ -128,7 +128,6 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
   ],
   '@komova/kmv-sdk-app': ['SDK_APP_STARTUP_SERVICE'],
   '@komova/kmv-sdk-jsonrpc-server': ['KomovaSdkJsonRpcServer'],
-  '@komova/kmv-session-log-deepseek': ['acceptedThrough'],
   '@komova/kmv-session-log-export': [
     'DEFAULT_SESSION_LOG_COMPRESSION_LEVEL', 'SESSION_LOG_EXPORT_PATH', 'SESSION_LOG_FILENAME', 'flushLiveSessionLog',
     'formatSessionMarkdown', 'readSessionLogText', 'serializeSessionLog', 'sessionLogExportDeps',

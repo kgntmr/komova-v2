@@ -62,7 +62,6 @@ export const en = {
   'general.group.display': 'Chat experience',
   'general.group.interaction': 'Interaction and shortcuts',
   'general.group.notifications': 'Notifications',
-  'general.group.data': 'Data management',
   'general.group.updates': 'Version and updates',
   'general.currentVersion': 'Current version: {version}',
   'developerTools.title': 'Show coding view',

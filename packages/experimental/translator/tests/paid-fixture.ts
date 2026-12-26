@@ -1,6 +1,5 @@
 /** Real Loader/native adapters with fixture-owned credentials and a bounded loopback wire. */
 import { prepareStoredSession, createLiveSession } from '@komova/kmv-agent-loop-testkit'
-import { mockDeepSeekDomain } from '../../../test-support/llm-mock-server/tests/deepseek-domain.ts'
 import type { ModuleLoaderV2 } from '@komova/cordis-plugin-loader'
 import { boot } from '@komova/kmv-app-boot'
 import AuxiliaryModel from '@komova/kmv-auxiliary-model'
@@ -15,8 +14,6 @@ import SqliteSessionQuery from '@komova/kmv-session-query-sqlite'
 import * as Official from '@komova/kmv-llm-deepseek-api-key'
 import KomovaAuth from '@komova/kmv-komova-auth'
 import * as Account from '@komova/kmv-llm-komova-account'
-import DeepSeekLlmApiExtensionRegistry from '@komova/kmv-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@komova/kmv-session-log-deepseek'
 import { createLaunchEnvironmentSnapshot } from '@komova/kmv-launch-environment'
 import { once } from 'node:events'
 import { createServer, type ServerResponse } from 'node:http'
@@ -71,7 +68,6 @@ export interface FixtureOptions {
   credentialConfigured?: boolean
   ambientConfigured?: boolean
   signedIn?: boolean
-  withSessionLog?: boolean
   responseStatus?: number
   reply?: (response: ServerResponse, request: NativeRequest) => void | Promise<void>
 }
@@ -135,8 +131,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   await once(server, 'listening')
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('Expected allocated loopback listener')
-  const localURL = `http://127.0.0.1:${address.port}/anthropic`
-  const baseURL = options.withSessionLog === true ? mockDeepSeekDomain(localURL) : localURL
+  const baseURL = `http://127.0.0.1:${address.port}/anthropic`
   let configured = options.credentialConfigured ?? true, signedIn = options.signedIn ?? true
   const configPath = join(root, 'cordis.yml'), storedRoot = join(root, 'sessions')
   let translator = options.translator ?? {}, withNativeOwners = true
@@ -162,10 +157,6 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
       { id: 'account-custom-id', name: '@komova/kmv-llm-komova-account', disabled: !withNativeOwners, config: { baseURL } },
       { id: 'translator', name: '@komova/kmv-experimental-translator', config: translator },
       ...sessionRows,
-      ...options.withSessionLog === true ? [
-        { id: 'deepseek-llm-api-extensions', name: '@komova/kmv-deepseek-llm-api-extensions' },
-        { id: 'session-log-deepseek', name: '@komova/kmv-session-log-deepseek', config: { enabled: true } },
-      ] : [],
     ]
   }
   await writeFile(configPath, JSON.stringify(rows()))
@@ -179,8 +170,6 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
     ['@komova/kmv-session-data-persisted', PersistedSessionDataService],
     [options.officialName ?? '@komova/kmv-llm-deepseek-api-key', Official],
     ['@komova/kmv-llm-komova-account', Account], ['@komova/kmv-experimental-translator', Translator],
-    ['@komova/kmv-deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
-    ['@komova/kmv-session-log-deepseek', SessionLogDeepSeek],
   ])
   const start = () => boot('paid-translator-composition', configPath, [], (host) => {
     const sourceModules: ModuleLoaderV2 = {

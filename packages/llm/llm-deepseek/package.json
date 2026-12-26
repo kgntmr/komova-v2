@@ -69,7 +69,6 @@
     "@komova/kmv-plugin-package-inventory-deepseek": "workspace:*",
     "@komova/kmv-session": "workspace:*",
     "@komova/kmv-session-store": "workspace:*",
-    "@komova/kmv-session-log-deepseek": "workspace:*",
     "@komova/kmv-timeout": "workspace:*",
     "@komova/kmv-http-proxy": "workspace:*",
     "@komova/cordis-plugin-loader": "workspace:~",
