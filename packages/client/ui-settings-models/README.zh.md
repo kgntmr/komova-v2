@@ -11,7 +11,7 @@ kind: "package-reference"
 
 ## 概述
 
-`kmv-client-ui-settings-models` 是 kmv Web 客户端的 Models 设置页面：用户可以配置 API 密钥（以只写方式存入 profile 的凭据引用之下）、编辑每个提供商的模型列表，并手工声明自定义 pi-ai 路由；页面以提供商行展示，一次只展开一张编辑卡片。该页面把提供商目录、设置文档与凭据描述合并为一个共享快照，因此行的状态在三个方面始终一致。它还会带首次运行的用户走两个有序弹窗——版本化预览版说明，以及在尚无可用提供商时选择 AI 提供商。
+`kmv-client-ui-settings-models` 是 kmv Web 客户端的 Models 设置页面：用户可以配置 API 密钥（以只写方式存入 profile 的凭据引用之下）、编辑每个提供商的模型列表，并手工声明自定义 pi-ai 路由；页面以提供商行展示，一次只展开一张编辑卡片。该页面把提供商目录、设置文档与凭据描述合并为一个共享快照，因此行的状态在三个方面始终一致。当尚无可用的提供商时，它还会让首次运行的用户选择一个 AI 提供商。
 
 ## 目录
 
@@ -45,7 +45,7 @@ Host 提供自动模式的模型预览。**使用主模型**（`model: primary`�
 
 应用设置并关闭编辑器后，当前提供商、settings 与凭据快照就绪时才显示保存状态。打开任一行的编辑器、添加提供商和打开移除确认都会等待该刷新。新打开的 Models 区域或页面加载失败后的重试会等到 ready 快照后才挂载编辑器。后台刷新期间，只要编辑器仍挂载，已打开的草稿就会保留用户的修改；页面加载失败或提供商被移除可能关闭编辑器。
 
-Host 配置 `credentialOnboarding` 默认为 `true`。提供商步骤在 Desktop 壳中同样自动打开；其 preload 标记只抑制 Web 欢迎须知。其他原生壳可以通过 `credentialOnboarding: false` 仅禁用凭证步骤。该字段是 volatile 字段，经插件的[同步 Config](../modules/README.zh.md#synced-plugin-configuration) 送达浏览器：修改决定尚未挂载的凭证步骤是否自动打开，已挂载的步骤保留其决定，因此已打开的步骤不会被收回。浏览器未收到值时使用 `true`。该字段是配置，不是持久化的完成标记。
+Host 配置 `credentialOnboarding` 默认为 `true`。提供商步骤在 Desktop 壳中同样自动打开。原生壳可以通过 `credentialOnboarding: false` 禁用它。该字段是 volatile 字段，经插件的[同步 Config](../modules/README.zh.md#synced-plugin-configuration) 送达浏览器：修改决定尚未挂载的凭证步骤是否自动打开，已挂载的步骤保留其决定，因此已打开的步骤不会被收回。浏览器未收到值时使用 `true`。该字段是配置，不是持久化的完成标记。
 
 ### API 密钥
 
@@ -119,7 +119,7 @@ Models 页面包含 **Komova 账号**（`komova-account`，英文为 **Komova Ac
 
 ### 引导协调器
 
-预览版说明在 `src/client/locales.ts` 中持有精确文案，并在 `src/onboarding-copy.ts` 中持有确认版本。认证浏览器通过共享配置表单比较并写入 `ui-settings-general.welcomeNoticeVersion`；只有显式点击「继续」才会记录当前版本；命名空间不可用或写入被拒时，声明保持未确认状态。已确认旧版的用户会再次看到当前说明。提供商步骤在共享引导模态框内以仅凭据模式为所选提供商渲染既有 `ProviderEditor`；`credentials.set` 仍是唯一的机密写入。模型步骤只写入默认模型选择。
+提供商步骤在共享引导模态框内以仅凭据模式为所选提供商渲染既有 `ProviderEditor`；`credentials.set` 仍是唯一的机密写入。模型步骤只写入默认模型选择。
 
 </details>
 

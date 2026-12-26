@@ -353,15 +353,11 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
     // report the older one.
     expect(bootLine).toContain(`image lowering=${WRAPPER_CONTRACT}`)
     expect(bootLine).toContain('data overlays=1')
-    // The versioned notice is the seeded preview's first stable interactive
-    // surface after the startup chain completes over the tunnel.
-    const continueButton = page.getByRole('button', { name: 'Continue' })
-    await continueButton.waitFor({ timeout: HERO_TIMEOUT_MS })
-    await continueButton.click()
-    // The image's profile patch starts new Agents on the keyless mock model and
+    // The composer is the seeded preview's first stable interactive surface
+    // after the startup chain completes over the tunnel. The image's profile patch starts new Agents on the keyless mock model and
     // keeps the API-key prompt closed, so a first prompt answers without a key.
     const composer = page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or conversations"]')
-    await composer.waitFor({ timeout: 30_000 })
+    await composer.waitFor({ timeout: HERO_TIMEOUT_MS })
     await page.getByRole('button', { name: 'Mock model' }).waitFor({ timeout: 30_000 })
     expect(await page.getByRole('button', { name: 'Add API Key', exact: true }).count()).toBe(0)
     await composer.click()
