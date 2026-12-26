@@ -1,14 +1,9 @@
 # Official feature preview coverage
 
-UI: English; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.
+UI: English; light and dark; 1280px and 390px. All 16 visible packages, including the 2 official connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.
 
-- Hero frame: @komova/kmv-dingtalk (packages/connector/dingtalk/docs/preview.svg)
-- Hero frame: @komova/kmv-feishu (packages/connector/feishu/docs/preview.svg)
 - Hero frame: @komova/kmv-linear (packages/connector/linear/docs/preview.svg)
 - Hero frame: @komova/kmv-notion (packages/connector/notion/docs/preview.svg)
-- Hero frame: @komova/kmv-tencent-docs (packages/connector/tencent-docs/docs/preview.svg)
-- Hero frame: @komova/kmv-tencent-meeting (packages/connector/tencent-meeting/docs/preview.svg)
-- Hero frame: @komova/kmv-wecom (packages/connector/wecom/docs/preview.svg)
 - Hero frame: @komova/kmv-experimental-auto-review (packages/experimental/auto-review/docs/preview.svg)
 - Hero frame: @komova/kmv-experimental-badge-skill-bundle (packages/experimental/badge-skill-bundle/docs/preview.svg)
 - Hero frame: @komova/kmv-client-ui-connectors (packages/experimental/client-ui-connectors/docs/preview.svg)

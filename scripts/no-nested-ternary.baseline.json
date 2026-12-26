@@ -1627,16 +1627,6 @@
   "packages/connector/cli-account/tests/service.spec.ts": {
     "e9b70a5d8cd8201cce955cc2b8759f77f705921c9d6b15d944fd555e9e609dbb": 1
   },
-  "packages/connector/dingtalk/src/presentation.ts": {
-    "12a49e5f52a02314fdc37c2db9ed1c48457c3c1b80aa01846ef45bc8e8dc15c9": 1
-  },
-  "packages/connector/feishu/src/account.ts": {
-    "7fb232aa32510744b2f1cba9757c88da7420b0312e10f0555a07dfe0e60c1ec5": 1
-  },
-  "packages/connector/feishu/src/presentation.ts": {
-    "564dfa8ee2fde945fa19ed03494f88a1f9b25ec2231dbd7aa1059013e872e991": 1,
-    "f3358046215358b32631d5fe8a188c0d2d515e969e075cb6d23cc9ce7d8e4814": 1
-  },
   "packages/context/dev-context/tests/dev-context.spec.ts": {
     "d9556693c372bd76eb5e6def42695472c8e2598740d345514b39bfb0024590fa": 1
   },

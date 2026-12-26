@@ -802,12 +802,7 @@ describe('PluginManagerPage', () => {
 
   describe('installed connector hero previews', () => {
     it.each([
-      ['@komova/kmv-feishu', 'Feishu'],
-      ['@komova/kmv-wecom', 'WeCom'],
-      ['@komova/kmv-dingtalk', 'DingTalk'],
-      ['@komova/kmv-tencent-meeting', 'Tencent Meeting'],
       ['@komova/kmv-notion', 'Notion'],
-      ['@komova/kmv-tencent-docs', 'Tencent Docs'],
       ['@komova/kmv-linear', 'Linear'],
     ] as const)('shows %s above settings without reclassifying its installed identity', (name, title) => {
       vi.stubGlobal('__KMV_OFFICIAL_PREVIEWS__', { [name]: { default: true, zh: true } })
@@ -870,7 +865,7 @@ describe('PluginManagerPage', () => {
       '# Connector guide\n\n![Connector preview](preview.svg)',
       '![First preview](preview.svg)\n\n![Second preview](another.svg)',
     ])('keeps connector document content in Overview: %s', (markdown) => {
-      const name = '@komova/kmv-feishu'
+      const name = '@komova/kmv-linear'
       vi.stubGlobal('__KMV_OFFICIAL_PREVIEWS__', { [name]: { default: true } })
       try {
         const fixture = renderTab({ packages: [pkg({ name, official: false, installed: true })] })
@@ -890,7 +885,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each(['missing artwork', 'unresolved hero URL'] as const)('keeps an image-only connector document in Overview with %s', (missing) => {
-      const name = '@komova/kmv-feishu'
+      const name = '@komova/kmv-linear'
       vi.stubGlobal('__KMV_OFFICIAL_PREVIEWS__', missing === 'missing artwork' ? {} : { [name]: { default: true } })
       try {
         const fixture = renderTab({ packages: [pkg({ name, official: false, installed: true })] })

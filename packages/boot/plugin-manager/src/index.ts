@@ -25,7 +25,7 @@ import {
   getKmvRuntimeVersion, ResolutionRestartRequired,
   assertBundlePlatform, UnsupportedBundlePlatformError,
 } from '@komova/kmv-app-boot'
-import { OPTIONAL_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG, PROTECTED_PLUGINS } from '@komova/kmv-official-bundles'
+import { CONNECTOR_BUNDLES, OPTIONAL_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG, PROTECTED_PLUGINS } from '@komova/kmv-official-bundles'
 import type {} from '@komova/kmv-hmr'
 import type { ProfileContext, ProfileManifest, RuntimeResolution } from '@komova/kmv-app-boot'
 import type { PluginLocalizedMeta } from '@komova/kmv-package-manifest'
@@ -573,10 +573,11 @@ export class PluginManager extends TypertRemoteService {
     const bundles: Omit<BundleInfo, 'update'>[] = []
     const runtimeVersion = getKmvRuntimeVersion()
     for (const name of names) {
-      const installed = dependencies.includes(name)
       const optional = OPTIONAL_BUNDLES.some(bundle => bundle === name)
       const enabled = selected.includes(name)
       const shipped = Object.hasOwn(installation.dependencies ?? {}, name)
+      // A shipped connector counts as installed, so the Connectors tab offers its switch and no download.
+      const installed = dependencies.includes(name) || (shipped && CONNECTOR_BUNDLES.some(bundle => bundle === name))
       const offered = catalog.get(name)
       const official = optional || offered !== undefined
       let target: Pick<BundleInfo, 'installTarget'> = {}

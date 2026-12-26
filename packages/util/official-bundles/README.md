@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@komova/kmv-official-bundles` holds the bundle package names the installation decides on: which bundles each shipped profile starts with, which bundles it ships switched off, which official bundles and connectors install on request, which bundles earlier releases shipped and profiles drop, and which packages the plugin manager protects, hides, orders, or marks experimental. [`kmv-app-boot`](../../boot/app-boot/README.md) applies these lists when loading a profile; the plugin manager, the CLI, Desktop, the image packer, and repository checks read them directly. The package holds data only, so changing a list leaves app-boot and the plugin manager untouched. Use it as a direct library dependency, not through `cordis.yml`.
+`@komova/kmv-official-bundles` holds the bundle package names the installation decides on: which bundles each shipped profile starts with, which bundles and connectors it ships switched off, which official bundles install on request, which bundles earlier releases shipped and profiles drop, and which packages the plugin manager protects, hides, orders, or marks experimental. [`kmv-app-boot`](../../boot/app-boot/README.md) applies these lists when loading a profile; the plugin manager, the CLI, Desktop, the image packer, and repository checks read them directly. The package holds data only, so changing a list leaves app-boot and the plugin manager untouched. Use it as a direct library dependency, not through `cordis.yml`.
 
 ## Table of Contents
 
@@ -45,7 +45,7 @@ Edit this package when the installation's bundle selection or the plugin manager
 
 ### Connector bundles
 
-`CONNECTOR_BUNDLES` names the official connector packages; the installation does not ship them, and each installs separately at the Komova version. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog. The plugin manager reads neither, so an uninstalled connector stays out of the Plugins page's own lists; [plugin recommendations](../../extensions/plugin-recommendations/README.md) read the catalog to name, describe, and install connectors from conversation cards.
+`CONNECTOR_BUNDLES` names the official connector packages. The installation ships them as direct dependencies and selects none, and the person switches each on. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog; the generator rejects a connector the installation does not ship. The plugin manager reports a shipped connector as installed, and [plugin recommendations](../../extensions/plugin-recommendations/README.md) read the catalog to name and describe connectors on conversation cards.
 
 -----
 

@@ -897,8 +897,8 @@ describe('web e2e: macOS window drag coverage', () => {
       try {
         await page.getByRole('button', { name: 'Plugins', exact: true }).click()
         await page.locator('[data-mine-group="connectors"]').waitFor({ timeout: 30_000 })
-        await page.locator('[data-mine-group="connectors"]').getByRole('button', { name: 'Feishu', exact: true }).click()
-        await page.locator('[data-plugin-section-detail="connectors"]').waitFor({ timeout: 15_000 })
+        await page.locator('[data-mine-group="connectors"]').getByRole('button', { name: 'Linear', exact: true }).click()
+        await page.locator('[data-plugin-detail="@komova/kmv-linear"]').waitFor({ timeout: 15_000 })
         await settled(page)
         // Inside the Installed workspace, the Plugins header bar owns window drag while the server form body stays non-draggable.
         const detail = page.locator('[data-plugin-body]').first()

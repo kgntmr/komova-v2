@@ -1,5 +1,0 @@
-- heading "WeCom" [level=3]
-- text: Not installed
-- paragraph: Use WeCom docs, calendar, meetings, to-dos, and messages in conversations.
-- button "Install WeCom": Install
-- img "Preview of WeCom"

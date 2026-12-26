@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@komova/kmv-official-bundles` 保存由 kmv 安装决定的组合包名称：每个随附 profile 以哪些组合包启动、随附但默认关闭哪些组合包、哪些官方组合包和连接器按请求安装，哪些组合包曾由早期版本随附、现在要从 profile 中移除，以及插件管理器保护、隐藏、排序或标记为实验性的包。[`kmv-app-boot`](../../boot/app-boot/README.zh.md) 在加载 profile 时应用这些列表；插件管理器、CLI、Desktop、镜像打包器和仓库检查直接读取它们。本包只含数据，因此修改列表不会改动 app-boot 和插件管理器。请把它作为直接的库依赖使用，而不是通过 `cordis.yml` 使用。
+`@komova/kmv-official-bundles` 保存由 kmv 安装决定的组合包名称：每个随附 profile 以哪些组合包启动、随附但默认关闭哪些组合包与连接器、哪些官方组合包按请求安装，哪些组合包曾由早期版本随附、现在要从 profile 中移除，以及插件管理器保护、隐藏、排序或标记为实验性的包。[`kmv-app-boot`](../../boot/app-boot/README.zh.md) 在加载 profile 时应用这些列表；插件管理器、CLI、Desktop、镜像打包器和仓库检查直接读取它们。本包只含数据，因此修改列表不会改动 app-boot 和插件管理器。请把它作为直接的库依赖使用，而不是通过 `cordis.yml` 使用。
 
 ## 目录
 
@@ -45,7 +45,7 @@ kind: "package-library"
 
 ### 连接器组合包
 
-`CONNECTOR_BUNDLES` 列出官方连接器包；安装不随附它们，每个连接器都按 Komova 版本单独安装。`OFFICIAL_CONNECTOR_CATALOG` 按列表的顺序内嵌这些包自己持有的本地化元信息和图标，由与按需目录相同的生成脚本和时效检查维护。插件管理器不读取这两者，所以未安装的连接器不会出现在插件页自己的列表里；[插件推荐](../../extensions/plugin-recommendations/README.zh.md)读取这个目录，在会话卡片里列出、介绍并安装连接器。
+`CONNECTOR_BUNDLES` 列出官方连接器包。安装以直接依赖的形式随附它们，但不选入任何一个，由使用者逐个开启。`OFFICIAL_CONNECTOR_CATALOG` 按列表的顺序内嵌这些包自己持有的本地化元信息和图标，由与按需目录相同的生成脚本和时效检查维护；安装未随附的连接器会被生成脚本拒绝。插件管理器将随附的连接器报告为已安装，[插件推荐](../../extensions/plugin-recommendations/README.zh.md)读取这个目录，在会话卡片里列出并介绍连接器。
 
 -----
 

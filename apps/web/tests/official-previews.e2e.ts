@@ -114,7 +114,7 @@ describe('web e2e: official feature previews', () => {
     await compareOrRefreshGolden(expectedPath, [
       '# Official feature preview coverage',
       '',
-      'UI: English; light and dark; 1280px and 390px. All 22 visible packages, including the 7 separately installed connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.',
+      `UI: English; light and dark; 1280px and 390px. All ${visiblePackages.length} visible packages, including the ${CONNECTOR_BUNDLES.length} official connectors, decode previews at 640×360 inside a 16:9 hero frame with only border-derived contain gaps, opaque top/bottom canvas samples, and no horizontal overflow. Bundles remain disabled; connectors retain their Host classification.`,
       '',
       ...visiblePackages.map(pkg => `- Hero frame: ${pkg.name} (${pkg.path})`),
       ...excludedPackages.map(pkg => `- Static asset only: ${pkg.name} (${pkg.path}); HIDDEN_BUNDLES has no Plugin Manager page. The asset is checked; page rendering is outside this scope.`),

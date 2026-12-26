@@ -9,7 +9,7 @@ type ListAnswer = { ok: true; value: BundleInfo[] } | Refused
 type SwitchAnswer = { ok: true; value: ChangeResult } | Refused
 
 const NOTION = '@komova/kmv-notion'
-const TENCENT_DOCS = '@komova/kmv-tencent-docs'
+const LINEAR = '@komova/kmv-linear'
 
 function bundle(name: string, installed: boolean, enabled: boolean): BundleInfo {
   return {
@@ -40,7 +40,7 @@ const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resol
 
 it('reads each connector as missing, installed, or on, once, and only after the tab first asks', async () => {
   const { controller, face, listBundles } = bench(Promise.resolve({ ok: true, value: [
-    bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false), bundle('kmv-unrelated', true, true),
+    bundle(NOTION, true, true), bundle('kmv-unrelated', true, true),
   ] }))
   expect(face.version).toBe('1.2.3')
   controller.changed()
@@ -49,11 +49,7 @@ it('reads each connector as missing, installed, or on, once, and only after the 
   expect(face.hooks.connectors.getSnapshot().status).toBe('loading')
   face.ensure()
   await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot().status).toBe('ready') })
-  const expected = {
-    '@komova/kmv-feishu': 'missing', '@komova/kmv-wecom': 'missing', '@komova/kmv-dingtalk': 'missing',
-    '@komova/kmv-tencent-meeting': 'missing', [NOTION]: 'enabled', [TENCENT_DOCS]: 'installed',
-    '@komova/kmv-linear': 'missing',
-  }
+  const expected = { [NOTION]: 'enabled', [LINEAR]: 'missing' }
   expect(listBundles).toHaveBeenCalledExactlyOnceWith({ names: Object.keys(expected) })
   expect(face.hooks.connectors.getSnapshot().connectors).toEqual(expected)
   face.ensure()
@@ -111,7 +107,7 @@ it('switches a connector through the Host and keeps it busy until its state is r
 })
 
 it('names the connector whose switch the Host refused or could not apply, until another switch starts', async () => {
-  const bundles = [bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false)]
+  const bundles = [bundle(NOTION, true, true), bundle(LINEAR, true, false)]
   const installed = (): Promise<ListAnswer> => Promise.resolve({ ok: true, value: bundles })
   const later = Promise.withResolvers<SwitchAnswer>()
   const { face, setBundleEnabled } = bench(installed(), installed(), installed())
@@ -121,10 +117,10 @@ it('names the connector whose switch the Host refused or could not apply, until 
   face.setEnabled(NOTION, false)
   await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot()).toMatchObject({ busy: [], failed: NOTION }) })
   expect(face.hooks.connectors.getSnapshot().connectors[NOTION]).toBe('enabled')
-  face.setEnabled(TENCENT_DOCS, true)
-  expect(face.hooks.connectors.getSnapshot()).toMatchObject({ busy: [TENCENT_DOCS], failed: null })
-  later.resolve(switched(TENCENT_DOCS, 'failed'))
-  await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot()).toMatchObject({ busy: [], failed: TENCENT_DOCS }) })
+  face.setEnabled(LINEAR, true)
+  expect(face.hooks.connectors.getSnapshot()).toMatchObject({ busy: [LINEAR], failed: null })
+  later.resolve(switched(LINEAR, 'failed'))
+  await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot()).toMatchObject({ busy: [], failed: LINEAR }) })
 })
 
 it('publishes nothing once disposed during a switch\'s write or its read back', async () => {

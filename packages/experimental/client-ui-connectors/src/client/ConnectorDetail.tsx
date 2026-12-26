@@ -9,13 +9,8 @@ import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
 } from '@komova/kmv-client-ui-slots/client'
 import type {} from '@komova/kmv-client-ui-plugin-manager/client'
-import dingtalkPreview from './assets/previews/dingtalk.svg'
-import feishuPreview from './assets/previews/feishu.svg'
 import linearPreview from './assets/previews/linear.svg'
 import notionPreview from './assets/previews/notion.svg'
-import tencentDocsPreview from './assets/previews/tencent-docs.svg'
-import tencentMeetingPreview from './assets/previews/tencent-meeting.svg'
-import wecomPreview from './assets/previews/wecom.svg'
 import { CONNECTOR_ICONS } from './connector-icons.ts'
 import { CONNECTORS, type ConnectorId } from './connectors.ts'
 import type { ConnectorsFace } from './connectors-store.ts'
@@ -23,12 +18,7 @@ import type { CustomServersView } from './CustomServersSection.tsx'
 
 /** Each connector's feature preview, copied from its bundle. */
 const PREVIEWS: Readonly<Record<ConnectorId, string>> = {
-  'feishu': feishuPreview,
-  'wecom': wecomPreview,
-  'dingtalk': dingtalkPreview,
-  'tencent-meeting': tencentMeetingPreview,
   'notion': notionPreview,
-  'tencent-docs': tencentDocsPreview,
   'linear': linearPreview,
 }
 

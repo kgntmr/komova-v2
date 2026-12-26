@@ -1349,29 +1349,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-device-hub -->
 
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-dingtalk -->
-<a id="komovakmv-dingtalk"></a>
-
-## `@komova/kmv-dingtalk`
-
-- `inject`: `cliAccounts` · `skills`
-- `source`: [`packages/connector/dingtalk/src/index.ts`](../packages/connector/dingtalk/src/index.ts)
-
-```ts config-catalog
-/** Where dws and its skills come from, and how long one download may take. */
-export interface Config {
-  /** Absolute directory holding the `dws` executable; when set, dws is not downloaded. */
-  binDir?: string
-  /** Directory holding the upstream skills laid out as `multi/` in the release's `dws-skills.zip`; when set, they are not downloaded. */
-  skillsDir?: string
-  /** Release download prefixes tried in order for what `binDir` and `skillsDir` do not provide; each serves `v<version>/<asset name>`. */
-  releaseUrls: string[]
-  /** How long one prefix may take to deliver an asset before the next one is tried. */
-  releaseTimeoutMs: number
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-dingtalk -->
-
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-exec-host -->
 <a id="komovakmv-exec-host"></a>
 
@@ -2237,26 +2214,6 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-experimental-worktree -->
-
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-feishu -->
-<a id="komovakmv-feishu"></a>
-
-## `@komova/kmv-feishu`
-
-- `inject`: `cliAccounts` · `skills` · `subprocess`
-- `source`: [`packages/connector/feishu/src/index.ts`](../packages/connector/feishu/src/index.ts)
-
-```ts config-catalog
-/** Where lark-cli is. */
-export interface Config {
-  /**
-   * Absolute directory holding the `lark-cli` executable, which the plugin then never downloads. Defaults to the
-   * installed `@larksuite/cli` package.
-   */
-  binDir?: string
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-feishu -->
 
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-file-reference-local -->
 <a id="komovakmv-file-reference-local"></a>
@@ -5288,44 +5245,6 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-system-prompt -->
 
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-tencent-docs -->
-<a id="komovakmv-tencent-docs"></a>
-
-## `@komova/kmv-tencent-docs`
-
-- `inject`: `mcpManager` · `systemPrompt`
-- `source`: [`packages/connector/tencent-docs/src/index.ts`](../packages/connector/tencent-docs/src/index.ts)
-
-```ts config-catalog
-/** Tencent Docs MCP endpoint and tool loading for the managed server entry. */
-export interface Config {
-  /** Streamable HTTP MCP endpoint; defaults to Tencent Docs' hosted server. */
-  url: string
-  /** `on-demand` (default) keeps Tencent Docs' tools hidden from each agent until it loads them; `eager` sends all of them. */
-  toolLoading: 'eager' | 'on-demand'
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-tencent-docs -->
-
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-tencent-meeting -->
-<a id="komovakmv-tencent-meeting"></a>
-
-## `@komova/kmv-tencent-meeting`
-
-- `inject`: `cliAccounts` · `upstreamSkills`
-- `source`: [`packages/connector/tencent-meeting/src/index.ts`](../packages/connector/tencent-meeting/src/index.ts)
-
-```ts config-catalog
-/** Where tmeet and the upstream guide are. */
-export interface Config {
-  /** Absolute directory holding the `tmeet` executable; defaults to the installed `@tencentcloud/tmeet` executable for this platform. */
-  binDir?: string
-  /** Absolute directory holding the upstream guide at its repository paths; when set, nothing is downloaded. */
-  skillsDir?: string
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-tencent-meeting -->
-
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-terminal-bash -->
 <a id="komovakmv-terminal-bash"></a>
 
@@ -6500,25 +6419,6 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-webhook-github -->
-
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-wecom -->
-<a id="komovakmv-wecom"></a>
-
-## `@komova/kmv-wecom`
-
-- `inject`: `cliAccounts` · `upstreamSkills`
-- `source`: [`packages/connector/wecom/src/index.ts`](../packages/connector/wecom/src/index.ts)
-
-```ts config-catalog
-/** Where wecom-cli and the upstream guides are. */
-export interface Config {
-  /** Absolute directory holding the `wecom-cli` executable; defaults to the installed platform package of `@wecom/cli`. */
-  binDir?: string
-  /** Absolute directory holding the upstream guides at their repository paths; when set, nothing is downloaded. */
-  skillsDir?: string
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-wecom -->
 
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-working-directory -->
 <a id="komovakmv-working-directory"></a>

@@ -15,7 +15,7 @@ import {
   reconcileProfilePatches, PluginPackages, readPluginMeta, getKmvRuntimeVersion,
   type ProfileContext, type RuntimeResolution,
 } from '@komova/kmv-app-boot'
-import { OPTIONAL_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG } from '@komova/kmv-official-bundles'
+import { CONNECTOR_BUNDLES, OPTIONAL_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG } from '@komova/kmv-official-bundles'
 import PluginManager, { type Config, type PluginChange, type PluginInstallLogChunk, type PluginInstallProgress, type PluginInstallRequestId } from '../src/index.ts'
 import type { PluginEntryId, PluginOperation } from '../src/types.ts'
 import Hmr from '@komova/kmv-hmr'
@@ -1471,8 +1471,9 @@ it('refuses removal of a hot-installed bundle after HMR is disabled', async () =
   expect(await manager.removeBundle('later')).toMatchObject({ changed: false, application: 'failed' })
 })
 
-it.each(OPTIONAL_BUNDLES)('offers %s switched off and never removable', async (offered) => {
+it.each([...OPTIONAL_BUNDLES, ...CONNECTOR_BUNDLES])('offers %s switched off and never removable', async (offered) => {
   const { manager, profile } = await fixture()
+  const optional = OPTIONAL_BUNDLES.some(name => name === offered)
   // The launcher names the bundles the installation ships; the fixture supplies one of them from the
   // installation's own node_modules, which the resolver consults before the profile's and before the repository's.
   const supplied = join(profile.home, 'node_modules', offered)
@@ -1486,11 +1487,12 @@ it.each(OPTIONAL_BUNDLES)('offers %s switched off and never removable', async (o
   expect((await manager.listBundles()).find(row => row.name === offered)).toEqual({
     name: offered, version: '3.0.0', description: 'Package one-liner.',
     meta: { title: offered, description: 'Package one-liner.' },
-    enabled: false, installed: false, official: true, availability: 'installation', optional: true, removable: false,
+    // A shipped connector reports as installed, so the Connectors tab offers its switch.
+    enabled: false, installed: !optional, official: optional, availability: 'installation', optional, removable: false,
     rows: [{ rowId: 'offered-row', moduleName: pathToFileURL(join(supplied, 'plugin.mjs')).href }], overrides: [],
   })
   expect(await manager.setBundleEnabled(offered, true)).toMatchObject({ application: 'applied' })
-  expect((await manager.listBundles()).find(row => row.name === offered)).toMatchObject({ enabled: true, optional: true, removable: false })
+  expect((await manager.listBundles()).find(row => row.name === offered)).toMatchObject({ enabled: true, optional, removable: false })
   expect(await manager.removeBundle(offered)).toMatchObject({ changed: false, application: 'failed' })
 })
 
