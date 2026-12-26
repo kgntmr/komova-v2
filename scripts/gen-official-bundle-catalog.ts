@@ -18,9 +18,13 @@ const OUTPUT = 'packages/util/official-bundles/src/catalog.generated.ts'
  * Read complete metadata without importing or activating any provider code.
  * @param root - Repository root containing the catalog's public packages.
  * @param names - Catalog admission list; defaults to the on-demand list.
+ * @param installation - Whether the Komova distribution must ship each package as a direct dependency, or must leave
+ *   each out of its dependency closure.
  * @returns Offline entries in admission order, with metadata from the owning packages.
  */
-export function generateOfficialBundleCatalog(root: string, names: readonly string[] = ON_DEMAND_BUNDLES): OfficialBundleCatalogEntry[] {
+export function generateOfficialBundleCatalog(
+  root: string, names: readonly string[] = ON_DEMAND_BUNDLES, installation: 'shipped' | 'excluded' = 'excluded',
+): OfficialBundleCatalogEntry[] {
   if (names.length === 0 || new Set(names).size !== names.length) throw new Error('An Official catalog must contain distinct package names')
   const manifests = new Map<string, { path: string; private: boolean; bundle: boolean; platforms?: KmvBundleManifest['platforms']; runtime: string[] }>()
   for (const path of globSync(['packages/*/*/package.json', 'apps/*/package.json', 'vendor/*/package.json', 'vendor/im/*/package.json'], { cwd: root }).map(path => path.replaceAll('\\', '/')).sort()) {
@@ -46,7 +50,12 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
     for (const dependency of manifests.get(name)?.runtime ?? []) checkInstallation(dependency)
   }
   if (!manifests.has('@komova/kmv')) throw new Error('Official catalog requires the Komova installation manifest')
-  checkInstallation('@komova/kmv')
+  if (installation === 'excluded') checkInstallation('@komova/kmv')
+  else {
+    const shipped = manifests.get('@komova/kmv')?.runtime ?? []
+    const missing = names.find(name => !shipped.includes(name))
+    if (missing !== undefined) throw new Error(`${missing}: the Komova distribution must ship this Official catalog package`)
+  }
   return names.map((packageName) => {
     const entry = manifests.get(packageName)
     if (entry === undefined || !entry.path.startsWith('packages/') || !packageName.startsWith('@komova/kmv-') || entry.private || !entry.bundle) {
@@ -131,7 +140,7 @@ function localized(value: LocalizedText): string {
  * @param check - Reject drift without changing the generated file.
  */
 export function syncOfficialBundleCatalog(root: string, check: boolean): void {
-  const source = renderOfficialBundleCatalog(generateOfficialBundleCatalog(root), generateOfficialBundleCatalog(root, CONNECTOR_BUNDLES))
+  const source = renderOfficialBundleCatalog(generateOfficialBundleCatalog(root), generateOfficialBundleCatalog(root, CONNECTOR_BUNDLES, 'shipped'))
   const path = resolve(root, OUTPUT)
   let current: string | undefined
   try { current = readFileSync(path, 'utf8') }

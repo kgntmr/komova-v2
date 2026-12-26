@@ -183,6 +183,8 @@ describe('web e2e: plugin manager', () => {
       const searchHeight = await search.evaluate(element => element.parentElement?.getBoundingClientRect().height)
       await probe.setViewportSize({ width: 390, height: 480 })
       const body = probe.locator('[data-plugin-body]')
+      // The narrow layout renders after the resize returns, and only then is the search field's position meaningful.
+      await probe.locator('[data-sidebar-drawer]').waitFor()
       const mobileSearchTop = await searchTop()
       await expect.poll(dividerVisible).toBe(false)
       await body.evaluate((element) => { element.scrollTop = 160 })
@@ -1303,8 +1305,9 @@ ${facts.join('\n')}`,
     expect(focusRing.outlineWidth).toBeGreaterThan(0)
     expect(await panel.locator('[data-mine-group="builtin"] [data-plugin-item="ui-cua"]').count())
       .toBe(cuaSupported ? 1 : 0)
-    // Profile bundles stay in Installed; configuration pages and offered bundles have their own groups.
-    expect(await panel.locator('[data-mine-group="installed"] [data-plugin-package]').count()).toBe(2)
+    // Profile bundles and the shipped Linear and Notion connectors stay in Installed; configuration pages and offered
+    // bundles have their own groups.
+    expect(await panel.locator('[data-mine-group="installed"] [data-plugin-package]').count()).toBe(4)
     expect(await panel.locator('[data-mine-group="builtin"] [data-plugin-item]').count()).toBe(cuaSupported ? 5 : 4)
     expect(await panel.locator('[data-plugin-package="@komova/kmv-experimental-inspector"]').count()).toBe(0)
     expect(await panel.locator('[data-plugin-package="@komova/kmv-experimental-voice-input-bundle"]').getByRole('switch').count()).toBe(0)
@@ -1360,7 +1363,7 @@ ${facts.join('\n')}`,
       ['@komova/kmv-subagent-codex', 'false'],
       ['@komova/kmv-subagent-claude-code', 'false'],
     ])
-    expect(await panel.locator('[data-mine-group="installed"] [data-plugin-package]').count()).toBe(2)
+    expect(await panel.locator('[data-mine-group="installed"] [data-plugin-package]').count()).toBe(4)
     await expand.click()
     // A bundle that is off still shows the rows its patch declares, without switches.
     await panel.getByRole('button', { name: '@fixture/bundle', exact: true }).click()
@@ -1407,6 +1410,8 @@ ${facts.join('\n')}`,
     }
     onTestFinished(async () => {
       if (viewport !== null) await page.setViewportSize(viewport)
+      // The wide layout renders after the resize returns; until then the narrow layout's opener is still on screen.
+      await expect.poll(() => page.locator('[data-sidebar-drawer]').count()).toBe(0)
       if (!sidebarCollapsed) {
         const openSidebar = page.getByRole('button', { name: 'Open sidebar', exact: true })
         if (await openSidebar.count() > 0) await openSidebar.click()

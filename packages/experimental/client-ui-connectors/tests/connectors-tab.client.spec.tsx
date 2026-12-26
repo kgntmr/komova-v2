@@ -121,7 +121,7 @@ it('omits Install when no client release version is embedded', () => {
 })
 
 it('reports a failed connector state read with a retry button until the state recovers', () => {
-  const { actions, set } = renderDetail('official:feishu', { status: 'error', connectors: {} }, '1.2.3')
+  const { actions, set } = renderDetail('official:linear', { status: 'error', connectors: {} }, '1.2.3')
   expect(screen.getByRole('alert').textContent).toContain(en.loadFailed)
   fireEvent.click(screen.getByRole('button', { name: en.retry }))
   expect(actions.retry).toHaveBeenCalledOnce()

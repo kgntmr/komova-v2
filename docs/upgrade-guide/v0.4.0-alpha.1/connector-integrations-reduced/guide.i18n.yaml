@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.4.0-alpha.1/connector-integrations-reduced/guide.md
+/:
+  en: 7dac8539423f5c07
+  zh: 4eddc119f820961e
+/only-the-notion-and-linear-integrations-remain:
+  en: 63c3d63a031f0abb
+  zh: a7124a51a4053c0e
+/only-the-notion-and-linear-integrations-remain/change:
+  en: 478509eef53ea6f1
+  zh: 35eebe0234eafebf
+/only-the-notion-and-linear-integrations-remain/migration:
+  en: a4fd9b6499ac87b9
+  zh: 500fc231fa96cefd

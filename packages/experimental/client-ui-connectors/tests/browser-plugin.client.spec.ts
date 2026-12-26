@@ -67,8 +67,7 @@ it('contributes the Connectors workspace section and detail slot, follows Host c
   expect(section?.snapshot.label).toBe('Integrations')
   expect(section?.snapshot.initiallyVisibleCount).toBe(6)
   expect(section?.snapshot.entries.map(item => item.id)).toEqual([
-    'official:feishu', 'official:wecom', 'official:dingtalk', 'official:tencent-meeting',
-    'official:notion', 'official:tencent-docs', 'official:linear',
+    'official:notion', 'official:linear',
   ])
   expect(section?.snapshot.action).toBeUndefined()
 
@@ -192,7 +191,7 @@ it('attaches custom MCP servers, the `+` action, the import action, and the stdi
   expect(creation.hooks.addServer.getSnapshot()).toBe(false)
   // Newly added custom MCP servers lead the Connectors section in newest-first order before official connectors.
   expect(section?.snapshot.entries.slice(0, 3).map(item => item.id)).toEqual([
-    'server:mcp-server-docs', 'server:mcp-server-first', 'official:feishu',
+    'server:mcp-server-docs', 'server:mcp-server-first', 'official:notion',
   ])
   const customEntry = section?.snapshot.entries[0]
   expect(customEntry?.label).toBe('docs')

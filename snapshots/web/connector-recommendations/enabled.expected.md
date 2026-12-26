@@ -1,7 +1,7 @@
-- region "Feishu":
+- region "Linear":
   - text: Recommended plugin Official
-  - 'button "View details: Feishu"':
-    - strong: Feishu
-    - text: Use Feishu documents, messages, and other authorized features in conversations.
+  - 'button "View details: Linear"':
+    - strong: Linear
+    - text: Use Linear issues, projects, and comments in conversations.
   - status: Enabled
   - button "Connect account"

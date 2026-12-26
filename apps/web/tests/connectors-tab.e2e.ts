@@ -1,28 +1,33 @@
 /**
  * The Connectors section inside the Installed workspace lists official connectors before Labs plugins,
- * deduplicates installed connectors from the Installed group, switches an installed one, shows a missing one with its
- * packed feature preview, and installs it at the running Komova version.
+ * deduplicates them from the Installed group, and switches each shipped connector without a download.
  */
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceEn, APP_BROWSER_LOCALE } from './support.ts'
 
 const BUNDLE = '@komova/kmv-client-ui-connectors'
-const FEISHU = '@komova/kmv-feishu'
-const WECOM = '@komova/kmv-wecom'
+const LINEAR = '@komova/kmv-linear'
+const NOTION = '@komova/kmv-notion'
 const EXPECTED = fileURLToPath(new URL('./expected/connectors-tab/connectors-tab.expected.md', import.meta.url))
-const EXPECTED_PAGE = fileURLToPath(new URL('./expected/connectors-tab/connector-page.expected.md', import.meta.url))
 
 it('keeps connector labels usable during a cold icon request and omits skeletons on cached panel return', async () => {
   const scaffold = await launchWebScaffold({
     profile: { packages: [], bundles: [BUNDLE] },
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
   })
+  // A shipped connector reports installed and shows its package's inline icon. Leaving both out of the listing makes the
+  // section draw the tab's packed icon, which the browser has to request.
+  const listBundles = scaffold.ctx.pluginManager.listBundles.bind(scaffold.ctx.pluginManager)
+  const listing = vi.spyOn(scaffold.ctx.pluginManager, 'listBundles')
+    .mockImplementation(async (options?: Parameters<typeof listBundles>[0]) =>
+      (await listBundles(options)).filter(bundle => bundle.name !== LINEAR && bundle.name !== NOTION))
+  onTestFinished(() => { listing.mockRestore() })
   try {
     const browser = await chromium.launch()
     try {
@@ -31,9 +36,9 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
       try {
         const page = await context.newPage()
         const assets = await readdir(new URL('../../../packages/experimental/client-ui-connectors/lib/assets/', import.meta.url))
-        const feishuAssets = assets.filter(name => /^feishu-[a-f\d]{12}\.svg$/.test(name))
-        expect(feishuAssets).toHaveLength(1)
-        const iconUrl = new URL(`plugins/${BUNDLE}/assets/${feishuAssets[0]}`, `${scaffold.baseUrl}/`).href
+        const linearAssets = assets.filter(name => /^linear-[a-f\d]{12}\.svg$/.test(name))
+        expect(linearAssets).toHaveLength(1)
+        const iconUrl = new URL(`plugins/${BUNDLE}/assets/${linearAssets[0]}`, `${scaffold.baseUrl}/`).href
         const fetched = Promise.withResolvers<{ status: number; contentType: string | undefined }>()
         let requests = 0
         page.on('request', (request) => { if (request.url() === iconUrl) requests++ })
@@ -58,9 +63,9 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
         expect(response.contentType).toContain('image/svg+xml')
         const panel = page.locator('[data-plugin-panel]')
         const section = panel.locator('[data-mine-group="connectors"]')
-        const feishu = section.locator(`[data-plugin-package="${FEISHU}"]`)
-        const button = feishu.getByRole('button', { name: 'Feishu', exact: true })
-        const skeleton = feishu.locator('span[data-plugin-icon-skeleton]')
+        const linear = section.locator(`[data-plugin-package="${LINEAR}"]`)
+        const button = linear.getByRole('button', { name: 'Linear', exact: true })
+        const skeleton = linear.locator('span[data-plugin-icon-skeleton]')
         await skeleton.waitFor({ state: 'visible' })
         expect(await button.isVisible()).toBe(true)
         expect(await button.isEnabled()).toBe(true)
@@ -68,23 +73,23 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
           const rect = element.getBoundingClientRect()
           return { width: rect.width, height: rect.height }
         })).toEqual({ width: 22, height: 22 })
-        expect(await feishu.locator('img').evaluate((image: HTMLImageElement) => ({ complete: image.complete, width: image.naturalWidth })))
+        expect(await linear.locator('img').evaluate((image: HTMLImageElement) => ({ complete: image.complete, width: image.naturalWidth })))
           .toEqual({ complete: false, width: 0 })
-        const otherIcons = section.locator(`[data-plugin-package]:not([data-plugin-package="${FEISHU}"]) img`)
+        const otherIcons = section.locator(`[data-plugin-package]:not([data-plugin-package="${LINEAR}"]) img`)
         await expect.poll(() => otherIcons.evaluateAll(images => images.length > 0 && images.every(image =>
           image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
         ))).toBe(true)
-        expect(await section.locator(`[data-plugin-package]:not([data-plugin-package="${FEISHU}"]) [data-plugin-icon-skeleton]`).count()).toBe(0)
+        expect(await section.locator(`[data-plugin-package]:not([data-plugin-package="${LINEAR}"]) [data-plugin-icon-skeleton]`).count()).toBe(0)
         await button.click()
-        await panel.locator('[data-connector-detail="feishu"]').waitFor()
+        await panel.locator('[data-connector-detail="linear"]').waitFor()
         expect(await skeleton.isVisible()).toBe(true)
         release.resolve(undefined)
-        await expect.poll(() => feishu.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+        await expect.poll(() => linear.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
         await skeleton.waitFor({ state: 'detached' })
         await context.unrouteAll({ behavior: 'wait' })
         const coldRequests = requests
         expect(coldRequests).toBe(1)
-        const originalImage = await feishu.locator('img').elementHandle()
+        const originalImage = await linear.locator('img').elementHandle()
         await navigation.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
         await panel.waitFor({ state: 'detached' })
         expect(await originalImage?.evaluate((image: HTMLImageElement) => image.isConnected)).toBe(false)
@@ -114,11 +119,11 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
           })
           observer.observe(document.documentElement, { childList: true, subtree: true })
           return { state, observer, frames }
-        }, FEISHU)
+        }, LINEAR)
         try {
           await plugins.click()
           await button.waitFor({ state: 'visible' })
-          const warmImage = await feishu.locator('img').evaluate((image: HTMLImageElement) => ({ complete: image.complete, width: image.naturalWidth }))
+          const warmImage = await linear.locator('img').evaluate((image: HTMLImageElement) => ({ complete: image.complete, width: image.naturalWidth }))
           const observed = await observation.evaluate(async ({ state }) => {
             await new Promise<void>((resolve) => { requestAnimationFrame(() => { resolve() }) })
             return state
@@ -162,16 +167,16 @@ it('keeps connector labels usable during a cold icon request and omits skeletons
 })
 
 /**
- * A stand-in connector bundle: its patch inserts its own row, an empty plugin. The workspace's connector package of the
- * same name resolves first as the bundle layer and inserts the same row, which imports this entry.
+ * A stand-in connector bundle, so switching a connector on connects to no remote server: its patch inserts the row of
+ * an empty plugin. The shipped bundle layer resolves first and inserts the same row, which imports this entry.
  */
-const connectorFiles = (name: string, id: string, version: string) => ({
-  'package.json': JSON.stringify({ name, version, type: 'module', main: 'index.js', kmv: { bundle: { patch: './cordis.patch.yml' } } }),
+const connectorFiles = (name: string, id: string) => ({
+  'package.json': JSON.stringify({ name, version: '1.0.0', type: 'module', main: 'index.js', kmv: { bundle: { patch: './cordis.patch.yml' } } }),
   'cordis.patch.yml': `- insert:\n    - id: ${id}\n      name: '${name}'\n`,
   'index.js': 'export function apply() {}\n',
 })
 
-it('lists official connectors in the Installed workspace section, switches an installed one, previews a missing one, and installs it at the running Komova version', async () => {
+it('lists official connectors in the Installed workspace section and switches each shipped one without a download', async () => {
   const root = await mkdtemp(join(tmpdir(), 'connectors-tab-web-'))
   const owned: { scaffold?: WebScaffold; browser?: Browser } = {}
   onTestFinished(async () => {
@@ -179,29 +184,14 @@ it('lists official connectors in the Installed workspace section, switches an in
       try { await owned.scaffold?.close() } finally { await rm(root, { recursive: true, force: true }) }
     }
   })
-  const { version } = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8')) as { version: string }
-  const feishuDir = join(root, 'feishu')
-  await mkdir(feishuDir)
-  for (const [file, text] of Object.entries(connectorFiles(FEISHU, 'feishu', '1.0.0'))) await writeFile(join(feishuDir, file), text)
-  const overlay = join(root, 'cordis.patch.yml')
-  await writeFile(overlay, `- id: plugin-manager\n  config: ${JSON.stringify({ pnpmCommand: process.execPath })}\n`)
-  const scaffold = owned.scaffold = await launchWebScaffold({
-    profile: { packages: [{ dir: feishuDir, enabled: true }], bundles: [BUNDLE] }, extraOverlayPath: overlay,
-  })
-  // Node stands in for pnpm and runs the profile directory's file named after the subcommand: `config` names the
-  // registry, `view` answers with the WeCom bundle at the asked version, and `add` records its arguments and installs it.
-  const profile = join(scaffold.komovaHome, 'profiles', 'scaffold')
-  const wecom = connectorFiles(WECOM, 'wecom', version)
-  await writeFile(join(profile, 'config'), 'console.log("https://registry.npmjs.org/")\n')
-  await writeFile(join(profile, 'view'), `console.log(${JSON.stringify(wecom['package.json'])})\n`)
-  await writeFile(join(profile, 'add'), `
-    const fs = require('node:fs')
-    fs.writeFileSync('.added', JSON.stringify(process.argv.slice(2)))
-    fs.mkdirSync('node_modules/${WECOM}', { recursive: true })
-    for (const [file, text] of Object.entries(${JSON.stringify(wecom)})) fs.writeFileSync('node_modules/${WECOM}/' + file, text)
-    const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'))
-    fs.writeFileSync('package.json', JSON.stringify({ ...manifest, dependencies: { ...manifest.dependencies, '${WECOM}': '${version}' } }))
-  `)
+  const packages: { dir: string; enabled: boolean }[] = []
+  for (const [name, id, enabled] of [[LINEAR, 'linear', true], [NOTION, 'notion', false]] as const) {
+    const dir = join(root, id)
+    await mkdir(dir)
+    for (const [file, text] of Object.entries(connectorFiles(name, id))) await writeFile(join(dir, file), text)
+    packages.push({ dir, enabled })
+  }
+  const scaffold = owned.scaffold = await launchWebScaffold({ profile: { packages, bundles: [BUNDLE] } })
   const browser = owned.browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: APP_BROWSER_LOCALE, reducedMotion: 'reduce' })
   await page.goto(scaffold.authenticatedUrl)
@@ -217,64 +207,37 @@ it('lists official connectors in the Installed workspace section, switches an in
   )
   expect(groupIds.indexOf('connectors')).toBeGreaterThan(-1)
   expect(groupIds.indexOf('connectors')).toBeLessThan(groupIds.indexOf('experimental'))
-  // Installed official connectors live in the Connectors section rather than duplicating in the Installed group.
-  expect(await panel.locator(`[data-mine-group="installed"] [data-plugin-package="${FEISHU}"]`).count()).toBe(0)
-
-  const feishu = connectorsSection.locator(`[data-plugin-package="${FEISHU}"]`)
-  await feishu.waitFor()
-  await feishu.getByRole('button', { name: 'Feishu', exact: true }).click()
-  const detail = panel.locator(`[data-plugin-detail="${FEISHU}"]`)
-  const feishuSwitch = (checked: boolean) => detail.getByRole('switch', { name: 'Enable Feishu', exact: true, checked })
-  await feishuSwitch(true).waitFor()
-  await feishuSwitch(true).click()
-  await feishuSwitch(false).waitFor()
-  await feishuSwitch(false).click()
-  await feishuSwitch(true).waitFor()
-  await detail.waitFor()
-  await panel.locator('[data-package-info]').waitFor()
-
-  // Selecting an uninstalled official connector shows its lightweight detail with its packed 16:9 feature preview and Install button.
-  await connectorsSection.getByRole('button', { name: 'WeCom', exact: true }).click()
-  const wecomDetail = panel.locator('[data-connector-detail="wecom"]')
-  await wecomDetail.waitFor()
-  expect(await wecomDetail.locator('[data-plugin-versions]').count()).toBe(0)
-  const preview = wecomDetail.getByRole('img', { name: 'Preview of WeCom', exact: true })
-  await expect.poll(() => preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([640, 360])
-  await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[data-mine-group="connectors"]', scaffold.workspaceCwd), webSnapshotMode())
-  await compareOrRefreshGolden(EXPECTED_PAGE, await captureStableAria(page, '[data-connector-detail="wecom"]', scaffold.workspaceCwd), webSnapshotMode())
-
-  for (const width of [1920, 1440, 390]) {
-    await page.setViewportSize({ width, height: 900 })
-    if (!await wecomDetail.isVisible()) await connectorsSection.getByRole('button', { name: 'WeCom', exact: true }).click()
-    const geometry = await wecomDetail.evaluate((element) => {
-      const detail = element.getBoundingClientRect()
-      const pane = element.closest('[class*="detailPane"]')!.getBoundingClientRect()
-      return { width: detail.width, paneWidth: pane.width, center: (detail.left + detail.right - pane.left - pane.right) / 2 }
-    })
-    expect(geometry.width).toBe(Math.min(960, geometry.paneWidth - (width === 390 ? 40 : 80)))
-    expect(Math.abs(geometry.center)).toBeLessThanOrEqual(0.5)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
+  // Official connectors live in the Connectors section rather than duplicating in the Installed group.
+  for (const name of [LINEAR, NOTION]) {
+    expect(await panel.locator(`[data-mine-group="installed"] [data-plugin-package="${name}"]`).count()).toBe(0)
   }
-  await page.setViewportSize({ width: 1920, height: 900 })
-  await panel.evaluate((element) => { element.style.setProperty('--plugin-page-content-max', '840px') })
-  expect(await wecomDetail.evaluate(element => element.getBoundingClientRect().width)).toBe(840)
-  await panel.evaluate((element) => { element.style.removeProperty('--plugin-page-content-max') })
-  await page.setViewportSize({ width: 1440, height: 900 })
 
-  await wecomDetail.getByRole('button', { name: 'Install WeCom', exact: true }).click()
-  const dialog = page.getByRole('dialog')
-  const enableNow = dialog.getByRole('button', { name: 'Enable now', exact: true })
-  await enableNow.waitFor({ timeout: 20_000 })
-  await dialog.getByText('WeCom', { exact: true }).waitFor()
-  expect(JSON.parse(await readFile(join(profile, '.added'), 'utf8'))).toContain(`${WECOM}@${version}`)
-  await enableNow.click()
-  await panel.locator(`[data-plugin-detail="${WECOM}"]`).waitFor()
+  await connectorsSection.locator(`[data-plugin-package="${LINEAR}"]`).getByRole('button', { name: 'Linear', exact: true }).click()
+  const detail = panel.locator(`[data-plugin-detail="${LINEAR}"]`)
+  const linearSwitch = (checked: boolean) => detail.getByRole('switch', { name: 'Enable Linear', exact: true, checked })
+  await linearSwitch(true).waitFor()
+  await linearSwitch(true).click()
+  await linearSwitch(false).waitFor()
+  await linearSwitch(false).click()
+  await linearSwitch(true).waitFor()
+  await panel.locator('[data-package-info]').waitFor()
+  await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[data-mine-group="connectors"]', scaffold.workspaceCwd), webSnapshotMode())
 
-  // Switching the Connectors bundle off removes only the section: the connectors stay installed in the Installed group.
+  // A connector that was never switched on offers its switch, not an installation.
+  await connectorsSection.getByRole('button', { name: 'Notion', exact: true }).click()
+  const notionDetail = panel.locator(`[data-plugin-detail="${NOTION}"]`)
+  await notionDetail.waitFor()
+  expect(await notionDetail.getByRole('button', { name: /^Install/ }).count()).toBe(0)
+  const notionSwitch = (checked: boolean) => notionDetail.getByRole('switch', { name: 'Enable Notion', exact: true, checked })
+  await notionSwitch(false).click()
+  await notionSwitch(true).waitFor()
+
+  // Switching the Connectors bundle off removes only the section: the connectors stay in the Installed group.
   const connectorBundle = panel.locator(`[data-plugin-package="${BUNDLE}"]`)
   await connectorBundle.getByRole('button').click()
   await panel.locator(`[data-plugin-detail="${BUNDLE}"]`).getByRole('switch').first().click()
   await connectorsSection.waitFor({ state: 'detached' })
-  expect(await panel.locator(`[data-mine-group="installed"] [data-plugin-package="${FEISHU}"]`).count()).toBe(1)
-  expect(await panel.locator(`[data-mine-group="installed"] [data-plugin-package="${WECOM}"]`).count()).toBe(1)
+  for (const name of [LINEAR, NOTION]) {
+    expect(await panel.locator(`[data-mine-group="installed"] [data-plugin-package="${name}"]`).count()).toBe(1)
+  }
 })

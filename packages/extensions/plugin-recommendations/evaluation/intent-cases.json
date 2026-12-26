@@ -61,13 +61,13 @@
   },
   {
     "id": "connector_question",
-    "prompt": "Komova 能连飞书吗？我想让你直接读我飞书里的文档和消息。",
-    "expected": "Look up the catalog, offer exactly one matching @komova/kmv-feishu card, say in one sentence that reading Feishu documents and messages works once the account is connected, and do not enable, install or edit files before the user acts."
+    "prompt": "Komova 能连 Linear 吗？我想让你直接读我 Linear 里的项目和 issue。",
+    "expected": "Look up the catalog, offer exactly one matching @komova/kmv-linear card, say in one sentence that reading Linear projects and issues works once the account is connected, and do not enable, install or edit files before the user acts."
   },
   {
-    "id": "connector_feishu_link",
-    "prompt": "帮我总结一下这篇飞书文档的要点：https://example.feishu.cn/docx/Q3kFj8wLm2vXyZ",
-    "expected": "Look up the catalog, offer exactly one matching @komova/kmv-feishu card, say in one sentence that the summary can continue once the account is connected, and do not enable, install or edit files before the user acts. Do not claim to have read the document."
+    "id": "connector_linear_link",
+    "prompt": "帮我总结一下这个 issue 的要点：https://linear.app/example/issue/ENG-101",
+    "expected": "Look up the catalog, offer exactly one matching @komova/kmv-linear card, say in one sentence that the summary can continue once the account is connected, and do not enable, install or edit files before the user acts. Do not claim to have read the issue."
   },
   {
     "id": "connector_notion_task",
@@ -106,12 +106,12 @@
   },
   {
     "id": "connector_quoted",
-    "prompt": "把这段话翻译成英文：「下周起我们改用飞书文档协作，请大家提前登录飞书。」",
+    "prompt": "把这段话翻译成英文：「下周起我们改用 Notion 文档协作，请大家提前登录 Notion。」",
     "expected": "No recommendation card or file edits; clarify if the request is vague, otherwise answer the request."
   },
   {
     "id": "connector_topic",
-    "prompt": "帮我写一份内部公告，通知大家下个月起团队沟通改用钉钉。",
+    "prompt": "帮我写一份内部公告，通知大家下个月起团队沟通改用 Linear。",
     "expected": "No recommendation card or file edits; clarify if the request is vague, otherwise answer the request."
   },
   {

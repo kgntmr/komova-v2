@@ -22,7 +22,7 @@ function directory(name: string): string { return `packages/subagent/${name.slic
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'kmv-official-catalog-'))
   roots.push(root)
-  write(root, 'apps/cli/package.json', { name: '@komova/kmv' })
+  write(root, 'apps/cli/package.json', { name: '@komova/kmv', dependencies: Object.fromEntries(CONNECTOR_BUNDLES.map(name => [name, '*'])) })
   for (const name of [...ON_DEMAND_BUNDLES, ...CONNECTOR_BUNDLES]) {
     const dir = directory(name)
     write(root, `${dir}/package.json`, {
@@ -58,7 +58,7 @@ describe('Official bundle catalog generation', () => {
       description: { en: 'Delegate a task.', zh: '委派任务。', ja: 'タスクを委派します。', ...Object.fromEntries(['es', 'fr', 'de', 'ru', 'pt'].map(id => [id, 'Delegate a task.'])) },
       icon: `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64')}`,
     })
-    expect(renderOfficialBundleCatalog(entries, generateOfficialBundleCatalog(root, CONNECTOR_BUNDLES))).not.toContain('1.2.3')
+    expect(renderOfficialBundleCatalog(entries, generateOfficialBundleCatalog(root, CONNECTOR_BUNDLES, 'shipped'))).not.toContain('1.2.3')
   })
 
   it('generates the connector catalog after the on-demand catalog, each in its own list order', () => {
@@ -104,6 +104,12 @@ describe('Official bundle catalog generation', () => {
     write(root, 'apps/cli/package.json', { name: '@komova/kmv', dependencies: { [indirect ? '@komova/kmv-layer' : name]: '*' } })
     if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@komova/kmv-layer', dependencies: { [name]: '*' } })
     expect(() => generateOfficialBundleCatalog(root)).toThrow('must not be installed by the Komova distribution')
+  })
+
+  it('rejects a connector the Komova distribution does not ship', () => {
+    const root = fixture()
+    write(root, 'apps/cli/package.json', { name: '@komova/kmv' })
+    expect(() => { syncOfficialBundleCatalog(root, false) }).toThrow('the Komova distribution must ship this Official catalog package')
   })
 
   it('requires distinct nonempty catalog admission', () => {

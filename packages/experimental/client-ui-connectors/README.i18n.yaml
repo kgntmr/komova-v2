@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/client-ui-connectors/README.md
 /:
-  en: b70818ec41a97b7f
-  zh: 575e49826a0b9777
+  en: f7a5ac95e51ab4f5
+  zh: f8cb1633db3e09d4
 /komova-kmv-client-ui-connectors:
   en: 9a607093951c257a
   zh: ac558ad08a0c8190
 /komova-kmv-client-ui-connectors/summary:
-  en: d8a9cc5af28319e1
-  zh: 0be9d07c833dea96
+  en: 6c96a86e46221513
+  zh: c3af589e1421207a
 /komova-kmv-client-ui-connectors/table-of-contents:
   en: d152484eb41ac6b4
   zh: b00dddf4c88f0a45
 /komova-kmv-client-ui-connectors/use-this-package:
-  en: d6a096ea9eb8d915
-  zh: 93eb3d3739d187bc
+  en: b4c2af3adce7c34a
+  zh: fb7657db3f9d69fd
 /komova-kmv-client-ui-connectors/understand-the-implementation:
-  en: 583e8582a6a901b0
-  zh: de7bfc01960450aa
+  en: 758fc51b0e9df80a
+  zh: b52a1defaa533da3
 /komova-kmv-client-ui-connectors/further-exploration:
   en: 7db6ec45be7029c1
   zh: 94b9bd7d8f9693ad
@@ -30,8 +30,8 @@
   en: d13fb01f37d6b933
   zh: 26f0b67e1572ad32
 /komova-kmv-client-ui-connectors/known-limitations-and-deferred-work:
-  en: c8a493e4ed2ebd54
-  zh: 6d1751bb7921e2a0
+  en: 93e4ba4f750d5f52
+  zh: e5e0622eeb9f153d
 /komova-kmv-client-ui-connectors/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

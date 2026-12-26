@@ -236,14 +236,6 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   '@komova/kmv-device-hub': ['lib/identity.js'],
   // The physical-key protocol is a public entry usable without the browser service.
   '@komova/kmv-client-shortcuts': ['lib/protocol.js'],
-  // The Feishu entry skill travels with the package; the guides it indexes stay in lark-cli.
-  '@komova/kmv-feishu': ['skills'],
-  // The WeCom plugin ships its entry skill; the upstream guides it indexes are downloaded at load.
-  '@komova/kmv-wecom': ['skills'],
-  // The Tencent Meeting plugin ships its entry skill; the upstream guide it indexes is downloaded at load.
-  '@komova/kmv-tencent-meeting': ['skills'],
-  // The DingTalk entry skill travels with the package; the plugin copies it beside the downloaded guides.
-  '@komova/kmv-dingtalk': ['skills'],
   '@komova/kmv-experimental-speech-to-text-sensevoice': ['runtime/assets.json'],
   // Node profile configuration and process bootstraps have separate bundles.
   '@komova/kmv-ptc-runtime-node': ['lib/configuration.js', 'lib/process.js', 'lib/persistent-process.js'],

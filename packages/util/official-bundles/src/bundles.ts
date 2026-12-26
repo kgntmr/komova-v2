@@ -93,16 +93,10 @@ export const ON_DEMAND_BUNDLES = [
 ] as const satisfies readonly string[]
 
 /**
- * The official connector bundles: public Komova release members published at the Komova version and installed separately.
- * The installation does not ship them, and the plugin manager does not list one until a profile installs it.
+ * The official connector bundles: the installation ships them and selects none, and the person switches each on.
  * `OFFICIAL_CONNECTOR_CATALOG` embeds their metadata in this order.
  */
 export const CONNECTOR_BUNDLES = [
-  '@komova/kmv-feishu',
-  '@komova/kmv-wecom',
-  '@komova/kmv-dingtalk',
-  '@komova/kmv-tencent-meeting',
   '@komova/kmv-notion',
-  '@komova/kmv-tencent-docs',
   '@komova/kmv-linear',
 ] as const satisfies readonly string[]

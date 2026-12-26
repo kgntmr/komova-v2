@@ -92,7 +92,10 @@ export interface BundleInfo {
    * its `rows` has an `entryId`.
    */
   enabled: boolean
-  /** Whether the profile declares this dependency; availability separately reports whether its files can be read. */
+  /**
+   * Whether the profile declares this dependency, or the installation ships this official connector; availability
+   * separately reports whether its files can be read.
+   */
   installed: boolean
   /**
    * Present for a profile dependency the installation does not also supply: the spec `pnpm add` accepts, with local

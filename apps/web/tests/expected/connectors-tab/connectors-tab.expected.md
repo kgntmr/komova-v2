@@ -1,9 +1,4 @@
 - heading "Integrations" [level=2]
 - button "Add integration"
-- button "Feishu"
-- button "WeCom"
-- button "DingTalk"
-- button "Tencent Meeting"
 - button "Notion"
-- button "Tencent Docs"
-- button "Show 1 more"
+- button "Linear"

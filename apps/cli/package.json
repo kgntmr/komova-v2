@@ -116,6 +116,8 @@
     "@komova/kmv-experimental-plugin-market-bundle": "workspace:*",
     "@komova/kmv-experimental-forge-bundle": "workspace:*",
     "@komova/kmv-client-ui-connectors": "workspace:*",
+    "@komova/kmv-linear": "workspace:*",
+    "@komova/kmv-notion": "workspace:*",
     "@komova/kmv-office-frame-forwarding-bundle": "workspace:*",
     "@komova/kmv-session-auto-resume": "workspace:*",
     "@komova/kmv-client-ui-exec-host": "workspace:*"
