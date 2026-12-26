@@ -131,7 +131,7 @@ describe('MessageItem arms', () => {
     expect(view.container.querySelector('[data-ref-chip="session"]')?.textContent).toBe('你好')
     expect(view.container.querySelector('[data-ref-chip="session"] svg')).not.toBeNull()
     expect(view.getByText('这个在讲啥')).toBeTruthy()
-    expect(view.getByText('Referenced session · 你好')).toBeTruthy()
+    expect(view.getByText('Referenced conversation · 你好')).toBeTruthy()
   })
 
   it('renders the complete metadata-confirmed multi-word session label', () => {
@@ -150,7 +150,7 @@ describe('MessageItem arms', () => {
     )
     expect(view.container.querySelector('[data-ref-chip="session"]')?.textContent).toBe('Research notes')
     expect(view.getByText('what changed?')).toBeTruthy()
-    expect(view.getByText('Referenced session · Research notes')).toBeTruthy()
+    expect(view.getByText('Referenced conversation · Research notes')).toBeTruthy()
   })
 
   it('renders no-extension paths as files and leaves sentence punctuation outside the reference', () => {
@@ -839,7 +839,7 @@ describe('MessageItem arms', () => {
       />,
     )
     fireEvent.click(view.getByRole('button', { name: /^Context injection\s*agent-message$/ }))
-    expect(view.container.querySelector('[data-context-relay-sender]')?.textContent).toBe('From session child-7')
+    expect(view.container.querySelector('[data-context-relay-sender]')?.textContent).toBe('From conversation child-7')
     expect(view.container.querySelector('[data-context-text]')?.textContent).toBe('child report body')
   })
 
@@ -866,7 +866,7 @@ describe('MessageItem arms', () => {
       />,
     )
     expect(view.container.querySelector('[data-context-recall-icon]')).not.toBeNull()
-    fireEvent.click(view.getByRole('button', { name: /^Session recall\s*重构 loader, 修 CI$/ }))
+    fireEvent.click(view.getByRole('button', { name: /^Conversation recall\s*重构 loader, 修 CI$/ }))
     const rows = [...view.container.querySelectorAll('[data-context-recalls] li')].map(node => node.textContent)
     expect(rows).toEqual(['重构 loader18 kept · 42 omittedtruncated', '修 CI3 kept · 0 omitted'])
     expect(view.container.querySelector('[data-context-text]')?.textContent).toBe('recalled material')
@@ -902,10 +902,10 @@ describe('MessageItem arms', () => {
       }}
       />,
     )
-    const row = view.getByRole('button', { name: /Context compacted.*View compaction summary in the sidebar/ })
+    const row = view.getByRole('button', { name: /Context optimised.*View optimisation summary in the sidebar/ })
     expect(row).toHaveProperty('disabled', false)
     expect(row.getAttribute('aria-expanded')).toBeNull()
-    expect(view.getByText('Compacted 16 history items (~11309 tokens)')).toBeTruthy()
+    expect(view.getByText('Optimised 16 history items (~11309 tokens)')).toBeTruthy()
     fireEvent.click(row)
     expect(openCompaction).toHaveBeenCalledExactlyOnceWith(4, expect.any(AbortSignal))
     expect(view.container.querySelector('[class*="compactionBody"]')).toBeNull()
@@ -915,10 +915,10 @@ describe('MessageItem arms', () => {
     const view = render(<MessageItem t={t} node={{
       kind: 'compaction', seq: 6, summaryEventSeq: 5, time: 1_000, shadowedItemCount: null, shadowedTokenCount: null,
     }} />)
-    const row = view.getByRole('button', { name: /Context compacted/ })
+    const row = view.getByRole('button', { name: /Context optimised/ })
     expect(row).toHaveProperty('disabled', true)
     expect(view.getByText('Earlier history condensed into a summary')).toBeTruthy()
-    expect(view.queryByText('View compaction summary in the sidebar')).toBeNull()
+    expect(view.queryByText('View optimisation summary in the sidebar')).toBeNull()
     fireEvent.click(row)
   })
 

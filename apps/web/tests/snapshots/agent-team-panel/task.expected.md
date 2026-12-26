@@ -1,13 +1,13 @@
-- complementary "Session panel":
+- complementary "Conversation panel":
   - region "Environment":
     - heading "Environment" [level=2]:
       - button "Environment" [expanded]
     - text: workspace
     - button "Edit workspace"
     - text: workspace {{cwd}}
-  - region "Subagents":
-    - heading "Subagents" [level=2]:
-      - button "Subagents" [expanded]
+  - region "Agents":
+    - heading "Agents" [level=2]:
+      - button "Agents" [expanded]
     - text: 1 total
     - list:
       - listitem:

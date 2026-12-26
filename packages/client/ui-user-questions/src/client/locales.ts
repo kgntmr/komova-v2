@@ -26,7 +26,7 @@ export const en = {
   'nav.minimize': 'Collapse the question card',
   'nav.maximize': 'Expand the question card',
   'nav.cancel': 'Dismiss all questions',
-  'nav.close': 'Close the panel — reopen it from the tool call',
+  'nav.close': 'Close the panel — reopen it from the tool activity',
   'text.expand': 'Expand',
   'text.collapse': 'Collapse',
   'option.recommended': 'Recommended',

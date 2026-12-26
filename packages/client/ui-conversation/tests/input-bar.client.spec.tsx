@@ -975,9 +975,9 @@ describe('Enter semantics', () => {
   })
 
   it('keeps the owning placeholder or ordinary guidance when whole-queue steering is unavailable', () => {
-    expect(bench({ running: true }).placeholder).toBe('Message or run a task, / commands, @ files or sessions')
-    expect(bench({ queue: [row('q-1')] }).placeholder).toBe('Message or run a task, / commands, @ files or sessions')
-    expect(bench({ running: true, queue: [row('q-1')], draft: 'Message' }).placeholder).toBe('Message or run a task, / commands, @ files or sessions')
+    expect(bench({ running: true }).placeholder).toBe('Message or run a task, / commands, @ files or conversations')
+    expect(bench({ queue: [row('q-1')] }).placeholder).toBe('Message or run a task, / commands, @ files or conversations')
+    expect(bench({ running: true, queue: [row('q-1')], draft: 'Message' }).placeholder).toBe('Message or run a task, / commands, @ files or conversations')
     expect(bench({
       running: true,
       queue: [row('q-1')],
@@ -989,7 +989,7 @@ describe('Enter semantics', () => {
       running: true,
       queue: [row('q-1')],
       commandMenuOpen: true,
-    }).placeholder).toBe('Message or run a task, / commands, @ files or sessions')
+    }).placeholder).toBe('Message or run a task, / commands, @ files or conversations')
     // The steer hint intentionally outranks the plan placeholder: while it
     // shows, the whole-queue gesture is genuinely available in plan mode.
     expect(bench({
@@ -1692,7 +1692,7 @@ describe('running and lock semantics', () => {
   it('disabled (session removed) locks the textarea and chrome', () => {
     const { textarea, view } = bench({ disabled: true })
     expect(textarea.getAttribute('aria-disabled')).toBe('true')
-    expect(placeholderOf(view.container)).toBe('Session unavailable')
+    expect(placeholderOf(view.container)).toBe('Conversation unavailable')
     expect((view.getByLabelText('Add files or run commands') as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -1883,9 +1883,9 @@ describe('running and lock semantics', () => {
   })
 
   it('disabled state shows the unavailable placeholder; custom placeholder wins', () => {
-    expect(bench({ disabled: true }).placeholder).toBe('Session unavailable')
+    expect(bench({ disabled: true }).placeholder).toBe('Conversation unavailable')
     const live = bench()
-    expect(live.placeholder).toBe('Message or run a task, / commands, @ files or sessions')
+    expect(live.placeholder).toBe('Message or run a task, / commands, @ files or conversations')
     const custom = bench({ placeholder: 'Custom placeholder' })
     expect(custom.placeholder).toBe('Custom placeholder')
   })
@@ -1932,7 +1932,7 @@ describe('running and lock semantics', () => {
     expect(entering.placeholder).toBe('describe your task to generate plan')
     // Pending exit: target is default again.
     const leaving = bench({ plan: { active: true, pending: true } })
-    expect(leaving.placeholder).toBe('Message or run a task, / commands, @ files or sessions')
+    expect(leaving.placeholder).toBe('Message or run a task, / commands, @ files or conversations')
     // Owner placeholder outranks the plan swap.
     const custom = bench({ plan: { active: true, pending: false }, placeholder: 'Custom placeholder' })
     expect(custom.placeholder).toBe('Custom placeholder')

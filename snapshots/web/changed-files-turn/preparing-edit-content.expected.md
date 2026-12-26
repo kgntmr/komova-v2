@@ -1,1 +1,1 @@
-- text: Preparing tool call Edit intro.md 1KB
+- text: Preparing tool Edit intro.md 1KB

@@ -1,6 +1,6 @@
-- tree "Sessions":
+- tree "Conversations":
   - treeitem "{{workspace}}" [expanded]
-  - treeitem "New Session" [selected]
+  - treeitem "New Chat" [selected]
   - treeitem "Newest conversation now"
   - treeitem "Middle conversation 1min"
   - treeitem "Oldest conversation 2min"

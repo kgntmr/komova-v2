@@ -224,14 +224,14 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
     expect(sessionEvents.filter(e => e.type === 'llm/retry').length).toBe(0)
     await expect.poll(() => page.locator('[data-composer-input]').first().isEnabled(), { timeout: 10_000 }).toBe(true)
     expect(await page.locator('[data-streaming="true"]:not([inert] *)').count()).toBe(0)
-    const errorStatus = page.getByRole('status').filter({ hasText: 'This turn failed' })
+    const errorStatus = page.getByRole('status').filter({ hasText: 'Unable to generate a response' })
     await errorStatus.waitFor({ timeout: 10_000 })
     expect(await errorStatus.textContent()).toContain('API key is invalid')
     expect(await errorStatus.textContent()).toContain('AUTH')
     expect(await page.locator('body').textContent()).not.toContain('sk-preview-secret')
     const snapshot = await captureStableAria(page, '[class*="centerCol"]', scaffold!.workspaceCwd)
     await compareOrRefreshGolden(ERROR_EXPECTED, snapshot, MODE)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     const requestMarker = page.locator('tr[data-request-only="true"]').last()
       .getByRole('button', { name: /Request #/ })
     await requestMarker.click()
@@ -273,7 +273,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
     }))
     const { settled } = await sendPrompt()
     await settled
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await page.getByRole('tab', { name: 'Activity' }).click()
     // The boundary marker row itself is a 0-height hairline except at the
     // table tail; the marker button is absolutely positioned and stays
     // visible, so wait on it directly.
@@ -369,7 +369,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
       await page.getByText(RETRY_PARTIAL, { exact: true }).waitFor({ timeout: 15_000 })
       releaseFailure.resolve(undefined)
       await retryReady.promise
-      await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+      await page.getByRole('tab', { name: 'Activity', exact: true }).click()
       await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
       const overview = page.getByRole('tabpanel').locator('dl').first()
       await overview.getByText('Pending', { exact: true }).waitFor()
@@ -402,7 +402,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
       scaffold!.workspaceCwd,
     )
     await compareOrRefreshGolden(RETRY_EXPANDED_EXPECTED, expanded, MODE)
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
     await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
     const overview = page.getByRole('tabpanel').locator('dl').first()
     await overview.getByText('Completed', { exact: true }).waitFor()
@@ -436,7 +436,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
     // The terminal error row must render even though the turn owns a retry
     // chain: exhausted recovery shares the failing turn, so suppressing the
     // row by retry history would leave the failure invisible.
-    const errorStatus = page.getByRole('status').filter({ hasText: 'This turn failed' })
+    const errorStatus = page.getByRole('status').filter({ hasText: 'Unable to generate a response' })
     await errorStatus.waitFor({ timeout: 10_000 })
     expect(await errorStatus.textContent()).toContain('upstream 503')
     expect(await errorStatus.textContent()).toContain('SERVER')
@@ -450,7 +450,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
     const input = page.locator('[data-composer-input]').first()
     await writeComposerDraft(page, input, '/plan ')
     await input.press('Enter')
-    const plan = page.getByRole('button', { name: 'Plan mode on, press to turn off', exact: true })
+    const plan = page.getByRole('button', { name: 'Plan & Execute on, press to turn off', exact: true })
     await plan.waitFor()
     await expect.poll(() => input.textContent()).toBe('')
     await plan.click()

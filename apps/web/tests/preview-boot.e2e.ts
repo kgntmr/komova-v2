@@ -360,7 +360,7 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
     await continueButton.click()
     // The image's profile patch starts new Agents on the keyless mock model and
     // keeps the API-key prompt closed, so a first prompt answers without a key.
-    const composer = page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or sessions"]')
+    const composer = page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or conversations"]')
     await composer.waitFor({ timeout: 30_000 })
     await page.getByRole('button', { name: 'Mock model' }).waitFor({ timeout: 30_000 })
     expect(await page.getByRole('button', { name: 'Add API Key', exact: true }).count()).toBe(0)
@@ -481,7 +481,7 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
     expect(exercised.skillCount).toBeGreaterThan(0)
     expect(exercised.credentialConfigured).toBe(true)
 
-    const sessions = page.getByRole('tree', { name: 'Sessions' })
+    const sessions = page.getByRole('tree', { name: 'Conversations' })
     const showcase = sessions.getByRole('treeitem').filter({ hasText: SHOWCASE_TITLE })
     await expect.poll(() => showcase.count(), { timeout: 15_000 }).toBe(1)
     // The current-generation root samples ship beside the showcase and must be listed cold.
@@ -795,7 +795,7 @@ async function setBundle(page: Page, bundle: string, enabled: boolean): Promise<
  */
 async function openSessionInspector(page: Page): Promise<void> {
   expect(await setBundle(page, INSPECTOR_BUNDLE, true)).toBe('applied')
-  await page.getByRole('tree', { name: 'Sessions' }).getByRole('treeitem').filter({ hasText: SHOWCASE_TITLE }).click()
+  await page.getByRole('tree', { name: 'Conversations' }).getByRole('treeitem').filter({ hasText: SHOWCASE_TITLE }).click()
   await page.getByText(SHOWCASE_TAIL, { exact: true }).waitFor({ timeout: 30_000 })
   // The showcase opens with a file tab in the right sidebar; a new tab shows the guide entries.
   await page.getByRole('button', { name: 'New tab', exact: true }).click()

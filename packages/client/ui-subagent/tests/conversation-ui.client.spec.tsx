@@ -269,7 +269,7 @@ describe('SubagentHeaderLineage', () => {
     enableTooltips()
     const input = props(catalog(), {}, { [CHILD]: { ...summary(CHILD, 1), parentId: PARENT, origin: 'subagent' } })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    const trigger = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const trigger = screen.getByRole('button', { name: 'Switch agent: worker' })
     expect(trigger.querySelector('[data-subagent-count]')).toBeNull()
     expect(trigger.querySelector('svg')).toBeTruthy()
     fireEvent.keyDown(document.body, { key: 'Tab' })
@@ -397,8 +397,8 @@ describe('SubagentHeaderLineage', () => {
 
     expect(deferred.refreshProjection).not.toHaveBeenCalled()
     expect(screen.getByRole('treeitem', { name: /worker/ }).getAttribute('aria-busy')).toBeNull()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
-    expect(screen.queryByRole('treeitem', { name: 'Loading subagents…' })).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
+    expect(screen.queryByRole('treeitem', { name: 'Loading agents…' })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
     expect(screen.queryByText(/unknown mode/)).toBeNull()
 
@@ -410,7 +410,7 @@ describe('SubagentHeaderLineage', () => {
       },
     }
     view.rerender(<HeaderCatalog {...current} />)
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
     expect(screen.queryByText(/unknown mode/)).toBeNull()
 
@@ -434,7 +434,7 @@ describe('SubagentHeaderLineage', () => {
     expect(screen.getByRole('group').getAttribute('aria-busy')).toBeNull()
     expect(screen.getByRole('treeitem', { name: /indexer/ }).querySelector('[data-state="idle"]')).not.toBeNull()
     expect(screen.getByRole('treeitem', { name: /critic/ }).querySelector('[data-state="ongoing"]')).not.toBeNull()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(screen.queryByText(/unknown mode/)).toBeNull()
     expect(deferred.refreshProjection).not.toHaveBeenCalled()
     expect(deferred.openChild).not.toHaveBeenCalled()
@@ -573,7 +573,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     expect(switcher.className).toContain('switcherTrigger')
     expect(within(switcher).getByText('worker')).toBeTruthy()
     expect(switcher.querySelector('svg')).not.toBeNull()
@@ -613,11 +613,11 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
-    expect(screen.getByText('Subagents not loaded')).toBeTruthy()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.getByText('Agents not loaded')).toBeTruthy()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(screen.queryAllByRole('treeitem')).toEqual([])
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -627,7 +627,7 @@ describe('SubagentHeaderLineage', () => {
       entries: [{ id: CHILD, mode: 'one-shot', activity: 'inactive', ...label === undefined ? {} : { label } }],
     }), {}, { [CHILD]: { ...summary(CHILD, 1), parentId: PARENT, origin: 'subagent' } })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    const switcher = screen.getByRole('button', { name: `Switch subagent: ${CHILD}` })
+    const switcher = screen.getByRole('button', { name: `Switch agent: ${CHILD}` })
     fireEvent.click(switcher)
     expect(screen.getByRole('treeitem', { name: new RegExp(CHILD) })).toBeTruthy()
     expect(screen.queryByRole('heading')).toBeNull()
@@ -649,7 +649,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    expect(screen.getByRole('button', { name: `Switch subagent: ${CHILD}` })).toBeTruthy()
+    expect(screen.getByRole('button', { name: `Switch agent: ${CHILD}` })).toBeTruthy()
   })
 
   it('names the breadcrumb by the agent name when the selected row has an empty description', () => {
@@ -662,7 +662,7 @@ describe('SubagentHeaderLineage', () => {
       displayTitle: 'summary title',
     }
     render(<HeaderCatalog {...input} />)
-    expect(screen.getByRole('button', { name: 'Switch subagent: reviewer' }).textContent).toBe('reviewer')
+    expect(screen.getByRole('button', { name: 'Switch agent: reviewer' }).textContent).toBe('reviewer')
   })
 
   it.each([
@@ -677,12 +677,12 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: 正在扫描项目File' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: 正在扫描项目File' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
-    expect(screen.getByText('Subagents not loaded')).toBeTruthy()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.getByText('Agents not loaded')).toBeTruthy()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(screen.queryAllByRole('treeitem')).toEqual([])
     expect(input.refreshProjection).not.toHaveBeenCalled()
   })
@@ -698,7 +698,7 @@ describe('SubagentHeaderLineage', () => {
       ...initial,
       projectionsBySession: { [PARENT]: { state, error: null, values: {} } },
     })} />)
-    hoverCatalog(screen.getByRole('button', { name: 'Switch subagent: worker' }))
+    hoverCatalog(screen.getByRole('button', { name: 'Switch agent: worker' }))
     expect(screen.getByText(state === 'idle' ? en['load.idle'] : en['loading.label'])).toBeTruthy()
     expect(screen.queryByText(state === 'idle' ? en['loading.label'] : en['load.idle'])).toBeNull()
     expect(input.prepareCatalog).not.toHaveBeenCalled()
@@ -725,7 +725,7 @@ describe('SubagentHeaderLineage', () => {
     }
     render(<HeaderCatalog {...input} />)
 
-    hoverCatalog(screen.getByRole('button', { name: 'Switch subagent: indexer' }))
+    hoverCatalog(screen.getByRole('button', { name: 'Switch agent: indexer' }))
 
     expect(input.refreshProjection).not.toHaveBeenCalled()
     const current = screen.getByRole('treeitem', { name: /indexer/ })
@@ -1028,7 +1028,7 @@ describe('CatalogTree', () => {
     expect(child.hasAttribute('aria-expanded')).toBe(false)
     expect(within(child).queryByRole('button', { name: /下级Subagents/ })).toBeNull()
     expect(screen.queryByRole('group')).toBeNull()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     fireEvent.keyDown(child, { key: 'ArrowRight' })
     expect(input.refreshProjection).not.toHaveBeenCalled()
     expect(input.openChild).not.toHaveBeenCalled()
@@ -1086,7 +1086,7 @@ describe('CatalogTree', () => {
     expect(child.hasAttribute('aria-expanded')).toBe(false)
     expect(within(child).queryByRole('button', { name: /下级Subagents/ })).toBeNull()
     expect(screen.queryByRole('treeitem', { name: /grandchild/ })).toBeNull()
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(screen.queryByRole('group')).toBeNull()
     expect(input.openChild).not.toHaveBeenCalled()
     fireEvent.keyDown(child, { key: 'Enter' })
@@ -1136,7 +1136,7 @@ describe('CatalogTree', () => {
 
     const failed = props(catalog({ entries: [], state: 'error', error: null }))
     render(<HeaderCatalog {...failed} />)
-    expect(screen.getByText('Unable to load subagents')).toBeTruthy()
+    expect(screen.getByText('Unable to load agents')).toBeTruthy()
     await Promise.resolve()
     expect(screen.getByRole('tree')).toBeTruthy()
     fireEvent.keyDown(screen.getByRole('tree'), { key: 'ArrowUp' })
@@ -1193,7 +1193,7 @@ describe('CatalogTree', () => {
     view.rerender(<HeaderCatalog {...current} />)
     expect(screen.getByRole('treeitem', { name: /worker/ })).toBe(row)
     expect(row.querySelector(`[data-state="${dot}"]`)).toBe(marker)
-    expect(screen.queryByText('Loading subagents…')).toBeNull()
+    expect(screen.queryByText('Loading agents…')).toBeNull()
     expect(row.hasAttribute('aria-busy')).toBe(false)
     expect(row.hasAttribute('aria-expanded')).toBe(false)
     expect(within(row).getByRole('button', { name: 'Open worker in sidebar' }).hasAttribute('disabled')).toBe(false)
@@ -1212,7 +1212,7 @@ describe('CatalogTree', () => {
       [CHILD]: { state: 'error', values: {}, error: new RemoteError('gateway/internal', 'private diagnostic', {}) },
     } }
     view.rerender(<HeaderCatalog {...current} />)
-    expect(screen.getByRole('alert').textContent).toContain('Unable to load subagents')
+    expect(screen.getByRole('alert').textContent).toContain('Unable to load agents')
     expect(screen.queryByText('private diagnostic')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(input.prepareCatalog.mock.calls.at(-1)).toEqual([CHILD])
@@ -1255,7 +1255,7 @@ describe('CatalogTree', () => {
       displayTitle: 'worker',
     }
     render(<HeaderCatalog {...input} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     hoverCatalog(switcher)
     expect(input.prepareCatalog).not.toHaveBeenCalled()
     fireEvent.click(switcher)
@@ -1509,7 +1509,7 @@ describe('breadcrumb switcher', () => {
 
   it('opens on hover, survives the crossing into the menu, and closes after leaving both', () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     fireEvent.pointerEnter(switcher, { pointerType: 'touch' })
     vi.useFakeTimers()
     fireEvent.pointerEnter(switcher, { pointerType: 'mouse' })
@@ -1528,7 +1528,7 @@ describe('breadcrumb switcher', () => {
 
   it('pins on click until an outside press, and keeps the menu through presses inside it', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     fireEvent.click(switcher)
     await act(async () => { await Promise.resolve() })
     const menu = screen.getByRole('dialog')
@@ -1544,7 +1544,7 @@ describe('breadcrumb switcher', () => {
 
   it('opens with ArrowDown on the first row and returns focus on Escape from inside', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     fireEvent.keyDown(switcher, { key: 'Enter' })
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.keyDown(switcher, { key: 'ArrowDown' })
@@ -1575,7 +1575,7 @@ describe('breadcrumb switcher', () => {
       } },
     })
     render(<HeaderCatalog {...input} sessionId={CHILD} lineageSessionId={CHILD} />)
-    fireEvent.click(screen.getByRole('button', { name: /^Switch subagent: / }))
+    fireEvent.click(screen.getByRole('button', { name: /^Switch agent: / }))
     await act(async () => { await Promise.resolve() })
     const menu = within(screen.getByRole('dialog'))
     const worker = menu.getByRole('treeitem', { name: /^worker/ })
@@ -1593,7 +1593,7 @@ describe('breadcrumb switcher', () => {
     }), sessionId: CHILD, lineageSessionId: CHILD }
     const view = render(<HeaderCatalog {...loading} />)
     // Until the catalog loads, the switcher names the Session by its own title.
-    const switcher = screen.getByRole('button', { name: /^Switch subagent: / })
+    const switcher = screen.getByRole('button', { name: /^Switch agent: / })
     switcher.focus()
     fireEvent.keyDown(switcher, { key: 'ArrowDown' })
     const menu = screen.getByRole('dialog')
@@ -1610,7 +1610,7 @@ describe('breadcrumb switcher', () => {
 
   it('moves focus from a pinned menu into the tree with the arrow, Home, and End keys', async () => {
     render(<HeaderCatalog {...childInput()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Switch subagent: worker' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Switch agent: worker' }))
     await act(async () => { await Promise.resolve() })
     const menu = screen.getByRole('dialog')
     const rows = within(menu).getAllByRole('treeitem')
@@ -1630,7 +1630,7 @@ describe('breadcrumb switcher', () => {
   it('closes on Escape from the page without moving focus, and after a row opens a Session', () => {
     const input = childInput()
     render(<HeaderCatalog {...input} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     fireEvent.click(switcher)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -1643,7 +1643,7 @@ describe('breadcrumb switcher', () => {
   it('navigates to the ancestor when the title is clickable', () => {
     const openTitle = vi.fn()
     render(<HeaderCatalog {...childInput(openTitle)} />)
-    const switcher = screen.getByRole('button', { name: 'Switch subagent: worker' })
+    const switcher = screen.getByRole('button', { name: 'Switch agent: worker' })
     expect(switcher.className).toContain('ancestorSwitcherTrigger')
     fireEvent.click(switcher)
     expect(openTitle).toHaveBeenCalledOnce()
@@ -1654,7 +1654,7 @@ describe('breadcrumb switcher', () => {
 describe('SubagentReadOnlyComposer', () => {
   it('keeps an unknown child read-only until its descriptor is available', () => {
     render(<SubagentReadOnlyComposer matched={{ reason: 'unknown' }} t={t} />)
-    expect(screen.getByRole('status').textContent).toContain('Read the child session to determine whether it can be continued.')
+    expect(screen.getByRole('status').textContent).toContain('Read the agent conversation to determine whether it can be continued.')
   })
 
   it('explains that one-shot histories never accept follow-ups', () => {

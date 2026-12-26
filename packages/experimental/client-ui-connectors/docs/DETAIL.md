@@ -1,1 +1,1 @@
-![The Connectors group and plugin description in Plugins, alongside a custom MCP server](preview.svg)
+![The Integrations group and plugin description in Plugins, alongside a custom integration](preview.svg)

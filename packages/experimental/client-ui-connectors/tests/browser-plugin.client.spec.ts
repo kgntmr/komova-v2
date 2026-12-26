@@ -64,7 +64,7 @@ it('contributes the Connectors workspace section and detail slot, follows Host c
   const { ctx, locale, remote, slots, fiber, sectionLedger } = await bench({ pluginManager: { listBundles } })
   const [section] = sectionLedger.source.getSnapshot()
   expect(section?.id).toBe('connectors')
-  expect(section?.snapshot.label).toBe('Connectors')
+  expect(section?.snapshot.label).toBe('Integrations')
   expect(section?.snapshot.initiallyVisibleCount).toBe(6)
   expect(section?.snapshot.entries.map(item => item.id)).toEqual([
     'official:feishu', 'official:wecom', 'official:dingtalk', 'official:tencent-meeting',
@@ -166,8 +166,8 @@ it('attaches custom MCP servers, the `+` action, the import action, and the stdi
   importing.openImport()
   await vi.waitFor(() => { expect(importing.hooks.imports.getSnapshot()).toMatchObject({ phase: 'preview', sources: [] }) })
   const [section] = sectionLedger.source.getSnapshot()
-  expect(section?.snapshot.action).toMatchObject({ id: 'add-server', label: 'Add MCP server',
-    items: [{ id: 'add-server', label: 'Add MCP server' }, { id: 'import-servers', label: 'Import MCP servers' }] })
+  expect(section?.snapshot.action).toMatchObject({ id: 'add-server', label: 'Add integration',
+    items: [{ id: 'add-server', label: 'Add integration' }, { id: 'import-servers', label: 'Import integrations' }] })
   const addOverlay = slots.entries('shell.overlay').find(entry => entry.options.id === 'connectors.add-server')!
   const creationInjected: object = addOverlay.inject!()
   const creation = creationInjected as AddServerDialogFace

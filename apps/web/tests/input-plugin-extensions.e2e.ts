@@ -61,7 +61,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
 
   await editor.fill('/plan ')
   await editor.press('Enter')
-  const planButton = page.getByRole('button', { name: 'Plan mode on, press to turn off', exact: true })
+  const planButton = page.getByRole('button', { name: 'Plan & Execute on, press to turn off', exact: true })
   const planInput = page.getByRole('textbox', {
     name: 'Plan outline Goal · Constraints · Success criteria', exact: true,
   })
@@ -109,7 +109,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
   await input.waitFor()
   await plugins.locator('[data-plugin-package="@fixture/composer-shortcuts"]').getByRole('button').click()
   await plugins.getByRole('switch', { name: 'Enable @fixture/composer-shortcuts', exact: true, checked: true }).click()
-  const homePrompt = 'Describe what you want to build, / commands, @ files or sessions'
+  const homePrompt = 'Describe what you want to build, / commands, @ files or conversations'
   await page.getByRole('textbox', { name: homePrompt, exact: true }).waitFor()
   expect(await placeholder.innerText()).toBe(homePrompt)
   expect(await placeholder.locator('kbd').count()).toBe(0)

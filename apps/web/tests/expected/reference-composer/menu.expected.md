@@ -4,7 +4,7 @@
     - text: folderx/
     - button "Browse folder"
   - option "reference.txt"
-  - text: Sessions
+  - text: Conversations
   - option "reference-order-target-session {{cwd}} · {{age}}"
   - option "reference-source-session {{cwd}} · {{age}}"
   - text: Plugins

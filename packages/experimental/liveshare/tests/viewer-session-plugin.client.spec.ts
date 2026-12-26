@@ -372,7 +372,7 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', sessionModeReason: 'fork-not-permitted' },
       })
       page.access.push({ type: 'upsert', grant: { resource: { kind: 'session', id: CHILD }, actions: [] } })
-      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this Session')
+      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this conversation')
       expect(page.blocks.get(SHARED)).toBeUndefined()
     } finally {
       await page.fiber.dispose()
@@ -480,7 +480,7 @@ describe('viewer session plugin', () => {
         capabilities: { sessionMode: 'view', ...(reason === undefined ? {} : { sessionModeReason: reason }) },
       })
       page.access.push({ type: 'remove', resource: { kind: 'session', id: CHILD } })
-      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this Session')
+      expect(page.blocks.get(CHILD)?.reason).toBe('The owner does not allow branching this conversation')
     } finally { await page.fiber.dispose() }
   })
 
@@ -492,7 +492,7 @@ describe('viewer session plugin', () => {
       listRows(page, { ownFork: true })
       expect(page.blocks.get(CHILD)).toBeUndefined()
       page.access.push({ type: 'remove', resource: { kind: 'session', id: CHILD } })
-      expect(page.blocks.get(CHILD)?.reason).toContain('The owner does not allow branching this Session')
+      expect(page.blocks.get(CHILD)?.reason).toContain('The owner does not allow branching this conversation')
       page.access.push({ type: 'upsert', grant: { resource: { kind: 'session', id: CHILD }, actions: WRITES } })
       expect(page.blocks.get(CHILD)).toBeUndefined()
       // A list change re-reads the same answers and keeps them.

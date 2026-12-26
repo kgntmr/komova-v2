@@ -66,7 +66,7 @@ describe.skipIf(MODE === 'record')('web e2e: Open In under SSH', () => {
       .split(SEED_ID).join('{{seededId}}')
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'header.expected.md'), snapshot, MODE)
     await page.getByRole('button', { name: 'More actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Copy Session as Markdown', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Copy conversation as Markdown', exact: true }).waitFor()
     expect(await page.getByRole('menuitem', { name: 'Open in', exact: true }).count()).toBe(0)
     await compareOrRefreshGolden(join(import.meta.dirname, 'expected/context-menus/ssh-header.txt'),
       await captureStableAria(page, '[data-context-menu]', scaffold.workspaceCwd), MODE)

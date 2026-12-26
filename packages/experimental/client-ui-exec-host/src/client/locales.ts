@@ -19,9 +19,9 @@ export type ExecHostLocaleKey = keyof typeof en
 /** English dictionary. */
 export const en = {
   label: 'This machine',
-  tipLocal: 'Tool calls run on this machine',
-  tipHost: 'Tool calls run on {host} in {cwd}. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
-  tipStale: 'Tool calls run on {handle} in {cwd}. That machine is no longer available.',
+  tipLocal: 'Tool actions run on this machine',
+  tipHost: 'Tool actions run on {host} in {cwd}. The file tree, terminals, and diffs of this window show an empty folder on this machine.',
+  tipStale: 'Tool actions run on {handle} in {cwd}. That machine is no longer available.',
   markLabel: 'Runs on {host}',
   unreachable: 'Couldn’t reach {host}. Check that it is running and reachable.',
   connectTitle: 'Connecting to {host}',

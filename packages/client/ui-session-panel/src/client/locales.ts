@@ -8,10 +8,10 @@ export type SessionPanelKey = keyof typeof en
 
 /** English dictionary, key-identical to the Chinese source of truth. */
 export const en = {
-  'panel.name': 'Session panel',
-  'toggle.show': 'Show session panel',
-  'toggle.hide': 'Hide session panel',
-  'toggle.unavailable': 'Switch to the Chat view to show the session panel',
+  'panel.name': 'Conversation panel',
+  'toggle.show': 'Show conversation panel',
+  'toggle.hide': 'Hide conversation panel',
+  'toggle.unavailable': 'Switch to the Chat view to show the conversation panel',
   'section.environment': 'Environment',
   'project.label': 'Main folder',
   'project.actions': 'Main folder actions',

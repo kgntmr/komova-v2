@@ -35,7 +35,7 @@ it('starts with the recommended location, lets the user change it, and starts on
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
   expect(screen.queryByRole('menu')).toBeNull()
   fireEvent.click(location)
-  fireEvent.click(screen.getByRole('menuitem', { name: /Session tab/ }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /Conversation tab/ }))
   expect(screen.queryByRole('menu')).toBeNull()
   expect(value.act).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Create' }))

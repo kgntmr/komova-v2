@@ -1,5 +1,5 @@
-- heading "Subagent" [level=3]
-- paragraph: Set Subagent recursion depth, count, and models.
+- heading "Agents" [level=3]
+- paragraph: Set recursion depth, count, and models for additional agents.
 - region "Limits":
   - heading "Limits" [level=3]
   - text: Maximum recursion depth
@@ -9,19 +9,19 @@
   - textbox "Maximum recursion depth":
     - /placeholder: ""
     - text: "2"
-  - text: Subagent parallelism limit
-  - button "About the Subagent parallelism limit"
+  - text: Agent parallelism limit
+  - button "About the agent parallelism limit"
   - text: Overridden
   - button "Reset to default"
-  - textbox "Subagent parallelism limit":
+  - textbox "Agent parallelism limit":
     - /placeholder: ""
     - text: "12"
 - region "Model selection":
   - heading "Model selection" [level=3]
-  - text: Default Subagent model
-  - paragraph: Used when an agent starts a Subagent without choosing a model. A delegation tool with its own configured model keeps that model.
-  - button "Default Subagent model Same as parent agent": Same as parent agent
-  - text: Allow agents to choose models for Subagents
-  - switch "Allow agents to choose models for Subagents"
-  - paragraph: Subagents use configured defaults or inherit the parent agent's model. Saved model choices are retained.
+  - text: Default model for additional agents
+  - paragraph: Used when an agent starts another agent without choosing a model. A delegation tool with its own configured model keeps that model.
+  - button "Default model for additional agents Same as parent agent": Same as parent agent
+  - text: Allow agents to choose models for the agents they start
+  - switch "Allow agents to choose models for the agents they start"
+  - paragraph: Started agents use configured defaults or inherit the parent agent's model. Saved model choices are retained.
 - button "Save" [disabled]

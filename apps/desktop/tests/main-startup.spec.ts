@@ -2758,7 +2758,7 @@ describe('desktop main startup', () => {
   })
 
   it.each([
-    ['session', 'Sessions in progress', 'Interrupt sessions and update'],
+    ['session', 'Conversations in progress', 'Interrupt conversations and update'],
     ['background', 'Background tasks still running', 'Continue update'],
   ] as const)('warns about %s work and waits for a graceful Host exit after approval', async (work, message, primary) => {
     const host = await readyForUpdate()

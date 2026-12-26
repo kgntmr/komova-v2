@@ -7,8 +7,8 @@ export type SidebarKey = keyof typeof en
 export const en = {
   'panels.unpinTooltip': 'Unpin from left sidebar',
   'panels.unpin': 'Unpin {name} from sidebar',
-  'session.new': 'New Session',
-  'session.new.label': 'New session',
+  'session.new': 'New Chat',
+  'session.new.label': 'New chat',
   'toggle.open': 'Open sidebar',
   'toggle.collapse': 'Collapse sidebar',
   'panels.label': 'Global panels',

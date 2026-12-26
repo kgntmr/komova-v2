@@ -324,9 +324,9 @@ async function openSeed(page: Page, fixture: ChatScrollFixture, tailMarker?: str
     await page.locator('[data-shell-leading]').getByRole('button', { name: 'Open sidebar', exact: true }).click()
   }
   // Search collapsed into a header action; expand it before filling.
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  const search = page.getByRole('textbox', { name: 'Search session names', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search conversation names', exact: true })
   // Cold summaries initially show the temporary workspace basename, so the
   // persisted first-prompt marker is the stable user-facing identity. The
   // query itself triggers lazy content-index reconciliation; no transient
@@ -1185,7 +1185,7 @@ describe('web e2e: long Chat scroll contract', () => {
       }
       const sampleReturn = async (marker: string): Promise<ReturnFrame[]> => {
         await openSeed(page, fixtureB, fixtureB.markers.assistant(fixtureB.turns))
-        await page.getByRole('textbox', { name: 'Search session names', exact: true }).fill(fixtureA.markers.user(1))
+        await page.getByRole('textbox', { name: 'Search conversation names', exact: true }).fill(fixtureA.markers.user(1))
         const result = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
         await expect.poll(() => result.count()).toBe(1)
         // Start before the click; the first visible A frame is part of the assertion, not a setup wait.
@@ -1913,8 +1913,8 @@ describe('web e2e: long Chat scroll contract', () => {
       await wheelTranscript(world.page, 1_300)
       const sessionAnchor = await visibleFlowAnchor(world.page)
 
-      await world.page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
-      await world.page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
+      await world.page.getByRole('tab', { name: 'Activity', exact: true }).click()
+      await world.page.getByLabel('Activity timeline').waitFor({ timeout: 30_000 })
       await world.page.setViewportSize({ width: 700, height: 900 })
       await world.page.getByRole('tab', { name: 'Chat', exact: true }).click()
       await nextPaint(world.page)
@@ -1936,13 +1936,13 @@ describe('web e2e: long Chat scroll contract', () => {
         if (!(button instanceof HTMLElement)) throw new Error('Back-to-bottom control is not an HTML element')
         button.click()
         const trajectory = [...document.querySelectorAll<HTMLElement>('[role="tab"]')]
-          .find(tab => tab.textContent?.trim() === 'Trajectory')
+          .find(tab => tab.textContent?.trim() === 'Activity')
         if (!(trajectory instanceof HTMLElement)) {
           throw new Error('Trajectory tab is unavailable during pinned remount')
         }
         trajectory.click()
       })
-      await world.page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
+      await world.page.getByLabel('Activity timeline').waitFor({ timeout: 30_000 })
       await world.page.getByRole('tab', { name: 'Chat', exact: true }).click()
       await expectBottom(world.page)
       await openSeed(

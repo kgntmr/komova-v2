@@ -30,7 +30,7 @@ export const en = {
   continueCheckpoint: 'Ask the agent to continue after import (posts a message to the conversation)',
   copyCheckpoint: 'Create another copy if already imported',
   deleteTreeHint:
-    'Delete “{title}” and its discussions from this session? To restore the tree, import an exported copy. The conversation and reports stay. The agent receives a message about the removal.',
+    'Delete “{title}” and its discussions from this conversation? To restore the tree, import an exported copy. The conversation and reports stay. The agent receives a message about the removal.',
   treeIdleRequired: 'Wait for the current turn to finish, or stop it first.',
   treeTransferFailed: 'Could not confirm this change. Check the task tree before retrying.',
   treeNotifyUnknown: 'The tree change was saved. Check the conversation before sending another request.',
@@ -109,7 +109,7 @@ export const en = {
   showReport: 'Show report',
   openShort: 'Open',
   showShort: 'Show',
-  failed: 'Report failed. It retries automatically while the session is active.',
+  failed: 'Report failed. It retries automatically while the conversation is active.',
   selectReport: 'Select a report to read its summary and explore included intervals.',
   settings: 'Timeline settings',
   general: 'Progress display',
@@ -143,7 +143,7 @@ export const en = {
   replaceTodoHint: 'Uses Timeline task trees in place of Todo tools in this profile.',
   autoOpenSidebar: 'Auto-open sidebar',
   autoOpenSidebarHint:
-    'Opens the sidebar when the first task tree appears in a session and the window is wider than 768 px. You can still open it from the progress bar.',
+    'Opens the sidebar when the first task tree appears in a conversation and the window is wider than 768 px. You can still open it from the progress bar.',
   followAppLanguage: 'Follow app',
   followChatLanguage: 'Follow chat',
   progressDecimals: 'Progress decimal places',
@@ -152,7 +152,7 @@ export const en = {
   treeActions: 'Task tree actions',
   hierarchy: 'Report hierarchy',
   hierarchyHint:
-    'Minimum elapsed intervals must increase. Due work is reported when the session is active; higher levels combine complete reports.',
+    'Minimum elapsed intervals must increase. Due work is reported when the conversation is active; higher levels combine complete reports.',
   rollup: 'Report',
   addLevel: 'Add level',
   removeLevel: 'Delete level',
@@ -166,7 +166,7 @@ export const en = {
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
   leafTasks: 'tasks done',
-  toolCalls: 'tool calls',
+  toolCalls: 'tool activity',
   pauseTask: 'Request pause',
   resumeTask: 'Request continue',
   taskCompleted: 'Completed',
@@ -219,7 +219,7 @@ export const en = {
   controlAnswered: 'Replied, state unchanged',
   controlSuperseded: 'Replaced by a newer request',
   controlUnavailable: 'Task no longer in the plan',
-  discussionHistory: 'All discussions in this session',
+  discussionHistory: 'All discussions in this conversation',
   taskHistory: 'Change history',
   emptyTaskHistory: 'No changes recorded.',
   controlReplyRequest:

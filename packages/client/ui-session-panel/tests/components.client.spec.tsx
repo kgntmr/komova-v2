@@ -115,7 +115,7 @@ describe('SessionPanelToggle', () => {
   it('shows each source with ongoing work as its icon and count, in order, while the panel is hidden', () => {
     const { props } = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('subagents', 'Subagent', 3), work('jobs', 'Background jobs', 2)])
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel Subagent 3, Background jobs 2' })
+    const button = screen.getByRole('button', { name: 'Conversation panel Subagent 3, Background jobs 2' })
     expect(glyphs(button)).toEqual(['subagents', 'jobs'])
     expect(panelGlyph(button)).toBe(false)
     expect(shown(screen.getByText('3'))).toBe(true)
@@ -129,7 +129,7 @@ describe('SessionPanelToggle', () => {
   it('shows the title of a source whose work runs alone and collapses a source with nothing ongoing', () => {
     const { props } = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('subagents', 'Subagent', 3), work('jobs', 'Background jobs', 0)])
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel Subagent 3' })
+    const button = screen.getByRole('button', { name: 'Conversation panel Subagent 3' })
     expect(glyphs(button)).toEqual(['subagents'])
     expect(shown(screen.getByText('Subagent'))).toBe(true)
     expect(shown(screen.getByText('Background jobs'))).toBe(false)
@@ -150,7 +150,7 @@ describe('SessionPanelToggle', () => {
   it('shows a source that reports no number as its icon and title, or its icon beside another part', () => {
     const solo = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('shell', 'Terminal'), work('jobs', 'Background jobs', 0)])
     const view = render(<SessionPanelToggle {...solo.props} />)
-    const button = screen.getByRole('button', { name: 'Session panel Terminal' })
+    const button = screen.getByRole('button', { name: 'Conversation panel Terminal' })
     expect(glyphs(button)).toEqual(['shell'])
     // The accessible name carries the same text in an element of its own.
     const title = screen.getAllByText('Terminal').find(element => element.id === '')!
@@ -161,7 +161,7 @@ describe('SessionPanelToggle', () => {
     expect(glowing(button)).toBe(true)
     const pair = toggleProps(true, { pinned: false, overlay: null }, vi.fn(), [work('shell', 'Terminal'), work('jobs', 'Background jobs', 2)])
     view.rerender(<SessionPanelToggle {...pair.props} />)
-    expect(screen.getByRole('button', { name: 'Session panel Terminal, Background jobs 2' })).toBe(button)
+    expect(screen.getByRole('button', { name: 'Conversation panel Terminal, Background jobs 2' })).toBe(button)
     expect(glyphs(button)).toEqual(['shell', 'jobs'])
     expect(shown(title)).toBe(false)
     // When either source stops, its count box stays empty instead of flashing a 0 while the part collapses.
@@ -190,7 +190,7 @@ describe('SessionPanelToggle', () => {
   it('keeps its glyph under the glow while the panel shows the work itself', () => {
     const { props } = toggleProps(true, DOCKED, vi.fn(), [work('subagents', 'Subagent', 3)])
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel' })
+    const button = screen.getByRole('button', { name: 'Conversation panel' })
     expect(glyphs(button)).toEqual([])
     expect(panelGlyph(button)).toBe(true)
     expect(glowing(button)).toBe(true)
@@ -208,7 +208,7 @@ describe('SessionPanelToggle', () => {
   it('names the panel and reports the docked panel as expanded', () => {
     const { props } = toggleProps(true, DOCKED)
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel' })
+    const button = screen.getByRole('button', { name: 'Conversation panel' })
     // Nothing runs, so no glow circles the border.
     expect(panelGlyph(button)).toBe(true)
     expect(glowing(button)).toBe(false)
@@ -252,13 +252,13 @@ describe('SessionPanelToggle', () => {
     expect(button.hasAttribute('aria-controls')).toBe(false)
     fireEvent.keyDown(document.body, { key: 'Tab' })
     fireEvent.focus(button)
-    expect(screen.getByRole('tooltip', { hidden: true }).textContent).toBe('Switch to the Chat view to show the session panel')
+    expect(screen.getByRole('tooltip', { hidden: true }).textContent).toBe('Switch to the Chat view to show the conversation panel')
   })
 
   it('keeps only its glyph under the glow while unavailable and work runs', () => {
     const { props } = toggleProps(undefined, { pinned: false, overlay: null }, vi.fn(), [work('subagents', 'Subagent', 3)])
     render(<SessionPanelToggle {...props} />)
-    const button = screen.getByRole('button', { name: 'Session panel' })
+    const button = screen.getByRole('button', { name: 'Conversation panel' })
     expect(button.getAttribute('aria-disabled')).toBe('true')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     expect(panelGlyph(button)).toBe(true)
@@ -403,7 +403,7 @@ describe('SessionPanel', () => {
   it('docks with one titled region per section in roster order and each section body', () => {
     const { props, owners } = panelProps(true, DOCKED)
     render(<SessionPanel {...props} />)
-    const panel = screen.getByRole('complementary', { name: 'Session panel' })
+    const panel = screen.getByRole('complementary', { name: 'Conversation panel' })
     expect(panel.getAttribute('data-session-panel')).toBe('docked')
     expect(panel.id).toBe(`kmv-session-panel-${SID}`)
     const regions = screen.getAllByRole('region')
@@ -2383,7 +2383,7 @@ describe('ActivitySection', () => {
     const view = render(
       <ActivitySection
         activityId="apps"
-        sectionTitle="Computer use"
+        sectionTitle="Local Agent"
         items={[
           {
             id: 'a1',

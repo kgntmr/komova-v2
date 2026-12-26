@@ -9,10 +9,10 @@ import {
 import { revealNavigationDrawer, writeComposerDraft } from './support.ts'
 
 it.each([
-  { locale: 'en', panel: 'Automation tasks', create: 'New', menu: 'Choose a creation method', chat: 'Create in a session',
-    prompt: 'Please create an automation task based on the requirements.' },
-  { locale: 'en', panel: 'Automation tasks', create: 'New', menu: 'Choose a creation method', chat: 'Create in a session',
-    prompt: 'Please create an automation task based on the requirements.' },
+  { locale: 'en', panel: 'Scheduled tasks', create: 'New', menu: 'Choose a creation method', chat: 'Create in a conversation',
+    prompt: 'Please create a scheduled task based on the requirements.' },
+  { locale: 'en', panel: 'Scheduled tasks', create: 'New', menu: 'Choose a creation method', chat: 'Create in a conversation',
+    prompt: 'Please create a scheduled task based on the requirements.' },
 ])('prefills an unsent Schedule creation draft in $locale through both conversation entries', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -52,10 +52,10 @@ it.each([
 })
 
 it.each([
-  { locale: 'en', panel: 'Automation tasks', heading: 'Recommended', title: 'Daily brief',
-    prompt: 'Create an automation task named "Daily brief": every weekday at 9:00, review the last 24 hours of changes in the current workspace and list what needs my follow-up and what to do first today; when the workspace is a code repository, also cover new commits, pull requests awaiting my review, and failing CI.' },
-  { locale: 'en', panel: 'Automation tasks', heading: 'Recommended', title: 'Daily brief',
-    prompt: 'Create an automation task named "Daily brief": every weekday at 9:00, review the last 24 hours of changes in the current workspace and list what needs my follow-up and what to do first today; when the workspace is a code repository, also cover new commits, pull requests awaiting my review, and failing CI.' },
+  { locale: 'en', panel: 'Scheduled tasks', heading: 'Recommended', title: 'Daily brief',
+    prompt: 'Create a scheduled task named "Daily brief": every weekday at 9:00, review the last 24 hours of changes in the current workspace and list what needs my follow-up and what to do first today; when the workspace is a code repository, also cover new commits, pull requests awaiting my review, and failing CI.' },
+  { locale: 'en', panel: 'Scheduled tasks', heading: 'Recommended', title: 'Daily brief',
+    prompt: 'Create a scheduled task named "Daily brief": every weekday at 9:00, review the last 24 hours of changes in the current workspace and list what needs my follow-up and what to do first today; when the workspace is a code repository, also cover new commits, pull requests awaiting my review, and failing CI.' },
 ])('prefills a recommended task request from the empty task page in $locale', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -103,7 +103,7 @@ async function recommendationColumns(recommendations: Locator): Promise<number> 
 }
 
 it.each([
-  { locale: 'en', panel: 'Automation tasks', title: 'Daily brief' },
+  { locale: 'en', panel: 'Scheduled tasks', title: 'Daily brief' },
 ] as const)('shows every recommendation title and description in full on phone and desktop widths in $locale', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -164,7 +164,7 @@ it('opens stored timing fields immediately without selecting another repeat opti
     await page.addInitScript(() => { localStorage.setItem('kmv.locale', 'en') })
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+    await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')
     await manager.getByRole('button', { name: 'All', exact: true }).click()
     for (const { task, repeat, field } of tasks) {
@@ -203,7 +203,7 @@ it.each(['2026-03-07T16:00:00.000Z', '2026-03-08T16:00:00.000Z'])(
       }, now)
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+      await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
       const manager = page.getByTestId('task-manager-page')
       await manager.getByRole('button', { name: 'All', exact: true }).click()
       await manager.getByRole('button', { name: task.title, exact: true }).click()
@@ -223,7 +223,7 @@ it.each(['2026-03-07T16:00:00.000Z', '2026-03-08T16:00:00.000Z'])(
       expect(updated.rrule).toContain('BYDAY=MO,FR')
 
       await page.reload({ waitUntil: 'load' })
-      await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+      await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
       await manager.getByRole('button', { name: 'All', exact: true }).click()
       await manager.getByRole('button', { name: task.title, exact: true }).click()
       await detail.getByRole('button', { name: 'Repeat Weekly', exact: true }).waitFor()
@@ -249,7 +249,7 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
     await page.addInitScript(() => { localStorage.setItem('kmv.locale', 'en') })
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+    await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')
     const createStyles = await manager.getByRole('group', { name: 'Create', exact: true }).getByRole('button').evaluateAll(buttons => buttons.map((button) => {
       const style = getComputedStyle(button)
@@ -261,15 +261,15 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
       { height: '32px', topLeft: '0px', bottomLeft: '0px', topRight: '12px', bottomRight: '12px' },
     ])
     await manager.getByRole('button', { name: 'Paused', exact: true }).click()
-    await manager.getByRole('heading', { name: 'No paused automation tasks', exact: true }).waitFor()
+    await manager.getByRole('heading', { name: 'No paused scheduled tasks', exact: true }).waitFor()
     await manager.getByRole('button', { name: 'Choose a creation method', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Create manually', exact: true }).waitFor()
     await page.keyboard.press('Escape')
-    await manager.getByRole('button', { name: 'New automation task', exact: true }).click()
-    const dialog = manager.getByRole('complementary', { name: 'New automation task', exact: true })
+    await manager.getByRole('button', { name: 'New scheduled task', exact: true }).click()
+    const dialog = manager.getByRole('complementary', { name: 'New scheduled task', exact: true })
     // Creation's bar is a title row: the panel title centres on the page title, no rule runs under
     // the bar, and the form's first field starts level with the status filters below the heading.
-    const panelTitle = dialog.getByRole('heading', { name: 'New automation task', level: 2, exact: true })
+    const panelTitle = dialog.getByRole('heading', { name: 'New scheduled task', level: 2, exact: true })
     const [pageTitleBox, panelTitleBox, filtersBox, nameBox] = await Promise.all([
       manager.getByRole('heading', { level: 1 }).boundingBox(), panelTitle.boundingBox(),
       manager.getByRole('group', { name: 'Task status', exact: true }).boundingBox(), dialog.getByText('Name', { exact: true }).boundingBox(),
@@ -288,7 +288,7 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
     await page.getByRole('listbox', { name: 'Minute', exact: true }).getByRole('option', { name: '00', exact: true }).click()
     await page.getByRole('listbox', { name: 'Second', exact: true }).getByRole('option', { name: '00', exact: true }).click()
     await page.keyboard.press('Escape')
-    await dialog.getByRole('button', { name: /^Session / }).click()
+    await dialog.getByRole('button', { name: /^Conversation / }).click()
     await page.getByRole('menuitem', { name: 'Create and reuse Create it on the first run and keep using it', exact: true }).waitFor()
     expect(await page.getByRole('menuitem').count()).toBe(2)
     const workspace = dialog.getByRole('button', { name: /^Workspace / })
@@ -373,8 +373,8 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
     await dialog.getByRole('button', { name: /^Repeat / }).click()
     await page.getByRole('menuitem', { name: 'Every N minutes', exact: true }).click()
     await dialog.getByRole('spinbutton', { name: 'Interval', exact: true }).fill('5')
-    await dialog.getByRole('button', { name: /^Session / }).click()
-    await page.getByRole('menuitem', { name: 'New for every run Create a separate session for each run', exact: true }).click()
+    await dialog.getByRole('button', { name: /^Conversation / }).click()
+    await page.getByRole('menuitem', { name: 'New for every run Create a separate conversation for each run', exact: true }).click()
     await dialog.getByText('Minimum run interval: 1 minute', { exact: true }).waitFor()
     const beforeCreate = Date.now()
     await dialog.getByRole('button', { name: 'Create', exact: true }).click()
@@ -388,7 +388,7 @@ it('creates from a paused empty state, selects the task, and saves an inline edi
     await detail.getByRole('button', { name: 'Pause', exact: true }).click()
     await detail.getByRole('button', { name: 'Resume', exact: true }).waitFor()
     expect(await detail.getByText('Pending creation', { exact: true }).count()).toBe(0)
-    expect(await detail.getByText('Latest run session', { exact: true }).count()).toBe(0)
+    expect(await detail.getByText('Latest run conversation', { exact: true }).count()).toBe(0)
     expect(await detail.getByText('Minimum run interval', { exact: false }).count()).toBe(1)
     expect(tripwire.pageErrors).toEqual([])
     expect(scaffold.ctx.agents.get(task.target.sessionId)).toBeUndefined()
@@ -406,11 +406,11 @@ it('creates and edits Custom Cron through the built UI while retaining its expli
     await page.addInitScript(() => { localStorage.setItem('kmv.locale', 'en') })
     const tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+    await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')
     await manager.getByRole('button', { name: 'Choose a creation method', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Create manually', exact: true }).click()
-    const dialog = manager.getByRole('complementary', { name: 'New automation task', exact: true })
+    const dialog = manager.getByRole('complementary', { name: 'New scheduled task', exact: true })
     await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Cron deployment check')
     await dialog.getByRole('textbox', { name: 'Instruction', exact: true }).fill('Check the deployment status.')
     await dialog.getByRole('button', { name: /^Repeat / }).click()

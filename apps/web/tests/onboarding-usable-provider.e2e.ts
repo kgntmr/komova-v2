@@ -58,7 +58,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     const setupKey = settings.getByRole('textbox', { name: 'API key', exact: true })
     await setupKey.waitFor({ timeout: 10_000 })
 
-    const add = settings.getByRole('button', { name: 'Add model provider' })
+    const add = settings.getByRole('button', { name: 'Add AI provider' })
     await expect.poll(async () => add.isEnabled(), { timeout: 10_000 }).toBe(true)
     await add.click()
     const pick = settings.getByLabel('Provider', { exact: true })

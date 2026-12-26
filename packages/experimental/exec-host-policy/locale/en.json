@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Tool execution hosts",
-    "description": "Limit a Session's tool calls to the execution hosts added for it, and let the model switch among them."
+    "description": "Limit a conversation's tool actions to the execution hosts added for it, and let the model switch among them."
   }
 }

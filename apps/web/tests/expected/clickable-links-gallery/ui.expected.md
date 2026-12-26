@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Clickable links gallery
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Clickable links gallery
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Assemble the link gallery: write the report and styles, inspect the sources, and summarize. {{clock}}"
 - button "Copy"
@@ -41,7 +41,7 @@
 - button "Copy"
 - text: "src/tokens.css - --inline-code: #EBEEF2; + --inline-code: #F5F5F5;"
 - button "Inspect"
-- button "Tool call str_replace_editor · create" [expanded]
+- button "Tool activity str_replace_editor · create" [expanded]
 - text: "IN { \"command\": \"create\", \"path\": \"docs/press.md\", \"file_text\": \"# Press kit\\n\" } OUT Created docs/press.md"
 - button "Inspect"
 - text: Failed
@@ -102,7 +102,7 @@
   - /url: https://docs.example.test/tokens
 - text: HTTP 200
 - button "Inspect"
-- button "Tool call design_tokens_sync · design-platform.css" [expanded]
+- button "Tool activity design_tokens_sync · design-platform.css" [expanded]
 - text: "IN { \"source\": \"design-platform.css\", \"dryRun\": false } OUT {\"synced\":true,\"tokens\":12}"
 - button "Inspect"
 - heading "Link gallery" [level=2]
@@ -168,7 +168,7 @@
 - button "Branch into a new conversation"
 - text: {{clock}}
 - button "Back to bottom"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

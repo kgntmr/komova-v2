@@ -46,12 +46,12 @@ it('preserves built-in order, groups, icons, command identities, and captured ac
   const views = menu.source.getSnapshot()
   expect(views.map(({ id, label, icon, commandId, separatorBefore, afterContent }) =>
     [id, label, icon !== undefined, commandId, separatorBefore, afterContent])).toEqual([
-    ['session.pin/pin', 'Pin session', true, undefined, undefined, undefined],
+    ['session.pin/pin', 'Pin conversation', true, undefined, undefined, undefined],
     ['session.rename/rename', 'Rename', true, 'session.rename', undefined, undefined],
     ['session.read-state/mark', 'Mark as unread', true, 'session.toggleRead', undefined, undefined],
-    ['session.fork/fork', 'Fork session', true, 'session.fork', undefined, undefined],
-    ['session.id/copy', 'Copy Session ID', true, undefined, true, undefined],
-    ['session.archive/archive', 'Archive session', true, 'session.archive', true, true],
+    ['session.fork/fork', 'Fork conversation', true, 'session.fork', undefined, undefined],
+    ['session.id/copy', 'Copy conversation ID', true, undefined, true, undefined],
+    ['session.archive/archive', 'Archive conversation', true, 'session.archive', true, true],
   ])
   menu.dispose()
   for (const id of views.map(item => item.id)) b.open().select(id)
@@ -63,14 +63,14 @@ it('preserves built-in order, groups, icons, command identities, and captured ac
   expect(b.actions.archiveSession).toHaveBeenCalledWith('background')
   const unpin = b.open()
   b.list.set({ ...b.list.getSnapshot(), pinnedSessionIds: [b.target.value.sessionId] })
-  expect(unpin.source.getSnapshot()[0]).toMatchObject({ label: 'Unpin session' })
+  expect(unpin.source.getSnapshot()[0]).toMatchObject({ label: 'Unpin conversation' })
   unpin.select('session.pin/pin')
   expect(b.actions.unpinSession).toHaveBeenCalledWith('background')
   const restore = b.open()
   b.list.set({ ...b.list.getSnapshot(), archivedSessionIds: [b.target.value.sessionId] })
   expect(restore.source.getSnapshot().some(item => item.id === 'session.pin/pin')).toBe(false)
   const archive = restore.source.getSnapshot().at(-1)!
-  expect(archive).toMatchObject({ label: 'Unarchive session' })
+  expect(archive).toMatchObject({ label: 'Unarchive conversation' })
   expect(archive.commandId).toBeUndefined()
   restore.select(archive.id)
   expect(b.actions.unarchiveSession).toHaveBeenCalledWith('background')
@@ -89,7 +89,7 @@ it('reacts to permission and locale updates, prevents withdrawn actions, and dis
   menu.select('session.rename/rename')
   expect(b.actions.requestSessionRename).not.toHaveBeenCalled()
   b.locale.setLocale('en')
-  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy Session ID')
+  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy conversation ID')
   b.access('session/rename').set(true)
   expect(menu.source.getSnapshot()[0]?.label).toBe('Rename')
   await b.fiber.dispose()
@@ -141,9 +141,9 @@ it('offers Copy Session ID in the Session Header menu for the captured Session',
   const open = () => b.registry.resolve({ kind: 'sessionHeader', value: { sessionId: brandString<SessionId>('header') } })
   const menu = open()
   expect(menu.source.getSnapshot().map(({ id, label, separatorBefore }) => [id, label, separatorBefore]))
-    .toEqual([['session.id/copy', 'Copy Session ID', false]])
+    .toEqual([['session.id/copy', 'Copy conversation ID', false]])
   b.locale.setLocale('en')
-  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy Session ID')
+  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy conversation ID')
   menu.select('session.id/copy')
   expect(b.actions.copySessionId).toHaveBeenCalledExactlyOnceWith('header')
   const later = open()

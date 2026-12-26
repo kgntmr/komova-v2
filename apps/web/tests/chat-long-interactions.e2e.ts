@@ -82,9 +82,9 @@ async function openSeed(page: Page): Promise<void> {
   // the Ungrouped bucket once cold summaries load.
   await page.getByText('Ungrouped', { exact: true }).waitFor({ timeout: 30_000 })
   // Search collapsed into a header action; expand it before filling.
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  const search = page.getByRole('textbox', { name: 'Search session names', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search conversation names', exact: true })
   await search.fill(FIXTURE.markers.user(1))
   const results = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
   await results.first().waitFor({ timeout: 60_000 })
@@ -324,7 +324,7 @@ describe('web e2e: long Chat interaction contract', () => {
     expect(child.session.snapshotEvents().some(event => carries(event, FIXTURE.markers.user(FIXTURE.turns)))).toBe(false)
 
     // The current crumb renders as plain text, not a button.
-    const currentCrumb = page.getByRole('navigation', { name: 'Session hierarchy' })
+    const currentCrumb = page.getByRole('navigation', { name: 'Conversation hierarchy' })
       .getByText(`${FIXTURE.title} (1)`, { exact: true })
     await expect.poll(() => currentCrumb.count(), { timeout: 15_000 }).toBe(1)
     await page.getByText(branchAssistantMarker, { exact: false }).last().waitFor({ timeout: 15_000 })

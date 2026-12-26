@@ -110,7 +110,7 @@ describe('Workspace and Session hover handoff', () => {
         sessionCount: 0, expanded: true, containsCurrent: false, sessions: [],
       })
       const session: SessionNode = {
-        id: sid('session'), title: 'Session', blank: false, running: false,
+        id: sid('session'), title: 'Conversation', blank: false, running: false,
         runningSubagentCount: 0, completed: false, failed: false, updatedAt: 0, pinned: false, archived: false,
       }
       render(<HoverCardGroup>
@@ -120,7 +120,7 @@ describe('Workspace and Session hover handoff', () => {
       </HoverCardGroup>)
       const a = { anchor: screen.getByText('Workspace A'), copy: '/projects/Workspace A' }
       const b = { anchor: screen.getByText('Workspace B'), copy: '/projects/Workspace B' }
-      const s = { anchor: screen.getByText('Session'), copy: 'Session' }
+      const s = { anchor: screen.getByText('Conversation'), copy: 'Conversation' }
       // jsdom lacks PointerEvent; MouseEvent carries physical relatedTarget across row wrappers.
       const move = (from: Element, to: Element): void => {
         fireEvent(from, new MouseEvent('pointerout', { bubbles: true, relatedTarget: to }))
@@ -356,9 +356,9 @@ describe('workspace browser rows', () => {
         keys: ['Ctrl', 'N'], aria: 'Control+N', modified: true, conflicts: [], issue: null }} />)
 
     expect(screen.getByRole('treeitem').getAttribute('aria-expanded')).toBe('true')
-    expect(screen.getByRole('button', { name: 'New session in Project' }).getAttribute('aria-keyshortcuts')).toBe('Control+N')
-    expect(screen.getByRole('button', { name: 'New session in Project' }).querySelector('svg')?.getAttribute('width')).toBe('14')
-    fireEvent.click(screen.getByRole('button', { name: 'New session in Project' }))
+    expect(screen.getByRole('button', { name: 'New chat in Project' }).getAttribute('aria-keyshortcuts')).toBe('Control+N')
+    expect(screen.getByRole('button', { name: 'New chat in Project' }).querySelector('svg')?.getAttribute('width')).toBe('14')
+    fireEvent.click(screen.getByRole('button', { name: 'New chat in Project' }))
     expect(onCreate).toHaveBeenCalledOnce()
     expect(onToggle).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Project'))
@@ -367,7 +367,7 @@ describe('workspace browser rows', () => {
 
   it('renders and opens a selected running Session row', () => {
     const node: SessionNode = {
-      id: sid('session'), title: 'Session', blank: false, running: true,
+      id: sid('session'), title: 'Conversation', blank: false, running: true,
       runningSubagentCount: 0, completed: false, failed: false, updatedAt: 0, pinned: false, archived: false,
     }
     const onOpen = vi.fn()
@@ -385,7 +385,7 @@ describe('workspace browser rows', () => {
 
   it('keeps a row.action entry click in the strip, so a plain button does not open the row', () => {
     const node: SessionNode = {
-      id: sid('session'), title: 'Session', blank: false, running: false,
+      id: sid('session'), title: 'Conversation', blank: false, running: false,
       runningSubagentCount: 0, completed: false, failed: false, updatedAt: 0, pinned: false, archived: false,
     }
     const onOpen = vi.fn()
@@ -553,12 +553,12 @@ describe('workspace browser rows', () => {
       render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
       expect(row.querySelector('[data-state="ongoing"]')).not.toBeNull()
-      expect(screen.getByText('2 subagents running')).toBeTruthy()
+      expect(screen.getByText('2 agents running')).toBeTruthy()
       expect(screen.queryByText('Running')).toBeNull()
 
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
-      expect(screen.getAllByText('2 subagents running')).toHaveLength(2)
+      expect(screen.getAllByText('2 agents running')).toHaveLength(2)
     } finally {
       vi.useRealTimers()
     }
@@ -575,12 +575,12 @@ describe('workspace browser rows', () => {
       const row = screen.getByRole('treeitem')
       expect(row.querySelectorAll('[data-state="ongoing"]')).toHaveLength(1)
       expect(screen.getByText('Running')).toBeTruthy()
-      expect(screen.getByText('1 subagent running')).toBeTruthy()
+      expect(screen.getByText('1 agent running')).toBeTruthy()
 
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
       expect(screen.getAllByText('Running')).toHaveLength(2)
-      expect(screen.getAllByText('1 subagent running')).toHaveLength(2)
+      expect(screen.getAllByText('1 agent running')).toHaveLength(2)
     } finally {
       vi.useRealTimers()
     }
@@ -596,7 +596,7 @@ describe('workspace browser rows', () => {
     expect(row.querySelector('[data-state="warning"]')).not.toBeNull()
     expect(row.querySelector('[data-state="ongoing"]')).toBeNull()
     expect(screen.getByText('Waiting for answer')).toBeTruthy()
-    expect(screen.getByText('1 subagent running')).toBeTruthy()
+    expect(screen.getByText('1 agent running')).toBeTruthy()
   })
 
   it('shows the green unread dot on an unread search result row', () => {
@@ -651,7 +651,7 @@ describe('workspace browser rows', () => {
     const view = render(<ProjectRowItem {...props} useWorkspaceAccess={useWorkspaceAccess} />)
     expect(useWorkspaceAccess).toHaveBeenCalledWith(wid('project'), 'session/create')
     // Mutations stay gated while the menu remains available for file-manager and plugin actions.
-    expect(screen.queryByRole('button', { name: 'New session in Project' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New chat in Project' })).toBeNull()
     expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('false')
     expect(screen.getByRole('button', { name: 'Workspace actions for Project' })).toBeTruthy()
     allowed.clear()
@@ -664,7 +664,7 @@ describe('workspace browser rows', () => {
     }
     view.rerender(<ProjectRowItem {...props} useWorkspaceAccess={useWorkspaceAccess} />)
     expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: 'New session in Project' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New chat in Project' }))
     expect(props.onCreate).toHaveBeenCalledExactlyOnceWith(props.group.workspaceId)
   })
 
@@ -748,7 +748,7 @@ describe('workspace browser rows', () => {
       }
       render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
-      const create = screen.getByRole('button', { name: 'New session in Project' })
+      const create = screen.getByRole('button', { name: 'New chat in Project' })
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
       expect(screen.getByText('/projects/project')).toBeTruthy()
@@ -760,7 +760,7 @@ describe('workspace browser rows', () => {
         fireEvent.keyDown(document, { key: 'Tab' })
         fireEvent.focus(create)
       }
-      expect(screen.getByRole('tooltip').textContent).toBe('New session')
+      expect(screen.getByRole('tooltip').textContent).toBe('New chat')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       if (trigger === 'hover') fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -781,11 +781,11 @@ describe('workspace browser rows', () => {
       }
       render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
-      const create = screen.getByRole('button', { name: 'New session in Project' })
+      const create = screen.getByRole('button', { name: 'New chat in Project' })
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       fireEvent.pointerEnter(create)
       act(() => { vi.advanceTimersByTime(1000) })
-      expect(screen.getByRole('tooltip').textContent).toBe('New session')
+      expect(screen.getByRole('tooltip').textContent).toBe('New chat')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -880,7 +880,7 @@ describe('workspace browser rows', () => {
       const wrapper = screen.getByRole('treeitem').parentElement as HTMLElement
       fireEvent.pointerEnter(wrapper)
       act(() => { vi.advanceTimersByTime(800) })
-      expect(screen.getAllByText('New Session').length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText('New Chat').length).toBeGreaterThanOrEqual(2)
       expect(screen.getByText('Idle')).toBeTruthy()
       expect(screen.queryByText('now')).toBeNull()
       expect(screen.getByText('Idle').closest('[role="button"]')).toBeNull()
@@ -917,7 +917,7 @@ describe('workspace browser rows', () => {
 
     it('shows the directory on a blank New Session card', () => {
       hoverCard({ ...located, blank: true })
-      expect(screen.getAllByText('New Session')).toHaveLength(2)
+      expect(screen.getAllByText('New Chat')).toHaveLength(2)
       expect(screen.getByText('~/project')).toBeTruthy()
     })
   })
@@ -935,7 +935,7 @@ describe('workspace browser rows', () => {
     fireEvent.contextMenu(screen.getByRole('treeitem'), { clientX: 31, clientY: 47 })
     expect(openMenu).toHaveBeenLastCalledWith(target, { x: 31, y: 47 }, expect.any(String))
     expect(renderFactorySlot).toHaveBeenLastCalledWith('contextMenu.button', {
-      target, label: 'Session actions for One', size: 'row', opener: openMenu.mock.lastCall?.[2] as string,
+      target, label: 'Conversation actions for One', size: 'row', opener: openMenu.mock.lastCall?.[2] as string,
     })
     expect(onOpen).not.toHaveBeenCalled()
     cleanup()
@@ -961,7 +961,7 @@ describe('workspace browser rows', () => {
       runningSubagentCount: 0, completed: false, failed: false, updatedAt: 0, pinned: false, archived: false,
     }
     render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={onOpen} renderSlot={renderSlot} t={t} />)
-    const trigger = screen.getByRole('button', { name: 'Session actions for One' })
+    const trigger = screen.getByRole('button', { name: 'Conversation actions for One' })
     const quick = screen.getByRole('button', { name: 'Quick action' })
     const actionsArea = trigger.closest('[class*="rowActions"]')
     expect(actionsArea).not.toBeNull()
@@ -982,7 +982,7 @@ describe('workspace browser rows', () => {
       render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
       const title = screen.getByText('More hover')
-      const more = screen.getByRole('button', { name: 'Session actions for More hover' })
+      const more = screen.getByRole('button', { name: 'Conversation actions for More hover' })
       fireEvent.pointerEnter(row)
       act(() => { vi.advanceTimersByTime(dwell) })
       fireEvent(title, new MouseEvent('pointerout', { bubbles: true, relatedTarget: more }))
@@ -1288,7 +1288,7 @@ describe('workspace browser rows', () => {
     // the pin marker stays off an archived row.
     expect(screen.queryByRole('img', { name: 'Archived' })).toBeNull()
     expect(screen.queryByRole('img', { name: 'Pinned' })).toBeNull()
-    expect(row.getAttribute('aria-description')).toBe('Archived sessions cannot be opened. Unarchive it to view.')
+    expect(row.getAttribute('aria-description')).toBe('Archived conversations cannot be opened. Unarchive it to view.')
   })
 
   it('double-clicking the title asks for the rename dialog with the current title, but not on a blank row', () => {
@@ -1307,7 +1307,7 @@ describe('workspace browser rows', () => {
     // A blank placeholder has no content to rename: double-click is inert.
     view.rerender(<SessionNodeItem node={{ ...node, blank: true }} currentId={undefined} now={0}
       onOpen={onOpen} onRenameRequest={onRenameRequest} t={t} />)
-    realDoubleClick(screen.getByText('New Session'))
+    realDoubleClick(screen.getByText('New Chat'))
     expect(onRenameRequest).toHaveBeenCalledOnce()
   })
 
@@ -1403,7 +1403,7 @@ describe('session row decoration seats', () => {
     fireEvent.keyDown(row, { key: 'Enter' })
     fireEvent.keyDown(row, { key: ' ' })
     expect(onOpen.mock.calls).toEqual([[idle.id], [idle.id]])
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Session actions for Idle Session' }), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Conversation actions for Idle Session' }), { key: 'Enter' })
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
 

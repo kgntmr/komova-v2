@@ -74,8 +74,8 @@ describe('tool preparation', () => {
   })
 
   it.each([
-    ['subagent', 'Create subagent'],
-    ['subagent_fork', 'Fork subagent'],
+    ['subagent', 'Create agent'],
+    ['subagent_fork', 'Fork agent'],
   ])('%s keeps its streamed description through dispatch and creation', (name, title) => {
     const args = new PartialArguments()
     const props = preparation(name, args)
@@ -191,9 +191,9 @@ describe('tool preparation', () => {
   })
 
   it.each([
-    ['custom_tool', GenericToolCard, 'Tool call', 'custom_tool · Inspect this file'],
-    ['subagent', DetailsRow, 'Create subagent', 'Inspect this file'],
-    ['subagent_fork', DetailsRow, 'Fork subagent', 'Inspect this file'],
+    ['custom_tool', GenericToolCard, 'Tool activity', 'custom_tool · Inspect this file'],
+    ['subagent', DetailsRow, 'Create agent', 'Inspect this file'],
+    ['subagent_fork', DetailsRow, 'Fork agent', 'Inspect this file'],
   ] as const)('%s retains its title and tool-name rule when arguments arrive', (name, Component, title, summary) => {
     const props = preparation(name)
     const view = render(<Component {...props} />)

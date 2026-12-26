@@ -1,5 +1,5 @@
 - menu:
   - menuitem "Right sidebar View alongside this conversation"
-  - menuitem "Session tab Open beside Chat and Trajectory"
+  - menuitem "Conversation tab Open beside Chat and Activity"
   - menuitem "Global page Open from the left sidebar"
   - menuitem "Write your own Describe where you want it"

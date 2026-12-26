@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Use the read tool twice
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Use the read tool twice
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Use the read tool twice in one assistant message: read a.txt and b.txt. Then reply with the single word DONE and stop. {{clock}}"
 - button "Copy"
@@ -13,13 +13,13 @@
 - button "Stopped" [disabled] [expanded]
 - button "Read files"
 - paragraph: DONE
-- status: Task stoppedThe Komova process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when Komova restarted. Unfinished tool calls have unknown outcomes.
+- status: Task stoppedThe Komova process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when Komova restarted. Unfinished tool actions have unknown outcomes.
 - button "Copy"
 - button "Good response"
 - button "Bad response"
 - button "Branch into a new conversation" [disabled]
 - text: Available only on the last message of a completed turn {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

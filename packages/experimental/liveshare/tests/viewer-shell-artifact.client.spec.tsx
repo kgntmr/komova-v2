@@ -82,12 +82,12 @@ describe('Assembled liveshare viewer page', () => {
     }, { timeout: 15_000 })
     // Read-only navigation stays: the sidebar's own Session tree is on screen and lists the shared
     // Session, so a viewer browses the share exactly like an owner browses their sessions.
-    const tree = await screen.findByRole('tree', { name: 'Sessions' })
+    const tree = await screen.findByRole('tree', { name: 'Conversations' })
     expect(tree.querySelectorAll('[role="treeitem"]').length).toBeGreaterThan(0)
     // What it must not carry is any action this page cannot perform: no Session or Workspace
     // management entries, and no New Session affordance (the endpoints its access snapshot excludes).
-    expect(screen.queryByRole('button', { name: /^New session in / })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'New session' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^New chat in / })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New chat' })).toBeNull()
     const workspace = inputFixture.context().get('workspaces')?.list.getSnapshot().items[0]
     if (workspace === undefined) throw new Error('shared Workspace is not listed')
     const menus = inputFixture.context().get('contextMenus')
@@ -99,14 +99,14 @@ describe('Assembled liveshare viewer page', () => {
     expect(workspaceMenu.source.getSnapshot()).toEqual([])
     workspaceMenu.dispose()
     // A Session row keeps its menu for Copy Session ID, and every write verb in it hides itself.
-    const rowMenu = screen.getAllByRole('button', { name: /^Session actions for / })[0]
+    const rowMenu = screen.getAllByRole('button', { name: /^Conversation actions for / })[0]
     if (rowMenu === undefined) throw new Error('no Session row menu')
     await act(async () => { fireEvent.click(rowMenu) })
-    expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['Copy Session ID'])
+    expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['Copy conversation ID'])
     await act(async () => { fireEvent.keyDown(document, { key: 'Escape' }) })
     await waitFor(() => { expect(screen.queryByRole('menu')).toBeNull() })
-    expect(document.body.textContent).not.toContain('Fork session')
-    expect(document.body.textContent).not.toContain('Archive session')
+    expect(document.body.textContent).not.toContain('Fork conversation')
+    expect(document.body.textContent).not.toContain('Archive conversation')
     // Global settings belong to the owner's Komova, so the viewer page boots no settings surface at
     // all: the row that opens it comes from a module this roster never carries, and its label —
     // `settings.trigger` in ui-settings-general — is what a booted one would be named.
@@ -140,7 +140,7 @@ describe('Assembled liveshare viewer page', () => {
     // The assembled conversation renders the fixture history through the real presentation plugins:
     // a user turn, an assistant turn whose Markdown became a highlighted code block, and a tool card.
     expect(document.body.textContent).toContain('问题 51：fixture 历史消息')
-    expect(document.body.textContent).toContain('Tool call')
+    expect(document.body.textContent).toContain('Tool activity')
     const codeBlock = document.querySelector('pre.shiki')
     expect(codeBlock).not.toBeNull()
     expect(codeBlock?.querySelector('code')).not.toBeNull()

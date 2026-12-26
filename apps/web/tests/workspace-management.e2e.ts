@@ -293,11 +293,11 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     // is the nearest groupSection ancestor, not the immediate parent.
     const groupSection = groupRow.locator('xpath=ancestor::*[contains(@class, "groupSection")][1]')
     if (await groupRow.getAttribute('aria-expanded') !== 'true') await groupRow.click()
-    const blankRow = groupSection.getByRole('treeitem', { name: 'New Session', exact: true })
+    const blankRow = groupSection.getByRole('treeitem', { name: 'New Chat', exact: true })
     await expect.poll(() => blankRow.getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')
     // The seed is this account's only non-blank Session; its title changes on resume.
     const seededRow = groupSection.locator('[role="treeitem"][aria-selected]')
-      .filter({ hasNot: page.getByText('New Session', { exact: true }) })
+      .filter({ hasNot: page.getByText('New Chat', { exact: true }) })
     await expect.poll(() => releaseAttachment, { timeout: 10_000 }).toBeDefined()
     expect(await seededRow.count()).toBe(0)
     const deliverAttachment = releaseAttachment!
@@ -312,8 +312,8 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await dialog.waitFor({ timeout: 10_000 })
     const copy = await dialog.textContent()
     expect(copy).toContain('workspace list')
-    expect(copy).toContain('folder and session logs will be kept')
-    expect(copy).toContain('sessions will appear under Ungrouped')
+    expect(copy).toContain('folder and conversation logs will be kept')
+    expect(copy).toContain('conversations will appear under Ungrouped')
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect.poll(() => dialog.count(), { timeout: 10_000 }).toBe(0)
 
@@ -446,7 +446,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await page.getByRole('menuitem', { name: 'In one list' }).click()
     // Flat mode: the section label flips and the seeded session is a
     // top-level row with no group headers above it.
-    await expect.poll(() => page.getByText('Sessions', { exact: true }).count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
+    await expect.poll(() => page.getByText('Conversations', { exact: true }).count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
     await expect.poll(() => page.getByText('Ungrouped', { exact: true }).count(), { timeout: 5_000 }).toBe(0)
     await expect.poll(() => page.locator('[role="treeitem"]').count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
     expect(await page.evaluate(() => localStorage.getItem('kmv.workspace.view.v5'))).toContain('flat')
@@ -548,7 +548,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     }, { timeout: 5_000 }).toBe('true')
     // CSS includes the actions button while it is hidden until row hover.
     const rows = ungroupedSection.locator('[role="treeitem"]')
-      .filter({ has: target.locator('button[aria-label^="Session actions for "]') })
+      .filter({ has: target.locator('button[aria-label^="Conversation actions for "]') })
     await expect.poll(() => rows.count(), { timeout: 10_000 }).toBe(1)
     return rows.first()
   }
@@ -638,13 +638,13 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       await hoverPage.clock.runFor(800)
       await card.waitFor()
       await observe('details')
-      await row.getByRole('button', { name: /^Session actions for / }).hover()
+      await row.getByRole('button', { name: /^Conversation actions for / }).hover()
       await hoverPage.clock.runFor(1000)
       expect(await tooltip.count()).toBe(0)
       expect(await card.count()).toBe(1)
       await observe('more-hover')
 
-      await row.getByRole('button', { name: 'Archive session', exact: true }).hover()
+      await row.getByRole('button', { name: 'Archive conversation', exact: true }).hover()
       await hoverPage.clock.runFor(499)
       expect(await card.count()).toBe(1)
       expect(await tooltip.count()).toBe(0)
@@ -655,7 +655,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       expect(await tooltip.evaluate(el => Number(getComputedStyle(el).zIndex)))
         .toBeGreaterThan(await card.evaluate(el => Number(getComputedStyle(el).zIndex)))
       await observe('archive')
-      await row.getByRole('button', { name: 'Pin session', exact: true }).hover()
+      await row.getByRole('button', { name: 'Pin conversation', exact: true }).hover()
       await hoverPage.clock.runFor(500)
       await tooltip.filter({ hasText: 'Pin' }).waitFor()
       expect(await card.count()).toBe(1)
@@ -668,7 +668,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       expect(await card.count()).toBe(1)
       await observe('back-to-title')
 
-      const menu = row.getByRole('button', { name: /^Session actions for / })
+      const menu = row.getByRole('button', { name: /^Conversation actions for / })
       await menu.click()
       await hoverPage.clock.runFor(1000)
       await hoverPage.getByRole('menu').waitFor()
@@ -861,7 +861,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     onTestFailed(() => saveFailureShot(page, 'web-e2e-ws-row-menu'))
     const sessionRow = await seededSessionRow()
     // The trigger is display:none until its row hovers.
-    const trigger = sessionRow.locator('button[aria-label^="Session actions for "]')
+    const trigger = sessionRow.locator('button[aria-label^="Conversation actions for "]')
     const triggerName = await trigger.getAttribute('aria-label')
     if (triggerName === null) throw new Error('seeded Session row has no actions label')
     await clickHoverAction(sessionRow, triggerName)
@@ -908,8 +908,8 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await expect.poll(() => ungroupedSection.locator('[role="treeitem"]').count(), { timeout: 10_000 }).toBe(2)
     // Row menu: hover reveals the actions button; Archive session commits
     // without a confirmation dialog (non-destructive: log + accounting stay).
-    await clickHoverAction(sessionRow, `Session actions for ${title}`)
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
+    await clickHoverAction(sessionRow, `Conversation actions for ${title}`)
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
     // The row disappears on the archive-set echo; with no other visible
     // stray, the whole Ungrouped bucket withdraws.
     await expect.poll(() => sessionRow.count(), { timeout: 10_000 }).toBe(0)
@@ -977,7 +977,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     expect(parentWorkspace.sessionIds).toHaveLength(1)
     const parent = page.getByRole('treeitem').filter({ has: page.getByText('folder-group', { exact: true }) })
     const section = parent.locator('xpath=ancestor::*[contains(@class, "groupSection")][1]')
-    await page.getByRole('tree', { name: 'Sessions', exact: true }).getByText('project-one', { exact: true }).waitFor()
+    await page.getByRole('tree', { name: 'Conversations', exact: true }).getByText('project-one', { exact: true }).waitFor()
     expect(await section.getByText('project-one', { exact: true }).count()).toBe(0)
     await page.getByRole('button', { name: 'View options', exact: true }).click()
     const optionsExpected = fileURLToPath(new URL('./expected/workspace-management/grouping-options.expected.md', import.meta.url))
@@ -1035,14 +1035,14 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await section.getByText('project-two', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'View options', exact: true }).click()
     await page.getByRole('menuitem', { name: 'WorkSpace', exact: true }).click()
-    await page.getByRole('tree', { name: 'Sessions', exact: true }).getByText('project-two', { exact: true }).waitFor()
+    await page.getByRole('tree', { name: 'Conversations', exact: true }).getByText('project-two', { exact: true }).waitFor()
     expect(await section.getByText('project-two', { exact: true }).count()).toBe(0)
     await page.getByRole('button', { name: 'View options', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Workspace Tree', exact: true }).click()
     await section.getByText('project-two', { exact: true }).waitFor()
     const previousParentSessionIds = [...parentWorkspace.sessionIds]
     const newParentSession = page.waitForResponse('**/api/session/create')
-    await clickHoverAction(parent, 'New session in folder-group')
+    await clickHoverAction(parent, 'New chat in folder-group')
     const createdResponse = await newParentSession
     const createdBody = await createdResponse.json() as { result: { ok: boolean; value: { sessionId: string } } }
     expect(createdBody.result.ok).toBe(true)
@@ -1098,24 +1098,24 @@ describe('web e2e: New Session after an outdated blank cache', () => {
       const selected = page.locator('[role="treeitem"][aria-selected="true"]')
       // Startup asks for a new conversation with the stale blank as its reuse
       // candidate; the Host declines the started Session and creates a blank one.
-      await expect.poll(() => selected.innerText()).toBe('New Session')
+      await expect.poll(() => selected.innerText()).toBe('New Chat')
       await expect.poll(() => workspace.sessionIds.length).toBe(2)
       const startupBlank = workspace.sessionIds.find(member => member !== id)
       expect(startupBlank).toBeDefined()
       // The declined Session's projections are reloaded, so its stale blank row reappears.
       await page.getByRole('treeitem', { name: /^Use the read tool twice/ }).click()
       await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
-      await expect.poll(() => selected.innerText()).not.toBe('New Session')
+      await expect.poll(() => selected.innerText()).not.toBe('New Chat')
       const previous = (await selected.innerText()).split('\n')[0]!
       const before = await captureStableAria(page, '[role="tree"]', scaffold.workspaceCwd)
 
       const creation = page.waitForResponse('**/api/session/create')
-      await page.getByRole('button', { name: 'New session', exact: true }).last().click()
+      await page.getByRole('button', { name: 'New chat', exact: true }).last().click()
       const created = await creation
       // New Session names the blank startup created, not the recorded conversation, and the Host reuses it.
       expect(created.request().postDataJSON()).toHaveProperty('payload.args.request.sessionId', startupBlank)
       expect(await created.json()).toMatchObject({ result: { ok: true, value: { sessionId: startupBlank } } })
-      await expect.poll(() => selected.innerText()).toBe('New Session')
+      await expect.poll(() => selected.innerText()).toBe('New Chat')
       await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
       expect(workspace.sessionIds).toHaveLength(2)
       expect(workspace.sessionIds).toContain(id)

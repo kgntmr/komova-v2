@@ -1,1 +1,1 @@
-- alert: "New session failed: agent-preset/invalid: ghost (@komova/kmv-no-such-plugin): never started"
+- alert: "New chat failed: agent-preset/invalid: ghost (@komova/kmv-no-such-plugin): never started"

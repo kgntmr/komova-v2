@@ -125,15 +125,15 @@ it.each([
     locale: 'en', file: 'en', plugins: 'Plugins', open: 'Developer tools', bundle: 'Developer tools',
     description: experimentalBundleDescription('inspector-profile', 'en'),
     inspector: 'NodeJS inspector', inspectorDescription: 'Press Ctrl/Cmd+Shift+. to open Chrome DevTools in the bottom panel for development and debugging.',
-    session: 'Session log', sessionDescription: 'Enable analysis of the current session\'s raw data and grouped chat messages in the session sidebar.',
-    openSidebar: 'Open right sidebar', sidebarDescription: 'Analyze raw logs and grouped chat messages for the current session in the sidebar.',
+    session: 'Conversation log', sessionDescription: 'Enable analysis of the current conversation\'s raw data and grouped chat messages in the conversation sidebar.',
+    openSidebar: 'Open right sidebar', sidebarDescription: 'Analyze raw logs and grouped chat messages for the current conversation in the sidebar.',
   },
   {
     locale: 'en-US', file: 'en', plugins: 'Plugins', open: 'Developer tools', bundle: 'Developer tools',
     description: experimentalBundleDescription('inspector-profile', 'en'),
     inspector: 'NodeJS inspector', inspectorDescription: 'Press Ctrl/Cmd+Shift+. to open Chrome DevTools in the bottom panel for development and debugging.',
-    session: 'Session log', sessionDescription: "Enable analysis of the current session's raw data and grouped chat messages in the session sidebar.",
-    openSidebar: 'Open right sidebar', sidebarDescription: 'Analyze raw logs and grouped chat messages for the current session in the sidebar.',
+    session: 'Conversation log', sessionDescription: "Enable analysis of the current conversation's raw data and grouped chat messages in the conversation sidebar.",
+    openSidebar: 'Open right sidebar', sidebarDescription: 'Analyze raw logs and grouped chat messages for the current conversation in the sidebar.',
   },
 ])('shows the Inspector bundle and component copy in $locale', async (copy) => {
   const resources: { scaffold?: WebScaffold; browser?: Browser } = {}

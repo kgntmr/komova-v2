@@ -205,14 +205,14 @@ describe('user Content Factory', () => {
     const block = { type: 'future-block', value: 'x'.repeat(20_001) }
     const content: UserContentData = { ...empty, extraBlocks: [block], referenceLabels: ['Alpha', 'Beta'] }
     const view = b.render(b.factory({ content, facts: {}, loadImage: b.loadImage }))
-    expect(view.getByText('Referenced session · Alpha, Beta')).toBeTruthy()
+    expect(view.getByText('Referenced conversation · Alpha, Beta')).toBeTruthy()
     fireEvent.click(view.getByRole('button', { name: '▸ Extra content block' }))
     expect(view.container.querySelector('pre')?.textContent).toContain('"type": "future-block"')
     expect(view.container.querySelector('pre')?.textContent).toContain(
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
     act(() => { b.locale.setLocale('en') })
-    expect(view.getByText('Referenced session · Alpha, Beta')).toBeTruthy()
+    expect(view.getByText('Referenced conversation · Alpha, Beta')).toBeTruthy()
     expect(view.getByRole('button', { name: '▾ Extra content block' })).toBeTruthy()
     expect(view.container.querySelector('pre')?.textContent).toContain(
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,

@@ -1,5 +1,5 @@
-- dialog "Subagent sessions":
-  - tree "Subagent sessions":
+- dialog "Agent conversations":
+  - tree "Agent conversations":
     - treeitem "event-sourcing researcher agent-1 · continuable · not running 15.7K tok · {{duration}}" [level=1]:
       - button "Expand event-sourcing researcher descendants"
       - text: event-sourcing researcher agent-1 15.7K tok {{duration}}

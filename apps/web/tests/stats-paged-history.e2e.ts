@@ -112,7 +112,7 @@ describe('web e2e: whole-session stats survive history paging', () => {
 
   async function checkReadings(): Promise<void> {
     await page.getByRole('button', { name: ACTIVITY, exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'Session statistics' })
+    const dialog = page.getByRole('dialog', { name: 'Conversation statistics' })
     await dialog.waitFor()
     expect(await dialog.locator('dd').allTextContents()).toEqual(['1.6s', '0.5s', '5 tok/s'])
     await page.keyboard.press('Escape')

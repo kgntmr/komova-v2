@@ -102,11 +102,11 @@ it('lists the servers of each tool\'s file by name, one tool at a time, imports 
   const panel = page.locator('[data-plugin-panel]')
   const connectors = panel.locator('[data-mine-group="connectors"]')
   const openImport = async (): Promise<void> => {
-    await connectors.getByRole('button', { name: 'Add MCP server', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Import MCP servers', exact: true }).click()
+    await connectors.getByRole('button', { name: 'Add integration', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Import integrations', exact: true }).click()
   }
   await openImport()
-  const dialog = page.getByRole('dialog', { name: 'Import MCP servers', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Import integrations', exact: true })
   await dialog.getByText('Only the name and the URL or command are imported. Set up headers, environment variables, and authentication afterward.', { exact: true }).waitFor()
   const tools = dialog.getByRole('group', { name: 'Source', exact: true })
   const tool = (name: string) => tools.getByRole('button', { name, exact: true })
@@ -145,7 +145,7 @@ it('lists the servers of each tool\'s file by name, one tool at a time, imports 
   await dialog.getByText('7 selected', { exact: true }).waitFor()
   await confirm.click()
   const question = page.getByRole('dialog', { name: 'Run a local command?', exact: true })
-  await question.getByText('After import, Komova runs “node server.js” on this computer with your user permissions, outside the sandbox. Import only commands you trust.', { exact: true }).waitFor()
+  await question.getByText('After import, Komova runs “node server.js” on this computer with your user permissions, outside the restricted execution environment. Import only commands you trust.', { exact: true }).waitFor()
   const acknowledged = question.getByRole('button', { name: 'Import', exact: true })
   expect(await acknowledged.isDisabled()).toBe(true)
   await question.getByRole('checkbox', { name: 'I understand this command runs with my permissions', exact: true }).check()
@@ -198,7 +198,7 @@ it('lists the servers of each tool\'s file by name, one tool at a time, imports 
   expect(await tool('Claude Code').getAttribute('aria-pressed')).toBe('true')
   expect(await server('tracker').count()).toBe(0)
   await tool('Codex').click()
-  expect(await list.textContent()).toBe('Every MCP server here is already imported.')
+  expect(await list.textContent()).toBe('Every integration here is already imported.')
   await cancel()
 
   // A server whose name a row holds with another URL is listed without a pick, and its tag names the conflict.

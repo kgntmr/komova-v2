@@ -69,7 +69,7 @@ describe('TranscriptViewRow', () => {
   it('explains the preference and shows Standard by default', () => {
     mount()
     expect(screen.getByText('Work details')).toBeDefined()
-    expect(screen.getByText('Choose how much detail to show for tool calls')).toBeDefined()
+    expect(screen.getByText('Choose how much detail to show for tool activity')).toBeDefined()
     expect(screen.getByRole('button', { name: /Standard/ }).getAttribute('aria-expanded')).toBe('false')
   })
 
@@ -184,7 +184,7 @@ describe('TranscriptViewRow', () => {
   it('shows all four work-detail values in Chinese', () => {
     const b = mount('compact', en)
     expect(screen.getByText('Work details')).toBeDefined()
-    expect(screen.getByText('Choose how much detail to show for tool calls')).toBeDefined()
+    expect(screen.getByText('Choose how much detail to show for tool activity')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Compact' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Standard' }))
     expect(b.setTranscriptView).toHaveBeenLastCalledWith('standard')

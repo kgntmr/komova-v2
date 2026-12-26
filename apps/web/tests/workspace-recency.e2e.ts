@@ -105,8 +105,8 @@ describe('web e2e: workspace recency', () => {
     }
     const captureSidebar = async (): Promise<string> => {
       await page.getByRole('button', { name: 'View options' }).hover()
-      await expect.poll(() => page.getByRole('button', { name: /^Session actions for / }).count()).toBe(0)
-      return captureStableAria(page, '[role="tree"][aria-label="Sessions"]', scaffold.workspaceCwd)
+      await expect.poll(() => page.getByRole('button', { name: /^Conversation actions for / }).count()).toBe(0)
+      return captureStableAria(page, '[role="tree"][aria-label="Conversations"]', scaffold.workspaceCwd)
     }
     await expect.poll(titles).toEqual(TITLES)
     await compareOrRefreshGolden(
@@ -145,9 +145,9 @@ describe('web e2e: workspace recency', () => {
       // Session titles can fall back to the workspace name while reconnect projections reload.
       await page.locator('[role="treeitem"][aria-expanded]')
         .filter({ has: page.getByText(workspaceTitle, { exact: true }) }).hover()
-      await page.getByRole('button', { name: `New session in ${workspaceTitle}` }).click()
+      await page.getByRole('button', { name: `New chat in ${workspaceTitle}` }).click()
       await pick('In one list')
-      await expect.poll(titles).toEqual(['New Session', ...TITLES])
+      await expect.poll(titles).toEqual(['New Chat', ...TITLES])
       await expect.poll(() => page.evaluate(() => {
         const { sessionId } = JSON.parse(localStorage.getItem('kmv.sessions.current')!) as { sessionId: string }
         const { sessionOrderByAccount } = JSON.parse(localStorage.getItem('kmv.workspace.view.v5')!) as {
@@ -158,12 +158,12 @@ describe('web e2e: workspace recency', () => {
     })
     await pick('WorkSpace')
     acknowledgeReloadConnectionLoss(tripwire, reconnectWarningStart)
-    await expect.poll(titles).toEqual(['New Session', ...TITLES])
+    await expect.poll(titles).toEqual(['New Chat', ...TITLES])
     await compareOrRefreshGolden(
       join(SNAPSHOT_DIR, 'manual-blank.expected.md'),
       await captureSidebar(), MODE,
     )
-    const blank = page.getByRole('treeitem').filter({ has: page.getByText('New Session', { exact: true }) })
+    const blank = page.getByRole('treeitem').filter({ has: page.getByText('New Chat', { exact: true }) })
     await expect.poll(() => blank.getAttribute('draggable')).toBe('false')
     const blankWarningStart = tripwire.warnings.length
     const selectedRowKey = await blank.getAttribute('data-row-key')
@@ -182,19 +182,19 @@ describe('web e2e: workspace recency', () => {
     }
     await page.locator(`[data-row-key="${selectedRowKey}"][aria-selected="true"]`)
       .waitFor({ state: 'visible', timeout: 30_000 })
-    await expect.poll(titles).toEqual(['New Session', ...TITLES])
+    await expect.poll(titles).toEqual(['New Chat', ...TITLES])
     acknowledgeReloadConnectionLoss(tripwire, blankWarningStart)
     await pick('Last updated')
-    await expect.poll(titles).toEqual(['New Session', ...TITLES])
+    await expect.poll(titles).toEqual(['New Chat', ...TITLES])
     await pick('Manual')
-    await expect.poll(titles).toEqual(['New Session', ...TITLES])
+    await expect.poll(titles).toEqual(['New Chat', ...TITLES])
 
     failureShot = 'web-e2e-workspace-recency-fork'
     const forkSource = page.getByRole('treeitem').filter({ has: page.getByText(TITLES[1]!, { exact: true }) })
     await forkSource.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Fork session' }).click()
+    await page.getByRole('menuitem', { name: 'Fork conversation' }).click()
     const forked = `${TITLES[1]!} (1)`
-    await expect.poll(titles).toEqual(['New Session', TITLES[0], forked, TITLES[1], TITLES[2]])
+    await expect.poll(titles).toEqual(['New Chat', TITLES[0], forked, TITLES[1], TITLES[2]])
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'manual-fork.expected.md'), await captureSidebar(), MODE)
     await assertFixtureInventory(SNAPSHOT_DIR, ['sidebar.expected.md', 'manual-blank.expected.md', 'manual-fork.expected.md'])
     expect(tripwire.pageErrors).toEqual([])

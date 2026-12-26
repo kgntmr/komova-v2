@@ -206,7 +206,7 @@ describe.skipIf(MODE === 'record')('web e2e: GitHub ready-for-review', () => {
     await page.getByText(REPLY, { exact: true }).waitFor({ state: 'visible', timeout: 30_000 })
     const reviewRow = page.locator('[role="treeitem"]').filter({ has: page.getByText(TITLE, { exact: true }) })
     await expect.poll(() => reviewRow.getByText('Unread', { exact: true }).count()).toBe(0)
-    const tree = await captureStableAria(page, '[role="tree"][aria-label="Sessions"]', scaffold.workspaceCwd)
+    const tree = await captureStableAria(page, '[role="tree"][aria-label="Conversations"]', scaffold.workspaceCwd)
     const conversation = await captureStableAria(page, '[class*="centerCol"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(EXPECTED, `${tree}\n\n---\n\n${conversation}`, MODE)
     const expanded = await captureExpandedTurnProcessAria(

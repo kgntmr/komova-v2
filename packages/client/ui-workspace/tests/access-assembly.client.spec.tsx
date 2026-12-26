@@ -107,7 +107,7 @@ describe('Workspace header actions under the page access snapshot', () => {
     try {
       runtime.renderRoot()
       const header = await screen.findByRole('treeitem')
-      expect(screen.queryByRole('button', { name: 'New session in Project' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'New chat in Project' })).toBeNull()
       expect(screen.getByRole('button', { name: 'Workspace actions for Project' })).toBeTruthy()
       const target = { kind: 'workspace' as const, value: { workspaceId: WORKSPACE, path: '/projects/project', displayTitle: 'Project' } }
       const deniedMenu = runtime.ctx.contextMenus.resolve(target)
@@ -126,7 +126,7 @@ describe('Workspace header actions under the page access snapshot', () => {
           },
         })
       })
-      expect(screen.getByRole('button', { name: 'New session in Project' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'New chat in Project' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Workspace actions for Project' })).toBeTruthy()
       expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('true')
 
@@ -150,7 +150,7 @@ describe('Workspace header actions under the page access snapshot', () => {
 
       // The owner's snapshot answers every action.
       act(() => { access.replace({ type: 'baseline', owner: true }) })
-      expect(screen.getByRole('button', { name: 'New session in Project' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'New chat in Project' })).toBeTruthy()
     } finally {
       await runtime.dispose()
     }
@@ -162,11 +162,11 @@ describe('Workspace header actions under the page access snapshot', () => {
     try {
       runtime.renderRoot()
       await screen.findByText('Ungrouped')
-      expect(screen.queryByRole('button', { name: 'New session in Ungrouped' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'New chat in Ungrouped' })).toBeNull()
       act(() => {
         access.update({ type: 'upsert', grant: { resource: { kind: 'global' }, actions: ['session/create'] } })
       })
-      expect(screen.queryByRole('button', { name: 'New session in Ungrouped' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'New chat in Ungrouped' })).toBeNull()
     } finally {
       await runtime.dispose()
     }

@@ -79,7 +79,7 @@ describe('web e2e: archived sessions are restored from the sidebar filter', () =
     // Select the only visible Session, then give it a user-owned title: the
     // locator binds to the seed's own copy on both sides of the round trip.
     const seededRow = (await ungroupedSection()).locator('[role="treeitem"]')
-      .filter({ has: page.locator('button[aria-label^="Session actions for "]') })
+      .filter({ has: page.locator('button[aria-label^="Conversation actions for "]') })
     await expect.poll(() => seededRow.count(), { timeout: 10_000 }).toBe(1)
     await seededRow.click()
     await expect.poll(() => seededRow.getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')
@@ -92,8 +92,8 @@ describe('web e2e: archived sessions are restored from the sidebar filter', () =
 
     // Archive from the row menu: no confirmation dialog, and losing the last
     // visible Session withdraws the whole Ungrouped bucket.
-    await clickHoverAction(sessionRow, `Session actions for ${title}`)
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
+    await clickHoverAction(sessionRow, `Conversation actions for ${title}`)
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
     await expect.poll(() => sessionRow.count(), { timeout: 10_000 }).toBe(0)
     await expect.poll(() => page.getByText('Ungrouped', { exact: true }).count(), { timeout: 10_000 }).toBe(0)
     // Durable on the host: the registry-global set carries the id while the
@@ -106,8 +106,8 @@ describe('web e2e: archived sessions are restored from the sidebar filter', () =
     await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
     await ungroupedSection()
     await expect.poll(() => sessionRow.count(), { timeout: 10_000 }).toBe(1)
-    await clickHoverAction(sessionRow, `Session actions for ${title}`)
-    await page.getByRole('menuitem', { name: 'Unarchive session' }).click()
+    await clickHoverAction(sessionRow, `Conversation actions for ${title}`)
+    await page.getByRole('menuitem', { name: 'Unarchive conversation' }).click()
     await expect.poll(
       () => [...scaffold.ctx.workspaceRegistry.archivedSessionIds],
       { timeout: 10_000 },

@@ -1,22 +1,22 @@
-- tree "Sessions":
+- tree "Conversations":
   - treeitem "{{workspace}}" [expanded]
-  - treeitem "Review kgntmr/komova-v2#314 Session actions for Review kgntmr/komova-v2#314 Archive session Pin session" [selected]:
+  - treeitem "Review kgntmr/komova-v2#314 Conversation actions for Review kgntmr/komova-v2#314 Archive conversation Pin conversation" [selected]:
     - text: Review kgntmr/komova-v2#314
-    - button "Session actions for Review kgntmr/komova-v2#314"
-    - button "Archive session"
-    - button "Pin session"
+    - button "Conversation actions for Review kgntmr/komova-v2#314"
+    - button "Archive conversation"
+    - button "Pin conversation"
 
 ---
 
 - banner:
-  - navigation "Session hierarchy": Review kgntmr/komova-v2#314
+  - navigation "Conversation hierarchy": Review kgntmr/komova-v2#314
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - button "GitHub event received {{clock}}":
   - text: GitHub event received
@@ -33,7 +33,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Read Only"': Read Only
 - button "Select model, current github-webhook-review-test/reply": github-webhook-review-test/reply

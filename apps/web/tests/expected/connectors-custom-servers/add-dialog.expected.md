@@ -1,5 +1,5 @@
-- dialog "Add an MCP server":
-  - heading "Add an MCP server" [level=2]
+- dialog "Add an integration":
+  - heading "Add an integration" [level=2]
   - button "Close"
   - text: Name
   - textbox "Name"

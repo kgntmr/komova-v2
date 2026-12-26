@@ -59,11 +59,11 @@ describe('session-log-download browser plugin', () => {
   it('follows feedback plugin availability without adding Header actions to Session context menus', async () => {
     const b = await bench()
     const menu = b.menu()
-    expect(menu.source.getSnapshot().map(row => row.label)).toEqual(['Copy Session as Markdown', 'Download session log'])
+    expect(menu.source.getSnapshot().map(row => row.label)).toEqual(['Copy conversation as Markdown', 'Download conversation log'])
     const openSession = vi.fn()
     const feedback = b.ctx.plugin((ctx) => { ctx.provide('feedbackUi', { openSession }) })
     await feedback.await()
-    await vi.waitFor(() => { expect(menu.source.getSnapshot().map(row => row.label)).toEqual(['Copy Session as Markdown', 'Download session log', 'Feedback']) })
+    await vi.waitFor(() => { expect(menu.source.getSnapshot().map(row => row.label)).toEqual(['Copy conversation as Markdown', 'Download conversation log', 'Feedback']) })
     b.menu().select('session-log-download.feedback/feedback')
     expect(openSession).toHaveBeenCalledWith(SID)
     await feedback.dispose()
@@ -123,7 +123,7 @@ describe('session-log-download browser plugin', () => {
     const menu = b.menu()
     b.menu().select('session-log-download.export/download')
     expect(menu.source.getSnapshot().map(row => [row.label, row.disabled === true])).toEqual([
-      ['Copy Session as Markdown', false], ['Download session log', true], ['Feedback', false],
+      ['Copy conversation as Markdown', false], ['Download conversation log', true], ['Feedback', false],
     ])
     b.menu().select('session-log-download.export/download')
     expect(fetcher).toHaveBeenCalledOnce()

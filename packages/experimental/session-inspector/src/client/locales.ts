@@ -15,8 +15,8 @@ declare module '@komova/kmv-client-ui-slots/client' {
 
 /** English labels (the key-set source of truth). */
 export const en = {
-  'tab.title': 'Session log',
-  'tab.description': 'Analyze raw logs and grouped chat messages for the current session in the sidebar.',
+  'tab.title': 'Conversation log',
+  'tab.description': 'Analyze raw logs and grouped chat messages for the current conversation in the sidebar.',
   'view.presentation': 'Presentation',
   'view.sessionLog': 'Raw log',
   'view.chatNode': 'Chat group',
@@ -24,7 +24,7 @@ export const en = {
   'picker.cancel': 'Cancel picking (Esc)',
   'picker.instructions': 'Hover in the main chat to preview, then click to select. Esc cancels.',
   'picker.noMatch': 'No matching record in this table. Pick another element or press Esc to cancel.',
-  'picker.noChat': 'Open this session in the main chat before picking.',
+  'picker.noChat': 'Open this conversation in the main chat before picking.',
   'table.id': 'Index',
   'table.type': 'Type',
   'filter.title': 'Filter types',

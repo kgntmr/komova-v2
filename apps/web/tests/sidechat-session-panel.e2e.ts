@@ -137,7 +137,7 @@ describe('web e2e: side conversations in the Session panel', () => {
 
     await page.getByRole('button', { name: 'Open right sidebar', exact: true }).click()
     await page.locator('[data-session-panel]').waitFor({ state: 'detached' })
-    await page.getByRole('button', { name: 'Session panel', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel', exact: true }).waitFor()
     const initialSideAgents = scaffold.ctx.agents.list().filter(agent => agent.session.header.origin === 'side')
     const [firstSideAgent, unusedSecondAgent] = initialSideAgents
     if (firstSideAgent === undefined || unusedSecondAgent === undefined) {
@@ -175,11 +175,11 @@ describe('web e2e: side conversations in the Session panel', () => {
       source: { kind: 'user' },
     }))
     await expect.poll(() => adapter.activeCalls === 1 && firstSideAgent.status === 'running', { timeout: 15_000 }).toBe(true)
-    await page.getByRole('button', { name: 'Session panel Side conversations 1', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel Side conversations 1', exact: true }).waitFor()
     await sideTab.locator('[data-state="ongoing"]').waitFor()
     adapter.release()
     await firstSideAgent.whenIdle()
-    await page.getByRole('button', { name: 'Session panel', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel', exact: true }).waitFor()
     await sideTab.locator('svg[data-icon="kmw-icon-queue-outline-regular"]').waitFor()
 
     reusedSecondAgent.model.select({ provider: HOLD_PROVIDER, model: HOLD_MODEL })

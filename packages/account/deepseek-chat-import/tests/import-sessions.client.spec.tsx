@@ -157,7 +157,7 @@ function dragLeave(target: HTMLElement, to: Element) {
 /** The note shown before an import starts. */
 const ONE_TIME_NOTE = 'The import runs once. Later chats on the DeepSeek website are not synced automatically.'
 /** The note's second line: the import limit and the duplicate-import warning share it. */
-const LIMIT_NOTE = 'Each import takes the most recently updated conversations, up to a limit of 1000. Importing again can create duplicate sessions.'
+const LIMIT_NOTE = 'Each import takes the most recently updated conversations, up to a limit of 1000. Importing again can create duplicate conversations.'
 
 /** The level of one result line, read from its class. */
 function summaryLevel(line: Element): 'result' | 'failed' | 'note' {
@@ -214,7 +214,7 @@ describe('ImportSessionsRow', () => {
     // The sources are settled when the dialog appears: it opens on the account, and names the Host's session limit.
     const dialog = within(view.getByRole('dialog', { name: 'Import DeepSeek chats' }))
     expect(dialog.getByRole('tab', { name: 'From account' }).getAttribute('aria-selected')).toBe('true')
-    expect(dialog.getByText('Each import takes the most recently updated conversations, up to a limit of 25. Importing again can create duplicate sessions.')).toBeTruthy()
+    expect(dialog.getByText('Each import takes the most recently updated conversations, up to a limit of 25. Importing again can create duplicate conversations.')).toBeTruthy()
   })
 
   it('leaves the session limit out of the notes when the Host could not be asked', async () => {
@@ -278,7 +278,7 @@ describe('ImportSessionsRow', () => {
     expect(dialog.queryByText(ONE_TIME_NOTE)).toBeNull()
     // The result line, then the conversations that failed, then the note on the limit.
     expect(summaryLines(dialog)).toEqual([
-      ['Imported 2 sessions into project-two.', 'result'],
+      ['Imported 2 conversations into project-two.', 'result'],
       ['1 conversation could not be imported.', 'failed'],
       ['1 older conversation exceeded the import limit and was not imported.', 'note'],
     ])
@@ -296,7 +296,7 @@ describe('ImportSessionsRow', () => {
     choose(view)
     await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Import' })) })
     expect(summaryLines(dialog)).toEqual([
-      ['Imported 1 session into project-one.', 'result'],
+      ['Imported 1 conversation into project-one.', 'result'],
       ['2 conversations could not be imported.', 'failed'],
       ['2 older conversations exceeded the import limit and were not imported.', 'note'],
     ])
@@ -335,7 +335,7 @@ describe('ImportSessionsRow', () => {
     expect(picker().open).toBe(false)
     choose(view)
     await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Import' })) })
-    expect(dialog.getByRole('status').textContent).toBe('Imported 2 sessions into project-one.')
+    expect(dialog.getByRole('status').textContent).toBe('Imported 2 conversations into project-one.')
   })
 
   it('labels the automatic first-use workspace by its localized name, in the field and in the summary', async () => {
@@ -348,7 +348,7 @@ describe('ImportSessionsRow', () => {
     choose(view)
     await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Import' })) })
     expect(importArchive).toHaveBeenCalledWith(expect.any(File), 'w3', expect.any(Function), expect.any(AbortSignal))
-    expect(dialog.getByRole('status').textContent).toBe('Imported 2 sessions into Default workspace.')
+    expect(dialog.getByRole('status').textContent).toBe('Imported 2 conversations into Default workspace.')
   })
 
   it('starts without a workspace when the current Session belongs to none', async () => {
@@ -599,7 +599,7 @@ describe('ImportSessionsRow', () => {
       await act(async () => { pending.resolve({ ok: true, result, reusedExportAt: 1_700_000_000_000 }) })
       // The export the server already had is older than this import, so the summary says when it was written.
       expect(summaryLines(dialog)).toEqual([
-        ['Imported 2 sessions into project-one.', 'result'],
+        ['Imported 2 conversations into project-one.', 'result'],
         ['This export was created on time 1700000000000. Later chats are not included.', 'note'],
       ])
     })
@@ -610,7 +610,7 @@ describe('ImportSessionsRow', () => {
       const { view } = bench({ account: SIGNED_IN, importAccount })
       const dialog = await open(view)
       await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Import' })) })
-      expect(dialog.getByRole('status').textContent).toBe('Imported 2 sessions into project-one.')
+      expect(dialog.getByRole('status').textContent).toBe('Imported 2 conversations into project-one.')
     })
 
     it('opens on the account while signed out, offers the sign-in there, and keeps the upload one tab away', async () => {

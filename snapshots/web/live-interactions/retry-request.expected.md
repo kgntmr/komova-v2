@@ -6,7 +6,7 @@
 - definition: deepseek-official
 - term: Model
 - definition: deepseek-v4-flash
-- term: Tool calls
+- term: Tool activity
 - definition: "0"
 - term: Last attempt error
 - definition: upstream 503
@@ -23,7 +23,7 @@
 - definition: deepseek-official
 - term: Model
 - definition: deepseek-v4-flash
-- term: Tool calls
+- term: Tool activity
 - definition: "0"
 - term: Last attempt error
 - definition: upstream 503

@@ -1,18 +1,18 @@
-- tree "Sessions":
+- tree "Conversations":
   - treeitem "{{workspace}}" [expanded]
-  - treeitem "New Session" [selected]
+  - treeitem "New Chat" [selected]
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
-  - treeitem "Untitled Session actions for Untitled Archive session Pin session":
+  - treeitem "Untitled Conversation actions for Untitled Archive conversation Pin conversation":
     - text: Untitled
-    - button "Session actions for Untitled"
-    - button "Archive session"
-    - button "Pin session"
+    - button "Conversation actions for Untitled"
+    - button "Archive conversation"
+    - button "Pin conversation"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
-  - button "Show 6 more sessions"
+  - button "Show 6 more conversations"

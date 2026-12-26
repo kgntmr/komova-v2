@@ -110,7 +110,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     await dialog.getByText('Enter your API keys to use models from the following providers.').waitFor({ timeout: 10_000 })
     // The dormant pi-ai adapter contributes its whole installed catalog; no
     // provider is configured yet, so the page is one add button.
-    const add = dialog.getByRole('button', { name: 'Add model provider' })
+    const add = dialog.getByRole('button', { name: 'Add AI provider' })
     await add.waitFor({ timeout: 10_000 })
     // The button enables once the dormant catalog lands in the join.
     await expect.poll(async () => add.isEnabled(), { timeout: 10_000 }).toBe(true)
@@ -298,7 +298,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
   it('declares a route the adapter does not ship', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-models-declare'))
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    const add = dialog.getByRole('button', { name: 'Add model provider' })
+    const add = dialog.getByRole('button', { name: 'Add AI provider' })
     await expect.poll(async () => add.isEnabled(), { timeout: 10_000 }).toBe(true)
     await add.click()
     // The custom-API mode is the second segment of the one add card; its

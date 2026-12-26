@@ -111,7 +111,7 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
 
   /** The one Session row of the fresh workspace group (the group row carries no actions). */
   function sessionRow(): Locator {
-    return page.locator('[role="treeitem"]').filter({ has: page.locator('button[aria-label^="Session actions for "]') })
+    return page.locator('[role="treeitem"]').filter({ has: page.locator('button[aria-label^="Conversation actions for "]') })
   }
 
   beforeAll(async () => {
@@ -156,9 +156,9 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     expect(await childAlive(cwd)).toBe(true)
     expect(scaffold.ctx.agents.get(sessionId)?.status).toBe('running')
 
-    await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Stop and archive this session?' })
+    await clickHoverAction(sessionRow(), 'Conversation actions for ')
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Stop and archive this conversation?' })
     await dialog.waitFor({ timeout: 10_000 })
     // A foreground Bash command is a registered job from its start, so the
     // Host reports it beside the turn; stopping the turn kills it.
@@ -184,9 +184,9 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     const agent = scaffold.ctx.agents.get(sessionId)
     if (agent === undefined) throw new Error('the running Session lost its Agent')
     const settled = scaffold.whenTurnSettled(30_000)
-    await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Archive session' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Stop and archive this session?' })
+    await clickHoverAction(sessionRow(), 'Conversation actions for ')
+    await page.getByRole('menuitem', { name: 'Archive conversation' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Stop and archive this conversation?' })
     await dialog.waitFor({ timeout: 10_000 })
     await dialog.getByRole('button', { name: 'Stop and archive', exact: true }).click()
 
@@ -194,7 +194,7 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
       .toEqual([String(sessionId)])
     await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
     await expect.poll(() => sessionRow().count(), { timeout: 10_000 }).toBe(0)
-    await expect.poll(() => page.getByText('Session stopped and archived.', { exact: false }).count(), { timeout: 10_000 })
+    await expect.poll(() => page.getByText('Conversation stopped and archived.', { exact: false }).count(), { timeout: 10_000 })
       .toBe(1)
 
     // The stop is the user's cancel: the Bash child dies, the turn settles as
@@ -220,8 +220,8 @@ describe.skipIf(MODE === 'record')('web e2e: archiving a running Session stops i
     await page.getByRole('button', { name: 'View options' }).click()
     await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
     await expect.poll(() => sessionRow().count(), { timeout: 10_000 }).toBe(1)
-    await clickHoverAction(sessionRow(), 'Session actions for ')
-    await page.getByRole('menuitem', { name: 'Unarchive session' }).click()
+    await clickHoverAction(sessionRow(), 'Conversation actions for ')
+    await page.getByRole('menuitem', { name: 'Unarchive conversation' }).click()
     await expect.poll(() => [...scaffold.ctx.workspaceRegistry.archivedSessionIds], { timeout: 10_000 }).toEqual([])
     await sessionRow().click()
     await expect.poll(() => sessionRow().getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')

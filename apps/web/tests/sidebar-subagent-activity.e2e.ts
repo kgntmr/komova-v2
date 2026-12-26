@@ -181,13 +181,13 @@ describe.each([
 
   it('pins a running descendant on its idle owner row and reports it beside running jobs on the panel toggle', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-subagent-activity'))
-    const sidebar = page.getByRole('tree', { name: 'Sessions' })
-    const ownerRow = sidebar.getByRole('treeitem', { name: /1 subagent running.*Delegate a background job/ })
+    const sidebar = page.getByRole('tree', { name: 'Conversations' })
+    const ownerRow = sidebar.getByRole('treeitem', { name: /1 agent running.*Delegate a background job/ })
     await ownerRow.waitFor({ timeout: 10_000 })
     expect(parentHandle.agent.status).toBe('idle')
     await compareOrRefreshGolden(
       RUNNING_OWNER_EXPECTED,
-      await captureStableAria(page, '[role="tree"][aria-label="Sessions"]', scaffold.workspaceCwd),
+      await captureStableAria(page, '[role="tree"][aria-label="Conversations"]', scaffold.workspaceCwd),
       MODE,
     )
     expect(await ownerRow.locator('[data-state="ongoing"]').count()).toBe(1)
@@ -215,7 +215,7 @@ describe.each([
         await panel.locator(`[data-session-panel-section="${section}"]`).locator('[data-state="ongoing"]').first()
           .waitFor({ timeout: 10_000 })
       }
-      await expectToggle(page, scoped, 'Session panel', true)
+      await expectToggle(page, scoped, 'Conversation panel', true)
       await dismissSessionPanel(page)
     }
     const extraJobs: { id: ReturnType<typeof scaffold.ctx.jobs.start>; resolve: () => void }[] = []
@@ -224,7 +224,7 @@ describe.each([
       await toggle.focus()
       await page.setViewportSize({ width: 390, height: 700 })
       expect(await toggle.evaluate(element => element === document.activeElement)).toBe(true)
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 1', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 1', true)
       await compareOrRefreshGolden(
         join(SNAPSHOT_DIR, 'compact-running.expected.md'),
         await captureStableAria(page, 'header:has([data-session-panel-toggle])', scaffold.workspaceCwd),
@@ -234,7 +234,7 @@ describe.each([
       await assertRunningSections()
       await page.setViewportSize(viewport)
       await assertRunningSections()
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 1', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 1', true)
       // Growing the count from 1 to 10 widens the toggle; the glow keeps one constant-speed animation.
       for (let i = 0; i < 9; i += 1) {
         const done = Promise.withResolvers<{ status: 'completed' }>()
@@ -247,7 +247,7 @@ describe.each([
         })
         extraJobs.push({ id, resolve: () => { done.resolve({ status: 'completed' }) } })
       }
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 10', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 10', true)
     } finally {
       for (const job of extraJobs) {
         job.resolve()
@@ -257,11 +257,11 @@ describe.each([
       await scaffold.ctx.jobs.wait(jobId, 5_000, ownerId)
       await page.setViewportSize(viewport)
     }
-    await expectToggle(page, scoped, 'Session panel Subagents 1', true)
+    await expectToggle(page, scoped, 'Conversation panel Agents 1', true)
     const child = scaffold.ctx.agents.get(childId)!
     child.cancel({ kind: 'user' })
     await child.whenIdle()
-    await expectToggle(page, scoped, 'Session panel', false)
+    await expectToggle(page, scoped, 'Conversation panel', false)
     await assertFixtureInventory(SNAPSHOT_DIR, ['owner-running.expected.md', 'compact-running.expected.md'])
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])

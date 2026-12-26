@@ -479,7 +479,7 @@ describe('web e2e: clickable links gallery', () => {
     expect(await noExitTerminal.getByText('[exit code: null]', { exact: true }).count()).toBe(0)
     // Both generic rows (the unclassified str_replace_editor and the unknown
     // design_tokens_sync) expand to their IN/OUT surfaces.
-    const genericRows = page.getByRole('button', { name: /^Tool call/ })
+    const genericRows = page.getByRole('button', { name: /^Tool activity/ })
     for (let index = 0; index < await genericRows.count(); index += 1) {
       const toggle = genericRows.nth(index)
       const box = await toggle.boundingBox()

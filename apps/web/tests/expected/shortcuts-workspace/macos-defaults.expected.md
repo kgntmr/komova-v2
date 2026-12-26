@@ -10,26 +10,26 @@
         - button "Edit shortcut for Open keyboard shortcuts"
         - text: Open keyboard shortcuts ⌘ /
       - listitem:
-        - button "Edit shortcut for New Session"
-        - text: New Session ⌥ ⌘ N
+        - button "Edit shortcut for New Chat"
+        - text: New Chat ⌥ ⌘ N
       - listitem:
         - button "Edit shortcut for Toggle left sidebar"
         - text: Toggle left sidebar ⌥ ⌘ B
       - listitem:
-        - button "Edit shortcut for Search sessions"
-        - text: Search sessions ⌥ ⌘ K
+        - button "Edit shortcut for Search conversations"
+        - text: Search conversations ⌥ ⌘ K
       - listitem:
         - button "Edit shortcut for Add workspace"
         - text: Add workspace ⌥ ⌘ O
       - listitem:
-        - button "Edit shortcut for Rename session"
-        - text: Rename session ⌥ ⌘ G
+        - button "Edit shortcut for Rename conversation"
+        - text: Rename conversation ⌥ ⌘ G
       - listitem:
-        - button "Edit shortcut for Fork session"
-        - text: Fork session ⇧ ⌘ F
+        - button "Edit shortcut for Fork conversation"
+        - text: Fork conversation ⇧ ⌘ F
       - listitem:
-        - button "Edit shortcut for Archive session"
-        - text: Archive session ⌥ ⌘ A
+        - button "Edit shortcut for Archive conversation"
+        - text: Archive conversation ⌥ ⌘ A
       - listitem:
         - button "Edit shortcut for Open settings"
         - text: Open settings ⌥ ⌘ ,

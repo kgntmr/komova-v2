@@ -54,7 +54,7 @@ it.skipIf(webSnapshotMode() === 'record')('edits task models in Plugins and keep
     await expect.poll(() => control.getAttribute('aria-checked'), settle).toBe(String(enabled))
   }
 
-  await builtin.getByRole('button', { name: 'Session titles' }).click()
+  await builtin.getByRole('button', { name: 'Conversation titles' }).click()
   const initialDefault = shared()
   const initialReview = reviews()
   await choose(title.locator('button[aria-haspopup="menu"]').first(), 'DeepSeek-V4-Flash-Vision-Exp · DeepSeek')

@@ -1,1 +1,1 @@
-- text: Preparing tool call Write src/util.ts 1KB
+- text: Preparing tool Write src/util.ts 1KB

@@ -283,7 +283,7 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await expect.poll(() => sidebarTrack(page)).toBe(sidebarBefore + 70)
     await dragSidebar(page, sidebarBefore)
 
-    await page.getByRole('button', { name: /^(?:New session|新.*会话)$/ }).last().click()
+    await page.getByRole('button', { name: /^(?:New chat|新.*会话)$/ }).last().click()
     await page.getByText('What shall we work on today?', { exact: false }).waitFor({ timeout: 15_000 })
     await expect.poll(() => detailsTrack(page), { timeout: 5_000 }).toBe(0)
     expect(await page.getByText('Details', { exact: true }).isVisible()).toBe(false)

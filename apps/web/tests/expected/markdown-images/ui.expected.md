@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Markdown image policy
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Markdown image policy
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Show the Markdown image policy. {{clock}}
 - button "Copy"
@@ -108,7 +108,7 @@
 - button "Branch into a new conversation"
 - text: {{clock}}
 - button "Back to bottom"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

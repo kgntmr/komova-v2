@@ -1,4 +1,4 @@
-- tree "Sessions":
+- tree "Conversations":
   - treeitem "workspace" [expanded]
-  - treeitem "New Session" [selected]
-  - treeitem "1 subagent running Unread Delegate a background job. now"
+  - treeitem "New Chat" [selected]
+  - treeitem "1 agent running Unread Delegate a background job. now"

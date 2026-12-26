@@ -258,15 +258,15 @@ it.each([
     question: 'Allow computer use to launch if needed, read, capture, and control Test application?',
     detail: writable
       ? 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.'
-      : 'Once allowed, the agent can view and operate this app for this session.',
+      : 'Once allowed, the agent can view and operate this app for this conversation.',
     intent: { kind: 'approval', approve: 'Allow for this session', reject: 'Deny',
       subject: { name: 'Test application' }, display: {
-        question: { en: 'Allow agent to control this application via computer use?' },
+        question: { en: 'Allow agent to control this application via Local Agent?' },
         detail: writable
           ? { en: 'Once allowed, the agent can view and operate this app. You can manage app permissions anytime in plugin settings.' }
-          : { en: 'Once allowed, the agent can view and operate this app for this session.' },
+          : { en: 'Once allowed, the agent can view and operate this app for this conversation.' },
         ...(writable ? {} : {
-          approve: { en: 'Allow for this session' },
+          approve: { en: 'Allow for this conversation' },
         }),
       },
     },

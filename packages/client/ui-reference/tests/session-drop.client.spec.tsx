@@ -197,7 +197,7 @@ describe('Composer drop targets', () => {
     view.rerender(<SessionDropZone {...props} />)
     const zones = [...document.querySelectorAll<HTMLElement>('[data-drop-zone]')]
     expect(zones.map(zone => [zone.style.left, zone.textContent])).toEqual([
-      ['296px', 'Reference this session'], ['941px', 'Reference this session'],
+      ['296px', 'Reference this conversation'], ['941px', 'Reference this conversation'],
     ])
     // The targets portal to the body and stack above the right Sidebar's target, which can cover a composer.
     expect(zones.every(zone => !view.container.contains(zone) && zone.hasAttribute('data-quiet') && zone.hasAttribute('data-raised'))).toBe(true)

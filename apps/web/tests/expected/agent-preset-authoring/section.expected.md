@@ -39,7 +39,7 @@
       - 'button "Set as new task default: Minimal mode"':
         - text: Minimal mode Built-in
         - code: minimal
-        - text: The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance.
+        - text: The agent uses a terminal and image reading, with context optimisation. Useful for testing and comparing its basic performance.
       - 'button "Mode details: Minimal mode"': Mode details
       - 'button "How to use: Minimal mode"': How to use
       - 'button "View configuration: Minimal mode"': View configuration

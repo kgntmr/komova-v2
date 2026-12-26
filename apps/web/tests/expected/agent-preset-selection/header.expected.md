@@ -1,5 +1,5 @@
-- navigation "Session hierarchy": Seeded turn
+- navigation "Conversation hierarchy": Seeded turn
 - text: Minimal mode
-- button "Session panel"
+- button "Conversation panel"
 - button "More actions"
 - button "Open right sidebar"

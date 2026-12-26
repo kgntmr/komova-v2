@@ -7,4 +7,4 @@
   - option "Auto review EXP":
     - text: Auto review
     - superscript: EXP
-    - text: Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.
+    - text: Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.

@@ -19,11 +19,11 @@ const DIR = fileURLToPath(new URL('./expected/subagent-result-notice/', import.m
 const MODE = webSnapshotMode()
 const OUTPUT = '## Research result\nThe original child reply stays available.'
 const OUTCOMES = [
-  { reason: 'completed', en: 'Subagent run completed' },
-  { reason: 'aborted', en: 'Subagent run stopped' },
-  { reason: 'error', en: 'Subagent run failed' },
-  { reason: 'max-tokens', en: 'Subagent reached the token limit' },
-  { reason: 'refusal', en: 'Subagent declined the task' },
+  { reason: 'completed', en: 'Agent run completed' },
+  { reason: 'aborted', en: 'Agent run stopped' },
+  { reason: 'error', en: 'Agent run failed' },
+  { reason: 'max-tokens', en: 'Agent reached the token limit' },
+  { reason: 'refusal', en: 'Agent declined the task' },
 ] as const satisfies readonly { reason: SubagentStopReason; en: string }[]
 
 describe.skipIf(MODE === 'record')('web e2e: subagent result notices', () => {

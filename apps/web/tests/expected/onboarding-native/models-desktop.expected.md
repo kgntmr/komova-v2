@@ -28,7 +28,7 @@
         - button "Advanced settings"
       - button "Cancel"
       - button "Apply"
-  - button "Add model provider"
+  - button "Add AI provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.

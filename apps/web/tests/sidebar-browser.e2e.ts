@@ -91,10 +91,10 @@ describe.skipIf(MODE === 'record')('web e2e: Sidebar Browser', () => {
     }
     await expect.poll(hitsFrame).toBe(true)
 
-    await column.getByRole('button', { name: 'Disable sandbox restrictions' }).click()
+    await column.getByRole('button', { name: 'Disable execution environment restrictions' }).click()
     await expect.poll(() => frame.getAttribute('sandbox')).toBeNull()
-    await column.getByText('Sandbox restrictions are disabled; the page can navigate the top-level app and use downloads, modal dialogs, and input locks.', { exact: true }).waitFor()
-    await column.getByRole('button', { name: 'Restore sandbox restrictions' }).click()
+    await column.getByText('Execution environment restrictions are disabled; the page can navigate the top-level app and use downloads, modal dialogs, and input locks.', { exact: true }).waitFor()
+    await column.getByRole('button', { name: 'Restore execution environment restrictions' }).click()
     await expect.poll(() => frame.getAttribute('sandbox')).toBe('allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox')
     await page.frameLocator('[data-sidebar-browser-frame]').getByRole('link', { name: 'Inside navigation' }).click()
     await page.frameLocator('[data-sidebar-browser-frame]').getByRole('heading', { name: 'inside' }).waitFor()

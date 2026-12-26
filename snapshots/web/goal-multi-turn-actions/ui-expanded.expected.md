@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": workspace
+  - navigation "Conversation hierarchy": workspace
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - navigation "Turn navigation":
   - button "Jump to turn 1"
@@ -147,7 +147,7 @@
 - button "Branch into a new conversation"
 - text: {{clock}}
 - button "Back to bottom"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

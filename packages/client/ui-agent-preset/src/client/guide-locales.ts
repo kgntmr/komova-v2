@@ -10,10 +10,10 @@ export const guideEn = {
   guideStandardIntro: 'Choose Standard mode when starting a new task. Describe what you want to accomplish, point to the relevant files, and explain how to check the result.',
   guideStandardExplanation: [
     '### How it works',
-    'The agent calls tools directly to read and edit files, search, and run terminal commands. It includes Skills, planning, goals, subagents, plugin management, read-only runtime inspection, and context compaction.',
+    'The agent calls tools directly to read and edit files, search, and run terminal commands. It includes Skills, planning, goals, agents, plugin management, read-only runtime inspection, and context optimisation.',
     'For questions about Komova and plugin or preset work you request, the kmv-doc skill guides the agent to the installed documentation and source. Its instructions load only when requested or relevant; loading it does not change files, tools, or the profile.',
     '### When to choose it',
-    'Start here for everyday coding, file work, and research. Standard mode can also write scripts and process files in batches. PTC changes how tool calls are organized; it is not required for batch tasks.',
+    'Start here for everyday coding, file work, and research. Standard mode can also write scripts and process files in batches. PTC changes how tool actions are organized; it is not required for batch tasks.',
   ].join('\n\n'),
   guideStandardUsage: [
     '### Fix a bug',
@@ -26,7 +26,7 @@ export const guideEn = {
   guideChatIntro: 'Choose Chat mode when starting a new task that is a conversation: ask a question, talk through an idea, or have it look something up on the web.',
   guideChatExplanation: [
     '### What is included',
-    'A one-sentence system prompt, web search, and link reading. With each message the model is told the date, weekday, and language. Older history is compacted automatically under context pressure; use /compact while the agent is idle to compact it manually. The built-in preset does not load Skills, planning, file tools, or a terminal.',
+    'A one-sentence system prompt, web search, and link reading. With each message the model is told the date, weekday, and language. Older history is optimised automatically under context pressure; use /compact while the agent is idle to optimise it manually. The built-in preset does not load Skills, planning, file tools, or a terminal.',
     '### When to choose it',
     'Use it for conversation and for answers that need current information from the web. It cannot read or change files in the workspace or run commands; choose Standard mode for that work.',
   ].join('\n\n'),
@@ -43,9 +43,9 @@ export const guideEn = {
     '### How tools are called',
     'PTC means Programmatic Tool Calling. In this built-in preset, the agent uses run_code to write a TypeScript program that calls tools through a generated SDK. The program can use loops, conditions, error handling, and concurrent calls where appropriate.',
     '### What reaches the model',
-    'Tool results first reach the program, which can filter and combine them. The model receives what the program prints or returns; image results are attached separately. Nested tool calls are still recorded and remain subject to tool permissions.',
+    'Tool results first reach the program, which can filter and combine them. The model receives what the program prints or returns; image results are attached separately. Nested tool activity is still recorded and remains subject to tool permissions.',
     '### Compared with Standard mode',
-    'Both modes can handle coding and batch tasks. Standard mode exposes individual tools directly; PTC organizes tool calls in code. Speed and token use depend on the task and how the program handles its results.',
+    'Both modes can handle coding and batch tasks. Standard mode exposes individual tools directly; PTC organizes tool actions in code. Speed and token use depend on the task and how the program handles its results.',
   ].join('\n\n'),
   guidePtcUsage: [
     '### Check a set of configuration files',
@@ -58,14 +58,14 @@ export const guideEn = {
   guideMinimalIntro: 'Choose Minimal mode for a new task. For a comparison, hold the model, permissions, input, and starting workspace state constant across runs.',
   guideMinimalExplanation: [
     '### What is included',
-    'One persistent shell tool, read_image, and a fixed system prompt. Image reading requires an image-capable model. Older history is compacted automatically under context pressure; use /compact while the agent is idle to compact it manually. The built-in preset does not load Skills, planning, or the standard runtime context.',
+    'One persistent shell tool, read_image, and a fixed system prompt. Image reading requires an image-capable model. Older history is optimised automatically under context pressure; use /compact while the agent is idle to optimise it manually. The built-in preset does not load Skills, planning, or the standard runtime context.',
     '### When to choose it',
     'Use it as a baseline for experiments and comparisons. It can still read files and execute scripts through shell commands, but offers fewer built-in ways to manage a long task. Fewer tools does not necessarily make it easier for a beginner.',
   ].join('\n\n'),
   guideMinimalUsage: [
     '### Compare performance on a small bug fix',
     '> Run the tests for this project, find the cause of the failure, and make the smallest fix. Run the relevant tests again and report the result.',
-    'Run the same task separately in Standard and Minimal modes from the same starting state. Compare task completion, tool calls, and the resulting changes. Minimal mode performs the work through terminal commands.',
+    'Run the same task separately in Standard and Minimal modes from the same starting state. Compare task completion, tool activity, and the resulting changes. Minimal mode performs the work through terminal commands.',
   ].join('\n\n'),
   guideCordisIntro: 'Choose Creator mode for a new task. Describe the capability you want, where it should appear, and how you will verify it.',
   guideCordisExplanation: [

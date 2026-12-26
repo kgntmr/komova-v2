@@ -400,11 +400,11 @@ function remoteCatalog() {
 
 describe.each([['English', en], ['Chinese', en]] as const)('original Session availability in %s', (_name, dictionary) => {
   it.each([
-    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked session information.', 'Loading linked session information.'],
-    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked session information.', 'Loading linked session information.'],
-    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked session is archived.', 'The linked session is archived.'],
-    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked session is unavailable.', 'The linked session is unavailable.'],
-    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked session is unavailable.', 'The linked session is unavailable.'],
+    ['Session list pending', { ...sessions, phase: 'pending' as const }, workspaces, 'Loading linked conversation information.', 'Loading linked conversation information.'],
+    ['Workspace list pending', sessions, { ...workspaces, phase: 'pending' as const }, 'Loading linked conversation information.', 'Loading linked conversation information.'],
+    ['archived', sessions, { ...workspaces, archivedSessionIds: [alpha] }, 'The linked conversation is archived.', 'The linked conversation is archived.'],
+    ['missing', { ...sessions, ids: [], byId: {} }, workspaces, 'The linked conversation is unavailable.', 'The linked conversation is unavailable.'],
+    ['archive read failed', sessions, { ...workspaces, state: 'error' as const, error: new RemoteError('gateway/internal', 'Archive unavailable', {}) }, 'The linked conversation is unavailable.', 'The linked conversation is unavailable.'],
   ] satisfies [string, SessionListState, WorkspaceSnapshot, string, string][])('disables navigation while %s without hiding the task', (_reason, sessionState, workspaceState, english, chinese) => {
     const { props } = mount({ records: [ended] }, dictionary, {
       useSessions: select => select(sessionState), useWorkspaces: select => select(workspaceState),
@@ -551,7 +551,7 @@ describe('Task manager catalog', () => {
 
   it('lists cross-session active records by target time without unsupported actions', () => {
     mount()
-    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: 'Scheduled tasks' })).toBeDefined()
     expect(taskNames()).toEqual(['Send summary', 'Review release', 'Check metrics'])
     expect(screen.queryByText(alpha)).toBeNull()
     expect(screen.queryByText(beta)).toBeNull()
@@ -1354,7 +1354,7 @@ describe.each([['English', en], ['Chinese', en]] as const)('task detail views in
     expect(dialog.textContent).toContain(dictionary['delete.description'])
     // The English copy is two fragments joined into one sentence, so the dialog must
     // not render them run together.
-    expect(en['delete.description']).toContain('records. The original session')
+    expect(en['delete.description']).toContain('records. The original conversation')
     expect(h.props.onDelete).not.toHaveBeenCalled()
     fireEvent.keyDown(dialog, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -1733,7 +1733,7 @@ describe('Task manager details', () => {
 
   it('renders Chinese labels and local time without translating stored user data', () => {
     mount({}, en)
-    expect(screen.getByRole('heading', { level: 1, name: 'Automation tasks' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: 'Scheduled tasks' })).toBeDefined()
     expect(screen.getByRole('searchbox', { name: 'Search tasks' })).toBeDefined()
     const statuses = screen.getByRole('group', { name: 'Task status' })
     expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe('Enabled')

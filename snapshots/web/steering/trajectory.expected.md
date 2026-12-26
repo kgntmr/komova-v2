@@ -1,20 +1,20 @@
 - banner:
-  - navigation "Session hierarchy": Use the ask_user_question tool to
+  - navigation "Conversation hierarchy": Use the ask_user_question tool to
   - text: Standard mode
-  - button "Session panel" [disabled]
+  - button "Conversation panel" [disabled]
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat"
-    - tab "Trajectory" [selected]
+    - tab "Activity" [selected]
   - button "More conversation views"
-- toolbar "Trajectory toolbar":
+- toolbar "Activity toolbar":
   - button "Use actual duration": Duration
   - button "Collapse turns": Turns
   - button "Collapse calls": Calls
   - button "Collapse subcalls": Subcalls
-  - searchbox "Search trajectory"
-- region "Trajectory timeline"
+  - searchbox "Search activity"
+- region "Activity timeline"
 - table:
   - rowgroup:
     - row "SYSTEM, Initial System Prompt":
@@ -32,11 +32,11 @@
     - 'row "CONTEXT, <system-reminder> Time sampled while preparing turn 1, step 1: 2026-01-15T{{clock}}+{{clock}}[Asia/Shanghai] Browser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone. Elapsed since the preceding model-visible message: unavailable. </system-reminder>"':
       - cell "CONTEXT"
       - 'cell "<system-reminder> Time sampled while preparing turn 1, step 1: 2026-01-15T{{clock}}+{{clock}}[Asia/Shanghai] Browser time zone for this request: Asia/Shanghai. Interpret otherwise-unqualified dates and times in this zone. Elapsed since the preceding model-visible message: unavailable. </system-reminder>"'
-    - row "Request 1, ASSISTANT, (tool call only)":
+    - row "Request 1, ASSISTANT, (tool activity only)":
       - 'cell "Request #1 ASSISTANT"':
         - 'button "Request #1"'
         - text: ASSISTANT
-      - cell "(tool call only)"
+      - cell "(tool activity only)"
     - 'row "TOOL, ask_user_question {\"questions\":[{\"id\":\"checkpoint\",\"question\":\"Ready to continue?\",\"header\":\"Checkpoint\",\"options\":[{\"label\":\"Yes\"},{\"label\":\"No\"}]}]}"':
       - cell "TOOL"
       - 'cell "ask_user_question{\"questions\":[{\"id\":\"checkpoint\",\"question\":\"Ready to continue?\",\"header\":\"Checkpoint\",\"options\":[{\"label\":\"Yes\"},{\"label\":\"No\"}]}]} → {\"answers\":[{\"id\":\"checkpoint\",\"selected\":[\"Yes\"]}]}"'
@@ -48,7 +48,7 @@
         - 'button "Request #2"'
         - text: ASSISTANT
       - cell "Great, let's move forward. BANANA!"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

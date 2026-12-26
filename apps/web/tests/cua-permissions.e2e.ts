@@ -86,7 +86,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   await compareOrRefreshGolden(fileURLToPath(new URL('./expected/cua-permissions/application-approval.expected.md', import.meta.url)),
     await captureStableAria(page, '[data-approval-key]', scaffold.workspaceCwd), webSnapshotMode())
   const risks = approval.getByRole('button', { name: 'Risks', exact: true })
-  const warning = page.getByRole('dialog', { name: 'Computer use risks' })
+  const warning = page.getByRole('dialog', { name: 'Local Agent risks' })
   await risks.hover()
   await warning.waitFor()
   expect(await warning.evaluate(element => element === document.activeElement)).toBe(false)
@@ -190,7 +190,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   expect(await card.getByRole('button', { name: /Accessibility permission|Screen Recording permission/ }).count()).toBe(0)
   await page.setViewportSize({ width: 1680, height: 600 })
   const plugins = page.locator('[data-plugin-panel]')
-  await plugins.locator('[data-mine-group="builtin"]').getByRole('button', { name: 'Computer use', exact: true }).click()
+  await plugins.locator('[data-mine-group="builtin"]').getByRole('button', { name: 'Local Agent', exact: true }).click()
   const panel = page.locator('[data-cua-settings]')
   const accessibility = panel.getByRole('group', { name: 'Accessibility', exact: true })
   await accessibility.getByRole('button', { name: 'Request permission', exact: true }).waitFor()
@@ -215,7 +215,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
     expect(await accessibility.getByRole('button', { name: 'Request permission', exact: true }).count()).toBe(1)
     expect(await panel.getByRole('button', { name: 'Retry', exact: true }).count()).toBe(0)
   }
-  // The bundle loads Application cast and Computer use animations by default; their rows decide whether the page offers those preferences.
+  // The bundle loads Application cast and Local Agent animations by default; their rows decide whether the page offers those preferences.
   const preferences = panel.getByRole('region', { name: 'Preferences', exact: true })
   const previewSwitch = preferences.getByRole('switch', { name: 'Show live previews', exact: true })
   const animationsSwitch = preferences.getByRole('switch', { name: 'Show operation animations', exact: true })
@@ -337,7 +337,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
     return { errors, layouts, stop: () => { observer.disconnect(); cancelAnimationFrame(frame) } }
   })
   try {
-    const toggle = cuaDetail.getByRole('switch', { name: 'Enable computer use', exact: true })
+    const toggle = cuaDetail.getByRole('switch', { name: 'Enable Local Agent', exact: true })
     for (const width of [1680, 390]) {
       await page.setViewportSize({ width, height: 1000 })
       if (width === 390) await page.locator('[data-sidebar-collapsed]').waitFor({ state: 'attached' })
@@ -349,7 +349,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
         await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('false')
         await expect.poll(() => toggle.isEnabled(), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
         await toggle.click()
-        const setup = page.getByRole('dialog', { name: 'Set up computer use before use', exact: true })
+        const setup = page.getByRole('dialog', { name: 'Set up Local Agent before use', exact: true })
         await setup.getByRole('button', { name: 'Later', exact: true }).click()
         await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('true')
         await expect.poll(() => panel.getAttribute('aria-busy'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('false')
@@ -370,7 +370,7 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   await diagnostic.waitFor()
   const diagnosticText = await diagnostic.innerText()
   const height = await panel.evaluate(element => element.getBoundingClientRect().height)
-  const toggle = cuaDetail.getByRole('switch', { name: 'Enable computer use', exact: true })
+  const toggle = cuaDetail.getByRole('switch', { name: 'Enable Local Agent', exact: true })
   const release = Promise.withResolvers<undefined>()
   const mutate = scaffold.ctx.settings.mutate.bind(scaffold.ctx.settings)
   const hold = vi.spyOn(scaffold.ctx.settings, 'mutate').mockImplementationOnce(async (...args) => {
@@ -417,7 +417,7 @@ it.skipIf(process.platform !== 'darwin' && process.platform !== 'win32')('shows 
   const page = await newEnglishPage(browser)
   await page.goto(scaffold.authenticatedUrl)
   await page.getByRole('button', { name: 'Plugins', exact: true }).click()
-  await page.getByRole('button', { name: 'Computer use', exact: true }).click()
+  await page.getByRole('button', { name: 'Local Agent', exact: true }).click()
   const cuaDetail = page.locator('[data-plugin-item-detail="ui-cua"]')
   const panel = page.locator('[data-cua-settings]')
   const guidance = panel.locator('[data-cua-guidance]')

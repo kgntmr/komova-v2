@@ -129,7 +129,7 @@ describe('web e2e: composer paste routing', () => {
     })
     const subagents = (await showSessionPanel(page)).locator('[data-session-panel-section="subagents"]')
     await subagents.locator('[data-activity-row]').getByRole('button').filter({ hasText: siblingLabel }).click()
-    const switcher = page.getByRole('button', { name: `Switch subagent: ${siblingLabel}`, exact: true })
+    const switcher = page.getByRole('button', { name: `Switch agent: ${siblingLabel}`, exact: true })
     await switcher.waitFor({ timeout: 15_000 })
     await switcher.click()
     await page.locator('[data-subagent-panel]').getByRole('treeitem', { name: new RegExp(LABEL) })

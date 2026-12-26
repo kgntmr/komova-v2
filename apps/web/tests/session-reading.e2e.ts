@@ -52,7 +52,7 @@ async function mark(page: Page, name: 'Mark as read' | 'Mark as unread', id = se
   await page.bringToFront()
   const row = page.locator(`[data-row-key="session:${id}"]`)
   await row.hover()
-  await row.getByRole('button', { name: /^Session actions for / }).click()
+  await row.getByRole('button', { name: /^Conversation actions for / }).click()
   await page.getByRole('menuitem', { name, exact: true }).click()
 }
 
@@ -75,7 +75,7 @@ it('synchronizes manual marks, retains them across reload, and acknowledges only
   expect(await first.getByRole('alert').count()).toBe(0)
 
   await row.hover()
-  await row.getByRole('button', { name: /^Session actions for / }).click()
+  await row.getByRole('button', { name: /^Conversation actions for / }).click()
   expect(await first.getByRole('menuitem', { name: 'Mark as read', exact: true }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+U')
   const menuSnapshot = await captureStableAria(first, '[role="menu"]', scaffold.workspaceCwd)
   const rowState = await row.locator('[data-state]').getAttribute('data-state')
@@ -164,7 +164,7 @@ it('preserves manual unread on window focus and clears it after the main view le
   await first.bringToFront()
   await expect.poll(() => first.evaluate(() => document.hasFocus())).toBe(true)
   await row.hover()
-  await row.getByRole('button', { name: /^Session actions for / }).click()
+  await row.getByRole('button', { name: /^Conversation actions for / }).click()
   await first.getByRole('menuitem', { name: 'Mark as read', exact: true }).waitFor()
   expect(await unread(first)).toBe(1)
   expect(await unread(second)).toBe(1)

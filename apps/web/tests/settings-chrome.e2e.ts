@@ -257,10 +257,10 @@ describe('web e2e: settings modal and General preferences', () => {
     // control on one line rather than stacking.
     await cells.nth(1).click()
     await expect.poll(() => cells.nth(1).getAttribute('aria-current')).toBe('true')
-    await expect.poll(() => dialog.getByText('Default session permission', { exact: true }).count()).toBe(0)
+    await expect.poll(() => dialog.getByText('Default conversation permission', { exact: true }).count()).toBe(0)
     await cells.first().click()
-    await expect.poll(() => dialog.getByText('Default session permission', { exact: true }).count(), { timeout: 5_000 }).toBe(1)
-    const permissionRow = dialog.getByText('Default session permission', { exact: true }).locator('..')
+    await expect.poll(() => dialog.getByText('Default conversation permission', { exact: true }).count(), { timeout: 5_000 }).toBe(1)
+    const permissionRow = dialog.getByText('Default conversation permission', { exact: true }).locator('..')
     const permissionBox = await permissionRow.boundingBox()
     const controlBox = await dialog.getByRole('button', { name: 'Workspace Write' }).boundingBox()
     expect(controlBox).not.toBeNull()

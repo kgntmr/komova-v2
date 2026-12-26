@@ -1,10 +1,10 @@
-- toolbar "Trajectory toolbar":
+- toolbar "Activity toolbar":
   - button "Use actual duration": Duration
   - button "Collapse turns": Turns
   - button "Collapse calls": Calls
   - button "Collapse subcalls": Subcalls
-  - searchbox "Search trajectory"
-- region "Trajectory timeline"
+  - searchbox "Search activity"
+- region "Activity timeline"
 - table:
   - rowgroup:
     - row "SYSTEM, Initial System Prompt":
@@ -53,7 +53,7 @@
   - tabpanel "Result":
     - region "Raw result":
       - heading "Raw result" [level=3]
-      - paragraph: Raw results are only available for live tool calls
+      - paragraph: Raw results are only available for live tool activity
     - region "Rendered result":
       - heading "Rendered result" [level=3]
       - text: NAVIGATION_OK

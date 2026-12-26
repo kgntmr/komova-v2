@@ -40,7 +40,7 @@ const CATALOG: PermissionCatalog = {
     {
       value: 'auto',
       name: 'Auto review',
-      description: 'Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.',
+      description: 'Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.',
     },
   ],
 }
@@ -203,7 +203,7 @@ describe('ui-permission browser plugin', () => {
     expect(again.find(option => option.id === 'workspace-write')?.active).toBe(true)
     expect(again.find(option => option.id === 'read-only')?.detail).toBe('Reads only.')
     expect(again.find(option => option.id === 'auto')?.detail)
-      .toBe('Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.')
+      .toBe('Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.')
     // English built-ins use product labels; other kebab-case names title-case.
     expect(again.map(option => option.label)).toEqual(['Read Only', 'Workspace Write', 'Full access', 'Auto review'])
     expect(again.find(option => option.id === 'danger-full-access')?.confirmation).toEqual({
@@ -216,7 +216,7 @@ describe('ui-permission browser plugin', () => {
     expect(again.find(option => option.id === 'auto')).toMatchObject({
       badge: 'EXP',
       confirmation: {
-        title: 'Enable Auto review (experimental)?',
+        title: 'Enable Auto review (Labs)?',
         description: accessEn['auto.confirm.description'],
         acknowledgeLabel: 'I understand these risks and want to continue',
         cancelLabel: 'Cancel',
@@ -309,7 +309,7 @@ describe('ui-permission browser plugin', () => {
     b.values.set(sid('s1'), { currentValue: 'workspace-write' })
     const options = await b.popup().options(proj, new AbortController().signal)
     expect(options.find(option => option.id === 'auto')?.detail)
-      .toBe('Run without a sandbox after an experimental same-model review of every native tool call and PTC inner call.')
+      .toBe('Run without execution environment restrictions after a same-model review (Labs) of every native tool action and PTC inner action.')
   })
 
   it('a pick submits the /permission line; rejection and unmatched throw', async () => {

@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": 只回复 MESSAGES_WEB_READY，不调用
+  - navigation "Conversation hierarchy": 只回复 MESSAGES_WEB_READY，不调用
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: 只回复 MESSAGES_WEB_READY，不调用工具。 {{clock}}
 - button "Copy"
@@ -19,7 +19,7 @@
 - button "Branch into a new conversation"
 - button "Usage 8.2K tok"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash, reasoning effort high": DeepSeek-V4-Flash high

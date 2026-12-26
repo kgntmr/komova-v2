@@ -40,11 +40,11 @@ describe('detailsCardModel', () => {
   it('keeps all reminders and their recorded state, including one-shot and empty lists', () => {
     const model = detailsCardModel(result('schedule_list', [schedule, { ...schedule, id: 'schedule-2', kind: 'at', state: 'overdue' }, { ...schedule, id: 'schedule-3', kind: 'after', afterSeconds: 30 }]), t, 'en')
     expect(model?.items).toHaveLength(3)
-    expect(model?.summary).toBe('3 automation tasks')
+    expect(model?.summary).toBe('3 scheduled tasks')
     expect(model?.items[0]?.fields).toContainEqual({ label: 'Repeat', value: 'Every 1 h' })
-    expect(model?.items[1]?.fields).toContainEqual({ label: 'Status', value: 'Overdue, awaiting session resume' })
+    expect(model?.items[1]?.fields).toContainEqual({ label: 'Status', value: 'Overdue, awaiting conversation resume' })
     expect(model?.items[2]?.fields).toContainEqual({ label: 'Repeat', value: 'Once' })
-    expect(detailsCardModel(result('schedule_list', []), t, 'en')).toMatchObject({ summary: '0 automation tasks', empty: 'No automation tasks' })
+    expect(detailsCardModel(result('schedule_list', []), t, 'en')).toMatchObject({ summary: '0 scheduled tasks', empty: 'No scheduled tasks' })
     expect(detailsCardModel(result('schedule_delete', { id: 'schedule-1', deleted: true }), t, 'en')?.items[0]?.fields).toContainEqual({ label: 'Status', value: 'Deleted' })
   })
 
@@ -80,10 +80,10 @@ describe('detailsCardModel', () => {
     const deleted = detailsCardModel(result('schedule_edit', { id: 'task-1', deleted: true }), t, 'en')
     expect(deleted?.items[0]).toEqual({ title: 'task-1', fields: [{ label: 'Status', value: 'Deleted' }] })
     const listed = detailsCardModel(result('schedule_list', { ...page, items: [task, { ...task, id: 'task-2', status: 'ended' }] }), t, 'en')
-    expect(listed?.summary).toBe('2 automation tasks')
+    expect(listed?.summary).toBe('2 scheduled tasks')
     expect(listed?.items[1]?.fields).toContainEqual({ label: 'Status', value: 'Ended' })
     expect(detailsCardModel(result('schedule_list', { ...page, items: [], shown: 0, total: 0 }), t, 'en'))
-      .toMatchObject({ summary: '0 automation tasks', empty: 'No automation tasks' })
+      .toMatchObject({ summary: '0 scheduled tasks', empty: 'No scheduled tasks' })
     const cron = detailsCardModel(result('schedule_view', { ...task, kind: 'cron', rrule: undefined, expression: '0 9 * * 1-5', timeZone: 'Asia/Shanghai' }), t, 'en')
     expect(cron?.items[0]?.fields).toContainEqual({ label: 'Repeat', value: t('detail.schedule.cron', { expression: '0 9 * * 1-5', zone: 'Asia/Shanghai' }) })
   })
@@ -196,8 +196,8 @@ describe('DetailsRow', () => {
   })
 
   it.each([
-    ['subagent', 'Create subagent'],
-    ['subagent_fork', 'Fork subagent'],
+    ['subagent', 'Create agent'],
+    ['subagent_fork', 'Fork agent'],
     ['list_subagent_models', 'List models'],
     ['session_send_message', 'Send message'],
   ])('%s uses the dual-bot agents icon and its own title', (name, title) => {

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Demo MCP connection",
-    "description": "Connects a remote MCP server to make its tools available to the agent.",
+    "title": "Demo integration",
+    "description": "Connects a remote integration over MCP to make its tools available to the agent.",
     "detail": "docs/DETAIL.md"
   }
 }

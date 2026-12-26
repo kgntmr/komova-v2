@@ -220,7 +220,7 @@ describe('web e2e: mid-turn steering lands durably and visibly', () => {
       scaffold.workspaceCwd,
     )
     await compareOrRefreshGolden(SETTLED_EXPANDED_EXPECTED, expanded, MODE)
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
     await page.locator('[data-trajectory-row-key]').filter({ hasText: STEER }).waitFor({ timeout: 10_000 })
     await compareOrRefreshGolden(
       TRAJECTORY_EXPECTED,
@@ -350,7 +350,7 @@ describe.skipIf(MODE === 'record')('web e2e: retained steering and a post-stop m
     }
     await page.getByText(RESPONSE, { exact: true }).waitFor()
     await expectOrder('[class*="centerCol"]')
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
     await expectOrder('[data-trajectory-scroll]', true)
     await compareOrRefreshGolden(
       RETAINED_TRAJECTORY_EXPECTED,
@@ -359,7 +359,7 @@ describe.skipIf(MODE === 'record')('web e2e: retained steering and a post-stop m
     )
     const warningStart = tripwire.warnings.length
     await page.reload({ waitUntil: 'load' })
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
     await expectOrder('[data-trajectory-scroll]', true)
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     expect(tripwire.pageErrors).toEqual([])

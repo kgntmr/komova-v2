@@ -94,8 +94,8 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
   it('keeps the Team icon visible and the send button clickable with a long effort name', async () => {
     const trigger = page.getByRole('button', { name: /^Select model/ })
     const menu = page.locator('[data-model-menu]')
-    const summary = menu.getByRole('menuitem', { name: /^Agent teamwork/ })
-    const toggle = menu.getByRole('switch', { name: 'Enable agent teamwork' })
+    const summary = menu.getByRole('menuitem', { name: /^Swarm/ })
+    const toggle = menu.getByRole('switch', { name: 'Enable Swarm' })
     const effort = menu.getByRole('menuitem', { name: /^Effort/ })
     await trigger.click()
     await menu.getByRole('menuitem', { name: /^Model/ }).click()
@@ -196,8 +196,8 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       expect(await triggerName.evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === 'ellipsis')).toBe(true)
 
       await trigger.click()
-      await page.getByRole('menuitem', { name: /^Agent teamwork / }).click()
-      await page.getByRole('switch', { name: 'Enable agent teamwork' }).click()
+      await page.getByRole('menuitem', { name: /^Swarm / }).click()
+      await page.getByRole('switch', { name: 'Enable Swarm' }).click()
       await expect.poll(() => trigger.getAttribute('aria-label')).toBe(`Select model, current ${LONG_NAME} · Team`)
       await trigger.click()
       await page.locator('[data-model-menu]').waitFor({ state: 'hidden' })

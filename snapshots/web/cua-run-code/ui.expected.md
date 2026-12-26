@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Use cua_run_code to select test.fixture,
+  - navigation "Conversation hierarchy": Use cua_run_code to select test.fixture,
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Use cua_run_code to select test.fixture, retain its application and window objects, click Increment, and capture the window. In a second call reuse those objects and a retained counter, increment again, and report the observed count and available program tools. {{clock}}
 - button "Copy"
@@ -16,7 +16,7 @@
 - button "Context injection runtime-context"
 - button "Context injection skill-catalog"
 - button "Context injection time-context"
-- button "Computer use ×6 Select and capture the fixture window" [expanded]
+- button "Local Agent ×6 Select and capture the fixture window" [expanded]
 - button "Source code" [expanded]
 - text: typescript
 - button "Wrap lines" [pressed]
@@ -34,7 +34,7 @@
   - img "Image"
 - button "Inspect"
 - button "Context injection cua-held-inputs CUA inputs remain held"
-- button "Computer use ×7 Reuse the retained application and window" [expanded]
+- button "Local Agent ×7 Reuse the retained application and window" [expanded]
 - button "Source code"
 - button "Release key W"
 - button "Read window changes"
@@ -50,7 +50,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash-Vision-Exp, reasoning effort high": DeepSeek-V4-Flash-Vision-Exp high

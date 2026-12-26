@@ -99,7 +99,7 @@ async function waitForReplyMarker(page: Page, marker: string, timeout = 30000) {
 async function waitForTrajectory(page: Page, timeout = 30000): Promise<void> {
   // Selector retry backoff can delay observation after the view is already ready.
   const ready = await page.waitForFunction(() => {
-    const search = document.querySelector('input[type="search"][aria-label="Search trajectory"]')
+    const search = document.querySelector('input[type="search"][aria-label="Search activity"]')
     if (!search?.checkVisibility({ checkVisibilityCSS: true })) return false
     return Array.from(document.querySelectorAll('[data-trajectory-scroll] [data-trajectory-row-key]'))
       .some(row => row.checkVisibility({ checkVisibilityCSS: true }))
@@ -171,7 +171,7 @@ it('waits for visible Trajectory controls and records rather than unrelated tabl
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage()
-    await page.setContent('<input type="search" aria-label="Search trajectory" style="visibility:hidden"><table><tbody><tr><td>unrelated</td></tr></tbody></table><div data-trajectory-scroll><table><tbody><tr data-trajectory-row-key="record"><td>record</td></tr></tbody></table></div>')
+    await page.setContent('<input type="search" aria-label="Search activity" style="visibility:hidden"><table><tbody><tr><td>unrelated</td></tr></tbody></table><div data-trajectory-scroll><table><tbody><tr data-trajectory-row-key="record"><td>record</td></tr></tbody></table></div>')
     await expect(waitForTrajectory(page, 100)).rejects.toThrow('Timeout')
     await page.locator('[data-trajectory-row-key]').evaluate(element => { element.style.display = 'none' })
     await page.locator('input').evaluate(element => { element.style.visibility = 'visible' })
@@ -387,7 +387,7 @@ it('opens, pages, navigates and streams into a 240-turn browser history', async 
             count = await page.locator(TAIL).count()
           }
           const trajectory = await measure(page, async () => {
-            await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+            await page.getByRole('tab', { name: 'Activity', exact: true }).click()
             await waitForTrajectory(page)
           })
           await page.getByRole('tab', { name: 'Chat', exact: true }).click()

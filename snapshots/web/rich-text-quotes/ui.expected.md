@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Quote history
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Quote history
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Durable source phrase selected from an earlier message and preserved as structured quote metadata. {{clock}}
 - button "Copy"
@@ -124,7 +124,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions":
+- textbox "Message or run a task, / commands, @ files or conversations":
   - paragraph:
     - button "Remove quote"
     - text: Settled reasoning source

@@ -101,7 +101,7 @@ describe('plugin body', () => {
     const dispose = await mountAutoResume(run.ctx, contribution)
     await vi.waitFor(() => { expect(run.streams).toHaveLength(1) })
     expect(run.ctx.slots.entries('shell.overlay').map(entry => [entry.options.id, entry.locale])).toEqual([['session-auto-resume.card', 'sessionAutoResume']])
-    expect(run.ctx.locale.bind('sessionAutoResume')('panel.label')).toBe('Session recovery')
+    expect(run.ctx.locale.bind('sessionAutoResume')('panel.label')).toBe('Conversation recovery')
     const injected = face(run.ctx)
     expect(injected.hooks.autoResume.getSnapshot()).toBeNull()
     const signal = new AbortController().signal

@@ -1,12 +1,12 @@
-- tree "Sessions":
-  - treeitem "{{workspace}} Workspace actions for {{workspace}} New session in {{workspace}}" [expanded]:
+- tree "Conversations":
+  - treeitem "{{workspace}} Workspace actions for {{workspace}} New chat in {{workspace}}" [expanded]:
     - text: {{workspace}}
     - button "Workspace actions for {{workspace}}"
-    - button "New session in {{workspace}}"
-  - treeitem "New Session" [selected]
+    - button "New chat in {{workspace}}"
+  - treeitem "New Chat" [selected]
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
   - treeitem "Untitled 1min"
-  - button "Show 11 more sessions"
+  - button "Show 11 more conversations"

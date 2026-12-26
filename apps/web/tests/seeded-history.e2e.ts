@@ -62,7 +62,7 @@ const PROMPT = 'Use the read tool twice in one assistant message: read a.txt and
 
 /** Trajectory visibility confirms Client receipt; Host persistence alone does not. */
 async function waitForContextInClient(page: Page, seq: number): Promise<void> {
-  await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+  await page.getByRole('tab', { name: 'Activity', exact: true }).click()
   try {
     await page.locator(`[data-trajectory-scroll] tr[data-trajectory-row-key="context%00seq%00${seq}"]`)
       .waitFor({ state: 'visible', timeout: 10_000 })
@@ -217,7 +217,7 @@ const SUMMARY_PREVIEW = '[data-compaction-preview]'
 
 /** The manual compaction marker; its hidden label names the Sidebar action. */
 function compactionMarker(page: Page): Locator {
-  return page.getByRole('button', { name: /^compact Compacted \d+ history items .*View compaction summary in the sidebar$/ })
+  return page.getByRole('button', { name: /^compact Optimised \d+ history items .*View optimisation summary in the sidebar$/ })
 }
 
 /** Close the checkpoint tab when present, leaving the other Sidebar tabs. */
@@ -382,7 +382,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
       timeout: 10_000,
     }).toBe(true)
     await expect.poll(() => page.getByText('compact', { exact: true }).count(), { timeout: 10_000 }).toBe(1)
-    await expect.poll(() => page.getByText(/^Compacted \d+ history items \(~\d+ tokens\)$/).count(), {
+    await expect.poll(() => page.getByText(/^Optimised \d+ history items \(~\d+ tokens\)$/).count(), {
       timeout: 10_000,
     }).toBe(1)
     const process = page.locator('[data-turn-process="1"]')
@@ -393,7 +393,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
       element.getBoundingClientRect().top)
     // Hidden process rows separate the folded control from the answer, so it keeps the 12px reply gap.
     expect(answerTop).toBe(processBottom + 12)
-    expect(await page.getByText('Context compacted', { exact: true }).count()).toBe(0)
+    expect(await page.getByText('Context optimised', { exact: true }).count()).toBe(0)
     // Tool cards render from logged tool/call + tool/result alone (views are
     // host-recomputed per page; the generic card is the documented default).
     const toolRows = page.locator('[data-variant], [data-sample]')
@@ -522,8 +522,8 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const scroller = page.locator('[data-conversation-scroll]')
     const top = await scroller.evaluate(element => element.scrollTop)
 
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
-    await page.getByLabel('Trajectory timeline', { exact: true }).waitFor({ state: 'visible' })
+    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
+    await page.getByLabel('Activity timeline', { exact: true }).waitFor({ state: 'visible' })
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
 
     await expect.poll(() => current.getAttribute('aria-label')).toBe(active)
@@ -840,7 +840,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     await scaffold.ctx.sessions.flush(session)
     const selector = `[data-chat-turn="${turn}"][data-chat-flow-kind="compaction"]`
     const row = page.locator(selector)
-    await row.getByText('Compacting context…', { exact: true }).waitFor()
+    await row.getByText('Optimising context…', { exact: true }).waitFor()
     expect(await row.locator('[data-shimmer="true"]').count()).toBe(1)
     expect(await row.getByRole('button').count()).toBe(0)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'automatic-compaction-running.expected.md'),
@@ -869,10 +869,10 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const activity = page.locator(`[data-chat-turn="${turn}"][data-chat-group-key] [data-process-activity]`)
     await activity.waitFor()
     if (await activity.getAttribute('aria-expanded') === 'false') await activity.click()
-    const button = row.getByRole('button', { name: /Compacted/ })
+    const button = row.getByRole('button', { name: /Optimised/ })
     await button.waitFor()
     expect(await row.locator('[data-shimmer]').count()).toBe(0)
-    expect(await row.getByText('Compacting context…', { exact: true }).count()).toBe(0)
+    expect(await row.getByText('Optimising context…', { exact: true }).count()).toBe(0)
     await button.click()
     await page.locator('[data-document-markdown]').getByRole('heading', { name: 'Cold resume compact summary' }).waitFor()
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'automatic-compaction-completed.expected.md'),

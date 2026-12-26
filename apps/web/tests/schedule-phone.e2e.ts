@@ -25,9 +25,9 @@ interface ViewFacts {
 async function openTaskManager(page: Page, url: string): Promise<Locator> {
   await page.goto(url, { waitUntil: 'load' })
   await revealNavigationDrawer(page, 'en')
-  await page.getByRole('button', { name: 'Automation tasks', exact: true }).click()
+  await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
   const panel = page.getByTestId('task-manager-page')
-  await panel.getByRole('heading', { name: 'Automation tasks', exact: true }).waitFor({ timeout: 30_000 })
+  await panel.getByRole('heading', { name: 'Scheduled tasks', exact: true }).waitFor({ timeout: 30_000 })
   await page.evaluate(() => document.fonts.ready)
   return panel
 }
@@ -147,7 +147,7 @@ it('keeps the automation page on screen with its text fields at the touch step',
       await phonePanel.getByRole('button', { name: 'Close details', exact: true }).click()
       await phonePanel.getByRole('button', { name: 'Choose a creation method', exact: true }).click()
       await phonePage.getByRole('menuitem', { name: 'Create manually', exact: true }).click()
-      const creation = phonePanel.getByRole('complementary', { name: 'New automation task', exact: true })
+      const creation = phonePanel.getByRole('complementary', { name: 'New scheduled task', exact: true })
       await creation.waitFor()
       await expectEditorAlignment(creation.getByRole('textbox', { name: 'Name', exact: true }))
       await expect.poll(() => viewFacts(phonePage)).toEqual({
@@ -210,11 +210,11 @@ it('keeps the automation page on screen with its text fields at the touch step',
 }, 180_000)
 
 it.each([
-  { locale: 'en-US', tasks: 'Automation tasks', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
+  { locale: 'en-US', tasks: 'Scheduled tasks', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
     methods: 'Choose a creation method', manual: 'Create manually', title: 'Name', discard: 'Discard', cancel: 'Cancel',
     instruction: 'Instruction', create: 'Create',
     repeat: /^Repeat /, frequencies: ['Every month', 'Weekly', 'Once'] },
-  { locale: 'en', tasks: 'Automation tasks', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
+  { locale: 'en', tasks: 'Scheduled tasks', sidebar: 'Collapse sidebar', openSidebar: 'Open sidebar', close: 'Close details',
     methods: 'Choose a creation method', manual: 'Create manually', title: 'Name', discard: 'Discard', cancel: 'Cancel',
     instruction: 'Instruction', create: 'Create',
     repeat: /^Repeat /, frequencies: ['Every month', 'Weekly', 'Once'] },

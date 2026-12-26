@@ -77,13 +77,13 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     await menu.getByRole('menuitem', { name: /Copy.*[Ii][Dd]/ }).waitFor()
     const names = await menuLabels(menu)
     expect(names.slice(0, 5)).toEqual([
-      'Pin session', 'Rename', 'Mark as unread', 'Fork session', 'Copy Session ID',
+      'Pin conversation', 'Rename', 'Mark as unread', 'Fork conversation', 'Copy conversation ID',
     ])
     expect(names).not.toContain('Open in')
-    expect(names.at(-1)).toBe('Archive session')
+    expect(names.at(-1)).toBe('Archive conversation')
     expect(await menu.getByRole('menuitem').evaluateAll(rows => rows.every(row => row.querySelector('svg[data-icon]')))).toBe(true)
     expect(await menu.getByRole('separator').count()).toBe(2)
-    expect(await menu.getByRole('menuitem', { name: 'Archive session', exact: true }).evaluate(row =>
+    expect(await menu.getByRole('menuitem', { name: 'Archive conversation', exact: true }).evaluate(row =>
       getComputedStyle(row.parentElement!.parentElement!).borderTopWidth)).toBe('0px')
     const alignedSeparators = async () => {
       const bounds = await menu.evaluate((node) => {
@@ -125,7 +125,7 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     const original = await page.evaluate(key => localStorage.getItem(key), key)
     try {
       await other.goto(scaffold.authenticatedUrl)
-      await other.getByRole('button', { name: 'Search sessions', exact: true }).waitFor()
+      await other.getByRole('button', { name: 'Search conversations', exact: true }).waitFor()
       const background = page.locator('[data-row-key="session:context-menu-other"]')
       await background.click({ button: 'right' })
       const item = page.getByRole('menuitem', { name: 'Rename', exact: true })
@@ -144,8 +144,8 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
       expect(await popup!.evaluate(element => element.isConnected)).toBe(true)
       expect(await background.getAttribute('aria-selected')).toBe('false')
       await item.click()
-      const rename = page.getByRole('dialog', { name: 'Rename session', exact: true })
-      expect(await rename.getByLabel('Session name').inputValue()).toBe('Menu background')
+      const rename = page.getByRole('dialog', { name: 'Rename conversation', exact: true })
+      expect(await rename.getByLabel('Conversation name').inputValue()).toBe('Menu background')
       await rename.getByRole('button', { name: 'Cancel', exact: true }).click()
       expect(await background.getAttribute('aria-selected')).toBe('false')
       await background.click({ button: 'right' })
@@ -163,7 +163,7 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
       await expect.poll(() => item.getAttribute('aria-keyshortcuts')).toBe(initial)
       await page.keyboard.press('Escape')
     } finally {
-      const cancel = page.getByRole('dialog', { name: 'Rename session', exact: true }).getByRole('button', { name: 'Cancel', exact: true })
+      const cancel = page.getByRole('dialog', { name: 'Rename conversation', exact: true }).getByRole('button', { name: 'Cancel', exact: true })
       if (await cancel.isVisible()) await cancel.click()
       await page.keyboard.press('Escape')
       await other.evaluate(({ key, original }) => {
@@ -182,7 +182,7 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     const menu = page.getByRole('menu')
     await menu.getByRole('menuitem', { name: 'Edit workspace…', exact: true }).waitFor()
     const names = await menuLabels(menu)
-    expect(names).toEqual(['Edit workspace…', 'Show in folder', 'Archive all sessions', 'Delete workspace'])
+    expect(names).toEqual(['Edit workspace…', 'Show in folder', 'Archive all conversations', 'Delete workspace'])
     expect(await menu.locator('svg[data-icon]').count()).toBe(4)
     expect(await workspace.getAttribute('aria-expanded')).toBe(expanded)
     await page.keyboard.press('Escape')

@@ -1,11 +1,11 @@
 - menu:
-  - menuitem "Pin session"
+  - menuitem "Pin conversation"
   - menuitem "Rename"
   - menuitem "Mark as read"
-  - menuitem "Fork session"
+  - menuitem "Fork conversation"
   - separator
-  - menuitem "Copy Session ID"
+  - menuitem "Copy conversation ID"
   - separator
-  - menuitem "Archive session"
+  - menuitem "Archive conversation"
 Row state: done
 Title font weight: 400

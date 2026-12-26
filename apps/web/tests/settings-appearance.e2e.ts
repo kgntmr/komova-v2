@@ -293,7 +293,7 @@ it('shares settings card materials and control sizes in both palettes', async ()
     expect((await appearance(preset)).radius).toBe('20px')
 
     await dialog.getByRole('button', { name: 'Models', exact: true }).click()
-    await dialog.getByRole('button', { name: 'Add model provider', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Add AI provider', exact: true }).click()
     const field = dialog.getByLabel('Provider', { exact: true })
     await field.waitFor()
     expect(await appearance(field)).toMatchObject({ radius: '12px', height: 32 })

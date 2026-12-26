@@ -417,8 +417,8 @@ it('lists every activity family, guards in-flight dismissal, and handles errors 
     .map(node => node.textContent)
   expect(items).toEqual([
     'The turn in progress',
-    '1 running subagent: Researcher',
-    '2 running subagents: s1, Writer',
+    '1 running agent: Researcher',
+    '2 running agents: s1, Writer',
     '1 background job: Build',
     '2 scheduled reminders: Hourly, Daily',
     '0 other items of work (custom)',

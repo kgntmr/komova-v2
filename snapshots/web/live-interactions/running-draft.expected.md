@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Reply with a one-sentence description
+  - navigation "Conversation hierarchy": Reply with a one-sentence description
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
 - button "Copy"
@@ -16,7 +16,7 @@
 - paragraph: partial
 - status: Working
 - text: Working for {{duration}} ···
-- textbox "Message or run a task, / commands, @ files or sessions":
+- textbox "Message or run a task, / commands, @ files or conversations":
   - paragraph: Queue this follow-up while the current turn is running.
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write

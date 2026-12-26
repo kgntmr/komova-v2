@@ -99,14 +99,14 @@ describe('Open in Session menus', () => {
     await openSeed(page, isolated.authenticatedUrl)
     const more = page.getByRole('button', { name: 'More actions', exact: true })
     await more.click()
-    await page.getByRole('menuitem', { name: 'Copy Session ID', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Copy conversation ID', exact: true }).waitFor()
     if (!enabled) {
       expect(await page.getByRole('menuitem', { name: 'Open in', exact: true }).count()).toBe(0)
       return
     }
     await page.getByRole('menuitem', { name: 'Open in', exact: true }).waitFor()
-    expect(await page.getByRole('menuitem', { name: 'Download session log', exact: true }).count()).toBe(0)
-    expect(await page.getByRole('menuitem', { name: 'Copy Session as Markdown', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('menuitem', { name: 'Download conversation log', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('menuitem', { name: 'Copy conversation as Markdown', exact: true }).count()).toBe(0)
     await more.click()
     await expect.poll(() => page.getByRole('menu').count()).toBe(0)
     await more.click()
@@ -139,15 +139,15 @@ describe('Open in Session menus', () => {
     const page = await context.newPage()
     await openSeed(page, scaffold.authenticatedUrl)
     await page.getByRole('button', { name: 'More actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Download session log', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'Exporting Session', exact: true })
+    await page.getByRole('menuitem', { name: 'Download conversation log', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Exporting conversation', exact: true })
     await dialog.waitFor()
-    expect(await dialog.textContent()).toContain(`Session: ${FIRST} `)
+    expect(await dialog.textContent()).toContain(`Conversation: ${FIRST} `)
     const other = page.locator(`[data-row-key="session:${OTHER}"]`)
     // Exercise navigation's real handler while the modal owns pointer hit-testing.
     await other.dispatchEvent('click')
     await expect.poll(() => other.getAttribute('aria-selected')).toBe('true')
-    expect(await dialog.textContent()).toContain(`Session: ${FIRST} `)
+    expect(await dialog.textContent()).toContain(`Conversation: ${FIRST} `)
     await compareOrRefreshGolden(
       fileURLToPath(new URL('./expected/open-in-app-menus/global-export.expected.md', import.meta.url)),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode(),
@@ -185,8 +185,8 @@ describe('Open in Session menus', () => {
     expect(await more.getAttribute('aria-expanded')).toBe('false')
     if (device.touch) await more.tap(); else await more.click()
     await parent.waitFor()
-    expect(await page.getByRole('menuitem', { name: 'Copy Session as Markdown', exact: true }).count()).toBe(1)
-    expect(await page.getByRole('menuitem', { name: 'Pin session', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('menuitem', { name: 'Copy conversation as Markdown', exact: true }).count()).toBe(1)
+    expect(await page.getByRole('menuitem', { name: 'Pin conversation', exact: true }).count()).toBe(0)
     if (device.touch) await parent.tap(); else await parent.click()
     await page.getByRole('menuitem', { name: 'Cursor', exact: true }).waitFor()
     await expectMenusInside(page)
@@ -244,7 +244,7 @@ describe('Open in Session menus', () => {
       await page.mouse.move(20, 750)
       await parent.focus()
       await page.keyboard.press('ArrowRight')
-      const root = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Copy Session as Markdown', exact: true }) })
+      const root = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Copy conversation as Markdown', exact: true }) })
       const child = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Windows Terminal', exact: true }) })
       await child.waitFor()
       const rootElement = await root.elementHandle()
@@ -312,7 +312,7 @@ describe('Open in Session menus', () => {
     const page = await context.newPage()
     await openSeed(page, scaffold.authenticatedUrl)
     await page.getByRole('button', { name: 'More actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'Copy Session as Markdown', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Copy conversation as Markdown', exact: true }).waitFor()
     const open = page.getByRole('menuitem', { name: 'Open in', exact: true })
     if (catalog[0] !== 'finder') expect(await open.count()).toBe(0)
     else {

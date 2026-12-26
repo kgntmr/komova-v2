@@ -1,6 +1,6 @@
 - menu:
-  - menuitem "Copy Session as Markdown"
-  - menuitem "Download session log"
-  - menuitem "Copy Session ID"
+  - menuitem "Copy conversation as Markdown"
+  - menuitem "Download conversation log"
+  - menuitem "Copy conversation ID"
   - separator
   - menuitem "Feedback"

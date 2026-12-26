@@ -1,5 +1,5 @@
 - heading "Machine translation of reasoning" [level=3]
-- text: v{{version}} Experimental
+- text: v{{version}} Labs
 - paragraph: Translates expanded Think rows into your chosen language as the agent writes them, and View original switches back.
 - status
 - switch "Enable Machine translation of reasoning" [checked]: Disable
@@ -32,7 +32,7 @@
   - text: 2 total
   - list:
     - listitem:
-      - text: Translation service Translate text and reuse translations saved in the session.
+      - text: Translation service Translate text and reuse translations saved in the conversation.
       - code: translator
       - code: "@komova/kmv-experimental-translator"
       - text: Running

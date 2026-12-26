@@ -57,7 +57,7 @@ describe('apply', () => {
     expect(t('command')).toBe('Commands')
     locale.setLocale('en')
     expect(t('skill')).toBe('Skills')
-    expect(t('subagent')).toBe('Subagents')
+    expect(t('subagent')).toBe('Agents')
     expect(t('loading')).toBe('Loading…')
   })
 

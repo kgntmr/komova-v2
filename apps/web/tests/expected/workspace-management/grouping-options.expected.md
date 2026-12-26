@@ -8,7 +8,7 @@
   - menuitem "Manual"
   - menuitem "Last updated"
   - separator
-  - text: Filter sessions
+  - text: Filter conversations
   - menuitem "Hide archived"
   - menuitem "All conversations (show archived)"
   - menuitem "Archived only"

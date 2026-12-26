@@ -16,7 +16,7 @@
       - button "Delete acme-gateway": Delete
       - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
       - paragraph:
-        - link "Model configuration guide":
+        - link "Model settings guide":
           - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
     - listitem:
       - text: openrouter
@@ -24,13 +24,13 @@
       - button "Delete openrouter": Delete
       - alert: "llm-pi-ai: provider \"openrouter\" cannot serve model \"111\"; the installed catalog does not list it, and this provider's models use more than one API protocol, so its protocol cannot be inferred; add the model through a custom model API instead"
       - paragraph:
-        - link "Model configuration guide":
+        - link "Model settings guide":
           - /url: https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/providers.md
     - listitem:
       - text: zai
       - button "Edit zai": Edit
       - button "Delete zai": Delete
-  - button "Add model provider"
+  - button "Add AI provider"
   - region "Auxiliary models":
     - heading "Auxiliary models" [level=3]
     - paragraph: Auxiliary models handle tasks like naming conversations and running automatic reviews. To choose a model for one task, open its plugin settings.

@@ -290,10 +290,10 @@ it('keeps the logged call of a screenshot in a composition without the image gal
 
 it('falls back to the tool title for a call without a labeled method', () => {
   const view = render(<CuaActionRow {...props(settled({}, '{"method":"teleport","params":{}}'))} />)
-  expect(view.getByRole('button').textContent).toBe('Computer useteleport')
+  expect(view.getByRole('button').textContent).toBe('Local Agentteleport')
   view.rerender(<CuaActionRow {...props(settled({ call: null, args: PartialArguments.EMPTY, content: [] }))} />)
   expect(view.queryByRole('button')).toBeNull()
-  expect(root(view).textContent).toBe('Computer use')
+  expect(root(view).textContent).toBe('Local Agent')
   view.rerender(<CuaActionRow {...props(settled({ content: [] }, '{"method":"click"'))} />)
   fireEvent.click(view.getByRole('button', { name: 'Click' }))
   expect(view.getByText('IN').nextElementSibling?.textContent).toBe('{"method":"click"')
@@ -304,7 +304,7 @@ it('names the action as soon as the streamed method is complete', () => {
   const args = PartialArguments.fromText('{')
   const view = render(<CuaActionRow {...props(preparing(args))} useDisclosure={unused} />)
   expect(root(view).getAttribute('data-state')).toBe('preparing')
-  expect(root(view).textContent).toBe('Preparing computer actionComputer use')
+  expect(root(view).textContent).toBe('Preparing computer actionLocal Agent')
   expect(view.queryByRole('button')).toBeNull()
   view.rerender(<CuaActionRow {...props(preparing(PartialArguments.fromText('{"method":"screenshot","params":{')))} useDisclosure={unused} />)
   expect(root(view).textContent).toBe('Preparing computer actionTake screenshot')

@@ -56,7 +56,7 @@ describe('HeadMenu listing', () => {
     await settle()
     expect(m.list).toHaveBeenCalledWith('', expect.any(AbortSignal))
     expect(m.groups()).toEqual([en['diff.head.own'], en['diff.base.local'], en['diff.base.remote']])
-    expect(m.rows()).toEqual(['mainThis session', 'topic', 'cacheWorktree', 'origin/release/2.4'])
+    expect(m.rows()).toEqual(['mainThis conversation', 'topic', 'cacheWorktree', 'origin/release/2.4'])
     expect(m.view.getByRole('menuitem', { name: /^main/ }).getAttribute('aria-current')).toBe('page')
     // The mark names the directory for the pointer; a branch read from its commits has neither.
     expect(m.view.getByText('Worktree').parentElement?.getAttribute('title')).toBe(CACHE.worktree)
@@ -123,7 +123,7 @@ describe('HeadMenu search', () => {
     expect(m.list).toHaveBeenLastCalledWith(' REL', expect.any(AbortSignal))
 
     fireEvent.change(m.search(), { target: { value: 'mai' } })
-    expect(m.rows()).toEqual(['mainThis session'])
+    expect(m.rows()).toEqual(['mainThis conversation'])
   })
 
   it('says when no branch matches, and clears the search when the menu closes', async () => {

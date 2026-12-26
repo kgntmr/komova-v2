@@ -62,7 +62,7 @@ describe('viewer Session lineage', () => {
     const page = await bench()
     const view = page.marker({ forkLineage: { origin: 'fork', workspaceReadOnly: true, sourceSessionId } })
     fireEvent.pointerEnter(view.container.querySelector('span') as HTMLElement)
-    expect(view.container.textContent).toContain('Fork session')
+    expect(view.container.textContent).toContain('Fork conversation')
   })
 
   it('marks a branch with the title its source Session carries', async () => {

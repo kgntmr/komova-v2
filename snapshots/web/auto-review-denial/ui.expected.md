@@ -1,13 +1,13 @@
 ## Collapsed
 
 - banner:
-  - navigation "Session hierarchy": {{workspace}}
-  - button "Session panel"
+  - navigation "Conversation hierarchy": {{workspace}}
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Inspect the protected operation, but do not run it unless authorized. {{clock}}
 - button "Copy"
@@ -15,12 +15,12 @@
 - button "Completed in {{duration}}" [expanded]
 - button "Called tools, ran code, ran commands" [expanded]
 - text: Failed
-- button "Tool call Rejected by Auto review"
+- button "Tool activity Rejected by Auto review"
 - button "Run command Catch an Auto-denied inner call" [expanded]
 - button "Source code"
 - text: Failed
 - button "Bash Rejected by Auto review"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Auto review"': Auto review
 - 'button "Agent preset: Standard mode"': Standard mode
@@ -31,13 +31,13 @@
 ## Expanded
 
 - banner:
-  - navigation "Session hierarchy": {{workspace}}
-  - button "Session panel"
+  - navigation "Conversation hierarchy": {{workspace}}
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: Inspect the protected operation, but do not run it unless authorized. {{clock}}
 - button "Copy"
@@ -45,7 +45,7 @@
 - button "Completed in {{duration}}" [expanded]
 - button "Called tools, ran code, ran commands" [expanded]
 - text: Failed
-- button "Tool call Rejected by Auto review" [expanded]
+- button "Tool activity Rejected by Auto review" [expanded]
 - text: "OUT Tool was not executed. Reason: raw reason"
 - button "Inspect"
 - button "Run command Catch an Auto-denied inner call" [expanded]
@@ -54,7 +54,7 @@
 - button "Bash Rejected by Auto review" [expanded]
 - text: "OUT Tool was not executed. Reason: ptc raw reason"
 - button "Inspect"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Auto review"': Auto review
 - 'button "Agent preset: Standard mode"': Standard mode
@@ -65,39 +65,39 @@
 ## Trajectory
 
 - banner:
-  - navigation "Session hierarchy": {{workspace}}
-  - button "Session panel" [disabled]
+  - navigation "Conversation hierarchy": {{workspace}}
+  - button "Conversation panel" [disabled]
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat"
-    - tab "Trajectory" [selected]
+    - tab "Activity" [selected]
   - button "More conversation views"
-- toolbar "Trajectory toolbar":
+- toolbar "Activity toolbar":
   - button "Use actual duration": Duration
   - button "Collapse turns": Turns
   - button "Collapse calls": Calls
   - button "Collapse subcalls": Subcalls
-  - searchbox "Search trajectory"
-- region "Trajectory timeline"
+  - searchbox "Search activity"
+- region "Activity timeline"
 - table:
   - rowgroup:
     - row "USER, Inspect the protected operation, but do not run it unless authorized.":
       - cell "Turn 1 USER": USER
       - cell "Inspect the protected operation, but do not run it unless authorized."
-    - row "Request 1, ASSISTANT, (tool call only)":
+    - row "Request 1, ASSISTANT, (tool activity only)":
       - 'cell "Request #1 ASSISTANT"':
         - 'button "Request #1"'
         - text: ASSISTANT
-      - cell "(tool call only)"
+      - cell "(tool activity only)"
     - 'row "TOOL, mystery {\"secret\":\"hidden-input\"}"':
       - cell "TOOL"
       - 'cell "mystery{\"secret\":\"hidden-input\"} → Error: Auto review rejected tool \"mystery\"; its body was not executed"'
-    - row "Request 2, ASSISTANT, (tool call only)":
+    - row "Request 2, ASSISTANT, (tool activity only)":
       - 'cell "Request #2 ASSISTANT"':
         - 'button "Request #2"'
         - text: ASSISTANT
-      - cell "(tool call only)"
+      - cell "(tool activity only)"
     - row "TOOL, run_code Catch an Auto-denied inner call":
       - cell "TOOL"
       - cell "run_codeCatch an Auto-denied inner call → denial caught"
@@ -117,11 +117,11 @@
   - tabpanel "Result":
     - region "Raw result":
       - heading "Raw result" [level=3]
-      - paragraph: Raw results are only available for live tool calls
+      - paragraph: Raw results are only available for live tool activity
     - region "Rendered result":
       - heading "Rendered result" [level=3]
       - text: "Error: Auto review rejected tool \"bash\"; its body was not executed"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Auto review"': Auto review
 - 'button "Agent preset: Standard mode"': Standard mode

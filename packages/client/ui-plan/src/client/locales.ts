@@ -18,7 +18,7 @@ export const en = {
   'preview.notFound': 'This plan was not found',
   'preview.unavailable': 'Plan preview is unavailable',
   'preview.expired': 'This temporary plan preview has expired. Reopen it from the pending review card.',
-  'chip.on.aria': 'Plan mode on, press to turn off',
-  'chip.on.title': 'Plan mode on — click to turn off (/plan off)',
-  'chip.exitFailed': 'Failed to exit plan mode',
+  'chip.on.aria': 'Plan & Execute on, press to turn off',
+  'chip.on.title': 'Plan & Execute on — click to turn off (/plan off)',
+  'chip.exitFailed': 'Failed to exit Plan & Execute',
 } satisfies Record<string, string>

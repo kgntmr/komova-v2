@@ -11,7 +11,7 @@ export type MenuKey = keyof typeof en
 export const en = {
   'command': 'Commands',
   'skill': 'Skills',
-  'subagent': 'Subagents',
+  'subagent': 'Agents',
   'loading': 'Loading…',
   'drill.aria': 'Browse folder',
   'drill.hint': 'Browse folder',

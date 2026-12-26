@@ -649,8 +649,8 @@ describe('web e2e: the composer model switch is the default for later sessions',
     const trigger = page.getByRole('button', { name: /^Select model/ })
     // Enable teamwork so the fallback also proves that Team survives the missing selection.
     await trigger.click()
-    await page.getByRole('menuitem', { name: /^Agent teamwork / }).click()
-    await page.getByRole('switch', { name: 'Enable agent teamwork' }).click()
+    await page.getByRole('menuitem', { name: /^Swarm / }).click()
+    await page.getByRole('switch', { name: 'Enable Swarm' }).click()
     await expect.poll(() => trigger.getAttribute('aria-label')).toMatch(/^Select model, current .+ · Team$/u)
     const selectedWithTeam = await trigger.getAttribute('aria-label')
     await trigger.click()

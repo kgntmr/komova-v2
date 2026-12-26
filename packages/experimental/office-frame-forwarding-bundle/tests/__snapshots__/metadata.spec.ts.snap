@@ -4,7 +4,7 @@ exports[`presents the preinstalled Desktop experiment with its document artwork 
 {
   "en": {
     "meta": {
-      "description": "Experimental native read-only Office preview. Disabled by default; renders only in Desktop.",
+      "description": "Native read-only Office preview, in Labs. Disabled by default; renders only in Desktop.",
       "title": "Office read-only preview",
     },
   },

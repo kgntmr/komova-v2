@@ -138,7 +138,7 @@ it('shares menu transparency and blur across palettes and follows native menu bo
   const group = ungrouped.locator('xpath=ancestor::*[@aria-expanded][1]')
   await group.waitFor()
   if (await group.getAttribute('aria-expanded') !== 'true') await ungrouped.click()
-  const action = page.locator('button[aria-label^="Session actions for "]').first()
+  const action = page.locator('button[aria-label^="Conversation actions for "]').first()
   await action.locator('xpath=ancestor::*[@role="treeitem"][1]').hover()
   await action.click()
   const sessionMenu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Rename', exact: true }) })

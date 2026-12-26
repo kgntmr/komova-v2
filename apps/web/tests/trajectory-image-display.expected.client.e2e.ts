@@ -26,7 +26,7 @@ const SCROLL_IDLE_DRAIN_MS = 400
 
 /** Open the fixture history session and wait for the Chat gallery to load. */
 async function openFixtureSession(): Promise<void> {
-  const tree = await screen.findByRole('tree', { name: 'Sessions' }, { timeout: 10_000 })
+  const tree = await screen.findByRole('tree', { name: 'Conversations' }, { timeout: 10_000 })
   const group = (await within(tree).findAllByText('fixture'))
     .map(el => el.closest<HTMLElement>('[role="treeitem"]'))
     .find(el => el?.getAttribute('aria-expanded') !== null)
@@ -87,7 +87,7 @@ it('renders durable record images in the Trajectory details panel from the share
   const chatSrc = document.querySelector('[data-align="end"] img')?.getAttribute('src')
   if (chatSrc === null || chatSrc === undefined) throw new Error('chat gallery image missing')
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Trajectory' }))
+  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
   const userRow = await scrollRowIntoWindow('历史用户图片')
   fireEvent.click(userRow)
 

@@ -128,9 +128,9 @@ function measureTab(page: Page): Promise<TabMetrics> {
  * @param page - the page under test.
  * @param tab - the tab to show.
  */
-async function showTab(page: Page, tab: 'Chat' | 'Trajectory'): Promise<void> {
+async function showTab(page: Page, tab: 'Chat' | 'Activity'): Promise<void> {
   await page.getByRole('tab', { name: tab, exact: true }).click()
-  if (tab === 'Trajectory') await page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
+  if (tab === 'Activity') await page.getByLabel('Activity timeline').waitFor({ timeout: 30_000 })
   else await page.locator('[data-conversation-scroll] [data-chat-anchor-key]:visible').first().waitFor({ timeout: 30_000 })
   // Both measurements are taken after a paint, so a rectangle read mid-transition
   // cannot be reported as a shift the cascade did not cause.
@@ -147,7 +147,7 @@ async function showTab(page: Page, tab: 'Chat' | 'Trajectory'): Promise<void> {
 async function compareTabs(page: Page): Promise<TabComparison> {
   await showTab(page, 'Chat')
   const chat = await measureTab(page)
-  await showTab(page, 'Trajectory')
+  await showTab(page, 'Activity')
   const trajectory = await measureTab(page)
   await showTab(page, 'Chat')
   return {
@@ -203,9 +203,9 @@ async function compareTabsWithoutCompensation(page: Page): Promise<TabComparison
  */
 async function openSeededSession(page: Page): Promise<void> {
   // Search collapsed into a header action; expand it before filling.
-  const searchButton = page.getByRole('button', { name: 'Search sessions' })
+  const searchButton = page.getByRole('button', { name: 'Search conversations' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
-  const search = page.getByRole('textbox', { name: 'Search session names', exact: true })
+  const search = page.getByRole('textbox', { name: 'Search conversation names', exact: true })
   await search.fill(FIXTURE.markers.user(1))
   const results = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
   const deadline = Date.now() + 60_000

@@ -2,21 +2,21 @@
 - button "Copy"
 - status: Completed
 - button "Completed in {{duration}}" [expanded]
-- button "Ran code and coordinated subagents" [expanded]
+- button "Ran code and coordinated agents" [expanded]
 - button "Context injection runtime-context"
 - button "Context injection skill-catalog"
 - button "Context injection time-context"
-- button "Subagent Delegate through the official Claude bundle" [expanded]
+- button "Agent Delegate through the official Claude bundle" [expanded]
 - button "Source code"
-- button "Tool call subagent_claude_code · Read the fixture response"
+- button "Tool activity subagent_claude_code · Read the fixture response"
 - paragraph: Waiting for the child result.
 - button "Copy"
 - button "Good response"
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- button "Subagent run completed {{clock}}":
-  - text: Subagent run completed
+- button "Agent run completed {{clock}}":
+  - text: Agent run completed
   - time: {{clock}}
 - status: Completed
 - button "Completed in {{duration}}" [disabled]

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "OAR subagent tool",
+    "title": "OAR agent tool",
     "description": "Choose a configured external agent for each standalone task."
   }
 }

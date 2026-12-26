@@ -23,7 +23,7 @@ type Dictionary = Record<CuaActionLocaleKey, string>
 
 /** English action-row dictionary. */
 export const en: Dictionary = {
-  'row.title': 'Computer use',
+  'row.title': 'Local Agent',
   'row.preparing': 'Preparing computer action',
   'row.running': 'Running',
   'row.failed': 'Failed',

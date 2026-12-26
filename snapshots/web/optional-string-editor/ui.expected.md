@@ -8,7 +8,7 @@
 - button "Context injection time-context"
 - button "Edit file Create a file with the optional editor" [expanded]
 - button "Source code"
-- button "Tool call str_replace_editor · create"
+- button "Tool activity str_replace_editor · create"
 - paragraph: DONE
 - button "View changes to edited.txt": Edited edited.txt +1 -0
 - button "Copy"
