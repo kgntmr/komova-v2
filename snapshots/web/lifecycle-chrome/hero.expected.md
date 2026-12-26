@@ -1,26 +1,26 @@
-- button "New session"
+- button "New chat"
 - button "Collapse sidebar"
-- button "New session": New Session
+- button "New chat": New Chat
 - navigation "Global panels":
   - button "Plugins"
-  - button "Automation tasks"
-  - button "Unpin Automation tasks from sidebar"
+  - button "Scheduled tasks"
+  - button "Unpin Scheduled tasks from sidebar"
   - button "More"
 - text: Workspaces
-- button "Search sessions"
-- textbox "Search session names"
+- button "Search conversations"
+- textbox "Search conversation names"
 - button "View options"
 - button "Add workspace"
-- tree "Sessions":
+- tree "Conversations":
   - treeitem "workspace" [expanded]
-  - treeitem "New Session" [selected]
+  - treeitem "New Chat" [selected]
 - button "Account menu": More
 - banner:
   - button "Open right sidebar"
 - text: What shall we work on today? Preview
 - button "Choose workspace": workspace
 - button "Standard mode"
-- textbox "Describe what you want to build, / commands, @ files or sessions":
+- textbox "Describe what you want to build, / commands, @ files or conversations":
   - paragraph
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write

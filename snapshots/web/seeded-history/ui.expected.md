@@ -1,11 +1,11 @@
 - banner:
-  - navigation "Session hierarchy": Use the read tool twice
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Use the read tool twice
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - navigation "Turn navigation":
   - button "Jump to turn 1"
@@ -21,11 +21,11 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- button "compact Compacted 5 history items (~{{tokens}} tokens) View compaction summary in the sidebar"
+- button "compact Optimised 5 history items (~{{tokens}} tokens) View optimisation summary in the sidebar"
 - status: Completed
 - button "Completed in {{duration}}" [disabled]
 - button "Context injection AGENTS.md"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

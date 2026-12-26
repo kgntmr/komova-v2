@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": "Using ONE run_code program: run"
+  - navigation "Conversation hierarchy": "Using ONE run_code program: run"
   - text: PTC mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Using ONE run_code program: run bash `echo CODE_ROUND_OK`, then read the file missing.txt catching its error in the program. Use `inspect(...)` to display an object with both outcomes. Then reply DONE and stop. {{clock}}"
 - button "Copy"
@@ -17,7 +17,7 @@
 - button "Context injection skill-catalog"
 - button "Context injection time-context"
 - 'button "Think The user wants me to write a single `run_code` program that:"'
-- button "Tool call ×2 Run bash echo and catch missing file read" [expanded]
+- button "Tool activity ×2 Run bash echo and catch missing file read" [expanded]
 - button "Source code"
 - button "Bash Echo CODE_ROUND_OK" [expanded]
 - text: Done workspace echo CODE_ROUND_OK
@@ -33,7 +33,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

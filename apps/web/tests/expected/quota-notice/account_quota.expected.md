@@ -1,3 +1,3 @@
 - status:
-  - text: This turn failedRequest quota exhausted.
+  - text: Unable to generate a responseRequest quota exhausted.
   - code: ACCOUNT_QUOTA

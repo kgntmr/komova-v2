@@ -1,12 +1,12 @@
 - banner:
-  - navigation "Session hierarchy": Use the bash tool to
+  - navigation "Conversation hierarchy": Use the bash tool to
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - text: "Use the bash tool to run exactly: echo WEB_E2E_OK. Then reply with the single word DONE and stop. {{clock}}"
 - button "Copy"
@@ -25,7 +25,7 @@
 - button "Bad response"
 - button "Branch into a new conversation"
 - text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash

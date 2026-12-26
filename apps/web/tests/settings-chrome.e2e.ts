@@ -728,7 +728,7 @@ describe('web e2e: settings modal and General preferences', () => {
   }, 90_000)
 
   it.each([
-    ['compact', 'Optimise'], ['standard', 'Standard'], ['verbose', 'Verbose'],
+    ['compact', 'Compact'], ['standard', 'Standard'], ['verbose', 'Verbose'],
   ] as const)('persists the %s work-details mode across reload', async (mode, label) => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-transcript-view'))
     await openSettings(page, 'en')
@@ -929,13 +929,13 @@ describe('web e2e: Host-backed collapse timing preference', () => {
   it.each([
     {
       locale: 'en', browserLocale: APP_BROWSER_LOCALE, theme: 'dark',
-      settings: 'Settings', close: 'Close', details: 'Work details', compact: 'Optimise', detailed: 'Detailed',
+      settings: 'Settings', close: 'Close', details: 'Work details', compact: 'Compact', detailed: 'Detailed',
       title: 'When to Collapse Work Details', completion: 'On completion', nextInput: 'On next message',
       description: 'Choose when to automatically collapse work details',
     },
     {
       locale: 'en', browserLocale: 'en-US', theme: 'light',
-      settings: 'Settings', close: 'Close', details: 'Work details', compact: 'Optimise', detailed: 'Detailed',
+      settings: 'Settings', close: 'Close', details: 'Work details', compact: 'Compact', detailed: 'Detailed',
       title: 'When to Collapse Work Details', completion: 'On completion', nextInput: 'On next message',
       description: 'Choose when to automatically collapse work details',
     },

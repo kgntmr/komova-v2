@@ -415,7 +415,7 @@ export async function connectFreshWorkspace(page: Page, root: string, name = 'wo
   await dialog.getByRole('button', { name: 'Open', exact: true }).click()
   // The pick connected the workspace: the blank session's live composer
   // replaces the locked placeholder and enables.
-  await page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or sessions"]')
+  await page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or conversations"]')
     .waitFor({ timeout: 15_000 })
 }
 
@@ -441,7 +441,7 @@ export async function connectFreshWorkspaceEn(page: Page, root: string, name = '
   await pathInput.press('Enter')
   await dialog.getByRole('button', { name: 'Open', exact: true }).click()
   const editable = modelAvailable ? '[contenteditable="true"]' : ''
-  await page.locator(`[data-composer-input]${editable}[data-placeholder="Describe what you want to build, / commands, @ files or sessions"]`)
+  await page.locator(`[data-composer-input]${editable}[data-placeholder="Describe what you want to build, / commands, @ files or conversations"]`)
     .waitFor({ timeout: 15_000 })
 }
 

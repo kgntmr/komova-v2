@@ -79,7 +79,7 @@ describe('web e2e: archived sessions are restored from the sidebar filter', () =
     // Select the only visible Session, then give it a user-owned title: the
     // locator binds to the seed's own copy on both sides of the round trip.
     const seededRow = (await ungroupedSection()).locator('[role="treeitem"]')
-      .filter({ has: page.locator('button[aria-label^="Session actions for "]') })
+      .filter({ has: page.locator('button[aria-label^="Conversation actions for "]') })
     await expect.poll(() => seededRow.count(), { timeout: 10_000 }).toBe(1)
     await seededRow.click()
     await expect.poll(() => seededRow.getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')

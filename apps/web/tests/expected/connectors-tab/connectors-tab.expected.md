@@ -1,5 +1,5 @@
-- heading "Connectors" [level=2]
-- button "Add MCP server"
+- heading "Integrations" [level=2]
+- button "Add integration"
 - button "Feishu"
 - button "WeCom"
 - button "DingTalk"

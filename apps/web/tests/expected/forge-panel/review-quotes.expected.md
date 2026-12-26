@@ -1,4 +1,4 @@
-- textbox "Message or run a task, / commands, @ files or sessions":
+- textbox "Message or run a task, / commands, @ files or conversations":
   - paragraph:
     - button "Remove quote"
     - text: src/extra.ts R1 请检查这项修改

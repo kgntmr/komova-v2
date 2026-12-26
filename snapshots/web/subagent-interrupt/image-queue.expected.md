@@ -1,15 +1,15 @@
 - banner:
-  - navigation "Session hierarchy":
+  - navigation "Conversation hierarchy":
     - button "Ask a research subagent to"
     - text: /
-    - 'button "Switch subagent: event-sourcing researcher"': event-sourcing researcher
+    - 'button "Switch agent: event-sourcing researcher"': event-sourcing researcher
   - text: Standard mode
-  - button "Session panel"
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
 - navigation "Turn navigation":
   - button "Jump to turn 1"

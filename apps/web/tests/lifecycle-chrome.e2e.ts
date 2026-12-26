@@ -106,7 +106,7 @@ describe('web e2e: lifecycle & chrome (workspace flow / reload / dark mode)', ()
     )).toBeLessThan(1)
     await writeComposerDraft(page, input, '/cmpt')
     await expect.poll(() => menu.getByRole('option').allTextContents()).toEqual([
-      'CompactOptimise older conversation history',
+      'OptimisecompactOptimise older conversation history',
     ])
     const fuzzySnapshot = await captureStableAria(page, '[role="listbox"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(FUZZY_COMMAND_MENU_EXPECTED, fuzzySnapshot, MODE)

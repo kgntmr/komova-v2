@@ -1,1 +1,1 @@
-Upload session log when using the official model APIHelp improve DeepSeek models and products.
+Upload conversation log when using the official model APIHelp improve DeepSeek models and products.

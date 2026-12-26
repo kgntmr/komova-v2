@@ -1,3 +1,3 @@
 - listitem:
-  - button "Edit shortcut for New Session"
-  - text: New Session ⌘ C
+  - button "Edit shortcut for New Chat"
+  - text: New Chat ⌘ C

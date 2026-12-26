@@ -1,9 +1,9 @@
 - banner:
-  - navigation "Session hierarchy": Use the read tool twice
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Use the read tool twice
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"

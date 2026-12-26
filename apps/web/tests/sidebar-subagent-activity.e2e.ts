@@ -224,7 +224,7 @@ describe.each([
       await toggle.focus()
       await page.setViewportSize({ width: 390, height: 700 })
       expect(await toggle.evaluate(element => element === document.activeElement)).toBe(true)
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 1', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 1', true)
       await compareOrRefreshGolden(
         join(SNAPSHOT_DIR, 'compact-running.expected.md'),
         await captureStableAria(page, 'header:has([data-session-panel-toggle])', scaffold.workspaceCwd),
@@ -234,7 +234,7 @@ describe.each([
       await assertRunningSections()
       await page.setViewportSize(viewport)
       await assertRunningSections()
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 1', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 1', true)
       // Growing the count from 1 to 10 widens the toggle; the glow keeps one constant-speed animation.
       for (let i = 0; i < 9; i += 1) {
         const done = Promise.withResolvers<{ status: 'completed' }>()
@@ -247,7 +247,7 @@ describe.each([
         })
         extraJobs.push({ id, resolve: () => { done.resolve({ status: 'completed' }) } })
       }
-      await expectToggle(page, scoped, 'Session panel Subagents 1, Background jobs 10', true)
+      await expectToggle(page, scoped, 'Conversation panel Agents 1, Background jobs 10', true)
     } finally {
       for (const job of extraJobs) {
         job.resolve()
@@ -257,7 +257,7 @@ describe.each([
       await scaffold.ctx.jobs.wait(jobId, 5_000, ownerId)
       await page.setViewportSize(viewport)
     }
-    await expectToggle(page, scoped, 'Session panel Subagents 1', true)
+    await expectToggle(page, scoped, 'Conversation panel Agents 1', true)
     const child = scaffold.ctx.agents.get(childId)!
     child.cancel({ kind: 'user' })
     await child.whenIdle()

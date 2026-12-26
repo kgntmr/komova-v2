@@ -1,4 +1,4 @@
-- tree "Subagent sessions":
+- tree "Agent conversations":
   - treeitem "event-sourcing researcher agent-1 · continuable · completed 7.9K tok · {{duration}}" [expanded] [level=1]:
     - button "Collapse event-sourcing researcher descendants"
     - text: event-sourcing researcher agent-1 7.9K tok {{duration}}

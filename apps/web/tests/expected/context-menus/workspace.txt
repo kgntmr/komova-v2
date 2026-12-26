@@ -1,4 +1,4 @@
 Edit workspace…
 Show in folder
-Archive all sessions
+Archive all conversations
 Delete workspace

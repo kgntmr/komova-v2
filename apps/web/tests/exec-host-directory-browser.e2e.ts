@@ -403,7 +403,7 @@ describe('web e2e: workspaces of folders on execution hosts, alongside the adapt
     await rowFit(page)
     // A pointer that rests anywhere on the control, here on its title, is told the host and the folder on it, which
     // the row may have shortened or left out. The keyboard's focus is told the same.
-    const explained = `Tool calls run on ${EXEC_HOST} in ${workspace}. The file tree, terminals, and diffs of this window show an empty folder on this machine.`
+    const explained = `Tool actions run on ${EXEC_HOST} in ${workspace}. The file tree, terminals, and diffs of this window show an empty folder on this machine.`
     const tip = page.getByRole('tooltip')
     await control.locator(':scope > span').last().hover()
     await tip.waitFor({ timeout: 5_000 })

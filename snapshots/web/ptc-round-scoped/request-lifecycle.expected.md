@@ -6,7 +6,7 @@
 - definition: deepseek-official
 - term: Model
 - definition: deepseek-v4-flash
-- term: Tool calls
+- term: Tool activity
 - definition: "0"
 
 # Streaming assistant
@@ -27,7 +27,7 @@
 - definition: deepseek-official
 - term: Model
 - definition: deepseek-v4-flash
-- term: Tool calls
+- term: Tool activity
 - definition: "1"
 - term: Result
 - definition:
@@ -41,9 +41,9 @@
 - definition: deepseek-official
 - term: Model
 - definition: deepseek-v4-flash
-- term: Tool calls
+- term: Tool activity
 - definition: "1"
-- term: Subtool calls
+- term: Nested tool activity
 - definition: "2"
 - term: Result
 - definition:

@@ -117,7 +117,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
     // Hiding the panel unmounts the section, and the toggle reports the running job in its place.
     await toggle.click()
     await list.waitFor({ state: 'detached' })
-    await page.getByRole('button', { name: 'Session panel Background jobs 1', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel Background jobs 1', exact: true }).waitFor()
     expect(await toggle.getByText('Background jobs', { exact: true }).isVisible()).toBe(true)
     // Showing it again lists the live job, and the toggle returns to its glyph.
     await showSessionPanel(page)
@@ -183,7 +183,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
     await expandControl.waitFor({ timeout: 10_000 })
     // The overlay stays in the conversation body, clear of the sidebar column.
     const [panelBox, sidebarBox] = await Promise.all([panel.boundingBox(), sidebar.boundingBox()])
-    if (panelBox === null || sidebarBox === null) throw new Error('Session panel geometry is unavailable')
+    if (panelBox === null || sidebarBox === null) throw new Error('Conversation panel geometry is unavailable')
     expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(sidebarBox.x)
     // Every corner of the panel hit-tests to the panel itself; the inset clears its rounded corners.
     const covered = await panel.evaluate((element) => {
@@ -215,7 +215,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
     await page.getByRole('button', { name: 'Open right sidebar', exact: true }).waitFor()
     await toggle.focus()
     const original = await toggle.elementHandle()
-    if (original === null) throw new Error('Session panel toggle is missing')
+    if (original === null) throw new Error('Conversation panel toggle is missing')
     try {
       await page.setViewportSize({ width: 390, height: 700 })
       expect(await original.evaluate(element => element.isConnected && element === document.activeElement)).toBe(true)
@@ -236,7 +236,7 @@ describe.skipIf(MODE === 'record')('web e2e: background job list', () => {
       expect(fit).toEqual({ inViewport: true, panelOverflow: false, rowOverflow: false })
       // The overlay's inline margin is transcript: a press there is outside the panel.
       const box = await panel.boundingBox()
-      if (box === null) throw new Error('Session panel geometry is unavailable')
+      if (box === null) throw new Error('Conversation panel geometry is unavailable')
       expect(box.x).toBeGreaterThan(4)
       await page.mouse.click(box.x / 2, box.y + box.height / 2)
       await panel.waitFor({ state: 'detached' })

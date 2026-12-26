@@ -9,17 +9,17 @@
   - button "@fixture/live-client"
   - button "kmv-web-scaffold-defaults"
   - heading "Built-in" [level=2]
-  - button "Subagent"
+  - button "Agents"
   - button "Web search and fetch"
   - button "Agent loop"
   - button "Shell"
-  - heading "Experimental" [level=2]
+  - heading "Labs" [level=2]
   - button "Voice input"
   - button "Read aloud"
   - button "Custom plugin indexes"
   - button "Auto authorization review"
   - button "Change requests & worktrees"
-  - button "Connectors"
+  - button "Integrations"
   - button "Show 9 more"
 - separator "Resize plugin sidebar"
 - heading "Manage and configure your plugins" [level=2]

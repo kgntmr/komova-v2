@@ -281,7 +281,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     const failures: unknown[] = []
     try { await browser?.close() } catch (error) { failures.push(error) }
     try { await scaffold?.close() } catch (error) { failures.push(error) }
-    if (failures.length > 0) throw new AggregateError(failures, 'Session panel layout teardown failed')
+    if (failures.length > 0) throw new AggregateError(failures, 'Conversation panel layout teardown failed')
   })
 
   it('docks in the end gutter where it holds the panel, and elsewhere has the transcript move into its start gutter', async () => {
@@ -662,7 +662,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await toggle.click()
     await shows(page, null)
     // The running job takes the glyph's place: the toggle widens toward the title and keeps its height and its end edge.
-    await page.getByRole('button', { name: 'Session panel Background jobs 1', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Conversation panel Background jobs 1', exact: true }).waitFor()
     const reporting = await settledBox()
     expect(reporting.width).toBeGreaterThan(glyph.width)
     expect(reporting.height).toBe(glyph.height)

@@ -215,7 +215,7 @@ describe('web e2e: plugin manager', () => {
         if (width < 768) {
           await probe.getByRole('button', { name: 'Back to plugins', exact: true }).waitFor({ state: 'visible' })
         }
-        for (const [id, name] of [['subagent', 'Subagent'], ['web-search', 'Web search and fetch'], ['agent-loop', 'Agent loop'], ['shell', 'Shell']] as const) {
+        for (const [id, name] of [['subagent', 'Agents'], ['web-search', 'Web search and fetch'], ['agent-loop', 'Agent loop'], ['shell', 'Shell']] as const) {
           const back = probe.getByRole('button', { name: 'Back to plugins', exact: true })
           if (await back.isVisible()) await back.click()
           await probe.getByRole('navigation', { name: 'Plugin navigation' }).getByRole('button', { name, exact: true }).click()
@@ -583,7 +583,7 @@ ${facts.join('\n')}`,
         await expect.poll(() => title.isVisible()).toBe(false)
         expect(await navigation.isVisible()).toBe(true)
         await probe.setViewportSize({ width: 390, height: 800 })
-        await navigation.getByRole('button', { name: 'Subagent', exact: true }).click()
+        await navigation.getByRole('button', { name: 'Agents', exact: true }).click()
         await panel.locator('[data-plugin-item-detail="subagent"]').waitFor()
         expect(await navigation.isVisible()).toBe(false)
         await panel.getByRole('button', { name: 'Back to plugins', exact: true }).click()
@@ -1384,7 +1384,7 @@ ${facts.join('\n')}`,
     await confirm.waitFor({ state: 'hidden' })
     expect(await panel.locator('[data-plugin-package="@fixture/bundle"]').count()).toBe(1)
 
-    await panel.getByRole('button', { name: 'Subagent', exact: true }).click()
+    await panel.getByRole('button', { name: 'Agents', exact: true }).click()
     await expect.poll(() => panel.getByRole('button', { name: 'More', exact: true }).count(), { timeout: 5_000 }).toBe(0)
     await panel.getByRole('button', { name: '@fixture/bundle', exact: true }).click()
 
@@ -1547,7 +1547,7 @@ ${facts.join('\n')}`,
         await workspace.waitFor()
         if (await workspace.getAttribute('aria-expanded') === 'false') await workspace.click()
         await row.hover()
-        await row.locator('button[aria-label^="Session actions for "]').click()
+        await row.locator('button[aria-label^="Conversation actions for "]').click()
         await forkPage.getByRole('menuitem', { name: 'Fork conversation', exact: true }).click()
         await expect.poll(() => timeline.ctx.agents.list().some(agent => agent.session.header.isSeeded)).toBe(true)
         const fork = timeline.ctx.agents.list().find(agent => agent.session.header.isSeeded)
@@ -1590,7 +1590,7 @@ ${facts.join('\n')}`,
     expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
     expect(readProfileManifest('kmv', profileDir).dependencies).toEqual(before)
     await card.getByRole('button').first().click()
-    await panel.locator(`[data-plugin-detail="${name}"]`).getByRole('switch', { name: 'Enable Session search', exact: true }).click()
+    await panel.locator(`[data-plugin-detail="${name}"]`).getByRole('switch', { name: 'Enable Conversation search', exact: true }).click()
     await card.waitFor({ state: 'hidden' })
     expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(false)
     expect(tripwire.pageErrors).toEqual([])
@@ -1897,7 +1897,7 @@ ${facts.join('\n')}`,
       // Schedule ships in the delivered composition, so no bundle card carries it in either language.
       expect(await panel.getByRole('button', { name: 'Scheduled tasks', exact: true }).count()).toBe(0)
       // The official configuration pages follow the language too, from their own dictionary.
-      for (const title of ['Shell', 'Agent loop', 'Subagent', 'Web search and fetch']) {
+      for (const title of ['Shell', 'Agent loop', 'Agents', 'Web search and fetch']) {
         await panel.getByRole('button', { name: title, exact: true }).waitFor()
       }
     } finally {
@@ -1922,7 +1922,7 @@ ${facts.join('\n')}`,
       await teamPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await connectFreshWorkspaceEn(teamPage, scaffold.workspaceCwd)
       await teamPage.getByRole('button', { name: /^Select model/u }).click()
-      await teamPage.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).click()
+      await teamPage.getByRole('menuitem', { name: 'Swarm Off', exact: true }).click()
       const mode = teamPage.getByRole('switch', { name: 'Enable Swarm', exact: true })
       await mode.waitFor()
       expect(await mode.getAttribute('aria-checked')).toBe('false')
@@ -1945,7 +1945,7 @@ ${facts.join('\n')}`,
     expect(scheduleRows()).toHaveLength(2)
     expect(scheduleRows().every(entry => entry.fiber?.state === FiberState.ACTIVE)).toBe(true)
     expect(await panel.getByRole('button', { name: 'Scheduled tasks', exact: true }).count()).toBe(0)
-    expect(await panel.getByRole('switch', { name: 'Enable Automation tasks', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable Scheduled tasks', exact: true }).count()).toBe(0)
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Scheduled tasks', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)

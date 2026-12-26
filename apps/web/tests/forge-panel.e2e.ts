@@ -2310,7 +2310,7 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   const position = await scrollport.evaluate(element => element.scrollTop)
   expect(position).toBeGreaterThan(0)
   const originalFile = await panelFile.elementHandle()
-  await page.getByRole('button', { name: /^(?:New session|新.*会话)$/ }).last().click()
+  await page.getByRole('button', { name: /^(?:New chat|新.*会话)$/ }).last().click()
   await expect.poll(() => view.isVisible()).toBe(false)
   await page.locator(`[data-row-key="session:${sessionId}"]`).click()
   await panelFile.getByText('export const n6 = 6', { exact: true }).first().waitFor({ timeout: 20_000 })

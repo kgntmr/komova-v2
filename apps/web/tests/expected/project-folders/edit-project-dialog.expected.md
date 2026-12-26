@@ -12,6 +12,6 @@
       - button "Set as main folder"
       - button "Remove shared-lib"
   - button "Add folder"
-  - paragraph: Folder changes apply to every session in this workspace. Existing sessions use the new folders from their next turn.
+  - paragraph: Folder changes apply to every conversation in this workspace. Existing conversations use the new folders from their next turn.
   - button "Cancel"
   - button "Save"

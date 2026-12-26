@@ -559,7 +559,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     expect(await detail.getByText('Next scheduled time', { exact: true }).count()).toBe(0)
     // The linked-session row renders on the Rules view only.
     await detail.getByRole('tab', { name: 'Rules', exact: true }).click()
-    const linkedSession = detail.getByRole('button', { name: /^Linked session/ })
+    const linkedSession = detail.getByRole('button', { name: /^Linked conversation/ })
     await scaffold.ctx.workspaceRegistry.archiveSession(afterHandle.agent.id)
     try {
       await expect.poll(() => linkedSession.isDisabled(), { timeout: 15_000 }).toBe(true)
@@ -690,7 +690,7 @@ describe.skipIf(MODE === 'record')('web e2e: conversational reminders', () => {
     await expect.poll(() => receipts.count()).toBe(2)
     // The linked-session row renders on the Rules view only.
     await detail.getByRole('tab', { name: 'Rules', exact: true }).click()
-    await detail.getByRole('button', { name: /^Linked session.*: open linked session$/ }).click()
+    await detail.getByRole('button', { name: /^Linked conversation.*: open linked conversation$/ }).click()
     await page.getByRole('button', { name: '2 scheduled tasks', exact: true }).waitFor({ timeout: 15_000 })
   })
 
@@ -916,7 +916,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await tasks.getByRole('button', { name: 'Check exact cadence', exact: true }).click()
     // This Session's catalog row carries no title before the Session is opened,
     // so its link shows the Session id and is named without one.
-    await manager.getByRole('button', { name: /^Linked session.*: open linked session$/ }).click()
+    await manager.getByRole('button', { name: /^Linked conversation.*: open linked conversation$/ }).click()
     await liveAgent(scaffold, CATALOG_SESSION_ID)
     await page.getByRole('button', { name: '3 scheduled tasks', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
@@ -928,7 +928,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
       const manager = page.getByTestId('task-manager-page')
       await manager.getByRole('button', { name: 'Check exact cadence', exact: true }).click()
-      await manager.getByRole('button', { name: /^Linked session.*: open linked session$/ }).click()
+      await manager.getByRole('button', { name: /^Linked conversation.*: open linked conversation$/ }).click()
       await liveAgent(scaffold, CATALOG_SESSION_ID)
       const collapse = page.getByRole('button', { name: 'Collapse sidebar', exact: true })
       if (await collapse.isVisible()) await collapse.click()
@@ -1001,7 +1001,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await page.getByRole('button', { name: 'Scheduled tasks', exact: true }).click()
     const manager = page.getByTestId('task-manager-page')
     await manager.getByRole('button', { name: 'Check exact cadence', exact: true }).click()
-    await manager.getByRole('button', { name: /^Linked session.*: open linked session$/ }).click()
+    await manager.getByRole('button', { name: /^Linked conversation.*: open linked conversation$/ }).click()
     await liveAgent(scaffold, CATALOG_SESSION_ID)
     await page.getByRole('navigation', { name: 'Conversation hierarchy' })
       .getByText(CATALOG_TITLE, { exact: true }).waitFor({ timeout: 15_000 })
@@ -1348,13 +1348,13 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       await manager.getByRole('button', { name: 'Destination recovery', exact: true }).click()
       const detail = manager.getByRole('complementary')
       await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Recovered destination')
-      await detail.getByRole('button', { name: /^Session / }).click()
+      await detail.getByRole('button', { name: /^Conversation / }).click()
       await page.getByRole('menuitem', { name: /^Create and reuse/ }).click()
       const remote = await scaffold.ctx.schedule.edit({ id: created.id, action: 'update', expectedUpdatedAt: created.updatedAt ?? null,
         patch: { target: { kind: 'session', sessionId: after } } })
       expect(remote).toMatchObject({ target: { kind: 'session', sessionId: after } })
       await detail.getByRole('button', { name: 'Review with my edits', exact: true }).click()
-      await detail.getByRole('button', { name: /^Session / }).click()
+      await detail.getByRole('button', { name: /^Conversation / }).click()
       await page.getByRole('menuitem', { name: 'Current linked conversation', exact: true }).click()
       await detail.getByRole('button', { name: 'Save changes', exact: true }).click()
       await detail.getByRole('heading', { name: 'Recovered destination', exact: true }).waitFor()

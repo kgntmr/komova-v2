@@ -280,7 +280,7 @@ describe('ReviewPage lists', () => {
     fireEvent.click(within(document.body).getByRole('menuitem', { name: 'Only requests made of me' }))
     expect(b.store.getSnapshot().directOnly).toBe(true)
     fireEvent.click(b.view.getByRole('button', { name: 'Filter' }))
-    fireEvent.click(within(document.body).getByRole('menuitem', { name: 'Optimise' }))
+    fireEvent.click(within(document.body).getByRole('menuitem', { name: 'Compact' }))
     expect(b.store.getSnapshot().view).toBe('compact')
     b.list().push(frame(host({ 'review-requested': list([summary(7)]) })))
     await settle()

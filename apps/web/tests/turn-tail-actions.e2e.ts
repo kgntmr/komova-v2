@@ -277,7 +277,7 @@ describe('web e2e: assistant IconActions wait for the turn to end', () => {
   }, 60_000)
 
   it.skipIf(MODE === 'record').each([
-    ['compact', 'Optimise'], ['standard', 'Standard'], ['verbose', 'Verbose'],
+    ['compact', 'Compact'], ['standard', 'Standard'], ['verbose', 'Verbose'],
   ] as const)('applies whole-Turn presentation in %s mode', async (mode, label) => {
     await launch()
     onTestFailed(() => saveFailureShot(page, 'web-e2e-turn-process-setting'))

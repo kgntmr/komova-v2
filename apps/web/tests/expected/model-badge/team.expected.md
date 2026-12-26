@@ -4,7 +4,7 @@
 - menu "Model and reasoning effort":
   - menuitem "Model DeepSeek-V4.1-Flash 1017"
   - menuitem "Effort High"
-  - menuitem "Agent teamwork On"
+  - menuitem "Swarm On"
 
 ## Long effort
 

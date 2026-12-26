@@ -335,7 +335,7 @@ describe('web e2e: shortcut reference', () => {
       await newSession.waitFor()
       if (platform === 'MacIntel') await page.evaluate(() => { document.documentElement.dataset.platform = 'darwin' })
       await page.keyboard.press(`${primary}+/`)
-      await page.getByRole('button', { name: 'Edit shortcut for New Session', exact: true }).click()
+      await page.getByRole('button', { name: 'Edit shortcut for New Chat', exact: true }).click()
       await page.keyboard.press(platform === 'Win32' ? 'Control+Alt+N' : 'Meta+Alt+Shift+F12')
       await page.getByRole('group', { name: 'New Chat', exact: true }).waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')

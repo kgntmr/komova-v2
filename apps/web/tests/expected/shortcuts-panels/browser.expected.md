@@ -14,5 +14,5 @@
 - button "Reload" [disabled]
 - textbox "Enter an HTTP(S) address"
 - button "Open in system browser" [disabled]
-- button "Disable sandbox restrictions"
+- button "Disable execution environment restrictions"
 - text: Enter an HTTP(S) address to start browsing

@@ -684,7 +684,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     expect(scaffold.ctx.agents.get(childId)).toBeUndefined()
     expect(scaffold.ctx.agents.get(grandchildId)).toBeUndefined()
     await hierarchy.getByRole('button').first().click()
-    await hierarchy.getByRole('button', { name: /^Switch subagent:/u }).waitFor({ state: 'detached' })
+    await hierarchy.getByRole('button', { name: /^Switch agent:/u }).waitFor({ state: 'detached' })
     // The parent's Session panel flattens reachable descendants (including the loaded grandchild) and marks lineage in the hover card.
     const parentPanel = await showSubagentsSection(page)
     const flatOneShot = parentPanel.locator('[data-activity-row]').filter({ hasText: ONE_SHOT_LABEL })
@@ -709,7 +709,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     await (await showSubagentsSection(page)).locator('[data-activity-row]').filter({ hasText: LABEL })
       .getByRole('button', { name: `Open ${LABEL} in sidebar`, exact: true }).click()
     await page.locator('[data-sidebar-chat]').getByRole('button', { name: /^Task message received/ }).waitFor({ timeout: 15_000 })
-    expect(await hierarchy.getByRole('button', { name: /^Switch subagent:/u }).count()).toBe(0)
+    expect(await hierarchy.getByRole('button', { name: /^Switch agent:/u }).count()).toBe(0)
     await page.locator('[data-sidebar-right-panel] [data-dockkit-tab-close]').click()
     await page.locator('[data-sidebar-chat]').waitFor({ state: 'detached' })
     // Open the one-shot child first so the breadcrumb switcher offers "Open in sidebar" for its continuable sibling.
@@ -1109,12 +1109,12 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     expect(await rows.count()).toBe(0)
     expect(await section.locator('ul [data-activity-fold]').count()).toBe(0)
     expect(await fold.locator('svg').count()).toBe(1)
-    await section.getByRole('button', { name: 'Expand (Subagents)', exact: true }).click()
+    await section.getByRole('button', { name: 'Expand (Agents)', exact: true }).click()
     await expect.poll(labels).toEqual([
       'fold member 7', 'fold member 6', 'fold member 5', 'fold member 4', 'fold member 3', 'fold member 2', 'fold member 1', 'fold member 0',
       'earlier', 'earlier', 'earlier',
     ])
-    const less = section.getByRole('button', { name: 'Collapse (Subagents)', exact: true })
+    const less = section.getByRole('button', { name: 'Collapse (Agents)', exact: true })
     expect([await less.textContent(), await less.getAttribute('aria-expanded')]).toEqual(['Collapse', 'true'])
     // The choice is the Session's: it holds while the panel is hidden.
     await dismissSessionPanel(page)

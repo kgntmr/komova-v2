@@ -216,7 +216,7 @@ it('keeps ordered legacy Session menu rows before Archive and removes them with 
       await page.getByRole('button', { name: 'View options', exact: true }).click()
       await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
       await row.click()
-      await page.getByRole('alert').filter({ hasText: 'Archived sessions cannot be opened' }).waitFor()
+      await page.getByRole('alert').filter({ hasText: 'Archived conversations cannot be opened' }).waitFor()
       await page.mouse.move(0, 0)
       expect(await row.evaluate(element => element === document.activeElement)).toBe(true)
       await observe('clicked-archived-row', true, false)

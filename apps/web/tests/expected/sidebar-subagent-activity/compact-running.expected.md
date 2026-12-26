@@ -1,9 +1,9 @@
 - banner:
-  - navigation "Session hierarchy": Delegate a background job.
-  - button "Session panel Subagents 1, Background jobs 1"
+  - navigation "Conversation hierarchy": Delegate a background job.
+  - button "Conversation panel Agents 1, Background jobs 1"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"

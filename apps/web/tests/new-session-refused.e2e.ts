@@ -43,7 +43,7 @@ describe.skipIf(MODE === 'record')('web e2e: refused New Session', () => {
 
         await page.getByRole('treeitem').filter({ hasText: 'Default workspace' }).hover()
         await page.getByRole('button', { name: 'New chat in Default workspace', exact: true }).click()
-        const notice = page.getByRole('alert').filter({ hasText: 'New session failed' })
+        const notice = page.getByRole('alert').filter({ hasText: 'New chat failed' })
         await notice.waitFor()
         await compareOrRefreshGolden(NOTICE_EXPECTED, await notice.ariaSnapshot(), MODE)
         expect(scaffold.ctx.sessions.list()).toEqual([])

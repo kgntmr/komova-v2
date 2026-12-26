@@ -1,4 +1,4 @@
-- complementary "Session panel":
+- complementary "Conversation panel":
   - region "Environment":
     - heading "Environment" [level=2]:
       - button "Environment" [expanded]

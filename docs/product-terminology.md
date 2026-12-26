@@ -21,7 +21,7 @@ The words Komova's user-facing English uses: interface text, plugin overview pag
 | Activity | Trajectory, execution trace | |
 | Tool activity, tool action | Tool calls, tool call | |
 | Execution environment | Sandbox | State the restriction where it matters: "outside the restricted execution environment". |
-| Context optimisation | Context compaction | The `/compact` command keeps its name. |
+| Context optimisation | Context compaction | The `/compact` command and the "Compact" view style keep their names. |
 | Integrations, Connected tools | Connectors, MCP servers, MCP tools | Keep "MCP" when the sentence is about the protocol. |
 | Labs | Experimental | |
 | Scheduled tasks | Automation tasks | |

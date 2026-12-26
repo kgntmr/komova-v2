@@ -123,7 +123,7 @@ describe.skipIf(MODE === 'record')('web e2e: recorded collapse timing', () => {
       await saveFailureShot(page, `${SCREENSHOTS}/${basename(directory)}/failure`)
     })
     // Selecting the current client default does not create a saved Host preference.
-    await selectPreference('Work details', 'Optimise')
+    await selectPreference('Work details', 'Compact')
     await selectPreference('Work details', 'Detailed')
     const group = page.getByRole('treeitem').first()
     await group.waitFor()

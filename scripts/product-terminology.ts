@@ -25,7 +25,7 @@ export const TERMS: readonly Term[] = [
   { use: 'Tool activity (countable: tool action)', retired: /\btool[- ]calls?\b/i },
   { use: 'Activity', retired: /\btrajector(y|ies)\b/i },
   { use: 'Execution environment', retired: /\bsandbox(es|ed|ing)?\b/i },
-  { use: 'Context optimisation', retired: /(?<!\/)\bcompact(ion|ed|ing)?\b/i },
+  { use: 'Context optimisation', retired: /\b(compaction|compacted|compacting)\b|(?<!\/)\bcompact (older|conversation|context|history|the|this|your)\b/i },
   { use: 'Integrations (tools: Connected tools)', retired: /\b(connectors?|MCP servers?)\b/i },
   { use: 'Labs', retired: /\bexperimental\b/i },
   { use: 'Scheduled tasks', retired: /\bautomation tasks?\b/i },
@@ -80,7 +80,10 @@ function dictionaryValues(file: string, source: string): string[] {
   const values: string[] = []
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return
-    if (ts.isPropertyAssignment(node)) return visit(node.initializer)
+    if (ts.isPropertyAssignment(node)) {
+      visit(node.initializer)
+      return
+    }
     if (ts.isStringLiteralLike(node)) values.push(node.text)
     else if (ts.isTemplateExpression(node)) values.push([node.head, ...node.templateSpans.map(span => span.literal)].map(part => part.text).join('{…}'))
     ts.forEachChild(node, visit)

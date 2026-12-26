@@ -608,7 +608,7 @@ export const en = {
   'time.short.years': '{n}y',
   'reviewPage.filter.view': 'View',
   'reviewPage.filter.detailed': 'Detailed',
-  'reviewPage.filter.compact': 'Optimise',
+  'reviewPage.filter.compact': 'Compact',
   'reviewPage.filter.requests': 'Review requests',
   'reviewPage.filter.state': 'Status',
   'reviewPage.filter.order': 'Order',

@@ -1,12 +1,12 @@
 - menu:
-  - menuitem "Pin session"
+  - menuitem "Pin conversation"
   - menuitem "Rename"
   - menuitem "Mark as unread"
-  - menuitem "Fork session"
+  - menuitem "Fork conversation"
   - separator
-  - menuitem "Copy Session ID"
+  - menuitem "Copy conversation ID"
   - separator
   - menuitem "Export session"
   - menuitem "Copy session ID"
   - separator
-  - menuitem "Archive session"
+  - menuitem "Archive conversation"

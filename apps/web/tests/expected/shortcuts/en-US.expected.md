@@ -10,26 +10,26 @@
         - button "Edit shortcut for Open keyboard shortcuts"
         - text: Open keyboard shortcuts Ctrl + /
       - listitem:
-        - button "Edit shortcut for New Session"
-        - text: New Session Ctrl + Alt + N
+        - button "Edit shortcut for New Chat"
+        - text: New Chat Ctrl + Alt + N
       - listitem:
         - button "Edit shortcut for Toggle left sidebar"
         - text: Toggle left sidebar Ctrl + Alt + B
       - listitem:
-        - button "Edit shortcut for Search sessions"
-        - text: Search sessions Ctrl + Alt + K
+        - button "Edit shortcut for Search conversations"
+        - text: Search conversations Ctrl + Alt + K
       - listitem:
         - button "Edit shortcut for Add workspace"
         - text: Add workspace Ctrl + Alt + O
       - listitem:
-        - button "Edit shortcut for Rename session"
-        - text: Rename session Ctrl + Alt + G
+        - button "Edit shortcut for Rename conversation"
+        - text: Rename conversation Ctrl + Alt + G
       - listitem:
-        - button "Edit shortcut for Fork session"
-        - text: Fork session Ctrl + Shift + F
+        - button "Edit shortcut for Fork conversation"
+        - text: Fork conversation Ctrl + Shift + F
       - listitem:
-        - button "Edit shortcut for Archive session"
-        - text: Archive session Ctrl + Alt + A
+        - button "Edit shortcut for Archive conversation"
+        - text: Archive conversation Ctrl + Alt + A
       - listitem:
         - button "Edit shortcut for Open settings"
         - text: Open settings Ctrl + Alt + ,

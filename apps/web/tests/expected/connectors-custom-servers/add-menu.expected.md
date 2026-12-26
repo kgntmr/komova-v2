@@ -1,3 +1,3 @@
 - menu:
-  - menuitem "Add MCP server"
-  - menuitem "Import MCP servers"
+  - menuitem "Add integration"
+  - menuitem "Import integrations"

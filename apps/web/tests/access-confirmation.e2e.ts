@@ -82,7 +82,7 @@ describe('web e2e: experimental Auto and Full access confirmation', () => {
     await autoDialog.waitFor({ timeout: 10_000 })
     const autoEnable = autoDialog.getByRole('button', { name: 'Enable Auto review' })
     expect(await autoEnable.isDisabled()).toBe(true)
-    expect(await autoDialog.getByText(/without a sandbox/).count()).toBe(1)
+    expect(await autoDialog.getByText(/without execution environment restrictions/).count()).toBe(1)
     expect(await autoDialog.getByText(/falsely allow or deny/).count()).toBe(1)
     expect(await autoDialog.getByText(/additional tokens/).count()).toBe(1)
     expect(await autoDialog.evaluate(node => node.parentElement?.parentElement === document.body)).toBe(true)

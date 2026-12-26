@@ -99,7 +99,7 @@ async function openTeamSettings(page: Page): Promise<void> {
   const trigger = page.getByRole('button', { name: /^Select model/u })
   await trigger.click()
   await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('true')
-  await page.getByRole('menuitem', { name: /^Agent teamwork /u }).click()
+  await page.getByRole('menuitem', { name: /^Swarm /u }).click()
 }
 
 async function closeModelMenu(page: Page): Promise<void> {
@@ -188,7 +188,7 @@ describe('web e2e: agent teamwork panel', () => {
     const trigger = page.getByRole('button', { name: /^Select model/u })
     await trigger.click()
     const menu = page.locator('[data-model-menu]')
-    const summary = menu.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true })
+    const summary = menu.getByRole('menuitem', { name: 'Swarm Off', exact: true })
     await summary.waitFor()
     const stateColor = await summary.getByText('Off', { exact: true }).evaluate(element => getComputedStyle(element).color)
     const modelColor = await menu.getByRole('menuitem', { name: 'Model DeepSeek-V4-Flash', exact: true })
@@ -201,7 +201,7 @@ describe('web e2e: agent teamwork panel', () => {
     const peerArrow = menu.getByRole('menuitem', { name: 'Model DeepSeek-V4-Flash', exact: true }).locator('svg').last()
     expect(await summary.locator('svg').evaluate(inspectArrow)).toEqual(await peerArrow.evaluate(inspectArrow))
     expect(await menu.getByRole('switch').count()).toBe(0)
-    expect(await page.getByRole('button', { name: 'About agent teamwork', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('button', { name: 'About Swarm', exact: true }).count()).toBe(0)
     const rootSnapshot = await captureStableAria(page, '[data-model-menu]', scaffold.workspaceCwd)
     const original = await menu.elementHandle()
     if (original === null) throw new Error('Model menu is missing')
@@ -257,7 +257,7 @@ describe('web e2e: agent teamwork panel', () => {
       for (const size of [viewport, { width: 390, height: 700 }]) {
         await page.setViewportSize(size)
         await page.keyboard.press('Escape')
-        const summary = menu.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true })
+        const summary = menu.getByRole('menuitem', { name: 'Swarm Off', exact: true })
         await summary.waitFor()
         const rootBounds = await menu.evaluate((element) => {
           const { width, left, right } = element.getBoundingClientRect()
@@ -289,7 +289,7 @@ describe('web e2e: agent teamwork panel', () => {
       await expect.poll(() => toggle.getAttribute('aria-checked')).toBe('true')
       await expect.poll(() => toggle.isEnabled()).toBe(true)
       await toggle.press('Escape')
-      await menu.getByRole('menuitem', { name: 'Agent teamwork On', exact: true }).click()
+      await menu.getByRole('menuitem', { name: 'Swarm On', exact: true }).click()
       const gap = await toggle.evaluate((element) => {
         const control = element.getBoundingClientRect()
         const label = element.parentElement!.querySelector('span')!.getBoundingClientRect()
@@ -1056,7 +1056,7 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
     if (agent === undefined) throw new Error('Chinese Team fixture has no Agent')
     const trigger = page.getByRole('button', { name: /^Select model/u })
     await trigger.click()
-    await page.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: 'Swarm Off', exact: true }).waitFor()
     await closeModelMenu(page)
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     const selection = agent.model.current()
@@ -1064,7 +1064,7 @@ it('uses the Chinese collaboration name in the switch and disable confirmation',
     agent.session.append('request/header', { header: { config: selection }, reason: 'initial' })
     await scaffold.ctx.sessions.flush(agent.session)
     await trigger.click()
-    await page.getByRole('menuitem', { name: 'Agent teamwork On', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Swarm On', exact: true }).click()
     const toggle = page.getByRole('switch', { name: 'Enable Swarm', exact: true })
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe('true')
     await page.getByText('Coordinate work and progress across agents with a shared task board for better results on complex tasks, with correspondingly higher token costs.', { exact: true }).waitFor()

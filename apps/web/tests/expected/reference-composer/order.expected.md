@@ -1,17 +1,17 @@
 - banner:
-  - navigation "Session hierarchy": Reference order target
-  - button "Session panel"
+  - navigation "Conversation hierarchy": Reference order target
+  - button "Conversation panel"
   - button "More actions"
   - button "Open right sidebar"
   - tablist:
     - tab "Chat" [selected]
-    - tab "Trajectory"
+    - tab "Activity"
   - button "More conversation views"
-- text: Research notes what changed? Referenced session · Research notes {{clock}}
+- text: Research notes what changed? Referenced conversation · Research notes {{clock}}
 - button "Copy"
 - status: Completed
 - button "Completed in {{duration}}"
-- textbox "Message or run a task, / commands, @ files or sessions"
+- textbox "Message or run a task, / commands, @ files or conversations"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode

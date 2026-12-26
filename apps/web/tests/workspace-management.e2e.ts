@@ -312,8 +312,8 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await dialog.waitFor({ timeout: 10_000 })
     const copy = await dialog.textContent()
     expect(copy).toContain('workspace list')
-    expect(copy).toContain('folder and session logs will be kept')
-    expect(copy).toContain('sessions will appear under Ungrouped')
+    expect(copy).toContain('folder and conversation logs will be kept')
+    expect(copy).toContain('conversations will appear under Ungrouped')
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect.poll(() => dialog.count(), { timeout: 10_000 }).toBe(0)
 
@@ -548,7 +548,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     }, { timeout: 5_000 }).toBe('true')
     // CSS includes the actions button while it is hidden until row hover.
     const rows = ungroupedSection.locator('[role="treeitem"]')
-      .filter({ has: target.locator('button[aria-label^="Session actions for "]') })
+      .filter({ has: target.locator('button[aria-label^="Conversation actions for "]') })
     await expect.poll(() => rows.count(), { timeout: 10_000 }).toBe(1)
     return rows.first()
   }
@@ -861,7 +861,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     onTestFailed(() => saveFailureShot(page, 'web-e2e-ws-row-menu'))
     const sessionRow = await seededSessionRow()
     // The trigger is display:none until its row hovers.
-    const trigger = sessionRow.locator('button[aria-label^="Session actions for "]')
+    const trigger = sessionRow.locator('button[aria-label^="Conversation actions for "]')
     const triggerName = await trigger.getAttribute('aria-label')
     if (triggerName === null) throw new Error('seeded Session row has no actions label')
     await clickHoverAction(sessionRow, triggerName)

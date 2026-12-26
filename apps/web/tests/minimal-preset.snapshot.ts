@@ -327,7 +327,7 @@ describe('minimal manual compaction', () => {
     await page.locator('[role="treeitem"]').first().click()
     await page.locator('[role="treeitem"]').nth(1).click()
     await page.getByText('MINIMAL_COMPACT_OK', { exact: true }).waitFor()
-    const card = page.getByRole('button', { name: /^compact Compacted .*View compaction summary in the sidebar$/ })
+    const card = page.getByRole('button', { name: /^compact Optimised .*View optimisation summary in the sidebar$/ })
     expect(await card.getAttribute('data-compaction-seq')).toBe(String(checkpoint.seq))
     await card.click()
     const column = page.locator('[data-rightbar-col]')

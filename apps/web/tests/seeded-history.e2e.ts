@@ -217,7 +217,7 @@ const SUMMARY_PREVIEW = '[data-compaction-preview]'
 
 /** The manual compaction marker; its hidden label names the Sidebar action. */
 function compactionMarker(page: Page): Locator {
-  return page.getByRole('button', { name: /^compact Compacted \d+ history items .*View optimisation summary in the sidebar$/ })
+  return page.getByRole('button', { name: /^compact Optimised \d+ history items .*View optimisation summary in the sidebar$/ })
 }
 
 /** Close the checkpoint tab when present, leaving the other Sidebar tabs. */
@@ -382,7 +382,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
       timeout: 10_000,
     }).toBe(true)
     await expect.poll(() => page.getByText('compact', { exact: true }).count(), { timeout: 10_000 }).toBe(1)
-    await expect.poll(() => page.getByText(/^Compacted \d+ history items \(~\d+ tokens\)$/).count(), {
+    await expect.poll(() => page.getByText(/^Optimised \d+ history items \(~\d+ tokens\)$/).count(), {
       timeout: 10_000,
     }).toBe(1)
     const process = page.locator('[data-turn-process="1"]')
@@ -869,7 +869,7 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const activity = page.locator(`[data-chat-turn="${turn}"][data-chat-group-key] [data-process-activity]`)
     await activity.waitFor()
     if (await activity.getAttribute('aria-expanded') === 'false') await activity.click()
-    const button = row.getByRole('button', { name: /Compacted/ })
+    const button = row.getByRole('button', { name: /Optimised/ })
     await button.waitFor()
     expect(await row.locator('[data-shimmer]').count()).toBe(0)
     expect(await row.getByText('Optimising context…', { exact: true }).count()).toBe(0)

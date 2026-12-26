@@ -1,6 +1,6 @@
-Pin session
+Pin conversation
 Rename
 Mark as unread
-Fork session
-Copy Session ID
-Archive session
+Fork conversation
+Copy conversation ID
+Archive conversation

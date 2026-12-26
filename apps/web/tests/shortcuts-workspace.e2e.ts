@@ -120,7 +120,7 @@ describe.skipIf(mode === 'record')('web e2e: workspace shortcuts', () => {
     await page.getByRole('menu').waitFor()
     await compareOrRefreshGolden(join(root, 'session-menu.expected.md'),
       await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), mode)
-    expect(await page.getByRole('menuitem', { name: /^Archive session/ }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+,')
+    expect(await page.getByRole('menuitem', { name: /^Archive conversation/ }).getAttribute('aria-keyshortcuts')).toBe('Shift+Meta+,')
     await page.keyboard.press('Escape')
     await page.getByRole('menu').waitFor({ state: 'hidden' })
     await page.getByRole('treeitem', { selected: true }).filter({ hasText: 'T4 source (1)' }).waitFor()
@@ -239,7 +239,7 @@ it.skipIf(mode === 'record')('explains a first-turn fork refusal and retries fro
     await selected.filter({ hasText: 'First turn' }).waitFor()
     await page.keyboard.press('Meta+Slash')
     const reference = page.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true })
-    await reference.getByRole('button', { name: 'Edit shortcut for Fork session', exact: true }).click()
+    await reference.getByRole('button', { name: 'Edit shortcut for Fork conversation', exact: true }).click()
     await page.keyboard.press('Meta+Shift+Comma')
     await reference.getByRole('group').waitFor({ state: 'hidden' })
     await page.keyboard.press('Escape')
@@ -360,7 +360,7 @@ it.skipIf(mode === 'record').each([
     expect(await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).getAttribute('aria-keyshortcuts')).toBe(primary === 'Meta' ? 'Alt+Meta+B' : 'Control+Alt+B')
     if (platform === 'MacIntel') {
       await page.keyboard.press('Meta+Slash')
-      await reference.getByRole('button', { name: 'Edit shortcut for New Session', exact: true }).click()
+      await reference.getByRole('button', { name: 'Edit shortcut for New Chat', exact: true }).click()
       const recorder = reference.getByRole('button', { name: 'Press a shortcut', exact: true })
       // Reproduce the macOS Dead-key payload through the real recorder and command owners.
       expect(await recorder.evaluate((element) => {

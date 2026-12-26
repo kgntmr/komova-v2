@@ -164,7 +164,7 @@ describe('TranscriptViewRow', () => {
   })
 
   it.each([
-    ['compact', 'Optimise'],
+    ['compact', 'Compact'],
     ['detailed', 'Detailed'],
     ['verbose', 'Verbose'],
   ] as const)('selects %s and follows the mirrored value', (mode, label) => {
@@ -176,16 +176,16 @@ describe('TranscriptViewRow', () => {
     expect(b.setTranscriptView).toHaveBeenCalledWith(mode)
     const trigger = screen.getByRole('button', { name: label })
     fireEvent.click(trigger)
-    expect(screen.getByRole('menuitem', { name: 'Optimise' })).toBeDefined()
+    expect(screen.getByRole('menuitem', { name: 'Compact' })).toBeDefined()
     fireEvent.pointerDown(document.body)
-    expect(screen.queryByRole('menuitem', { name: 'Optimise' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Compact' })).toBeNull()
   })
 
   it('shows all four work-detail values in Chinese', () => {
     const b = mount('compact', en)
     expect(screen.getByText('Work details')).toBeDefined()
     expect(screen.getByText('Choose how much detail to show for tool activity')).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: 'Optimise' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Compact' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Standard' }))
     expect(b.setTranscriptView).toHaveBeenLastCalledWith('standard')
     fireEvent.click(screen.getByRole('button', { name: 'Standard' }))
@@ -280,9 +280,9 @@ describe('PerformanceUsageRow', () => {
     />)
     expect(screen.getByText('Performance & usage')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Detailed' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Optimise' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Compact' }))
     expect(setPerformanceUsage).toHaveBeenCalledWith('compact')
-    expect(screen.getAllByRole('button', { name: 'Optimise' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Compact' })).toHaveLength(1)
     expect(b.setTranscriptView).not.toHaveBeenCalled()
   })
 })

@@ -1,3 +1,3 @@
 - alert:
-  - text: Open the original session to complete migration before creating a branch.
-  - button "Open original session"
+  - text: Open the original conversation to complete migration before creating a branch.
+  - button "Open original conversation"
