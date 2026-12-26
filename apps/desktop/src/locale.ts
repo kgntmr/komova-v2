@@ -106,7 +106,7 @@ export const en = {
   welcomeTaglineBefore: 'Welcome to ',
   welcomeTaglineBrand: 'Komova',
   welcomeTaglineAfter: '',
-  welcomeDescription: 'Build potential. Explore intelligence.',
+  welcomeDescription: 'An open-source agent app.',
   welcomeAuthStarting: 'Opening sign in…',
   welcomeAuthWaiting: 'Browser didn’t open automatically?',
   welcomeAuthWaitingDescription: 'Copy the sign-in link and open it in your browser to sign in.',

@@ -1,6 +1,6 @@
 Komova
 Komova
 Welcome to Komova
-Build potential. Explore intelligence.
+An open-source agent app.
 Sign in
 Add API Key

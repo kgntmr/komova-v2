@@ -9,7 +9,7 @@ description = "Python SDK for Komova"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "DeepSeek" }]
+authors = [{ name = "Komova" }]
 dependencies = [
   "pydantic>=2.12,<3",
   "komova-runtime-bin==0.0.0.dev0",
@@ -18,7 +18,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/kgntmr/komova-v2"
 Documentation = "https://github.com/kgntmr/komova-v2/blob/master/docs/user/guide/python-sdk.md"
-Issues = "https://github.com/deepseek-ai/deepseek-harness/issues"
+Issues = "https://github.com/kgntmr/komova-v2/issues"
 Source = "https://github.com/kgntmr/komova-v2"
 
 [dependency-groups]
