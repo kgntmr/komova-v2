@@ -137,7 +137,6 @@
       "@komova/kmv-client-ui-exec-host/client": ["./packages/experimental/client-ui-exec-host/src/client/index.ts"],
       "@komova/kmv-exec-host/bootstrap-releases": ["./packages/experimental/exec-host/src/bootstrap-releases.ts"],
       "@komova/kmv-experimental-speech-to-text-sensevoice": ["./packages/experimental/speech-to-text-sensevoice/src/index.ts"],
-      "@komova/kmv-speech-to-text-deepseek": ["./packages/experimental/speech-to-text-deepseek/src/index.ts"],
       "@komova/kmv-experimental-api-speech-to-text": ["./packages/experimental/api-speech-to-text/src/index.ts"],
       "@komova/kmv-experimental-client-ui-voice-input": ["./packages/experimental/client-ui-voice-input/src/index.ts"],
       "@komova/kmv-experimental-voice-input-bundle": ["./packages/experimental/voice-input-bundle/src/index.ts"],

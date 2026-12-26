@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.4.0-alpha.1/online-speech-recognition-removed/guide.md
+/:
+  en: 3979f8ae59724b18
+  zh: 926028a7e8a24bd1
+/online-speech-recognition-is-removed-from-voice-input:
+  en: 17098266ec519d52
+  zh: 380abfac5d50ffc9
+/online-speech-recognition-is-removed-from-voice-input/change:
+  en: d50c5e3eed53fa7f
+  zh: b8a565085f9aa35f
+/online-speech-recognition-is-removed-from-voice-input/migration:
+  en: 55550b1d7221bfa6
+  zh: d2a50fb369bbbee6

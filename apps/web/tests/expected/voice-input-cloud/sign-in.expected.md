@@ -1,6 +1,0 @@
-- dialog "Cloud recognition requires a Komova account or API key":
-  - heading "Cloud recognition requires a Komova account or API key" [level=2]
-  - button "Cancel"
-  - paragraph: DeepSeek cloud recognition is selected. Add a DeepSeek API key in Models to use it without downloading models.
-  - button "Later"
-  - button "Sign in to Komova"

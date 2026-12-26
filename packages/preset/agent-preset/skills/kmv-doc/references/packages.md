@@ -287,7 +287,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@komova/kmv-session-auto-resume` | yes | Resume the Sessions a Host restart interrupted, asking first when the previous Host process stopped soon after starting |
 | `@komova/kmv-session-title-all-prompts-llm` | yes | All-user-messages LLM provider plugin for Komova session titles |
 | `@komova/kmv-skill-badge` | no | Bundled kmv badge skill provider for Komova |
-| `@komova/kmv-speech-to-text-deepseek` | yes | DeepSeek speech recognition through the /v1/tools/asr API, authenticated by the Komova account or API key |
 | `@komova/kmv-terminal-panel` | yes | Persistent Agent terminals shown in the Web sidebar, plus read-only access to the user's terminals |
 | `@komova/kmv-text-to-speech` | yes | Experimental speech synthesis with independently registered providers |
 | `@komova/kmv-text-to-speech-deepseek` | yes | DeepSeek speech synthesis through the /v1/tools/tts API, authenticated by the Komova account or API key |

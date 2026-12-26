@@ -1886,12 +1886,12 @@ ${facts.join('\n')}`,
     const detail = panel.locator('[data-plugin-detail="@komova/kmv-experimental-voice-input-bundle"]')
     const packageName = panel.locator('[data-plugin-name]')
     expect(await packageName.textContent()).toBe('@komova/kmv-experimental-voice-input-bundle')
-    expect(await panel.getByText('Dictate with DeepSeek cloud recognition through a Komova account or API key, or download the local SenseVoice model.').count()).toBe(1)
+    expect(await panel.getByText('Dictate with the SenseVoice model, downloaded once and run on this computer.').count()).toBe(1)
     try {
       await setLanguage('en')
       await panel.getByRole('heading', { name: 'Voice input', exact: true }).waitFor()
       expect(await packageName.textContent()).toBe('@komova/kmv-experimental-voice-input-bundle')
-      expect(await panel.getByText('Dictate with DeepSeek cloud recognition through a Komova account or API key, or download the local SenseVoice model').count()).toBe(1)
+      expect(await panel.getByText('Dictate with the SenseVoice model, downloaded once and run on this computer').count()).toBe(1)
       await panel.getByRole('button', { name: 'Voice input', exact: true }).waitFor()
       expect(await detail.getByRole('switch', { name: 'Enable Voice input', exact: true }).count()).toBe(1)
       // Schedule ships in the delivered composition, so no bundle card carries it in either language.

@@ -1,6 +1,6 @@
-- dialog "Prepare speech recognition":
-  - heading "Prepare speech recognition" [level=2]
+- dialog "Set up voice input before recording":
+  - heading "Set up voice input before recording" [level=2]
   - button "Cancel"
-  - paragraph: Download a local model so recordings stay on the machine running Komova. To use cloud recognition without a download, add a DeepSeek API key in Models.
+  - paragraph: Voice input is enabled. First use requires downloading and preparing local recognition models. Open the plugin details to review disk space, memory and time estimates before starting setup.
   - button "Later"
-  - button "Download local model"
+  - button "Go to setup"

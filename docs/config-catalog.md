@@ -4837,31 +4837,6 @@ export type PythonEnvironment = 'workspace-dependencies' | 'user'
 ```
 <!-- END GENERATED config-catalog:@komova/kmv-skill-office -->
 
-<!-- BEGIN GENERATED config-catalog:@komova/kmv-speech-to-text-deepseek -->
-<a id="komovakmv-speech-to-text-deepseek"></a>
-
-## `@komova/kmv-speech-to-text-deepseek`
-
-- `inject`: `speechToText` · `komovaAuth`
-- `source`: [`packages/experimental/speech-to-text-deepseek/src/config.ts`](../packages/experimental/speech-to-text-deepseek/src/config.ts)
-
-```ts config-catalog
-/** Registration id and the limits of one recognition request; `ctx.komovaAuth` supplies the endpoint and credential. */
-export interface Config {
-  /** Unique registration id; `speech-to-text` selects this exact id. */
-  providerId: string
-  /** Deadline for the request, including its response body. */
-  timeoutMs: number
-  /** Largest recording, in bytes, sent to the service; the service rejects files over 8 MiB. */
-  maxRequestBytes: number
-  /** Longest recording, in seconds, sent to the service; the service rejects recordings over 120 seconds. */
-  maxDurationSeconds: number
-  /** Maximum response body bytes read from the service. */
-  maxResponseBytes: number
-}
-```
-<!-- END GENERATED config-catalog:@komova/kmv-speech-to-text-deepseek -->
-
 <!-- BEGIN GENERATED config-catalog:@komova/kmv-spill-local -->
 <a id="komovakmv-spill-local"></a>
 

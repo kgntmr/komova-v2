@@ -34,7 +34,6 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/im-bundle': '@komova/kmv-im-bundle',
   'packages/experimental/im-session-commands': '@komova/kmv-im-session-commands',
   'packages/experimental/im-telegram-store': '@komova/kmv-im-telegram-store',
-  'packages/experimental/speech-to-text-deepseek': '@komova/kmv-speech-to-text-deepseek',
   'packages/experimental/sandbox-policy-git': '@komova/kmv-sandbox-policy-git',
   'packages/experimental/client-ui-connectors': '@komova/kmv-client-ui-connectors',
   'packages/experimental/client-ui-exec-host': '@komova/kmv-client-ui-exec-host',
