@@ -1802,9 +1802,6 @@
   "packages/client/ui-settings-models/src/client/store.ts": {
     "f323640b33cf10a31598fa64dcfe5ea6a8a14c8097dc30be83c6f7588a5cc825": 1
   },
-  "packages/client/ui-settings-models/src/client/welcome-store.ts": {
-    "6af1b40be763a99222c5067660ee9bb1ab804f90b2a41b3faa7ec18a984e7b1c": 1
-  },
   "packages/client/ui-settings/src/client/developer-tools.ts": {
     "200356ff91e293139a82feed3bfddb886c169f3eeb4c153fcfe34f94a215bc4e": 1
   },

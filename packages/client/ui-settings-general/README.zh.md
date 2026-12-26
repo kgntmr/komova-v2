@@ -145,7 +145,7 @@ ctx.slots.inject('settings.general.group.acme.item', () => ctx.slots.register({
 
 ### 宿主端
 
-宿主端在 `ui-settings-general` 条目的 Config 中把 `welcomeNoticeVersion` 声明为 volatile 字段。`ui-settings-models` 提供的欢迎步骤通过既有公开 settings 边界读写其中的 `welcomeNoticeVersion`；外壳本身仍不持有产品策略。
+宿主端在 `ui-settings-general` 条目的 Config 中把 `welcomeNoticeVersion` 声明为 volatile 字段。目前没有界面读取它；保留该声明是为了让早期版本保存的设置继续有效。
 
 </details>
 

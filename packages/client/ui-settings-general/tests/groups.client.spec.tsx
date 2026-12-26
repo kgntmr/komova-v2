@@ -17,9 +17,6 @@ declare module '@komova/kmv-client-ui-slots/client' {
     'settings.general.group.custom.item': { kind: 'list'; scope: 'root'; owner: SettingsGeneralItemOwnerProps }
   }
 }
-import {
-  WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE, WELCOME_NOTICE_VERSION,
-} from '../../ui-settings-models/src/onboarding-copy.ts'
 import type { GeneralSectionInjected } from '../src/client/GeneralSection.tsx'
 
 // jsdom has no scrolling implementation; Settings navigation uses the browser API.
@@ -98,14 +95,12 @@ function groupsOf(client: TestClient) {
 }
 
 it('assembles ordered localized groups, legacy and targeted rows, and restores children after owner reload', async ({ mock, start }) => {
-  const welcome: SettingsNamespaceView = {
-    ns: WELCOME_NOTICE_SETTINGS_NAMESPACE, schema: {},
-    value: { [WELCOME_NOTICE_ACK_FIELD]: WELCOME_NOTICE_VERSION },
-    autoGenerate: true, applies: 'live', secrets: [], revision: 0,
-  }
   mock.remote.settings.describe.mockResolvedValue(ok({
-    writable: true, hasDocument: false, namespaces: [localeView('en'), welcome],
+    writable: true, hasDocument: false, namespaces: [localeView('en')],
   }))
+  // The provider onboarding step lists providers as soon as the shell mounts.
+  mock.remote.llm.listProviders.mockResolvedValue(ok([]))
+  mock.remote.llm.listConfigurableProviders.mockResolvedValue(ok([]))
   const client = await start()
   await client.ctx.configForms.describe().ensure()
   const groups = groupsOf(client)

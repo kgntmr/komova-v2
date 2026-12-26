@@ -1,5 +1,0 @@
-- dialog "Preview Notice":
-  - heading "Preview Notice" [level=2]
-  - paragraph: Komova is still in preview, and many areas need continued improvement. We welcome your feedback. Developer features can be turned on in Settings.
-  - paragraph: Features and plugin APIs are expected to change quickly and will stabilize over time. You can extend Komova with your own plugins.
-  - button "Continue"

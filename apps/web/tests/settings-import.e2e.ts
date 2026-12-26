@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
 import { parseEntryYaml } from '@komova/cordis-plugin-include'
-import { WELCOME_NOTICE_VERSION, launchWebScaffold, watchConsole } from './scaffold.ts'
+import { launchWebScaffold, watchConsole } from './scaffold.ts'
 import { APP_BROWSER_LOCALE } from './support.ts'
 
 it('imports settings.yaml into the profile once and applies the imported values', async () => {
@@ -14,10 +14,10 @@ it('imports settings.yaml into the profile once and applies the imported values'
   writeFileSync(join(komovaHome, 'settings.yaml'), [
     'ui-theme:', '  fontSize: 16',
     'ui-developer-tools:', '  enabled: false',
-    'ui-onboarding:', `  welcomeNoticeVersion: '${WELCOME_NOTICE_VERSION}'`,
+    'ui-onboarding:', "  welcomeNoticeVersion: '2026-09-28.1'",
     '',
   ].join('\n'))
-  const scaffold = await launchWebScaffold({ komovaHome, welcomeNoticePending: true })
+  const scaffold = await launchWebScaffold({ komovaHome })
   const browser = await chromium.launch()
   try {
     const patchPath = join(komovaHome, 'profiles', 'scaffold', 'cordis.patch.yml')
@@ -31,7 +31,7 @@ it('imports settings.yaml into the profile once and applies the imported values'
         developerToolsEnabled: config('ui-settings')?.['enabled'],
         welcomeNoticeVersion: config('ui-settings-general')?.['welcomeNoticeVersion'],
       }
-    }, { timeout: 10_000 }).toEqual({ fontSize: 16, developerToolsEnabled: false, welcomeNoticeVersion: WELCOME_NOTICE_VERSION })
+    }, { timeout: 10_000 }).toEqual({ fontSize: 16, developerToolsEnabled: false, welcomeNoticeVersion: '2026-09-28.1' })
     expect(existsSync(join(komovaHome, 'settings.yaml'))).toBe(false)
     expect(readFileSync(join(komovaHome, 'settings.yaml.imported'), 'utf8')).toContain('fontSize: 16')
 
