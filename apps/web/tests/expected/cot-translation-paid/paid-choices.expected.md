@@ -1,5 +1,5 @@
 - heading "Machine translation of reasoning" [level=3]
-- text: v{{version}} Labs
+- text: Labs
 - paragraph: Translates expanded Think rows into your chosen language as the agent writes them, and View original switches back.
 - status
 - switch "Enable Machine translation of reasoning" [checked]: Disable
@@ -44,9 +44,6 @@
       - text: Running
       - switch "Enable component Machine translation of reasoning" [checked]
 - complementary:
-  - heading "Version information" [level=4]
-  - term: Current version
-  - definition: {{version}}
   - term: Code source
   - definition: Built in
   - term: Package name

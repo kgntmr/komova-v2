@@ -3561,13 +3561,15 @@ describe('on-demand Official bundles', () => {
     expect(within(detail).getByRole('button', { name: en.installActionLabel.replace('{name}', title) }).hasAttribute('disabled')).toBe(true)
   })
 
-  it('offers an explicit update while displaying the installed version', () => {
+  it('offers an explicit update without showing a Komova package version', () => {
     const entry = { ...catalog(), installed: true, availability: 'profile' as const, removable: true, version: '1.0.0' }
     const { actions } = renderTab({ packages: [entry] })
     openCatalog()
     const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
     expect(within(detail).queryByText(en.statusUpdateAvailable)).toBeNull()
-    expect(within(detail).getByText('1.0.0')).toBeTruthy()
+    expect(within(detail).queryByText(/1\.0\.0/)).toBeNull()
+    expect(within(detail).queryByText(en.sourceVersion)).toBeNull()
+    expect(within(detail).queryByText(en.versionsTitle)).toBeNull()
     expect(within(detail).queryByText(en.sourceTargetVersion)).toBeNull()
     fireEvent.click(within(detail).getByRole('button', { name: en.updateLabel.replace('{name}', title) }))
     expect(actions.update).toHaveBeenCalledWith(name)
@@ -3578,7 +3580,7 @@ describe('on-demand Official bundles', () => {
     openCatalog()
     const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
     expect(within(detail).queryByText(en.statusNotInstalled)).toBeNull()
-    if (source !== undefined) expect(within(detail).getByText(source).tagName).toBe('CODE')
+    if (source !== undefined) expect(within(detail).getByText(en.sourceSpec).nextElementSibling?.textContent).toBe(name)
     expect(within(detail).queryAllByText(en.statusMissingFiles)).not.toEqual([])
     expect(within(detail).getByRole('button', { name: en.updateLabel.replace('{name}', title) })).toBeTruthy()
   })
@@ -3599,7 +3601,10 @@ describe('on-demand Official bundles', () => {
     expect(within(detail).queryByText(en.statusUpdateAvailable)).toBeNull()
     expect(within(detail).queryByText(en.sourceTargetSpec)).toBeNull()
     expect(within(detail).queryByText(en.sourceTargetVersion)).toBeNull()
-    if (source !== undefined) expect(within(detail).getByText(source).tagName).toBe('CODE')
+    if (source !== undefined) {
+      expect(within(detail).getByText(en.sourceSpec).nextElementSibling?.textContent)
+        .toBe(source.startsWith('link:') ? source : name)
+    }
     expect(within(detail).queryByRole('button', { name: en.updateLabel.replace('{name}', title) }) !== null).toBe(expected)
   })
 
@@ -3622,13 +3627,23 @@ describe('on-demand Official bundles', () => {
     }
     assertTargetsAbsent()
     expect(within(facts()).getByText(source)).toBeTruthy()
-    expect(within(facts()).getByText('2.0.0')).toBeTruthy()
+    expect(within(facts()).queryByText('2.0.0')).toBeNull()
     set({ packages: [{ ...entry, installTarget: { spec: `${packageName}@3.0.0`, version: '3.0.0' } }] })
     assertTargetsAbsent()
     expect(within(facts()).getByText(source)).toBeTruthy()
     set({ packages: [{ ...catalog(), name: packageName, meta: { title: packageName } }] })
     assertTargetsAbsent()
     expect(within(facts()).getByText(en.sourceNotInstalled)).toBeTruthy()
+  })
+
+  it('omits the source row of a Komova package recorded as a version', () => {
+    const entry: PackageView = { ...catalog(), installed: true, availability: 'profile', version: '2.0.0', source: '^2.0.0' }
+    const { navigation } = renderTab({ packages: [entry] })
+    act(() => { navigation.actions.setView({ kind: 'package', name: entry.name }) })
+    const facts = within(document.querySelector('[data-plugin-source]') as HTMLElement)
+    expect(facts.queryByText(en.sourceSpec)).toBeNull()
+    expect(facts.queryByText(/2\.0\.0/)).toBeNull()
+    expect(facts.getByText(en.sourcePackageName)).toBeTruthy()
   })
 
   it('retains Komova target facts for other packages even when their values repeat current facts', () => {

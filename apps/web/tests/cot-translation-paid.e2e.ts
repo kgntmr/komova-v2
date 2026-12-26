@@ -201,8 +201,8 @@ it.skipIf(MODE === 'record')('reuses saved native Account Flash translations acr
   await save.click(); await expect.poll(() => save.isDisabled()).toBe(true)
   await modelHint.waitFor({ state: 'detached' })
   expect(calls).toEqual([])
-  await panel.getByText(`v${bundleVersion}`, { exact: true }).waitFor()
-  await panel.getByText(bundleVersion, { exact: true }).waitFor()
+  await panel.locator('[data-plugin-source]').waitFor()
+  expect(await panel.getByText(bundleVersion).count()).toBe(0)
   await compareOrRefreshGolden(join(EXPECTED, 'paid-choices.expected.md'),
     await captureStableAria(settings, '[data-plugin-detail]', scaffold.workspaceCwd, {
       replacements: [[BUNDLE, '{{bundle}}'], [bundleVersion, '{{version}}']],

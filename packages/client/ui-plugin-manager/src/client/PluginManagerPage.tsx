@@ -40,7 +40,7 @@ import {
   type InstallInputError, type InstallState, type InstallSubject, type PackageRow, type PackageView,
   type PluginManagerFace, type PluginManagerState, type RegistryChoice, type VersionCheck,
 } from './manager-store.ts'
-import { managementText, noticeText, packageText, registryText, restartText, rowText, type Translate } from './presentation.ts'
+import { managementText, noticeText, packageText, registryText, restartText, rowText, shownSpec, showsVersion, type Translate } from './presentation.ts'
 import type { PluginPackageRef, PluginRowRef, PluginsSubject } from './slot-contract.ts'
 import type { ConfigPageForm } from './slot-contract.ts'
 import { UpdateDialog, VersionSection } from './versions.tsx'
@@ -397,19 +397,24 @@ function scrollHighlightedEntry(rail: HTMLElement, entry: Element): void {
 
 /** Version and package facts; unavailable files retain their recorded dependency spec. */
 function PackageFacts({ pkg, t }: { readonly pkg: PackageView; readonly t: Translate }): ReactNode {
+  const versioned = showsVersion(pkg.name)
+  // A Komova dependency recorded as a version range would show only the version, so it gets no source row.
+  const hideSource = !versioned && pkg.source !== undefined && /^[~^=v]?\d/.test(pkg.source)
   return (
     <dl className={css.facts} data-plugin-source>
-      {pkg.version === undefined ? null : (
+      {pkg.version === undefined || !versioned ? null : (
         <div>
           <dt>{t('sourceVersion')}</dt>
           <dd>{pkg.version}</dd>
         </div>
       )}
-      <div>
-        <dt>{t('sourceSpec')}</dt>
-        <dd>{pkg.source !== undefined ? <code>{pkg.source}</code> : pkg.availability === 'missing'
-          ? t(pkg.installed ? 'statusMissingFiles' : 'sourceNotInstalled') : t('sourceBuiltIn')}</dd>
-      </div>
+      {hideSource ? null : (
+        <div>
+          <dt>{t('sourceSpec')}</dt>
+          <dd>{pkg.source !== undefined ? <code>{shownSpec(pkg.source)}</code> : pkg.availability === 'missing'
+            ? t(pkg.installed ? 'statusMissingFiles' : 'sourceNotInstalled') : t('sourceBuiltIn')}</dd>
+        </div>
+      )}
       <div>
         <dt>{t('sourcePackageName')}</dt>
         <dd><code data-plugin-name>{pkg.name}</code></dd>
@@ -419,12 +424,14 @@ function PackageFacts({ pkg, t }: { readonly pkg: PackageView; readonly t: Trans
           <>
             <div>
               <dt>{t('sourceTargetSpec')}</dt>
-              <dd><code>{pkg.installTarget.spec}</code></dd>
+              <dd><code>{shownSpec(pkg.installTarget.spec)}</code></dd>
             </div>
-            <div>
-              <dt>{t('sourceTargetVersion')}</dt>
-              <dd>{pkg.installTarget.version}</dd>
-            </div>
+            {versioned ? (
+              <div>
+                <dt>{t('sourceTargetVersion')}</dt>
+                <dd>{pkg.installTarget.version}</dd>
+              </div>
+            ) : null}
           </>
         )}
     </dl>
@@ -749,7 +756,7 @@ function PackageDetail({
   const tabItems = [
     ...(hasFiles ? [sectionTab('settings', t('unifiedSettings'))] : []),
     ...(hasOverview ? [sectionTab('overview', t('unifiedOverview'))] : []),
-    ...(compactInfo ? [sectionTab('information', t('versionsTitle'))] : []),
+    ...(compactInfo ? [sectionTab('information', t(showsVersion(pkg.name) ? 'versionsTitle' : 'sourceTitle'))] : []),
   ]
   const [firstTab, ...restTabs] = tabItems
   const showTabs = firstTab !== undefined
@@ -769,7 +776,8 @@ function PackageDetail({
         title={title}
         badges={(
           <>
-            {pkg.version === undefined ? null : <Tag className={css.versionTag} tone="neutral">{t('versionTag', { version: pkg.version })}</Tag>}
+            {pkg.version === undefined || !showsVersion(pkg.name)
+              ? null : <Tag className={css.versionTag} tone="neutral">{t('versionTag', { version: pkg.version })}</Tag>}
             {beta ? <Tag className={css.statusTag} tone="info">{t('statusBeta')}</Tag> : null}
             <StatusTag status={status} t={t} />
             {pkg.availability === 'missing' ? <Tag className={css.statusTag}>{t(pkg.installed ? 'statusMissingFiles' : 'statusNotInstalled')}</Tag> : null}
@@ -907,9 +915,12 @@ function PackageDetail({
           aria-labelledby={compactInfo ? `${tabsId}-information` : undefined}
         >
           <section className={`${css.detailSection} ${css.versionInformation}`} data-plugin-versions>
-            <VersionSection
-              pkg={pkg} check={versions} t={t} busy={busy} onEnsure={onEnsureVersions} onCheck={onCheckVersions} onUpdate={onUpdateVersion}
-            />
+            {showsVersion(pkg.name) ? (
+              <VersionSection
+                pkg={pkg} check={versions} t={t} busy={busy} onEnsure={onEnsureVersions} onCheck={onCheckVersions}
+                onUpdate={onUpdateVersion}
+              />
+            ) : null}
             <PackageFacts pkg={pkg} t={t} />
           </section>
         </aside>
@@ -1064,8 +1075,9 @@ function SubjectBlock({ lines, t }: { readonly lines: SubjectLines; readonly t: 
     <div className={css.subject} data-install-subject={lines.spec}>
       <p className={css.subjectName}>{lines.title}</p>
       {lines.description === undefined ? null : <p className={css.subjectDesc}>{lines.description}</p>}
-      {lines.version === undefined ? null : <p className={css.subjectMeta}>{t('installVersion', { version: lines.version })}</p>}
-      {lines.showSpec ? <p className={css.subjectSpec}>{lines.spec}</p> : null}
+      {lines.version === undefined || !showsVersion(lines.spec)
+        ? null : <p className={css.subjectMeta}>{t('installVersion', { version: lines.version })}</p>}
+      {lines.showSpec ? <p className={css.subjectSpec}>{shownSpec(lines.spec)}</p> : null}
     </div>
   )
 }
